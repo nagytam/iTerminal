@@ -411,6 +411,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The panel whose list has the focus, or null when none has.</summary>
     public StudioPanelKind? FocusedPanel => FocusedPanelKind();
 
+    /// <summary>The tab the output panel shows: the one the user picked, or the one a run brought to the front.</summary>
+    public OutputTab ActiveOutputTab => _outputTab;
+
     /// <summary>Whether the panel layout mode (F8) is on.</summary>
     public bool IsLayoutMode => _layoutMode;
 
@@ -1664,6 +1667,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         RevealPending();
         RedrawRunningClock();
         ApplyBackgroundRequests();
+        ApplyBackgroundStreams();
         RedrawBackgroundClock();
         SaveExplorerSelection();
         long version = _languageServer.Version;

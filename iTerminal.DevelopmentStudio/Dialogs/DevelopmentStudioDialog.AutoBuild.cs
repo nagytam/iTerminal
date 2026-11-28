@@ -63,6 +63,15 @@ public partial class DevelopmentStudioDialog
     /// <summary>Set while a forced command holds the background off. It is cleared once the command and any debugging have ended.</summary>
     private bool _backgroundPaused;
 
+    /// <summary>Set by the background build's stream when the Errors list changed; the idle pass redraws it. Volatile: written on a worker thread.</summary>
+    private volatile bool _errorsStale;
+
+    /// <summary>Set by the background build's stream when its first error or warning arrives; the idle pass shows the Errors tab once.</summary>
+    private volatile bool _showErrorsPending;
+
+    /// <summary>Set when the background run moved the progress bar; the idle pass redraws the explorer. Volatile: written on a worker thread.</summary>
+    private volatile bool _progressStale;
+
     /// <summary>The phase the header and the tests read: what the background run is doing now.</summary>
     public BackgroundPhase Background => _backgroundPhase;
 
@@ -159,9 +168,10 @@ public partial class DevelopmentStudioDialog
     {
         try
         {
-            // The bar counts a build, a test listing and a test run for each target: one step each.
+            // The bar counts each project a target builds, then a test listing and a test run for each target: one step each.
             var testProjects = TestProjectsOf(targets);
-            BeginProgress(targets.Count * 2 + testProjects.Count);
+            BeginProgress(targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + targets.Count);
+            ClearBackgroundDiagnostics();
             _activities = BackgroundActivities.Waiting with { Build = BackgroundStep.Running };
             _backgroundPhase = BackgroundPhase.Building;
             int buildFailures = 0;
@@ -169,15 +179,29 @@ public partial class DevelopmentStudioDialog
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
+                int stepsBefore;
+                lock (_stateLock) stepsBefore = _progressDone;
+                int projects = BuiltProjectsOf(item);
+                int built = 0;
+                SetProgress(stepsBefore, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
                 var build = ToolchainFor(item).Build(item);
                 if (build is not null)
                 {
-                    int exitCode = await _runner.RunAsync(build, _ => { }, token);
+                    // The output is read as it streams in: each error and warning reaches the Errors list at once, and each
+                    // project that finishes moves the bar.
+                    int exitCode = await _runner.RunAsync(build, line =>
+                    {
+                        RecordBackgroundDiagnostic(line);
+                        if (BuildDiagnosticParser.ProjectBuilt(line) is not { } project || built >= projects) return;
+
+                        built++;
+                        SetProgress(stepsBefore + built, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), project));
+                    }, token);
                     if (exitCode != 0) buildFailures++;
                     lock (_stateLock) _buildOutcomes[item.Path] = exitCode == 0;
                 }
 
-                StepProgress(string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
+                SetProgress(stepsBefore + projects, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
             }
 
             if (buildFailures > 0)
@@ -239,9 +263,89 @@ public partial class DevelopmentStudioDialog
                 _backgroundPhase = BackgroundPhase.Idle;
             }
 
+            _errorsStale = true;
             EndProgress();
             StateHasChanged();
         }
+    }
+
+    /// <summary>How many projects a target's build builds: the ones its solution lists, or the project itself. The bar counts them.</summary>
+    private int BuiltProjectsOf(DevelopmentProject target)
+    {
+        if (target.Kind != DevelopmentProjectKind.Solution) return 1;
+        int listed = _items.Count(item => item.Kind == DevelopmentProjectKind.DotNetProject
+            && item.SolutionPath?.Equals(target.Path, StringComparison.OrdinalIgnoreCase) == true);
+        return Math.Max(1, listed);
+    }
+
+    /// <summary>Starts a background run's Errors list empty: the errors of the build it runs replace the last ones.</summary>
+    private void ClearBackgroundDiagnostics()
+    {
+        lock (_stateLock)
+        {
+            _diagnostics.Clear();
+            _diagnosticTexts.Clear();
+        }
+
+        _errorsStale = true;
+    }
+
+    /// <summary>
+    /// Records one line of the background build's output when it is an error or a warning, once. The first one of a run asks for
+    /// the Errors tab. Runs on the worker thread, so it only records; the idle pass redraws the panel.
+    /// </summary>
+    private void RecordBackgroundDiagnostic(string line)
+    {
+        if (BuildDiagnosticParser.Parse(line) is not { } diagnostic) return;
+
+        lock (_stateLock)
+        {
+            if (_diagnostics.Count >= MaxOutputLines || !_diagnosticTexts.Add(diagnostic.Text)) return;
+            if (_diagnostics.Count == 0) _showErrorsPending = true;
+            _diagnostics.Add(diagnostic);
+        }
+
+        _errorsStale = true;
+    }
+
+    /// <summary>
+    /// Sets the background build's steps done and names the step the bar shows. The idle pass redraws the bar, so a build's stream does
+    /// not redraw the explorer for every line.
+    /// </summary>
+    private void SetProgress(int done, string label)
+    {
+        lock (_stateLock)
+        {
+            if (_progressTotal <= 0) return;
+            _progressDone = Math.Min(done, _progressTotal);
+            _progressLabel = label;
+        }
+
+        _progressStale = true;
+    }
+
+    /// <summary>
+    /// Redraws what the background run changed on a worker thread: the progress bar, and the Errors list. When the build has found an
+    /// error or a warning, the Errors tab comes to the front; the focus stays where it is, so the Solution Explorer keeps it.
+    /// </summary>
+    private void ApplyBackgroundStreams()
+    {
+        if (_progressStale)
+        {
+            _progressStale = false;
+            RebuildExplorer();
+        }
+
+        if (!_errorsStale) return;
+
+        _errorsStale = false;
+        if (_showErrorsPending)
+        {
+            _showErrorsPending = false;
+            if (!_busy) _outputTab = OutputTab.Errors;
+        }
+
+        RebuildOutputPanel();
     }
 
     /// <summary>
