@@ -29,6 +29,8 @@ public class Control : INotifyPropertyChanged, IControl
     public bool IsModal { get; set; } = false;
     /// <summary>True for a control that covers the whole screen while it is shown (the screen saver). Nothing above it is drawn while it is up.</summary>
     public virtual bool CoversScreen => false;
+    /// <summary>True while a control must receive every key and click, whatever was added to the screen after it (the screen saver).</summary>
+    public virtual bool TakesAllInput => false;
     public bool CanFocus { get; set; } = false;
     public bool IsFocused { get; private set; } = false;
 

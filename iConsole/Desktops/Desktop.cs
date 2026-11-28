@@ -336,6 +336,16 @@ public class Desktop : IHostedService, IDesktop
         var screens = Screens.AsArray();
         var screen = screens.Length > 0 ? screens[0] : throw new InvalidOperationException("The desktop has no screen.");
         IControl[] children = screen.Controls.AsArray();
+        // A control that takes all input (the screen saver, while it covers the screen) wins over whatever was added after
+        // it: the child list is only in draw order, and a dialog or popup attached later would otherwise get the keys first.
+        foreach (var child in children)
+        {
+            if (child is not null && child.TakesAllInput && child.IsVisible)
+            {
+                return child;
+            }
+        }
+
         for (int i = children.Length - 1; i >= 0; i--)
         {
             var control = children[i];

@@ -56,6 +56,21 @@ public class ScreenSaverOverlayTest
 
     [TestMethod]
     [Timeout(60_000)]
+    public void TakesAllInput_OnlyWhileItCoversTheScreen()
+    {
+        var fixture = new Fixture();
+        fixture.Configure(ScreenSaverKind.Starfield, minutes: 1);
+        Assert.IsFalse(fixture.Overlay.TakesAllInput, "An idle screen saver must not take the keys from the screen.");
+
+        fixture.Pass(TimeSpan.FromMinutes(2));
+        Assert.IsTrue(fixture.Overlay.TakesAllInput, "A running screen saver must take every key, whatever is above it in the tree.");
+
+        fixture.Overlay.Wake();
+        Assert.IsFalse(fixture.Overlay.TakesAllInput);
+    }
+
+    [TestMethod]
+    [Timeout(60_000)]
     public void Off_NeverStarts_however_long_the_terminal_is_left_alone()
     {
         var fixture = new Fixture();
