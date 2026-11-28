@@ -100,6 +100,9 @@ public static partial class SystemSettingsValidator
             : UiText.Get("SysVal.VarPortable", "Use letters, digits and underscores, not starting with a digit.");
     }
 
+    /// <summary>The longest variable value the Windows registry keeps (32 766 characters); Linux has no limit.</summary>
+    public const int MaxWindowsValueLength = 32766;
+
     public static string? ValidateVariableValue(string? value, bool windows)
     {
         if (value is null)
@@ -112,6 +115,6 @@ public static partial class SystemSettingsValidator
             return UiText.Get("SysVal.ValLine", "The value must be a single line.");
         }
 
-        return windows && value.Length > 32766 ? UiText.Get("SysVal.ValLong", "The value is too long for the registry.") : null;
+        return windows && value.Length > MaxWindowsValueLength ? UiText.Get("SysVal.ValLong", "The value is too long for the registry.") : null;
     }
 }

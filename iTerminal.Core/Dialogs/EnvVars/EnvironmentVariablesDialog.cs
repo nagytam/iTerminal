@@ -34,17 +34,35 @@ public class EnvironmentVariablesDialog : Dialog
     }
 
     private const int DialogWidth = 84;
-    private const int DialogHeight = 26;
+    private const int DialogHeight = 30;
     private const int MaxListRows = 15;
-
-    /// <summary>The rows the list gets: all 15 on a full-height dialog, fewer on a short terminal so the form and the footer stay inside the frame.</summary>
-    private int ListRows => Math.Clamp((int)ViewSize.Height - 2 - (ListTop + 1 + 4), 3, MaxListRows);
-    private const int MaxFieldLength = 4000;
+    private const int MinListRows = 3;
+    private const int MaxValueRows = 5;
+    private const int MaxFieldLength = SystemSettingsValidator.MaxWindowsValueLength;
+    private const int MaxNameLength = 4000;
     private const int NameColumn = 30;
     private const int LabelWidth = 8;
     private const int NoteRows = 2;
     private const int HeaderRow = 1 + NoteRows;
     private const int ListTop = HeaderRow + 1;
+
+    /// <summary>The height inside the frame, which takes one row at each end.</summary>
+    private int InnerHeight => (int)ViewSize.Height - 2;
+
+    /// <summary>The value rows under the name: up to five, while three list rows still fit; on a shorter terminal the value keeps one row.</summary>
+    private int ValueRows => Math.Clamp(InnerHeight - ListTop - 4 - MinListRows, 1, MaxValueRows);
+
+    /// <summary>The rows the list gets: up to 15, and on a short terminal as few as one, so the value stays on screen before the list does.</summary>
+    private int ListRows => Math.Clamp(InnerHeight - ListTop - 4 - ValueRows, 1, MaxListRows);
+
+    /// <summary>A row is drawn only above the footer row; rows that do not fit are left out, never drawn over the frame.</summary>
+    private bool Fits(int row) => row < InnerHeight - 1;
+
+    /// <summary>The row under the value: the form's error or hint, the delete question, the filter, a status. When it does not fit, the footer says it.</summary>
+    private int StatusRow => ListTop + ListRows + 1 + ValueRows + 1;
+
+    /// <summary>The longest text the field of the form being edited takes: a name keeps its old limit, a value the registry's.</summary>
+    private int FieldLimit => _field == 0 ? MaxNameLength : OperatingSystem.IsWindows() ? MaxFieldLength : int.MaxValue;
 
     private enum Mode
     {
@@ -433,7 +451,7 @@ public class EnvironmentVariablesDialog : Dialog
             PasteHelper.Paste(text =>
             {
                 var joined = CurrentField + PasteHelper.SingleLine(text);
-                SetField(joined.Length > MaxFieldLength ? joined[..MaxFieldLength] : joined);
+                SetField(joined.Length > FieldLimit ? joined[..FieldLimit] : joined);
             }, StateHasChanged);
             return true;
         }
@@ -475,7 +493,7 @@ public class EnvironmentVariablesDialog : Dialog
                 break;
             default:
                 var printable = keyEvent.KeyChar != '\0' && !char.IsControl(keyEvent.KeyChar) && !keyEvent.Control && !keyEvent.Alt;
-                if (printable && CurrentField.Length < MaxFieldLength && !(_field == 0 && nameLocked))
+                if (printable && CurrentField.Length < FieldLimit && !(_field == 0 && nameLocked))
                 {
                     SetField(CurrentField + keyEvent.KeyChar);
                 }
@@ -748,7 +766,53 @@ public class EnvironmentVariablesDialog : Dialog
         DrawHeader(buffer, iw, colorScheme);
         DrawRows(buffer, iw, colorScheme, visible);
         DrawForm(buffer, iw, colorScheme, Selected(visible));
-        Put(buffer, 1, ih - 1, iw - 2, FooterText(iw - 2), colorScheme.Foreground, colorScheme.Background);
+        // A question or message that has no row of its own goes into the footer, so a delete is never confirmed unseen.
+        var line = StatusLineFor(Selected(visible), colorScheme);
+        if (line is { } shown && !Fits(StatusRow))
+        {
+            Put(buffer, 1, ih - 1, iw - 2, shown.Text, shown.Foreground, colorScheme.Background);
+        }
+        else
+        {
+            Put(buffer, 1, ih - 1, iw - 2, FooterText(iw - 2), colorScheme.Foreground, colorScheme.Background);
+        }
+    }
+
+    private sealed record StatusLine(string Text, Color Foreground);
+
+    /// <summary>The line the dialog says in the current mode, or null when it has none.</summary>
+    private StatusLine? StatusLineFor(SystemEnvironmentVariable? selected, ColorScheme colorScheme)
+    {
+        if (_mode == Mode.Form)
+        {
+            var text = _formError
+                ?? (_editingName is null
+                    ? string.Format(UiText.Get("EnvVars.NewHint", "New variable in the {0} scope"), ScopeName(_scope))
+                    : UiText.Get("EnvVars.ChangeHint", "Change the value; the name stays"));
+            return new StatusLine(text, _formError is null ? colorScheme.DisabledForeground : colorScheme.Error);
+        }
+
+        if (_mode == Mode.ConfirmDelete && selected is not null)
+        {
+            return new StatusLine(string.Format(UiText.Get("Prompt.DeleteNamed", "Delete \"{0}\"? (y/n)"), selected.Name), colorScheme.Error);
+        }
+
+        if (_mode == Mode.Filter)
+        {
+            return new StatusLine(string.Format(UiText.Get("EnvVars.FilterInput", "Filter: {0}_"), _filter), colorScheme.SelectedFocusedForeground);
+        }
+
+        if (_status.Length > 0)
+        {
+            return new StatusLine(_status, _statusIsError ? colorScheme.Error : colorScheme.DisabledForeground);
+        }
+
+        if (_filter.Length > 0)
+        {
+            return new StatusLine(string.Format(UiText.Get("EnvVars.FilterHint", "Filter: {0}  (Esc shows every variable)"), _filter), colorScheme.DisabledForeground);
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -822,6 +886,11 @@ public class EnvironmentVariablesDialog : Dialog
         {
             var y = ListTop + i;
             var index = first + i;
+            if (!Fits(y))
+            {
+                break;
+            }
+
             if (index >= visible.Count)
             {
                 Put(buffer, 1, y, iw - 2, string.Empty, colorScheme.Foreground, colorScheme.Background);
@@ -830,7 +899,7 @@ public class EnvironmentVariablesDialog : Dialog
 
             var variable = visible[index];
             var highlighted = ReferenceEquals(variable, selected);
-            Put(buffer, 1, y, iw - 2, Fit(variable.Name, NameColumn) + variable.Value,
+            Put(buffer, 1, y, iw - 2, Cut(Cut(Visible(variable.Name), NameColumn - 1).PadRight(NameColumn) + Visible(variable.Value), iw - 2),
                 highlighted ? colorScheme.SelectedFocusedForeground : colorScheme.Foreground,
                 highlighted ? colorScheme.SelectedFocusedBackground : colorScheme.Background);
         }
@@ -840,51 +909,171 @@ public class EnvironmentVariablesDialog : Dialog
     private void DrawForm(IBuffer buffer, int iw, ColorScheme colorScheme, SystemEnvironmentVariable? selected)
     {
         var top = ListTop + ListRows + 1;
+        var valueWidth = iw - 2 - LabelWidth;
         if (_mode == Mode.Form)
         {
-            DrawField(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnName", "Name"), _formName, _field == 0);
-            DrawField(buffer, iw, colorScheme, top + 1, UiText.Get("EnvVars.ColumnValue", "Value"), _formValue, _field == 1);
-            var line = _formError
-                ?? (_editingName is null
-                    ? string.Format(UiText.Get("EnvVars.NewHint", "New variable in the {0} scope"), ScopeName(_scope))
-                    : UiText.Get("EnvVars.ChangeHint", "Change the value; the name stays"));
-            Put(buffer, 1, top + 2, iw - 2, line, _formError is null ? colorScheme.DisabledForeground : colorScheme.Error, colorScheme.Background);
-            return;
+            if (Fits(top))
+            {
+                DrawField(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnName", "Name"), _formName, _field == 0);
+            }
+
+            // The form shows the end of the value, where typing goes; a longer start is marked with "…".
+            var typed = _formValue + (_field == 1 ? "_" : string.Empty);
+            DrawValueRows(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnValue", "Value"), TailLines(typed, valueWidth, ValueRows), _field == 1);
+        }
+        else if (_mode == Mode.Browse && selected is not null)
+        {
+            if (Fits(top))
+            {
+                DrawField(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnName", "Name"), selected.Name, false);
+            }
+
+            // The highlighted value from its start; a value longer than the rows ends with "…".
+            DrawValueRows(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnValue", "Value"), HeadLines(selected.Value, valueWidth, ValueRows), false);
         }
 
-        if (_mode == Mode.ConfirmDelete && selected is not null)
+        StatusLine? line = StatusLineFor(selected, colorScheme);
+        if (line is { } shown && Fits(StatusRow))
         {
-            Put(buffer, 1, top + 2, iw - 2, string.Format(UiText.Get("Prompt.DeleteNamed", "Delete \"{0}\"? (y/n)"), selected.Name), colorScheme.Error, colorScheme.Background);
-            return;
-        }
-
-        if (_mode == Mode.Filter)
-        {
-            Put(buffer, 1, top + 2, iw - 2, string.Format(UiText.Get("EnvVars.FilterInput", "Filter: {0}_"), _filter), colorScheme.SelectedFocusedForeground, colorScheme.Background);
-            return;
-        }
-
-        if (selected is not null)
-        {
-            DrawField(buffer, iw, colorScheme, top, UiText.Get("EnvVars.ColumnName", "Name"), selected.Name, false);
-            DrawField(buffer, iw, colorScheme, top + 1, UiText.Get("EnvVars.ColumnValue", "Value"), selected.Value, false);
-        }
-
-        if (_status.Length > 0)
-        {
-            Put(buffer, 1, top + 2, iw - 2, _status, _statusIsError ? colorScheme.Error : colorScheme.DisabledForeground, colorScheme.Background);
-        }
-        else if (_filter.Length > 0)
-        {
-            Put(buffer, 1, top + 2, iw - 2, string.Format(UiText.Get("EnvVars.FilterHint", "Filter: {0}  (Esc shows every variable)"), _filter), colorScheme.DisabledForeground, colorScheme.Background);
+            Put(buffer, 1, StatusRow, iw - 2, shown.Text, shown.Foreground, colorScheme.Background);
         }
     }
 
     private void DrawField(IBuffer buffer, int iw, ColorScheme colorScheme, int y, string label, string value, bool active)
     {
         Put(buffer, 1, y, LabelWidth, Fit(label + ":", LabelWidth), colorScheme.DisabledForeground, colorScheme.Background);
-        Put(buffer, 1 + LabelWidth, y, iw - 2 - LabelWidth, active ? value + "_" : value,
+        Put(buffer, 1 + LabelWidth, y, iw - 2 - LabelWidth, active ? Visible(value) + "_" : Visible(value),
             active ? colorScheme.SelectedFocusedForeground : colorScheme.Foreground, colorScheme.Background);
+    }
+
+    /// <summary>The value rows under the name row: the label on the first, the lines indented under it. Rows that do not fit are left out.</summary>
+    private void DrawValueRows(IBuffer buffer, int iw, ColorScheme colorScheme, int nameRow, string label, IReadOnlyList<string> lines, bool active)
+    {
+        for (var i = 0; i < ValueRows; i++)
+        {
+            var y = nameRow + 1 + i;
+            if (!Fits(y))
+            {
+                break;
+            }
+
+            Put(buffer, 1, y, LabelWidth, i == 0 ? Fit(label + ":", LabelWidth) : string.Empty.PadRight(LabelWidth), colorScheme.DisabledForeground, colorScheme.Background);
+            Put(buffer, 1 + LabelWidth, y, iw - 2 - LabelWidth, i < lines.Count ? lines[i] : string.Empty,
+                active ? colorScheme.SelectedFocusedForeground : colorScheme.Foreground, colorScheme.Background);
+        }
+    }
+
+    /// <summary>Control characters (a tab or a newline a Linux environment can carry) are shown as spaces, so they cannot break a row.</summary>
+    private static string Visible(string text) =>
+        text.Any(char.IsControl) ? new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray()) : text;
+
+    /// <summary>Clips to <paramref name="width"/>, and ends a cut text with "…" so the cut shows.</summary>
+    private static string Cut(string text, int width) =>
+        width <= 0 || text.Length <= width ? text : text[..(width - 1)] + "…";
+
+    /// <summary>The first <paramref name="maxLines"/> lines of a value; when more follow, the last shown line ends with "…".</summary>
+    internal static List<string> HeadLines(string text, int width, int maxLines)
+    {
+        if (maxLines <= 0)
+        {
+            return [];
+        }
+
+        // One line more than shown tells whether the value is cut, without wrapping the rest of it on every draw.
+        List<string> all = WrapLines(text, width, maxLines + 1);
+        if (all.Count <= maxLines)
+        {
+            return all;
+        }
+
+        List<string> shown = all.Take(maxLines).ToList();
+        shown[^1] = Cut(shown[^1] + "…", width);
+        return shown;
+    }
+
+    /// <summary>The last <paramref name="maxLines"/> lines of a value, so the end is on screen; when earlier text is hidden, the first shown line starts with "…".</summary>
+    internal static List<string> TailLines(string text, int width, int maxLines)
+    {
+        List<string> all = WrapLines(text, width);
+        if (maxLines <= 0)
+        {
+            return [];
+        }
+
+        if (all.Count <= maxLines)
+        {
+            return all;
+        }
+
+        List<string> shown = all.Skip(all.Count - maxLines).ToList();
+        var first = shown[0];
+        shown[0] = first.Length == 0 ? "…" : "…" + first[1..];
+        return shown;
+    }
+
+    /// <summary>
+    /// Breaks <paramref name="text"/> into lines of at most <paramref name="width"/> characters, in one pass: after a space
+    /// (the space is dropped), or after a ';' or ':' (kept, so a path list breaks at its entries). A word longer than a
+    /// line is cut at the width.
+    /// </summary>
+    internal static List<string> WrapLines(string text, int width, int maxLines = int.MaxValue)
+    {
+        text = Visible(text);
+        var lines = new List<string>();
+        if (width <= 0)
+        {
+            return lines;
+        }
+
+        var start = 0;
+        while (lines.Count < maxLines)
+        {
+            while (start < text.Length && text[start] == ' ')
+            {
+                start++;
+            }
+
+            if (start >= text.Length)
+            {
+                break;
+            }
+
+            if (text.Length - start <= width)
+            {
+                lines.Add(text[start..].TrimEnd());
+                break;
+            }
+
+            var cut = -1;
+            var next = -1;
+            for (var j = Math.Min(start + width, text.Length - 1); j > start; j--)
+            {
+                if (text[j] == ' ')
+                {
+                    cut = j;
+                    next = j + 1;
+                    break;
+                }
+
+                if ((text[j] == ';' || text[j] == ':') && j + 1 - start <= width)
+                {
+                    cut = j + 1;
+                    next = j + 1;
+                    break;
+                }
+            }
+
+            if (cut < 0)
+            {
+                cut = start + width;
+                next = cut;
+            }
+
+            lines.Add(text[start..cut].TrimEnd());
+            start = next;
+        }
+
+        return lines;
     }
 
     /// <summary>Breaks <paramref name="text"/> at spaces into at most <paramref name="maxLines"/> lines of <paramref name="width"/>; the last is clipped.</summary>
