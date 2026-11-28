@@ -280,3 +280,73 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 - Run configurations saved with the project and shared by VCS: items 11, 12, 28.
 - Running a script, pytest, coverage and a profiler: present (`r`, `t`, `o`, `PythonToolchain.Coverage` and `Profile`).
 - Debugging a Python script or its tests under debugpy: present (`PythonToolchain.PlanDebug`).
+
+
+#### Survey 4: Visual Studio Code, Eclipse and PyCharm: bookmarks, symbol outline, working sets, local history, workspace trust, Java build tools
+
+Basis: the official documentation, not run-time behaviour. Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, except the Java page, dated 2021-12-10 and therefore possibly out of date), Eclipse from help.eclipse.org ("latest" Platform User Guide pages, which show no date or version), PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Visual Studio was searched for call hierarchy and code metrics (learn.microsoft.com) but no page was read, so nothing in this survey is "seen in" Visual Studio. Surveyed on 2026-11-28 at branch `fix/screen-saver-keys`, commit `7ce9b55a`, edited in the working tree (no branch switch, no commit). "Not found" means a case-insensitive grep of `*.cs` (and `*.resx` for user-visible names) in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing. Item numbers continue after item 60.
+
+Sources (rows marked unverified come from a search result only):
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| PyCharm | Bookmarks: anonymous and mnemonic (0-9, A-Z), lists, files and folders as well as lines, kept per VCS branch | Navigation | https://www.jetbrains.com/help/pycharm/bookmarks.html | 2026.3, 2026-10-15 | Marks that jump back to a place, grouped in lists. The page does not say whether they survive a restart. |
+| Eclipse | Bookmarks view, filterable by working set | Navigation | https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/concepts/cworkset.htm | no date | Known only from the working-set page, which names the view: unverified beyond that mention. |
+| VS Code | Breadcrumbs, Go to Symbol in file (Ctrl+Shift+O), Open Symbol by Name (Ctrl+T), Go to References and Peek | Navigation | https://code.visualstudio.com/docs/editing/editingevolved | 2026-11-25 | A symbol list of the open file and a path bar above the editor; results of references shown inline. The page documents no separate Outline view. |
+| Eclipse | Working sets (resource, Java, help): a named group of elements that limits what views show, what a search covers and what a manual build builds | Solution and projects | https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/concepts/cworkset.htm | no date | A saved subset of a large workspace. New resources are not added to a set automatically. |
+| Eclipse | Local History: a copy of a file at each save, with compare, replace and restore of a deleted file; files only, not folders | Version control | https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/concepts/concepts-17a.htm | no date | A safety net independent of any VCS. The page states no retention limit. |
+| PyCharm | Local History tool window, Recent Changes, Put Label | Version control | https://www.jetbrains.com/help/pycharm/todo-tool-window.html | 2026.3 | Known only from a search snippet and a menu mention: unverified. |
+| VS Code | Workspace Trust: a new folder opens in Restricted Mode; terminal, tasks, debugging, workspace settings that name executables and extensions are held back until the user trusts the folder; a list of trusted folders (a parent trusts its children) | Settings and safety | https://code.visualstudio.com/docs/editing/workspaces/workspace-trust | 2026-11-25 | A prompt before code from an unknown folder runs. |
+| VS Code | Maven explorer (modules, goals, goal history, archetypes, add dependency), Gradle projects view (tasks, pinned and recent tasks, daemons), dependency trees | Build and tasks | https://code.visualstudio.com/docs/java/java-build | 2021-12-10 (old) | Project and task trees for the two Java build tools. |
+| PyCharm | TODO tool window: Project, Current File, Scope Based and Current Changelist tabs, filters, grouping | Diagnostics | https://www.jetbrains.com/help/pycharm/todo-tool-window.html | 2026.3, page dated 2024-03-20 | A list of TODO comments. |
+
+Features considered and skipped: AI agent restrictions in Workspace Trust (covered by the AI research, not a Development studio matter), extension trust levels (the studio has no extensions), Codespaces and Docker auto-trust (no equivalent), Eclipse Java-element local history (needs a Java model the studio does not have), Maven archetype project generation and adding dependencies to `pom.xml` (editing build files; a template feature, low fit), Gradle daemon view (low value), peek windows (an inline second editor; the panels already cover the list of references once item 23 exists), Visual Studio code metrics and call hierarchy (no page read).
+
+**Navigation**
+
+61. **Bookmarks across files, in lists.** Mark a line (or a file) and jump back from a list; the IDEs keep named or numbered marks. Seen in PyCharm (verified), Eclipse (a Bookmarks view, unverified beyond the mention). Partly present: `TextEditorControl` has `ToggleBookmark` and `GoToBookmark` (Ctrl+F2 and F9) for the lines of one open file, and `_bookmarks` is cleared on reload. Not found in `iTerminal.DevelopmentStudio/`: `Bookmark`, `BookmarkStore`. Missing: a list over files, persistence between sessions, numbered marks. Related to item 25 (`BreakpointStore` already persists lines), which suggests the same storage.
+62. **Symbols of the open file (outline, Go to Symbol) and a breadcrumb of the current symbol.** Seen in VS Code (verified: Go to Symbol, breadcrumbs; no separate Outline page). Not found: `DocumentSymbol`, `documentSymbol`, `GoToSymbol`, `Outline` as a panel (the hits for `Outline` are a text-style resource and a map drawing). `Breadcrumb` in `iConsole/Controls` is a path control, not a symbol one. Needs a request on `LspClient`; same dependency as item 23, but it is the smallest of those requests because it needs no cross-file index.
+
+**Solution and projects**
+
+63. **Working sets: show and act on a named subset of a large solution.** Seen in Eclipse (verified). Not found: `WorkingSet` (the hits are the process memory figure in `ProcessService`), `Working set`, `ProjectFilter`. Partly present: the Solution Explorer lists every project found by `DevelopmentWorkspaceScanner`. **Fit: low to medium**, useful for the monorepos the scanner can find.
+64. **Dependency view for Maven and Gradle projects.** Seen in VS Code (the page is from 2021: unverified for current versions). Not found: `dependency:tree`, `dependencies` as a Gradle task, `ProjectReference`, `PackageReference` outside `NuGetManagerDialog`. Partly present: `JavaToolchain` builds, runs, tests and cleans a Maven or Gradle project through `mvn` or `gradle` (or the wrapper), but shows no dependencies.
+65. **Maven goals and Gradle tasks as a list, with history.** Seen in VS Code (2021 page, unverified for current versions). Partly present: `JavaToolchain` runs a fixed goal or task per key. Not found: `tasks --all`, `help:effective-pom`, `Goals`. Overlaps item 11 (user-defined tasks); a list of the project's own tasks is the Java form of it.
+
+**Version control**
+
+66. **Local History: a copy at each save, compare, replace and restore a deleted file.** Seen in Eclipse (verified); PyCharm's Local History is unverified. Not found: `LocalHistory`, `Local history`, `SaveHistory`, `Restore deleted`. `SaveSource` writes the file and keeps no earlier copy. Related to item 37 (gutter marks of changed lines), which compares with Git instead. **Fit: medium**: it protects edits made in the studio's editor (item 26) in a folder that is not under Git.
+
+**Settings and safety**
+
+67. **Workspace trust: ask before the studio builds or runs code of an unknown folder.** Seen in VS Code (verified). Not found in `iTerminal.DevelopmentStudio/`: `Trust`, `Untrusted`, `WorkspaceTrust`; `TrustedHostStore` in `iTerminal.Core` trusts SSH hosts, not folders. Building a project runs its own scripts (MSBuild targets, `setup.py`, Gradle and Maven plugins) and `DevelopmentProcessRunner` starts them without a prompt. **Fit: medium**: a console tool opens unknown folders quickly and the opening of a solution already starts the scanner and language server.
+
+**Improvement opportunities**
+
+68. **Editor bookmark keys that the studio can reach.** Existing: `TextEditorControl` offers Ctrl+F2 (toggle) and F9 (next bookmark) and lists both in its hint line. `DevelopmentStudioDialog.IsEditorKey` hands F5 to F11 to the studio, and F9 is the studio's breakpoint key, so in the studio the editor's Next bookmark (F9) cannot be pressed while its hint is shown, the same pattern as item 22 (Go to line on F5). Read from the source, not run: **finding**, not run-time verified. PyCharm sets a mark with one key and uses another for the list (verified). Benefit: bookmarks in the studio's editor work, or the hint is removed; with item 61 the list could open on a free key.
+69. **Task List of TODO comments with scope and tabs.** Existing: item 36 (see the candidates below). PyCharm offers Project, Current File and Scope Based tabs (verified). **Proposal, unverified**: the studio's Task List was not read in this survey, so no change is proposed beyond item 36.
+
+**Suggested order** (new items only, by value to iTerminal)
+
+1. Item 68: a correction of an existing key clash, no new feature.
+2. Item 61: cross-file bookmarks, built on `BreakpointStore`'s storage.
+3. Item 67: workspace trust prompt before the first build or run of a folder.
+4. Item 66: local history for the studio's editor saves.
+5. Item 62: file symbols, as the first language-server request beyond diagnostics; item 23 follows.
+6. Items 64 and 65 (Maven and Gradle views), then 63.
+
+**Candidates already covered**
+
+- TODO comments list: item 36 (PyCharm's TODO tool window is the same feature; item 69 is the one proposal).
+- References and Peek: item 23.
+- Next and previous error: item 24; per-file bookmarks within one file: present (`TextEditorControl.ToggleBookmark`).
+- Running, testing, cleaning a Maven or Gradle project: present (`JavaToolchain`).
+- Git history and diff outside the studio: present (`GitClientDialog`); local copies of unversioned files are not (item 66).
+
+#### Status after the pull of 2026-11-28 (survey 4)
+
+Re-checked at branch `fix/screen-saver-keys`, commit `7ce9b55a`, by grep of `*.cs` in `iTerminal.DevelopmentStudio/`. Earlier text is not edited.
+
+- Items 1 to 3, 14 to 17, 22, 24: unchanged; `Condition`, `HitCount`, `Logpoint`, `RepeatLast`, `LastRun`, `RerunFailed`, `TestFilter`, `GoToLine`, `NextError` still find nothing.
+- Item 23: unchanged from the earlier status; only `didChange`, `didOpen` and `publishDiagnostics` are used, and `definition` finds nothing.
+- Item 30 (format document): still missing; `FormatDocument` finds nothing.
