@@ -306,7 +306,15 @@ public sealed partial class DotnetSolutionService : IDotnetSolutionService
         return stream.ToArray();
     }
 
-    public IReadOnlyList<DotnetSdk> ListSdks()
+    /// <summary>
+    /// The .NET SDKs on this computer: the ones the PATH's <c>dotnet</c> lists, and the ones in every install folder that holds
+    /// an SDK (<see cref="DotnetInstallations"/>). Runs processes and reads folders, so it is never called on the UI thread.
+    /// </summary>
+    public IReadOnlyList<DotnetSdk> ListSdks() =>
+        DotnetSdk.Merge(ListSdksOnPath().Concat(DotnetInstallations.FindAll()));
+
+    /// <summary>The SDKs the <c>dotnet</c> on the PATH lists: one install's SDKs only. Empty when it cannot be run.</summary>
+    private static IReadOnlyList<DotnetSdk> ListSdksOnPath()
     {
         try
         {

@@ -33,6 +33,7 @@ public class SdkManagerDialog : Dialog
 
     private readonly ISdkManager _manager;
     private readonly Func<IReadOnlyList<DotnetSdk>>? _systemDotNetSdks;
+    private readonly SdkKind? _onlyKind;
     private readonly ConcurrentObservableCollection<SdkRow> _rows = [];
     private readonly ListBox<SdkRow> _listBox;
     private readonly ScrollBar _scrollBar;
@@ -59,12 +60,14 @@ public class SdkManagerDialog : Dialog
 
     /// <param name="manager">The installs and the downloads.</param>
     /// <param name="themeService">The theme.</param>
-    /// <param name="systemDotNetSdks">The .NET SDKs the system has (<c>dotnet --list-sdks</c>). They are listed as installed, though iTerminal does not own them, so they are not offered for download.</param>
-    public SdkManagerDialog(ISdkManager manager, IThemeService themeService, Func<IReadOnlyList<DotnetSdk>>? systemDotNetSdks = null)
+    /// <param name="systemDotNetSdks">The .NET SDKs the system has (<c>dotnet --list-sdks</c> and the install folders). They are listed as installed, though iTerminal does not own them, so they are not offered for download.</param>
+    /// <param name="onlyKind">The kind of SDK the selected project uses: only .NET SDKs for a .NET project, only JDKs for a Java project. Null lists both.</param>
+    public SdkManagerDialog(ISdkManager manager, IThemeService themeService, Func<IReadOnlyList<DotnetSdk>>? systemDotNetSdks = null, SdkKind? onlyKind = null)
         : base(nameof(SdkManagerDialog), themeService)
     {
         _manager = manager;
         _systemDotNetSdks = systemDotNetSdks;
+        _onlyKind = onlyKind;
         Title = UiText.Get("SdkManager.Title", "SDK manager");
 
         var listModel = new ListBoxModel<SdkRow>(_rows)
@@ -274,6 +277,9 @@ public class SdkManagerDialog : Dialog
         }
     }
 
+    /// <summary>Whether the list shows SDKs of this kind: both kinds, unless the dialog was opened for one kind's project.</summary>
+    private bool Shows(SdkKind kind) => _onlyKind is not { } only || only == kind;
+
     /// <summary>The installed SDKs first and then the downloadable ones, for each kind. A publisher that cannot be reached leaves its error, not the installed rows.</summary>
     private async Task<(IReadOnlyList<SdkRow> Rows, string? Error)> ReadRowsAsync(CancellationToken cancellationToken)
     {
@@ -282,14 +288,14 @@ public class SdkManagerDialog : Dialog
         string javaHome = _manager.ActiveJavaHome ?? string.Empty;
 
         // The SDKs iTerminal installed can be removed; the system's are listed as installed and are left alone.
-        var managedDotNet = _manager.InstalledDotNetSdks();
+        var managedDotNet = Shows(SdkKind.DotNet) ? _manager.InstalledDotNetSdks() : [];
         rows.AddRange(managedDotNet.Select(sdk => new SdkRow(SdkKind.DotNet, sdk.Version, UiText.Get("SdkManager.Installed", "Installed"), sdk.Root, null, null)));
         var managedVersions = managedDotNet.Select(sdk => sdk.Version).ToHashSet(StringComparer.Ordinal);
-        var systemDotNet = DotnetSdk.Merge(_systemDotNetSdks?.Invoke() ?? [])
+        var systemDotNet = !Shows(SdkKind.DotNet) ? [] : DotnetSdk.Merge(_systemDotNetSdks?.Invoke() ?? [])
             .Where(sdk => !managedVersions.Contains(sdk.Version))
             .DistinctBy(sdk => sdk.Version, StringComparer.Ordinal);
         rows.AddRange(systemDotNet.Select(sdk => new SdkRow(SdkKind.DotNet, sdk.Version, UiText.Get("SdkManager.Installed", "Installed"), null, null, null)));
-        var installedJdks = _manager.InstalledJdks();
+        var installedJdks = Shows(SdkKind.Jdk) ? _manager.InstalledJdks() : [];
         rows.AddRange(installedJdks.Select(jdk => new SdkRow(
             SdkKind.Jdk,
             jdk.Version,
@@ -298,7 +304,7 @@ public class SdkManagerDialog : Dialog
             jdk.Home,
             null)));
 
-        foreach (SdkKind kind in new[] { SdkKind.DotNet, SdkKind.Jdk })
+        foreach (SdkKind kind in new[] { SdkKind.DotNet, SdkKind.Jdk }.Where(Shows))
         {
             try
             {

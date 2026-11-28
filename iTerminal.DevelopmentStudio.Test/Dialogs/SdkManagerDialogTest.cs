@@ -99,6 +99,25 @@ public class SdkManagerDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task AProjectOfOneLanguageListsOnlyTheSdksOfThatLanguage()
+    {
+        var dotNet = new SdkManagerDialog(Manager(), TestTheme(), onlyKind: SdkKind.DotNet);
+        await ShowAsync(dotNet);
+        await WaitForRowsAsync(dotNet);
+        CollectionAssert.AreEqual(new[] { ".NET SDK 10.0.404", ".NET SDK 11.0.100" },
+            dotNet.ListedRows().Select(row => $"{(row.Kind == SdkKind.DotNet ? ".NET SDK" : "Java JDK")} {row.Version}").ToArray(),
+            "a .NET project lists the .NET SDKs and no JDK");
+
+        var java = new SdkManagerDialog(Manager(), TestTheme(), onlyKind: SdkKind.Jdk);
+        await ShowAsync(java);
+        await WaitForRowsAsync(java);
+        CollectionAssert.AreEqual(new[] { "Java JDK jdk-21.0.13.1+2", "Java JDK jdk-25.0.1+8" },
+            java.ListedRows().Select(row => $"{(row.Kind == SdkKind.DotNet ? ".NET SDK" : "Java JDK")} {row.Version}").ToArray(),
+            "a Java project lists the JDKs and no .NET SDK");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task EnterInstallsTheDownloadUnderTheCursor()
     {
         var (dialog, manager) = await OpenAsync(Manager());

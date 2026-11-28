@@ -2614,11 +2614,20 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         await ShowDialogAsync(manager);
     }
 
-    /// <summary>K: the SDK manager. When it closes, the SDKs and the chosen JDK are read again.</summary>
+    /// <summary>
+    /// K: the SDK manager, for the kind of SDK the selected project uses (.NET or Java; both when the project is another language or none is
+    /// selected). When it closes, the SDKs and the chosen JDK are read again.
+    /// </summary>
     private async Task OpenSdkManagerAsync()
     {
         DotnetSdk? previous = SelectedSdk;
-        var manager = new SdkManagerDialog(_sdkManager, ThemeService, _dotnet.ListSdks)
+        SdkKind? kind = SelectedItem?.Language switch
+        {
+            DevelopmentLanguage.DotNet => SdkKind.DotNet,
+            DevelopmentLanguage.Java => SdkKind.Jdk,
+            _ => null,
+        };
+        var manager = new SdkManagerDialog(_sdkManager, ThemeService, _dotnet.ListSdks, kind)
         {
             Closed = () => RequestSdkReload(previous),
         };
