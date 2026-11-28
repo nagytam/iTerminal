@@ -150,6 +150,32 @@ public class DesktopTest
 
     [TestMethod]
     [Timeout(5000)]
+    public void GetModalChildControl_PrefersAControlThatTakesAllInput_OverAModalAddedAfterIt()
+    {
+        // The screen saver covers the screen and must keep the keys, even when a dialog or popup was attached after it:
+        // the child list is only in draw order, and the last modal used to win, so Escape went to a control that ignored it.
+        var consoleDriver = new Mock<IConsoleDriver>(MockBehavior.Strict);
+        var themeService = new Mock<IThemeService>();
+        var buffer = new MockBuffer(new Size(10, 10));
+
+        var screen = new TestScreen(themeService.Object);
+        var cover = new InputTakingControl(themeService.Object) { IsModal = true };
+        var laterModal = new Control(themeService.Object) { IsModal = true };
+        screen.AddControl(cover);
+        screen.AddControl(laterModal);
+
+        var desktop = new Desktop(consoleDriver.Object, screen, buffer, Enumerable.Empty<IJob>());
+
+        Assert.AreSame(cover, desktop.GetModalChildControl());
+    }
+
+    private sealed class InputTakingControl(IThemeService themeService) : Control(themeService)
+    {
+        public override bool TakesAllInput => true;
+    }
+
+    [TestMethod]
+    [Timeout(5000)]
     public void GetModalChildControl_ReturnsScreen_WhenNoModalChild()
     {
         var consoleDriver = new Mock<IConsoleDriver>(MockBehavior.Strict);

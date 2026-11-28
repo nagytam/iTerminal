@@ -29,6 +29,9 @@ public interface IControl
     /// <summary>True for a control that covers the whole screen while it is shown (the screen saver). Nothing above it is drawn while it is up.</summary>
     bool CoversScreen => false;
 
+    /// <summary>True while a control must receive every key and click, whatever was added to the screen after it (the screen saver).</summary>
+    bool TakesAllInput => false;
+
     Position CursorPosition { get; }
     void AddCommand(ICommand command);
     void SetCommandLogger(ICommandLogger commandLogger);

@@ -54,6 +54,9 @@ public class ScreenSaverOverlay : Control
     /// <summary>The screen saver covers the whole screen while it is shown, so nothing above it is drawn.</summary>
     public override bool CoversScreen => true;
 
+    /// <summary>While it covers the screen it takes every key and click, so nothing added to the screen after it can keep them.</summary>
+    public override bool TakesAllInput => IsActive;
+
     /// <summary>Whether the screen saver is covering the screen now.</summary>
     public bool IsActive
     {
