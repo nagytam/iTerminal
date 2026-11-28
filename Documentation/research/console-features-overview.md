@@ -755,3 +755,69 @@ Survey 8, dated 2026-11-26: LibCon (AutoHotkey) is the only library read. The br
 
 - **Item 136 (find in a log view): built.** `LogView` takes F7 to open an inline find line on its bottom row. Typed characters build the query, Backspace edits it, Enter runs `Find` (an empty query clears the search), and Esc closes the line and keeps the search. The line is an `ITransientOverlayHost`, so Esc in a dialog closes the line first. The two strings are `LogView.FindPrompt` and `Hint.FindStart` in the six resource files. Tests: `iConsole.Test/Controls/LogViewTest.cs`.
 - No other item in this document changed status.
+
+#### Survey 9: Rexx, Ring, Janet and Oberon
+
+Survey 9, dated 2026-11-28: rexxcurses (Rexx), the RogueUtil extension (Ring) and the TermInfos module of the Ulm Oberon library (Oberon). The brief named no libraries, so the scope was the languages no survey covers. Searches for about twenty further languages found no terminal widget library in most of them, and the candidates that were read are listed under "Considered and skipped (Survey 9)", so this survey is short, as Surveys 6, 7 and 8 are. The basis is the docs and README of each library, fetched on 2026-11-28, plus the repository record where one was read; it is not run-time behaviour. Two Rexx and Oberon pages were read only through search snippets or index entries and are marked **unverified**. "Not found" means a grep of `iConsole/` and `iTerminal.Core/` (`--include=*.cs`) on branch `fix/screen-saver-keys` at commit `7ce9b55a`. The highest item is now 163.
+
+| Library | Language | Licence | Date checked | Release (as found) | Survey | Links |
+| --- | --- | --- | --- | --- | --- | --- |
+| rexxcurses | Rexx | Not stated | 2026-11-28 | 2.0, 3 February 2015; no newer release found; no widgets | 9 | [docs](https://rexxcurses.sourceforge.net/doc/index.html), [project](https://rexxcurses.sourceforge.net/) |
+| RogueUtil (Ring extension) | Ring | Not stated | 2026-11-28 | Documented for Ring 1.21 (added in Ring 1.20); ships with Ring; no release date on the page; no widgets | 9 | [docs](https://ring-lang.github.io/doc1.21/usingrogueutil.html) |
+| TermInfos (Ulm Oberon library) | Oberon | Not stated | 2026-11-28 | Revision 1.7, converted to HTML on 9 February 2005; no widgets | 9 | [docs](https://www.mathematik.uni-ulm.de/oberon/0.5/lib/man/TermInfos.html) |
+
+Features of rexxcurses, from its documentation index: a full-screen window, extra windows with borders, reading keys blocking or not with function keys as named tokens, a run-time colour check with eight colours and colour pairs, bold, underline, reverse, blink, dim and standout, an alternate character set with a run-time support check (a character the terminal cannot show is drawn as `#`), cursor visibility, and mouse events with their modifier keys. Features of RogueUtil, from its documentation page: clearing the screen, colours and reset, printing at a position, cursor visibility, key reading with and without waiting, mouse enable and read, window title, a delay, terminal size, and echo on and off. Features of TermInfos: reading the boolean, numeric and string capabilities of the terminal named by `TERM` from the terminfo database. Each library is summarized in our own words.
+
+**Glyphs**
+
+162. **ASCII fallback for box-drawing and symbol glyphs.** *Missing.* `BorderStyle` (`iConsole/Display/BorderStyle.cs:42-47`) maps each style to Unicode box characters, and the one style with no lines is blank; no set of plain characters (`+`, `-`, `|`) is chosen for a terminal that cannot show Unicode. Other glyphs are drawn without a check: the check mark and the submenu arrow of `ContextMenuItem` (see `ui-framework.md`, "Context menus") and the braille frames of `Spinner` (item 71 of the older comparison). Search terms that found nothing in `iConsole/` and `iTerminal.Core/`: `AsciiBorder`, `UseAscii`, `AsciiOnly`, `LineDrawing`, `AcsChar`, `BoxDrawing`, `ITERMINAL_ASCII`. The word `Ascii` appears only in the hex dump of `StreamsDialog` and the image preview of `ScanImageCodec`. **Seen in:** rexxcurses (an alternate character set with a run-time support check, and `#` for a character the terminal cannot show; from its documentation index). TermLineGraphics, a module of the same Ulm library for line graphics on ASCII terminals, is named in its index only (**unverified**). Fits: `BorderStyle` and `BorderGlyphs`, with the glyph choice placed beside the existing `TERM` tests in `AnsiRenderer` (line 41). Priority: medium for a host without a UTF-8 console, low elsewhere.
+
+**Terminal protocol**
+
+163. **Terminal capability lookup from terminfo.** *Missing.* A terminal's abilities are decided from the `TERM` name: `AnsiRenderer.cs:41`, `CursorShape.cs:43`, `SynchronizedOutput.cs:27`, `TerminalFocusReporting.cs:26` and `TerminalSequences.cs:93` each test for `linux` or `dumb` by name, and no capability database is read. Search terms that found nothing: `terminfo`, `TERMINFO`, `TermInfo`, `infocmp`, `setupterm`, `tigetstr`. **Seen in:** TermInfos of the Ulm Oberon library (reads boolean, numeric and string capabilities for the `TERM` name; revision 1.7, 2005; from its documentation page). Fits: `AnsiRenderer` and `TerminalSequences`. Priority: low; the name tests cover the terminals iTerminal meets, and a database would not exist on Windows.
+
+#### Suggested order for Survey 9
+
+1. Item 162 (ASCII fallback): medium for a host without a UTF-8 console. Confirm the problem on such a console before any work, because nothing here has been run.
+2. Item 163 (terminfo lookup): low; only if a terminal is found whose name tests give the wrong answer.
+
+#### Already covered (Survey 9 candidates)
+
+- Alternate character set and line graphics (rexxcurses, TermLineGraphics): Unicode box drawing is built (`BorderStyle`); the plain-character fallback is item 162.
+- Mouse events with modifier keys, drag and release (rexxcurses, RogueUtil): built (`MouseEvent` in `iConsole/Data/MouseEvent.cs`, `ITerminalInputSource.MouseQueue`).
+- Reading keys without waiting, and a key-available check (RogueUtil `kbhit` and `nb_getch`, rexxcurses): built (`KeyboardEventPublisherJob` on `Console.KeyAvailable`; the Posix input job's non-blocking stdin).
+- Named function-key tokens (rexxcurses): built (`ConsoleKey` values).
+- Bold, underline, reverse, blink, dim and standout (rexxcurses, RogueUtil `getANSIColor`): built (`Conxel`).
+- Foreground and background colour pairs (rexxcurses): built (`Conxel`). The run-time check for colour support is item 3, still missing.
+- Cursor visibility (RogueUtil `setCursorVisibility`, rexxcurses): built (`Cursor.IsCursorVisible`, `CursorShape`).
+- Window title (RogueUtil `setConsoleTitle`): built (`TerminalTitleService`).
+- Terminal size (RogueUtil `trows` and `tcols`): built (`ConsoleWindowSizeHelper`, the console drivers).
+- Printing at a position, and setting a character or string there (RogueUtil `printXY`, `setChar`, `setString`; rexxcurses windows): built (`Buffer`, `ConxelString`).
+- Sub-windows and overlays (rexxcurses): built (`Window`, `Popup`).
+- Clearing the screen (RogueUtil `cls`): built (the console driver's clear).
+- Raw, cbreak and echo modes (rexxcurses; RogueUtil `echoon` and `echooff`): built in the Posix input job (raw mode and non-blocking stdin).
+- Delay (RogueUtil `msleep`): not applicable; the jobs pace themselves.
+
+#### Considered and skipped (Survey 9)
+
+- ooRexx nCurses class library (Rexx): a search snippet gives the reference PDF on oorexx.org, edition dated 2022-12-22. The fetch tool could not decode its text, so its class list and whether it has widgets are **unverified**. Not counted.
+- jermbox (Janet, `MorganPeterson/jermbox`): read from its README. It is a Janet module that wraps a fork of Termbox Next; the README lists no widget, menu, list or dialog layer, and the repository was archived on 10 December 2023. Survey 5 skipped the related jtermbox for the same reason. Source: [repository](https://github.com/MorganPeterson/jermbox).
+- A Ring TUI framework of about 7,420 lines, described in a 2026 paper found by search: no name or repository was found, so it is not counted.
+- Dyalog APL: the character interface (TTY) is built into the interpreter, and the Dyalog User Interface is an HTML GUI. No third-party terminal library was found.
+- Lean 4: leansi (terminal output with styling and column layout, not interactive) and lean4-terminal (work in progress, stdout only, ANSI only) are known from search snippets only and are **unverified**; lean-tui is a Rust program, not a library. Not counted.
+- Groovy: no terminal widget library; Groovy code would use a Java library such as Lanterna, which is covered.
+- Prolog and Modula-2: no library found. The curses widget options found are C (CDK) or Perl, both covered.
+- Forth: no library found. STFL is a C widget set (covered), and ForthConsole is not confirmed to have widgets.
+- ReScript and ReasonML: bindings to the JavaScript libraries Ink and OpenTUI, and an OCaml curses binding. These are covered by their originals.
+- Nemerle: TUIKit and Console Framework are .NET libraries written in C#, which is covered.
+- Standard ML: sml_tk is a Tcl/Tk GUI binding.
+- Fennel: runs on Lua, which is covered; no Fennel terminal library was found. Idris and Io: nothing found.
+- Oberon, other modules: TermKeys and Terminals are named in an index only (**unverified**), and OV is a graphical interface.
+
+#### Status after the pull of 2026-11-28
+
+Items 2, 3, 129, 146, 156, 158 and 161 were searched again on branch `fix/screen-saver-keys` at commit `7ce9b55a`. One item changed:
+
+- **Item 129 (terminal progress sequence, OSC 9;4): now built.** `TerminalProgressSequences` (`iConsole/Services/TerminalProgress.cs`) builds the OSC 9;4 sequence, and `TerminalProgressService` (`iConsole/Services/TerminalProgressService.cs`) writes it; `CompositeTaskbarProgress` gives the terminal and the taskbar each update. The built status is in `Documentation/architecture/ui-framework.md` ("Taskbar progress"). Earlier status: missing, which the older comparison and this document still record.
+
+The other items kept their status: item 2 (no `2004h` or `BracketedPaste`), item 3 (no `NO_COLOR`, `COLORTERM`, `38;5` or `38;2`), item 146 (no `1049`), item 156 (`UserData` appears only in path helpers, not on `Control`), item 158 (no insert or overwrite state in the text fields) and item 161 (`OutputEncoding` is set only inside PowerShell scripts run in a child process).

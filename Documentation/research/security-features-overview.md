@@ -845,3 +845,93 @@ These are the new items only, ranked by value to iTerminal.
 - **Item 10 (git commit signature status): still Partly, with the signer added.** `%GS` is read in `GitService` and `GitDriveService`, and `GitCommit.Signer` carries it. Tag signatures and `%GK` remain missing.
 - **Item 5 (.lnk inspector): already built, not changed.** `iConsole.Formats/Services/ShellLinkReader.cs` is wired to the F3 text viewer through `FileToTextConverterService`. The status above (Partly) is right: the info-strip line, the target ID list and the extra-data blocks are still missing.
 - Totals after this change: Partly 16 (item 20 left the list), Built 2 (items 20 and 22), Missing 40.
+
+### Survey 9: an SCAP compliance scanner, a host hardening audit, a Linux allowlisting status, the KeePass and SOPS file headers, the CISA KEV feed and the Rekor transparency log
+
+Surveyed on 2026-11-28 on the branch `fix/screen-saver-keys` at commit `7ce9b55a`. Topics: an SCAP compliance evaluator (OpenSCAP), a host hardening audit (Lynis), an application allowlisting daemon for Linux (fapolicyd), the outer header of a KeePass database (KDBX), the marker of a file encrypted with SOPS, the CISA Known Exploited Vulnerabilities catalogue and the Rekor transparency log. The basis is official documentation (project repositories and their README files, the release records read through the GitHub release API, the KeePass specification pages, the CISA mirror's schema and the Rekor OpenAPI file), not run-time behaviour. "Not found" means a case-insensitive grep of `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.Security/` (`*.cs`) at that commit. The same sweep re-checked items 10, 16, 21, 30, 42, 49 and 50 against their terms and found no change of status.
+
+**Hardening**
+
+59. **SCAP compliance evaluation (OpenSCAP `oscap`).**
+    - Missing: nothing runs SCAP content (an XCCDF benchmark, OVAL definitions or a source data stream) or shows its pass and fail results. Terms: `oscap`, `xccdf`, `OVAL`, `SCAP`, `compliance` (not found). The only `datastream` match is the Docker tar stream, which is unrelated. Item 56 reads one audit setting and does not evaluate a benchmark.
+    - Fits: a runtime tool through `SystemToolRuntimeDependency`, installed by the system's package manager as `FfmpegRuntimeDependency` is. It runs through `IExternalProcessRunner` with a fixed argument list (one profile, with the results written to a file in the data folder), on a background task, and its result is shown as a list in a dialog, in the tool's own terms. The SCAP content is data, and any download of it needs its own pinned digest before it is used. This is the engine a benchmark-style report (security-tools section 3.6) could use.
+    - Seen in: the OpenSCAP README on GitHub, which gives the LGPL-2.1 licence, describes the toolkit as a NIST-certified SCAP 1.2 implementation, and names the `oscap` commands for XCCDF, OVAL, source data streams and OCIL ([OpenSCAP](https://github.com/OpenSCAP/openscap)). The release record shows version 1.4.6, published on 22 October 2026 ([release API](https://api.github.com/repos/OpenSCAP/openscap/releases/latest)).
+    - Size: not estimated in the survey. Effort note: a runtime dependency, a content-pack decision and a results parser.
+    - Not found: `oscap`, `xccdf`, `OVAL`, `SCAP`, `compliance`.
+    - Unverified: whether `oscap xccdf eval` changes nothing on the system (the README was read for its commands, not for side effects, so no read-only claim is made); whether it needs root; the output formats it writes (the README summary did not name ARF); and the digest or signature of SCAP Security Guide content (not checked).
+
+60. **Host hardening audit (Lynis).**
+    - Missing: nothing runs a host hardening audit or reads its report. Terms: `lynis`, `CISOfy`, `lynis-report`, `hardening index` (not found). Items 31 and 56 read single controls, not a whole audit.
+    - Fits: a runtime tool. The release asset follows the `OllamaRuntimeDependency` contract only if GitHub records a digest for it, since an asset without one is refused; otherwise the system's package manager is used through `SystemToolRuntimeDependency`. The audit runs through `IExternalProcessRunner`, and the report it writes is read back and shown as the tool's own warnings and suggestions. The version check that the project page lists as a step of a scan contacts a network service, so it must stay off unless the user asks (security-tools section 5, rule 8). The tool writes its own files, so a test needs a sandbox replacement in `SandboxServices`.
+    - Seen in: the Lynis README on GitHub, which gives the GPL-3.0 licence, describes a security auditing and hardening tool for UNIX-like systems, and names compliance checks for HIPAA, ISO 27001 and PCI DSS ([Lynis](https://github.com/CISOfy/lynis)). The project page names `lynis.log` (technical detail) and `lynis-report.dat` (findings), and the version check ([Lynis project page](https://cisofy.com/lynis/)). The release record shows version 3.1.7, published on 25 June 2026 ([release API](https://api.github.com/repos/CISOfy/lynis/releases/latest)).
+    - Size: not estimated in the survey. Effort note: a runtime dependency, a report reader and a switch for the network check.
+    - Not found: `lynis`, `CISOfy`, `lynis-report`, `hardening index`.
+    - Unverified: whether a full audit needs root; where the two output files go on each system; the layout of `lynis-report.dat`, which the page did not describe; whether the version check can be switched off (not checked).
+
+61. **Linux application allowlisting status (fapolicyd).**
+    - Missing: nothing reads the state of an application allowlisting daemon on Linux. Terms: `fapolicyd`, `allowlist`, `whitelist`, `fanotify` (not found). Item 15 covers Windows application control and item 31 covers SELinux and AppArmor; neither reads this daemon.
+    - Fits: a read-only Linux row in `LinuxSystemProbes`, beside the audit row of item 56, in the System Info dialog. The row shows whether the service runs, which policy is compiled, the result of the rule check (`fapolicyd-cli --check-rules`) and the number of trust entries, each as a fact. The probe calls `fapolicyd-cli` through `IExternalProcessRunner` with a fixed argument list. It never runs the commands that change the trust database (`--file add` and `--update`). "Not installed" and "needs root" are shown as facts.
+    - Seen in: the fapolicyd README on GitHub, which gives the GPL-3.0 licence, the kernel requirement (4.20 or later, with `FANOTIFY_OPEN_EXEC_PERM`), the trust database under `/var/lib/fapolicyd/`, the trust file with SHA-256 entries, first-match-wins rule order, the two shipped policies and the rule check ([fapolicyd](https://github.com/linux-application-whitelisting/fapolicyd)). The release record shows version 2.0.2, published on 14 October 2026 ([release API](https://api.github.com/repos/linux-application-whitelisting/fapolicyd/releases/latest)). The page links a Debian FAQ that says the maintainers are looking for collaborators, so the maintainer should judge the project's upkeep before depending on it.
+    - Size: not estimated in the survey. Effort note: one read-only probe with fixed arguments, beside item 56.
+    - Not found: `fapolicyd`, `allowlist`, `whitelist`, `fanotify`.
+    - Unverified: whether `--check-rules` needs root; whether the status output is stable across versions; the Red Hat documentation, which was read only as search snippets.
+
+**Secrets**
+
+62. **KeePass database header inspector (KDBX).**
+    - Missing: nothing recognises a KeePass database or reads its header. Terms: `kdbx`, `keepass`, `KdfParameters`, `argon2` (not found). The password manager (security-tools section 2) has its own format and does not read KeePass files.
+    - Fits: a pure header reader in `iTerminal.Security`, beside the OpenPGP packet reader and tested in `iTerminal.Security.Test`, shown for `.kdbx` files in the F3 info strip or the properties dialog. The outer header is stored in plain form, so the reader needs no password. It shows the format version, the cipher, the compression flag and the key derivation function with its named parameters, and it stops there: it never asks for the master key, never decrypts the payload and never lists an entry. Test files are generated by the test itself, never a real database.
+    - Seen in: the KDBX layout page on keepass.info, which describes a signature, a version field, a typed outer header, a SHA-256 and an HMAC-SHA-256 of the header, and an encrypted payload ([KDBX](https://keepass.info/help/kb/kdbx.html)). The page says the header hashes protect integrity, not secrecy. The KDBX 4.1 changes page says 4.1 came with KeePass 2.48 and points to a separate complete specification ([KDBX 4.1](https://keepass.info/help/kb/kdbx_4.1.html)).
+    - Size: not estimated in the survey. Effort note: a pure parser with binary test vectors.
+    - Not found: `kdbx`, `keepass`, `KdfParameters`, `argon2`.
+    - Unverified: the header field numbers and byte layout, which were read from the summary of the layout page and must be checked against the full specification; the header format of the older KDBX versions (not read).
+
+63. **SOPS encrypted-file marker (SOPS).**
+    - Missing: nothing recognises a file encrypted with SOPS. Terms: `sops`, `getsops`, `ENC\[` (not found).
+    - Fits: a read-only hint in the F3 info strip for YAML, JSON, ENV and INI files, from a pure detector in `iTerminal.Security`. It reports that the file is SOPS-encrypted and lists the key services named in its metadata (age, PGP and the cloud key services), and never shows a decrypted value. It never decrypts, never calls a key service and never uses a key. The detector needs the metadata block's key name first (see Unverified).
+    - Seen in: the SOPS README on GitHub, which gives the MPL-2.0 licence, the file formats (YAML, JSON, ENV, INI and binary) and the key services (age, PGP, AWS KMS, GCP KMS and Azure Key Vault) ([SOPS README](https://raw.githubusercontent.com/getsops/sops/main/README.rst)). The release record shows version v3.13.3, published on 23 July 2026 ([release API](https://api.github.com/repos/getsops/sops/releases/latest)). The docs overview links to its usage pages and does not name the block ([SOPS docs](https://getsops.io/docs/)).
+    - Size: not estimated in the survey. Effort note: a pure detector with tests on sample text.
+    - Not found: `sops`, `getsops`, `ENC\[`.
+    - Unverified: the name of the metadata block and its fields, which the pages read did not show; the `ENC[...]` value form, which comes from a search snippet only.
+
+**Scanning**
+
+64. **Known-exploited vulnerability flag (CISA KEV feed).**
+    - Missing: no finding carries a signal for whether a vulnerability is known to be exploited. Terms: `known_exploited`, `KEV`, `cisa`, `cveID`, `dateAdded` (not found). The package check of security-tools section 3.6 has no such field, and item 14 is the image scan.
+    - Fits: a data file in the data folder, read by a service in `iTerminal.Core/Services/` and matched to findings by CVE ID. A match shows the listing date and the due date as facts, never a severity. The file changes whenever the catalogue does, so it cannot use the pinned size and hash of the Whisper pack (`VerifiedDownload`). A fetch is therefore a decision for the maintainer (for example, the git blob hash that the repository's API gives, or a signed copy). Any fetch is opt-in and sends no local data, and the file is checked against the repository's JSON schema before it is used.
+    - Seen in: the cisagov/kev-data repository, which states that the data is CC0 and mirrors the JSON and CSV files and a schema file, updated whenever the catalogue is ([kev-data](https://github.com/cisagov/kev-data)). The schema requires the top-level fields `catalogVersion`, `dateReleased`, `count` and `vulnerabilities`, and each entry's `cveID`, `vendorProject`, `product`, `vulnerabilityName`, `dateAdded`, `shortDescription`, `requiredAction` and `dueDate` ([schema](https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities_schema.json)). The latest commit on the repository is dated 28 November 2026 ([commits](https://api.github.com/repos/cisagov/kev-data/commits?per_page=1)).
+    - Size: not estimated in the survey. Effort note: a data service and a download decision.
+    - Not found: `known_exploited`, `KEV`, `cisa`, `cveID`, `dateAdded`.
+    - Unverified: whether every field of the mirror matches the cisa.gov feed (not compared); the catalogue's entry count (search results disagreed, so no count is given).
+
+**Signatures and provenance**
+
+65. **Online transparency-log lookup (Rekor).**
+    - Missing: nothing asks a public transparency log whether an artifact was logged. Terms: `rekor`, `index/retrieve`, `transparency log`, `log/entries` (not found). `PublisherSignatureService` reads a `.bundle` file offline and reports sigstore as found and not checked. Item 38 is the offline bundle check; this item is its online counterpart.
+    - Fits: an opt-in lookup beside the publisher-signature result (`iTerminal.Core/Services/Checksums/PublisherSignatureService.cs`), run on a background task. Only the SHA-256 of the file is sent, after a y/n in the footer that names the request, as the VirusTotal lookup does (security-tools section 2). The lookup is two calls: a search by hash returns entry IDs, and a fetch by ID returns the entry. The result is a fact ("logged, with its index"), not a verdict on the file. Tests replace the network with a sandbox service.
+    - Seen in: the Rekor OpenAPI file, which lists the search at `/api/v1/index/retrieve` (POST, with a hash field, returning an array of entry IDs) and the entry fetch at `/api/v1/log/entries/{entryUUID}` (GET) ([openapi](https://raw.githubusercontent.com/sigstore/rekor/main/openapi.yaml)). The README gives the Apache-2.0 licence and describes a transparency log for software supply chains ([Rekor](https://github.com/sigstore/rekor)). The release record shows version v1.6.5, published on 22 November 2026 ([release API](https://api.github.com/repos/sigstore/rekor/releases/latest)).
+    - Size: not estimated in the survey. Effort note: two calls, a consent dialog and a sandbox replacement.
+    - Not found: `rekor`, `index/retrieve`, `transparency log`, `log/entries`.
+    - Unverified: the address of the public instance and its rate limits (not checked); the content of an entry (not read); what a hash query reveals to the log operator (not checked).
+
+**Suggested order**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. KeePass header inspector (62): a pure reader with no network use, and the file is common in a file manager.
+2. SOPS marker (63): the same kind of pure detector, once the metadata block is verified.
+3. fapolicyd status (61): one read-only Linux row beside item 56.
+4. KEV flag (64): useful for triage, once the download decision is made.
+5. Lynis audit (60): a read-only report with an opt-in network check, and a packaging decision first.
+6. OpenSCAP evaluation (59): the largest runtime dependency, with a content pack to pin.
+7. Rekor lookup (65): an outward call that needs the consent dialog before it is built.
+
+**Already covered, or considered and not added**
+
+- gitleaks and other secret scanners: the secret scanner is proposed in security-tools section 3.4, and the choice of scanner is the maintainer's, so no item is added and the tool was not researched here.
+- Sigma-based log hunting (Hayabusa and Chainsaw): overlaps item 8, which covers the same rule format. Not researched in this survey.
+- ML-KEM: belongs with item 3 (survey 1). Not researched in this survey.
+- Package vulnerability check and image scan: security-tools section 3.6 and item 14. Item 64 adds a second signal to the same check.
+- Offline Sigstore bundle check: item 38. Item 65 is the online counterpart.
+- Benchmark-style report: security-tools section 3.6. Items 59 and 60 are candidate engines for it.
+- Query-based inventory tools such as osquery: not researched in this survey.
