@@ -112,4 +112,13 @@ public class SystemSettingsValidatorTest
         Assert.IsNotNull(SystemSettingsValidator.ValidateVariableValue("a\nb", windows: true));
         Assert.IsNotNull(SystemSettingsValidator.ValidateVariableValue(null, windows: true));
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void AWindowsValueStopsAtTheRegistryLimit()
+    {
+        Assert.IsNull(SystemSettingsValidator.ValidateVariableValue(new string('x', SystemSettingsValidator.MaxWindowsValueLength), windows: true));
+        Assert.IsNotNull(SystemSettingsValidator.ValidateVariableValue(new string('x', SystemSettingsValidator.MaxWindowsValueLength + 1), windows: true));
+        Assert.IsNull(SystemSettingsValidator.ValidateVariableValue(new string('x', SystemSettingsValidator.MaxWindowsValueLength + 1), windows: false), "Linux has no limit");
+    }
 }
