@@ -935,3 +935,114 @@ These are the new items only, ranked by value to iTerminal.
 - Offline Sigstore bundle check: item 38. Item 65 is the online counterpart.
 - Benchmark-style report: security-tools section 3.6. Items 59 and 60 are candidate engines for it.
 - Query-based inventory tools such as osquery: not researched in this survey.
+
+### Survey 10: a read-only host query tool, CVSS v4.0 scoring, the EPSS score, an X.509 linter, OpenSSH certificates, APK signing blocks, DMARC aggregate reports and an infrastructure-as-code scanner
+
+Surveyed on 2026-11-29 on the branch `docs/review-agents-refresh` at commit `eb72e733`. Topics: a query tool that exposes operating-system state as SQL tables (osquery), the CVSS v4.0 severity specification, the EPSS exploit-prediction estimate, an X.509 certificate linter (zlint), OpenSSH certificates, the APK signing block, DMARC aggregate reports (RFC 9990) and an infrastructure-as-code scanner (Checkov). The basis is official documentation (project repositories and their README files, release records read through the GitHub API, the osquery and FIRST pages, the Android source pages, the RFC Editor, the OpenBSD manual and the OpenSSH commit record), not run-time behaviour. "Not found" means a case-insensitive grep of `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.Security/` (`*.cs`) at that commit. The same sweep re-checked items 1, 3, 4, 5, 6, 9, 10, 16, 20, 21, 22, 25, 30, 38, 42, 49, 50, 62, 63, 64 and 65 against their terms and found no change of status, so no status line was added. The OpenSSH `PROTOCOL.certkeys` text could not be fetched, so item 70 says so.
+
+**Inventory**
+
+66. **Read-only host query (SQL over operating-system tables, osquery).**
+    - Missing: nothing exposes running processes, listening sockets, accounts or loaded modules as tables that can be queried in one place. `SqliteViewerDialog` and `SqlQueryArray` query SQLite files, not the host. Terms: `osquery`, `osqueryi` (not found).
+    - Fits: a read-only probe through `IExternalProcessRunner` that runs `osqueryi` with a fixed, `SELECT`-only query chosen from a list built into the app, with the rows shown in the grid of `SqliteViewerDialog`. The program comes from `SystemToolRuntimeDependency` through `SystemPackageInstallPlan`, as the other system tools do, once the package name for each manager is checked. A query on a table that needs a column (the `file` table, for example) must name that column, because without one the query walks every mounted file system.
+    - Seen in: the osquery README on GitHub, which lists Linux, macOS and Windows and describes the operating system as a relational database queried with SQL ([osquery](https://github.com/osquery/osquery)). The SQL introduction on the stable documentation, which says that the statements are in practice `SELECT`, that `INSERT`, `UPDATE`, `DELETE` and `ALTER` are accepted but do nothing on the built-in tables, and that some tables need a column condition ([SQL introduction](https://osquery.readthedocs.io/en/stable/introduction/sql/)). The release record shows version 5.24.1, published 29 October 2026 ([release API](https://api.github.com/repos/osquery/osquery/releases/latest)). The licence entry on GitHub reads "Other"; the LICENSE file says contributions are licensed under Apache-2.0 or GPL-2.0-only ([licence API](https://api.github.com/repos/osquery/osquery/license)), so the licence that applies to a distributed binary is not settled here.
+    - Size: not estimated in the survey. Effort note: a runtime tool and a fixed list of queries, after the licence reading above.
+    - Not found: `osquery`, `osqueryi`.
+    - Unverified: the package name for each package manager (not checked); whether table names and output are stable across releases (not checked); the documentation page names no version, so the stable page may describe an older release than 5.24.1.
+
+**Scoring**
+
+67. **CVSS v4.0 vector reader and base score.**
+    - Missing: no CVSS vector is read and no score is computed, so a finding from a scanner (items 14 and 25) or a known-exploited entry (item 64) cannot show the metrics behind its severity. Terms: `cvss`, `CVSS:`, `base score`, `vector string`, `severity score` (none found).
+    - Fits: a pure parser and scorer in `iConsole` (or `iTerminal.Security`, beside the rules for other findings), used by the SARIF and image-scan views when a result names a vector, and shown as the metric list with its score. The score is a severity indicator that the specification derives from the metrics. The base metrics are assigned by the publisher or an analyst, so the line must say whose values they are. Environmental values come from the user and are labelled as the user's.
+    - Seen in: the FIRST CVSS v4.0 specification, document version 1.2, whose version history gives 1 November 2023 for version 1.0, 9 November 2023 for 1.1 and 18 June 2024 for 1.2 ([CVSS v4.0](https://www.first.org/cvss/v4-0/specification-document)). The page gives the vector prefix `CVSS:4.0/`, eleven base metrics in three impact groups, four metric groups (base, threat, environmental and supplemental), and says that qualitative ratings are optional.
+    - Size: not estimated in the survey. Effort note: a pure function; the scoring tables must be read from the full specification before a build.
+    - Not found: `cvss`, `CVSS:`, `base score`, `vector string`, `severity score`.
+    - Unverified: the scoring formula and its lookup tables (the summary did not give them and the full text was not read); the reference vectors for tests (a calculator from NVD was seen in a search result and was not used).
+
+68. **EPSS exploit-probability lookup.**
+    - Missing: no finding carries an estimate of how likely a vulnerability is to be exploited, so the known-exploited flag (item 64) is the only exploitation signal proposed. Terms: `epss`, `exploit prediction`, `exploitability` (none found).
+    - Fits: a data source beside item 64, read by a service in `iTerminal.Core/Services/`, matched by CVE ID and shown with its date as a fact ("estimated 30-day probability on this date"). Two routes exist, and the choice is the maintainer's: an opt-in request for the CVE IDs in a finding (only the IDs leave the machine), or a daily CSV that falls under the download decision of item 64, with no pinned size. The number is a model's estimate and never a verdict on the machine.
+    - Seen in: the FIRST EPSS page, which says the model estimates the probability that a published CVE will be exploited in the wild within the next 30 days, gives scores from 0 to 1 with a percentile, says scores are published daily for every CVE, and names a CSV download, an API and a GitHub repository ([EPSS](https://www.first.org/epss/)). The page names no licence or terms of use. A search summary cites a critical note from the CMU SEI that the model's operational details are not open to the public, so the published figures are the only thing to rely on (search summary only, not fetched).
+    - Size: not estimated in the survey. Effort note: a lookup or a data file, as item 64, plus one display line.
+    - Not found: `epss`, `exploit prediction`, `exploitability`.
+    - Unverified: the current model version and its date (the model page did not load, and a search summary gave version 4 with a March 2025 date); the API address and its rate limits (not read in full); the licence of the published data (not stated on the page).
+
+**Certificates**
+
+69. **X.509 certificate linter (zlint, RFC 5280 and Web PKI rules).**
+    - Missing: the certificate view shows the fields of a certificate but reports no rule findings, and `CertificateReader` in `iConsole/Certificates/` checks no rule of the profile. Terms: `zlint`, `RFC 5280`, `Baseline Requirements`, `lint` (the only hit is the syntax highlighter in `iConsole/Helper/SyntaxHighlighter.cs`, which is not a check).
+    - Fits: either a runtime tool (zlint is a Go program, installed through the GitHub release route of `OllamaRuntimeDependency` if GitHub records a digest for the asset, which was not checked), or a managed subset of its rules in `iConsole/Certificates` beside `CertificateReader`, each finding shown with its rule name and the standard it cites. A finding says that the certificate breaks a stated rule, not that it is unsafe or untrusted.
+    - Seen in: the zlint README on GitHub, which gives the Apache-2.0 licence, describes an X.509 certificate linter focused on Web PKI, and names RFC 5280, the CA/Browser Forum Baseline Requirements (version 1.4.8), the EV guidelines and other standards. It also lints PEM certificate revocation lists and needs Go 1.16 or later ([zlint](https://github.com/zmap/zlint)). The release record shows version 3.7.3, published 1 November 2026 ([release API](https://api.github.com/repos/zmap/zlint/releases/latest)).
+    - Size: not estimated in the survey. Effort note: a runtime tool is the smaller start; a managed rule set is a rule-by-rule effort.
+    - Not found: `zlint`, `RFC 5280`, `Baseline Requirements`, `lint`.
+    - Unverified: whether GitHub records a digest for zlint's release assets (not checked); the number of rules and their names (not read).
+
+70. **OpenSSH certificate reader (user and host certificates, `-cert.pub`).**
+    - Missing: nothing reads an OpenSSH certificate. `TrustedHostStore` records SSH host keys by their hash, and a certificate's key type (the `-cert-v01@openssh.com` forms) matches nothing. Terms: `cert-authority`, `principals`, `ssh-ed25519-cert`, `ssh-rsa-cert`, `-cert.pub` (none found); `valid before` matches only the X.509 status text in `CertificateFormatter`.
+    - Fits: a pure parser in `iTerminal.Security`, beside `OpenPgpSignatureReader`, for a `-cert.pub` file or the certificate in a key line. The F3 view or the info strip shows the key ID, the principals, the validity window and the critical options and extensions as facts. A certificate that is valid by its own dates is not thereby trusted: trust comes from the CA key the user has chosen, which is the rule that publisher signatures already follow. It sits beside the SSH key inspector in security-tools section 3.4.
+    - Seen in: the `ssh-keygen` manual on the OpenBSD site, which describes the `-V` validity syntax (absolute times, relative times, `always` and `forever`, and seconds since the epoch written as a hex number), the `critical:` and `extension:` forms, and the named options such as `force-command` and `source-address` and the named extensions such as `permit-pty` ([ssh-keygen](https://man.openbsd.org/ssh-keygen)). The protocol document `PROTOCOL.certkeys` in the OpenSSH repository, whose last commit to it is dated 7 May 2025 ([commit record](https://api.github.com/repos/openssh/openssh-portable/commits?path=PROTOCOL.certkeys&per_page=1)). Its text could not be fetched; the field list was taken from search snippets of older mirror copies only.
+    - Size: not estimated in the survey. Effort note: a binary parser with test vectors kept as text in the test project, not made at test time.
+    - Not found: `cert-authority`, `principals`, `ssh-ed25519-cert`, `ssh-rsa-cert`, `-cert.pub`.
+    - Unverified: the field order and the binary encoding of a certificate (the protocol text was not read in full, so the search-snippet field list stands only as a lead); whether the format changed after the 2025 commit (not checked).
+
+**Packages**
+
+71. **APK signing-scheme reader (the v2, v3 and v4 blocks).**
+    - Missing: no reader for the APK signing block. APK files are handled as ZIP archives (`ArchiveDriveService` and `ArchiveExtractionService`), so the signing scheme of a package is never shown. Terms: `APK Sig Block`, `0x7109871a`, `SigningBlock`, `AndroidManifest`, `classes.dex` (none found). The word `apk` also matches the Alpine package manager name in `SystemPackageInstallPlan`, which is not a reader.
+    - Fits: a pure reader in `iConsole.Formats/Services`, beside the ZIP handling: it finds the signing block before the central directory by its 16-byte magic, lists the block IDs, and reports which schemes are present as facts (for example "v2 block present, no v3 block"). A v4 signature is in a separate `.idsig` file beside the package, so the reader also looks there. Checking the digests is a separate step, and the verdict says "present", not "valid".
+    - Seen in: the Android APK signature scheme v2 page on source.android.com, which places the signing block directly before the ZIP central directory, names the 16-byte magic "APK Sig Block 42", gives the v2 block ID 0x7109871a, and says that APKs need a v1 (JAR) signature to install on Android 6.0 and older ([APK v2](https://source.android.com/docs/security/features/apksigning/v2)). The v3 page, which gives the v3 block ID and describes v4 as a separate `.idsig` file, was seen in a search snippet only ([APK v3](https://source.android.com/docs/security/apksigning/v3)).
+    - Size: not estimated in the survey. Effort note: a pure reader beside the ZIP code; no network use.
+    - Not found: `APK Sig Block`, `0x7109871a`, `SigningBlock`, `AndroidManifest`, `classes.dex`.
+    - Unverified: the v3 and v4 block layouts (search snippet only); the layout of the ID-value pairs inside the block (not read); how a v1-only package is recognised (not checked).
+
+72. **DMARC aggregate report reader (RFC 9990).**
+    - Missing: nothing reads a DMARC aggregate report, the XML file that a receiving mail server sends to a domain owner. The receiver's `Authentication-Results` line (item 13) is the only DMARC text the app reads. Terms: `dmarc` (the only hit is a comment in `AuthenticationResultsReader`), `aggregate report`, `feedback report`, `policy_published`, `report_metadata`, `rfc 9990`, `rfc 7489` (none found).
+    - Fits: a pure XML reader in `iConsole.Formats/Services`, beside `AuthenticationResultsReader`, shown in the F3 text view for an XML file whose root is `feedback` in the DMARC namespace. It lists each record's source address, message count, disposition and the DKIM and SPF results, as the report's own figures. A report is what the receiver says it saw, so the verdict follows the rule of item 13.
+    - Seen in: RFC 9990, "Domain-based Message Authentication, Reporting, and Conformance (DMARC) Aggregate Reporting", published May 2026 as a Standards Track document, which obsoletes RFC 7489. It defines an XML report whose root is `feedback`, with the sections `report_metadata`, `policy_published` and one or more `record` entries, an XML schema in Appendix A and a sample report in Appendix B ([RFC 9990](https://www.rfc-editor.org/rfc/rfc9990.html)).
+    - Size: not estimated in the survey. Effort note: a pure XML parser, and the schema makes test files easy to write.
+    - Not found: `dmarc` (comment only), `aggregate report`, `feedback report`, `policy_published`, `report_metadata`, `rfc 9990`, `rfc 7489`.
+    - Unverified: how the reports are packed in mail attachments (compressed or not; not read); the element names below the top-level sections (read from the page summary, not from the schema).
+
+**Scanning**
+
+73. **Infrastructure-as-code misconfiguration scan (Checkov, on demand).**
+    - Missing: nothing checks Terraform, CloudFormation, Kubernetes, Dockerfile or CI workflow files for misconfiguration. Terms: `checkov`, `bridgecrew`, `prisma`, `IaC`, `infrastructure as code`, `tfsec`, `kics` (none found). `terraform` and `dockerfile` match only the syntax highlighter.
+    - Fits: an external program through `IExternalProcessRunner` with a fixed argument list, run on a background task over a folder the user picks, with the findings in a list and, if Checkov's output allows it, the SARIF reader of item 25. Checkov is a Python package, and the installation rule in `runtime-dependencies.md` names only system package managers (winget, Homebrew, apt-get, dnf, zypper, pacman and apk), so a pip route is a new install plan for the maintainer to decide. Its README says that a call to the Prisma Cloud API adds links to remediation guides, and that `--skip-download` turns the call off. That call must be off by default and named in the dialog (security-tools section 5, rule 8).
+    - Seen in: the Checkov README on GitHub, which gives the Apache-2.0 licence and lists the formats it scans (Terraform and its plan and JSON forms, OpenTofu, CloudFormation, SAM, Kubernetes, Helm, Kustomize, Dockerfile, Serverless, Ansible, Bicep, OpenAPI, ARM and CI workflow files), the install routes (pip, Homebrew and Docker) and the Python range 3.10 to 3.13 ([Checkov](https://github.com/bridgecrewio/checkov)). The release record shows version 3.4.11, published 25 November 2026 ([release API](https://api.github.com/repos/bridgecrewio/checkov/releases/latest)).
+    - Size: not estimated in the survey. Effort note: a runtime tool with a new install route and a network switch.
+    - Not found: `checkov`, `bridgecrew`, `prisma`, `IaC`, `infrastructure as code`, `tfsec`, `kics`.
+    - Unverified: Checkov's output formats (the README summary did not name SARIF or JSON); the Homebrew formula name (not checked); whether a run with `--skip-download` makes any other network call (not checked).
+
+**Suggested order**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. APK signing-scheme reader (71): a pure reader beside the ZIP code, for a file type the panels already open.
+2. CVSS v4.0 vector and score (67): a pure function that gives the findings of items 14, 25 and 64 their metrics.
+3. OpenSSH certificate reader (70): a pure parser beside the SSH key inspector of security-tools 3.4, once the protocol text is read.
+4. DMARC aggregate report reader (72): a pure XML parser beside the Authentication-Results reader.
+5. zlint certificate lint (69): a runtime tool is the smaller start, and the rule set is the larger effort.
+6. EPSS lookup (68): waits on the download decision in item 64.
+7. osquery read-only query (66): a runtime tool, once the licence reading and the package names are checked.
+8. Checkov scan (73): needs an install route beyond the listed managers, and a default-off network switch.
+
+**Already covered, or considered and not added**
+
+- Secret scanners such as gitleaks: security-tools 3.4 (the scanner choice is the maintainer's).
+- Trivy and the container image scan: item 14. Checkov scans files, not images, so it is not a duplicate of item 14.
+- SARIF output: item 25. Checkov and zlint are sources of SARIF-shaped results, and item 25 is the shared reader.
+- Known-exploited flag: item 64. EPSS (item 68) is a second signal for the same CVE IDs.
+- Sigstore and Rekor: items 38 and 65.
+- Authentication-Results and DMARC: item 13 reads the receiver's recorded result; item 72 reads the report the receiver sends, a different file.
+- Package vulnerability check (OSV): security-tools 3.6.
+- Lynis and OpenSCAP: items 60 and 59.
+- Hayabusa and Chainsaw (Sigma-based log hunting): item 8 covers the rule format. Not researched in this survey.
+- ML-KEM and SLH-DSA: item 3 is the place for the post-quantum signature work. Not researched in this survey.
+- A PKCS#10 certificate request reader: the grep found no request term in the code (`certificate request`, `CERTIFICATE REQUEST`, `PKCS#10`). Not researched in this survey; a candidate for a later one.
+- Hadolint (a Dockerfile linter): Checkov (item 73) covers Dockerfiles. Not researched in this survey.
+- OpenSSF Scorecard for the git drive: not researched in this survey; it reads repository metadata over the network, which needs its own consent decision.
+- The age file header: security-tools 3.4 lists age interop. A header reader is not researched in this survey.
+- DMARC RFC 7489: superseded by RFC 9990, so RFC 9990 is the source of item 72.
+
+Totals after this survey: 73 items. Partly: 16. Built: 2 (items 20 and 22). Missing: 55, of which items 66 to 73 are the new ones.

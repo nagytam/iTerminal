@@ -821,3 +821,74 @@ Items 2, 3, 129, 146, 156, 158 and 161 were searched again on branch `fix/screen
 - **Item 129 (terminal progress sequence, OSC 9;4): now built.** `TerminalProgressSequences` (`iConsole/Services/TerminalProgress.cs`) builds the OSC 9;4 sequence, and `TerminalProgressService` (`iConsole/Services/TerminalProgressService.cs`) writes it; `CompositeTaskbarProgress` gives the terminal and the taskbar each update. The built status is in `Documentation/architecture/ui-framework.md` ("Taskbar progress"). Earlier status: missing, which the older comparison and this document still record.
 
 The other items kept their status: item 2 (no `2004h` or `BracketedPaste`), item 3 (no `NO_COLOR`, `COLORTERM`, `38;5` or `38;2`), item 146 (no `1049`), item 156 (`UserData` appears only in path helpers, not on `Control`), item 158 (no insert or overwrite state in the text fields) and item 161 (`OutputEncoding` is set only inside PowerShell scripts run in a child process).
+
+#### Survey 10: cobol-ncurses-lib (COBOL), SWI-Prolog tty (Prolog) and Leansi (Lean 4)
+
+Survey 10, dated 2026-11-29: cobol-ncurses-lib (COBOL), the `tty` library of SWI-Prolog (Prolog) and Leansi (Lean 4). The brief named no libraries, so the scope was the languages no survey covers. About fifteen searches (COBOL, FreeBASIC, Lean 4, J, Prolog, Idris 2, Forth, C3, Ceylon, PureBasic, Squeak, Wren, Chapel, Liberty BASIC and AutoIt, and one for new 2026 frameworks) found few usable libraries, so only three could be read. That is short of the six to ten the brief asks for. The languages with a terminal library that is not yet covered look exhausted, and the candidates that were found are listed under "Considered and skipped (Survey 10)". The basis is the docs and README of each library, fetched on 2026-11-29, plus the repository record where one was read; it is not run-time behaviour. "Not found" means a grep of `iConsole/` and `iTerminal.Core/` (`--include=*.cs`) on branch `docs/review-agents-refresh` at commit `eb72e733`. No new item was found, so the highest item stays 163.
+
+| Library | Language | Licence | Date checked | Release (as found) | Survey | Links |
+| --- | --- | --- | --- | --- | --- | --- |
+| cobol-ncurses-lib | COBOL | MIT (per the README) | 2026-11-29 | No release or tag shown; no commit date shown; the README says the project is migrating from an older repository and is unstable | 10 | [GitHub](https://github.com/luismr/cobol-ncurses-lib) |
+| SWI-Prolog `tty` library | Prolog | Not stated on the page | 2026-11-29 | No release date; the manual page footer names SWI-Prolog 11.1.0, which is the version of the site, not confirmed as the version the page describes | 10 | [manual](https://www.swi-prolog.org/pldoc/man?section=tty) |
+| Leansi | Lean 4 | The sidebar says Apache-2.0 and the README badge says GPL-3.0, so the licence is **unverified** | 2026-11-29 | v1.2.0 (the version badge links to the tag; the tag date is not shown); no commit date shown | 10 | [GitHub](https://github.com/schergen-org/Leansi) |
+
+Features of cobol-ncurses-lib, from its repository page: COBOL bindings for the ncurses library, terminal-based UI support in COBOL, and GNU COBOL compatibility. The page lists no windows, menus, forms, input fields, colours or mouse support. Features of the SWI-Prolog `tty` library, from its manual page: `tty_get_capability/3` (a named terminal capability, cached; it fails when the capability is missing), `tty_goto/2` (moves the cursor), `tty_put/2` (writes a capability string with padding) and `tty_size/2` (rows and columns, also on the Windows console). The termcap predicates are Unix-only, and the page says the Windows console takes ANSI escape sequences. The page lists no menu, window, list or field predicate. Features of Leansi, from its repository page: composable styling, colour fallback to ANSI 16, 256 or RGB colours, alignment, table-like layouts, boxes, trees, progress bars and terminal capability detection. It is output only and has no input widgets. Each feature is summarized in our own words.
+
+**New items.** None. Each feature of the three libraries is either already built or already an item in this document (see the list below).
+
+#### Suggested order for Survey 10
+
+No new item, so no order is suggested. Item 163 gains a second library (SWI-Prolog), which does not change its priority.
+
+#### Already covered (Survey 10 candidates)
+
+- Named capability lookup (SWI-Prolog `tty_get_capability/3`, which reads termcap rather than terminfo): item 163, still missing.
+- Colour fallback to 16, 256 or RGB colours, and terminal capability detection (Leansi): item 3, still missing.
+- Terminal size (`tty_size/2`): built (`ConsoleWindowSizeHelper`, the console drivers).
+- Cursor movement and writing a capability string (`tty_goto/2`, `tty_put/2`): built (the drivers position each cell with `CSI row;col H`, `SystemConsoleDriver`).
+- Progress bars (Leansi): built (`ProgressBar`, `ProgressGroup`).
+- Tables, boxes and trees (Leansi): built (`Table<T>`, `BorderStyle`, `TreeView`).
+- Composable styled text (Leansi): built (`ConxelString`, `Conxel`).
+- Bindings to ncurses (cobol-ncurses-lib): not applicable; iConsole draws its own cells and has no ncurses dependency.
+
+#### Considered and skipped (Survey 10)
+
+- Micro Focus COBOL Panels (COBOL): the vendor documentation returned HTTP 403 on each fetch, in this run and in Survey 1. The Panels windowing facility is known from a search snippet only, so its features are **unverified** and not counted. It is a commercial product, so it is not in the table.
+- libvt (FreeBASIC): the API page returned HTTP 404 in this run and in Survey 1, and the GitHub name `rbreitinger/libvt` returned 404 too. Its optional text-mode widgets (dialogs, forms with input fields and buttons, an editor view) are known from a search snippet only, so they are **unverified** and not counted. The other FreeBASIC results (KwikGUI, WinFBX, WinFormsX, fbui) are graphical, or their text-mode content was not found.
+- Lean 4, other results: lean-tui is a standalone application for proof views, ProofWidgets4 is a graphical infoview library for VS Code, and lean4-terminal is a work in progress for stdout only, known from a search snippet (**unverified**). A Zulip thread asking for a Lean TUI library has no answer in the results.
+- J: no curses or widget library found; the results were about curses in general and JCurses (Java).
+- Forth: no text-mode widget library found. MINOS, SwiftForth and Win32Forth are graphical systems. A Forth Journal article (a search snippet, not read) says pop-up menus and mouse input were machine-dependent in terminal mode.
+- Idris 2: no TUI library found in search. The ncurses bindings (ncurses-idris) were already skipped in the list of Survey 1.
+- C3: no library found. The tessela C library is named in the list of Survey 1, and C3 use is not verified.
+- Ceylon: no library found. Ceylan is a C++ framework with a similar name.
+- PureBasic: no text-mode menu or window library found; a forum post (a search snippet, not read) says console gadgets are not planned.
+- Liberty BASIC: windows and menus are graphical, and the product is proprietary.
+- AutoIt: a scripting language for Windows GUI automation. The Windows console menu libraries that the search turned up are lib-custommenuinc (C), console-menu (C++, Windows only, BSD-3-Clause, no release or commit date shown), consoledraw (C#) and Consio (Tcl). Their languages are covered, so none was read.
+- Squeak Smalltalk: no terminal widget library. A 2010 telnet command line (REPLServer) and a 2007 post saying that Squeak has no console application type are old. Pharo, the Smalltalk in the covered list, is not re-checked here.
+- Wren: no TUI package found. gren-tui is for Gren, which is covered, and SyncTERM embeds Wren as a scripting layer of its own application.
+- Chapel: no library found. A binding to ncurses or CDK through Chapel's C interop would be needed; not verified.
+- SWI-Prolog `library(tty)`: a search snippet names a `menu/3` predicate, but the manual page does not list it, so it is not counted.
+- dosktop (Go, MIT, read from its page): Go is covered, so it is not counted. Its page shows no release or commit date.
+- New 2026 frameworks in covered languages, not read: Tachikoma.jl (Julia), TamboUI (Java), Symfony TUI (PHP), xocdr/tui (PHP), XenoAtom.Terminal.UI (C#) and TermUI (Elixir).
+
+#### Status re-checks (Survey 10)
+
+Searched again on branch `docs/review-agents-refresh` at commit `eb72e733`. No status changed, so no status line is dated. Each item was searched with the terms of the document, and the result is:
+
+- Item 1 (wide characters): built (`TextWidth`, `iConsole/Display/TextWidth.cs`), as recorded.
+- Item 2 (bracketed paste): still missing; no `2004` in `iConsole/`, `iTerminal.Core/` or the two input projects.
+- Item 3 (colour depth): still missing; no `NO_COLOR`, `COLORTERM`, `38;5` or `38;2`.
+- Item 129 (OSC 9;4): built (`TerminalProgressSequences`, `iConsole/Services/TerminalProgress.cs`), as recorded in Survey 9.
+- Item 130 (secret echo): still missing; no `PasswordChar`, `IsPassword`, `EchoMode` or `PasswordMode`.
+- Item 131 (named hit zones): still missing; no `HitRegion` or `HitZone`. `HitTest` appears only as private helpers in several controls (for example `RadioGroup` and `FileViewerDialog`).
+- Item 141 (undo in a text field): still partly; `TextBox` has no undo (the matches are the word "undone" in comments).
+- Item 146 (alternate screen): still missing; no `1049` and no `AlternateScreen`.
+- Item 147 (caption hot keys): still partly; the `&` marker is parsed in `ContextMenuItem` only (`ContextMenuItem.cs:69-91`). Other controls have a `HotKey` property, which is a key and not a caption marker.
+- Item 154 (named grid areas), item 155 (location list), item 159 (mouse capture): still missing; no `GridArea`, `NamedArea`, `Quickfix`, `LocationList`, `MouseCapture`, `CapturedControl`, `PointerCapture` or `BeginDrag`.
+- Item 156 (user object on a control): still missing; `Control` has no `UserData` or `Tag`. The `UserData` matches in `iTerminal.Core/` are a folder path helper.
+- Item 157 (cursor save and restore): still missing; `SaveCursor` and `RestoreCursor` match only the list-row helper of `VirtualMachineManagerDialog`.
+- Item 158 (overwrite mode): still missing; no `OverwriteMode`, `InsertMode` or `OverType`.
+- Item 160 (one action for several menus): still missing; no `IAction` or `ActionItem` (`AiActionApprovalDialog` is a dialog).
+- Item 161 (console code page): still missing; no `SetConsoleOutputCP`, `GetConsoleOutputCP` or `SetConsoleCP`. `OutputEncoding` appears only inside PowerShell scripts run in a child process (`WindowsUserGroupService.cs:165`, `WindowsBluetoothParser.cs:22`, `HyperVVirtualMachineService.cs:102`) and as the `StandardOutputEncoding` of child processes. The `CodePage` matches are the DBF reader and text encoding helpers.
+- Item 162 (ASCII fallback for glyphs): still missing; no `AsciiBorder`, `UseAscii`, `AsciiOnly`, `LineDrawing`, `AcsChar`, `BoxDrawing` or `ITERMINAL_ASCII`.
+- Item 163 (terminfo lookup): still missing; no `terminfo`, `TERMINFO`, `tigetstr`, `infocmp` or `setupterm`.
