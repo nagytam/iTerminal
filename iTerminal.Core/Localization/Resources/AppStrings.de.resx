@@ -6863,7 +6863,7 @@
     <value>Auf/Ab/PgUp/PgDn:blättern  Entf:Beobachtung dieser Zeile entfernen  F5:starten oder fortsetzen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Schreiben  Tab/Shift+Tab:einrücken  Strg+S:speichern  Strg+R:aktualisieren  F5:Debuggen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  F2/F3/F4:Explorer/Editor/Ausgabe  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Nur lesen  Strg+R:aktualisieren  F5:Debuggen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  F2/F3/F4:Explorer/Editor/Ausgabe  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
     <value>Auf/Ab/PgUp/PgDn:blättern  Enter:Fehler an seiner Zeile öffnen  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
