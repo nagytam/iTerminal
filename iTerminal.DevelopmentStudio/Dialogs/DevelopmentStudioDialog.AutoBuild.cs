@@ -11,12 +11,12 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 public enum BackgroundStep { Waiting, Running, Passed, Failed, Paused, Skipped }
 
 /// <summary>
-/// The background build, the test discovery and the test run, each with its step. The discovery carries the number of test
-/// projects it listed, and the test run the totals it counted.
+/// The background package restore, build, test discovery and test run, each with its step. The discovery carries the number of
+/// test projects it listed, and the test run the totals it counted.
 /// </summary>
-public sealed record BackgroundActivities(BackgroundStep Build, BackgroundStep Discover, BackgroundStep Tests, int TestProjects, TestTotals Totals)
+public sealed record BackgroundActivities(BackgroundStep Restore, BackgroundStep Build, BackgroundStep Discover, BackgroundStep Tests, int TestProjects, TestTotals Totals)
 {
-    public static BackgroundActivities Waiting { get; } = new(BackgroundStep.Waiting, BackgroundStep.Waiting, BackgroundStep.Waiting, 0, TestTotals.Empty);
+    public static BackgroundActivities Waiting { get; } = new(BackgroundStep.Waiting, BackgroundStep.Waiting, BackgroundStep.Waiting, BackgroundStep.Waiting, 0, TestTotals.Empty);
 }
 
 /// <summary>
@@ -27,8 +27,8 @@ public sealed record BackgroundActivities(BackgroundStep Build, BackgroundStep D
 /// </summary>
 public partial class DevelopmentStudioDialog
 {
-    /// <summary>What the background build and test is doing: nothing, building, testing, or paused by a forced command.</summary>
-    public enum BackgroundPhase { Idle, Building, Discovering, Testing, Paused }
+    /// <summary>What the background build and test is doing: nothing, restoring packages, building, listing tests, testing, or paused by a forced command.</summary>
+    public enum BackgroundPhase { Idle, Restoring, Building, Discovering, Testing, Paused }
 
     /// <summary>Whether the studio builds and tests in the background. Read from the settings when the studio opens and when they change.</summary>
     private bool _autoBuildTest = true;
@@ -103,7 +103,7 @@ public partial class DevelopmentStudioDialog
         _backgroundPaused = true;
         _backgroundRequested = false;
         _backgroundPhase = BackgroundPhase.Paused;
-        SetActivities(activities => activities with { Build = PausedStep(activities.Build), Discover = PausedStep(activities.Discover), Tests = PausedStep(activities.Tests) });
+        SetActivities(activities => activities with { Restore = PausedStep(activities.Restore), Build = PausedStep(activities.Build), Discover = PausedStep(activities.Discover), Tests = PausedStep(activities.Tests) });
         _backgroundCts?.Cancel();
     }
 
@@ -139,7 +139,7 @@ public partial class DevelopmentStudioDialog
         var cts = new CancellationTokenSource();
         _backgroundCts = cts;
         var previous = _backgroundTask;
-        _backgroundPhase = BackgroundPhase.Building;
+        _backgroundPhase = BackgroundPhase.Restoring;
         _backgroundClock = Stopwatch.StartNew();
         _backgroundShownSeconds = -1;
         _backgroundTask = Task.Run(async () =>
@@ -161,18 +161,50 @@ public partial class DevelopmentStudioDialog
     }
 
     /// <summary>
-    /// The build of each target, then, when it passed, the test discovery and the tests. A cancelled run leaves the phase to whoever
-    /// cancelled it: a pause sets it to paused, and a newer run sets its own.
+    /// The package restore of each target, then the build of each, then, when it passed, the test discovery and the tests. A cancelled
+    /// run leaves the phase to whoever cancelled it: a pause sets it to paused, and a newer run sets its own.
     /// </summary>
     private async Task BackgroundBuildAndTestAsync(IReadOnlyList<DevelopmentProject> targets, CancellationToken token)
     {
         try
         {
-            // The bar counts each project a target builds, then a test listing and a test run for each target: one step each.
+            // The bar counts a restore for each target, each project a target builds, then a test listing and a test run for each
+            // target: one step each.
             var testProjects = TestProjectsOf(targets);
-            BeginProgress(targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + targets.Count);
+            BeginProgress(targets.Count + targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + targets.Count);
             ClearBackgroundDiagnostics();
-            _activities = BackgroundActivities.Waiting with { Build = BackgroundStep.Running };
+            _activities = BackgroundActivities.Waiting with { Restore = BackgroundStep.Running };
+            _backgroundPhase = BackgroundPhase.Restoring;
+            int restoreFailures = 0;
+            int restored = 0;
+            foreach (var item in targets)
+            {
+                token.ThrowIfCancellationRequested();
+                _backgroundTarget = item.Name;
+                int stepsBefore;
+                lock (_stateLock) stepsBefore = _progressDone;
+                string restoring = string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundRestoring", "restoring {0} in the background"), item.Name);
+                SetProgress(stepsBefore, restoring);
+                var restore = ToolchainFor(item).Restore(item);
+                if (restore is not null)
+                {
+                    restored++;
+                    int exitCode = await _runner.RunAsync(restore, line => RecordBackgroundDiagnostic(line), token);
+                    if (exitCode != 0) restoreFailures++;
+                }
+
+                SetProgress(stepsBefore + 1, restoring);
+            }
+
+            if (restoreFailures > 0)
+            {
+                SetActivities(activities => activities with { Restore = BackgroundStep.Failed, Build = BackgroundStep.Skipped, Discover = BackgroundStep.Skipped, Tests = BackgroundStep.Skipped });
+                SetStatus(string.Format(UiText.Get("DevelopmentStudio.BackgroundRestoreFailed", "Background restore failed for {0} item(s)."), restoreFailures), StatusSeverity.Error);
+                return;
+            }
+
+            // The build follows the restore. A run with no restore to do (no target has one) shows that step as skipped.
+            SetActivities(activities => activities with { Restore = restored > 0 ? BackgroundStep.Passed : BackgroundStep.Skipped, Build = BackgroundStep.Running });
             _backgroundPhase = BackgroundPhase.Building;
             int buildFailures = 0;
             foreach (var item in targets)
@@ -404,7 +436,7 @@ public partial class DevelopmentStudioDialog
     }
 
     /// <summary>
-    /// The background indicators at the right of the menu row: the build, the test discovery and the test run, each with a glyph for
+    /// The background indicators at the right of the menu row: the restore, the build, the test discovery and the test run, each with a glyph for
     /// its step and its label, with the count once it has one. Empty when the background run is off.
     /// </summary>
     private IReadOnlyList<(string Text, Color? Color)> BackgroundIndicators()
@@ -423,6 +455,7 @@ public partial class DevelopmentStudioDialog
 
         return
         [
+            BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorRestore", "Restore"), activities.Restore),
             BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorBuild", "Build"), activities.Build),
             BackgroundIndicator(discoverLabel, activities.Discover),
             BackgroundIndicator(testsLabel, activities.Tests),
@@ -454,7 +487,7 @@ public partial class DevelopmentStudioDialog
     /// <summary>The header's background note moves while the run goes, so the dialog redraws when the second on screen changes.</summary>
     private void RedrawBackgroundClock()
     {
-        if (_backgroundPhase is not (BackgroundPhase.Building or BackgroundPhase.Discovering or BackgroundPhase.Testing) || _backgroundClock is not { IsRunning: true } clock) return;
+        if (_backgroundPhase is not (BackgroundPhase.Restoring or BackgroundPhase.Building or BackgroundPhase.Discovering or BackgroundPhase.Testing) || _backgroundClock is not { IsRunning: true } clock) return;
         long seconds = (long)clock.Elapsed.TotalSeconds;
         if (seconds == _backgroundShownSeconds) return;
         _backgroundShownSeconds = seconds;

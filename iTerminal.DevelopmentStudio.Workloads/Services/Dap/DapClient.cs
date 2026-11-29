@@ -24,7 +24,8 @@ public sealed class DapClient : IAsyncDisposable
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> _pending = new();
     private readonly Lock _writeLock = new();
     private int _sequence;
-    private Task? _reader;
+    private bool _readerStarted;
+    private readonly TaskCompletionSource _readerDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public DapClient(Stream input, Stream output, Action<DapEvent> onEvent)
     {
@@ -33,8 +34,15 @@ public sealed class DapClient : IAsyncDisposable
         _onEvent = onEvent;
     }
 
-    /// <summary>Starts reading messages in the background. The reader ends when the stream closes; pending requests then fail.</summary>
-    public void Start() => _reader = Task.Run(ReadLoopAsync);
+    /// <summary>
+    /// Starts reading messages on a thread of their own. The reader ends when the stream closes; pending requests then fail.
+    /// The reader blocks on the pipe, so it does not take a thread-pool thread: under a busy pool it could wait for one.
+    /// </summary>
+    public void Start()
+    {
+        _readerStarted = true;
+        new Thread(ReadLoop) { IsBackground = true, Name = "DAP reader" }.Start();
+    }
 
     /// <summary>Sends a request and waits for its response. Throws <see cref="DapException"/> when the adapter refuses it.</summary>
     public async Task<JsonElement> RequestAsync(string command, JsonNode? arguments, CancellationToken cancellationToken = default)
@@ -84,13 +92,13 @@ public sealed class DapClient : IAsyncDisposable
         }, cancellationToken);
     }
 
-    private async Task ReadLoopAsync()
+    private void ReadLoop()
     {
         try
         {
             while (true)
             {
-                string? json = await ReadFrameAsync();
+                string? json = ReadFrame();
                 if (json is null) break;
                 HandleMessage(JsonDocument.Parse(json).RootElement);
             }
@@ -104,6 +112,18 @@ public sealed class DapClient : IAsyncDisposable
             foreach (var pending in _pending.Values)
             {
                 pending.TrySetException(new DapException("The debug adapter stopped."));
+            }
+
+            _readerDone.TrySetResult();
+
+            // The reader owns the input: it closes it here, once the adapter has closed its end.
+            try
+            {
+                _input.Dispose();
+            }
+            catch (IOException)
+            {
+                // The adapter already closed the pipe.
             }
         }
     }
@@ -151,12 +171,12 @@ public sealed class DapClient : IAsyncDisposable
     }
 
     /// <summary>Reads one message body, following the <c>Content-Length</c> header. Null at end of stream.</summary>
-    private async Task<string?> ReadFrameAsync()
+    private string? ReadFrame()
     {
         int length = -1;
         while (true)
         {
-            string? line = await ReadLineAsync();
+            string? line = ReadLine();
             if (line is null) return null;
             if (line.Length == 0) break;
             if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
@@ -170,7 +190,7 @@ public sealed class DapClient : IAsyncDisposable
         int read = 0;
         while (read < length)
         {
-            int n = await _input.ReadAsync(buffer.AsMemory(read, length - read));
+            int n = _input.Read(buffer, read, length - read);
             if (n == 0) return null;
             read += n;
         }
@@ -179,16 +199,15 @@ public sealed class DapClient : IAsyncDisposable
     }
 
     /// <summary>Reads a header line up to CRLF (or LF). Null at end of stream.</summary>
-    private async Task<string?> ReadLineAsync()
+    private string? ReadLine()
     {
         var bytes = new List<byte>();
-        var one = new byte[1];
         while (true)
         {
-            int n = await _input.ReadAsync(one.AsMemory(0, 1));
-            if (n == 0) return bytes.Count == 0 ? null : Encoding.ASCII.GetString([.. bytes]);
-            if (one[0] == '\n') break;
-            if (one[0] != '\r') bytes.Add(one[0]);
+            int b = _input.ReadByte();
+            if (b == -1) return bytes.Count == 0 ? null : Encoding.ASCII.GetString([.. bytes]);
+            if (b == '\n') break;
+            if (b != '\r') bytes.Add((byte)b);
         }
 
         return Encoding.ASCII.GetString([.. bytes]);
@@ -198,17 +217,19 @@ public sealed class DapClient : IAsyncDisposable
     {
         try
         {
-            await _input.DisposeAsync();
             await _output.DisposeAsync();
+            if (!_readerStarted) await _input.DisposeAsync();
         }
         catch (IOException)
         {
             // Closing a pipe the adapter already closed is not an error.
         }
 
-        if (_reader is not null)
+        // A stream cannot be disposed under the reader's blocked read, so the input is left to the reader, which closes it when
+        // the adapter's end closes. This only waits for that to happen.
+        if (_readerStarted)
         {
-            await Task.WhenAny(_reader, Task.Delay(TimeSpan.FromSeconds(2)));
+            await Task.WhenAny(_readerDone.Task, Task.Delay(TimeSpan.FromSeconds(2)));
         }
     }
 }

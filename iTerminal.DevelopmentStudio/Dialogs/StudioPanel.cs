@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Controls.ScrollBar;
@@ -23,7 +24,8 @@ internal sealed class StudioPanel : Control
 {
     /// <param name="scrollModel">
     /// The scroll model of the body, when the body is a list that scrolls. The panel then draws a scrollbar on the body's
-    /// right edge, and keeps the model's view size equal to the rows the body shows.
+    /// right edge and one under it, for the columns the list scrolls sideways by, and keeps the model's view size equal to
+    /// the rows and columns the body shows.
     /// </param>
     public StudioPanel(StudioPanelKind kind, IControl body, Func<string> heading, IThemeService themeService, ScrollableModel? scrollModel = null)
         : base(themeService)
@@ -38,11 +40,14 @@ internal sealed class StudioPanel : Control
             _scrollModel = scrollModel;
             _scrollBar = new ScrollBar(themeService) { ScrollableModel = scrollModel };
             AddControl(_scrollBar);
+            _horizontalScrollBar = new ScrollBar(themeService) { ScrollBarOrientation = Orientation.Horizontal, ScrollableModel = new ColumnOffsetModel(scrollModel) };
+            AddControl(_horizontalScrollBar);
         }
     }
 
     private readonly ScrollableModel? _scrollModel;
     private readonly ScrollBar? _scrollBar;
+    private readonly ScrollBar? _horizontalScrollBar;
 
     /// <summary>Which panel this is. The dialog docks, moves and resizes it by this kind.</summary>
     public StudioPanelKind Kind { get; }
@@ -58,8 +63,8 @@ internal sealed class StudioPanel : Control
 
     /// <summary>
     /// The rows pinned under the body, outside any scrolling: their text and colours are read on every draw, so a running clock
-    /// moves with the dialog's redraw. The footer takes one row per line it returns, and none when it returns no line, so the body
-    /// gives up only the rows it needs. Null when the panel has no footer.
+    /// moves with the dialog's redraw. The footer takes one row per line it returns, above the horizontal bar, and none when it
+    /// returns no line, so the body gives up only the rows it needs. Null when the panel has no footer.
     /// </summary>
     public Func<IReadOnlyList<(string Text, Color? Color)>>? Footer { get; init; }
 
@@ -75,21 +80,24 @@ internal sealed class StudioPanel : Control
         int width = (int)ViewSize.Width;
         int height = (int)ViewSize.Height;
 
-        // The band takes the top row, and the footer the bottom rows; the body fills the rows between.
-        int bodyHeight = Math.Max(0, height - 1 - FooterRows());
+        // The band takes the top row, the footer the rows above the horizontal bar, and the bar under the body its bottom row.
+        int barRows = _horizontalScrollBar is null ? 0 : 1;
+        int bodyHeight = Math.Max(0, height - 1 - FooterRows(height) - barRows);
 
-        // With a scrollbar the body gives up its right-hand column to the bar.
+        // With a scrollbar the body gives up its right-hand column to the bar, and the bar under it its bottom row.
         int bodyWidth = _scrollBar is null ? width : Math.Max(0, width - 1);
         Body.Position = new Position(0, 1);
         Body.ViewSize = new Size(Math.Max(0, bodyWidth), bodyHeight);
 
-        if (_scrollBar is null || _scrollModel is null) return;
+        if (_scrollBar is null || _scrollModel is null || _horizontalScrollBar is null) return;
 
         // The list sizes its scroll model only when its own layout runs, which a panel-sized body does not trigger, so the model
         // is given the rows the body shows here: the cursor then scrolls the list to keep it on screen.
         _scrollModel.ViewSize = Body.ViewSize;
         _scrollBar.Position = new Position(Math.Max(0, width - 1), 1);
         _scrollBar.ViewSize = new Size(1, bodyHeight);
+        _horizontalScrollBar.Position = new Position(0, Math.Max(0, height - 1));
+        _horizontalScrollBar.ViewSize = new Size(Math.Max(0, width - 1), 1);
     }
 
     public override void Draw(IBuffer buffer)
@@ -113,11 +121,11 @@ internal sealed class StudioPanel : Control
 
         if (Footer is not null)
         {
-            // The footer is read once, so the rows counted and the rows drawn are the same ones; its lines end the panel.
+            // The footer is read once, so the rows counted and the rows drawn are the same ones.
             var lines = Footer();
             int height = (int)ViewSize.Height;
-            int shown = Math.Clamp(lines.Count, 0, Math.Max(0, height - 1));
-            int top = height - shown;
+            int shown = FooterRows(height, lines.Count);
+            int top = height - (_horizontalScrollBar is null ? 0 : 1) - shown;
             for (int row = 0; row < shown; row++)
             {
                 WriteFooterLine(buffer, x, y + top + row, width, lines[lines.Count - shown + row], colorScheme);
@@ -127,8 +135,10 @@ internal sealed class StudioPanel : Control
         base.Draw(buffer);
     }
 
-    /// <summary>The rows the footer takes now, never the band's row or more than the panel has below it.</summary>
-    private int FooterRows() => Footer is null ? 0 : Math.Clamp(Footer().Count, 0, Math.Max(0, (int)ViewSize.Height - 1));
+    /// <summary>The rows the footer takes at a panel height: its line count, never the band's row or the horizontal bar's.</summary>
+    private int FooterRows(int height) => Footer is null ? 0 : FooterRows(height, Footer().Count);
+
+    private int FooterRows(int height, int lines) => Math.Clamp(lines, 0, Math.Max(0, height - 1 - (_horizontalScrollBar is null ? 0 : 1)));
 
     /// <summary>One footer line, in its own colour when it has one and the panel's foreground otherwise; it is blank past its text.</summary>
     private void WriteFooterLine(IBuffer buffer, int x, int y, int width, (string Text, Color? Color) line, ColorScheme colorScheme)
@@ -138,6 +148,49 @@ internal sealed class StudioPanel : Control
         string text = line.Text.Length > width ? line.Text[..width] : line.Text.PadRight(width);
         var foreground = line.Color ?? colorScheme.Foreground;
         buffer.Write(ZOrder, new Position(x, y), new Size(width, 1), new ConxelString(text, foreground, colorScheme.Background));
+    }
+
+    /// <summary>
+    /// What a horizontal scroll bar reads of a list: the list's column offset, in the place of a cursor. The bar's thumb shows the
+    /// offset, and a click or a drag on the bar moves it; the list keeps the offset when its cursor moves.
+    /// </summary>
+    private sealed class ColumnOffsetModel(ScrollableModel list) : IScrollableModel
+    {
+        public event PropertyChangedEventHandler? PropertyChanged
+        {
+            add => list.PropertyChanged += value;
+            remove => list.PropertyChanged -= value;
+        }
+
+        public Position CursorPosition
+        {
+            get => list.ScrollPosition;
+            set => list.ScrollPosition = value;
+        }
+
+        public Position ScrollPosition
+        {
+            get => list.ScrollPosition;
+            set => list.ScrollPosition = value;
+        }
+
+        public Size ScrollableSize
+        {
+            get => list.ScrollableSize;
+            set => list.ScrollableSize = value;
+        }
+
+        public Size ViewSize
+        {
+            get => list.ViewSize;
+            set => list.ViewSize = value;
+        }
+
+        public void Reset() { }
+
+        public void ScrollToVisible() { }
+
+        public void Update() { }
     }
 
     /// <summary>A band is a single line of text: the focused one is drawn in the selection colours, the others on the quiet band.</summary>

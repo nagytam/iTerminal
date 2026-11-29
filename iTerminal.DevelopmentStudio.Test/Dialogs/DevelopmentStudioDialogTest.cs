@@ -67,15 +67,15 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task ExplorerListsSolutionProjectsAndScriptsWithCheckboxesAndTestTags()
+    public async Task ExplorerListsSolutionProjectsAndScriptsWithTestTags()
     {
         var harness = await OpenAsync([Solution, App, AppTest, Script, Java]);
 
         CollectionAssert.AreEqual(new[]
         {
             "▾ Solution  App",
-            "  ▸ [ ] C#  App",
-            "  ▸ [ ] C#  App.Test  [test]",
+            "  ▸ C#  App",
+            "  ▸ C#  App.Test  [test]",
             "  Python  tool.py",
             "▸ Java  svc",
         }, harness.Dialog.ExplorerRows.ToArray());
@@ -87,7 +87,7 @@ public class DevelopmentStudioDialogTest
     {
         var harness = await OpenAsync([Solution, App, AppTest, Script], solutionPath: "/src/App.slnx");
 
-        CollectionAssert.AreEqual(new[] { "▾ Solution  App", "  ▸ [ ] C#  App", "  ▸ [ ] C#  App.Test  [test]" }, harness.Dialog.ExplorerRows.ToArray());
+        CollectionAssert.AreEqual(new[] { "▾ Solution  App", "  ▸ C#  App", "  ▸ C#  App.Test  [test]" }, harness.Dialog.ExplorerRows.ToArray());
         Assert.AreEqual(Path.GetDirectoryName("/src/App.slnx"), harness.Dialog.Folder);
     }
 
@@ -104,8 +104,8 @@ public class DevelopmentStudioDialogTest
         CollectionAssert.AreEqual(new[]
         {
             "▾ Solution  App",
-            "  ▸ [ ] C#  App",
-            "  ▸ [ ] C#  App.Test  [test]",
+            "  ▸ C#  App",
+            "  ▸ C#  App.Test  [test]",
             "  Python  tool.py",
         }, harness.Dialog.ExplorerRows.ToArray(), "Right expands it again");
 
@@ -133,11 +133,11 @@ public class DevelopmentStudioDialogTest
 
             CollectionAssert.AreEqual(new[]
             {
-                "▾ [ ] C#  App",
+                "▾ C#  App",
                 "  ▸ Properties",
                 "    App.csproj",
                 "    Program.cs",
-                "▸ [ ] C#  Lib",
+                "▸ C#  Lib",
             }, harness.Dialog.ExplorerRows.ToArray(), "the Lib folder is drawn under its own project, not under App");
         }
         finally
@@ -160,7 +160,7 @@ public class DevelopmentStudioDialogTest
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.M, 'm'));
         Assert.AreEqual("/src/App/App.csproj", mainProgram.Path);
-        Assert.AreEqual("  ▸ [ ] C#  App  [main]", harness.Dialog.ExplorerRows[1]);
+        Assert.AreEqual("  ▸ C#  App  [main]", harness.Dialog.ExplorerRows[1]);
 
         // Ctrl+F5 runs the Main program, not the project under the cursor.
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
@@ -170,12 +170,12 @@ public class DevelopmentStudioDialogTest
 
         // The choice survives closing the studio: a new dialog on the same store shows it.
         var reopened = await OpenAsync([Solution, App, AppTest], mainProgram: mainProgram);
-        Assert.AreEqual("  ▸ [ ] C#  App  [main]", reopened.Dialog.ExplorerRows[1]);
+        Assert.AreEqual("  ▸ C#  App  [main]", reopened.Dialog.ExplorerRows[1]);
 
         await reopened.Dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
         await reopened.Dialog.HandleKeyEventAsync(Key(ConsoleKey.M, 'm'));
         Assert.AreEqual(string.Empty, mainProgram.Path, "a second M on the Main program clears it");
-        Assert.AreEqual("  ▸ [ ] C#  App", reopened.Dialog.ExplorerRows[1]);
+        Assert.AreEqual("  ▸ C#  App", reopened.Dialog.ExplorerRows[1]);
     }
 
     [Timeout(60_000)]
@@ -280,40 +280,6 @@ public class DevelopmentStudioDialogTest
         {
             Directory.Delete(root, recursive: true);
         }
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public async Task SpaceChecksProjectsAndBuildRunsOnlyTheCheckedOnes()
-    {
-        var runner = new FakeProcessRunner();
-        var harness = await OpenAsync([Solution, App, AppTest], runner: runner);
-
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Spacebar, ' '));
-        Assert.AreEqual("  ▸ [x] C#  App", harness.Dialog.ExplorerRows[1]);
-
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
-        await WaitIdleAsync(harness.Dialog);
-
-        var command = runner.Commands.Single();
-        CollectionAssert.AreEqual(new[] { "build", "/src/App/App.csproj", "-c", "Debug" }, command.Arguments.ToArray());
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public async Task ShiftTChecksTheTestProjectsAndAgainTogglesThemOff()
-    {
-        var harness = await OpenAsync([Solution, App, AppTest]);
-
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.T, 'T', shift: true));
-
-        Assert.AreEqual("  ▸ [x] C#  App.Test  [test]", harness.Dialog.ExplorerRows[2]);
-        Assert.AreEqual("  ▸ [ ] C#  App", harness.Dialog.ExplorerRows[1], "Shift+T checks only the test projects");
-
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.T, 'T', shift: true));
-
-        Assert.AreEqual("  ▸ [ ] C#  App.Test  [test]", harness.Dialog.ExplorerRows[2]);
     }
 
     [Timeout(60_000)]
@@ -575,7 +541,7 @@ public class DevelopmentStudioDialogTest
         var harness = await OpenAsync([Solution]);
         var keys = harness.Dialog.GetKeyHints().Select(hint => hint.Key).ToList();
 
-        CollectionAssert.IsSubsetOf(new[] { "F5", "Ctrl+F5", "Shift+F5", "F9", "F10 / F11", "Shift+F11", "Space", "A / Shift+T", "V", "S / F" }, keys);
+        CollectionAssert.IsSubsetOf(new[] { "F5", "Ctrl+F5", "Shift+F5", "F9", "F10 / F11", "Shift+F11", "Shift+Left / Right", "V", "S / F" }, keys);
     }
 
     /// <summary>The row and column of the first screen line that holds <paramref name="text"/>.</summary>
@@ -1354,7 +1320,7 @@ public class DevelopmentStudioDialogTest
 
         string[] hotKeys =
         [
-            "Enter", "Ctrl+S", "Ctrl+R", "Ctrl+,", "Ctrl+W", "Ctrl+F5", "B", "R", "T", "C", "X", "Space", "A", "Shift+T", "D", "V", "K", "U",
+            "Enter", "Ctrl+S", "Ctrl+R", "Ctrl+,", "Ctrl+W", "Ctrl+F5", "B", "R", "T", "C", "X", "D", "V", "K", "U",
             "F5", "Shift+F5", "F9", "F10", "F11", "Shift+F11", "W", "Delete", "M", "F6", "F7", "F8", "Shift+F7", "F2", "F3", "F4", "Right", "Left", "G", "N", "O", "P", "S", "F",
         ];
         CollectionAssert.IsSubsetOf(hotKeys, listed.ToArray(), "every key the studio handles is also an entry of a menu");
@@ -1411,9 +1377,10 @@ public class DevelopmentStudioDialogTest
     {
         var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true));
 
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 2, "the background build and test to finish");
-        Assert.IsTrue(harness.Runner.Commands[0].Arguments.Contains("build") && harness.Runner.Commands[0].Arguments.Contains("/src/App.slnx"), "the solution is built first");
-        Assert.IsTrue(harness.Runner.Commands[1].Arguments.Contains("test") && harness.Runner.Commands[1].Arguments.Contains("/src/App.slnx"), "then the solution is tested");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background restore, build and test to finish");
+        Assert.IsTrue(harness.Runner.Commands[0].Arguments.Contains("restore") && harness.Runner.Commands[0].Arguments.Contains("/src/App.slnx"), "the solution's packages are restored first");
+        Assert.IsTrue(harness.Runner.Commands[1].Arguments.Contains("build") && harness.Runner.Commands[1].Arguments.Contains("/src/App.slnx"), "then the solution is built");
+        Assert.IsTrue(harness.Runner.Commands[2].Arguments.Contains("test") && harness.Runner.Commands[2].Arguments.Contains("/src/App.slnx"), "then the solution is tested");
     }
 
     [Timeout(60_000)]
@@ -1427,7 +1394,7 @@ public class DevelopmentStudioDialogTest
                 : [],
         };
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
@@ -1448,7 +1415,7 @@ public class DevelopmentStudioDialogTest
                     : [],
         };
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
@@ -1463,7 +1430,7 @@ public class DevelopmentStudioDialogTest
     public async Task ABackgroundRunsOutcomeIsShownUnderTheExplorerNotAmongItsRows()
     {
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
         await WaitIdleAsync(harness.Dialog);
 
         var footer = harness.Dialog.ExplorerFooterLines.ToList();
@@ -1474,17 +1441,16 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task AFailedBackgroundBuildSaysSoUnderTheExplorerAndMarksTheSolutionRed()
+    public async Task AFailedBackgroundRunSaysSoUnderTheExplorer()
     {
+        // Every command fails, so the restore is the step that fails and the run stops there.
         var runner = new FakeProcessRunner { ExitCode = 1 };
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background build to fail");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background restore to fail");
         await WaitIdleAsync(harness.Dialog);
 
-        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.Single(), "Background build failed", "the failure is said where the progress was");
-        int solution = harness.Dialog.ExplorerRows.ToList().FindIndex(row => row.Contains("Solution  App", StringComparison.Ordinal));
-        Assert.AreEqual(Color.Red, harness.Dialog.ExplorerTints[solution], "a failed solution is red");
-        AssertScreenContains(Render(harness.Dialog), "✗ ▾ Solution  App", "the state has a glyph too, not only a colour");
+        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.Single(), "Background restore failed", "the failure is said where the progress was");
+        AssertScreenContains(Render(harness.Dialog), "✗ Restore", "the failed step is marked in the header");
     }
 
     [Timeout(60_000)]
@@ -1492,7 +1458,7 @@ public class DevelopmentStudioDialogTest
     public async Task ASolutionThatPassedIsGreenWithAGlyphInItsRow()
     {
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
         await WaitIdleAsync(harness.Dialog);
 
         int solution = harness.Dialog.ExplorerRows.ToList().FindIndex(row => row.Contains("Solution  App", StringComparison.Ordinal));
@@ -1505,13 +1471,13 @@ public class DevelopmentStudioDialogTest
     public async Task AForcedBuildPausesTheBackgroundAndItStartsAgainAfterIt()
     {
         var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true));
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 2, "the background build and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background restore, build and test to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
         Assert.AreEqual(DevelopmentStudioDialog.BackgroundPhase.Paused, harness.Dialog.Background, "a forced build pauses the background");
 
         await WaitIdleAsync(harness.Dialog);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 5,
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 7,
             "the background starts again, build then test, once the forced build has finished");
     }
 
@@ -1520,12 +1486,14 @@ public class DevelopmentStudioDialogTest
     public async Task TheBackgroundIndicatorsShowEachStepInTheMenuRow()
     {
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
 
+        Assert.AreEqual(BackgroundStep.Passed, harness.Dialog.Activities.Restore);
         Assert.AreEqual(BackgroundStep.Passed, harness.Dialog.Activities.Build);
         Assert.AreEqual(BackgroundStep.Passed, harness.Dialog.Activities.Discover);
         Assert.AreEqual(BackgroundStep.Passed, harness.Dialog.Activities.Tests);
         var screen = Render(harness.Dialog);
+        AssertScreenContains(screen, "✓ Restore", "the restore's indicator is drawn in the menu row");
         AssertScreenContains(screen, "✓ Build", "the build's indicator is drawn in the menu row");
         AssertScreenContains(screen, "✓ Discover (1)", "the discovery shows the test projects it listed");
         AssertScreenContains(screen, "✓ Tests");
@@ -1535,14 +1503,29 @@ public class DevelopmentStudioDialogTest
     [TestMethod]
     public async Task AFailedBackgroundBuildMarksTheDiscoveryAndTheTestsSkipped()
     {
-        var runner = new FakeProcessRunner { ExitCode = 1 };
+        var runner = new FakeProcessRunner { ExitCodeFor = command => command.Arguments.Contains("build") ? 1 : 0 };
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background build to fail");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 2, "the background restore and build to fail");
 
+        Assert.AreEqual(BackgroundStep.Passed, harness.Dialog.Activities.Restore, "the packages restored");
         Assert.AreEqual(BackgroundStep.Failed, harness.Dialog.Activities.Build);
         Assert.AreEqual(BackgroundStep.Skipped, harness.Dialog.Activities.Discover);
         Assert.AreEqual(BackgroundStep.Skipped, harness.Dialog.Activities.Tests);
         AssertScreenContains(Render(harness.Dialog), "✗ Build");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFailedRestoreStopsTheBackgroundBeforeItsBuild()
+    {
+        var runner = new FakeProcessRunner { ExitCode = 1 };
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background restore to fail");
+
+        Assert.IsTrue(runner.Commands[0].Arguments.Contains("restore"), "the first command is the restore");
+        Assert.AreEqual(BackgroundStep.Failed, harness.Dialog.Activities.Restore);
+        Assert.AreEqual(BackgroundStep.Skipped, harness.Dialog.Activities.Build, "no build runs on packages that did not restore");
+        AssertScreenContains(Render(harness.Dialog), "✗ Restore", "the restore's indicator is drawn in the menu row");
     }
 
     [Timeout(60_000)]
@@ -1556,7 +1539,7 @@ public class DevelopmentStudioDialogTest
                 : [],
         };
         var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 2, "the background build and test to finish");
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 3, "the background restore, build and test to finish");
         await WaitIdleAsync(harness.Dialog);
 
         CollectionAssert.Contains(harness.Dialog.ErrorLines.ToList(), "/src/App/Program.cs(3,5): error CS1002: ; expected [/src/App/App.csproj]", "the background build's error is listed");

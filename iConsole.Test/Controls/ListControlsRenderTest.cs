@@ -185,6 +185,37 @@ public class ListControlsRenderTest
         Assert.AreEqual(" a very lon", screen.Lines[1]);
         Assert.IsFalse(screen.IsWritten(11, 1));
     }
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ListBox_ScrollsSidewaysWithShiftArrows_AndKeepsItsColumnsWhenTheCursorMoves()
+    {
+        var listBox = CreateListBox(["0123456789ABCDEF", "short"], height: 2);
+        listBox.ScrollsHorizontally = true;
+        listBox.OnInitializeLayout();
+        listBox.SetFocus();
+        KeyEvent shiftRight = new('\0', ConsoleKey.RightArrow, true, false, false);
+
+        Assert.IsTrue(await listBox.HandleKeyEventAsync(shiftRight));
+        var screen = ScreenBuffer.Render(listBox, 12, 3);
+        screen.AssertLines("", " 456789ABCD", " t");
+
+        // The cursor moves down a row, and the row is still at the same column.
+        await listBox.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
+        screen = ScreenBuffer.Render(listBox, 12, 3);
+        Assert.AreEqual(1, (int)listBox.ScrollableModel.CursorPosition.Y);
+        screen.AssertLines("", " 456789ABCD", " t");
+
+        // The columns stop at the end of the longest row: 16 columns in a view of 10.
+        for (var i = 0; i < 5; i++) await listBox.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.RightArrow, true, false, false));
+        Assert.AreEqual(6, listBox.ScrollableModel.ScrollPosition.X);
+        screen = ScreenBuffer.Render(listBox, 12, 3);
+        screen.AssertLines("", " 6789ABCDEF", "");
+
+        await listBox.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.LeftArrow, true, false, false));
+        screen = ScreenBuffer.Render(listBox, 12, 3);
+        screen.AssertLines("", " 23456789AB", " ort");
+    }
+
     #endregion
 
     #region Table

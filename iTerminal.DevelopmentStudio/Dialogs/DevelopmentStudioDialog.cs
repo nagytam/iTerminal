@@ -73,9 +73,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private sealed record ItemStatus(Color? Tint, string Mark);
 
     /// <summary>
-    /// The colours and glyphs of the explorer states. Yellow is the running colour, green and red are the results, and no two
-    /// states share a colour (the header's indicators follow the same palette).
+    /// The colours and glyphs of the explorer states. Magenta is a build in progress, yellow a discovery or a test run, green and
+    /// red are the results, and no two states share a colour (the header's indicators follow the same palette).
     /// </summary>
+    private static readonly ItemStatus BuildingStatus = new(Color.Magenta, "▶ ");
     private static readonly ItemStatus RunningStatus = new(Color.Yellow, "▶ ");
     private static readonly ItemStatus PassedStatus = new(Color.Green, "✓ ");
     private static readonly ItemStatus FailedStatus = new(Color.Red, "✗ ");
@@ -181,9 +182,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The .NET SDKs installed, newest first, and the one new .NET commands use (-1 when none was found).</summary>
     private IReadOnlyList<DotnetSdk> _sdks = [];
     private int _sdkIndex = -1;
-
-    /// <summary>The .NET projects checked with Space. Empty means the cursor item is the target.</summary>
-    private readonly HashSet<string> _checked = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The serialisation S writes the SBOM in. XML by default; F switches it to JSON.</summary>
     private SbomFormat _sbomFormat = SbomFormat.Xml;
@@ -407,7 +405,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
         _explorerListBox = new ExplorerListBox(
             new ListBoxModel<ExplorerRow>(_explorerItems) { TransformItem = (row, _) => new ListItem<ExplorerRow>(row) { Value = (string.IsNullOrEmpty(row.Mark) ? EmptyMark : row.Mark) + row.DisplayName, IsEnabled = true } },
-            themeService);
+            themeService)
+        {
+            ScrollsHorizontally = true,
+        };
         _editor = new StudioSourceEditor(themeService, highlighting);
         _outputListBox = new ViewListBox(
             new ListBoxModel<string>(_outputItems) { TransformItem = (line, _) => new ListItem<string>(line) { Value = line, IsEnabled = true } },
@@ -493,7 +494,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         await base.OnInitializeAsync();
 
-        _checked.Clear();
         _testOutcomes.Clear();
         lock (_stateLock)
         {
@@ -630,8 +630,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         yield return ("Left / Right", UiText.Get("DevelopmentStudio.HintExpand", "Collapse or expand the solution, project or folder under the cursor"));
         yield return ("M", UiText.Get("DevelopmentStudio.HintMain", "Make the item under the cursor the Main program: F5 and Ctrl+F5 start it"));
         yield return ("Menu", UiText.Get("DevelopmentStudio.HintMenu", "The item's menu: its commands, and Set as main project"));
-        yield return ("Space", UiText.Get("DevelopmentStudio.HintCheck", "Check or uncheck the .NET project; B, C, T and R then run on the checked ones"));
-        yield return ("A / Shift+T", UiText.Get("DevelopmentStudio.HintCheckAll", "Check all projects / all test projects"));
+        yield return ("Shift+Left / Right", UiText.Get("DevelopmentStudio.HintScroll", "Scroll the Solution Explorer sideways"));
         yield return ("V", UiText.Get("DevelopmentStudio.HintSdk", "Switch to the next .NET SDK"));
         yield return ("K", UiText.Get("DevelopmentStudio.HintSdkManager", "Install .NET SDKs and JDKs, and choose the JDK that Java builds and runs use"));
         yield return ("U", UiText.Get("DevelopmentStudio.HintNuGet", "Manage the NuGet packages of the selected solution or project"));
@@ -758,9 +757,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             case ConsoleKey.W when plain:
                 ToggleWatchAtCursor();
                 return true;
-            case ConsoleKey.Spacebar when plain:
-                ToggleCheckAtCursor();
-                return true;
             case ConsoleKey.RightArrow when plain && _explorerListBox.IsFocused:
                 ExpandOrCollapseAtCursor(expand: true);
                 return true;
@@ -769,12 +765,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 return true;
             case ConsoleKey.M when plain:
                 ToggleMainProgramAtCursor();
-                return true;
-            case ConsoleKey.A when plain:
-                CheckAllProjects();
-                return true;
-            case ConsoleKey.T when shift:
-                CheckAllTestProjects();
                 return true;
             case ConsoleKey.V when plain:
                 CycleSdk();
@@ -1408,7 +1398,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         OpenSource(row.FilePath, row.Line);
     }
 
-    /// <summary>The name of an item's row: its checkbox for a .NET project, and the tags for a test and for the Main program.</summary>
+    /// <summary>The name of an item's row: its language, and the tags for a test and for the Main program.</summary>
     private string ItemRowName(DevelopmentProject item)
     {
         string test = item.IsTest ? "  [test]" : string.Empty;
@@ -1416,7 +1406,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         return item.Kind switch
         {
             DevelopmentProjectKind.Solution => $"Solution  {item.Name}",
-            DevelopmentProjectKind.DotNetProject => $"[{(_checked.Contains(item.Path) ? 'x' : ' ')}] {LanguageLabel(item.Language)}  {item.Name}{test}{main}",
+            DevelopmentProjectKind.DotNetProject => $"{LanguageLabel(item.Language)}  {item.Name}{test}{main}",
             _ => $"{LanguageLabel(item.Language)}  {item.Name}{test}{main}",
         };
     }
@@ -1466,9 +1456,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// The state of an item's row: yellow while a build, a test discovery or a test run is going on; red when its last build
-    /// failed, otherwise its test result (green or red), green when its build passed. A solution with no result yet keeps its
-    /// cyan, the colour that names it; any other item not built yet is plain.
+    /// The state of an item's row: magenta while it builds (main's colour, since blue is the explorer's own background), yellow
+    /// while its tests are discovered or run, red when its last build failed, otherwise its test result (green or red), green
+    /// when its build passed. A solution with no result yet keeps its cyan, the colour that names it; any other item is plain.
     /// </summary>
     private ItemStatus StatusOf(DevelopmentProject item)
     {
@@ -1480,6 +1470,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             if (_itemStates.TryGetValue(item.Path, out var running)) state = running;
         }
 
+        if (state == ItemState.Building) return BuildingStatus;
         if (state is not null) return RunningStatus;
         if (built == false) return FailedStatus;
         if (_testOutcomes.TryGetValue(item.Path, out var outcome)) return outcome.Passed ? PassedStatus : FailedStatus;
@@ -2574,14 +2565,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         RunCommand([main], verb);
     }
 
-    /// <summary>The checked projects in explorer order, or the cursor item when none is checked (empty on a heading row).</summary>
+    /// <summary>The cursor item, the target of a command (empty on a heading row).</summary>
     private IReadOnlyList<DevelopmentProject> ResolveTargets()
     {
-        if (_checked.Count > 0)
-        {
-            return _items.Where(item => _checked.Contains(item.Path)).ToList();
-        }
-
         var item = SelectedItem;
         return item is null ? [] : [item];
     }
@@ -2701,7 +2687,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     int start;
                     lock (_stateLock) start = _output.Count;
 
-                    // The explorer shows the item blue while it builds, and orange while its tests run.
+                    // The explorer shows the item magenta while it builds, and orange while its tests run.
                     ItemState? runningState = verb switch { "build" => ItemState.Building, "test" => ItemState.Testing, _ => null };
                     IReadOnlyList<DevelopmentProject> runningItems = verb switch { "build" => BuildScope(item).ToList(), "test" => TestScope(item).ToList(), _ => [] };
                     if (runningState is { } running) MarkRunning(runningItems, running);
@@ -2823,58 +2809,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         int index = _explorerItems.ToList().FindIndex(row => row.Item is { Kind: DevelopmentProjectKind.Solution } item
             && item.Path.Equals(_solutionPath, StringComparison.OrdinalIgnoreCase));
         _explorerListBox.ScrollableModel.CursorPosition.Y = Math.Max(0, index);
-    }
-
-    /// <summary>Space: checks or unchecks the .NET project under the cursor.</summary>
-    private void ToggleCheckAtCursor()
-    {
-        var item = SelectedItem;
-        if (item is not { Kind: DevelopmentProjectKind.DotNetProject })
-        {
-            SetStatus(UiText.Get("DevelopmentStudio.OnlyCheckProjects", "Only .NET projects can be checked."), StatusSeverity.Info);
-            return;
-        }
-
-        if (!_checked.Remove(item.Path)) _checked.Add(item.Path);
-        RebuildExplorer();
-        StateHasChanged();
-    }
-
-    /// <summary>A: checks every .NET project, or clears them when all are checked already.</summary>
-    private void CheckAllProjects() => CheckProjects(_items.Where(item => item.Kind == DevelopmentProjectKind.DotNetProject).ToList());
-
-    /// <summary>Shift+T: checks every .NET test project, or clears them when all are checked already.</summary>
-    private void CheckAllTestProjects()
-    {
-        var tests = _items.Where(item => item.Kind == DevelopmentProjectKind.DotNetProject && item.IsTest).ToList();
-        if (tests.Count == 0)
-        {
-            SetStatus(UiText.Get("Solution.NoTests", "No test projects in this solution."), StatusSeverity.Info);
-            return;
-        }
-
-        CheckProjects(tests);
-    }
-
-    private void CheckProjects(IReadOnlyList<DevelopmentProject> projects)
-    {
-        if (projects.Count == 0)
-        {
-            SetStatus(UiText.Get("DevelopmentStudio.NoProjectsToCheck", "No .NET projects to check."), StatusSeverity.Info);
-            return;
-        }
-
-        if (projects.All(project => _checked.Contains(project.Path)))
-        {
-            foreach (var project in projects) _checked.Remove(project.Path);
-        }
-        else
-        {
-            foreach (var project in projects) _checked.Add(project.Path);
-        }
-
-        RebuildExplorer();
-        StateHasChanged();
     }
 
     /// <summary>The .NET SDKs the system lists and the ones the SDK manager installed, newest first. Runs a process, so it is never called on the UI thread.</summary>
@@ -3891,8 +3825,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         HotKeyContext.Layout => UiText.Get("Hints.DevelopmentStudioLayout", "Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode"),
         HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Read-only  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Shift+Left/Right:scroll sideways  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Shift+Left/Right:scroll sideways  Enter:run the test item  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSpecs => UiText.Get("Hints.DevelopmentStudioExplorerSpecs", "Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles","Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),

@@ -2320,6 +2320,12 @@
   <data name="DevelopmentStudio.BackgroundPaused" xml:space="preserve">
     <value>compilación en segundo plano en pausa</value>
   </data>
+  <data name="DevelopmentStudio.BackgroundRestoreFailed" xml:space="preserve">
+    <value>La restauración en segundo plano falló en {0} elemento(s).</value>
+  </data>
+  <data name="DevelopmentStudio.BackgroundRestoring" xml:space="preserve">
+    <value>restaurando {0} en segundo plano</value>
+  </data>
   <data name="DevelopmentStudio.BackgroundTesting" xml:space="preserve">
     <value>probando en segundo plano</value>
   </data>
@@ -2422,12 +2428,6 @@
   <data name="DevelopmentStudio.HintCancel" xml:space="preserve">
     <value>Annuler la commande en cours</value>
   </data>
-  <data name="DevelopmentStudio.HintCheck" xml:space="preserve">
-    <value>Cocher ou décocher le projet .NET ; B, C, T et R s'appliquent alors aux projets cochés</value>
-  </data>
-  <data name="DevelopmentStudio.HintCheckAll" xml:space="preserve">
-    <value>Cocher tous les projets / tous les projets de test</value>
-  </data>
   <data name="DevelopmentStudio.HintClose" xml:space="preserve">
     <value>Cerrar el estudio. Esc no lo cierra.</value>
   </data>
@@ -2476,6 +2476,9 @@
   <data name="DevelopmentStudio.HintSbom" xml:space="preserve">
     <value>Écrire une SBOM CycloneDX de la solution / basculer entre XML et JSON</value>
   </data>
+  <data name="DevelopmentStudio.HintScroll" xml:space="preserve">
+    <value>Desplazar el Explorador de soluciones a los lados</value>
+  </data>
   <data name="DevelopmentStudio.HintSdk" xml:space="preserve">
     <value>Passer au SDK .NET suivant</value>
   </data>
@@ -2508,6 +2511,9 @@
   </data>
   <data name="DevelopmentStudio.IndicatorDiscover" xml:space="preserve">
     <value>Descubrir</value>
+  </data>
+  <data name="DevelopmentStudio.IndicatorRestore" xml:space="preserve">
+    <value>Restaurar</value>
   </data>
   <data name="DevelopmentStudio.IndicatorTestCounts" xml:space="preserve">
     <value>{0} superados, {1} fallidos</value>
@@ -2559,15 +2565,6 @@
   </data>
   <data name="DevelopmentStudio.MenuCancel" xml:space="preserve">
     <value>Cancelar el comando en ejecución</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheck" xml:space="preserve">
-    <value>Marcar o desmarcar el proyecto</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAll" xml:space="preserve">
-    <value>Marcar todos los proyectos</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAllTests" xml:space="preserve">
-    <value>Marcar todos los proyectos de prueba</value>
   </data>
   <data name="DevelopmentStudio.MenuClean" xml:space="preserve">
     <value>Limpiar</value>
@@ -2725,9 +2722,6 @@
   <data name="DevelopmentStudio.NoProfilerFor" xml:space="preserve">
     <value>{0} no tiene perfilador aquí.</value>
   </data>
-  <data name="DevelopmentStudio.NoProjectsToCheck" xml:space="preserve">
-    <value>Aucun projet .NET à cocher.</value>
-  </data>
   <data name="DevelopmentStudio.NoSolutionForSbom" xml:space="preserve">
     <value>Il n'y a pas de solution ici pour écrire une SBOM.</value>
   </data>
@@ -2754,9 +2748,6 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Sélectionnez une solution ou un projet .NET pour gérer ses packages NuGet.</value>
-  </data>
-  <data name="DevelopmentStudio.OnlyCheckProjects" xml:space="preserve">
-    <value>Seuls les projets .NET peuvent être cochés.</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Sortie</value>
@@ -6805,7 +6796,7 @@
     <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro:abrir el error en su línea  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Arriba/Abajo:mover  Intro:abrir, ejecutar una prueba o expandir  Izq/Der:contraer o expandir  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo:mover  Intro:abrir, ejecutar una prueba o expandir  Izq/Der:contraer o expandir  Mayús+Izq/Der:desplazar a los lados  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Arriba/Abajo:mover  Intro:abrir un archivo o expandir una carpeta  Izq/Der:contraer o expandir  Ctrl+F5:ejecutar principal  F5:depurar  V:SDK  K:SDK  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
@@ -6814,7 +6805,7 @@
     <value>Arriba/Abajo:mover  Intro:abrir la funcionalidad, el escenario o la definición del paso  Izq/Der:contraer o expandir  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
-    <value>Arriba/Abajo:mover  Intro:ejecutar el elemento de prueba  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo:mover  Mayús+Izq/Der:desplazar a los lados  Intro:ejecutar el elemento de prueba  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Flechas:mover el panel a ese borde  Mayús+flechas:cambiar tamaño  Esc o F8:salir del modo de disposición</value>
@@ -10078,9 +10069,6 @@
   </data>
   <data name="Solution.NoSdk" xml:space="preserve">
     <value>No se encontró ningún SDK de .NET; los comandos usan el dotnet del PATH.</value>
-  </data>
-  <data name="Solution.NoTests" xml:space="preserve">
-    <value>Esta solución no tiene proyectos de prueba.</value>
   </data>
   <data name="Solution.OnlySdk" xml:space="preserve">
     <value>Solo está instalado el SDK de .NET {0}.</value>

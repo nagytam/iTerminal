@@ -227,6 +227,6 @@ public class UpdateCommandLineTest
         await UpdateCommandLine.RunAsync(updates.Object, output, CancellationToken.None);
 
         StringAssert.Contains(output.ToString(), "Downloading iTerminal 1.2.0: 100% (10.0 of 10.0 MB)");
-        Assert.IsFalse(output.ToString().Contains('\r'), "Redirected output has no line to redraw.");
+        Assert.IsFalse(output.ToString().Replace(Environment.NewLine, "").Contains('\r'), "Redirected output has no line to redraw; its only carriage returns are the line endings.");
     }
 }
