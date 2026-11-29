@@ -21,12 +21,31 @@ public sealed class FakeProcessRunner : IDevelopmentProcessRunner
     /// <summary>The output of one command, when set; otherwise <see cref="Output"/>.</summary>
     public Func<ProcessCommand, IReadOnlyList<string>>? OutputFor { get; set; }
 
-    public Task<int> RunAsync(ProcessCommand command, Action<string> onOutputLine, CancellationToken cancellationToken = default)
+    /// <summary>When set, a command runs until its cancellation token fires, as a long build does, and then returns a negative exit code.</summary>
+    public bool HoldUntilCancelled { get; set; }
+
+    /// <summary>How many commands were cancelled while held.</summary>
+    public int CancelledCommands { get; private set; }
+
+    public async Task<int> RunAsync(ProcessCommand command, Action<string> onOutputLine, CancellationToken cancellationToken = default)
     {
         lock (Commands) Commands.Add(command);
         OnRun?.Invoke(command);
+        if (HoldUntilCancelled)
+        {
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                lock (Commands) CancelledCommands++;
+                return -1;
+            }
+        }
+
         foreach (string line in OutputFor?.Invoke(command) ?? Output) onOutputLine(line);
-        return Task.FromResult(ExitCode);
+        return ExitCode;
     }
 }
 
