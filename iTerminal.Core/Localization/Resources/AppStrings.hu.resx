@@ -2998,6 +2998,9 @@
   <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
     <value>Egyéni ügynök-mappák, ;-vel elválasztva</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotApiKeyEnvVar" xml:space="preserve">
+    <value>Az API-kulcs környezeti változója (üres: az AI-csevegésé)</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
     <value>Az ügynök műveleteinek jóváhagyása</value>
   </data>
@@ -3006,6 +3009,9 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
     <value>Minden művelet elutasítása, a olvasáson kívül</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotBaseUrl" xml:space="preserve">
+    <value>Végpont URL-je (üres: az AI-csevegé végpontja)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
     <value>Bejelentkezés és modellek ellenőrzése</value>
@@ -3022,6 +3028,12 @@
   <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
     <value>a modell alapértelmezése</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointReachable" xml:space="preserve">
+    <value>A(z) {0} végpont válaszol. Modellek: {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointUnreachable" xml:space="preserve">
+    <value>A végpont nem érhető el: {0}</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
     <value>Az új csevegési munkamenet saját worktree-t hoz létre. A párbeszédablak bezárása után a munkamenetek futnak tovább; a beállítások a később indított munkamenetekre érvényesek.</value>
   </data>
@@ -3030,6 +3042,18 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
     <value>Nincs bejelentkezve: {0} Indítsa el a copilot-ot, jelentkezzen be, majd ellenőrizze újra.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProvider" xml:space="preserve">
+    <value>Modellszolgáltató</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderAiChat" xml:space="preserve">
+    <value>Mint az AI-csevegés (Ollama; egyébként a GitHub-fiók)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderGitHub" xml:space="preserve">
+    <value>GitHub Copilot-fiók</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderOpenAi" xml:space="preserve">
+    <value>OpenAI-kompatibilis végpont (pl. Ollama)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
     <value>Bejelentkezve mint: {0}. Modellek: {1}.</value>

@@ -48,4 +48,29 @@ public class CopilotPolicyAndSettingsTest
         CollectionAssert.AreEqual(new[] { "C:\\skills" }, options.SkillFolders.ToArray());
         Assert.AreEqual(0, options.AgentFolders.Count, "a damaged list is read as empty, as the studio does");
     }
+
+    [TestMethod]
+    public void TheModelProviderFollowsTheAiChatByDefaultAndReadsTheEndpointSettings()
+    {
+        var settings = new MemorySettings();
+        Assert.AreEqual(CopilotProvider.FollowAiChat, CopilotSettings.Read(settings).Provider);
+
+        settings.Set(CopilotSettings.ProviderKey, "OpenAiCompatible");
+        settings.Set(CopilotSettings.BaseUrlKey, "http://localhost:11434/v1/");
+        settings.Set(CopilotSettings.ApiKeyEnvVarKey, "OLLAMA_API_KEY");
+        CopilotOptions options = CopilotSettings.Read(settings);
+
+        Assert.AreEqual(CopilotProvider.OpenAiCompatible, options.Provider);
+        Assert.AreEqual("http://localhost:11434/v1/", options.BaseUrl);
+        Assert.AreEqual("OLLAMA_API_KEY", options.ApiKeyEnvVar);
+    }
+
+    [TestMethod]
+    public void AnUnknownProviderFallsBackToFollowingTheAiChat()
+    {
+        var settings = new MemorySettings();
+        settings.Set(CopilotSettings.ProviderKey, "Anthropic");
+
+        Assert.AreEqual(CopilotProvider.FollowAiChat, CopilotSettings.Read(settings).Provider);
+    }
 }
