@@ -44,9 +44,10 @@ public sealed class GitHubReleaseFeed(HttpClient httpClient, string apiAddress =
     /// <summary>
     /// Downloads one asset to <paramref name="destinationPath"/> and checks it against the digest GitHub
     /// published for it. An asset with no published digest is refused: a binary that cannot be verified
-    /// is not run.
+    /// is not run. <paramref name="transfer"/> receives the byte count after every block, for a progress bar; the text
+    /// <paramref name="progress"/> is reported once a second.
     /// </summary>
-    public async Task DownloadAsync(GitHubAsset asset, string destinationPath, IProgress<string>? progress, CancellationToken cancellationToken)
+    public async Task DownloadAsync(GitHubAsset asset, string destinationPath, IProgress<string>? progress, CancellationToken cancellationToken, IProgress<TransferProgress>? transfer = null)
     {
         string expected = asset.Sha256
             ?? throw new InvalidDataException($"GitHub publishes no checksum for {asset.Name}, so it is not installed.");
@@ -68,6 +69,7 @@ public sealed class GitHubReleaseFeed(HttpClient httpClient, string apiAddress =
             {
                 await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                 received += read;
+                transfer?.Report(new TransferProgress(received, total));
 
                 if (progress is not null && (lastReport is null || clock.Elapsed - lastReport.Value >= ProgressInterval))
                 {
@@ -115,6 +117,9 @@ public sealed class GitHubReleaseFeed(HttpClient httpClient, string apiAddress =
 
     private static string Megabytes(long bytes) => (bytes / 1048576.0).ToString("0.0");
 }
+
+/// <summary>The bytes of a download received so far; <paramref name="Total"/> is null when the size is not known.</summary>
+public readonly record struct TransferProgress(long Received, long? Total);
 
 /// <summary>One published release: its tag and the files it carries.</summary>
 public sealed record GitHubRelease(string Tag, IReadOnlyList<GitHubAsset> Assets);

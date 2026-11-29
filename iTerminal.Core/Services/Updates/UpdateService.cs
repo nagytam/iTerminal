@@ -62,6 +62,7 @@ public sealed class UpdateService : IUpdateService
     private readonly List<string> _log = [];
     private UpdateInfo? _available;
     private bool _installing;
+    private TransferProgress? _transfer;
 
     public UpdateService(ISettingsService settings, IAuthenticodeVerifier authenticode)
         : this(
@@ -132,6 +133,17 @@ public sealed class UpdateService : IUpdateService
             lock (_gate)
             {
                 return _installing;
+            }
+        }
+    }
+
+    public TransferProgress? Transfer
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _transfer;
             }
         }
     }
@@ -279,7 +291,15 @@ public sealed class UpdateService : IUpdateService
             Directory.CreateDirectory(_downloadDirectory);
             // The name comes from GitHub: only its file name is used, never a path.
             string package = Path.Combine(_downloadDirectory, Path.GetFileName(asset.Name));
-            await _feed.DownloadAsync(asset, package, new LineProgress(AddLog), cancellationToken);
+            // The byte count goes to Transfer (polled by the console bar) rather than to the log, which would
+            // fill with a line a second.
+            lock (_gate)
+            {
+                _transfer = null;
+            }
+
+            await _feed.DownloadAsync(asset, package, progress: null, cancellationToken, new TransferSink(SetTransfer));
+            AddLog($"Downloaded {asset.Name}, checksum verified.");
 
             return _kind == UpdateInstallKind.PortableArchive
                 ? ApplyPortableArchive(package)
@@ -747,8 +767,16 @@ public sealed class UpdateService : IUpdateService
         return Version.TryParse(numeric, out Version? version) ? version : null;
     }
 
-    private sealed class LineProgress(Action<string> onLine) : IProgress<string>
+    private void SetTransfer(TransferProgress transfer)
     {
-        public void Report(string value) => onLine(value);
+        lock (_gate)
+        {
+            _transfer = transfer;
+        }
+    }
+
+    private sealed class TransferSink(Action<TransferProgress> onTransfer) : IProgress<TransferProgress>
+    {
+        public void Report(TransferProgress value) => onTransfer(value);
     }
 }
