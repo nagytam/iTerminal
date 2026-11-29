@@ -8,6 +8,11 @@ using iTerminal.DevelopmentStudio.Services;
 using iTerminal.DevelopmentStudio.Services.Lsp;
 using iTerminal.DevelopmentStudio.Workloads.Testing;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.DevelopmentStudio.Copilot.Worktrees;
+using iConsole.Services;
+using Moq;
 
 namespace iTerminal.DevelopmentStudio.Test.Dialogs;
 
@@ -18,7 +23,7 @@ public class DevelopmentStudioAnalysisDialogTest
     private static async Task<DevelopmentStudioDialog> OpenAsync(string folder, IReadOnlyList<DevelopmentProject> items, FakeProcessRunner runner)
     {
         var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), new BreakpointStore(new TestDatabase()),
-            new MainProgramStore(), new FakeDotnetSolutionService { Sdks = [] }, TestTheme(), new CSharpLanguageServer(new FakeLanguageServer()), iConsole.Services.SyntaxHighlightingService.Default, new FakeSdkManager(), new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService())
+            new MainProgramStore(), new FakeDotnetSolutionService { Sdks = [] }, TestTheme(), new CSharpLanguageServer(new FakeLanguageServer()), iConsole.Services.SyntaxHighlightingService.Default, new FakeSdkManager(), new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
         {
             Folder = folder,
         };

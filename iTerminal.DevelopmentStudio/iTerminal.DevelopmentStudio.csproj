@@ -21,6 +21,7 @@
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.Java\iTerminal.DevelopmentStudio.Workloads.Java.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.PowerShell\iTerminal.DevelopmentStudio.Workloads.PowerShell.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.Rust\iTerminal.DevelopmentStudio.Workloads.Rust.csproj" />
+    <ProjectReference Include="..\iTerminal.DevelopmentStudio.Copilot\iTerminal.DevelopmentStudio.Copilot.csproj" />
   </ItemGroup>
 
   <ItemGroup>

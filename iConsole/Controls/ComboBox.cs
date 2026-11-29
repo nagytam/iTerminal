@@ -20,6 +20,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class ComboBox<T> : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private const string DropDownGlyph = "▾";
 
     private readonly List<T> _items = [];
@@ -53,6 +56,7 @@ public class ComboBox<T> : Control, IReadOnly
             {
                 _selectedIndex = clamped;
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

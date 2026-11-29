@@ -15,6 +15,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class CheckList : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private const int WheelRows = 3;
 
     private readonly List<(string Text, bool Checked)> _items = [];
@@ -66,6 +69,7 @@ public class CheckList : Control, IReadOnly
         {
             _items[index] = (_items[index].Text, isChecked);
             CheckedChanged?.Invoke(this, EventArgs.Empty);
+            OnChanged?.Invoke(this, EventArgs.Empty);
             StateHasChanged();
         }
     }
@@ -84,6 +88,7 @@ public class CheckList : Control, IReadOnly
         }
 
         CheckedChanged?.Invoke(this, EventArgs.Empty);
+        OnChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 
@@ -100,6 +105,7 @@ public class CheckList : Control, IReadOnly
         }
 
         CheckedChanged?.Invoke(this, EventArgs.Empty);
+        OnChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 

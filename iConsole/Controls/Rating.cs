@@ -12,6 +12,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class Rating : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private int _value;
     private int _maximum = 5;
 
@@ -51,6 +54,7 @@ public class Rating : Control, IReadOnly
             {
                 _value = clamped;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

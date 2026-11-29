@@ -491,6 +491,30 @@ A separate project above `iTerminal.Core`, like the widgets: Core cannot referen
 - **Threads.** Scans, builds, tests and debug calls run on background tasks, and the writes back into the dialog are under `_stateLock`. The key handler only starts them. A key the dialog does not use goes to the base `Dialog` (the arrows and Page Up/Down reach the focused list); returning `false` there silently killed the arrows, so it is covered by `DevelopmentStudioDialogTest`.
 - **Tests.** `iTerminal.DevelopmentStudio.Test`: `GherkinParserTest`, `StepBindingMatcherTest`, `StepBindingScannerTest` and `SpecWorkspaceScannerTest` (the feature files and the step bindings), `DevelopmentStudioSpecExplorerTest` (the Spec Explorer's rows and where Enter goes), `JavaToolchainTest` (the source roots and the classes of a single file, the JDK's tools and `JAVA_HOME`, and the `javac` and `java` commands and output of a two-file package through `FakeProcessRunner`; no JDK is started; the JDK's `jfr` output is read by `JfrProfileParserTest`), `SdkManagerDialogTest` (the rows, installs, the JDK choice, removal and Esc), `StudioPanelLayoutTest` (the docking, swapping and resizing rules), `BuildDiagnosticParserTest` (the Errors tab's lines), `DevelopmentStudioDialogTest` (the F8 layout keys, the Errors tab and its Enter, typing into the editor and Ctrl+S, the footer per panel, the focus, the panel docking and drawing, explorer rows, opening a solution, the SDK host, checks, SBOM, test totals, cache clean, Maven, breakpoints, the PowerShell debugger message, the hints), `TestOutputParserTest`, `BreakpointStoreTest`, `DevelopmentWorkloadsTest` (every language's arguments, debug plan and coverage or profile commands), `CoberturaParserTest`, `PythonProfileParserTest`, `DevelopmentStudioAnalysisDialogTest` (the File Explorer, coverage and profile), `DevelopmentWorkspaceScannerTest`, `DapClientTest` (the framing and requests over anonymous pipes with a fake adapter), `DebugSessionTest` (the launch handshake, a breakpoint, the stack, locals, a watch and the end of the run, against the in-memory `FakeDebugger`; no debugger process is started), the instantiation check. The suite runs in about 45 seconds: `TestDatabase` copies one schema file created per run instead of creating the tables for each test, and no test starts Python, a JDK or a debugger. `BreakpointStoreTest` keeps its rows in a throwaway SQLite file (`TestDatabase`): a new store reads them back, a removed one is not read again, and a change made before the read is kept.
 
+### The Copilot chat and the worktree explorer (`StudioCopilotDialog`, Y, `iTerminal.DevelopmentStudio.Copilot/`)
+
+The Copilot component of the Development studio talks to the GitHub Copilot agent through the Copilot SDK (`GitHub.Copilot.SDK`).
+The SDK adapter (`Runtime/SdkCopilotRuntime.cs`) is the only code that uses it; the sessions, the approvals and the worktrees are
+plain C# behind `ICopilotRuntime`, so they are unit tested with fakes.
+
+- **Sessions.** `CopilotSessionManager` (one per studio) owns the chat sessions. A new session creates its own git worktree on a
+  new branch `copilot/chat-<time>-<id>`, in a sibling folder `<repository>.worktrees/`, and the agent works there. A folder that is
+  not in a repository gets a session in the folder itself. Closing a session keeps its worktree on disk.
+- **Chat dialog.** Y or Tools > Copilot chat opens `StudioCopilotDialog`: Enter sends, Ctrl+N starts a session, Ctrl+Left/Right
+  switch sessions, Ctrl+X stops the answer, Ctrl+W closes the session, Ctrl+K lists the skills and custom agents of the settings.
+  The sessions outlive the dialog; the transcript redraws when the session's `Version` moves.
+- **Approvals.** A read is always approved. Any other action (write, shell, URL, MCP tool) waits for y or n in the footer
+  (`Ask`) or is refused (`ReadOnly`). There is no approve-all. With the dialog closed nothing can be approved, so the action is refused.
+- **Worktrees explorer.** F6 cycles to the Worktree Explorer (after the Spec Explorer). It lists `git worktree list` of the studio's
+  repository and marks each worktree with an open chat. Enter opens the chat of the worktree under the cursor; Del removes the worktree
+  after a y (git refuses a worktree with changes, and the refusal is shown; the main working tree is never removed). The explorer
+  polls the session manager's `Version` from `OnIdle`, so a session the chat starts appears here, and a worktree removed here closes its session.
+- **Settings.** Ctrl+, opens the studio settings, tab 6-Copilot: the approval mode, the model and reasoning effort, the Copilot CLI path,
+  and the folders of skills and custom agents. A check button asks the CLI for the sign-in and the models.
+
+The Copilot CLI is not bundled: the SDK's build-time download is off (`CopilotSkipCliDownload`), and the studio starts the CLI the user
+has installed, from the path in the settings or `copilot` on the PATH. See [runtime-dependencies.md](runtime-dependencies.md).
+
 ### The language selector (`LanguageDialog`, `Services/SettingsLanguageStore.cs`)
 Ctrl+Shift+F3 (Tools > Language…) opens `LanguageDialog`: English, Deutsch, Français, Español, Italiano and Magyar, each by its own name so it
 can be found whatever language is showing. ↑/↓ move, Enter or a click applies and closes. Applying calls `ILocalizer.SetLanguage`,

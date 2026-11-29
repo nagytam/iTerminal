@@ -4,6 +4,9 @@ using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.DevelopmentStudio.Copilot.Worktrees;
 
 namespace iTerminal.DevelopmentStudio.Test.Dialogs;
 
@@ -133,7 +136,7 @@ public class DevelopmentStudioSettingsDialogTest
     {
         var settings = new FakeSettingsService();
         bool closed = false;
-        var dialog = new DevelopmentStudioSettingsDialog(settings, Sdks, TestTheme()) { Closed = () => closed = true };
+        var dialog = new DevelopmentStudioSettingsDialog(settings, Sdks, new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService(), TestTheme()) { Closed = () => closed = true };
         await ShowAsync(dialog);
 
         var screen = Render(dialog);

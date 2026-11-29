@@ -14,6 +14,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class TimePicker : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private int _hour;
     private int _minute;
     private int _second;
@@ -69,6 +72,7 @@ public class TimePicker : Control, IReadOnly
             if (changed)
             {
                 ValueChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }
@@ -100,6 +104,7 @@ public class TimePicker : Control, IReadOnly
         }
 
         ValueChanged?.Invoke(this, EventArgs.Empty);
+        OnChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 

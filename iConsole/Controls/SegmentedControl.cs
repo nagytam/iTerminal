@@ -13,6 +13,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class SegmentedControl : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private List<string> _options = [];
     private int _selectedIndex;
 
@@ -40,6 +43,7 @@ public class SegmentedControl : Control, IReadOnly
             {
                 // A shorter list moved the choice: whoever listens to it must hear about that.
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -54,6 +58,7 @@ public class SegmentedControl : Control, IReadOnly
             {
                 _selectedIndex = clamped;
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

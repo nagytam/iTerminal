@@ -27,6 +27,10 @@ using iTerminal.DevelopmentStudio.Workloads.DotNet.Specs;
 using iTerminal.Core.Services.Dotnet;
 using iTerminal.Core.Services.Sdk;
 
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.DevelopmentStudio.Copilot.Worktrees;
+
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
 /// <summary>
@@ -41,7 +45,7 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 public partial class DevelopmentStudioDialog : SplitPaneDialog
 {
     /// <summary>What the left pane lists: the Solution Explorer, or the Test Explorer.</summary>
-    public enum ExplorerMode { Solution, Tests, Files, Specs }
+    public enum ExplorerMode { Solution, Tests, Files, Specs, Worktrees }
 
     /// <summary>The tabs of the bottom output panel: the output log, the error list, the code analysis, the debug view, the coverage and the profile.</summary>
     public enum OutputTab { Output, Errors, Analysis, Debug, Coverage, Profile }
@@ -50,7 +54,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// The focus the hot key bar follows: the panel that has the keys, and for the output panel its tab. <see cref="Default"/> is
     /// what no panel has the focus of.
     /// </summary>
-    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, Output, Errors, Analysis, Debug, Coverage, Profile }
+    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees, Output, Errors, Analysis, Debug, Coverage, Profile }
 
     /// <summary>The result of the last code analysis: its counts, how long it took, and whether it was cancelled.</summary>
     private sealed record AnalysisSummary(string Target, int Errors, int Warnings, TimeSpan Elapsed, bool Cancelled, int ExitCode);
@@ -157,6 +161,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private readonly INuGetPackageService _nuGetPackages;
     private readonly IPromptService _prompts;
     private readonly ISettingsService _settings;
+    private readonly CopilotSessionManager _copilotSessions;
+    private readonly IGitWorktreeService _worktreeService;
+    private readonly ICopilotRuntime _copilotRuntime;
+    private readonly IBeepService _beepService;
+    private readonly IDateTimeProviderService _dateTimeProviderService;
+    /// <summary>The worktree whose removal waits for the user's y or n in the footer.</summary>
+    private GitWorktree? _awaitingWorktreeRemoval;
     /// <summary>Shows the explorer's context menu (the Menu key). Null where no popover service is registered, as in the tests.</summary>
     private readonly IPopoverService? _popover;
 
@@ -375,6 +386,11 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         ISettingsService settings,
         INuGetPackageService nuGetPackages,
         IPromptService prompts,
+        CopilotSessionManager copilotSessions,
+        IGitWorktreeService worktreeService,
+        ICopilotRuntime copilotRuntime,
+        IBeepService beepService,
+        IDateTimeProviderService dateTimeProviderService,
         IPopoverService? popoverService = null)
         : base(nameof(DevelopmentStudioDialog), themeService)
     {
@@ -390,6 +406,11 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _nuGetPackages = nuGetPackages;
         _prompts = prompts;
         _settings = settings;
+        _copilotSessions = copilotSessions;
+        _worktreeService = worktreeService;
+        _copilotRuntime = copilotRuntime;
+        _beepService = beepService;
+        _dateTimeProviderService = dateTimeProviderService;
         _popover = popoverService;
 
         // The settings the studio keeps between openings; each one is written again when the user changes it.
@@ -645,6 +666,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        if (_awaitingWorktreeRemoval is not null && !keyEvent.Alt && !keyEvent.Control)
+        {
+            await AnswerWorktreeRemovalAsync(keyEvent.KeyChar);
+            return true;
+        }
+
         // In the layout mode Esc ends the mode rather than closing the dialog.
         if (_layoutMode && HandleLayoutKey(keyEvent)) return true;
 
@@ -733,6 +760,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             case ConsoleKey.Enter when plain:
                 EnterPressed();
                 return true;
+            case ConsoleKey.Delete when plain && _explorerMode == ExplorerMode.Worktrees:
+                RemoveWorktreeAtCursor();
+                return true;
             case ConsoleKey.Delete when plain:
                 RemoveWatchAtCursor();
                 return true;
@@ -793,6 +823,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             case ConsoleKey.Applications when plain:
                 await ShowExplorerMenuAsync();
                 return true;
+            case ConsoleKey.Y when plain:
+                await OpenCopilotChatAsync();
+                return true;
             case ConsoleKey.K when plain:
                 await OpenSdkManagerAsync();
                 return true;
@@ -819,6 +852,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (FocusedPanelKind() == StudioPanelKind.Output && _outputTab == OutputTab.Analysis)
         {
             OpenAnalysisAtCursor();
+            return;
+        }
+
+        if (_explorerMode == ExplorerMode.Worktrees)
+        {
+            _ = OpenWorktreeAtCursorAsync();
             return;
         }
 
@@ -904,7 +943,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>Left and Right: collapse or expand the container under the cursor. A file, or a row that is already so, does nothing.</summary>
     private void ExpandOrCollapseAtCursor(bool expand)
     {
-        if (_explorerMode is ExplorerMode.Specs or ExplorerMode.Tests)
+        if (_explorerMode is ExplorerMode.Specs or ExplorerMode.Tests or ExplorerMode.Worktrees)
         {
             // A feature, or a test project with discovered names, expands to show what it holds.
             if (SelectedRow?.ExpandKey is { } key && _expandedFolders.Contains(key) == !expand) ToggleExpandedAt(key);
@@ -982,10 +1021,18 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             ExplorerMode.Solution => ExplorerMode.Tests,
             ExplorerMode.Tests => ExplorerMode.Files,
             ExplorerMode.Files => ExplorerMode.Specs,
+            ExplorerMode.Specs => ExplorerMode.Worktrees,
             _ => ExplorerMode.Solution,
         };
         _settings.Set(StudioSettings.ExplorerModeKey, _explorerMode.ToString());
         RebuildExplorer();
+        if (_explorerMode == ExplorerMode.Worktrees)
+        {
+            LoadWorktreesIfNeeded();
+            SetStatus(UiText.Get("DevelopmentStudio.WorktreeExplorer", "Worktree Explorer: Enter opens the chat of the worktree under the cursor; Del removes it after a y."), StatusSeverity.Info);
+            return;
+        }
+
         if (_explorerMode == ExplorerMode.Files)
         {
             _ = LoadFileTreeAsync();
@@ -1141,6 +1188,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         else if (_explorerMode == ExplorerMode.Specs)
         {
             AddSpecRows(rows);
+        }
+        else if (_explorerMode == ExplorerMode.Worktrees)
+        {
+            AddWorktreeRows(rows);
         }
         else
         {
@@ -1305,6 +1356,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         if (_explorerMode == ExplorerMode.Files && !_fileTreeBuilt) _ = LoadFileTreeAsync();
         if (_explorerMode == ExplorerMode.Specs && !_specsBuilt) _ = LoadSpecsAsync();
+        if (_explorerMode == ExplorerMode.Worktrees) LoadWorktreesIfNeeded();
     }
 
     /// <summary>
@@ -1970,6 +2022,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         ApplyBackgroundStreams();
         RedrawBackgroundClock();
         SaveExplorerSelection();
+        ApplySessionChanges();
         long version = _languageServer.Version;
         if (version == _seenServerVersion) return;
         _seenServerVersion = version;
@@ -2887,10 +2940,17 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         await ShowDialogAsync(manager);
     }
 
+    /// <summary>Y, or Tools > Copilot chat: the chat, on the session given or else the last one open.</summary>
+    private async Task OpenCopilotChatAsync(CopilotChatSession? session = null)
+    {
+        var chat = new StudioCopilotDialog(_copilotSessions, _settings, _beepService, _dateTimeProviderService, string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder, ThemeService, session);
+        await ShowDialogAsync(chat);
+    }
+
     /// <summary>Ctrl+,: the studio's settings, in tabs. Each change is saved as it is made; when the dialog closes the studio reads them again.</summary>
     private async Task OpenSettingsAsync()
     {
-        var settings = new DevelopmentStudioSettingsDialog(_settings, _sdks, ThemeService)
+        var settings = new DevelopmentStudioSettingsDialog(_settings, _sdks, _copilotRuntime, _beepService, _dateTimeProviderService, ThemeService)
         {
             Closed = ReloadSettings,
         };
@@ -3739,6 +3799,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         ExplorerMode.Solution => UiText.Get("DevelopmentStudio.SolutionExplorerHeading", "Solution Explorer"),
         ExplorerMode.Tests => UiText.Get("DevelopmentStudio.TestExplorerHeading", "Test Explorer"),
         ExplorerMode.Specs => UiText.Get("DevelopmentStudio.SpecExplorerHeading", "Spec Explorer"),
+        ExplorerMode.Worktrees => UiText.Get("DevelopmentStudio.WorktreeExplorerHeading", "Worktree Explorer"),
         _ => UiText.Get("DevelopmentStudio.FileExplorerHeading", "File Explorer"),
     };
 
@@ -3829,6 +3890,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 ExplorerMode.Tests => HotKeyContext.ExplorerTests,
                 ExplorerMode.Files => HotKeyContext.ExplorerFiles,
                 ExplorerMode.Specs => HotKeyContext.ExplorerSpecs,
+                ExplorerMode.Worktrees => HotKeyContext.ExplorerWorktrees,
                 _ => HotKeyContext.ExplorerSolution,
             },
             _ => HotKeyContext.Default,
@@ -3842,6 +3904,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Read-only  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Shift+Left/Right:scroll sideways  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Shift+Left/Right:scroll sideways  Enter:run the test item  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerWorktrees => UiText.Get("Hints.DevelopmentStudioExplorerWorktrees", "Up/Down:move  Enter:open the worktree's chat  Del:remove the worktree  F6:explorer tab  F2/F3/F4:explorer/editor/output  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSpecs => UiText.Get("Hints.DevelopmentStudioExplorerSpecs", "Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles","Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
