@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.Python\iTerminal.DevelopmentStudio.Workloads.Python.csproj" />
+    <ProjectReference Include="..\iTerminal.DevelopmentStudio.WorkloadTestBase\iTerminal.DevelopmentStudio.WorkloadTestBase.csproj" />
   </ItemGroup>
 
   <ItemGroup>

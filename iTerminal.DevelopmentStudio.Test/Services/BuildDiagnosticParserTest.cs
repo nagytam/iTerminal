@@ -29,6 +29,28 @@ public class BuildDiagnosticParserTest
     }
 
     [TestMethod]
+    public void ALinterFindingIsAWarningWithItsRuleCodeInFrontOfTheMessage()
+    {
+        var diagnostic = BuildDiagnosticParser.Parse("/src/tool.py:3:8: F401 [*] `os` imported but unused");
+
+        Assert.IsNotNull(diagnostic);
+        Assert.IsFalse(diagnostic.IsError);
+        Assert.AreEqual("/src/tool.py", diagnostic.File);
+        Assert.AreEqual(3, diagnostic.Line);
+        Assert.AreEqual(8, diagnostic.Column);
+        Assert.AreEqual("F401 [*] `os` imported but unused", diagnostic.Message);
+    }
+
+    [TestMethod]
+    public void ATestFailureAndALinterSummaryAreNotDiagnostics()
+    {
+        foreach (string line in new[] { "/src/test_tool.py:12: AssertionError", "Found 1 error.", "[*] 1 fixable with the --fix option." })
+        {
+            Assert.IsNull(BuildDiagnosticParser.Parse(line), $"'{line}' is not a diagnostic");
+        }
+    }
+
+    [TestMethod]
     public void AWindowsPathWithoutAColumnKeepsItsDriveLetter()
     {
         var diagnostic = BuildDiagnosticParser.Parse(@"C:\src\Program.cs(7): error CS1002: ; expected");

@@ -5,19 +5,33 @@ using iTerminal.DevelopmentStudio.Workloads;
 
 namespace iTerminal.DevelopmentStudio.Workloads.Python;
 
-/// <summary>Python: <c>python</c> runs scripts, <c>py_compile</c> is the build, <c>pytest</c> runs tests, debugpy debugs.</summary>
+/// <summary>
+/// Python: <c>python</c> runs scripts, <c>py_compile</c> is the build, <c>pytest</c> runs tests, <c>ruff</c> analyses the code,
+/// debugpy debugs. Every command runs with the interpreter of the project's virtual environment (see <see cref="PythonEnvironment"/>).
+/// </summary>
 public sealed class PythonToolchain : IDevelopmentToolchain
 {
     public DevelopmentLanguage Language => DevelopmentLanguage.Python;
 
-    /// <summary>The interpreter: <c>python</c> on Windows, <c>python3</c> elsewhere.</summary>
+    /// <summary>The base interpreter, used when a project is in no virtual environment: <c>python</c> on Windows, <c>python3</c> elsewhere.</summary>
     public string Interpreter { get; init; } = OperatingSystem.IsWindows() ? "python" : "python3";
+
+    /// <summary>The interpreter the commands of <paramref name="project"/> run with: its virtual environment's, or <see cref="Interpreter"/>.</summary>
+    public PythonInterpreter InterpreterFor(DevelopmentProject project) =>
+        PythonEnvironment.Resolve(project.Directory, Interpreter, Environment.GetEnvironmentVariable("VIRTUAL_ENV"));
 
     public ProcessCommand Build(DevelopmentProject project) => Python(project, "-m", "py_compile", project.Path);
 
     public ProcessCommand Run(DevelopmentProject project) => Python(project, project.Path);
 
     public ProcessCommand Test(DevelopmentProject project) => Python(project, "-m", "pytest", "-q", project.Path);
+
+    /// <summary>
+    /// ruff checks the item's file and prints one line per finding (<c>file:line:col: CODE message</c>), which the Analysis tab reads
+    /// as warnings. <c>--no-cache</c> keeps ruff from writing a <c>.ruff_cache</c> folder into the project.
+    /// </summary>
+    public ProcessCommand Analyze(DevelopmentProject project) =>
+        Python(project, "-m", "ruff", "check", "--no-cache", "--output-format", "concise", project.Path);
 
     public ProcessCommand? Clean(DevelopmentProject project) => null;
 
@@ -85,18 +99,25 @@ public sealed class PythonToolchain : IDevelopmentToolchain
             launch["args"] = new JsonArray();
         }
 
-        return new DebugPlan(Interpreter, ["-m", "debugpy.adapter"], launch);
+        // The adapter runs under the project's interpreter, so debugpy and the program it starts see the same packages.
+        return new DebugPlan(InterpreterFor(project).FileName, ["-m", "debugpy.adapter"], launch);
     }
 
-    private ProcessCommand Python(DevelopmentProject project, params string[] arguments) =>
-        new(Interpreter, arguments, project.Directory);
+    private ProcessCommand Python(DevelopmentProject project, params string[] arguments)
+    {
+        PythonInterpreter interpreter = InterpreterFor(project);
+        return new ProcessCommand(interpreter.FileName, arguments, project.Directory, interpreter.Variables);
+    }
 
+    /// <summary>The subfolders a cache search goes into: not hidden, not a dependency or build folder, and not a virtual environment whatever it is called.</summary>
     private static IEnumerable<string> SafeSubfolders(string folder)
     {
         try
         {
             return Directory.EnumerateDirectories(folder)
-                .Where(sub => !Path.GetFileName(sub).StartsWith('.') && Path.GetFileName(sub) is not ("venv" or "env" or "node_modules" or "bin" or "obj"))
+                .Where(sub => !Path.GetFileName(sub).StartsWith('.')
+                    && Path.GetFileName(sub) is not ("venv" or "env" or "node_modules" or "bin" or "obj")
+                    && !PythonEnvironment.IsVirtualEnvironment(sub))
                 .ToList();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

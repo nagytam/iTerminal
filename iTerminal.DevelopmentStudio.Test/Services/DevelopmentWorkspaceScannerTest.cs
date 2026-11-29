@@ -72,6 +72,29 @@ public class DevelopmentWorkspaceScannerTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void AVirtualEnvironmentIsSkippedByItsConfigFileWhateverItIsCalled()
+    {
+        string folder = NewFolder();
+        try
+        {
+            string environment = Path.Combine(folder, "sandbox-3.14");
+            Directory.CreateDirectory(environment);
+            File.WriteAllText(Path.Combine(environment, "pyvenv.cfg"), "home = /usr/bin");
+            File.WriteAllText(Path.Combine(environment, "site_helper.py"), "");
+            File.WriteAllText(Path.Combine(folder, "tool.py"), "print(1)");
+
+            var items = new DevelopmentWorkspaceScanner(new Mock<IDotnetSolutionService>().Object).Scan(folder);
+
+            CollectionAssert.AreEqual(new[] { "tool.py" }, items.Select(i => i.Name).ToList());
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void ReadsWhetherAProjectIsAConsoleWebOrLibraryProject()
     {
         Assert.AreEqual(DotNetOutputKind.Web, DevelopmentWorkspaceScanner.OutputOf("<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup /></Project>"));

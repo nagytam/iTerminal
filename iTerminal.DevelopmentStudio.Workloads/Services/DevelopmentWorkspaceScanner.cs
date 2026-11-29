@@ -132,6 +132,8 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
             foreach (string sub in Directory.EnumerateDirectories(folder))
             {
                 if (SkippedFolders.Contains(Path.GetFileName(sub))) continue;
+                // A virtual environment is skipped by its content (the pyvenv.cfg that python -m venv writes), whatever it is called.
+                if (File.Exists(Path.Combine(sub, "pyvenv.cfg"))) continue;
                 CollectFiles(sub, depth + 1, files);
             }
         }
