@@ -99,7 +99,7 @@ public class DevelopmentWorkloadsTest
 
         // --no-incremental: an up-to-date build runs no analyzer, so it would report nothing.
         CollectionAssert.AreEqual(new[] { "build", "/src/App.slnx", "--no-incremental", "-p:EnforceCodeStyleInBuild=true", "-p:AnalysisLevel=latest-recommended", "-c", "Debug" }, command.Arguments.ToArray());
-        Assert.IsNull(Registry.ToolchainFor(script).Analyze(script), "Python has no code analysis here");
+        Assert.IsTrue(Registry.ToolchainFor(script).Analyze(script)!.Arguments.Contains("ruff"), "Python is analysed by ruff");
     }
 
     [Timeout(60_000)]

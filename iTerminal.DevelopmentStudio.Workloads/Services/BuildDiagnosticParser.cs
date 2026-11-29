@@ -4,9 +4,11 @@ using iTerminal.DevelopmentStudio.Model;
 namespace iTerminal.DevelopmentStudio.Services;
 
 /// <summary>
-/// Reads the errors and warnings out of the output lines of a build, test or run. It knows two shapes: MSBuild and
-/// the C# compiler (<c>Program.cs(3,5): error CS1002: ; expected [App.csproj]</c>), and the gcc, clang and javac style
-/// (<c>Main.java:3: error: ';' expected</c>, <c>file.c:3:5: error: ...</c>). Any other line is not a diagnostic.
+/// Reads the errors and warnings out of the output lines of a build, test or run. It knows three shapes: MSBuild and
+/// the C# compiler (<c>Program.cs(3,5): error CS1002: ; expected [App.csproj]</c>), the gcc, clang and javac style
+/// (<c>Main.java:3: error: ';' expected</c>, <c>file.c:3:5: error: ...</c>), and the linter style of ruff and flake8
+/// (<c>tool.py:3:1: F401 'os' imported but unused</c>), which is a warning whose message starts with its rule code.
+/// Any other line is not a diagnostic.
 /// </summary>
 public static partial class BuildDiagnosticParser
 {
@@ -15,6 +17,9 @@ public static partial class BuildDiagnosticParser
 
     [GeneratedRegex(@"^\s*(?<file>.+?):(?<line>\d+)(?::(?<column>\d+))?:\s*(?<kind>(?:fatal )?error|warning):\s*(?<message>.*?)\s*$")]
     private static partial Regex CompilerShape();
+
+    [GeneratedRegex(@"^\s*(?<file>.+?):(?<line>\d+):(?<column>\d+): (?<code>[A-Z]{1,5}\d{1,4}) (?<message>.*?)\s*$")]
+    private static partial Regex LinterShape();
 
     [GeneratedRegex(@"\s*\[[^\[\]]*\]$")]
     private static partial Regex TrailingProjectSuffix();
@@ -29,7 +34,7 @@ public static partial class BuildDiagnosticParser
 
         Match match = MsBuildShape().Match(line);
         if (!match.Success) match = CompilerShape().Match(line);
-        if (!match.Success) return null;
+        if (!match.Success) return LinterDiagnostic(line);
 
         string message = TrailingProjectSuffix().Replace(match.Groups["message"].Value, string.Empty).TrimEnd();
         if (message.Length == 0) return null;
@@ -38,6 +43,18 @@ public static partial class BuildDiagnosticParser
         int column = match.Groups["column"].Success && int.TryParse(match.Groups["column"].ValueSpan, out int parsed) ? parsed : 0;
         bool isError = match.Groups["kind"].Value.EndsWith("error", StringComparison.Ordinal);
         return new BuildDiagnostic(isError, match.Groups["file"].Value, number, column, message, line.Trim());
+    }
+
+    /// <summary>A linter's finding, a warning with its rule code in front of the message; null when the line is not one.</summary>
+    private static BuildDiagnostic? LinterDiagnostic(string line)
+    {
+        Match match = LinterShape().Match(line);
+        if (!match.Success) return null;
+
+        int.TryParse(match.Groups["line"].ValueSpan, out int number);
+        int.TryParse(match.Groups["column"].ValueSpan, out int column);
+        string message = match.Groups["code"].Value + " " + match.Groups["message"].Value.TrimEnd();
+        return new BuildDiagnostic(false, match.Groups["file"].Value, number, column, message, line.Trim());
     }
 
     /// <summary>
