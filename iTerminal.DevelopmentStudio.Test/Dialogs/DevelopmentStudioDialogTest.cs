@@ -37,12 +37,16 @@ public class DevelopmentStudioDialogTest
 
     private sealed record Harness(DevelopmentStudioDialog Dialog, FakeProcessRunner Runner, FakeDotnetSolutionService Dotnet, BreakpointStore Breakpoints);
 
+    /// <summary>
+    /// Opens the studio with the background build off unless the test passes its own settings: the forced command the test starts is then the
+    /// only one its runner sees. A test of the background run saves its choice in the settings it passes.
+    /// </summary>
     private static async Task<Harness> OpenAsync(IReadOnlyList<DevelopmentProject> items, FakeDotnetSolutionService? dotnet = null, string? solutionPath = null, FakeProcessRunner? runner = null, MainProgramStore? mainProgram = null, CSharpLanguageServer? server = null, FakeSettingsService? settings = null)
     {
         dotnet ??= new FakeDotnetSolutionService { Solution = TwoProjects, Sdks = [new DotnetSdk("9.0.100", "/sdk/9")] };
         runner ??= new FakeProcessRunner();
         var breakpoints = new BreakpointStore(new TestDatabase());
-        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), breakpoints, mainProgram ?? new MainProgramStore(), dotnet, TestTheme(), server ?? new CSharpLanguageServer(new FakeLanguageServer()), SyntaxHighlightingService.Default, new FakeSdkManager(), settings ?? new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
+        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), breakpoints, mainProgram ?? new MainProgramStore(), dotnet, TestTheme(), server ?? new CSharpLanguageServer(new FakeLanguageServer()), SyntaxHighlightingService.Default, new FakeSdkManager(), settings ?? SettingsWithAutoBuild(false), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
         {
             Folder = "/src",
         };
@@ -419,7 +423,8 @@ public class DevelopmentStudioDialogTest
             };
             await using var server = new CSharpLanguageServer(fake);
             var script = new DevelopmentProject("Program.cs", DevelopmentLanguage.DotNet, DevelopmentProjectKind.Script, path);
-            var harness = await OpenAsync([script], server: server);
+            // The background build is off, so only the language server's diagnostics reach the Error List.
+            var harness = await OpenAsync([script], settings: SettingsWithAutoBuild(false), server: server);
 
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
             // The dialog reads the server on its idle pass, as it does in the application.
@@ -760,7 +765,9 @@ public class DevelopmentStudioDialogTest
     [TestMethod]
     public async Task TheExplorerExpansionAndCursorRowAreKeptForTheNextOpening()
     {
+        // The background build is off: the only command the second studio runs is the one B starts.
         var settings = new FakeSettingsService();
+        settings.Set(StudioSettings.AutoBuildTestKey, "false");
         var firstRunner = new FakeProcessRunner();
         var first = await OpenAsync([Solution, App, AppTest, Script, Java], runner: firstRunner, settings: settings);
 
@@ -789,7 +796,8 @@ public class DevelopmentStudioDialogTest
     public async Task ACommandsElapsedTimeIsWrittenToTheOutputAndTheStatus()
     {
         var runner = new FakeProcessRunner { Output = ["Build succeeded."] };
-        var harness = await OpenAsync([Solution, App, AppTest], runner: runner);
+        // The background build is off: its own outcome would replace the forced build's status line after it.
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(false), runner: runner);
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
         await WaitIdleAsync(harness.Dialog);
@@ -814,7 +822,8 @@ public class DevelopmentStudioDialogTest
                 "    1 Error(s)",
             ],
         };
-        var harness = await OpenAsync([Solution, App], runner: runner);
+        // The background build is off: its run would add its own copy of the output to the same list.
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
         await WaitIdleAsync(harness.Dialog);
@@ -831,7 +840,8 @@ public class DevelopmentStudioDialogTest
     public async Task TheErrorListStartsOverWithTheNextCommand()
     {
         var runner = new FakeProcessRunner { Output = ["/src/App/Program.cs(3,5): error CS1002: ; expected"] };
-        var harness = await OpenAsync([Solution, App], runner: runner);
+        // The background build is off, so the Error List holds the forced builds' errors alone.
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
         await WaitIdleAsync(harness.Dialog);
         Assert.AreEqual(1, harness.Dialog.ErrorLines.Count);
@@ -886,7 +896,7 @@ public class DevelopmentStudioDialogTest
         try
         {
             var runner = new FakeProcessRunner { Output = [$"{path}(3,5): error CS1002: ; expected"] };
-            var harness = await OpenAsync([Solution, App], runner: runner);
+            var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
             await WaitIdleAsync(harness.Dialog);
             FocusPanel(harness.Dialog, StudioPanelKind.Output);
@@ -1160,7 +1170,8 @@ public class DevelopmentStudioDialogTest
     public async Task TheErrorsAreAnOutputTabNextToOutput()
     {
         var runner = new FakeProcessRunner { Output = ["/src/App/Program.cs(3,5): error CS1002: ; expected"] };
-        var harness = await OpenAsync([Solution, App], runner: runner);
+        // The background build is off, so the Errors tab lists the forced build's error alone.
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
         await WaitIdleAsync(harness.Dialog);
 
@@ -1384,7 +1395,8 @@ public class DevelopmentStudioDialogTest
     [TestMethod]
     public async Task AutoBuildTestIsOnByDefault()
     {
-        var harness = await OpenAsync([Solution, App]);
+        // A store with no choice saved: the default is on.
+        var harness = await OpenAsync([Solution, App], settings: new FakeSettingsService());
 
         Assert.IsTrue(harness.Dialog.AutoBuildTest, "the background build and test is on until the user turns it off");
     }
