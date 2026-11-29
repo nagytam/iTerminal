@@ -589,6 +589,10 @@ public class DevelopmentStudioDialogTest
         }
     }
 
+    /// <summary>Whether the text is on the screen anywhere, without failing when it is not.</summary>
+    private static bool Shows(ScreenBuffer screen, string text) =>
+        Enumerable.Range(0, (int)iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Height).Any(row => screen.Line(row).Contains(text, StringComparison.Ordinal));
+
     private static (int Row, int Column) Locate(ScreenBuffer screen, string text)
     {
         for (int row = 0; row < iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Height; row++)
@@ -609,14 +613,54 @@ public class DevelopmentStudioDialogTest
 
         var screen = Render(harness.Dialog);
 
-        var editor = Locate(screen, " Source");
+        var source = Locate(screen, " Copilot chat");
         var explorer = Locate(screen, " Solution Explorer");
         var output = Locate(screen, " Output ");
-        Assert.AreEqual(editor.Row, explorer.Row, "the editor and the explorer share the top band");
+        Assert.AreEqual(source.Row, explorer.Row, "the Source panel and the explorer share the top band");
         Assert.IsTrue(explorer.Column < iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Width / 2, "the Solution Explorer is the left column");
-        Assert.IsTrue(editor.Column > explorer.Column + 10, "the editor is in the centre, to the right of the Explorer");
+        Assert.IsTrue(source.Column > explorer.Column + 10, "the Copilot chat is in the centre, to the right of the Explorer");
         Assert.IsTrue(output.Row > explorer.Row + 5, "the output panel sits below the panes");
         Assert.AreEqual(1, output.Column, "the output tabs start at the left edge of the dialog, inside the frame");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheSourcePanelShowsTheCopilotChatByDefaultAndTheEditorOnE()
+    {
+        var harness = await OpenAsync([Solution, App]);
+        Assert.IsTrue(Shows(Render(harness.Dialog), " Copilot chat"), "the Copilot chat is the default view");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.E));
+
+        Assert.IsTrue(Shows(Render(harness.Dialog), " Source"), "E shows the editor, which has no file open yet");
+        Assert.AreEqual(StudioPanelKind.Editor, harness.Dialog.FocusedPanel, "E puts the focus on the Source panel");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFileOpenedFromTheExplorerReplacesTheCopilotChatInTheSourcePanel()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), $"DevStudio_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(folder);
+        string path = Path.Combine(folder, "tool.py");
+        File.WriteAllText(path, "def greet():\n    return 'hi'\n");
+        try
+        {
+            var script = new DevelopmentProject("tool.py", DevelopmentLanguage.Python, DevelopmentProjectKind.Script, path);
+            var harness = await OpenAsync([script]);
+            Assert.IsTrue(Shows(Render(harness.Dialog), " Copilot chat"), "the Copilot chat is shown before a file opens");
+
+            await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+            await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.EditorLines.Any(line => line.Contains("return", StringComparison.Ordinal)), "the file to open");
+
+            var screen = Render(harness.Dialog);
+            Assert.IsFalse(Shows(screen, " Copilot chat"), "the file replaces the chat in the Source panel");
+            Assert.IsTrue(Shows(screen, "Ln 1, Col 1"), "the editor's band shows the file's cursor");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Timeout(60_000)]

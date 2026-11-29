@@ -144,6 +144,8 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), ExplorerHeading()), "F2", () => FocusPanel(StudioPanelKind.Explorer)),
         CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), UiText.Get("DevelopmentStudio.SourceHeading", "Source")), "F3", () => FocusPanel(StudioPanelKind.Editor)),
         CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), UiText.Get("DevelopmentStudio.OutputHeading", "Output")), "F4", () => FocusPanel(StudioPanelKind.Output)),
+        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuShowEditor", "Source panel: the editor"), "E", ShowEditorView),
+        AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuShowCopilot", "Source panel: Copilot chat"), "Y", () => OpenCopilotChatAsync()),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuPreviousOutputTab", "Previous output panel tab"), "Shift+F7", () => StepOutputTab(-1)),
         ContextMenuItem.Separator(),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuExpand", "Expand the solution, project or folder"), "Right", () => ExpandOrCollapseAtCursor(expand: true)),

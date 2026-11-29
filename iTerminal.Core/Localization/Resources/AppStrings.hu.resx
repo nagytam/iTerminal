@@ -2506,8 +2506,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Build-konfiguráció váltása: Debug vagy Release (a Release kikapcsolja a hibakeresést)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Megjeleníti a Copilot-csevegést a forráspanelen, és munkamenetet indít, ha nincs</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>A kijelölt elem lefedettségének mérése / a kijelölt szkript profilozása</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Megjeleníti a forrásszerkesztőt a forráspanelen</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>A kurzor alatti megoldás, projekt vagy mappa összecsukása vagy kibontása</value>
@@ -2733,6 +2739,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Beállítások...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Forráspanel: Copilot-csevegés</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Forráspanel: a szerkesztő</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Hibakeresés indítása vagy folytatása</value>
@@ -6950,6 +6962,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Fel/Le/PgUp/PgDn:görgetés  Enter vagy kattintás:a megállapítás megnyitása a sorában  N:elemzés  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Enter:küldés  Ctrl+N:új munkamenet  Ctrl+Balra/Jobbra:munkamenet  Ctrl+X:leállítás  Ctrl+K:definíciók  Ctrl+W:munkamenet bezárása  F2/F3/F4:Explorer/forrás/kimenet  F8:elrendezés  F12:menü  Ctrl+,:beállítások</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Fel/Le/PgUp/PgDn:görgetés  G:a kurzor alatti fájl megnyitása  O:lefedettség mérése  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
