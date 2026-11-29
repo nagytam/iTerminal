@@ -13,6 +13,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class ColorPicker : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     public const int GridColumns = 4;
     public const int SwatchWidth = 3;
 
@@ -47,6 +50,7 @@ public class ColorPicker : Control, IReadOnly
                     _cursor = index;
                 }
                 SelectedColorChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

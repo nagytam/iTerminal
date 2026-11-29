@@ -13,6 +13,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class Slider : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private long _value;
     private long _minimum;
     private long _maximum = 100;
@@ -92,6 +95,7 @@ public class Slider : Control, IReadOnly
             {
                 _value = clamped;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

@@ -34,12 +34,14 @@
   <Project Path="iTerminal.DevelopmentStudio.Workloads.Java\iTerminal.DevelopmentStudio.Workloads.Java.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.PowerShell\iTerminal.DevelopmentStudio.Workloads.PowerShell.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.Rust\iTerminal.DevelopmentStudio.Workloads.Rust.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Copilot\iTerminal.DevelopmentStudio.Copilot.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.WorkloadTestBase\iTerminal.DevelopmentStudio.WorkloadTestBase.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.DotNet.Test\iTerminal.DevelopmentStudio.Workloads.DotNet.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.Python.Test\iTerminal.DevelopmentStudio.Workloads.Python.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.Java.Test\iTerminal.DevelopmentStudio.Workloads.Java.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.PowerShell.Test\iTerminal.DevelopmentStudio.Workloads.PowerShell.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Workloads.Rust.Test\iTerminal.DevelopmentStudio.Workloads.Rust.Test.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Copilot.Test\iTerminal.DevelopmentStudio.Copilot.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Test\iTerminal.DevelopmentStudio.Test.csproj">
     <BuildDependency Project="iTerminal.Core\iTerminal.Core.csproj" />
   </Project>

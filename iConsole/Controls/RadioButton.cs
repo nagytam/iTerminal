@@ -15,6 +15,9 @@ namespace iConsole.Controls;
 /// </summary>
 public class RadioButton : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private const string SelectedGlyph = "◉ ";
     private const string UnselectedGlyph = "○ ";
 
@@ -44,6 +47,7 @@ public class RadioButton : Control, IReadOnly
             {
                 _isSelected = value;
                 SelectedChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

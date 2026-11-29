@@ -13,6 +13,9 @@ using iTerminal.DevelopmentStudio.Services;
 using iTerminal.DevelopmentStudio.Services.Lsp;
 using iTerminal.DevelopmentStudio.Workloads.Testing;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.DevelopmentStudio.Copilot.Worktrees;
 
 namespace iTerminal.DevelopmentStudio.Test.Dialogs;
 
@@ -39,7 +42,7 @@ public class DevelopmentStudioDialogTest
         dotnet ??= new FakeDotnetSolutionService { Solution = TwoProjects, Sdks = [new DotnetSdk("9.0.100", "/sdk/9")] };
         runner ??= new FakeProcessRunner();
         var breakpoints = new BreakpointStore(new TestDatabase());
-        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), breakpoints, mainProgram ?? new MainProgramStore(), dotnet, TestTheme(), server ?? new CSharpLanguageServer(new FakeLanguageServer()), SyntaxHighlightingService.Default, new FakeSdkManager(), settings ?? new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService())
+        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), breakpoints, mainProgram ?? new MainProgramStore(), dotnet, TestTheme(), server ?? new CSharpLanguageServer(new FakeLanguageServer()), SyntaxHighlightingService.Default, new FakeSdkManager(), settings ?? new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
         {
             Folder = "/src",
         };

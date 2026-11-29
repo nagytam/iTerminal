@@ -2113,6 +2113,69 @@
   <data name="Contacts.NoMatch" xml:space="preserve">
     <value>Egyetlen névjegy sem felel meg: „{0}”.</value>
   </data>
+  <data name="Copilot.Agent" xml:space="preserve">
+    <value>Copilot: </value>
+  </data>
+  <data name="Copilot.AgentsHeading" xml:space="preserve">
+    <value>Egyéni ügynökök</value>
+  </data>
+  <data name="Copilot.Answering" xml:space="preserve">
+    <value>válaszol</value>
+  </data>
+  <data name="Copilot.ApprovalQuestion" xml:space="preserve">
+    <value>Engedélyezi a(z) {0} műveletet: {1}? y/n</value>
+  </data>
+  <data name="Copilot.Busy" xml:space="preserve">
+    <value>Az ügynök még válaszol; a Ctrl+X megszakítja.</value>
+  </data>
+  <data name="Copilot.CreatingWorktree" xml:space="preserve">
+    <value>A munkamenet worktree-jének létrehozása...</value>
+  </data>
+  <data name="Copilot.Error" xml:space="preserve">
+    <value>Hiba: </value>
+  </data>
+  <data name="Copilot.HintClose" xml:space="preserve">
+    <value>Munkamenet bezárása</value>
+  </data>
+  <data name="Copilot.HintDefinitions" xml:space="preserve">
+    <value>Képességek és egyéni ügynökök listázása</value>
+  </data>
+  <data name="Copilot.HintDismiss" xml:space="preserve">
+    <value>Párbeszédablak bezárása</value>
+  </data>
+  <data name="Copilot.HintNew" xml:space="preserve">
+    <value>Új munkamenet, új worktree-ben</value>
+  </data>
+  <data name="Copilot.HintSend" xml:space="preserve">
+    <value>Kérés elküldése</value>
+  </data>
+  <data name="Copilot.HintStop" xml:space="preserve">
+    <value>Válasz megszakítása</value>
+  </data>
+  <data name="Copilot.HintSwitch" xml:space="preserve">
+    <value>Előző vagy következő munkamenet</value>
+  </data>
+  <data name="Copilot.Idle" xml:space="preserve">
+    <value>kész</value>
+  </data>
+  <data name="Copilot.NoSession" xml:space="preserve">
+    <value>Nincs munkamenet: a Ctrl+N indít egyet.</value>
+  </data>
+  <data name="Copilot.NoneFound" xml:space="preserve">
+    <value>nincs a beállításokban megadott mappákban</value>
+  </data>
+  <data name="Copilot.SessionStarted" xml:space="preserve">
+    <value>Munkamenet itt: {0}.</value>
+  </data>
+  <data name="Copilot.SkillsHeading" xml:space="preserve">
+    <value>Képességek</value>
+  </data>
+  <data name="Copilot.Title" xml:space="preserve">
+    <value>Copilot-csevegés</value>
+  </data>
+  <data name="Copilot.You" xml:space="preserve">
+    <value>Ön: </value>
+  </data>
   <data name="Ctx.Checksums" xml:space="preserve">
     <value>Ellenőrzőösszegek</value>
   </data>
@@ -2368,6 +2431,9 @@
   <data name="DevelopmentStudio.Cancelled" xml:space="preserve">
     <value>{0} annullato.</value>
   </data>
+  <data name="DevelopmentStudio.ChatOpen" xml:space="preserve">
+    <value>csevegés nyitva</value>
+  </data>
   <data name="DevelopmentStudio.Cleaned" xml:space="preserve">
     <value>Rimosse {0} cartelle di cache di {1}.</value>
   </data>
@@ -2388,6 +2454,9 @@
   </data>
   <data name="DevelopmentStudio.DebugHeading" xml:space="preserve">
     <value>Debug</value>
+  </data>
+  <data name="DevelopmentStudio.Detached" xml:space="preserve">
+    <value>leválasztva</value>
   </data>
   <data name="DevelopmentStudio.EditorPosition" xml:space="preserve">
     <value>{0}. sor, {1}. oszlop</value>
@@ -2554,6 +2623,12 @@
   <data name="DevelopmentStudio.MainTag" xml:space="preserve">
     <value>fő</value>
   </data>
+  <data name="DevelopmentStudio.MainWorktree" xml:space="preserve">
+    <value>(fő)</value>
+  </data>
+  <data name="DevelopmentStudio.MainWorktreeKept" xml:space="preserve">
+    <value>A fő munkafa nem törlődik.</value>
+  </data>
   <data name="DevelopmentStudio.MenuAnalyze" xml:space="preserve">
     <value>Kód elemzése</value>
   </data>
@@ -2580,6 +2655,9 @@
   </data>
   <data name="DevelopmentStudio.MenuConfiguration" xml:space="preserve">
     <value>Konfiguráció: {0}</value>
+  </data>
+  <data name="DevelopmentStudio.MenuCopilot" xml:space="preserve">
+    <value>Copilot-csevegés</value>
   </data>
   <data name="DevelopmentStudio.MenuDebug" xml:space="preserve">
     <value>Hibakeresés</value>
@@ -2731,6 +2809,9 @@
   <data name="DevelopmentStudio.NoWord" xml:space="preserve">
     <value>Posiziona il cursore su un nome per osservarlo.</value>
   </data>
+  <data name="DevelopmentStudio.NoWorktrees" xml:space="preserve">
+    <value>Itt nincs git-tároló: a csevegés maga a mappában dolgozik.</value>
+  </data>
   <data name="DevelopmentStudio.NotDebugging" xml:space="preserve">
     <value>Non in debug.</value>
   </data>
@@ -2776,11 +2857,20 @@
   <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
     <value>(funkciófájlok olvasása...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingWorktrees" xml:space="preserve">
+    <value>(a worktree-ek olvasása...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>Trovati {0} elementi.</value>
   </data>
   <data name="DevelopmentStudio.ReleaseNoDebug" xml:space="preserve">
     <value>A hibakeresés ki van kapcsolva a Release konfigurációban. A D a Debugra vált; a Ctrl+F5 hibakeresés nélkül futtat.</value>
+  </data>
+  <data name="DevelopmentStudio.RemoveCancelled" xml:space="preserve">
+    <value>Megszakítva.</value>
+  </data>
+  <data name="DevelopmentStudio.RemoveWorktreeQuestion" xml:space="preserve">
+    <value>Eltávolítja a(z) {0} worktree-t? A módosításai elvesznek. y/n</value>
   </data>
   <data name="DevelopmentStudio.Running" xml:space="preserve">
     <value>Esecuzione di {0} {1}...</value>
@@ -2881,6 +2971,15 @@
   <data name="DevelopmentStudio.Watching" xml:space="preserve">
     <value>Osservo {0}.</value>
   </data>
+  <data name="DevelopmentStudio.WorktreeExplorer" xml:space="preserve">
+    <value>Worktree-böngésző: az Enter a kurzor alatti worktree csevegését nyitja meg; a Del egy y után eltávolítja.</value>
+  </data>
+  <data name="DevelopmentStudio.WorktreeExplorerHeading" xml:space="preserve">
+    <value>Worktree-böngésző</value>
+  </data>
+  <data name="DevelopmentStudio.WorktreeRemoved" xml:space="preserve">
+    <value>{0} eltávolítva.</value>
+  </data>
   <data name="DevelopmentStudioSettings.AnalysisHint" xml:space="preserve">
     <value>A kódelemzés megmutatja, mennyi ideig tartott az elemére az utolsó elemzés. Elfelejtés után a következő elemzésig nem jelenik meg becslés.</value>
   </data>
@@ -2895,6 +2994,48 @@
   </data>
   <data name="DevelopmentStudioSettings.ConfigurationHint" xml:space="preserve">
     <value>A D a Debug és a Release között vált; a Release optimalizáltan épít, és nem indítja el a hibakeresőt.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
+    <value>Egyéni ügynök-mappák, ;-vel elválasztva</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
+    <value>Az ügynök műveleteinek jóváhagyása</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApprovalAsk" xml:space="preserve">
+    <value>Minden módosítás, parancs vagy hálózati kérés előtt kérdez</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
+    <value>Minden művelet elutasítása, a olvasáson kívül</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
+    <value>Bejelentkezés és modellek ellenőrzése</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotChecking" xml:space="preserve">
+    <value>A Copilot CLI ellenőrzése...</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotCliPath" xml:space="preserve">
+    <value>A Copilot CLI elérési útja (üresen: a PATH-on lévő copilot)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEffort" xml:space="preserve">
+    <value>Gondolkodási szint</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
+    <value>a modell alapértelmezése</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
+    <value>Az új csevegési munkamenet saját worktree-t hoz létre. A párbeszédablak bezárása után a munkamenetek futnak tovább; a beállítások a később indított munkamenetekre érvényesek.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotModel" xml:space="preserve">
+    <value>Modell (üresen: a futtatókörnyezet alapértelmezése)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
+    <value>Nincs bejelentkezve: {0} Indítsa el a copilot-ot, jelentkezzen be, majd ellenőrizze újra.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
+    <value>Bejelentkezve mint: {0}. Modellek: {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotSkillFolders" xml:space="preserve">
+    <value>Képesség-mappák, ;-vel elválasztva</value>
   </data>
   <data name="DevelopmentStudioSettings.ExplorerAtStart" xml:space="preserve">
     <value>Explorer fül induláskor</value>
@@ -2928,6 +3069,9 @@
   </data>
   <data name="DevelopmentStudioSettings.TabConfiguration" xml:space="preserve">
     <value>3-Konfiguráció</value>
+  </data>
+  <data name="DevelopmentStudioSettings.TabCopilot" xml:space="preserve">
+    <value>6-Copilot</value>
   </data>
   <data name="DevelopmentStudioSettings.TabGeneral" xml:space="preserve">
     <value>1-Általános</value>
@@ -6806,6 +6950,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Fel/Le:mozgás  Shift+Bal/Jobb:oldalra görgetés  Enter:tesztelem futtatása  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerWorktrees" xml:space="preserve">
+    <value>Fel/Le:mozgás  Enter:a worktree csevegésének megnyitása  Del:worktree eltávolítása  F6:böngésző fül  F2/F3/F4:böngésző/szerkesztő/kimenet  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Nyilak:panel mozgatása ahhoz a szélhez  Shift+nyilak:átméretezés  Esc vagy F8:kilépés az elrendezési módból</value>

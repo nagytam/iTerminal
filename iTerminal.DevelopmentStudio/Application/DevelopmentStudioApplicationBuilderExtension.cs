@@ -1,4 +1,7 @@
 using iTerminal.Core.Extensions;
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.DevelopmentStudio.Copilot.Worktrees;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Commands;
 using iTerminal.DevelopmentStudio.Contributions;
@@ -33,6 +36,10 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton<CSharpLanguageServer>();
         // The NuGet packages of a solution or project: the studio dialog opens its manager with this service.
         services.AddSingleton<INuGetPackageService, NuGetPackageService>();
+        // The Copilot component: one runtime (the SDK client per CLI path), one worktree service and one session manager shared by the dialogs.
+        services.AddSingleton<ICopilotRuntime, SdkCopilotRuntime>();
+        services.AddSingleton<IGitWorktreeService, GitWorktreeService>();
+        services.AddSingleton<CopilotSessionManager>();
         services.AddTransient<DevelopmentStudioDialog>();
 
         // Tools > Development studio, in the "sys" submenu.

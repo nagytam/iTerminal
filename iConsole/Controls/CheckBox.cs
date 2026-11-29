@@ -9,6 +9,9 @@ namespace iConsole.Controls;
 
 public class CheckBox : Control, IReadOnly
 {
+
+    /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
+    public event EventHandler? OnChanged;
     private bool _isChecked;
     public bool IsChecked
     {
@@ -22,6 +25,7 @@ public class CheckBox : Control, IReadOnly
             {
                 _isChecked = value;
                 CheckedChanged?.Invoke(this, EventArgs.Empty);
+                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

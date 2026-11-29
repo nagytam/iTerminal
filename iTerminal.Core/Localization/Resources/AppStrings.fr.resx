@@ -2113,6 +2113,69 @@
   <data name="Contacts.NoMatch" xml:space="preserve">
     <value>Aucun contact ne correspond à « {0} ».</value>
   </data>
+  <data name="Copilot.Agent" xml:space="preserve">
+    <value>Copilot : </value>
+  </data>
+  <data name="Copilot.AgentsHeading" xml:space="preserve">
+    <value>Agents personnalisés</value>
+  </data>
+  <data name="Copilot.Answering" xml:space="preserve">
+    <value>répond</value>
+  </data>
+  <data name="Copilot.ApprovalQuestion" xml:space="preserve">
+    <value>Autoriser {0} : {1} ? y/n</value>
+  </data>
+  <data name="Copilot.Busy" xml:space="preserve">
+    <value>L'agent répond encore ; Ctrl+X l'arrête.</value>
+  </data>
+  <data name="Copilot.CreatingWorktree" xml:space="preserve">
+    <value>Création du worktree de la session...</value>
+  </data>
+  <data name="Copilot.Error" xml:space="preserve">
+    <value>Erreur : </value>
+  </data>
+  <data name="Copilot.HintClose" xml:space="preserve">
+    <value>Fermer la session</value>
+  </data>
+  <data name="Copilot.HintDefinitions" xml:space="preserve">
+    <value>Lister les skills et les agents personnalisés</value>
+  </data>
+  <data name="Copilot.HintDismiss" xml:space="preserve">
+    <value>Fermer la boîte de dialogue</value>
+  </data>
+  <data name="Copilot.HintNew" xml:space="preserve">
+    <value>Nouvelle session, dans un nouveau worktree</value>
+  </data>
+  <data name="Copilot.HintSend" xml:space="preserve">
+    <value>Envoyer la requête</value>
+  </data>
+  <data name="Copilot.HintStop" xml:space="preserve">
+    <value>Arrêter la réponse</value>
+  </data>
+  <data name="Copilot.HintSwitch" xml:space="preserve">
+    <value>Session précédente ou suivante</value>
+  </data>
+  <data name="Copilot.Idle" xml:space="preserve">
+    <value>prêt</value>
+  </data>
+  <data name="Copilot.NoSession" xml:space="preserve">
+    <value>Aucune session : Ctrl+N en démarre une.</value>
+  </data>
+  <data name="Copilot.NoneFound" xml:space="preserve">
+    <value>aucun dans les dossiers des réglages</value>
+  </data>
+  <data name="Copilot.SessionStarted" xml:space="preserve">
+    <value>Session dans {0}.</value>
+  </data>
+  <data name="Copilot.SkillsHeading" xml:space="preserve">
+    <value>Skills</value>
+  </data>
+  <data name="Copilot.Title" xml:space="preserve">
+    <value>Chat Copilot</value>
+  </data>
+  <data name="Copilot.You" xml:space="preserve">
+    <value>Vous : </value>
+  </data>
   <data name="Ctx.Checksums" xml:space="preserve">
     <value>Sommes de contrôle</value>
   </data>
@@ -2368,6 +2431,9 @@
   <data name="DevelopmentStudio.Cancelled" xml:space="preserve">
     <value>{0} abgebrochen.</value>
   </data>
+  <data name="DevelopmentStudio.ChatOpen" xml:space="preserve">
+    <value>chat ouvert</value>
+  </data>
   <data name="DevelopmentStudio.Cleaned" xml:space="preserve">
     <value>{0} Cache-Ordner von {1} entfernt.</value>
   </data>
@@ -2388,6 +2454,9 @@
   </data>
   <data name="DevelopmentStudio.DebugHeading" xml:space="preserve">
     <value>Debuggen</value>
+  </data>
+  <data name="DevelopmentStudio.Detached" xml:space="preserve">
+    <value>détaché</value>
   </data>
   <data name="DevelopmentStudio.EditorPosition" xml:space="preserve">
     <value>Ligne {0}, Col {1}</value>
@@ -2554,6 +2623,12 @@
   <data name="DevelopmentStudio.MainTag" xml:space="preserve">
     <value>principal</value>
   </data>
+  <data name="DevelopmentStudio.MainWorktree" xml:space="preserve">
+    <value>(principal)</value>
+  </data>
+  <data name="DevelopmentStudio.MainWorktreeKept" xml:space="preserve">
+    <value>L'arbre de travail principal n'est pas supprimé.</value>
+  </data>
   <data name="DevelopmentStudio.MenuAnalyze" xml:space="preserve">
     <value>Analyser le code</value>
   </data>
@@ -2580,6 +2655,9 @@
   </data>
   <data name="DevelopmentStudio.MenuConfiguration" xml:space="preserve">
     <value>Configuration : {0}</value>
+  </data>
+  <data name="DevelopmentStudio.MenuCopilot" xml:space="preserve">
+    <value>Chat Copilot</value>
   </data>
   <data name="DevelopmentStudio.MenuDebug" xml:space="preserve">
     <value>Déboguer</value>
@@ -2731,6 +2809,9 @@
   <data name="DevelopmentStudio.NoWord" xml:space="preserve">
     <value>Setzen Sie den Cursor auf einen Namen, um ihn zu überwachen.</value>
   </data>
+  <data name="DevelopmentStudio.NoWorktrees" xml:space="preserve">
+    <value>Aucun dépôt git ici : le chat travaille dans le dossier lui-même.</value>
+  </data>
   <data name="DevelopmentStudio.NotDebugging" xml:space="preserve">
     <value>Nicht im Debug-Modus.</value>
   </data>
@@ -2776,11 +2857,20 @@
   <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
     <value>(lecture des fichiers de fonctionnalités...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingWorktrees" xml:space="preserve">
+    <value>(lecture des worktrees...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>{0} Elemente gefunden.</value>
   </data>
   <data name="DevelopmentStudio.ReleaseNoDebug" xml:space="preserve">
     <value>Le débogage est désactivé dans la configuration Release. D passe à Debug ; Ctrl+F5 exécute sans débogage.</value>
+  </data>
+  <data name="DevelopmentStudio.RemoveCancelled" xml:space="preserve">
+    <value>Annulé.</value>
+  </data>
+  <data name="DevelopmentStudio.RemoveWorktreeQuestion" xml:space="preserve">
+    <value>Supprimer le worktree {0} ? Ses modifications seront perdues. y/n</value>
   </data>
   <data name="DevelopmentStudio.Running" xml:space="preserve">
     <value>Läuft: {0} {1} ...</value>
@@ -2881,6 +2971,15 @@
   <data name="DevelopmentStudio.Watching" xml:space="preserve">
     <value>Überwache {0}.</value>
   </data>
+  <data name="DevelopmentStudio.WorktreeExplorer" xml:space="preserve">
+    <value>Explorateur de worktrees : Entrée ouvre le chat du worktree sous le curseur ; Suppr le supprime après un y.</value>
+  </data>
+  <data name="DevelopmentStudio.WorktreeExplorerHeading" xml:space="preserve">
+    <value>Explorateur de worktrees</value>
+  </data>
+  <data name="DevelopmentStudio.WorktreeRemoved" xml:space="preserve">
+    <value>{0} supprimé.</value>
+  </data>
   <data name="DevelopmentStudioSettings.AnalysisHint" xml:space="preserve">
     <value>Une analyse de code affiche la durée de la dernière analyse de son élément. Après l'oubli, aucune estimation n'apparaît avant la prochaine analyse.</value>
   </data>
@@ -2895,6 +2994,48 @@
   </data>
   <data name="DevelopmentStudioSettings.ConfigurationHint" xml:space="preserve">
     <value>D bascule entre Debug et Release ; Release compile optimisé et ne lance pas le débogueur.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
+    <value>Dossiers d'agents personnalisés, séparés par ;</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
+    <value>Actions de l'agent : approbation</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApprovalAsk" xml:space="preserve">
+    <value>Demander pour chaque modification, commande ou requête réseau</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
+    <value>Refuser toute action sauf la lecture</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
+    <value>Vérifier la connexion et les modèles</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotChecking" xml:space="preserve">
+    <value>Vérification de la CLI Copilot...</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotCliPath" xml:space="preserve">
+    <value>Chemin de la CLI Copilot (vide : copilot dans le PATH)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEffort" xml:space="preserve">
+    <value>Effort de raisonnement</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
+    <value>par défaut du modèle</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
+    <value>Une nouvelle session de chat crée son propre worktree. Fermer la boîte de dialogue laisse les sessions en cours ; les réglages valent pour les sessions démarrées ensuite.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotModel" xml:space="preserve">
+    <value>Modèle (vide : celui par défaut)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
+    <value>Non connecté : {0} Lancez copilot, connectez-vous, puis vérifiez à nouveau.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
+    <value>Connecté en tant que {0}. Modèles : {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotSkillFolders" xml:space="preserve">
+    <value>Dossiers de skills, séparés par ;</value>
   </data>
   <data name="DevelopmentStudioSettings.ExplorerAtStart" xml:space="preserve">
     <value>Onglet Explorateur au démarrage</value>
@@ -2928,6 +3069,9 @@
   </data>
   <data name="DevelopmentStudioSettings.TabConfiguration" xml:space="preserve">
     <value>3-Configuration</value>
+  </data>
+  <data name="DevelopmentStudioSettings.TabCopilot" xml:space="preserve">
+    <value>6-Copilot</value>
   </data>
   <data name="DevelopmentStudioSettings.TabGeneral" xml:space="preserve">
     <value>1-Général</value>
@@ -6806,6 +6950,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Haut/Bas:déplacer  Maj+Gauche/Droite:défiler latéralement  Entrée:lancer l'élément de test  B/C/T/R:build/nettoyer/tester/exécuter  Ctrl+F5:exécuter le principal  F5:déboguer  D:configuration  M:principal  Ctrl+R:actualiser  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerWorktrees" xml:space="preserve">
+    <value>Haut/Bas:déplacer  Entrée:ouvrir le chat du worktree  Suppr:supprimer le worktree  F6:onglet explorateur  F2/F3/F4:explorateur/éditeur/sortie  F12:menu  Ctrl+,:réglages  Ctrl+W:fermer</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Flèches:déplacer le panneau vers ce bord  Maj+flèches:redimensionner  Échap ou F8:quitter le mode disposition</value>

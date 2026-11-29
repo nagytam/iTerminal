@@ -164,6 +164,8 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuNextSdk", "Next .NET SDK"), "V", CycleSdk),
         AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuSdkManager", "SDKs and JDKs"), "K", OpenSdkManagerAsync),
         AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuNuGet", "NuGet packages"), "U", OpenNuGetManagerAsync),
+        ContextMenuItem.Separator(),
+        AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuCopilot", "Copilot chat"), "Y", () => OpenCopilotChatAsync()),
     ];
 
     /// <summary>The menu's Cancel entry: stops the running command, as X does.</summary>

@@ -5,6 +5,7 @@ using iConsole.Dialogs;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Core.Model.Dotnet;
+using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
@@ -21,7 +22,8 @@ public class DevelopmentStudioSettingsDialog : Dialog
 
     /// <param name="settings">The settings the studio keeps; each page reads and writes its own keys.</param>
     /// <param name="sdks">The .NET SDKs the studio found, newest first: the SDK page chooses one of them.</param>
-    public DevelopmentStudioSettingsDialog(ISettingsService settings, IReadOnlyList<DotnetSdk> sdks, IThemeService themeService)
+    /// <param name="copilotRuntime">The Copilot runtime the Copilot page asks for the sign-in and the models.</param>
+    public DevelopmentStudioSettingsDialog(ISettingsService settings, IReadOnlyList<DotnetSdk> sdks, ICopilotRuntime copilotRuntime, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, IThemeService themeService)
         : base(nameof(DevelopmentStudioSettingsDialog), themeService)
     {
         Title = UiText.Get("DevelopmentStudioSettings.Title", "Development studio settings");
@@ -34,6 +36,7 @@ public class DevelopmentStudioSettingsDialog : Dialog
         _tab.AddTabPage(new StudioConfigurationSettingsTabPage(settings, themeService));
         _tab.AddTabPage(new StudioLayoutSettingsTabPage(settings, themeService));
         _tab.AddTabPage(new StudioAnalysisSettingsTabPage(settings, themeService));
+        _tab.AddTabPage(new StudioCopilotSettingsTabPage(settings, copilotRuntime, beepService, dateTimeProviderService, themeService));
     }
 
     /// <summary>Called when the dialog closes, so the studio can read the choices it saved.</summary>
