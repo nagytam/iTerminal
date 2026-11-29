@@ -18,35 +18,33 @@ The supervisor agent (`.claude/agents/supervisor.md`) audits the agent definitio
 | S8 | `integrator`: align the merge authority with `CLAUDE.md` | Revise agent | S | Proposed |
 | S9 | `fixer`, `qa`, `fix-main`: read job logs through the API when `--log-failed` is empty | Revise agent and skill | S | Proposed |
 
-## Current review: 2026-11-29 all agents, follow-up
+## Current review: 2026-11-29 all agents, second follow-up
 
-Window: `b9b81269` (tip of the previous review) to `6e467c64`, 102 commits, plus `build.yml` runs from 2026-11-28 08:41 to 2026-11-29 07:18 UTC. Reviewed on branch `docs/agents-review-2026-11-29` cut from `main` at `6e467c64`. Sources available: git history, `gh` (read-only, including `gh api` job logs), workflow files. Not run: the app and the test suites. "Not found" means a grep returned nothing.
+Window: `6e467c64` (tip of the previous review) to `eb72e733`, 16 commits (all `Development studio` or documentation work), plus the last 30 `build.yml` runs (2026-11-29 08:32 to 10:30 UTC). Reviewed on branch `docs/review-agents-refresh` at `eb72e733`. Sources available: git history, `gh` (read-only, including `gh api` job logs), workflow files. Not run: the app and the test suites. "Not found" means a grep returned nothing. No agent file changed in this window (`git log 6e467c64..HEAD -- .claude/agents` is empty), so S2, S3, S4, S7, S8 and S9 are all still open.
 
 ### Evidence summary
 
 | Theme | Result |
 | --- | --- |
-| Commits by top path (`git log --name-only`) | `iTerminal.Core` 799 file touches, `iConsole` 263, `iTerminal.Core.Test` 137, `iTerminal.DevelopmentStudio` 114 (24 commits), `Documentation` 108, `iTerminal.Widgets` 103 |
-| Repeated hand work | 31 commits touch `.resx` files (feature work, no missing-key defect found; `LocalizationResourcesTest` exists); 22 Sonar fixes (S-rule commits, one campaign, #840 to #842); 38 commits touch `Documentation/architecture` inside feature PRs |
-| Fixes after features | 12 of 102 subjects match fix/repair/revert; #870 (two Windows-only failures on main), #865 (path separator in expected Development studio paths) |
-| Agent outputs used | research and QA documents shipped as features (#827, #829, #835, #836, #837, #847); `design-reviewer` merged into `researcher-design` and `researcher-dev-features` added (#860, #893) |
-| Changes to `.claude`, `CLAUDE.md` | #893 (agents), #860, #828 (janitor remote deletion), #818 |
+| Commits by prefix (`git log --oneline 6e467c64..HEAD`) | 13 of 16 are `Development studio` (#899 to #914: language workloads split into projects, Java, PowerShell, Python, Rust support); 3 are updates, promotion and docs |
+| Repeated hand work | per-language workload projects added one at a time (#909 to #913); no uncovered task reached three independent occurrences |
+| Fixes after features | #905 (run the C# language server tests one at a time) followed #901 (run the studio tests in parallel) |
+| Changes to `.claude`, `CLAUDE.md` | `CLAUDE.md` edited in #909 and #913 (architecture text for the studio projects); no agent file changed |
 
 | Pipeline item | Result |
 | --- | --- |
-| `build.yml`, last 30 runs (`gh run list`) | pull_request: 6 success, 9 failure, 1 in progress; push: 6 success, 8 failure; none cancelled |
-| Failed `main` pushes | 46142368258, 46146400035 (`SeveralHungProbes_FinishThePassWithinOneBudget`, Windows); 46177474346, 46180326065, 46182681756, 46183677436, 46186237572, 46188486189 (`Find_NamesTheSdkByHostAndVersion_OrTheFirstOfTheHostWhenNoVersionIsGiven`, `iTerminal.Core.Test/Model/Dotnet/DotnetSdkTest.cs`, Windows only, six pushes in a row from 18:44 to 20:50 on 2026-11-28) |
-| Cause tally | 8 of 8 failed pushes: Windows job, unit test, Linux job green; no end-to-end failure, no timeout, no packaging failure |
-| `gh run view <id> --log-failed` | returned nothing for all 8; `gh api repos/:owner/:repo/actions/jobs/<job id>/logs` returned the log |
-| `release.yml`, last 15 runs | 15 success; `winget.yml` is listed as active, runs not queried |
-| Timing (run 46188486189) | Linux 9.3 min, Windows 14.6 min; `fixer.md` lines 15 and 75 still say about 25 minutes |
-| Workflow files | `build.yml` jobs have `timeout-minutes` (30, 45) and upload artefacts; now uses `global.json` (#887) and runs 10 `dotnet test` lines |
+| `build.yml`, last 30 runs | push: 8 failure, 5 cancelled, 1 running; pull_request: 10 failure, 2 cancelled, 3 running, 1 success |
+| Failed `main` pushes | 46243352771, 46244886538, 46245094743, 46247537930, 46248355171, 46249750726, 46251396878: Windows job red every time, 7 failed pushes listed, no green push among the 30 runs |
+| Cause tally (job logs through `gh api`) | all unit tests: Development studio language-server tests timing out at 28 to 30 s (`AnOpenFileGetsTheDiagnosticsTheServerReportsForIt` and three more; fixed for those names by #905, then `AReverseRequestIsRefusedSoTheAdapterIsNotLeftWaiting`, `AStoppedEventReachesTheCallback`), and `WithRedirectedOutputTheDownloadIsReportedALineATenth` (10 ms assertion, 6 pushes in a row); one `all.trx` write conflict in 46248355171; one Linux end-to-end failure `TabCompletesAFolderTypedInTheMoveDialog` (30 s, 46244886538) |
+| Cancelled runs | 7 of 30 (concurrency cancels superseded pushes) |
+| `gh run view --log-failed` | not retried; the previous run found it empty, `gh api .../jobs/<id>/logs` still works |
+| `release.yml` | not queried in this run |
 
 | Model item | Result |
 | --- | --- |
-| Agent models | `opus`: architect; `sonnet`: fixer, integrator, planner, profiler, promoter, qa, researcher-design, researcher-dev-features, supervisor; `haiku`: three researchers, janitor. No evidence of poor output; no suggestion |
-| Data model (`git log -p -- iTerminal.Core/Data`) | added `DevelopmentBreakpointEntry` (#872) and `RecipeEntry` (#862), changed `Drive` (#858); both new entities have tests (`BreakpointStoreTest`, `RecipeManagerDialogTest`); the cached tables are dropped by the model hash, as `CLAUDE.md` says |
-| Other | `iTerminal.slnx` gained `iTerminal.Widgets`, `iTerminal.DevelopmentStudio`, `iTerminal.Security` and their test projects; no new workflow |
+| Agent models | unchanged: `opus` architect; `sonnet` fixer, integrator, planner, profiler, promoter, qa, researcher-design, researcher-dev-features, supervisor; `haiku` three researchers and janitor. No evidence of poor output |
+| Data model | `git log -p 6e467c64..HEAD -- iTerminal.Core/Data` not run for entity changes beyond the previous review; no model change among the commit subjects |
+| Other | new projects `iTerminal.DevelopmentStudio.Workloads` and `.DotNet`, `.Python`, `.Java`, `.PowerShell`, plus `WorkloadTestBase` (#909); `fixer.md` and `qa.md` embed no project names for these |
 
 ### Agent audit
 
@@ -56,7 +54,7 @@ Window: `b9b81269` (tip of the previous review) to `6e467c64`, 102 commits, plus
 | `researcher-console-features`, `-security-features`, `-ai-features`, `-dev-features` | OK | outputs used; dev-features is new and consistent with the others |
 | `researcher-design` | OK | absorbed the design review in #893; the audit no longer lists `design-reviewer` |
 | `planner` | OK | has run: `Documentation/plans/feature-proposals.md` exists and was edited in #898 |
-| `fixer` | Revise | `origin/main`, stale test list, 25-minute claim, empty `--log-failed` (S2, S3, S7, S9) |
+| `fixer` | Revise | `origin/main`, stale test list, 25-minute claim, empty `--log-failed`; main red on every finished push in the window (S2, S3, S7, S9) |
 | `integrator` | Revise | standing merge authority in the file; 8 of 14 finished push runs were red, 6 in a row (S8) |
 | `qa` | Revise | test pairing covers two projects, log command (S7, S9) |
 | `profiler` | OK | the list now defers to `iTerminal.slnx` |
@@ -66,8 +64,8 @@ Window: `b9b81269` (tip of the previous review) to `6e467c64`, 102 commits, plus
 
 **S2. `fixer`: use the `github` remote and skip cancelled runs** (Revise agent)
 - Why: `fixer.md` line 64 cuts the branch from `origin/main`, while the skill and `integrator.md` use `github`.
-- Evidence: `fixer.md` line 64; `incremental-improvement/SKILL.md` (`git push -u github`); `janitor.md` lines 11 to 20 use `github`. Cancelled runs: none in the last 30, 14 of 40 earlier, so the second part is optional.
-- Change: line 64: use `git fetch github` and `github/main`, or "the remote whose URL is the GitHub repository". Optionally, Phase 1 step 1: "Ignore runs whose conclusion is `cancelled` or `skipped`."
+- Evidence: `fixer.md` line 64; `incremental-improvement/SKILL.md` (`git push -u github`); `janitor.md` lines 11 to 20 use `github`. Cancelled runs: 7 of the last 30, so the second part now applies.
+- Change: line 64: use `git fetch github` and `github/main`, or "the remote whose URL is the GitHub repository". Phase 1 step 1: "Ignore runs whose conclusion is `cancelled` or `skipped`."
 - Risk: none beyond the URL rule.
 - Effort: S.
 
@@ -94,7 +92,7 @@ Window: `b9b81269` (tip of the previous review) to `6e467c64`, 102 commits, plus
 
 **S8. `integrator`: align the merge authority with `CLAUDE.md`** (Revise agent)
 - Why: `CLAUDE.md` and the skill say merging waits for the user's approval; `integrator.md` line 13 states the user "has explicitly asked", a claim held in a file, not given in chat.
-- Evidence: `integrator.md` line 13; `CLAUDE.md` "Merging into `main` waits for the user's approval"; `incremental-improvement/SKILL.md`. Line 114 stops merging while `main` is red, yet main stayed red for six consecutive pushes (46177474346 to 46188486189) while PRs landed; whether the integrator ran then is not known.
+- Evidence: `integrator.md` line 13; `CLAUDE.md` "Merging into `main` waits for the user's approval"; `incremental-improvement/SKILL.md`. Line 114 stops merging while `main` is red, yet main stayed red for six consecutive pushes (46177474346 to 46188486189) and again on every finished push from 46243352771 to 46251396878 while PRs landed; whether the integrator ran then is not known.
 - Change: `integrator.md` line 13: "Merge only when the message that started you asks for merging; otherwise report the green pull requests and stop." In `CLAUDE.md`, one sentence: "`integrator` merges only when the user starts it for that purpose."
 - Risk: the loop does less when started loosely; that is the point.
 - Effort: S.
@@ -108,8 +106,8 @@ Window: `b9b81269` (tip of the previous review) to `6e467c64`, 102 commits, plus
 
 ### Suggested order
 
-1. S9: every failed run in this window needed it; cheapest way to cut triage time.
-2. S8: the one place an agent file overrides a stated project rule, and main sat red for about two hours.
+1. S9: every failed run in both windows needed it; cheapest way to cut triage time.
+2. S8: the one place an agent file overrides a stated project rule, and main stayed red for hours twice.
 3. S7, S2: stale facts in `fixer` and `qa`.
 4. S3, S4: no recurrence in this window; apply when a layout or timeout failure returns.
 

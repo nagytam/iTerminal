@@ -350,3 +350,62 @@ Re-checked at branch `fix/screen-saver-keys`, commit `7ce9b55a`, by grep of `*.c
 - Items 1 to 3, 14 to 17, 22, 24: unchanged; `Condition`, `HitCount`, `Logpoint`, `RepeatLast`, `LastRun`, `RerunFailed`, `TestFilter`, `GoToLine`, `NextError` still find nothing.
 - Item 23: unchanged from the earlier status; only `didChange`, `didOpen` and `publishDiagnostics` are used, and `definition` finds nothing.
 - Item 30 (format document): still missing; `FormatDocument` finds nothing.
+
+#### Survey 5: Visual Studio, Visual Studio Code, Eclipse and PyCharm: debugger stepping and execution control
+
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (the navigation page carries ms.date 2026-10-13); Visual Studio Code from code.visualstudio.com (page dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-11-29 at branch `docs/review-agents-refresh`, commit `eb72e733`, edited in the working tree (no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects) on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 69 are not repeated: item 4 (exception breakpoints), 5 (function breakpoints), 9 (choose a frame) and 10 (debug console) already cover other debugger features that the pages repeat. Item numbers continue after item 69.
+
+Sources (rows marked unverified come from a search result only):
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| VS | Run To Cursor (Ctrl+F10, also from the Call Stack), Force Run To Cursor (skips breakpoints and first-chance exceptions), Run to Click, Break All | Debugging | https://learn.microsoft.com/visualstudio/debugger/navigating-through-code-with-the-debugger | ms.date 2026-10-13 | Run to a line like a temporary breakpoint; the force variant ignores breakpoints on the way. |
+| VS | Just My Code (on by default; non-user code is stepped over), step over properties and operators (managed), move the execution pointer | Debugging | https://learn.microsoft.com/visualstudio/debugger/navigating-through-code-with-the-debugger | ms.date 2026-10-13 | Steps skip framework code unless the setting is cleared. The pointer move is named here; its own page was not read. |
+| Eclipse | Step Into Selection, Step With Filters, Run to Line; the page does not describe Drop to Frame | Debugging | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/tasks/task-stepping.htm | no date shown | Step into one chosen call, apply step filters, or resume to a chosen line. |
+| Eclipse | Use Step Filters (Shift+F5), Edit Step Filters, Suspend and Resume of a selected thread in the Debug view | Debugging | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/views/debug/ref-usestepfilters.htm | not fetched | Known from a search snippet only: unverified. |
+| PyCharm | Run to Cursor (Alt+F9), Force Run to Cursor (Ctrl+Alt+F9), Smart Step Into (Shift+F7), Step Into My Code (Alt+Shift+F7), Jump to Cursor (context menu) | Debugging | https://www.jetbrains.com/help/pycharm/stepping-through-the-program.html | 2026.3, 2026-11-01 | Run to a line, pick the call to enter, step only into project code, move execution to the cursor. The page does not describe Drop Frame, Force Return or Set Next Statement. |
+| VS Code | Continue or Pause (F5), Step Into (F11), whole-session Restart; no Run to Cursor, Jump to Cursor, step-into-target or skipFiles on the page | Debugging | https://code.visualstudio.com/docs/debugtest/debugging | 2026-11-25 | The page documents only the basic stepping set. Search results suggest Run to Cursor and skipFiles exist elsewhere in VS Code: unverified. |
+
+Features considered and skipped: Run to Click and Force Run to Click (VS; hover with a mouse, the keyboard form is item 70), compound `if` branch highlighting (VS 18.10; an editor overlay needing expression-level data the DAP does not give), decompiling external .NET code when stepping (VS; the studio ships no decompiler), the Modules window and Disassembly (VS; adapter-dependent, no page read for the terminal case), Drop Frame and Force Return (PyCharm; the fetched page does not describe them), Visual Studio Code debugging without a page (a Julia forum thread in the search results is not a VS Code source).
+
+**Debugging**
+
+70. **Run to cursor.** Resume until a chosen source line, like a temporary breakpoint. Seen in VS (Ctrl+F10, verified), PyCharm (Alt+F9, verified), Eclipse (Run to Line, verified as a stepping action). Not found: `RunToCursor`, `run to cursor`, `TemporaryBreakpoint`, `temporary break`. Partly present: `BreakpointStore` and `DebugSession.SetBreakpointsAsync` could carry one extra line removed when it is hit.
+71. **Force run to cursor.** The same, but breakpoints and first-chance exceptions on the way are skipped. Seen in VS, PyCharm (Ctrl+Alt+F9). Not found: `ForceRun`, `Force run`. Depends on item 70.
+72. **Jump to the cursor line without running (move the execution pointer).** Seen in VS (named on the navigation page; its own page was not read), PyCharm (Jump to Cursor, verified). Not found: `gotoTargets`, `"goto"`, `SetNextStatement`, `SetNext`, `Jump to`. A debug adapter must offer the DAP `goto` request; whether netcoredbg, debugpy and lldb-dap do was not checked. **Fit: low** until that is known.
+73. **Step into a chosen call on a line with several.** Seen in PyCharm (Smart Step Into, verified), Eclipse (Step Into Selection, verified). VS Code is not documented on the page read. Not found: `stepInTargets`, `SmartStepInto`, `StepIntoSelection`. `DebugSession.StepInAsync` always sends a plain `stepIn`.
+74. **Step only through the project's own code (Just My Code, step filters).** Seen in VS (on by default, verified), PyCharm (Step Into My Code, verified), Eclipse (step filters, verified for Step With Filters; the filter pages are unverified). Partly present: the debug plans pass adapter options (`PythonWorkload` sets `justMyCode` to false, see item 76). Not found for .NET: `justMyCode`, `StepFilter`, `skipFiles`, `Just My Code`. Not found as a studio setting.
+75. **Threads: choose, suspend and resume one.** Seen in Eclipse (Debug view, **unverified**: search snippet). Partly present: `DebugSession` holds one `_threadId` (`ThreadId`, default 1) and every stepping request uses it; `PauseAsync` pauses that thread. Not found: `"threads"` request, `SelectThread`, `ThreadList`. A program that stops on another thread cannot be inspected from the Debug view.
+
+**Improvement opportunities**
+
+76. **Python debugging steps into library code.** Existing: `PythonWorkload` (debug launch arguments, `["justMyCode"] = false`). VS has Just My Code on by default and PyCharm has a separate Step Into My Code command (both verified), so an F11 on a library call there stays in the user's code, where here the debugger enters it. Read from the source, not run: **finding**, not run-time verified; the value may be deliberate. Benefit: F11 on a standard-library call steps over it, with the current behaviour kept as a setting.
+77. **Break All for a running program.** Existing: `DebugSession.PauseAsync` and the studio's pause handling (`IsPaused`). VS offers Break All with a fixed key (Ctrl+Alt+Break, verified) and VS Code puts Pause on the Continue key (F5, verified). **Proposal, unverified**: the key the studio uses was not read here, only that the request exists. Benefit: one remembered key pauses and resumes. This is not a defect.
+
+**Suggested order** (new items only, by value to iTerminal)
+
+1. Item 70, then 71: run to cursor reuses the breakpoint request, with one temporary line.
+2. Item 76, then 74: Python and .NET step only through project code by default.
+3. Item 73: step into a chosen call (needs `stepInTargets` support in the adapters).
+4. Item 75: threads view.
+5. Item 72 last: depends on adapter support.
+
+**Candidates already covered**
+
+- Break into a running program: present (`DebugSession.PauseAsync`); see item 77.
+- Step over, into, out: present (F10, F11, Shift+F11).
+- Exception breakpoints, function breakpoints, other frames, debug console: items 4, 5, 9, 10.
+- Restart of the whole session: not checked.
+- Rust debugging under lldb-dap, Rust coverage with `cargo llvm-cov`: present (`RustToolchain`, `RustWorkload`); none of the four IDEs was compared here.
+
+#### Status after the pull of 2026-11-29
+
+Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+
+- Item 43 (choose the Python interpreter and virtual environment): **built**. `PythonEnvironment` finds a `pyvenv.cfg` environment under `.venv`, `venv` or `env` in the project folder and up to `MaxAncestors` folders above it, then `VIRTUAL_ENV`, then the base interpreter; `PythonToolchainTest` checks that every command uses it. Not found: `conda`, `poetry`, `.python-version`; item 45 (switch from the status line) is not found (`SelectInterpreter`).
+- Item 53 (static analysis for Python): **built**. `PythonWorkload` returns a `ruff` command from `Analyze` and parses `file:line:col: CODE message` as warnings. Related, not compared with the IDEs here: PSScriptAnalyzer for PowerShell (`PowerShellWorkload`) and `cargo clippy` for Rust (`RustToolchain`). Item 60 (Build for Python): unchanged; the documentation comment still names `py_compile` as the build.
+- Item 59 (virtual environments by content): **partly built**. `DevelopmentWorkspaceScanner` and `PythonWorkload` skip a folder holding `pyvenv.cfg` (`PythonEnvironment.IsVirtualEnvironment`). Names are still used in `PythonWorkload` (`venv`, `env`) and `DevelopmentStudioDialog.SkippedFileFolders` (`.venv`, `venv`).
+- Item 15 (per-test discovery): **partly built**. `ListTests` on the toolchain, `TestDiscoveryParser` and `DiscoverTestsAsync` keep the test names per project for the Test Explorer. Still not found: `TestResult`, duration, message, `trx`; item 15's "missing: individual test rows" is out of date for the names only.
+- Item 8 (attach to a running process): unchanged. `DebugSession.Attach` takes an adapter process that is already running; it is not an attach to a debuggee, and `"attach"` is not sent as a DAP request.
+- Items 1 to 3, 9, 10, 14, 16, 17, 22, 44, 46, 47, 48, 50, 52: unchanged; `hitCondition`, `logMessage`, `frameId` from the top frame only, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `ensurepip`, `requirements.txt`, `RedirectStandardInput` (in the process runner) still find nothing relevant.
+- Survey 1's "Already at or ahead" list says four languages; the studio now has Rust too (`iTerminal.DevelopmentStudio.Workloads.Rust`: cargo, rustc, clippy, llvm-cov, lldb-dap). `CLAUDE.md` already names Rust; the "Already at or ahead" section above is not edited.

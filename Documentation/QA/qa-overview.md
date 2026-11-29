@@ -712,3 +712,159 @@ dotnet test <project>/<project>.csproj -c Release --no-build --collect:"XPlat Co
 grep -rn 'pragma warning disable' --include=*.cs . | grep -v /obj/
 git grep -hE '^\s*\[TestMethod' <commit> -- iTerminal.Core.Test | wc -l
 ```
+
+## Q5 2026-11-29: all (pipeline, warnings, code review of the day's changes; coverage not re-measured)
+
+Scope `all`, chosen because the request named none; it is a refresh of Q4 taken a few hours later. Branch `docs/review-agents-refresh`, cut from `main` at commit `eb72e733` (#914); Linux 7.3.0-11, `dotnet 11.0.100`, `gh 2.46.0`. Pipeline history is what `gh run list --branch main --workflow "Build and test" --limit 50` returned: 29 runs, 2026-11-28 11:58 to 2026-11-29 10:30 UTC (about one day; older runs are not returned). The warnings are from `dotnet build iTerminal.slnx -c Release --no-incremental -nologo -v:n` in the working copy. Code review covered the 16 commits after Q4's commit `6e467c64` (#899 to #914, 135 files) at the level of the failing tests and of the open Q4 issues. Not measured: coverage (the `XPlat Code Coverage` run of the ten projects was not repeated; the Q4 table stands, but #899 to #914 added the language workload projects and the Rust, Python, Java and PowerShell code, so the Development studio numbers are out of date); Windows build; the end-to-end suite (CI logs read). The run for #914 (46252649613) was still in progress and is not counted.
+
+### Summary
+
+- Pipeline: of 29 "Build and test" runs on `main`, 7 passed, 16 failed and 5 were cancelled (1 in progress). The failure rate over finished runs is 69.6% (16 of 23). The head of `main` is red: the last 9 finished runs before the in-progress one (46242227757 at 08:21 to 46251396878 at 10:15 on 11-29) failed, and `main` has had no green run since 46241006212 (08:06).
+- Three independent causes keep it red: the Development studio's language-server and debug-adapter tests time out on Windows (QA-36), `UpdateCommandLineTest.WithRedirectedOutputTheDownloadIsReportedALineATenth` fails on Windows in every run since it was added (QA-37), and `TabCompletesAFolderTypedInTheMoveDialog` failed again on Linux (QA-38). At least five pull requests were merged with a red check (QA-35, a repeat of QA-28).
+- Build warnings: 64 unique (Q4: 54), 58 of them Sonar, 4 compiler, 1 NuGet, 1 unclassified; 39 of the Sonar warnings are in `iTerminal.DevelopmentStudio`. The new projects add duplicate-using and dispose-pattern warnings (QA-39).
+- Largest coverage gap: unchanged from Q4 (the studio has no end-to-end scenario, QA-32); not re-measured.
+- Most serious defect: the tests that gate the Development studio are red on Windows and `main` has been red for more than 2 hours.
+
+### Measurements
+
+Pipeline, branch `main`:
+
+| Workflow | Runs | Pass | Fail | Cancelled | Failure rate (finished) | Median duration of successful runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| Build and test | 29 | 7 | 16 | 5 (1 more in progress) | 69.6% | 16.7 min (7 successes, 14.3 to 22.7 min); fewer than 40 successes, so no trend was computed |
+| Release builds | 0 on `main` | n/a | n/a | n/a | n/a | not measured; the 10 newest runs are `pull_request` events: 9 passed, 1 not finished (`devstudio-readonly-editor`) |
+
+Failure patterns since Q4's head (runs 46242227757 to 46251396878; all in the Windows job "Build and full suite (Windows)", step "Test (including end-to-end suite)", except one Linux step):
+
+| Pattern | Failed runs | First run | Last run | Class |
+| --- | --- | --- | --- | --- |
+| `LspClient` tests of `iTerminal.DevelopmentStudio.Test` (`AnOpenFileGetsTheDiagnosticsTheServerReportsForIt`, `ASavedFileReachesTheServerWithItsNewTextAndItsDiagnosticsFollow`, `TheFileThatStartsTheServerIsSentAfterInitializeAndOnlyOnce`, `ASaveOfAFileTheServerDoesNotHoldOpenIsNotSent`): "Timed out waiting for the diagnostic to arrive" after 21 to 30 s | 3 | 46242227757 (#901, 08:21) | 46244886538 (#904, 08:55) | Timeout in a test, QA-36 |
+| `DapClientTest.AStoppedEventReachesTheCallback` and `AReverseRequestIsRefusedSoTheAdapterIsNotLeftWaiting`: `System.TimeoutException` at `DapClientTest.cs:93` and `:111`, 28 to 30 s | 5 | 46245094743 (#905, 08:58) | 46251396878 (#912, 10:15) | Timeout in a test, QA-36 |
+| `UpdateCommandLineTest.WithRedirectedOutputTheDownloadIsReportedALineATenth`: "Redirected output has no line to redraw." | 6 | 46244886538 (#904, 08:55) | 46251396878 (#912, 10:15) | Test failure, QA-37 |
+| `TabCompletesAFolderTypedInTheMoveDialog`: "Timed out waiting for Tab to replace the text with the folder." (Linux job 141289722318, end-to-end 1 failed of 487) | 1 | 46244886538 (#904) | 46244886538 | Flaky, QA-38 |
+
+A run can hold more than one pattern (46244886538 holds three, 46245094743 and the four after it hold two). Job IDs read: 141281845272, 141285926029, 141289722318, 141289722531, 141293855609, 141298219520, 141302104587, 141306063308, 141310519238. The five cancelled runs (46242840419, 46245081771, 46250679392, 46251018599, 46251814666) have no verdict; the workflow cancels only pull-request runs in the same group (`.github/workflows/build.yml:12-14`), so these were probably queued runs replaced by a newer push to `main` (unverified).
+
+Coverage: not measured in this run. Reason: the Q4 numbers are from 6 hours earlier and the collector run of ten projects was not needed for the question this run was asked; the Q4 table is the latest measurement. New test projects since then (`iTerminal.DevelopmentStudio.Workloads.Test`, `.DotNet.Test`, `.Python.Test`, `.Java.Test`, `.WorkloadTestBase`) have no number. `iTerminal.Core.Test` now reports 6,169 tests with 68 skipped (Q4: 6,112 passed, 51 skipped); `iTerminal.DevelopmentStudio.Test` 187 to 260 per run as tests move between projects.
+
+Build warnings, Release, `--no-incremental`, unique lines (the only error is the known WiX `MSB4057`; `MSB3026` copy retries are excluded, see below):
+
+| Project | Unique warnings | Sonar (`S####`) | Compiler (`CS####`) | Other |
+| --- | --- | --- | --- | --- |
+| `iTerminal.DevelopmentStudio` | 39 | 39 | 0 | 0 |
+| `iTerminal.Core` | 8 | 8 | 0 | 0 |
+| `iTerminal.DevelopmentStudio.Workloads` | 3 | 3 | 0 | 0 |
+| `iTerminal.DevelopmentStudio.Workloads.DotNet` | 3 | 3 | 0 | 0 |
+| `iTerminal.DevelopmentStudio.Workloads.Python` | 3 | 3 | 0 | 0 |
+| `iTerminal.DevelopmentStudio.WorkloadTestBase` | 2 | 2 | 0 | 0 |
+| `iTerminal.DevelopmentStudio.Test` | 3 | 0 | 3 | 0 |
+| `iTerminal.DevelopmentStudio.Workloads.Java.Test` | 1 | 0 | 1 | 0 |
+| Installer (`NU1503`) | 1 | 0 | 0 | 1 |
+| `iTerminal.Specifications.Test` (a long generated-file property line, not a warning code) | 1 | 0 | 0 | 1 |
+| Total | 64 | 58 | 4 | 2 |
+
+The 54 `MSB3026` lines ("Could not copy ... Beginning retry") are file locks from another process building in the same tree during this run; they are not warnings of the code and are not counted. Q4 had 54 unique warnings, 52 Sonar; the new total is 10 higher, mostly the new workload projects. Test projects have no `S####` warning, except `iTerminal.DevelopmentStudio.WorkloadTestBase` (`S3881`, 2 warnings), a test-support project that references the analyzer (the support project is not a `*.Test` project; it is not a defect of the rule that test projects have none).
+
+Top warning codes:
+
+| Code | Analyzer | Count | Notes |
+| --- | --- | --- | --- |
+| `S8949` | Sonar | 23 | Low (cancellation token not passed on), as in Q4 |
+| `S3358` | Sonar | 8 | Low (nested ternary) |
+| `S3267` | Sonar | 5 | Low (Q4: 2) |
+| `S3604` | Sonar | 4 | Low |
+| `S4487`, `S2325`, `S3878` | Sonar | 3 each | `S4487` unread fields: `LspClient.cs:27` (now in `iTerminal.DevelopmentStudio.Workloads/Services/Lsp/`), `SdkManagerDialog.cs:54`, `DevelopmentStudioDialog.AutoBuild.cs:40` |
+| `S2930` | Sonar | 2 | Medium (`NuGetManagerDialog.cs:105`, `SdkManagerDialog.cs:59`; QA-33) |
+| `CS0105` | compiler | 3 | Low, new (duplicate `using`: `NuGetManagerDialogTest.cs:3`, `FakeNuGetServices.cs:4`, `JavaToolchainTest.cs:3`) |
+| `S6966`, `S3881`, `S9422`, `S3871`, `S3220`, `S2365` | Sonar | 1 each (`S2365` 2) | `S6966` at `DevelopmentStudioDialog.cs:563` ("Await CancelAsync") and `S3881` at `WorkloadTestBase.cs:7` are new |
+| `CS8602` | compiler | 1 | Medium (`DevelopmentWorkloadsTest.cs:141`; the Q4 one, `DevelopmentToolchainsTest.cs:136`, moved with the tests) |
+
+Suppressions: 178 `#pragma warning disable` (Q4: 178), unchanged; the two without a reason are still at `iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351` and `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30`.
+
+Localization: the six `AppStrings*.resx` files hold 4,251 entries each (Q4: 4,238) and no key is missing from any of them. A scan of literal `UiText.Get("key", ...)` calls in the application projects against the neutral files finds one missing key, `SysSettings.EnvUnsupported`, the same as QA-30.
+
+### Quality issues
+
+1. **QA-35 `main` is red; at least five pull requests were merged with a red check (repeat of QA-28)**
+   - **Severity**: Critical
+   - **Category**: pipeline
+   - **Area**: `.github/workflows/build.yml`, repository settings
+   - **Evidence**: the last green run on `main` is 46241006212 (#900, 08:06). Runs 46242227757 to 46251396878 failed (9 finished runs in a row, plus 5 cancelled in between). The pull-request runs of the branches merged in that span all failed before the merge: 46244912025 (`fix/studio-lsp-tests-serial`, #905), 46247520765 (`devstudio-status-colors`, #907), 46248326442 (`devstudio-workloads`, #908), 46249727471 (`workload-projects`, #909), 46251385072 (`feature/devstudio-python-environments`, #912). `gh api repos/{owner}/{repo}/branches/main/protection` still returns 404 "Branch not protected". #905 was itself a fix for the red language-server tests and was merged while its own run was red, and the next run showed a different pair of tests failing (QA-36).
+   - **Impact**: every pull request shows red for reasons outside its change; a real regression in the next merge cannot be told apart, and the supervisor's and `/fix-main`'s precondition (a green `main`) does not hold.
+   - **Suggested fix**: a decision for the user: require "Build and test" on `main` as a branch-protection check. Start `/fix-main` now for QA-36 and QA-37 together.
+   - **Test that would catch it**: the failing tests catch it on Windows; the missing gate is the defect.
+
+2. **QA-36 The Development studio's `LspClient` and `DapClient` tests time out on Windows, and the serial-run change did not fix it**
+   - **Severity**: High
+   - **Category**: flaky-test
+   - **Area**: `iTerminal.DevelopmentStudio.Test/Services/Dap`, `.../Lsp`
+   - **Evidence**: see the pattern table: language-server tests fail in runs 46242227757, 46243352771, 46244886538 ("Timed out waiting for the diagnostic to arrive", 21 to 30 s); after #905 ("run the C# language server tests one at a time") the `DapClientTest` pair fails in 46245094743, 46247537930, 46248355171, 46249750726 and 46251396878 with `System.TimeoutException` at `DapClientTest.cs:93` and `:111` (`received.Task.WaitAsync(20 s)` and `Task.Run(adapter.ReadRequest).WaitAsync(20 s)`). The first red run is the one for #901 ("run in parallel"); the Linux job passes the same tests in all of these runs. The tests use anonymous pipes (`DapClientTest.cs:7-10`) and the client reads with `ReadAsync` from them (`DapClient.cs:173`, `:188`). **unverified** as to cause: the link to the parallel run (#901) and to blocking anonymous-pipe reads on Windows thread-pool threads is a reading of the timeline, not reproduced (no Windows host).
+   - **Impact**: the Windows job is red on every run; developers cannot see the result of the other tests, and 8 distinct tests are dropped from the signal.
+   - **Suggested fix**: revert the parallelism of #901 for the studio test project (`[DoNotParallelize]` on the pipe tests) and see whether the failures stop; if they do, replace the anonymous pipes with in-memory duplex streams.
+   - **Test that would catch it**: the tests themselves, on Windows.
+
+3. **QA-37 `WithRedirectedOutputTheDownloadIsReportedALineATenth` fails on Windows in every run since it was added**
+   - **Severity**: High
+   - **Category**: test-quality
+   - **Area**: `iTerminal.Core.Test/Services/Updates`
+   - **Evidence**: added in #904 (`9f3d6928`); fails in 46244886538, 46245094743, 46247537930, 46248355171, 46249750726, 46251396878 with "Assertion failed. Expected condition to be false. Redirected output has no line to redraw." (about 10 ms), and passes on Linux. The test asserts `Assert.IsFalse(output.ToString().Contains('\r'))` (`UpdateCommandLineTest.cs:231`) on a `StringWriter`; the production code writes the "looking for a newer release" and result lines with `WriteLineAsync` (`UpdateCommandLine.cs:71`, `:42`), which ends lines with `Environment.NewLine`, `"\r\n"` on Windows. **unverified**: the cause is a reading; the redraw `"\r"` is written only when `barColumns` is set (`UpdateCommandLine.cs:160`) and this test does not set it.
+   - **Impact**: the Windows job is red for a test that does not test the redraw on that OS; it also hides any other failure in the same run.
+   - **Suggested fix**: assert `DoesNotContain("\r" + "Downloading")` or strip `Environment.NewLine` before testing for `'\r'`.
+   - **Test that would catch it**: the test itself, after the change.
+
+4. **QA-38 `TabCompletesAFolderTypedInTheMoveDialog` failed again on Linux (QA-12 regressed)**
+   - **Severity**: Medium
+   - **Category**: flaky-test
+   - **Area**: `iTerminal.Test`
+   - **Evidence**: run 46244886538, job 141289722318, "Failed TabCompletesAFolderTypedInTheMoveDialog [30 s] ... Timed out waiting for Tab to replace the text with the folder." (end-to-end `Failed: 1, Passed: 484, Skipped: 2`, 3 min 47 s). The Q4 notes said this test was fixed earlier; it passed in the other Linux jobs of the window. The same commit's Windows job did not fail on it.
+   - **Impact**: a red Linux job that clears on re-run, which teaches contributors to ignore red.
+   - **Suggested fix**: read the Tab-completion path for a timing dependency on the folder listing landing (the listing is asynchronous; wait for the suggestion list instead of the text).
+   - **Test that would catch it**: the test itself.
+
+5. **QA-39 New warnings from the workload split: duplicate usings, an unread field, `CancelAsync`, a dispose pattern**
+   - **Severity**: Low
+   - **Category**: defect
+   - **Area**: `iTerminal.DevelopmentStudio*`
+   - **Evidence**: warning table above: `CS0105` x3, `S6966` at `DevelopmentStudioDialog.cs:563`, `S3881` at `WorkloadTestBase.cs:7`, `CS8602` at `DevelopmentWorkloadsTest.cs:141`; total 64 against 54 in Q4.
+   - **Impact**: small; the zero-warning state of the other projects is lost for the studio.
+   - **Suggested fix**: remove the duplicate usings, `await CancelAsync()` at line 563, implement `Dispose(bool)` in `WorkloadTestBase`, guard the null in the test.
+   - **Test that would catch it**: the Sonar and compiler warnings, if the build treats them as errors.
+
+### Status of earlier issues
+
+- **QA-28** (merged with a red run): regressed; 5 more pull requests merged red (QA-35). Branch protection still absent.
+- **QA-29** (`SeveralHungProbes_FinishThePassWithinOneBudget`): no failure in the 29 runs after the Q4 window; open, watch.
+- **QA-30** (`SysSettings.EnvUnsupported`): open; `SystemSettingsDialog.cs:222` still uses the missing key.
+- **QA-31** (cancelled background build reported as failed): open; `AutoBuild.cs:201` and `:209` still count the exit code without `ThrowIfCancellationRequested` between the run and the check; not reproduced.
+- **QA-32** (studio has no end-to-end scenario): open; `iTerminal.Test` mentions the studio only in `SandboxServices.cs`, `TerminalApp.cs` and `TestAssemblySetup.cs`.
+- **QA-33** (undisposed `CancellationTokenSource`): open; `S2930` at `NuGetManagerDialog.cs:105` and `SdkManagerDialog.cs:59`.
+- **QA-34** (178 pragmas, two reasonless): open; count unchanged at 178.
+- **QA-12** (fixes that did not stick): the Tab-completion fix did not stick (QA-38).
+- **QA-4, QA-7, QA-9, QA-10, QA-11, QA-13, QA-15, QA-27**: not re-checked in this run; the state in Q4 stands (QA-13: still no `ScreenSaver` match in `iTerminal.Test`).
+
+### What is in good shape
+
+- The Linux unit-test jobs are green: in 46244886538 all Linux unit projects passed (`iConsole.Test` 5,035 passed in 42 s), and Linux failed only on one end-to-end test in 9 red runs.
+- `iConsole.Test` has 0 failures in all runs read, and the six `.resx` files are in step (4,251 entries each).
+- The suppression count is stable at 178 and test projects stay free of `S####` (apart from the support project noted).
+- The failures are visible in two or three named tests per run, not spread across the suite.
+
+### Suggested order
+
+1. QA-35 (decision for the user) and a `/fix-main` run for QA-36 and QA-37 together.
+2. QA-38 (flaky end-to-end test), then QA-30 and QA-31.
+3. QA-32 and the open coverage items QA-9, QA-10, QA-13; re-measure coverage for the new workload projects.
+4. QA-33, QA-34, QA-39.
+
+### How to reproduce
+
+```bash
+gh run list --branch main --workflow "Build and test" --limit 50 --json databaseId,conclusion,createdAt,startedAt,updatedAt,headSha,event
+gh run view <id> --json jobs --jq '.jobs[]|select(.conclusion=="failure")|{name,id:.databaseId,steps:[.steps[]|select(.conclusion=="failure")|.name]}'
+gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E "Failed |Error Message|Failed!"
+gh run list --workflow "Build and test" --branch <pull request branch> --limit 3 --json databaseId,conclusion,event
+gh api repos/{owner}/{repo}/branches/main/protection
+dotnet build iTerminal.slnx -c Release --no-incremental -nologo -v:n > <scratch>/build.log 2>&1
+grep -E ": (error|warning) " <scratch>/build.log | sed -E 's/^ *[0-9]+>//; s/^\s+//' | sort -u | grep -v MSB3026
+# Localization key scan: every literal UiText.Get("key" in the application projects against the keys of AppStrings.resx
+```

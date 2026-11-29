@@ -22,6 +22,14 @@ Each proposal is one slice that can be delivered as one `/incremental-improvemen
 | P13 | Reranker for the meaning search | New | M | Proposed |
 | P14 | `NO_COLOR` and colour-depth fallback | New | M | Proposed |
 | P15 | Message and wait dialog primitive | New | S | Proposed |
+| P16 | Run to cursor in the debugger | New | S | Proposed |
+| P17 | Python debugging stays in project code by default | Revision | S | Proposed |
+| P18 | Model metadata and licence from a GGUF header | New | S | Proposed |
+| P19 | A choice of Whisper model size | New | M | Proposed |
+| P20 | Stable `Serilog.Sinks.File` and `Serilog` 4.4.1 | Revision | S | Proposed |
+| P21 | Analyzer line into `Directory.Build.props` | Revision | S | Proposed |
+| P22 | NuGet audit warnings fail the build | Revision | S | Proposed |
+| P23 | Two dialog types out of the shared workload layer, and the Rust doc lists | Revision | S | Proposed |
 
 ## Round 1: 2026-11-22 everything
 
@@ -185,3 +193,101 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 - Security item 4 (CycloneDX reader) is not confirmed missing: CycloneDX terms appear in `iTerminal.Core/Dialogs/Dotnet/SolutionViewerDialog.cs`; the security overview should be checked for a "partly" status.
 - Nothing in the older rounds exists; this is round 1.
+
+## Round 2: 2026-11-29 everything
+
+Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architecture seventh pass, dev survey 5) and the source. Branch searched: `docs/review-agents-refresh`, commit `eb72e733`. "Not found" lists case-insensitive greps of `*.cs`, `*.csproj` and `*.props` over `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.DevelopmentStudio*/` that returned no file. Round 1 proposals are unchanged; none was found built.
+
+### P16. Run to cursor in the debugger  (New)
+
+- **Why**: a user who wants to reach one line has to set a breakpoint and remove it by hand.
+- **Evidence**: dev items 70 and 71 (VS Ctrl+F10, PyCharm Alt+F9); `iTerminal.DevelopmentStudio/` `BreakpointStore` and `DebugSession.SetBreakpointsAsync` (found).
+- **Where**: `DebugSession`, `BreakpointStore`, the studio's debug key handling and a menu entry.
+- **Slice**: one extra breakpoint line that is removed when hit or when the session ends. The force variant (item 71) is left out.
+- **Risks**: a hot key (function key or Ctrl chord, no Alt+letter); six `.resx` strings; stale-result check on the stop event.
+- **Size**: S.
+- **Not found**: `RunToCursor`, `TemporaryBreakpoint`, `temporary break`.
+
+### P17. Python debugging stays in project code by default  (Revision)
+
+- **Why**: F11 on a library call enters library code in the Python debugger, where VS and PyCharm stay in the user's code.
+- **Evidence**: dev item 76; `iTerminal.DevelopmentStudio.Workloads.Python/PythonWorkload.cs:88` (`["justMyCode"] = false`).
+- **Where**: `PythonWorkload` debug plan and a studio setting.
+- **Slice**: default `justMyCode` to true, with a setting to turn it off. .NET step filters (item 74) are left out.
+- **Risks**: the choice may be deliberate (item 76 says so); unverified at run time.
+- **Size**: S.
+
+### P18. Model metadata and licence from a GGUF header  (New)
+
+- **Why**: a user cannot see the architecture, size or licence of a local model file.
+- **Evidence**: AI item 55 (survey 11), items 24 and 52 for the licence label and signatures.
+- **Where**: a `Gguf` header reader in `iConsole.Formats/` behind an `iConsole` interface; `AiModelDialog` shows the result.
+- **Slice**: read the magic, version and metadata pairs only, never the tensors; show them in the F3 viewer or the dialog. The safetensors check (item 56) is left out.
+- **Risks**: untrusted input, so bound every length and count; six `.resx` files; a unit test with a crafted short file.
+- **Size**: S.
+- **Not found**: `gguf`, `safetensors`, `ModelMetadata`.
+
+### P19. A choice of Whisper model size  (New)
+
+- **Why**: voice input is fixed on one model, so a user cannot trade speed for accuracy.
+- **Evidence**: AI item 57; `iTerminal.Core/Services/RuntimeDependencies/WhisperRuntimeDependency.cs` (one pinned `ggml-base.bin`, found).
+- **Where**: `WhisperRuntimeDependency`, `IWhisperModelLocator`, a setting and the voice settings dialog.
+- **Slice**: one more size (small) with its own pack folder, size and SHA-256 per `runtime-dependencies.md`, selected by a setting. Other sizes are left out.
+- **Risks**: download size; the hash for each size must be checked at the source; the sandbox dependency replacement must cover it.
+- **Size**: M.
+- **Not found**: `ModelSize`, `ggml-small`, `ggml-tiny`.
+
+### P20. Stable `Serilog.Sinks.File` and `Serilog` 4.4.1  (Revision)
+
+- **Why**: every release ships a CI build of the file sink that was never published as stable.
+- **Evidence**: architecture findings 3 and 75; `iTerminal.Core/iTerminal.Core.csproj:35-36` (`Serilog` 4.4.0, `Serilog.Sinks.File` 8.0.0-dev-02318).
+- **Where**: `iTerminal.Core.csproj`; the one call is in `iTerminal.Core/Logger/Logger.cs`.
+- **Slice**: move both to the newest stable versions in one pull request. Nothing else.
+- **Risks**: this downgrades a pre-release; the stable version number is unverified; NU1605 shows a conflict.
+- **Size**: S.
+
+### P21. Analyzer line into `Directory.Build.props`  (Revision)
+
+- **Why**: `SonarAnalyzer.CSharp` is written in 21 project files, and each new project copies it.
+- **Evidence**: architecture finding 5, step 1; `Directory.Build.props` (found), 21 project files with the reference.
+- **Where**: `Directory.Build.props` and the 21 project files.
+- **Slice**: one conditioned item group, with the copies removed. Central package versions (step 2) are left out.
+- **Risks**: `WorkloadTestBase` is not a test project and must keep the analyzer; restore output must match before and after.
+- **Size**: S.
+
+### P22. NuGet audit warnings fail the build  (Revision)
+
+- **Why**: a future advisory only warns today, so a pull request can merge with a vulnerable package.
+- **Evidence**: architecture finding on supply chain; no `NuGetAudit*` in any project file or props file (not found: `NuGetAudit`, `NuGetAuditLevel`).
+- **Where**: `Directory.Build.props`.
+- **Slice**: audit mode `all` and `NU1901` to `NU1904` as errors in CI builds. Lock files and source mapping are left out.
+- **Risks**: an advisory on a transitive package can block unrelated work; the CI feed must be reachable.
+- **Size**: S.
+
+### P23. Two dialog types out of the shared workload layer, and the Rust doc lists  (Revision)
+
+- **Why**: `StudioPanelLayout` and `StudioSettings` make every workload compile against `iConsole.Controls`, and three pages omit Rust.
+- **Evidence**: architecture findings 76 and 77; `iTerminal.DevelopmentStudio.Workloads/Model/StudioPanelLayout.cs`, `.../Services/StudioSettings.cs` (found).
+- **Where**: move both into `iTerminal.DevelopmentStudio` keeping their namespaces; `CLAUDE.md`, `dialogs.md`, `testing.md` list `.Rust` and the workload test projects.
+- **Slice**: the move and the text. The namespace rename (step 2) is left out.
+- **Risks**: `InstantiateAllTypesTest` loads assemblies by name; the documentation files named are outside the planner's remit, so the pull request edits them.
+- **Size**: S.
+
+#### Suggested order
+
+1. P20, P21, P22: tiny and independent; P20 first because it ships a pre-release today.
+2. P16 then P17: debugger value; P16 reuses the breakpoint request.
+3. P18 then P19: P18 is small and local; P19 needs a checked hash per size.
+4. P23 last: tidy-up with no user-visible gain.
+
+#### Skipped
+
+- Dev items 72, 73, 75: need adapter support not checked (`goto`, `stepInTargets`, `threads`).
+- AI items 54 (Linux only, needs the daemon) and 56 (no in-process model to protect).
+- Central Package Management in full (finding 5, steps 2 and 3): M, many files; after P21.
+- Pinning `wingetcreate` by hash: it touches a token workflow; needs the maintainer's decision.
+- WiX 7 licence note: a decision for the maintainer, not a code slice.
+
+#### Status after the pull of 2026-11-29
+
+Dev items 43 and 53 are built (Python environment and ruff), 59 and 15 partly; none of these is a proposal here. No Round 1 proposal changed status.

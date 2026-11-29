@@ -566,74 +566,76 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 
 ## Dependencies and packages
 
-Reviewed on 2026-11-29 (sixth pass, within the whole-repository pass, replacing the fifth one of 2026-11-24). Scope "Dependencies and packages", read at `6e467c64` on `docs/profiling-tests-app`. Since the fifth pass the project files changed as follows:
+Reviewed on 2026-11-29 (seventh pass, replacing the sixth one of the same day at `6e467c64`). Scope "Dependencies and packages", read at `eb72e733` on `docs/review-agents-refresh`, a branch cut from `origin/main` for the review documents. 16 commits landed since the sixth pass. None of them changed a `PackageReference`, `Directory.Build.props`, `global.json`, the installer, the Linux packaging, the notice generator or a workflow. What changed in the project files:
 
-- #880 (a Development studio pull request) updated `SkiaSharp` and its Linux natives to 4.158.0, `Svg.Skia` to 5.2.4, `ZstdSharp.Port` to 0.9.1 and `NfsSharp.Client`, and moved the installer to WiX 7.0.1; #882 then added `AcceptEula` to make the Windows job build again.
-- #856 added `NfsSharp.Client` 1.4.0 (with `NfsSharp.Protocol`) to `iTerminal.Core` for the `nfs://` drive.
-- #854 added `iTerminal.DevelopmentStudio` and its test project; the product project adds no package beyond the analyzer line.
-- #887 added `global.json` (SDK 11.0.100, `rollForward` `latestFeature`), and both build jobs now take the SDK from it ([build.yml:32](../../.github/workflows/build.yml) and `:146`).
+- #908 and #909 split the Development studio's language code into a shared project `iTerminal.DevelopmentStudio.Workloads` and one project per language (`.DotNet`, `.Python`, `.Java`, `.PowerShell`), with a support project `iTerminal.DevelopmentStudio.WorkloadTestBase` and one test project per language. #913 added `.Rust` and `.Rust.Test`. That makes 12 new project files, and the solution now has 42 (40 restore as `PackageReference` projects).
+- The new projects add no package beyond the analyzer line and the test packages. They change the project graph, so this pass also checked the new edges. The two project-graph findings (76, 77) belong to "Layering and dependencies" and are kept here only because this pass found them; the next pass of that scope should move them.
 
-Read: every `*.csproj`, the `.wixproj`, the Linux `.proj`, `Directory.Build.props`, `global.json`, `iTerminal.slnx`, `Overrides.txt` and `ThirdPartyNotices.targets`, `build-and-packaging.md`, `runtime-dependencies.md`, and the build, release and WinGet workflows.
+Read: every `*.csproj`, the `.wixproj`, the Linux `.proj`, `Directory.Build.props`, `global.json`, `iTerminal.slnx`, `winget.yml`, `CLAUDE.md`, the Development studio section of `dialogs.md`, `testing.md`, `runtime-dependencies.md`, and in the new projects every namespace line, every `using` of `iConsole` and `iTerminal.Core`, `StudioPanelLayout`, `StudioSettings`, `BreakpointStore` and the studio's `InstantiateAllTypesTest`.
 
-Run against nuget.org, read-only: `dotnet list iTerminal.slnx package --outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated` (28 projects with package references), and `--vulnerable --include-transitive` for `iTerminal.ThirdPartyNotices`, which is not in the solution. The WiX project is skipped by restore (`NU1503`), and `Packaging.Targets` is restored only when `LinuxPackaging` is `true`, so their latest versions stay **unverified**, as does the stable line of `Serilog.Sinks.File`.
+Run against nuget.org, read-only: `dotnet list iTerminal.slnx package` with `--outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated`, and `--vulnerable --include-transitive` for `iTerminal.ThirdPartyNotices`, which is not in the solution. The WiX project is skipped by restore (`NU1503`), and `Packaging.Targets` is restored only when `LinuxPackaging` is `true`, so their latest versions stay **unverified**, as does the latest stable `Serilog.Sinks.File`.
 
-Licence check: `iTerminal/obj/project.assets.json` has the targets `net11.0` and `net11.0/linux-x64`. 96 packages under them carry runtime, native or resource files (94 at the fifth pass; the two new ones are `NfsSharp.Client` and `NfsSharp.Protocol`, both MIT), and every nuspec was in the local cache. The Windows and macOS runtime targets were not restored here, so the Windows-only and macOS natives are **unverified**; the macOS archives are new since #850.
+Licence check: `iTerminal/obj/project.assets.json` has the targets `net11.0` and `net11.0/linux-x64`. 96 packages under them carry runtime, native or resource files, the same set as at the sixth pass, and every nuspec was in the local cache. The Windows and macOS runtime targets were not restored here, so the Windows-only and macOS natives are **unverified**.
 
 Not done: no build, no test run, no publish. There is still no `Directory.Packages.props`, `Directory.Build.targets`, `nuget.config` or `.github/dependabot.yml`.
 
 **Summary**
 
-- No package has a known vulnerability, direct or transitive, in any of the 28 projects checked or in the notice generator. `imobiledevice-net` is still the only deprecated package (finding 4).
-- Two updates wait: `OpenMcdf` 3.4.0 (held back on purpose, finding 25) and, new, `Serilog` 4.4.1 (finding 75). `Svg.Skia` and `ZstdSharp.Port` were taken (finding 63, resolved).
-- Licences of the 96 shipped packages: 77 MIT, 6 Apache-2.0, 6 licence files (5 MIT texts and SQLite's public-domain notice), one each of MPL-2.0 (`OpenMcdf`), LGPL-3.0-or-later (`SMBLibrary`), BSD-3-Clause (`Snappier`), BSD-2-Clause (`Tomlyn`) and MS-PL (`Svg.Custom`), and two URL-only statements (`K4os.Compression.LZ4`, `iMobileDevice-net`) that `Overrides.txt` covers. No shipped package is under a strong copyleft licence, and every release carries `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt`.
-- The SDK is pinned now; what is left of finding 14 is a sentence about `runtime-async`. WiX 7 brings a licence decision for the build: its maintenance-fee EULA is accepted in the project file (finding 75).
-- Four package updates and a toolset major version arrived inside one feature pull request, and the installer build broke on `main` until the next one (finding 75); finding 6's automation would have split them.
-- The audit is not silenced (no `NuGetAuditMode`, `NuGetAuditLevel` or `NoWarn` for `NU1901` to `NU1904` anywhere), but it is not enforced either (finding 6).
+- No package has a known vulnerability, direct or transitive, in any of the 40 projects checked or in the notice generator. `imobiledevice-net` is still the only deprecated package (finding 4).
+- The same two updates wait as at the sixth pass: `OpenMcdf` 3.4.0 (held back on purpose, finding 25) and `Serilog` 4.4.1 (finding 75). `Serilog.Sinks.File` is still a development pre-release (finding 3), and the package cache now shows that a stable 7.0.0 exists.
+- Licences of the 96 shipped packages are unchanged: 77 MIT, 6 Apache-2.0, 6 licence files, one each of MPL-2.0, LGPL-3.0-or-later, BSD-3-Clause, BSD-2-Clause and MS-PL, and two URL-only statements that `Overrides.txt` covers. No shipped package is under a strong copyleft licence.
+- The workload split made the cost of finding 5 larger. The analyzer line is now in 21 project files, and the test packages are in 17 to 20. Each new test project also repeats the same `ServerGarbageCollection` and `TieredPGO` lines.
+- The new projects keep the stated direction: no workload references the studio, and Core references none of them. But two studio-only types sit in the shared language layer, and namespaces cross the project lines (finding 76). Three pages already describe the split without Rust (finding 77).
 
 **Findings**
 
 3. **The log sink is a development pre-release** — **Medium**, kind: dependency.
-   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:36](../../iTerminal.Core/iTerminal.Core.csproj) (`Serilog.Sinks.File` `8.0.0-dev-02318`, there since the first public commit `6a1069a2`). The only use is `.WriteTo.File(path)` in [iTerminal.Core/Logger/Logger.cs:33](../../iTerminal.Core/Logger/Logger.cs). `--include-prerelease` now lists a newer CI build, `8.0.0-nblumhardt-02322`, and still no stable 8.x.
-   - **Problem:** every release ships a CI build of the sink that was never published as stable, and `dotnet list --outdated` cannot report a stable update for it because the stable line is below it. The one call used exists in every stable version. Principle: shipped dependencies are stable unless a feature needs otherwise.
-   - **Improvement:** reference the newest stable `Serilog.Sinks.File` (7.x; the exact number was not listed by the commands run, so it is **unverified**) together with `Serilog` 4.4.1 (finding 75).
+   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:36](../../iTerminal.Core/iTerminal.Core.csproj) (`Serilog.Sinks.File` `8.0.0-dev-02318`, there since the first public commit `6a1069a2`). The only use is `.WriteTo.File(path)` in [iTerminal.Core/Logger/Logger.cs:33](../../iTerminal.Core/Logger/Logger.cs). `--include-prerelease` lists a newer CI build, `8.0.0-nblumhardt-02322`, and still no stable 8.x. The local package cache holds `serilog.sinks.file/7.0.0`, so a stable 7.0.0 exists. Whether it is the latest stable was not checked.
+   - **Problem:** every release ships a CI build of the sink that was never published as stable. `dotnet list --outdated` cannot report a stable update for it, because the stable line is below it. The one call used exists in every stable version. Principle: shipped dependencies are stable unless a feature needs otherwise.
+   - **Improvement:** reference the newest stable `Serilog.Sinks.File` (7.0.0 or a later 7.x, to be confirmed on nuget.org), together with `Serilog` 4.4.1 (finding 75).
    - **Effort:** S.
-   - **Risk of the change:** a downgrade of a pre-release. The build and `iTerminal.Core.Test` (the `Logger` tests) show any API gap, and NuGet reports NU1605 if another package needs the newer one.
+   - **Risk of the change:** this downgrades a pre-release. The build and `iTerminal.Core.Test` (the `Logger` tests) show any API gap, and NuGet reports NU1605 if another package needs the newer one.
 
 4. **`imobiledevice-net` is deprecated and its Linux native files are never shipped; the warning that says so is silenced** — **Medium**, kind: dependency.
    - **Where:** [iTerminal.Core/iTerminal.Core.csproj:26](../../iTerminal.Core/iTerminal.Core.csproj); [Directory.Build.props:6](../../Directory.Build.props) (`NETSDK1206` suppressed for the whole solution); [iTerminal.Core/Services/IPhoneDeviceService.cs:39](../../iTerminal.Core/Services/IPhoneDeviceService.cs) (a failure to load shows no devices); [panels-and-drives.md:26](../architecture/panels-and-drives.md) (`iphone://`).
-   - **Problem:** `dotnet list --deprecated` still reports the package as "Legacy" with no alternative. Its native files are for `win-x86`, `win-x64`, `osx-x64` and `ubuntu.16.04-x64` only. .NET 8 and later ignore the Ubuntu identifier, so the Linux packages carry no `libimobiledevice`, and on Linux the `iphone://` drive can only work with a system library of a matching name. The new macOS arm64 archive (#850) gets no native file either. The suppressed warning is the build's only signal of that. Whether a system library is picked up was not tried: **unverified**.
+   - **Problem:** `dotnet list --deprecated` still reports the package as "Legacy" with no alternative (checked again on 2026-11-29 at `eb72e733`). Its native files are for `win-x86`, `win-x64`, `osx-x64` and `ubuntu.16.04-x64` only. .NET 8 and later ignore the Ubuntu identifier, so the Linux packages carry no `libimobiledevice`. On Linux the `iphone://` drive can only work with a system library of a matching name. The macOS arm64 archive gets no native file either. The suppressed warning is the build's only signal of this. Whether a system library is picked up was not tried: **unverified**.
    - **Improvement:** decide the platform contract of the iPhone drive first. If it is Windows only (and macOS x64), say so in `panels-and-drives.md`, hide the drive elsewhere through `OperatingSystem` checks, and scope the `NoWarn` to `iTerminal.Core.csproj` with a comment that names the effect. If Linux matters, the replacement needs a maintained binding, which is a new dependency decision for the maintainer.
    - **Effort:** M.
    - **Risk of the change:** hiding the drive changes the drive list on Linux. The drive-selector tests in `iTerminal.Core.Test` and the Places page tests in `iTerminal.Test` show it.
 
 29. **The WinGet workflow runs an unpinned, unverified `wingetcreate` with the publishing token** — **Medium**, kind: dependency.
-   - **Where:** [.github/workflows/winget.yml:52](../../.github/workflows/winget.yml) (`Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe`), `:59` (run without the token) and `:82` (run with `--token $env:WINGET_PAT`, a `public_repo` token, [build-and-packaging.md:15](../architecture/build-and-packaging.md)). The actions in the workflows are pinned by major tag, not by commit.
+   - **Where:** [.github/workflows/winget.yml:52](../../.github/workflows/winget.yml) (`Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe`), `:59` (run without the token) and `:82` (run with `--token $env:WINGET_PAT`, a `public_repo` token, [build-and-packaging.md:15](../architecture/build-and-packaging.md)). The actions in the workflows are pinned by major tag, not by commit. Unchanged since the sixth pass.
    - **Problem:** what runs depends on the day. A redirect chooses the binary, nothing records which version produced a submitted manifest, and nothing checks the file before it receives a token that can push to a fork and open pull requests on `microsoft/winget-pkgs`. The workflow runs only when started by hand, which limits the exposure. Principle: reproducibility, explicit contracts.
-   - **Improvement:** download a fixed release from `github.com/microsoft/winget-create/releases/download/v<version>/wingetcreate.exe` and compare `Get-FileHash -Algorithm SHA256` with a hash written in the workflow, failing the job on a mismatch; note the version in the run summary. Pinning the actions by commit belongs with finding 6.
+   - **Improvement:** download a fixed release from `github.com/microsoft/winget-create/releases/download/v<version>/wingetcreate.exe`, compare `Get-FileHash -Algorithm SHA256` with a hash written in the workflow, and fail the job on a mismatch. Note the version in the run summary. Pinning the actions by commit belongs with finding 6.
    - **Effort:** S.
    - **Risk of the change:** a version bump needs the hash updated in the same edit. A stale hash fails the run before anything is submitted.
 
-5. **No Central Package Management: each version is written in up to fifteen project files** — **Medium**, kind: dependency, consistency.
+5. **No Central Package Management: each version is written in up to 21 project files** — **Medium**, kind: dependency, consistency, duplication.
    - **Where:** there is no `Directory.Packages.props`.
-     - `MSTest.TestFramework` 4.5.3 is in 15 project files; `MSTest.TestAdapter` 4.5.3 and `Microsoft.NET.Test.Sdk` 18.12.0 in 14; `coverlet.collector` 10.1.1 in 12; `Moq` 4.21.0 in 6 (each one more than at the fifth pass, from `iTerminal.DevelopmentStudio.Test`).
-     - `SonarAnalyzer.CSharp` 10.37.0.15768 is in 14 project files, each with the same `PrivateAssets="all"` line and comment, for example [iConsole/iConsole.csproj:22](../../iConsole/iConsole.csproj). It is the one package that every non-test project shares, which `Directory.Build.props` can hold once with `Condition="'$(IsTestProject)' != 'true'"`.
-     - `Microsoft.Playwright` 1.65.1 is in 4 ([iTerminal.Core/iTerminal.Core.csproj:33](../../iTerminal.Core/iTerminal.Core.csproj), [iTerminal.Core.Test/iTerminal.Core.Test.csproj:26](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj), [iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj:22](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) and [iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj:22](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj)), and `Microsoft.Data.Sqlite` 11.0.0 in 2.
+     - `SonarAnalyzer.CSharp` 10.37.0.15768 is in 21 project files (14 at the sixth pass; the seven new non-test studio projects add one each), each with the same `PrivateAssets="all"` line and comment, for example [iTerminal.DevelopmentStudio.Workloads.Rust/iTerminal.DevelopmentStudio.Workloads.Rust.csproj:18](../../iTerminal.DevelopmentStudio.Workloads.Rust/iTerminal.DevelopmentStudio.Workloads.Rust.csproj). It is the one package that every non-test project shares, so `Directory.Build.props` can hold it once with `Condition="'$(IsTestProject)' != 'true'"`.
+     - `MSTest.TestFramework` 4.5.3 is in 20 project files; `MSTest.TestAdapter` 4.5.3 and `Microsoft.NET.Test.Sdk` 18.12.0 are in 19; `coverlet.collector` 10.1.1 is in 17 (five more each than at the sixth pass, from the five workload test projects); `Moq` 4.21.0 is in 6.
+     - The five workload test projects also repeat the same `PropertyGroup` (`IsPackable`, `IsTestProject`, `ServerGarbageCollection`, `TieredPGO`, with the same comment), for example [iTerminal.DevelopmentStudio.Workloads.Rust.Test/iTerminal.DevelopmentStudio.Workloads.Rust.Test.csproj:8](../../iTerminal.DevelopmentStudio.Workloads.Rust.Test/iTerminal.DevelopmentStudio.Workloads.Rust.Test.csproj) to `:13`.
+     - `Microsoft.Playwright` 1.65.1 is in 4 project files ([iTerminal.Core/iTerminal.Core.csproj:33](../../iTerminal.Core/iTerminal.Core.csproj), [iTerminal.Core.Test/iTerminal.Core.Test.csproj:26](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj), [iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj:22](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) and [iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj:22](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj)). `Microsoft.Data.Sqlite` 11.0.0 is in 2.
      - Several `Version="11.0.0"` lines cover the Microsoft packages that move with the runtime.
      - The WiX version 7.0.1 appears four times in [iTerminal.Installer/iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj), `:33`, `:34` and `:59`.
-   - **Problem:** an update means editing every copy by hand, and a missed copy is silent. The Playwright set matters most: `PlaywrightRuntimeDependency.LibraryVersion()` ([PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs)) installs the driver for the library version, so a test project on another version tests a driver the app never asks for. Principle: one place per decision.
-   - **Improvement:** add `Directory.Packages.props` with `ManagePackageVersionsCentrally` and one `PackageVersion` per package, and remove the `Version` attributes from the `PackageReference` items. Keep the WiX SDK version in one MSBuild property used by both `Import` elements and the two extensions. `Packaging.Targets` can stay conditional.
-   - **Effort:** M (about 29 project files, mechanical); S for the analyzer alone in `Directory.Build.props`.
-   - **Risk of the change:** restore resolves exactly as before if the versions are copied as they are; `dotnet list package --include-transitive` before and after must match. Build and run all test projects; the Windows job checks the installer.
+   - **Problem:** an update means editing every copy by hand, and a missed copy is silent. Each new project copies the lines again: the workload split alone added 7 analyzer lines and 20 test-package lines. The Playwright set matters most. `PlaywrightRuntimeDependency.LibraryVersion()` ([PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs)) installs the driver for the library version, so a test project on another version tests a driver the app never asks for. Principle: one place per decision.
+   - **Copies:** 21 analyzer lines and 75 test-package lines in 42 project files. About 21 lines go with the analyzer step, and 4 to 6 lines per test project go with a test `Directory.Build.props` block. The copies have not drifted: every copy is on the same version.
+   - **Improvement:**
+     - Step 1 (S): move the analyzer into `Directory.Build.props`, conditioned on `IsTestProject`.
+     - Step 2 (M): add `Directory.Packages.props` with `ManagePackageVersionsCentrally` and one `PackageVersion` per package, and remove the `Version` attributes from the `PackageReference` items. Keep the WiX SDK version in one MSBuild property used by both `Import` elements and the two extensions. `Packaging.Targets` can stay conditional.
+     - Step 3 (S): put the test packages and the shared test properties into a `Directory.Build.props` block conditioned on `IsTestProject`, keeping `Moq` and `Playwright` per project.
+   - **Effort:** M overall (about 41 project files, mechanical); S for step 1 alone.
+   - **Risk of the change:** restore resolves exactly as before if the versions are copied as they are, and `dotnet list package --include-transitive` must give the same output before and after. `WorkloadTestBase` is not a test project but feeds test projects, so step 1 must leave it with the analyzer, as now. Build and run all test projects; the Windows job checks the installer.
 
 6. **Restore has no guard rails: no lock files, no audit gate, no update automation, no source mapping** — **Medium**, kind: dependency.
-   - **Where:** no `packages.lock.json`; no `NuGetAuditMode`, `NuGetAuditLevel` or `WarningsAsErrors` for `NU1901`–`NU1904` in any project file; no `nuget.config`; no `.github/dependabot.yml`. The build workflows restore from the default feed ([.github/workflows/build.yml:32](../../.github/workflows/build.yml)).
-   - **Problem:** today `--vulnerable --include-transitive` is clean, but nothing makes a future advisory fail a pull request: the SDK's audit only warns. Without lock files a release build can resolve a different transitive set from the one tested. Without package source mapping, any feed added later is searched for every package. Without update automation, updates arrive by hand inside feature work, as in #880 (finding 75). Principle: explicit contracts for the build.
+   - **Where:** no `packages.lock.json`; no `NuGetAuditMode`, `NuGetAuditLevel` or `WarningsAsErrors` for `NU1901` to `NU1904` in any project file (checked again with `git grep` at `eb72e733`); no `nuget.config`; no `.github/dependabot.yml`. The build workflows restore from the default feed ([.github/workflows/build.yml:32](../../.github/workflows/build.yml)).
+   - **Problem:** today `--vulnerable --include-transitive` is clean, but nothing makes a future advisory fail a pull request: the SDK's audit only warns. Without lock files, a release build can resolve a different transitive set from the one tested. Without package source mapping, any feed added later is searched for every package. Without update automation, updates arrive by hand inside feature work, as in #880 (finding 75). Principle: explicit contracts for the build.
    - **Improvement:**
      - in `Directory.Build.props`, set `NuGetAuditMode` to `all` and turn `NU1903` and `NU1904` (high and critical) into errors;
      - add `RestorePackagesWithLockFile`, with `--locked-mode` in the workflows;
      - add a `nuget.config` with one source and `packageSourceMapping`;
      - add a Dependabot `nuget` entry (with an `ignore` rule for `OpenMcdf` 3.4.x, finding 25) and a `github-actions` entry, which would also propose commit pins for the actions (finding 29).
-   - **Effort:** S for audit and source mapping, M with lock files.
+   - **Effort:** S for the audit and source mapping, M with lock files.
    - **Risk of the change:** lock files fail a restore when a version changes without the file, and the build workflow shows it at once. An audit error can block a release on an advisory that has no fix, so the level is the maintainer's call.
 
 7. **Runtime downloads follow four different version policies, and two of them float** — **Medium**, kind: dependency, consistency.
@@ -643,33 +645,58 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
      - [WhisperRuntimeDependency.cs:29](../../iTerminal.Core/Services/RuntimeDependencies/WhisperRuntimeDependency.cs): pinned URL, size and SHA-256;
      - [PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs): the library's own version, NuGet SHA-512;
      - the package-manager tools (git, ffmpeg, yt-dlp, rar), [runtime-dependencies.md:5](../architecture/runtime-dependencies.md) to `:22`;
-     - new since the fifth pass, not a runtime dependency but the same policy question: the studio's SDK manager installs .NET SDKs and JDKs that the user picks, each checked against the digest its own feed lists ([runtime-dependencies.md:24](../architecture/runtime-dependencies.md)).
-   - **Problem:** for Ollama and PowerShell, what a user installs depends on the day: the newest release of the line, checked only against the digest GitHub records next to the file. A release cannot say which version it was tested with, and one compromised account changes the file and its digest together (security overview, item 27). The SDK manager has the same "digest from the same place as the file" property, which is acceptable for a list the user chooses from. Principle: explicit contracts and reproducibility. The Playwright and Whisper policies are the sound ones.
+     - not a runtime dependency but the same policy question: the studio's SDK manager installs .NET SDKs and JDKs that the user picks, each checked against the digest its own feed lists ([runtime-dependencies.md:24](../architecture/runtime-dependencies.md)). The Rust, Python, Java and PowerShell workloads of #910 to #913 download nothing: `cargo`, `ruff`, `PSScriptAnalyzer`, `lldb-dap` and the rest are found on the machine (no install call in the `iTerminal.DevelopmentStudio.Workloads*` projects, checked with `git grep`).
+   - **Problem:** for Ollama and PowerShell, what a user installs depends on the day: the newest release of the line, checked only against the digest GitHub records next to the file. A release cannot say which version it was tested with, and one compromised account changes the file and its digest together (security overview, item 27). Principle: explicit contracts and reproducibility. The Playwright and Whisper policies are the sound ones.
    - **Improvement:** give `OllamaRuntimeDependency` and `PowerShellRuntimeDependency` a pinned default, installed by default: a version plus the SHA-256 of each platform asset, verified once by a real download as for Whisper. Keep "newer on the same line" as an offered update that the user accepts. Put the pins of all four downloaded dependencies in one internal `RuntimeDependencyPins` class.
    - **Effort:** M.
    - **Risk of the change:** a wrong pinned hash refuses the install; `VerifiedDownload` already deletes a mismatch. The `*RuntimeDependencyTest` classes fake the feeds and cover the line rule.
 
+76. **The shared language layer holds two types only the studio dialog uses, and namespaces cross the project lines** — **Low**, kind: layering, consistency.
+   - **Where:**
+     - [iTerminal.DevelopmentStudio.Workloads/Model/StudioPanelLayout.cs:2](../../iTerminal.DevelopmentStudio.Workloads/Model/StudioPanelLayout.cs) (`using iConsole.Controls;`, for `DockSide`, used 21 times in the file) is the dialog's panel arrangement. [iTerminal.DevelopmentStudio.Workloads/Services/StudioSettings.cs:5](../../iTerminal.DevelopmentStudio.Workloads/Services/StudioSettings.cs) holds the dialog's setting keys. No workload project uses either. Their users are the studio's dialogs and settings tab pages and the studio tests (15 files, `git grep`).
+     - They are the only `iConsole.Controls` use in the six workload projects. The project comment ([iTerminal.DevelopmentStudio.Workloads.csproj:10](../../iTerminal.DevelopmentStudio.Workloads/iTerminal.DevelopmentStudio.Workloads.csproj)) describes the layer as "the model, the toolchain and workload contracts ... and the parsers every language uses".
+     - The shared project declares `iTerminal.DevelopmentStudio.Model` (11 files) and `iTerminal.DevelopmentStudio.Services` (12 files). The studio project declares `iTerminal.DevelopmentStudio.Workloads` for its registry ([iTerminal.DevelopmentStudio/Workloads/DevelopmentWorkloads.cs:9](../../iTerminal.DevelopmentStudio/Workloads/DevelopmentWorkloads.cs)), the same namespace that [IDevelopmentWorkload.cs](../../iTerminal.DevelopmentStudio.Workloads/IDevelopmentWorkload.cs) uses in the shared project. The language projects use `iTerminal.DevelopmentStudio.Workloads.<Language>`, which matches their assembly names.
+     - [iTerminal.DevelopmentStudio.Workloads.DotNet.csproj:14](../../iTerminal.DevelopmentStudio.Workloads.DotNet/iTerminal.DevelopmentStudio.Workloads.DotNet.csproj) references `iTerminal.Core` directly, which it already gets through the shared project. The other four language projects do not.
+   - **Problem:** a UI layout type in the language layer makes every workload compile against `iConsole.Controls`. It also puts a dialog concern where a new language's author looks for contracts. A namespace that does not name its assembly is the shape finding 21 removed from `iConsole.Formats`: `using iTerminal.DevelopmentStudio.Services;` (35 files) does not say which project holds the type. Principle: dependency direction (the layer below holds only what the layers above share) and consistency with finding 21.
+   - **Improvement:**
+     - Step 1 (S): move `StudioPanelLayout.cs` and `StudioSettings.cs` into `iTerminal.DevelopmentStudio` (`Model/` and `Services/`), keeping their namespaces, so no `using` changes. Drop the redundant `iTerminal.Core` reference from the .NET workload, or give it a comment that says why it is there.
+     - Step 2 (M, optional, its own pull request): rename the shared project's namespaces to `iTerminal.DevelopmentStudio.Workloads.Model` and `.Services` (about 90 files with a `using`, all inside the studio projects and their tests), or write down in `dialogs.md` that the shared layer keeps the studio's historical namespaces.
+   - **Effort:** S (step 1); M (step 2).
+   - **Risk of the change:** step 1 moves two public types to another assembly. Nothing outside the solution references the studio assemblies, so it is not a breaking change for a shipped library. The studio's `InstantiateAllTypesTest` loads every `i*.dll` beside it and still finds both types. `StudioPanelLayoutTest`, `StudioPanelLayoutStorageTest` and `DevelopmentStudioSettingsDialogTest` cover the behaviour. Step 2 is a mechanical rename; the build catches every miss.
+   - **unverified:** rests on reading and `git grep`; nothing was built.
+
+77. **Three pages describe the workload split without Rust, and one says the language projects reference only the shared layer** — **Low**, kind: documentation.
+   - **Where:**
+     - [CLAUDE.md:49](../../CLAUDE.md) lists the language projects as "`iTerminal.DevelopmentStudio.Workloads.DotNet`, `.Python`, `.Java`, `.PowerShell`". `.Rust` came in #913 and is in [iTerminal.slnx](../../iTerminal.slnx) and the studio's references ([iTerminal.DevelopmentStudio.csproj:23](../../iTerminal.DevelopmentStudio/iTerminal.DevelopmentStudio.csproj)).
+     - [dialogs.md:470](../architecture/dialogs.md) lists the same four projects, and says "The language projects reference it and nothing else of the studio". That holds for the studio, but `.DotNet` also references `iTerminal.Core` (finding 76). The same paragraph's `Rust (Workloads.Rust)` entry, at `:485`, names the namespace but not the project.
+     - [testing.md:3](../architecture/testing.md) lists eight test projects as the ones that mirror the source folders. It does not name `iTerminal.DevelopmentStudio.Test`, the five workload test projects, or `WorkloadTestBase` as the shared base of the workload tests.
+   - **Problem:** a developer who adds a sixth language follows the four-project list, and a reader of `testing.md` does not learn where the workload tests and their fakes live. This is the same drift as finding 41, on newer pages. Principle: explicit contracts.
+   - **Improvement:** add `.Rust` to both lists, say in `dialogs.md` that the .NET workload also references Core (or remove the reference with finding 76 step 1), and add the studio test projects and `WorkloadTestBase` to `testing.md`.
+   - **Effort:** S.
+   - **Risk of the change:** none (text only).
+
 9. **`Microsoft.FeatureManagement` is referenced and never used** — **Low**, kind: dependency.
-   - **Where:** [iConsole/iConsole.csproj:17](../../iConsole/iConsole.csproj), one of only two packages `iConsole` references. The only feature flag is read as plain configuration in [iConsole.Inputs.Windows/Extensions/BuilderExtension.cs:27](../../iConsole.Inputs.Windows/Extensions/BuilderExtension.cs). No source file uses the `Microsoft.FeatureManagement` namespace, `AddFeatureManagement` or `IFeatureManager` (checked again on 2026-11-29).
-   - **Problem:** every consumer of `iConsole` restores and ships the package for nothing, and that now includes the three media projects, the game engines and the studio. Principle: no unused dependencies.
+   - **Where:** [iConsole/iConsole.csproj:17](../../iConsole/iConsole.csproj), one of only two packages `iConsole` references. The only feature flag is read as plain configuration in [iConsole.Inputs.Windows/Extensions/BuilderExtension.cs:27](../../iConsole.Inputs.Windows/Extensions/BuilderExtension.cs). No source file uses the `Microsoft.FeatureManagement` namespace, `AddFeatureManagement` or `IFeatureManager` (checked again on 2026-11-29 at `eb72e733`: 0 files).
+   - **Problem:** every consumer of `iConsole` restores and ships the package for nothing. That now includes the media projects, the game engines and every studio project. Principle: no unused dependencies.
    - **Improvement:** remove the reference. Keep the `FeatureManagement` section name in `appSettings.json`, so existing settings still apply.
    - **Effort:** S.
    - **Risk of the change:** a transitive package it brought may be needed elsewhere; the build shows a missing type. `BuilderExtensionCoverageTest` covers the flag.
 
 75. **Package and toolset updates arrive inside feature pull requests: WiX 7 and its maintenance-fee EULA came with a studio change, and `Serilog` 4.4.1 waits** — **Low**, kind: dependency.
    - **Where:**
-     - #880 (`619ece9d`, "Development studio: context hot key bar, settings dialog, Ctrl+W close") also updated `SkiaSharp`, `Svg.Skia`, `NfsSharp.Client` and `ZstdSharp.Port` and moved the installer from WiX 5.0.2 to 7.0.1 ([iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj)). The Windows job then failed with `WIX7015` until #882 added `<AcceptEula>wix7</AcceptEula>` (`:24`), whose comment links the Open Source Maintenance Fee page; that commit's message says the page asks for the fee to be paid before accepting.
-     - `Serilog` 4.4.0 in [iTerminal.Core.csproj:35](../../iTerminal.Core/iTerminal.Core.csproj); `--outdated` lists 4.4.1 (a patch, no advisory; 68 files use the namespace).
+     - #880 (`619ece9d`, "Development studio: context hot key bar, settings dialog, Ctrl+W close") also updated `SkiaSharp`, `Svg.Skia`, `NfsSharp.Client` and `ZstdSharp.Port`, and moved the installer from WiX 5.0.2 to 7.0.1 ([iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj)). The Windows job then failed with `WIX7015` until #882 added `<AcceptEula>wix7</AcceptEula>` (`:24`). Its comment links the Open Source Maintenance Fee page, and that commit's message says the page asks for the fee to be paid before accepting.
+     - `Serilog` 4.4.0 in [iTerminal.Core.csproj:35](../../iTerminal.Core/iTerminal.Core.csproj); `--outdated` still lists 4.4.1 (a patch, no advisory; 68 files use the namespace).
+     - The 16 commits since the sixth pass changed no package, so neither part has moved.
    - **Problem:** a feature pull request that also changes a shipped native library and the installer's toolset major version cannot be reverted for one reason without the other, and a red `main` from the toolset looks like a studio regression. Accepting a EULA in the build is a licence decision for the maintainer, not a build fix, and it is recorded only in a comment and a commit message. WiX is build-only and ships nothing, so this is Low. Principle: one reason per update, explicit contracts for the release.
-   - **Improvement:** record the WiX decision in `build-and-packaging.md` (WiX 7 is under the OSMF EULA; whether the fee applies to this project is the maintainer's call, and who decided). Take `Serilog` 4.4.1 in its own pull request together with finding 3. From now on, one package or toolset per pull request until finding 6's Dependabot does it.
+   - **Improvement:** record the WiX decision in `build-and-packaging.md`: WiX 7 is under the OSMF EULA, whether the fee applies to this project is the maintainer's call, and who decided. Take `Serilog` 4.4.1 in its own pull request together with finding 3. From now on, one package or toolset per pull request until finding 6's Dependabot does it.
    - **Effort:** S.
    - **Risk of the change:** `Serilog` 4.4.1 is a patch; `iTerminal.Core.Test` (the `Logger` tests) covers it. The WiX part is text only.
 
 14. **A compiler feature is switched on for every project without a note in the architecture pages** — **Low**, kind: documentation.
-    - **Status:** the SDK half of this finding is done: #887 added `global.json` with `11.0.100` and `rollForward` `latestFeature` (the finding asked for `latestPatch`; `latestFeature` lets a newer feature band in, which is the maintainer's choice), the workflows read it, and `Tools/ensure-sdk.sh` and `.ps1` install a missing SDK.
+    - **Status:** the SDK half of this finding is done: #887 added `global.json` with `11.0.100` and `rollForward` `latestFeature`, the workflows read it, and `Tools/ensure-sdk.sh` and `.ps1` install a missing SDK.
     - **Where:** [Directory.Build.props:8](../../Directory.Build.props) (`runtime-async=on`). No page in `Documentation/architecture/` mentions it, and `build-and-packaging.md` does not mention `global.json` either (finding 41).
-    - **Problem:** `runtime-async` changes how every async method runs (stack traces, profiler output, the `Job` and `TaskManager` behaviour the threading rules rely on), and a developer who reads a strange stack trace has no page that says why. Whether the current SDK still needs the switch was not checked: **unverified**.
-    - **Improvement:** add one paragraph in `ui-framework.md` (threading) that says runtime async is on, why, and how to turn it off for a diagnosis, and one line in `build-and-packaging.md` on `global.json`.
+    - **Problem:** `runtime-async` changes how every async method runs: stack traces, profiler output, and the `Job` and `TaskManager` behaviour the threading rules rely on. A developer who reads a strange stack trace has no page that says why. Whether the current SDK still needs the switch was not checked: **unverified**.
+    - **Improvement:** add one paragraph to `ui-framework.md` (threading) that says runtime async is on, why, and how to turn it off for a diagnosis, and one line to `build-and-packaging.md` on `global.json`.
     - **Effort:** S.
     - **Risk of the change:** none (text only).
 
@@ -678,9 +705,9 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
       - The default version: [Directory.Build.props:4](../../Directory.Build.props) (`0.0.0.0`); [iTerminal.Installer/iTerminal.Installer.wixproj:22](../../iTerminal.Installer/iTerminal.Installer.wixproj) and [iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj:27](../../iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj) (`1.0.0`); [build-and-packaging.md:10](../architecture/build-and-packaging.md) ("default `1.0.0`").
       - The licence: [Package.wxs:38](../../iTerminal.Installer/Package.wxs) says "the repository has no licence text", while [build-and-packaging.md:12](../architecture/build-and-packaging.md) says the `LICENSE` file is MIT.
       - arm64: [build-and-packaging.md:58](../architecture/build-and-packaging.md) says "`linux-arm64` is mapped but has not been built here", while the release workflow builds it.
-      - macOS: the release workflow publishes `osx-arm64` and `osx-x64` archives since #850 ([release.yml:125](../../.github/workflows/release.yml)); `build-and-packaging.md` does not name them.
-    - **Problem:** three defaults for one number, two sentences that are no longer true, and one release form the page does not list. Releases always pass `-p:Version`, so only local builds and readers are affected.
-    - **Improvement:** keep the default in `Directory.Build.props` only, give the Linux `.proj` (not an SDK project) the same `0.0.0.0`, correct the `Package.wxs` comment, correct the two sentences, and add the macOS archives to `build-and-packaging.md`.
+      - macOS: the release workflow has published `osx-arm64` and `osx-x64` archives since #850 ([release.yml:125](../../.github/workflows/release.yml)); `build-and-packaging.md` does not name them.
+    - **Problem:** one number has three defaults, two sentences are no longer true, and the page does not list one release form. Releases always pass `-p:Version`, so only local builds and readers are affected.
+    - **Improvement:** keep the default in `Directory.Build.props` only, give the Linux `.proj` (not an SDK project) the same `0.0.0.0`, correct the `Package.wxs` comment and the two sentences, and add the macOS archives to `build-and-packaging.md`.
     - **Effort:** S.
     - **Risk of the change:** a local `.deb` built without `-p:Version` gets version `0.0.0.0`, which dpkg accepts.
 
@@ -704,7 +731,7 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 
 **Package table**
 
-- "Used by" is the number of source files, in all projects with tests included, that have a `using` of the package's namespace (counted with `git grep` on 2026-11-29). "native" means the package carries native files only; "build only" means a package used by the build.
+- "Used by" is the number of source files, in all projects with tests included, that have a `using` of the package's namespace (counted with `git grep` at `eb72e733`). "native" means the package carries native files only; "build only" means a package used by the build.
 - "Latest" is the latest stable version on nuget.org on 2026-11-29, from `dotnet list --outdated`, which reported updates for `OpenMcdf` and `Serilog` only.
 - "Licence" is the nuspec's statement, and `—` for a build-only or test-only package.
 - "Advisories" is the result of `--vulnerable --include-transitive`.
@@ -719,9 +746,9 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 | DocumentFormat.OpenXml | iConsole.Formats | 3.5.1 | 3.5.1 | No | MIT | none | 5 | Keep |
 | OpenMcdf | iConsole.Formats | 3.3.0 | 3.4.0 | No | MPL-2.0 | none | 3 | Hold, write the reason down (finding 25) |
 | PdfPig | iConsole.Formats | 0.1.16 | 0.1.16 | No | Apache-2.0 | none | 1 | Keep |
-| SkiaSharp | iConsole.Formats | 4.158.0 | 4.158.0 | No | MIT | none | 19 | Keep (updated in #880) |
+| SkiaSharp | iConsole.Formats | 4.158.0 | 4.158.0 | No | MIT | none | 19 | Keep |
 | SkiaSharp.NativeAssets.Linux.NoDependencies | iConsole.Formats | 4.158.0 | 4.158.0 | No | MIT | none | native | Keep with SkiaSharp |
-| Svg.Skia | iConsole.Formats | 5.2.4 | 5.2.4 | No | MIT | none | 1 | Keep (updated in #880; finding 63 resolved) |
+| Svg.Skia | iConsole.Formats | 5.2.4 | 5.2.4 | No | MIT | none | 1 | Keep |
 | System.Security.Cryptography.Pkcs | iConsole.Formats | 11.0.0 | 11.0.0 | No | MIT | none | 5 | Keep |
 | Tomlyn | iConsole.Formats | 2.11.1 | 2.11.1 | No | BSD-2-Clause | none | 2 | Keep |
 | YamlDotNet | iConsole.Formats | 18.1.0 | 18.1.0 | No | MIT | none | 2 | Keep |
@@ -733,7 +760,7 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 | Whisper.net.Runtime | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT | none | native | Keep |
 | System.CommandLine | iTerminal.Core | 3.0.0 | 3.0.0 | No | MIT | none | 1 | Keep |
 | FluentFTP | iTerminal.Core | 55.1.0 | 55.1.0 | No | MIT | none | 2 | Keep |
-| NfsSharp.Client | iTerminal.Core | 1.4.0 | 1.4.0 | No | MIT | none | 2 | Keep (new in #856; a small project, so watch its releases) |
+| NfsSharp.Client | iTerminal.Core | 1.4.0 | 1.4.0 | No | MIT | none | 2 | Keep (a small project, so watch its releases) |
 | Microsoft.AspNetCore.DataProtection | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 2 | Optional drop (brought by .Extensions) |
 | Microsoft.AspNetCore.DataProtection.Extensions | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 2 | Keep |
 | Microsoft.EntityFrameworkCore | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 40 | Keep |
@@ -745,46 +772,56 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 | Microsoft.Playwright | iTerminal.Core | 1.65.1 | 1.65.1 | No | MIT | none | 2 | Keep (also used by iTerminal.Widgets, transitively) |
 | MonoTorrent | iTerminal.Core | 3.0.2 | 3.0.2 | No | MIT (licence file) | none | 1 | Keep |
 | Serilog | iTerminal.Core | 4.4.0 | 4.4.1 | No | Apache-2.0 | none | 68 | Update with finding 3 (finding 75) |
-| Serilog.Sinks.File | iTerminal.Core | 8.0.0-dev-02318 | stable 7.x (unverified) | Yes (to stable) | Apache-2.0 | none | 1 | Move to stable (finding 3) |
+| Serilog.Sinks.File | iTerminal.Core | 8.0.0-dev-02318 | stable 7.0.0 or later (unverified) | Yes (to stable) | Apache-2.0 | none | 1 | Move to stable (finding 3) |
 | SharpZipLib | iTerminal.Core | 1.4.2 | 1.4.2 | No | MIT | none | 10 | Keep |
 | SMBLibrary | iTerminal.Core | 1.5.8.1 | 1.5.8.1 | No | LGPL-3.0-or-later | none | 2 | Keep; notice shipped since #789 |
 | SSH.NET | iTerminal.Core | 2026.0.1 | 2026.0.1 | No | MIT | none | 1 | Keep |
-| ZstdSharp.Port | iTerminal.Core | 0.9.1 | 0.9.1 | No | MIT | none | 3 | Keep (updated in #880; finding 63 resolved) |
+| ZstdSharp.Port | iTerminal.Core | 0.9.1 | 0.9.1 | No | MIT | none | 3 | Keep |
 | Packaging.Targets | iTerminal (Linux packaging only) | 0.1.232 | unverified | Unknown | — | not checked | build only | Check by hand |
 | WixToolset.Sdk, .UI.wixext, .Util.wixext | iTerminal.Installer | 7.0.1 | unverified | Yes (5 to 7, in #880) | — | not checked | build only | Record the EULA decision (finding 75); one version property (finding 5) |
-| SonarAnalyzer.CSharp | 14 non-test project files | 10.37.0.15768 | 10.37.0.15768 | No | — | none | build only | Keep; one line in `Directory.Build.props` (finding 5) |
-| MSTest.TestFramework | 15 project files | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
-| MSTest.TestAdapter | 14 test projects | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
-| Microsoft.NET.Test.Sdk | 14 test projects | 18.12.0 | 18.12.0 | No | — | none | all tests | Keep; centralize (finding 5) |
-| coverlet.collector | 12 test projects | 10.1.1 | 10.1.1 | No | — | none | coverage | Keep |
+| SonarAnalyzer.CSharp | 21 non-test project files | 10.37.0.15768 | 10.37.0.15768 | No | — | none | build only | Keep; one line in `Directory.Build.props` (finding 5) |
+| MSTest.TestFramework | 20 project files | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
+| MSTest.TestAdapter | 19 test projects | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
+| Microsoft.NET.Test.Sdk | 19 test projects | 18.12.0 | 18.12.0 | No | — | none | all tests | Keep; centralize (finding 5) |
+| coverlet.collector | 17 test projects | 10.1.1 | 10.1.1 | No | — | none | coverage | Keep |
 | Moq | 6 test projects | 4.21.0 | 4.21.0 | No | — | none | 558 | Keep |
 | ZXing.Net | iConsole.Test | 0.16.11 | 0.16.11 | No | — | none | 1 | Keep |
-| Reqnroll.MSTest | iTerminal.Specifications.Test | 3.3.4 | 3.3.4 | No | — | none | 75 | Keep |
+| Reqnroll.MSTest | iTerminal.Specifications.Test | 3.3.4 | 3.3.4 | No | — | none | 76 | Keep |
 | Microsoft.Playwright | iTerminal.Core.Test, iTerminal.Widgets.Test, iTerminal.DevelopmentStudio.Test | 1.65.1 | 1.65.1 | No | — | none | test helper | Same version as Core (finding 5) |
 
-Which check found what: the vulnerability check found no advisory for any package. The outdated check named `OpenMcdf` and `Serilog`; with `--include-prerelease` it also listed pre-releases of `Parquet.Net`, `PdfPig`, `PureHDF`, `SkiaSharp`, `Whisper.net`, `MonoTorrent` and `Serilog.Sinks.File`, none of which is a reason to move. The licence check found the LGPL, MPL-2.0 and URL-only statements in the table and the summary, and the two new MIT packages of NFS. `imobiledevice-net` was named by both the deprecation check and the licence check (URL only). The WiX EULA was found by reading the project file, not by a check.
+Which check found what:
+
+- The vulnerability check found no advisory for any package.
+- The outdated check named `OpenMcdf` and `Serilog`. With `--include-prerelease` it also listed pre-releases of `Parquet.Net`, `PdfPig`, `PureHDF`, `SkiaSharp` (4.159.0-rc.2), `Whisper.net`, `MonoTorrent` and `Serilog.Sinks.File`. None of them is a reason to move.
+- The licence check found the LGPL, MPL-2.0 and URL-only statements in the table and the summary, with no change since the sixth pass.
+- `imobiledevice-net` was named by both the deprecation check and the licence check (URL only).
+- The WiX EULA and findings 76 and 77 were found by reading the project files and pages, not by a check.
 
 **What works well**
 
+- The workload split added twelve projects and no package. Each language project references the shared layer (and `.DotNet` also Core, finding 76), and none of them references the studio or another language. The studio's `InstantiateAllTypesTest` loads every `i*.dll` in its output, so the five workload assemblies are covered by the existing contract without a new test ([InstantiateAllTypesTest.cs:35](../../iTerminal.DevelopmentStudio.Test/Generated/InstantiateAllTypesTest.cs)).
+- `WorkloadTestBase` is a plain project, not a test project, so the runner does not load it, and its fakes (`FakeProcessRunner`, `FakeLanguageServer`) are shared by the studio tests and the language tests instead of being copied.
+- The new workloads download nothing. `cargo`, `ruff`, `PSScriptAnalyzer` and `lldb-dap` are found on the machine, as the earlier studio tools were, so the runtime-download policy of finding 7 did not grow.
 - Since #789 every installable form carries `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt`, generated per runtime from `project.assets.json` and the nuspecs, with hand-checked overrides that name their source.
-- `global.json` and the workflows now agree on the SDK, and a missing SDK has a script that installs it (#887).
+- `global.json` and the workflows agree on the SDK, and a missing SDK has a script that installs it (#887).
 - The Playwright references are on one version (1.65.1 in all four projects), so the driver the tests use is the one the app installs. The library is shipped and its 130 MB driver is not ([iTerminal.Core/iTerminal.Core.csproj:28](../../iTerminal.Core/iTerminal.Core.csproj)).
-- The Whisper model is pinned by commit URL, size and SHA-256 and written through `VerifiedDownload`, and every GitHub download refuses an asset without a published digest ([GitHubReleaseFeed.cs:39](../../iTerminal.Core/Services/RuntimeDependencies/GitHubReleaseFeed.cs)).
-- The native-heavy packages have one owner each, and each project file says why: `iConsole.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer. The studio added no package at all.
-- Non-free and large tools (rar, unrar, 7-Zip, ffmpeg, git, yt-dlp) and the studio's tools (`csharp-ls`, `netcoredbg`, `debugpy`) are left to the user or the system package manager and never bundled.
-- Every project targets `net11.0`, and the Microsoft packages that move with the runtime are on 11.0.0 or its first patch.
+- The Whisper model is pinned by commit URL, size and SHA-256 and written through `VerifiedDownload`, and every GitHub download refuses an asset without a published digest ([GitHubReleaseFeed.cs:46](../../iTerminal.Core/Services/RuntimeDependencies/GitHubReleaseFeed.cs)).
+- Each native-heavy package has one owner, and each project file says why: `iConsole.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer.
+- Every one of the 42 project files targets `net11.0`, and the Microsoft packages that move with the runtime are on 11.0.0 or its first patch. The NuGet audit is not silenced anywhere.
 
 **Research cross-reference**
 
 - Security overview, item 27 (TUF signed metadata for self-update): confirmed, and finding 7 extends the same weakness to the Ollama and PowerShell downloads.
 - Security overview, "security-tools 3.6" (OSV package check): finding 6 is the same check for iTerminal's own build.
+- Dev-features overview: the per-language workloads it compares with Visual Studio and VS Code now each have a project. Finding 76 step 1 keeps that layer free of the dialog, which a new language's author would otherwise copy.
 - No research document covers the release workflows; findings 29, 40 and 75 are the items on that pipeline.
 
 **Suggested order**
 
-1. Quick wins, no dependencies: findings 9, 25, 29, 40, 14 and 15; findings 3 and 75 together (the log packages), and the WiX note of finding 75.
-2. Finding 5 (Central Package Management; the analyzer line in `Directory.Build.props` can go first on its own), then finding 6 (audit, lock files, source mapping, Dependabot with the `OpenMcdf` ignore).
+1. Quick wins, no dependencies: findings 9, 25, 29, 40, 14, 15 and 77; findings 3 and 75 together (the log packages), and the WiX note of finding 75; finding 76 step 1.
+2. Finding 5 step 1 (the analyzer line in `Directory.Build.props`), then steps 2 and 3 (Central Package Management and the shared test block), then finding 6 (audit, lock files, source mapping, Dependabot with the `OpenMcdf` ignore).
 3. Finding 4 (the iPhone drive's platform contract) and finding 7 (pinned runtime downloads), which need a decision from the maintainer first.
+4. Finding 76 step 2 (the namespace rename) only if the maintainer wants it; otherwise document the namespaces.
 
 ## Duplication and refactoring
 
