@@ -61,7 +61,7 @@ public class DotnetSdkTest
     public void Find_NamesTheSdkByHostAndVersion_OrTheFirstOfTheHostWhenNoVersionIsGiven()
     {
         List<DotnetSdk> sdks = [new("11.0.100", "/usr/lib/dotnet"), new("10.0.115", "/usr/lib/dotnet")];
-        string host = Path.Combine("/usr/lib/dotnet", "dotnet");
+        string host = sdks[0].HostPath;
 
         Assert.AreEqual("10.0.115", DotnetSdk.Find(sdks, host, "10.0.115")!.Version);
         Assert.IsNull(DotnetSdk.Find(sdks, host, "9.0.100"), "a version that is not listed names nothing");

@@ -1373,6 +1373,25 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ABackgroundBuildWithErrorsOpensTheErrorsTabAndLeavesTheFocusInTheExplorer()
+    {
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("build")
+                ? ["/src/App/Program.cs(3,5): error CS1002: ; expected [/src/App/App.csproj]", "  App -> /src/App/bin/Debug/net11.0/App.dll"]
+                : [],
+        };
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 2, "the background build and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        CollectionAssert.Contains(harness.Dialog.ErrorLines.ToList(), "/src/App/Program.cs(3,5): error CS1002: ; expected [/src/App/App.csproj]", "the background build's error is listed");
+        Assert.AreEqual(DevelopmentStudioDialog.OutputTab.Errors, harness.Dialog.ActiveOutputTab, "the background build brings the Errors tab to the front");
+        Assert.AreEqual(StudioPanelKind.Explorer, harness.Dialog.FocusedPanel, "the Solution Explorer keeps the focus");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TurnedOffTheBackgroundDoesNotRun()
     {
         var runner = new FakeProcessRunner();

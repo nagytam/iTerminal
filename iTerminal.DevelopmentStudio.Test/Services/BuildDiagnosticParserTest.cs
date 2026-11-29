@@ -103,4 +103,28 @@ public class BuildDiagnosticParserTest
             Assert.IsNull(BuildDiagnosticParser.Parse(line), $"'{line}' is not a diagnostic");
         }
     }
+
+    [TestMethod]
+    public void AProjectThatFinishesBuildingIsReportedByItsName()
+    {
+        Assert.AreEqual("App", BuildDiagnosticParser.ProjectBuilt("  App -> /src/App/bin/Debug/net11.0/App.dll"));
+        Assert.AreEqual("App.Test", BuildDiagnosticParser.ProjectBuilt("  App.Test -> C:\\src\\App.Test\\bin\\Debug\\net11.0\\App.Test.dll"));
+    }
+
+    [TestMethod]
+    public void OnlyAProjectOutputLineCountsAsAProjectBuilt()
+    {
+        string[] lines =
+        [
+            "Build succeeded.",
+            "/src/App/Program.cs(3,5): error CS1002: ; expected [/src/App/App.csproj]",
+            "  Restored /src/App/App.csproj (in 2 ms).",
+            "  App -> /src/App/bin/Debug/net11.0/App.pdb",
+        ];
+
+        foreach (string line in lines)
+        {
+            Assert.IsNull(BuildDiagnosticParser.ProjectBuilt(line), $"'{line}' does not report a built project");
+        }
+    }
 }

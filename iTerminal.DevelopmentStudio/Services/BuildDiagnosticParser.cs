@@ -19,6 +19,9 @@ public static partial class BuildDiagnosticParser
     [GeneratedRegex(@"\s*\[[^\[\]]*\]$")]
     private static partial Regex TrailingProjectSuffix();
 
+    [GeneratedRegex(@"^\s*(?<project>\S.*?) -> (?<output>\S.*?)\s*$")]
+    private static partial Regex ProjectBuiltShape();
+
     /// <summary>The diagnostic the line holds, or null when it is not an error or a warning with a file and a line.</summary>
     public static BuildDiagnostic? Parse(string line)
     {
@@ -35,5 +38,20 @@ public static partial class BuildDiagnosticParser
         int column = match.Groups["column"].Success && int.TryParse(match.Groups["column"].ValueSpan, out int parsed) ? parsed : 0;
         bool isError = match.Groups["kind"].Value.EndsWith("error", StringComparison.Ordinal);
         return new BuildDiagnostic(isError, match.Groups["file"].Value, number, column, message, line.Trim());
+    }
+
+    /// <summary>
+    /// The project a line reports as built (<c>App -> bin/Debug/net11.0/App.dll</c>, which MSBuild prints when a project finishes),
+    /// or null when the line is not such a report. Used to count the projects of a build as its output streams in.
+    /// </summary>
+    public static string? ProjectBuilt(string line)
+    {
+        Match match = ProjectBuiltShape().Match(line);
+        if (!match.Success) return null;
+
+        string output = match.Groups["output"].Value;
+        return output.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || output.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            ? match.Groups["project"].Value
+            : null;
     }
 }
