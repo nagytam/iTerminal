@@ -7,8 +7,7 @@ using iConsole.Model;
 using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.DevelopmentStudio.Model.NuGet;
-using iTerminal.DevelopmentStudio.Services.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

@@ -14,14 +14,17 @@ using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
+using iTerminal.DevelopmentStudio.Workloads;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
+using iTerminal.DevelopmentStudio.Workloads.Python;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using iTerminal.Core.Model.Dotnet;
 using iTerminal.DevelopmentStudio.Services.Analysis;
 using iTerminal.DevelopmentStudio.Services.Dap;
 using iTerminal.DevelopmentStudio.Services.Lsp;
-using iTerminal.DevelopmentStudio.Services.NuGet;
-using iTerminal.DevelopmentStudio.Services.Specs;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.Specs;
 using iTerminal.Core.Services.Dotnet;
 using iTerminal.Core.Services.Sdk;
 
@@ -126,7 +129,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     private readonly IDevelopmentWorkspaceScanner _scanner;
     private readonly IDevelopmentProcessRunner _runner;
-    private readonly DevelopmentToolchains _toolchains;
+    private readonly DevelopmentWorkloads _workloads;
     private readonly BreakpointStore _breakpoints;
     private readonly MainProgramStore _mainProgram;
     private readonly IDotnetSolutionService _dotnet;
@@ -342,7 +345,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     public DevelopmentStudioDialog(
         IDevelopmentWorkspaceScanner scanner,
         IDevelopmentProcessRunner runner,
-        DevelopmentToolchains toolchains,
+        DevelopmentWorkloads workloads,
         BreakpointStore breakpoints,
         MainProgramStore mainProgram,
         IDotnetSolutionService dotnetSolutionService,
@@ -360,7 +363,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _languageServer = languageServer;
         _highlighting = highlighting;
         _runner = runner;
-        _toolchains = toolchains;
+        _workloads = workloads;
         _breakpoints = breakpoints;
         _mainProgram = mainProgram;
         _dotnet = dotnetSolutionService;
@@ -1588,13 +1591,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         RebuildExplorer();
     }
 
-    private static string LanguageLabel(DevelopmentLanguage language) => language switch
-    {
-        DevelopmentLanguage.DotNet => "C#",
-        DevelopmentLanguage.Python => "Python",
-        DevelopmentLanguage.Java => "Java",
-        _ => "PowerShell",
-    };
+    private string LanguageLabel(DevelopmentLanguage language) => _workloads.For(language).Label;
 
     /// <summary>Rebuilds both the editor and the output panel.</summary>
     private void RebuildView()
@@ -2574,9 +2571,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The toolchain of an item. A .NET item runs on the SDK its folder's global.json pins, or else the SDK chosen with V.</summary>
     private IDevelopmentToolchain ToolchainFor(DevelopmentProject item)
     {
-        if (item.Language == DevelopmentLanguage.DotNet) return new DotNetToolchain { Host = SdkFor(item).Sdk?.HostPath ?? "dotnet", Configuration = _configuration };
-        if (item.Language == DevelopmentLanguage.Java && _javaHome is not null) return new JavaToolchain { JavaHome = _javaHome };
-        return _toolchains.For(item);
+        string? dotNetHost = item.Language == DevelopmentLanguage.DotNet ? SdkFor(item).Sdk?.HostPath : null;
+        return _workloads.ToolchainFor(item, new WorkloadSettings(dotNetHost, _configuration, _javaHome));
     }
 
     /// <summary>
