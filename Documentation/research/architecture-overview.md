@@ -4,91 +4,149 @@ This document holds the architect reviews of iTerminal, one section per scope. A
 
 ## Whole repository
 
-Reviewed on 2026-11-24, scope "Whole repository" (a full review, asked for by the caller), on branch `fix/build-warnings-3` at commit `c5c693b3`. No review branch was cut, because the branch is not `main`. This pass replaces the whole-repository pass of 2026-11-21 (at `a96d338c`) and re-checks every section of this document against the 49 commits since `b9b81269` (#817): the Tools submenus (#819), the language server client removed (#821), the widgets moved into `iTerminal.Widgets` (#822), the file-security code into `iTerminal.Security` (#823), the extension contracts (#824), the SSH quoting and listing gates (#831), the remote connection form on `FormPanel` (#835), the script launch changes (#838, #839) and the warning fixes of #840, #841 and the 25 commits on this branch. Sections refreshed in full: "Layering and dependencies", "Composition and DI" and "Dependencies and packages". Section added: "Interfaces and seams". The other sections were re-checked finding by finding; their line references were moved to `c5c693b3` with a script that finds each cited line again by its text, and the moves it could not place were checked by hand.
+Reviewed on 2026-11-29, scope "Whole repository" (a full review, asked for by the caller), on branch `docs/profiling-tests-app` at commit `6e467c64`, which is the head of `main`. Another agent switched the shared working tree to `docs/design-monitoring-dialogs` during the run, at the same commit, so the source read is the same. No review branch was cut, because neither branch is `main`. This pass replaces the whole-repository pass of 2026-11-24 (at `c5c693b3`) and re-checks every section of this document against the 53 commits since then. The changes that matter for the architecture: the Development studio as a new project `iTerminal.DevelopmentStudio` (#854, replacing the solution viewer in Core; 24 commits touch the project), asynchronous existence and delete members on `IFileSystem` (#878, the first step of finding 36), four new drives (NFS #856; Dropbox, Azure Blob and Bluetooth OBEX #855), the recipe manager with a new table (#862), `global.json` (#887) and WiX 7 (#880, #882). Sections refreshed in full: this one and "Dependencies and packages". New findings were added to "Threading and state" (65, 67, 68), "Layering and dependencies" (69), "Drives and content models" (72), "Composition and DI" (74) and "Duplication and refactoring" (66, 70, 71, 73). The other open findings were re-checked one by one; their line references were moved from `c5c693b3` to `6e467c64` with a script that maps each cited line through `git diff -U0`, and the few that fell inside a changed hunk were checked by hand.
 
-Read: `CLAUDE.md`; `ui-framework.md`, `panels-and-drives.md`, `dialogs.md`, `file-operations.md`, `testing.md`, `runtime-dependencies.md` and `build-and-packaging.md` where the findings cite them; the profiling, design-features and security overviews; every project file, `Directory.Build.props` and `iTerminal.slnx`. In the source, beyond what each section lists: `iTerminal.Widgets/Application`, `iTerminal.Core/Extensions`, `iTerminal.Core/AssemblyInfo.cs`, `CacheService`, `StartupWarmUp`, `UiService`, `ToolsMenuItem`, `HotKeys`, `ExecuteCommandTask` and `ContentModelFileSystem.RunTerminalCommandAsync`. Counted with `grep` and two small scripts (constructor parameters, re-anchoring): reference edges, `internal` types shared across projects, constructor sizes, service-locator calls, blocking waits, process starts, `HttpClient`s, clock calls, Sonar suppressions and copied blocks.
+Read: `CLAUDE.md`; `dialogs.md` (the Development studio section), `panels-and-drives.md` (the new drives), `runtime-dependencies.md`, `build-and-packaging.md` and `testing.md`; the profiling, design-features and dev-features overviews; `iTerminal.slnx`, every project file, `Directory.Build.props` and `global.json`. In the source: every file of `iTerminal.DevelopmentStudio/` by size and constructor, and in full `DevelopmentStudioDialog` (its fields, constructor, close path, output path, idle pass and the five run methods), `DevelopmentStudioDialog.AutoBuild`, `DevelopmentProcessRunner`, `NuGetPackageService`, `DapClient`, `LspClient`, `LanguageServerLauncher`, `CSharpLanguageServer` and the studio's registration and contributions; in Core `IFileSystem`, `WebDavFileSystemService`, `HttpFileSystemServiceBase`, `MtpDriveService`, `iTerminalDbContext`, `RecipeService`, `SettingsService`, `ContentModelAsyncDrive`, `Drive`, `FileClipboardOperations`, `Url` (the drive-kind lists) and the sandbox registrations in `iTerminal.Test/TerminalApp.cs`. Counted with `grep` and three small scripts (constructor parameters, line re-anchoring, licences from `project.assets.json`).
 
-Run: `dotnet list iTerminal.slnx package` with `--outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated`, against nuget.org (read-only). Not done: no build, no test run, no run-time check; no SSH, SMB, FTP or WebDAV server was available.
+Run against nuget.org, read-only: `dotnet list iTerminal.slnx package` with `--outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated`, and `--vulnerable --include-transitive` for `iTerminal.ThirdPartyNotices`. Not done: no build, no test run, no run-time check; the Development studio was not opened, so every studio finding rests on reading the code.
 
 **Summary**
 
-- One High finding is open and unchanged: user data (file labels, the playing queue) shares the cache database that any model change deletes (finding 33). No new finding is High.
-- The widget split (#822 to #824) keeps the product's layers clean, but left three things behind: the weather and quote cache with the app's only scoped registration in Core (finding 61), contracts that hand over built dialogs and a free-string menu group (finding 62), and tests that reference the layer above them (finding 38).
-- The largest structural cost is still the composition: constructors of 125, 78, 68 and 67 parameters build about 200 dialogs before the first frame (finding 32). The new contracts are the way out once they carry factories.
-- Two duplication findings gained copies with a real effect: the command-line fallback can hang on a large output because it waits before reading its pipes (finding 43), and five runtime dependencies change the process-wide `PATH` without a lock (finding 42).
-- No package has a known vulnerability; `Svg.Skia` 5.2.4 and `ZstdSharp.Port` 0.9.1 are new updates (finding 63), and the analyzer line of #810 is copied into 13 project files (finding 5).
-- Strong parts: the dependency chain is the one `CLAUDE.md` states, `iTerminal.Security` really is pure, terminal ownership and the end-to-end sandbox hold, and every one of the 166 Sonar suppressions in product code says why on its own line.
+- One new High finding: closing the Development studio cancels its command but not its background build and test, which start by default when it opens, so a second studio (F3 on the same solution) builds the same folders at the same time (finding 65). Finding 33 (user data in the cache database) is still High and got worse: two more user tables (custom recipes, studio breakpoints) were added, and each of those model changes recreated every user's database on upgrade.
+- The studio project respects the dependency rule (Core never names it, it plugs in through `IToolsMenuContribution` and the new `ISolutionDialogFactory`), but its main dialog is a 4 267-line class with about 100 fields (finding 66), its run lifecycle is copied five times with drift (finding 67), every output line rebuilds the whole output panel (finding 68), and its SDK manager, solution service and breakpoint table stayed in Core (finding 69).
+- #878 did the first step of finding 36 well (default bodies, six services implement the async members natively), but left WebDAV with two locking regimes for the same requests (finding 72).
+- Each new drive again edited `iConsole`'s `Container`, `ContainerType` and `Url`, and five hand-kept drive-kind lists that the `CLAUDE.md` checklist does not name (finding 37, updated).
+- No package has a known vulnerability. `Svg.Skia` 5.2.4 and `ZstdSharp.Port` 0.9.1 were taken (finding 63 resolved), `global.json` now pins the SDK (finding 14 is down to its documentation part), `Serilog` 4.4.1 is a new patch, and WiX 7 arrived inside a studio pull request with a maintenance-fee EULA accepted in the project file (finding 75).
+- Strong parts: the layer edges are still the ones `CLAUDE.md` states, the studio follows the widgets' pattern including its own test project and instantiation test, `ISolutionDialogFactory` is the factory-shaped contract finding 62 asked for, and the studio's language server and debug session have explicit owners that kill their processes.
 
 **Findings**
 
-41. **Five documents describe a state the code has left** — **Low**, kind: documentation.
+41. **Six documents describe a state the code has left** — **Low**, kind: documentation.
     - **Where:**
       - [CLAUDE.md:43](../../CLAUDE.md) lists the vault among the contents of the database. The password manager keeps its own store and reads the old `VaultEntries` rows only once, to migrate them ([PasswordManager.cs:392](../../iTerminal.Core/Services/PasswordManager.cs)).
+      - [CLAUDE.md:49](../../CLAUDE.md) lists the extension contracts of `iTerminal.Core.Extensions` without `ISolutionDialogFactory`, which the studio uses for F3 on a solution ([ISolutionDialogFactory.cs:9](../../iTerminal.Core/Extensions/ISolutionDialogFactory.cs)); [dialogs.md:468](../architecture/dialogs.md) names it.
+      - [dialogs.md:485](../architecture/dialogs.md) says the studio's background writes "are under `_stateLock`". `_status`, `_busy`, `_runCts` and the background phase are written from the worker tasks without it ([DevelopmentStudioDialog.cs:1646](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs), `:2034`, `:2035`).
       - [panels-and-drives.md:11](../architecture/panels-and-drives.md) says the no-argument `SettingsService()` creates "a temporary in-memory DB". It creates a file in the temp folder ([SettingsService.cs:151](../../iTerminal.Core/Services/SettingsService.cs), finding 34). The same line lists `WeatherService` and `IForecastService` under `iTerminal.Core/Services/`, and `:12` lists `OnlineQuoteJob` and `WeatherJob` under `iTerminal.Core/Jobs/`; all four moved to `iTerminal.Widgets` in #822.
-      - No page in `Documentation/architecture/` describes the `iTerminal.Widgets` project or the contracts in `iTerminal.Core.Extensions`, and `file-operations.md` names files in `iTerminal.Security/` without saying what the project holds; only `CLAUDE.md` describes the two projects. The widget sections of [dialogs.md:179](../architecture/dialogs.md) (translator), `:201` (currency), `:252` (radio), `:312` (encyclopedia) and `:322` (YouTube) give folders such as `Services/Translation/` with no project, which a reader resolves under `iTerminal.Core`.
-      - [UiText.cs:4](../../iConsole/Localization/UiText.cs) calls itself the localizer for "the few places" that are not handed an `ILocalizer`. It is called 3 636 times in 366 files, so the ambient static is the main path.
-      - [iTerminal/iTerminal.csproj:26](../../iTerminal/iTerminal.csproj) says the notice generator is "compiled by RoslynCodeTaskFactory". [ThirdPartyNotices.targets:8](../../iTerminal/Build/ThirdPartyNotices.targets) runs it with `dotnet run`.
-    - **Problem:** a developer who trusts these lines looks for the vault and the widgets in the wrong place, expects test databases to disappear, and has no page that tells them how a feature plugs into the menus without Core naming it. Principle: explicit contracts.
-    - **Improvement:** correct the sentences: name `PasswordManager`'s own store in `CLAUDE.md`; say "a temporary file" in `panels-and-drives.md` (or follow finding 34) and move the four widget names to a short "Online information widgets (`iTerminal.Widgets`)" paragraph there that lists the eight contracts and `AddWidgets`; prefix the widget folders in `dialogs.md` with `iTerminal.Widgets/`; describe `UiText` as the ambient localizer that `ILocalizer` sets; correct the project comment.
+      - The widget sections of [dialogs.md:179](../architecture/dialogs.md) (translator), `:201` (currency), `:261` (radio), `:321` (encyclopedia) and `:331` (YouTube) give folders such as `Services/Translation/` with no project, which a reader resolves under `iTerminal.Core`.
+      - [build-and-packaging.md](../architecture/build-and-packaging.md) does not mention `global.json` or the `Tools/ensure-sdk` scripts of #887, and still says "default `1.0.0`" and "`linux-arm64` ... has not been built here" (finding 15).
+      - [UiText.cs:4](../../iConsole/Localization/UiText.cs) calls itself the localizer for "the few places" that are not handed an `ILocalizer`. It is the main path, and the studio adds 278 more keys through it.
+      - [iTerminal/iTerminal.csproj:27](../../iTerminal/iTerminal.csproj) says the notice generator is "compiled by RoslynCodeTaskFactory". [ThirdPartyNotices.targets:8](../../iTerminal/Build/ThirdPartyNotices.targets) runs it with `dotnet run`.
+    - **Problem:** a developer who trusts these lines looks for the vault and the widgets in the wrong place, misses one of the contracts a new feature can plug into, assumes the studio's state is all behind one lock, and expects test databases to disappear. Principle: explicit contracts.
+    - **Improvement:** correct the sentences: name `PasswordManager`'s own store and add `ISolutionDialogFactory` in `CLAUDE.md`; say in `dialogs.md` which studio fields are volatile or written without the lock (or fix them with finding 67 first); say "a temporary file" in `panels-and-drives.md` (or follow finding 34) and move the four widget names to an "Online information widgets (`iTerminal.Widgets`)" paragraph; prefix the widget folders in `dialogs.md` with `iTerminal.Widgets/`; add `global.json` to `build-and-packaging.md`; describe `UiText` as the ambient localizer that `ILocalizer` sets; correct the project comment.
     - **Effort:** S.
     - **Risk of the change:** none (text only).
 
 **What works well**
 
-- The dependency chain that `CLAUDE.md` states is the one the project files build, including the two projects added since the last pass. `iTerminal.Core` names `iTerminal.Widgets` only in its `InternalsVisibleTo`, and the widgets use two of its internal types.
-- The warning fixes (#840, #841 and this branch) changed many files without changing a layer edge, and left every suppression justified in place: 166 `#pragma warning disable S…` lines in product code, each with a reason, and no `NoWarn` for a Sonar rule in any project file.
-- #831 resolved findings 30 and 31 on `main`, with the no-I/O rule now written on `ICommand.CanExecute`.
-- The research documents and the code agree on the threading rules, and where the code departs from them a comment nearby states the rule, so the fixes have a pattern to follow.
+- The dependency chain that `CLAUDE.md` states is the one the project files build, with the new project in its stated place: `iTerminal.DevelopmentStudio` references only `iTerminal.Core` ([iTerminal.DevelopmentStudio.csproj:16](../../iTerminal.DevelopmentStudio/iTerminal.DevelopmentStudio.csproj)), Core names it only in comments, and `Program.cs` and the end-to-end host call `AddWidgets` and `AddDevelopmentStudio` in the same order ([Program.cs:58](../../iTerminal/Program.cs), [TerminalApp.cs:205](../../iTerminal.Test/TerminalApp.cs)).
+- `ISolutionDialogFactory` hands Core a factory, not a built dialog, so F3 on a solution builds a fresh studio only when pressed ([DevelopmentStudioContributions.cs:13](../../iTerminal.DevelopmentStudio/Contributions/DevelopmentStudioContributions.cs)). It is the shape finding 62 proposes for the other contracts.
+- The studio's long-lived processes have owners: `CSharpLanguageServer` is an `IAsyncDisposable` singleton that the host disposes (bounded shutdown, then kill), `DebugSession` kills its adapter on dispose, and `DevelopmentProcessRunner` kills the whole process tree on cancel.
+- #878 kept every implementer compiling with default bodies, implemented the async members natively in the six services the finding named and in the two new cloud drives, and stated its known residuals in the commit message, which is where finding 72 starts.
+- The NuGet audit is not silenced anywhere (no `NuGetAuditMode`, `NuGetAuditLevel` or `NoWarn` for `NU1901` to `NU1904`), and all 28 projects of the solution and the notice generator report no advisory.
 
 **Research cross-reference**
 
-- Profiling overview, items 1 and 17 (render and key loops poll every millisecond; 43 to 46 % of a core with a large folder on screen): finding 56 is their structure and gives the steps. Ranked below finding 33 only because it costs CPU, not data.
-- Profiling overview, item 4 (start-up, 2.7 to 3.0 s before the database initializer, 1.1 to 1.4 s of it unexplained): finding 32 and, since #824, finding 62 are candidate causes. Still **unverified** until the `StartupTrace` marks that item asks for are added.
-- Profiling overview, item 5 (2.5 s per test for a temporary database): finding 34 adds that those databases are never deleted; 6 009 of them were in `/tmp` on this machine three days after the folder was emptied.
-- Profiling overview, item 3 (a `git rev-parse` every 3 s at idle): not reviewed here; no architecture finding rests on it.
-- Design review, finding 36 (resolved in #835): `FormPanel` is now the target of finding 45. Design review, finding 68: findings 19, 44 and 45.
-- Security overview, item 27: finding 7.
-- Design review, section "List-and-form dialogs" (added while this pass ran): findings 88 (append-only forms), 92 (cut by UTF-16 length), 93 (hand-painted tables) and 94 (Esc during a y/n question) are the user-facing side of findings 44 and 45, and support doing finding 45 with `FormPanel`. Its finding 90 (folder checks with blocking calls on the key path when a workspace is restored) would break the 200 ms rule; it is reported there and was not re-checked here.
+- Profiling overview: neither run measured the Development studio, so findings 65 and 68 have no measured cost (**unverified**). Item 4 (start-up, 1.1 to 1.4 s unexplained) still has finding 32 as a candidate cause; the studio adds one dialog built at start-up for its Tools entry (finding 62).
+- Dev-features overview, item 67 (workspace trust: the studio builds a folder's code without asking): finding 65 makes it sharper, because the background build starts on open by default ([DevelopmentStudioDialog.AutoBuild.cs:34](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs)), so opening an unknown solution runs its MSBuild targets with no key pressed. Item 59 (three venv skip lists) is one more hand-kept list of the kind finding 66 would gather.
+- Profiling overview, item 5 and finding 34: the test fakes of finding 73 are the in-memory alternative that finding 34 needs.
+- Security overview, item 27: finding 7, now also for the SDK manager's downloads.
+- Design review, findings 88 to 94: unchanged, still the user-facing side of findings 44 and 45.
 
 **Suggested order** (all scopes in this document)
 
 1. Quick wins, S, no dependencies:
-   - finding 43 step 4 (the command-line fallback onto `IExternalProcessRunner`, which removes the hang), finding 42 step 1 with the `PATH` helper;
-   - finding 61 steps 1 and 2 (the cache to a singleton, then to the widgets), finding 62 step 1 (typed menu group), finding 64;
-   - findings 9, 25, 29, 3, 40, 63 (packages, one per pull request), 14 and 15;
+   - finding 65 step 1 (cancel the background run on close) and finding 67 (one run lifecycle, which fixes the order and the `_runCts` race);
+   - finding 43 step 4 and finding 42 step 1; finding 70 and 71 (the studio's two runners and two JSON-RPC transports);
+   - finding 61 steps 1 and 2, finding 69 step 1, finding 62 step 1, finding 64;
+   - findings 9, 25, 29, 3, 40, 75, 14 and 15 (packages and documents, one per pull request);
    - findings 27, 28, 35 step 1, 39; findings 55, 59, 60;
-   - findings 38 (the video fake and FEN first), 41, 47, 48, 49, 51 and 53.
-2. High: finding 33 needs a maintainer decision (a second database file) before code. Its hash part, and step 3 of finding 61, come only after the split, because both recreate the cache and would drop the labels with it.
+   - findings 38, 41, 47, 48, 49, 51, 53 and 73.
+2. High: finding 65 (above). Finding 33 needs a maintainer decision (a second database file) before code; its hash part, step 3 of finding 61 and step 2 of finding 69 come only after the split, because each recreates the cache and would drop the labels, the queue, the recipes and the breakpoints with it.
 3. Medium:
-   - finding 18 (validated container test) after finding 61 step 1, then finding 32 with finding 62 step 2, one consumer per pull request;
-   - finding 34 together with profiling item 5;
+   - finding 68 after finding 67, then finding 66 one extraction per pull request;
+   - finding 72, then finding 36's remaining step;
+   - finding 18 (validated container test) after finding 61 step 1, then finding 32 with finding 62 step 2, one consumer per pull request; finding 74 with finding 18;
+   - finding 34 together with profiling item 5 and finding 73;
    - finding 5 (central versions; the analyzer line first), then 6 (audit and lock files);
    - finding 57, then 54, then 56;
-   - finding 36, then 37 and 19;
+   - finding 37 (the registry; the five lists of this pass first), then 19;
    - finding 43 steps 1 to 3, then finding 42 step 2; finding 44, then 45;
    - findings 46, 4 and 7 after a maintainer decision.
 4. Low, when the code is touched anyway: findings 20, 50, 52 and 58.
 
 ## Threading and state
 
-Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). No new finding in this scope; the process-wide `PATH` race found in this pass is recorded with its copies in finding 42, and the hang of the command-line fallback in finding 43. Read for this scope:
+Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 at `c5c693b3` and on 2026-11-29 at `6e467c64` in the whole-repository passes. The 2026-11-29 pass added findings 65, 67 and 68, all in the Development studio; the earlier text below still holds. Read for this scope:
 
 - `Button`, `Control.GetVisualState`, `Command.RunAsync` and `ICommand`;
 - the four commands whose `CanExecute` asks a content model whether a file exists;
 - `ContentModelRemoteDrive`, `ContentModelAsyncDrive` and `RuntimeDependencyService`;
 - `ConsoleOwnership` and its participants;
 - the `static` fields of `iConsole` and `iTerminal.Core`;
-- every `.Wait()` and `GetAwaiter().GetResult()` outside the tests (72 matches on 2026-11-21; 118 matches of `.Wait(`, `GetAwaiter().GetResult()` and `.Result` in the product projects on 2026-11-24, 78 of them in `iTerminal.Core`).
+- every `.Wait()` and `GetAwaiter().GetResult()` outside the tests (72 matches on 2026-11-21; 118 matches of `.Wait(`, `GetAwaiter().GetResult()` and `.Result` in the product projects on 2026-11-24, 78 of them in `iTerminal.Core`);
+- on 2026-11-29: the close path, the five run methods, the output path, the idle pass and the background build of `DevelopmentStudioDialog` (`iTerminal.DevelopmentStudio/Dialogs/`), and the 21 `Task.Run` starts in its two files.
 
 **Summary**
 
-- `CanExecute` is on the render path: a `Button` asks it on every draw. The contract was written in two comments but not on `ICommand`, and the F3 and F4 commands broke it on the remote drives (finding 31, resolved in this pass).
-- The terminal-ownership rule holds everywhere: the four loops that read or write the terminal bracket each pass, and only the console drivers write to it.
-- The worker-to-UI hand-off is still written by hand in 12 dialogs (finding 19, in "Layering and dependencies").
+- The studio starts work on background tasks as the rules ask, but it has no single owner for that work: closing it stops the command and not the background build (finding 65), five run methods each write their own begin-and-end code (finding 67), and the output path rebuilds the whole panel for each line it receives (finding 68).
+- `CanExecute` is on the render path: a `Button` asks it on every draw. Its contract is on `ICommand` since #831 (finding 31, resolved).
+- The terminal-ownership rule holds everywhere: the four loops that read or write the terminal bracket each pass, and only the console drivers write to it. The studio does not touch the terminal.
+- The worker-to-UI hand-off is still written by hand in 12 dialogs (finding 19, in "Layering and dependencies"); the studio is a thirteenth, with its own `_stateLock`, two `volatile` flags and eight `Apply*` steps in `OnIdle`.
 
 **Findings**
 
-No open findings in this scope. Finding 31 is resolved (see **Resolved**).
+65. **Closing the Development studio leaves its background build and test running, and a second studio builds the same folders at the same time** — **High**, kind: concurrency, lifetime.
+    - **Where:**
+      - The background build starts by default: `_autoBuildTest = true` ([DevelopmentStudioDialog.AutoBuild.cs:34](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs)), read from the setting at `:84`, and requested after every scan ([DevelopmentStudioDialog.cs:2494](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs)). It runs `dotnet build`, the test listing and `dotnet test` on every solution of the folder on a `Task.Run` with its own `_backgroundCts` ([DevelopmentStudioDialog.AutoBuild.cs:138](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs) to `:149`).
+      - Ctrl+W ([DevelopmentStudioDialog.cs:526](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs)) cancels `_runCts` (`:528`) and ends the debug session, and does not touch `_backgroundCts`. `_backgroundCts` is cancelled only by `PauseBackground` ([DevelopmentStudioDialog.AutoBuild.cs:100](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs), when a foreground command starts) and by turning the setting off (`:452`). The menu's Cancel entry also cancels `_runCts` only ([DevelopmentStudioDialog.MenuBar.cs:170](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.MenuBar.cs)).
+      - F3 on a solution builds a fresh dialog each time ([DevelopmentStudioContributions.cs:13](../../iTerminal.DevelopmentStudio/Contributions/DevelopmentStudioContributions.cs); the dialog is transient, [DevelopmentStudioApplicationBuilderExtension.cs:34](../../iTerminal.DevelopmentStudio/Application/DevelopmentStudioApplicationBuilderExtension.cs)). The Tools entry keeps one instance. Nothing registers either with the host, so neither is cancelled when the app stops.
+    - **Problem:** a user who closes the studio while its background build runs, then presses F3 on the same solution again, gets two `dotnet build` runs of one solution into the same `obj` and `bin` folders, which fail on locked files or leave mixed output, and the first run's `dotnet test` keeps the CPU busy for a dialog nobody can see. A run that is still going when the app exits is never cancelled, so its process tree is not killed; whether the child outlives the app depends on the platform (**unverified**). Principle: ownership and lifetime (every background run has an owner that stops it), shutdown within five seconds.
+    - **Improvement:**
+      1. (S) In `CloseAsync`, cancel `_backgroundCts` beside `_runCts`, and set the background phase to idle. `PauseBackground` already shows the shape.
+      2. (S) Give the studio one owner for its runs that outlives a dialog: a singleton `StudioRunCoordinator` in `iTerminal.DevelopmentStudio/Services`, registered in `AddDevelopmentStudio`, that holds the one active background run per folder (a new request for the same folder cancels and awaits the old one), and cancels everything from `IHostApplicationLifetime.ApplicationStopping`.
+
+         ```csharp
+         public sealed class StudioRunCoordinator(IHostApplicationLifetime lifetime)
+         {
+             /// <summary>Any thread. Cancels and awaits the run on <paramref name="folder"/>, then starts <paramref name="run"/>.</summary>
+             public Task StartAsync(string folder, Func<CancellationToken, Task> run);
+             /// <summary>Any thread. Cancels the run on <paramref name="folder"/>, if there is one.</summary>
+             public Task CancelAsync(string folder);
+         }
+         ```
+    - **Effort:** S for step 1, M for step 2.
+    - **Risk of the change:** a user who relied on the build finishing after the studio closed loses that result; the status of the next opening shows the build again. `DevelopmentStudioDialogTest` covers the close key and the background phases through `FakeProcessRunner`, and needs a case "Ctrl+W during a background build cancels it".
+    - **unverified:** read from the code; the studio was not run.
+
+67. **The run lifecycle is written five times, the copies disagree on order, and a finished run can clear the next run's cancellation** — **Medium**, kind: concurrency, duplication.
+    - **Where:** [DevelopmentStudioDialog.cs](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs). Begin: `new CancellationTokenSource()`, `_runCts = cts`, `_busy = true` at `:1984` (coverage), `:2069` (code analysis), `:2199` (profile), `:2386` (build, test, run) and `:2885` (debug start). End, in each `finally` on the worker: `:2034`, `:2147`, `:2241`, `:2475` and `:2943`.
+    - **Copies:** 5 in one file, about 12 lines each; about 45 lines would go. Drifted: yes. The coverage, code-analysis and profile copies rebuild the view and then clear `_busy`, and the first says why: "the view is rebuilt before the run is marked finished, so anyone who waits for it sees the result" (`:2031`). The build and debug copies clear `_busy` first and rebuild after (`:2475` to `:2477`, `:2943` to `:2945`). Those three are the correct ones. No copy disposes its `CancellationTokenSource`.
+    - **Problem:** a test (or the idle pass) that waits for `IsBusy` to become false can read the view before the build's result is in it, so the build and debug tests can be flaky where the coverage and analysis tests are not. In the copies that clear `_busy` first, a new run can start on the UI thread between `_busy = false` and `_runCts = null`; the old worker then nulls the new run's source, and Ctrl+W or the Cancel entry can no longer stop that run (finding 65). Principle: one place per decision, explicit contracts for background work.
+    - **Improvement:** two private helpers in the dialog, used by the five methods, with the coverage copy's order and a compare-and-swap on the source:
+
+      ```csharp
+      /// <summary>UI thread. False when a run is going; otherwise marks the studio busy and returns the run's token source.</summary>
+      private bool TryBeginRun([NotNullWhen(true)] out CancellationTokenSource? cts);
+      /// <summary>Worker thread, in the run's finally. Rebuilds the view, then marks the run finished.</summary>
+      private void EndRun(CancellationTokenSource cts)
+      {
+          RebuildView();
+          Interlocked.CompareExchange(ref _runCts, null, cts);
+          cts.Dispose();
+          _busy = false;
+          StateHasChanged();
+      }
+      ```
+    - **Effort:** S.
+    - **Risk of the change:** the build and debug methods also stop their clock and the progress bar in the `finally`; those lines stay in the method before `EndRun`. `DevelopmentStudioDialogTest` and `JavaToolchainTest` drive the runs through `FakeProcessRunner` and show an order change.
+
+68. **Each output line rebuilds the whole output panel from the worker thread** — **Medium**, kind: performance, consistency.
+    - **Where:** [DevelopmentStudioDialog.cs:1624](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs) (`AppendOutput`, the line callback of every run) calls `RebuildOutputPanel` at `:1642` for each line while the Output tab shows. `RebuildOutputPanel` (`:1453`) copies the whole log (up to `MaxOutputLines`, 5 000) under `_stateLock`, swaps it into the list with `ReplaceAll` (`:1490`), and calls `_outputListBox.UpdateModel()` (`:1491`), which projects every row again and moves the scroll model ([ListBox.cs:89](../../iConsole/Controls/ListBox.cs)), on the process runner's output thread.
+    - **Problem:** the work per line grows with the log, so a build that prints 5 000 lines does on the order of 25 million row projections and 5 000 list swaps while the render thread draws the same list. The cost was not measured (**unverified**; neither profiling run opened the studio). The same file already uses the pattern the rest of the app uses for this, a flag polled from `OnIdle` (`_marksStale`, `:197`), and `NetworkToolsDialog` queues its lines and moves them in `OnIdle` ([dialogs.md](../architecture/dialogs.md), Network tools). Principle: consistency with the framework, performance structure.
+    - **Improvement:** in `AppendOutput`, only append under the lock and set a `volatile bool _outputStale`; in `OnIdle`, when it is set, clear it and call `RebuildOutputPanel` once. The panel then rebuilds at most once per idle pass, on the UI thread. The same applies to `RebuildErrorPanel` at `:1643`.
+    - **Effort:** S.
+    - **Risk of the change:** a test that reads `OutputLines` right after a fake run must run the idle pass first; `DevelopmentStudioDialogTest` shows where. Do it after finding 67, so `EndRun` can set the same flag.
+    - **unverified:** cost from reading; no measurement.
 
 **What works well**
 
@@ -97,67 +155,88 @@ No open findings in this scope. Finding 31 is resolved (see **Resolved**).
 - `FileHandlerRegistry` publishes one immutable snapshot of its handlers, so a plug-in loaded at run time never shows a half-changed list to the render thread.
 - The two ambient statics that tests would trip over have per-flow scopes (`UiText.Scope`, `TextClipboard.Scope`). `DialogRefreshHostedService` takes its static service provider back when the host stops, so the container is not kept alive after the app ends.
 - Shutdown takes 0.11 to 0.16 s in the profiling measurements, far inside the five seconds jobs get.
+- The studio keeps its language server off the UI thread and reads it only in `OnIdle` through a version number ([DevelopmentStudioDialog.cs:1673](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs)), and a source file read lands through a request-and-apply pair that drops a stale read (`_sourceRequest`, `:189`).
 
 **Research cross-reference**
 
 - Profiling overview, item 1: finding 56 in "Rendering pipeline". It is the rendering-pipeline change that needs a design decision first.
-- Design review, finding 68 (hand-painted tables), and finding 19 here: the shared hand-off primitive is still missing.
+- Design review, finding 68 (hand-painted tables), and finding 19 here: the shared hand-off primitive is still missing; finding 68 above is one more place it would serve.
+- Dev-features overview, item 67 (workspace trust): finding 65 is the lifetime side of the same background build.
+
+**Suggested order**
+
+1. Finding 65 step 1 and finding 67 (S each, independent).
+2. Finding 68, after 67.
+3. Finding 65 step 2.
 
 ## Drives and content models
 
-Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). Read for this scope:
+Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 at `c5c693b3` and on 2026-11-29 at `6e467c64` in the whole-repository passes. On 2026-11-29 finding 36 was rewritten to what #878 left, finding 37 gained the four new drives (NFS, Dropbox, Azure Blob, OBEX) and five more lists, and finding 72 was added. Read for this scope:
 
 - `IFileSystem`, `IContentModel` and `IRemoteFileSystemService`;
+- on 2026-11-29: #878 (`f3eea24c`) and its message, `WebDavFileSystemService` in full, the sync wrappers of `HttpFileSystemServiceBase` and `MtpDriveService`, and the drive-kind lists that #855 and #856 edited;
 - the SSH, SMB, FTP, WebDAV, S3, OneDrive, Google Drive and MTP services, and `HttpFileSystemServiceBase`;
 - the content model classes and `ContentModelService.AddContentModel`;
 - `Container`, `ContainerType`, `Url` (scheme references only) and `FolderUrlValidationModel`.
 
 **Summary**
 
-- `IFileSystem` is half synchronous, so the network drives block on their own async code with no way to cancel (finding 36).
-- Every drive scheme of the app is defined in `iConsole`, so a new drive changes the framework's public enum (finding 37).
+- #878 gave `IFileSystem` asynchronous existence and delete members with tokens, and the walkers use them. 48 synchronous calls in 25 files and five token-less `Task` members remain (finding 36).
+- WebDAV now runs one request two ways, locked and blocking or unlocked and async (finding 72).
+- Every drive scheme of the app is defined in `iConsole`, so a new drive changes the framework's public enum; the four drives added since 2026-11-24 each did, and also edited lists the checklist does not name (finding 37).
 
 **Findings**
 
-36. **`IFileSystem` is synchronous where the drives are remote, so six services block on their own async code without cancellation** — **Medium**, kind: interface, concurrency.
+36. **`IFileSystem`'s synchronous delete and existence members are still called in 25 files, and five of its `Task` members take no token** — **Medium**, kind: interface, concurrency.
+    - **Status:** the first step of this finding landed in #878 (`f3eea24c`): `ExistsFileAsync`, `ExistsFolderAsync`, `DeleteFileAsync` and `DeleteFolderAsync` with a `CancellationToken` and default bodies ([IFileSystem.cs:21](../../iConsole/Interfaces/IFileSystem.cs) to `:39`), implemented natively in the cloud base, its five subclasses (OneDrive, Google Drive, S3, and the new Dropbox and Azure Blob), WebDAV and MTP, and awaited by the copy, move, delete and sync walkers. What is left:
     - **Where:**
-      - The interface: [IFileSystem.cs:9](../../iConsole/Interfaces/IFileSystem.cs) to `:15`. `DeleteFile`, `DeleteFolder`, `GetAvailableDiskSpace`, `ExistsFile` and `ExistsFolder` are synchronous, `WriteFileAsync` takes a concrete `MemoryStream`, and only the two stream members at `:22` and `:28` take a `CancellationToken`. [IContentModel.cs:7](../../iConsole/Interfaces/IContentModel.cs) inherits all of it.
-      - Blocking calls, all with `CancellationToken.None`: [HttpFileSystemServiceBase.cs:169](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs), [OneDriveFileSystemService.cs:193](../../iTerminal.Core/Services/Cloud/OneDriveFileSystemService.cs) and `:333`, [GoogleDriveFileSystemService.cs:261](../../iTerminal.Core/Services/Cloud/GoogleDriveFileSystemService.cs) and `:444`, [S3FileSystemService.cs:572](../../iTerminal.Core/Services/Cloud/S3FileSystemService.cs) and `:585`, [WebDavFileSystemService.cs:123](../../iTerminal.Core/Services/WebDavFileSystemService.cs) and `:169`, [MtpDriveService.cs:119](../../iTerminal.Core/Services/Mtp/MtpDriveService.cs) and `:199`. The tool-backed drives do the same for their existence checks: [GitDriveService.cs:242](../../iTerminal.Core/Services/Git/GitDriveService.cs), [DockerDriveService.cs:205](../../iTerminal.Core/Services/Docker/DockerDriveService.cs) and [ArchiveDriveService.cs:121](../../iTerminal.Core/Services/Archives/ArchiveDriveService.cs) (counted on 2026-11-24).
-      - Stubs: in `iTerminal.Core/Model/ContentModels` (35 files), 10 one-line overrides answer `false` or nothing for file operations the model does not have, and 15 lines throw `NotSupportedException` or `NotImplementedException`.
-      - `ExistsFile` and `ExistsFolder` have 84 call sites in `iTerminal.Core`.
-    - **Problem:** a delete on a cloud drive cannot be cancelled and holds a pool thread for the whole request. Each new drive decides again whether to block. The music, preview and search models must implement file operations they cannot do, and a consumer that needs only existence and reading gets the full write surface. Principle: interface segregation, explicit contracts.
-    - **Improvement:** add async members with a token to `IFileSystem`, with default bodies that call the synchronous ones so no implementer breaks. Implement them natively in the six network services, and move the copy, move and delete walkers to them:
+      - The synchronous members stay, and the services keep them as blocking wrappers with `CancellationToken.None`: [HttpFileSystemServiceBase.cs:60](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs) to `:66`, and `:181` for the listing; [MtpDriveService.cs:119](../../iTerminal.Core/Services/Mtp/MtpDriveService.cs), `:188`, `:250` and `:258`. WebDAV keeps a second, locked copy of each request instead (finding 72).
+      - 48 calls of `ExistsFile`, `ExistsFolder`, `DeleteFile` or `DeleteFolder` remain in 25 files of `iTerminal.Core` (counted on 2026-11-29). 18 of them are content models forwarding to their service. Most of the others already run inside an `async` lambda and could await the new members as they stand: [TransferCommand.cs:166](../../iTerminal.Core/Commands/TransferCommand.cs), `:238` and `:269`; [AiPanelTools.MorePanelOperations.cs:370](../../iTerminal.Core/AI/AiPanelTools.MorePanelOperations.cs), `:444`, `:522` and `:526`; [DuplicateFinderDialog.cs:549](../../iTerminal.Core/Dialogs/DuplicateFinderDialog.cs).
+      - `WriteFileAsync` still takes a concrete `MemoryStream`, and `WriteFileAsync`, `ReadFileAsync`, `MoveAsync`, `CopyAsync` and `CreateFolderAsync` take no `CancellationToken` ([IFileSystem.cs:7](../../iConsole/Interfaces/IFileSystem.cs) to `:13` and `:41`).
+      - Stubs: in `iTerminal.Core/Model/ContentModels` (38 files), 15 lines still throw `NotSupportedException` or `NotImplementedException`, and #878's message records that a remote drive's async delete throws as its synchronous one does.
+    - **Problem:** every remaining synchronous call on a network drive holds a pool thread for the whole request and cannot be cancelled, so the benefit of #878 reaches the walkers but not the AI tools, the batch commands or the duplicate finder. A cancelled copy still cannot stop a `CreateFolderAsync` or a `ReadFileAsync` on a slow server. Principle: interface segregation, explicit contracts.
+    - **Improvement:**
+      1. (S) Move the callers listed above that already run in an `async` lambda to the async members.
+      2. (M) Add token overloads with default bodies for the five members, as #878 did:
 
-      ```csharp
-      Task<bool> DeleteFileAsync(Url url, bool moveToRecycleBin, CancellationToken cancellationToken)
-          => Task.FromResult(DeleteFile(url, moveToRecycleBin));
-      Task<bool> DeleteFolderAsync(Url url, bool recursive, bool moveToRecycleBin, CancellationToken cancellationToken)
-          => Task.FromResult(DeleteFolder(url, recursive, moveToRecycleBin));
-      Task<bool> ExistsAsync(Url url, PathType kind, CancellationToken cancellationToken)
-          => Task.FromResult(kind == PathType.Folder ? ExistsFolder(url) : ExistsFile(url));
-      ```
+         ```csharp
+         Task CreateFolderAsync(Url url, CancellationToken cancellationToken) => CreateFolderAsync(url);
+         Task<IMemoryFile?> ReadFileAsync(Url url, CancellationToken cancellationToken) => ReadFileAsync(url);
+         ```
+      3. Mark the synchronous `Delete*` members `[Obsolete]` once no caller is left outside the content models. `IFileSystem` is in `iConsole`, which is meant for other projects; the default bodies keep any implementer outside the solution compiling (none is known in this repository), and removing the old members later is a breaking change for them.
+    - **Effort:** S for step 1, M for step 2.
+    - **Risk of the change:** an AI tool that now awaits may interleave differently with a panel refresh; the `AiPanelTools` tests and the end-to-end `FileOperationsTest` and `FileTransferTest` cover the paths.
 
-      Mark the synchronous `Delete*` members `[Obsolete]` once no caller is left. `IFileSystem` is in `iConsole`, which is meant for other projects. The default bodies keep any implementer outside the solution compiling (none is known in this repository); removing the old members later is a breaking change for them.
-    - **Effort:** L in total; M for the first step (the three async members and the six services).
-    - **Risk of the change:** a walker that now awaits may interleave differently with the progress dialog. The `TransferTask` tests, the cloud service tests (with their fake `HttpMessageHandler`) and the end-to-end `FileOperationsTest` and `FileTransferTest` cover the paths.
-
-37. **The URL schemes of the app's drives are defined in the framework** — **Medium**, kind: layering, evolution cost.
+37. **The URL schemes of the app's drives are defined in the framework, and five more drive-kind lists sit outside the checklist** — **Medium**, kind: layering, evolution cost.
     - **Where:**
-      - In `iConsole`: [Container.cs:5](../../iConsole/Data/Container.cs) to `:73` (24 scheme constants, among them `musicplaylist://`, `musiccatalog://`, `evidence://`, `recycle://` and `gdrive://`), [ContainerType.cs:3](../../iConsole/Data/ContainerType.cs) (25 values, `EvidenceNotebook` and `MusicCatalog` among them), and 70 `Container.` references in `iConsole/Data/Url.cs` (1 129 lines).
-      - In `iTerminal.Core`: [ContentModelService.cs:137](../../iTerminal.Core/Services/ContentModelService.cs) (`AddContentModel`, 21 `case ContainerType.` branches; the constructor takes 34 parameters, 20 of them optional) and [FolderUrlValidationModel.cs:24](../../iTerminal.Core/Model/Validations/FolderUrlValidationModel.cs) (a hand-kept copy of the list, whose comment says so).
+      - In `iConsole`: [Container.cs:5](../../iConsole/Data/Container.cs) to `:79` (28 scheme constants on 2026-11-29, 24 on 2026-11-24, among them `musicplaylist://`, `musiccatalog://`, `evidence://`, `recycle://` and `gdrive://`), [ContainerType.cs:3](../../iConsole/Data/ContainerType.cs) (28 values), and 88 `Container.` references in `iConsole/Data/Url.cs` (1 159 lines).
+      - In `iTerminal.Core`: [ContentModelService.cs:141](../../iTerminal.Core/Services/ContentModelService.cs) (`AddContentModel`, 25 `case ContainerType.` branches, 21 on 2026-11-24; the constructor takes 38 parameters, 24 of them optional) and [FolderUrlValidationModel.cs:24](../../iTerminal.Core/Model/Validations/FolderUrlValidationModel.cs) (a hand-kept copy of the list, whose comment says so).
       - The checklist in `CLAUDE.md` ("A new URL scheme needs all of"): six places in two projects.
-    - **Problem:** a new drive in `iTerminal.Core` changes `iConsole`'s public `Container` and `ContainerType` and its `Url` parser. That is app behaviour in the framework, against the split `CLAUDE.md` states, and any project outside the solution that switches on `ContainerType` breaks at each new drive. Each drive costs edits in six files and a reviewer who knows the checklist. Principle: dependency direction, evolution cost.
-    - **Improvement:** a drive registry in `iTerminal.Core`, first used by the two app-side lists:
+      - New since 2026-11-24, measured on the four drives of #855 and #856: each edited `Container`, `ContainerType` and `Url` in `iConsole`, and also one or more of five drive-kind lists that the checklist does not name: [ContentModelAsyncDrive.cs:80](../../iTerminal.Core/Model/ContentModels/ContentModelAsyncDrive.cs) (`IsAsyncDrive`, 14 kinds), [Drive.cs:46](../../iTerminal.Core/Data/Drive.cs) (`IsCloud`), [FileClipboardOperations.cs:59](../../iTerminal.Core/Services/Clipboard/FileClipboardOperations.cs) (`CanPasteInto`), and in `iConsole` [Url.cs:940](../../iConsole/Data/Url.cs) (`IsSlashSeparatedVirtualDrive`) and `:955` (`IsHttpPathDrive`). The NFS pull request touched 21 product files, the Dropbox, Azure Blob and OBEX one 21.
+    - **Problem:** a new drive in `iTerminal.Core` changes `iConsole`'s public `Container` and `ContainerType` and its `Url` parser. That is app behaviour in the framework, against the split `CLAUDE.md` states, and any project outside the solution that switches on `ContainerType` breaks at each new drive. Each drive costs edits in six files that the checklist names and up to five that it does not, and a drive that misses one of the unnamed lists is silently treated as the wrong kind (a cloud drive that is not `IsCloud` drops out of the disk manager's cloud rows; one missing from `IsAsyncDrive` loses its way back to the previous folder). Principle: dependency direction, evolution cost.
+    - **Improvement:** a drive registry in `iTerminal.Core`, first used by the app-side lists:
 
       ```csharp
-      public sealed record DriveScheme(string Prefix, ContainerType Type, bool OfferedInPathBox);
+      [Flags] public enum DriveTraits { None = 0, Async = 1, Cloud = 2, PasteTarget = 4, OfferedInPathBox = 8 }
+      public sealed record DriveScheme(string Prefix, ContainerType Type, DriveTraits Traits);
       // one per drive, beside its other registrations
-      services.AddSingleton(new DriveScheme(Container.MTP, ContainerType.Mtp, OfferedInPathBox: true));
+      services.AddSingleton(new DriveScheme(Container.MTP, ContainerType.Mtp, DriveTraits.Async | DriveTraits.PasteTarget | DriveTraits.OfferedInPathBox));
       ```
 
-      `FolderUrlValidationModel.SupportedSchemes` reads `IEnumerable<DriveScheme>`, and a test checks that each `ContainerType` that `AddContentModel` handles has exactly one `DriveScheme`. A later step moves the app-only schemes out of `Container`, lets `Url` parse any `scheme://` generically, and replaces `ContainerType` for those drives with the registry key. That step breaks `iConsole`'s public API and needs a decision.
-    - **Effort:** M for the registry and the two lists; L for moving the schemes out of `iConsole`.
-    - **Risk of the change:** `Url` treats some schemes specially (archives nested in another drive). The `Url` tests in `iConsole.Test` and `FolderUrlValidationModelTest` cover the parser and the path box.
+      `FolderUrlValidationModel.SupportedSchemes`, `IsAsyncDrive`, `Drive.IsCloud` and `CanPasteInto` read `IEnumerable<DriveScheme>` (one list per decision becomes one flag per drive), and a test checks that each `ContainerType` that `AddContentModel` handles has exactly one `DriveScheme`. Until then, add the five lists to the `CLAUDE.md` checklist. A later step moves the app-only schemes out of `Container`, lets `Url` parse any `scheme://` generically (which would take `IsSlashSeparatedVirtualDrive` and `IsHttpPathDrive` with it), and replaces `ContainerType` for those drives with the registry key. That step breaks `iConsole`'s public API and needs a decision.
+    - **Effort:** S for the checklist line; M for the registry and the four app-side lists; L for moving the schemes out of `iConsole`.
+    - **Risk of the change:** `Url` treats some schemes specially (archives nested in another drive). The `Url` tests in `iConsole.Test`, `FolderUrlValidationModelTest`, `DriveTest` and `DriveInfoJobTest` cover the parser, the path box and the cloud rows; no test covers `CanPasteInto` or `IsAsyncDrive` directly, so the registry step needs one for each.
+
+72. **WebDAV runs the same requests under two locking rules: the old members hold one lock across each network call, the new async ones take none** — **Medium**, kind: concurrency, consistency, duplication.
+    - **Where:** [WebDavFileSystemService.cs](../../iTerminal.Core/Services/WebDavFileSystemService.cs).
+      - One `Lock _gate` (`:42`) guards the client swap in `Connect` and `Disconnect` (`:80`, `:99`) and is also held around every synchronous request: the listing (`:261`), `Exists` (`:323`), `Delete` (`:453`), `MoveOrCopy` (`:478`), and the two streams (`:509`, `:534`). Each of those requests blocks in `Send` (`:122`, `GetAwaiter().GetResult()`) with a client timeout of 30 minutes (`:91`).
+      - `ReadFileAsync`, `WriteFileAsync` and `CreateFolderAsync` (`:387`, `:404`, `:419`) return a `Task` but do the whole request synchronously inside the lock, so their callers block although the signature says they do not.
+      - The async members of #878 take no lock and say so (`:340` to `:342`): `ExistsAsync` (`:364`) and `DeleteAsync` (`:436`). They are second copies of `Exists` and `Delete` (`:314`, `:450`), so each request is written twice.
+    - **Problem:** one slow synchronous request (a large upload in `StreamFromAsync`, a PROPFIND on a big folder) blocks every other synchronous call on that drive, including a listing on the panel's background task, for as long as the server takes. The async delete and existence checks run beside those requests on the same `HttpClient`, so whether two requests can overlap now depends on which member a caller picked. A `Disconnect` during an async request disposes its client, and an existence check then reads as "not there", which the overwrite prompt trusts. Principle: consistency (one concurrency rule per service), explicit contracts (a `Task` member that blocks).
+    - **Improvement:** keep the lock for the client swap only. Read `_client` and `_baseAddress` once into a local pair under `_gate`, then send without the lock; `HttpClient` is safe for concurrent requests. Make the synchronous `Exists` and `Delete` wrap `ExistsAsync` and `DeleteAsync`, as the cloud base does, so each request exists once, and make `ReadFileAsync`, `WriteFileAsync` and `CreateFolderAsync` truly asynchronous. To keep a disconnect from turning into "not there", let `ExistsAsync` rethrow an `ObjectDisposedException` instead of returning false.
+    - **Copies:** 2 pairs (exists and delete), about 30 lines would go. Drifted: yes, in the locking and in the exception filter (the async check rethrows a cancellation, the synchronous one swallows it).
+    - **Effort:** S to M.
+    - **Risk of the change:** requests that used to be serialised can now overlap; a server that refuses concurrent connections for one user would show it. `WebDavFileSystemServiceTest` (with its fake handler) covers the requests and needs a case for two overlapping calls.
 
 **What works well**
 
@@ -170,14 +249,16 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the
 
 **Suggested order**
 
-1. Finding 36, first step.
-2. Finding 37, registry step.
+1. Finding 36 step 1 and the checklist line of finding 37 (S each).
+2. Finding 72, then finding 36 step 2.
+3. Finding 37, registry step.
 
 ## Persistence
 
-Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). Read for this scope:
+Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 at `c5c693b3` and on 2026-11-29 at `6e467c64` in the whole-repository passes. On 2026-11-29 finding 33 gained two user tables (#862, #872), and the counts of finding 34 were taken again. Read for this scope:
 
 - `SettingsService`, `ISettingsService`, `DatabaseInitializationHostedService` and `iTerminalDbContext`;
+- on 2026-11-29: `RecipeService`, `BreakpointStore`, `DevelopmentBreakpointEntry`, the studio's settings keys (`StudioSettings`, all prefixed `DevelopmentStudio.`) and the model changes since `c5c693b3` (`git diff` of `iTerminal.Core/Data`);
 - `FileLabelService`, `MusicPlaylistStore`, and `PasswordManager` (the migration from the old vault);
 - the models that save through the settings service: to-dos, contacts, meetings, mail accounts, radio stations, the browser store and plug-ins;
 - `SettingsServiceTest` and the profiling measurements of the database.
@@ -185,7 +266,8 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the
 **Summary**
 
 - The schema-stamp rule holds. The stamp has its own table, `SettingsService` neither reads nor writes `__` keys, a test covers both directions, and the profiling run saw the cached tables survive a second start.
-- User data is stored in three ways with three different lifetimes, and two of its tables are deleted with the caches on every model change (finding 33).
+- User data is stored in three ways with three different lifetimes, and four of its tables (two added since 2026-11-24) are deleted with the caches on every model change (finding 33). The two changes that added them each triggered that deletion on upgrade.
+- The studio keeps its settings under its own `DevelopmentStudio.` prefix, never under `__`, and writes them through `Set`, which `SettingsSynchronizationJob` flushes; the reserved-key rule holds.
 - The test constructor of `SettingsService` leaves a database file behind on every call (finding 34).
 
 **Findings**
@@ -193,24 +275,25 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the
 33. **User data shares the cache database and is deleted with it on any model change** — **High**, kind: persistence (data loss).
     - **Where:**
       - The recreate: [DatabaseInitializationHostedService.cs:90](../../iTerminal.Core/Application/DatabaseInitializationHostedService.cs) to `:101`. A different model hash deletes and recreates the whole file.
-      - The user tables in that file: [iTerminalDbContext.cs:22](../../iTerminal.Core/Data/iTerminalDbContext.cs) (`FileLabels`, the colour labels and tags a user sets, [FileLabelService.cs:29](../../iTerminal.Core/Services/Labels/FileLabelService.cs)) and `:23` (`MusicPlaylistEntries`, the playing queue, [MusicPlaylistStore.cs:69](../../iTerminal.Core/Services/Music/MusicPlaylistStore.cs)).
+      - The user tables in that file: [iTerminalDbContext.cs:22](../../iTerminal.Core/Data/iTerminalDbContext.cs) (`FileLabels`, the colour labels and tags a user sets, [FileLabelService.cs:29](../../iTerminal.Core/Services/Labels/FileLabelService.cs)) `:25` (`MusicPlaylistEntries`, the playing queue, [MusicPlaylistStore.cs:69](../../iTerminal.Core/Services/Music/MusicPlaylistStore.cs)), and, new since 2026-11-24, `:30` (`Recipes`, the user's own recipes, [RecipeService.cs:11](../../iTerminal.Core/Services/Recipes/RecipeService.cs), #862) and `:32` (`DevelopmentBreakpoints`, the studio's breakpoints, [BreakpointStore.cs:32](../../iTerminal.DevelopmentStudio/Services/BreakpointStore.cs), #872; finding 69).
+      - Each of #862 and #872 added an entity, so each changed the model hash: the first start of a build that contains either deletes every existing user's labels and queue (and, after #862, the recipes saved since).
       - The other user data lives as JSON in the `Settings` table, and it survives because `SettingsService` holds it in memory and writes it back: [ToDoTask.cs:285](../../iTerminal.Core/Model/ToDo/ToDoTask.cs), [Contact.cs:159](../../iTerminal.Core/Model/Contacts/Contact.cs), [Meeting.cs:261](../../iTerminal.Core/Model/Calendar/Meeting.cs), [MailModels.cs:118](../../iTerminal.Core/Model/Mail/MailModels.cs), [RadioStationStore.cs:177](../../iTerminal.Widgets/Model/Radio/RadioStationStore.cs) and [WebBrowserStore.cs:161](../../iTerminal.Core/Services/Web/WebBrowserStore.cs). Each of those saves calls `Write()`, which reads and rewrites the whole table ([SettingsService.cs:107](../../iTerminal.Core/Services/SettingsService.cs)).
       - The hash covers entity and property names and CLR types only ([DatabaseInitializationHostedService.cs:227](../../iTerminal.Core/Application/DatabaseInitializationHostedService.cs)). The 46 key, index and length settings in `OnModelCreating` are not in it.
-      - `CLAUDE.md` says "a model change means the cached tables are dropped", but labels and the queue are not caches.
-    - **Problem:** every release that adds or changes any entity (the music index, the document index, a new cache) deletes every user's file labels and playing queue without a word, while to-dos and contacts survive. Which data survives an upgrade depends on where its author happened to store it. An added index never reaches an existing database, because it changes nothing the hash reads, so old and new installs run different schemas. If a model change lands before a user's first unlock after the vault migration, the old vault rows that `PasswordManager` still has to read are deleted too (**unverified**; it depends on the release order). Principle: ownership and lifetime of data, explicit contracts.
+      - `CLAUDE.md` says "a model change means the cached tables are dropped", but labels, the queue, recipes and breakpoints are not caches.
+    - **Problem:** every release that adds or changes any entity (the music index, the document index, a new cache) deletes every user's file labels, playing queue, custom recipes and breakpoints without a word, while to-dos and contacts survive. Two such changes landed in the five days since the last review. Which data survives an upgrade depends on where its author happened to store it. An added index never reaches an existing database, because it changes nothing the hash reads, so old and new installs run different schemas. If a model change lands before a user's first unlock after the vault migration, the old vault rows that `PasswordManager` still has to read are deleted too (**unverified**; it depends on the release order). Principle: ownership and lifetime of data, explicit contracts.
     - **Improvement:**
       1. Decide which entities are caches.
-      2. Move the user-data entities (`FileLabelEntry`, `MusicPlaylistEntry`) into a second context on a second file, `iTerminal.user.sqlite`. Create it with EF migrations (or a version row and hand-written upgrades) and never recreate it. Keep the hash-and-recreate for the cache file.
-      3. Copy the two tables across once, on the first start after the change and before the cache check runs.
+      2. Move the user-data entities (`FileLabelEntry`, `MusicPlaylistEntry`, `RecipeEntry`, `DevelopmentBreakpointEntry`) into a second context on a second file, `iTerminal.user.sqlite`. Create it with EF migrations (or a version row and hand-written upgrades) and never recreate it. Keep the hash-and-recreate for the cache file.
+      3. Copy the four tables across once, on the first start after the change and before the cache check runs.
       4. Only after that, add the keys and indexes to `ComputeModelHash` (`GetKeys()`, `GetIndexes()`), which recreates the cache once.
       5. Write the rule in `CLAUDE.md`: a cache table goes in `iTerminalDbContext`, user data in the user context.
     - **Effort:** L (M for the hash part once the split exists).
     - **Risk of the change:** the one-off copy is the step that can lose data if it runs after the recreate. `DatabaseInitializationHostedServiceTest` and `DatabaseInitializationRecoveryTest` need a case "labels survive a model change". The `DataDirectory` key must move both files together; the end-to-end tests point it at a temporary folder and would show a missing file.
 
 34. **The test constructor of `SettingsService` leaves a database file in the temp folder on every call** — **Medium**, kind: testability, lifetime.
-    - **Where:** [SettingsService.cs:31](../../iTerminal.Core/Services/SettingsService.cs) (`public SettingsService()`) and `:151`, which writes a new `iTerminal.Settings.<guid>.sqlite` to `Path.GetTempPath()` and never deletes it; the class is not `IDisposable`. [testing.md:6](../architecture/testing.md) recommends the constructor, and there are 127 call sites in 46 test files (123 at the pass of 2026-11-21; profiling overview, item 5). On the machine of this review, `/tmp` held 29 158 of these files (3.2 GB) on 2026-11-21 and, after the folder was emptied, 6 009 again (681 MB) on 2026-11-24.
+    - **Where:** [SettingsService.cs:31](../../iTerminal.Core/Services/SettingsService.cs) (`public SettingsService()`) and `:151`, which writes a new `iTerminal.Settings.<guid>.sqlite` to `Path.GetTempPath()` and never deletes it; the class is not `IDisposable`. [testing.md:6](../architecture/testing.md) recommends the constructor, and there are 127 call sites in 46 test files (unchanged since 2026-11-24; 123 at the pass of 2026-11-21; profiling overview, item 5). On the machine of this review, `/tmp` held 29 158 of these files (3.2 GB) on 2026-11-21 and, after the folder was emptied, 6 009 again (681 MB) on 2026-11-24, and 2 684 on 2026-11-29.
     - **Problem:** a production class carries a test-only constructor whose file has no owner. Each test run adds files to every developer's and runner's temp folder until the disk fills, and the same construction is the 2.5 s set-up cost of profiling item 5. Principle: ownership and lifetime, testability seams kept in test code.
-    - **Improvement:** move the temporary factory to `iTerminal.Core.Test/Helper` as `TestSettings.Create()`. Back it with an in-memory SQLite connection kept open for the life of the service, or with a copy of the template database that profiling item 5 proposes, deleted in a `[TestCleanup]`. Replace the 127 calls mechanically, and remove the parameterless constructor from `SettingsService`.
+    - **Improvement:** move the temporary factory to `iTerminal.Core.Test/Helper` as `TestSettings.Create()`. Back it with an in-memory SQLite connection kept open for the life of the service, or with a copy of the template database that profiling item 5 proposes, deleted in a `[TestCleanup]`. Replace the 127 calls mechanically, and remove the parameterless constructor from `SettingsService`. The tests that need no database can use the in-memory fake of finding 73 instead.
     - **Effort:** M (mechanical).
     - **Risk of the change:** `InstantiateAllTypesTest` may use the parameterless constructor to build `SettingsService` for other types. It then needs the container path or a registered factory, and the test shows it. An in-memory database behaves like the file for the settings tests.
 
@@ -232,9 +315,9 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 in the
 
 ## Composition and DI
 
-Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole repository"), replacing the text of 2026-11-21. Since then #822 moved the online information widgets into `iTerminal.Widgets` with their own `AddWidgets()`, and #824 added the extension contracts in `iTerminal.Core.Extensions` through which the widgets reach the menus, the hot-key row, the menu bar, the AI tool and the warm-up. Read for this scope:
+Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole repository"), replacing the text of 2026-11-21, and again on 2026-11-29 at `6e467c64`: findings 32, 35 and 39 still hold (the counts of finding 32 were taken again), the studio's `AddDevelopmentStudio` follows the widgets' pattern, and finding 74 was added for its sandbox. Since then #822 moved the online information widgets into `iTerminal.Widgets` with their own `AddWidgets()`, and #824 added the extension contracts in `iTerminal.Core.Extensions` through which the widgets reach the menus, the hot-key row, the menu bar, the AI tool and the warm-up. Read for this scope:
 
-- `Program.cs` (which now calls `AddWidgets` after `AddiTerminal`, [Program.cs:57](../../iTerminal/Program.cs)), `iConsoleApplicationBuilderExtension` (52 registrations), `iTerminalApplicationBuilderExtension` (706 lines, 332 registrations), `WidgetsApplicationBuilderExtension` (43 registrations) and `StartupWarmUp`;
+- `Program.cs` (which now calls `AddWidgets` after `AddiTerminal`, [Program.cs:58](../../iTerminal/Program.cs)), `iConsoleApplicationBuilderExtension` (52 registrations), `iTerminalApplicationBuilderExtension` (706 lines, 332 registrations), `WidgetsApplicationBuilderExtension` (43 registrations) and `StartupWarmUp`;
 - the eight contracts in `iTerminal.Core/Extensions` and their consumers (`ToolsMenuItem`, `HotKeys`, `TerminalMenuBar`, `UiService`, `StartupWarmUp`);
 - `ShowDialogCommand` and `DialogRefresh`; `HotKeys`, `TerminalMenuBar`, `ToolsMenuItem`, `FileMenuItem`, `FilePanelFactory` and `ContentBrowser`;
 - `UiService`, `AiChatService` (the dialog tool) and `CommandCatalog`;
@@ -246,14 +329,15 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
 - The constructors that take every dialog shrank only a little: 125, 78, 68 and 67 parameters (133, 80, 67 and 66 before), because the widgets' dialogs left them. Their replacement, the contribution contracts, resolves each dialog as eagerly as before and builds three of them twice (finding 32; the contracts themselves are finding 62 in "Interfaces and seams").
 - The AI's dialog tool now has a fourth list, the widgets' `IOpenableDialogContribution` names, beside the description, the switch and the app's commands (finding 35).
 - The three media projects still have no registration extension of their own (finding 39).
-- `AddWidgets` is called from `Program.cs` and the end-to-end host in the same order ([TerminalApp.cs:204](../../iTerminal.Test/TerminalApp.cs)), and the sandbox replaces the widgets' providers there (translation, weather, quotes, map tiles).
+- `AddWidgets` is called from `Program.cs` and the end-to-end host in the same order ([TerminalApp.cs:205](../../iTerminal.Test/TerminalApp.cs)), and the sandbox replaces the widgets' providers there (translation, weather, quotes, map tiles).
+- `AddDevelopmentStudio` is called right after `AddWidgets` in both hosts. Its sandbox covers the language server and the SDK manager, not the build runner or NuGet (finding 74).
 
 **Findings**
 
 32. **Menus, the footer and the panels take about 200 dialogs as constructor arguments, so every dialog is built at start-up** — **Medium**, kind: coupling, lifetime, performance.
     - **Where:**
-      - Constructor sizes at `c5c693b3`, as parameters / optional / dialog-typed (counted with a parameter-counting script): [TerminalMenuBar.cs:42](../../iTerminal.Core/Controls/MenuBar/TerminalMenuBar.cs) 125 / 89 / 93, [HotKeys.cs:31](../../iTerminal.Core/Controls/StatusBar/HotKeys.cs) 78 / 42 / 55, [ContentBrowser.cs:99](../../iTerminal.Core/Controls/Contents/ContentBrowser.cs) 68 / 63 / 47, [FilePanelFactory.cs:14](../../iTerminal.Core/Factories/FilePanelFactory.cs) 67 / 60 / 43. Also [ToolsMenuItem.cs:12](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs) (54 parameters, 48 of them dialogs) and [FileMenuItem.cs:15](../../iTerminal.Core/Controls/MenuBar/FileMenuItem.cs) (47).
-      - `AddiTerminal` registers 109 dialogs as transient and `AddWidgets` 9 more. So `GitClientDialog` ([iTerminalApplicationBuilderExtension.cs:177](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)) and `SettingsDialog` (`:336`) are each built once for `HotKeys` and once for `TerminalMenuBar`. The widget dialogs follow the same rule through the contracts: `StockBrowserDialog`, `TranslatorDialog` and `CurrencyConverterDialog` are resolved once for the Tools entry ([WidgetsApplicationBuilderExtension.cs:141](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs)) and once for the hot key (`:118` to `:123`), and the hot key and the menu open two different instances.
+      - Constructor sizes at `6e467c64`, as parameters / optional / dialog-typed (counted with a parameter-counting script): [TerminalMenuBar.cs:42](../../iTerminal.Core/Controls/MenuBar/TerminalMenuBar.cs) 126 / 90 / 94, [HotKeys.cs:30](../../iTerminal.Core/Controls/StatusBar/HotKeys.cs) 78 / 42 / 54, [ContentBrowser.cs:101](../../iTerminal.Core/Controls/Contents/ContentBrowser.cs) 69 / 64 / 47, [FilePanelFactory.cs:14](../../iTerminal.Core/Factories/FilePanelFactory.cs) 67 / 60 / 42. Also [ToolsMenuItem.cs:12](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs) (55 parameters, 49 of them dialogs) and [FileMenuItem.cs:15](../../iTerminal.Core/Controls/MenuBar/FileMenuItem.cs) (47). Since `c5c693b3` the studio replaced the `SolutionViewerDialog?` parameter with `ISolutionDialogFactory?` in `HotKeys`, `FileMenuItem` and the panel path, which is one dialog fewer built at start-up, and the recipe manager added one dialog to `TerminalMenuBar` and `ToolsMenuItem`.
+      - `AddiTerminal` registers 110 dialogs as transient, `AddWidgets` 9 more and `AddDevelopmentStudio` one, which its Tools entry resolves when the menu is built ([DevelopmentStudioApplicationBuilderExtension.cs:38](../../iTerminal.DevelopmentStudio/Application/DevelopmentStudioApplicationBuilderExtension.cs)). So `GitClientDialog` ([iTerminalApplicationBuilderExtension.cs:178](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)) and `SettingsDialog` (`:340`) are each built once for `HotKeys` and once for `TerminalMenuBar`. The widget dialogs follow the same rule through the contracts: `StockBrowserDialog`, `TranslatorDialog` and `CurrencyConverterDialog` are resolved once for the Tools entry ([WidgetsApplicationBuilderExtension.cs:141](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs)) and once for the hot key (`:118` to `:123`), and the hot key and the menu open two different instances.
       - `ShowDialogCommand` holds the dialog it was given ([ShowDialogCommand.cs:58](../../iTerminal.Core/Commands/ShowDialogCommand.cs)). The static `DialogRefresh.Services` (`:13`) exists only to rebuild it after a language change.
       - Two other mechanisms exist beside it: `UiService` resolves on demand ([UiService.cs:30](../../iTerminal.Core/AI/UiService.cs)), and `FilePanelFactory` takes two dialogs as `Func<>` ([FilePanelFactory.cs:42](../../iTerminal.Core/Factories/FilePanelFactory.cs) and `:58`).
       - `FilePanelFactory` is on the warm-up list ([StartupWarmUp.cs:20](../../iTerminal.Core/Application/StartupWarmUp.cs)). Profiling overview, item 4.
@@ -285,7 +369,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
 
 35. **The AI's `open_dialog` tool keeps its own list of dialogs and reports success for a name it does not know** — **Medium**, kind: consistency, interface.
     - **Where:**
-      - [AiChatService.cs:336](../../iTerminal.Core/AI/AiChatService.cs) to `:342`: the tool description names 13 dialogs, and the reply is "Opened {name}." whatever happened.
+      - [AiChatService.cs:317](../../iTerminal.Core/AI/AiChatService.cs) to `:323`: the tool description names 13 dialogs, and the reply is "Opened {name}." whatever happened.
       - [UiService.cs:30](../../iTerminal.Core/AI/UiService.cs) to `:65`: a `switch` over 24 dialogs and their aliases, resolved through the service provider, then (since #824) the names of `IOpenableDialogContribution` (`:68` to `:75`; four widget dialogs). Each call resolves a new transient instance, so a dialog the AI opens is a third instance beside the hot key's and the menu's.
       - [IUiService.cs:11](../../iTerminal.Core/AI/IUiService.cs): `Task OpenDialogAsync(string name)`, with no result.
       - There are 95 `ShowDialogCommand` subclasses, and [CommandCatalog.cs:32](../../iTerminal.Core/Services/CommandPalette/CommandCatalog.cs) already gathers every command from the control tree for the palette. The Watch dialog of #801 and the print, mail and weather dialogs are among those the tool cannot open.
@@ -304,15 +388,22 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
     - **Risk of the change:** the AI tool tests assert the reply text and need the new wording. The catalog gathers commands from the controls on screen, so a dialog whose command is not on any screen is not offered (today's switch can open it).
 
 39. **The three media projects have no registration extension; `AddiTerminal` registers their types one by one** — **Low**, kind: consistency.
-    - **Where:** [FileFormatsServiceCollectionExtension.cs:39](../../iConsole.Formats/Application/FileFormatsServiceCollectionExtension.cs) (`AddFileFormats`, called from `AddiTerminal` at [iTerminalApplicationBuilderExtension.cs:63](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)). Against that: the audio sinks at `:246` to `:248` (their order is the fallback order), the video decoder factories at `:269` and `:270`, and the speech recognizer and microphone at `:656` and `:657`. All come from projects split out in #792, #796 and #797.
+    - **Where:** [FileFormatsServiceCollectionExtension.cs:39](../../iConsole.Formats/Application/FileFormatsServiceCollectionExtension.cs) (`AddFileFormats`, called from `AddiTerminal` at [iTerminalApplicationBuilderExtension.cs:64](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)). Against that: the audio sinks at `:250` to `:252` (their order is the fallback order), the video decoder factories at `:273` and `:274`, and the speech recognizer and microphone at `:699` and `:700`. All come from projects split out in #792, #796 and #797.
     - **Problem:** the projects are meant to be reusable beside `iConsole`, but another host must copy decisions that belong to them, such as the sink order. Principle: consistency with the framework (the format project solved the same problem one way, the media projects another).
     - **Improvement:** `AddAudioOutput()` in `iConsole.Media.Audio`, `AddVideoDecoders()` in `iConsole.Media.Video` and `AddSpeech(Func<string, string?> findOnPath)` in `iConsole.Media.Speech`, called from `AddiTerminal` in place of the lines.
     - **Effort:** S.
     - **Risk of the change:** a changed registration order changes which sink is tried first. `iTerminalApplicationBuilderExtensionTest` and `MusicPanelsRegistrationTest` check the registrations.
 
+74. **The end-to-end host replaces the studio's language server and SDK manager, but not its process runner or NuGet service, and no end-to-end test opens the studio** — **Low**, kind: testability.
+    - **Where:** [TerminalApp.cs:207](../../iTerminal.Test/TerminalApp.cs) (`ILanguageServerLauncher`) and `:228` (`ISdkManager`) are replaced with `SandboxServices` fakes. `IDevelopmentProcessRunner` and `INuGetPackageService` ([DevelopmentStudioApplicationBuilderExtension.cs:23](../../iTerminal.DevelopmentStudio/Application/DevelopmentStudioApplicationBuilderExtension.cs) and `:33`) are not, and `DevelopmentStudioDialog` starts the background build on open by default (finding 65). No file in `iTerminal.Test` other than the host and the sandbox names the studio.
+    - **Problem:** `CLAUDE.md` asks for a sandbox replacement before any test can go through the app for "a new service that acts on the real machine". The first end-to-end test that opens the studio on a folder with a solution (for example a hot-key test in `DialogsTest`) would run the real `dotnet build` and `dotnet test` of that folder from the test, and a NuGet key would run `dotnet add package`. Today the studio is covered only by its unit tests through `FakeProcessRunner`, so the studio's key handling is never checked inside the real app, which `CLAUDE.md` asks for every new hot key. Principle: testability seams, the sandbox rule.
+    - **Improvement:** add `SandboxServices.DevelopmentProcesses` (prints a fixed build and test output and returns 0) and `SandboxServices.NuGetPackages` (an empty listing), register both in `TerminalApp` beside the language server, then add one `DialogsTest` case that opens Tools > Development studio, waits for the background build to finish from the fake output, and closes it with Ctrl+W (which also covers finding 65).
+    - **Effort:** S.
+    - **Risk of the change:** none at run time; the end-to-end suite grows by one test of a few seconds.
+
 **What works well**
 
-- One registration point: `Program.cs` calls `AddiConsoleCore` and `AddiTerminal`, and the end-to-end host calls the same `AddiTerminal` and then replaces what reaches outside the machine ([TerminalApp.cs:203](../../iTerminal.Test/TerminalApp.cs)). The app and its test host cannot drift apart.
+- One registration point: `Program.cs` calls `AddiConsoleCore` and `AddiTerminal`, and the end-to-end host calls the same `AddiTerminal` and then replaces what reaches outside the machine ([TerminalApp.cs:204](../../iTerminal.Test/TerminalApp.cs)). The app and its test host cannot drift apart.
 - The service-locator calls outside composition code are few (35 in 8 files at `c5c693b3`, 27 of them in `UiService`), and each states why: breaking a construction cycle (`UiService`), staying out of the desktop's construction graph (`ErrorPromptService`, `PromptService`, `UpdateCheckJob`), or the language refresh.
 - `StartupWarmUp` builds the slow independent singletons on their own threads while the host builds the rest.
 - `DialogRefreshHostedService` releases the static it fills, which fixed a 40 MB growth per start in the end-to-end suite.
@@ -324,18 +415,19 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
 
 **Suggested order**
 
-1. Finding 35, first step, and finding 39 (S).
+1. Finding 35, first step, finding 39 and finding 74 (S).
 2. Finding 18 (validated container test, in "Layering and dependencies"), then finding 32, one consumer per pull request, with finding 62 step 2 (in "Interfaces and seams") for the widget contracts.
 
 ## Layering and dependencies
 
-Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/build-warnings-3`, replacing the refresh of 2026-11-21. The changes since then that touch this scope are #821 (the unused language server client removed from `iConsole`), #822 (the online information widgets moved into `iTerminal.Widgets`), #823 (the file-security code moved into `iTerminal.Security`) and #824 (the extension contracts in `iTerminal.Core.Extensions`). Read: every `*.csproj`, `iTerminal.slnx` and `Directory.Build.props`; the `using` lines of `iTerminal.Widgets` and `iTerminal.Security`; `iTerminal.Core/AssemblyInfo.cs`; the eight extension contracts; `CacheService`, `iTerminalDbContext` and the cache clean-up in `DatabaseInitializationHostedService`; the two `Instantiate*TypesTest` classes. The `ProjectReference`, `namespace` and `using` edges were checked with `grep`; the `internal` types of `iTerminal.Core` were matched against `iTerminal.Widgets` by name. Not done: no build, no test run, no run-time check.
+Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/build-warnings-3`, replacing the refresh of 2026-11-21. The changes since then that touch this scope are #821 (the unused language server client removed from `iConsole`), #822 (the online information widgets moved into `iTerminal.Widgets`), #823 (the file-security code moved into `iTerminal.Security`) and #824 (the extension contracts in `iTerminal.Core.Extensions`). Read: every `*.csproj`, `iTerminal.slnx` and `Directory.Build.props`; the `using` lines of `iTerminal.Widgets` and `iTerminal.Security`; `iTerminal.Core/AssemblyInfo.cs`; the eight extension contracts; `CacheService`, `iTerminalDbContext` and the cache clean-up in `DatabaseInitializationHostedService`; the two `Instantiate*TypesTest` classes. The `ProjectReference`, `namespace` and `using` edges were checked with `grep`; the `internal` types of `iTerminal.Core` were matched against `iTerminal.Widgets` by name. Not done: no build, no test run, no run-time check. Re-checked on 2026-11-29 at `6e467c64` in the whole-repository pass: the new project `iTerminal.DevelopmentStudio` references only `iTerminal.Core`, and Core never names it; finding 69 was added for the studio code that stayed in Core, and finding 38 gained the studio's test reference.
 
 **Summary**
 
 - The dependency direction holds for the product. `iTerminal.Core` names `iTerminal.Widgets` in one place, its `InternalsVisibleTo` ([AssemblyInfo.cs:4](../../iTerminal.Core/AssemblyInfo.cs)), and never in code. `iTerminal.Widgets` references only `iTerminal.Core` and uses two of Core's 80 internal types (`PackageManagerProcess`, `PasteHelper`). `iTerminal.Security` references only `iConsole`, uses only `iConsole.Localization` from it, and has no file, process or network call: the "pure functions" claim of `CLAUDE.md` is true.
 - The split left one piece of widget behaviour in Core: the weather and quote cache, with the only scoped registration in the app (finding 61).
-- The tests do not follow the product's direction: `iTerminal.Core.Test` references `iTerminal.Widgets`, and `iTerminal.Widgets.Test` references `iTerminal.Core.Test` (finding 38).
+- The studio split left more behind: the SDK manager, the solution service, the .NET models and the breakpoint table, about 1 500 lines that only the studio uses (finding 69).
+- The tests do not follow the product's direction: `iTerminal.Core.Test` references `iTerminal.Widgets`, and `iTerminal.Widgets.Test` and now `iTerminal.DevelopmentStudio.Test` reference `iTerminal.Core.Test` (finding 38).
 - Still open, unchanged in substance: no test builds the real container (finding 18), five dialogs hand-write the worker-to-UI hand-off (finding 19), the converter interface mixes routing with conversion (finding 20; 21 `iConsole.Test` files still use `iConsole.Formats`), the version is read in two places (finding 27), and the WinGet hint is decided in three places (finding 28).
 
 **Findings**
@@ -348,7 +440,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       - The contract is in [CLAUDE.md:117](../../CLAUDE.md) and [testing.md:9](../architecture/testing.md). No `.cs` file passes `ValidateOnBuild`, and the host builder in [iConsoleApplicationBuilder.cs:20](../../iConsole/Application/iConsoleApplicationBuilder.cs) does not either.
     - **Problem:** neither test uses the container, and both fall back to an uninitialised object, so a public type whose dependencies are not registered passes. Since the pass of 2026-11-21, #822 moved the widget registrations into a second extension that a host must remember to call after `AddiTerminal`, and the only scoped registration in the app is consumed by two singleton jobs (finding 61); `ValidateScopes = true` would refuse that today. The dialogs that need them are transient and resolved only when opened, so a host that misses one builds, starts, and fails on first use. Only the end-to-end suite (4 to 5 minutes) reaches that path. A validated container still cannot see an optional parameter whose service is missing (finding 32). Principle: testability seams, explicit contracts.
     - **Improvement:** add `iTerminal.Core.Test/Application/CompositionRootTest`. It registers what `Program.cs` registers (`AddDefaultConsoleDriver`, `AddiConsoleCore`, `AddiTerminal` with a temporary `DataDirectory`, `AddWidgets`, and the sandbox replacements the end-to-end host uses), builds with `new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }`, and resolves every registered non-factory service type once. Then correct `CLAUDE.md:117` and `testing.md:9` to say what `InstantiateAllTypesTest` checks (that each public type can be allocated and, where possible, constructed), and point to the new test for the "the container can resolve it" contract.
-    - **Effort:** S to M. The sandbox list exists in [iTerminal.Test/TerminalApp.cs:203](../../iTerminal.Test/TerminalApp.cs); some factories may need a stand-in.
+    - **Effort:** S to M. The sandbox list exists in [iTerminal.Test/TerminalApp.cs:204](../../iTerminal.Test/TerminalApp.cs); some factories may need a stand-in.
     - **Risk of the change:** the first run may fail on real gaps or on services whose constructor touches the machine (`UpdateService` reads the registry on Windows). Each is either a fix or a sandbox registration. No production change.
 
 61. **The widgets' cache stayed in Core: `ICacheService`, its two tables and their lifetimes, and the app's only scoped registration** — **Medium**, kind: layering, lifetime.
@@ -356,7 +448,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       - [CacheService.cs:6](../../iTerminal.Core/Services/CacheService.cs) to `:12`: `ICacheService` has five members, all about the weather and the instrument quotes, and its only users are the widgets' jobs: [WeatherJob.cs:13](../../iTerminal.Widgets/Jobs/WeatherJob.cs), [OnlineQuoteJob.cs:15](../../iTerminal.Widgets/Jobs/OnlineQuoteJob.cs) and [InstrumentQuoteHelper.cs:51](../../iTerminal.Widgets/Jobs/InstrumentQuoteHelper.cs).
       - The tables: [iTerminalDbContext.cs:17](../../iTerminal.Core/Data/iTerminalDbContext.cs) and `:18` (`CachedWeatherInfos`, `CachedInstrumentValues`), with `WeatherInfo` in `iTerminal.Core/Data`.
       - The lifetimes are written twice: 15 minutes and 5 minutes in [CacheService.cs:22](../../iTerminal.Core/Services/CacheService.cs) and `:66`, and again in Core's start-up clean-up ([DatabaseInitializationHostedService.cs:130](../../iTerminal.Core/Application/DatabaseInitializationHostedService.cs) and `:137`).
-      - [iTerminalApplicationBuilderExtension.cs:161](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs): `AddScoped<ICacheService, CacheService>()`, the only `AddScoped` in the solution. No code creates a scope, and both jobs are singletons (`IJob`, [WidgetsApplicationBuilderExtension.cs:101](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs) and `:102`), so the service is resolved once from the root provider and lives as a singleton.
+      - [iTerminalApplicationBuilderExtension.cs:162](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs): `AddScoped<ICacheService, CacheService>()`, the only `AddScoped` in the solution. No code creates a scope, and both jobs are singletons (`IJob`, [WidgetsApplicationBuilderExtension.cs:101](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs) and `:102`), so the service is resolved once from the root provider and lives as a singleton.
     - **Problem:** `CLAUDE.md` puts the widgets in their own project so that a change to a widget does not touch Core, but a change to how the weather or the quotes are cached still edits Core's service, Core's database model and Core's start-up clean-up. The scoped lifetime says something the code does not do, and a container built with `ValidateScopes` (finding 18) refuses a singleton that takes a scoped service, so that test would fail on this first. Principle: dependency direction (app behaviour of a feature in its own layer), ownership and lifetime.
     - **Improvement:** three steps; the first two are behaviour-preserving.
       1. (S) Register `CacheService` as a singleton. It takes an `IDbContextFactory` and makes a context per call, so it holds no per-scope state.
@@ -364,6 +456,18 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       3. (later) Move the two entity types out of `iTerminalDbContext`. The model hash includes each entity's CLR name ([DatabaseInitializationHostedService.cs:232](../../iTerminal.Core/Application/DatabaseInitializationHostedService.cs)), so this recreates the database and deletes the file labels and the queue (finding 33). Do it only after finding 33's split.
     - **Effort:** S for steps 1 and 2.
     - **Risk of the change:** the clean-up moves from start-up to the widgets, so an install without the widgets keeps stale rows (harmless: the readers check the age). `WeatherJobTest`, `OnlineQuoteJobTest`, `InstrumentQuoteHelperTest` and `DatabaseInitializationHostedServiceTest` cover the paths.
+
+69. **The Development studio's SDK manager, solution service, .NET models and breakpoint table stayed in Core** — **Medium**, kind: layering, persistence.
+    - **Where:**
+      - `iTerminal.Core/Services/Sdk/` (`SdkManager`, `DotNetSdkFeed`, `JdkFeed`, `SdkModels`; 575 lines) and `iTerminal.Core/Services/Dotnet/` (`DotnetSolutionService`, `IDotnetSolutionService`; 483 lines), with `iTerminal.Core/Model/Dotnet/` (six files, 411 lines). Outside their own folders, the only code users are in `iTerminal.DevelopmentStudio` (`DevelopmentStudioDialog`, `SdkManagerDialog`, `DevelopmentWorkspaceScanner`, `NuGetPackageService`) and Core's registrations ([iTerminalApplicationBuilderExtension.cs:241](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs) and `:675`, which also builds the manager's own `HttpClient`). The solution viewer that used them in Core was removed in #854.
+      - The breakpoint entity: [DevelopmentBreakpointEntry.cs](../../iTerminal.Core/Data/DevelopmentBreakpointEntry.cs) and [iTerminalDbContext.cs:32](../../iTerminal.Core/Data/iTerminalDbContext.cs), used only by [BreakpointStore.cs:32](../../iTerminal.DevelopmentStudio/Services/BreakpointStore.cs).
+      - The studio's 278 strings in Core's `AppStrings` are a stated decision ([dialogs.md:468](../architecture/dialogs.md)) and are not part of this finding.
+    - **Problem:** this is finding 61 again, for the studio: a change to how SDKs are found or downloaded, or to how a solution is parsed, rebuilds `iTerminal.Core` and its tests, and a studio feature changes Core's database model. The breakpoint table also puts studio data into the file that any model change recreates (finding 33). Principle: dependency direction (a feature's behaviour in the feature's project), the reason `CLAUDE.md` gives for the widget and studio splits.
+    - **Improvement:**
+      1. (S) Move `Services/Sdk/`, `Services/Dotnet/` and `Model/Dotnet/` to `iTerminal.DevelopmentStudio/Services/Sdk`, `Services/Dotnet` and `Model/Dotnet`, their tests to `iTerminal.DevelopmentStudio.Test`, and their two registrations into `AddDevelopmentStudio`. Change the sandbox line in [TerminalApp.cs:228](../../iTerminal.Test/TerminalApp.cs) to the new namespace. Check first with `grep` that nothing else in Core uses `DotnetSdk` or `SolutionInfo`; on `6e467c64` nothing does.
+      2. (later) Move the entity out of `iTerminalDbContext` into the user-data context of finding 33. This changes the model hash and recreates the database, so it waits for finding 33's split.
+    - **Effort:** S for step 1; step 2 is part of finding 33.
+    - **Risk of the change:** the namespace moves break any `using` in the end-to-end host and the tests, which the build shows. The `HttpClient` of the SDK manager keeps its infinite timeout. `DotNetSdkFeedTest`, `DotnetSolutionServiceTest`, the three `Model/Dotnet` tests and `SdkManagerDialogTest` cover the moved code.
 
 19. **Five dialogs hand-write the same worker-to-UI hand-off, in two styles** — **Medium**, kind: concurrency, consistency.
     - **Where:**
@@ -420,7 +524,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
     - **Risk of the change:** a table that differs between the static class and the converter would show a wrong code-page switch or a missing disassembly. `FileViewerDialogDisassemblyTest`, `FileViewerDialogPdfSignaturesTest`, `TextFileEditorDialogTest` and `FileToTextConverterServiceFixtureTest` cover each predicate.
 
 27. **The app version is read in two places with two fallbacks, and `UpdateService` takes it from a dialog** — **Low**, kind: layering, consistency.
-    - **Where:** [iTerminal.Core/Application/ApplicationInfo.cs:8](../../iTerminal.Core/Application/ApplicationInfo.cs) (fallback `"0.0.0.0"`) and [iTerminal.Core/Dialogs/AboutDialog.cs:81](../../iTerminal.Core/Dialogs/AboutDialog.cs) (fallback `"unknown"`, at `:94`). Users: [UpdateService.cs:69](../../iTerminal.Core/Services/Updates/UpdateService.cs) (the service's current version comes from `AboutDialog`), [TerminalScreen.cs:54](../../iTerminal.Core/Screens/TerminalScreen.cs) (the title, from `ApplicationInfo`) and `:78` (the splash, from `AboutDialog`), and [iTerminal/Program.cs:106](../../iTerminal/Program.cs) (`ApplicationInfo`).
+    - **Where:** [iTerminal.Core/Application/ApplicationInfo.cs:8](../../iTerminal.Core/Application/ApplicationInfo.cs) (fallback `"0.0.0.0"`) and [iTerminal.Core/Dialogs/AboutDialog.cs:81](../../iTerminal.Core/Dialogs/AboutDialog.cs) (fallback `"unknown"`, at `:94`). Users: [UpdateService.cs:69](../../iTerminal.Core/Services/Updates/UpdateService.cs) (the service's current version comes from `AboutDialog`), [TerminalScreen.cs:54](../../iTerminal.Core/Screens/TerminalScreen.cs) (the title, from `ApplicationInfo`) and `:78` (the splash, from `AboutDialog`), and [iTerminal/Program.cs:108](../../iTerminal/Program.cs) (`ApplicationInfo`).
     - **Problem:** one fact has two readers that differ on the edge cases. On a build without an informational version, the window title and the update check can disagree about the running version; `"unknown"` parses to no version, and the check then offers every release. A service that depends on a dialog type also inverts the order inside `iTerminal.Core`. Principle: dependency direction, one place per decision.
     - **Improvement:** keep `ApplicationInfo.Version` as the only reader. Make `AboutDialog.Version` return it (or remove it and change its uses), and pass `ApplicationInfo.Version` in `UpdateService`'s public constructor. No public API changes (`AboutDialog.Version` is `internal`).
     - **Effort:** S.
@@ -451,9 +555,9 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       - [iConsole.Test.Core/iConsole.Test.Core.csproj:16](../../iConsole.Test.Core/iConsole.Test.Core.csproj) references `iConsole.Media.Video` for one fake ([FakeVideoDecoder.cs:1](../../iConsole.Test.Core/Video/FakeVideoDecoder.cs)), used by four tests in `iTerminal.Core.Test/Dialogs/Video` and one in `iConsole.Media.Video.Test`.
       - So every project that uses the helper (`iConsole.Test`, `iConsole.Formats.Test`, `iConsole.Media.Audio.Test`, `iTerminal.Core.Test`, `iTerminal.Test`) also builds `iConsole.Media.Video`, `iConsole.Formats` with SkiaSharp's natives, and `iConsole.Media.Audio`.
       - [iTerminal.Core.Test/iTerminal.Core.Test.csproj:34](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references the test project `iTerminal.Core.Games.Test` for one helper, `ChessTest.FromFen` ([GamesDialogTest.cs:279](../../iTerminal.Core.Test/Dialogs/Games/GamesDialogTest.cs)).
-      - New since #822: [iTerminal.Core.Test.csproj:37](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references `iTerminal.Widgets`, the layer above `iTerminal.Core`, so that the menu and key-hint tests can build widget dialogs (6 files) and so that `InstantiateAllTypesTest`, which loads every `i*.dll` in its output folder ([InstantiateAllTypesTest.cs:35](../../iTerminal.Core.Test/Generated/InstantiateAllTypesTest.cs)), sees the widget types. [iTerminal.Widgets.Test.csproj:30](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) references the test project `iTerminal.Core.Test` for `UiTestHelper` (19 of its 49 files).
+      - New since #822: [iTerminal.Core.Test.csproj:37](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references `iTerminal.Widgets`, the layer above `iTerminal.Core`, so that the menu and key-hint tests can build widget dialogs (6 files) and so that `InstantiateAllTypesTest`, which loads every `i*.dll` in its output folder ([InstantiateAllTypesTest.cs:35](../../iTerminal.Core.Test/Generated/InstantiateAllTypesTest.cs)), sees the widget types. [iTerminal.Widgets.Test.csproj:30](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) references the test project `iTerminal.Core.Test` for `UiTestHelper` (19 of its 49 files). New since 2026-11-24: [iTerminal.DevelopmentStudio.Test.csproj:30](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj) does the same, for `UiTestHelper` in 5 of its 29 files.
     - **Problem:** the helper project for the framework's tests sits above a media project, so the `iConsole` tests cannot be built without layers that `CLAUDE.md` places above `iConsole`, and a change in the video project rebuilds every test project. The Core tests now build only with the widgets present, so the rule "`iTerminal.Core` never references `iTerminal.Widgets`" holds for the product and not for its tests, and a Core test can come to depend on a widget without anyone noticing. A test project that references another one copies its test assembly into its output; whether the runner then runs those tests twice was not checked (**unverified**). Principle: dependency direction, applied to the tests.
-    - **Improvement:** move `FakeVideoDecoder` and `FakeVideoDecoderFactory` to `iTerminal.Core.Test/Helper` (four users), give `iConsole.Media.Video.Test` its own copy or a linked file, and drop the reference from `iConsole.Test.Core`. Move FEN parsing into the engine as `ChessState.FromFen` (it is a domain function, and the engine's own tests use it), and drop the test-to-test reference. Move `UiTestHelper` and its `TestTheme` into a small test-support project for the app (`iTerminal.Test.Support`, beside `iConsole.Test.Core`) that both `iTerminal.Core.Test` and `iTerminal.Widgets.Test` reference. Move the 6 cross-cutting tests that build widget dialogs, and a copy of the instantiation test for the widgets assembly, into `iTerminal.Widgets.Test`, then drop its reference from `iTerminal.Core.Test`.
+    - **Improvement:** move `FakeVideoDecoder` and `FakeVideoDecoderFactory` to `iTerminal.Core.Test/Helper` (four users), give `iConsole.Media.Video.Test` its own copy or a linked file, and drop the reference from `iConsole.Test.Core`. Move FEN parsing into the engine as `ChessState.FromFen` (it is a domain function, and the engine's own tests use it), and drop the test-to-test reference. Move `UiTestHelper` and its `TestTheme` into a small test-support project for the app (`iTerminal.Test.Support`, beside `iConsole.Test.Core`) that `iTerminal.Core.Test`, `iTerminal.Widgets.Test` and `iTerminal.DevelopmentStudio.Test` reference. Move the 6 cross-cutting tests that build widget dialogs, and a copy of the instantiation test for the widgets assembly, into `iTerminal.Widgets.Test`, then drop its reference from `iTerminal.Core.Test`.
     - **Effort:** S for the video fake and FEN; M with the widget test moves.
     - **Risk of the change:** none at run time; the build of each test project shows a missing type.
 
@@ -478,47 +582,49 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 
 **Suggested order**
 
-1. Quick wins: finding 61 steps 1 and 2, finding 27, finding 28, finding 38 (the video fake and FEN first).
+1. Quick wins: finding 61 steps 1 and 2, finding 69 step 1, finding 27, finding 28, finding 38 (the video fake and FEN first).
 2. Finding 18 (a validated container test), after finding 61 step 1 and before finding 32.
 3. Finding 20 (routing out of the converter interface): the interface part first, the 21 test files after.
 4. Finding 19 (one hand-off primitive), on its own branch; convert the five #778 dialogs in the same pull request.
 
 ## Dependencies and packages
 
-Reviewed on 2026-11-24 (fifth pass, within the whole-repository pass, replacing the fourth one of 2026-11-21). Scope "Dependencies and packages", read at `c5c693b3` on `fix/build-warnings-3`. Since the fourth pass the project files changed as follows:
+Reviewed on 2026-11-29 (sixth pass, within the whole-repository pass, replacing the fifth one of 2026-11-24). Scope "Dependencies and packages", read at `6e467c64` on `docs/profiling-tests-app`. Since the fifth pass the project files changed as follows:
 
-- #810 added `SonarAnalyzer.CSharp` 10.37.0.15768 to every non-test project, with `PrivateAssets="all"` (13 project files, the notice generator included).
-- #822 and #823 added `iTerminal.Widgets`, `iTerminal.Security` and their test projects; neither product project adds a package.
-- #821 removed the language server client from `iConsole`; no package went with it.
+- #880 (a Development studio pull request) updated `SkiaSharp` and its Linux natives to 4.158.0, `Svg.Skia` to 5.2.4, `ZstdSharp.Port` to 0.9.1 and `NfsSharp.Client`, and moved the installer to WiX 7.0.1; #882 then added `AcceptEula` to make the Windows job build again.
+- #856 added `NfsSharp.Client` 1.4.0 (with `NfsSharp.Protocol`) to `iTerminal.Core` for the `nfs://` drive.
+- #854 added `iTerminal.DevelopmentStudio` and its test project; the product project adds no package beyond the analyzer line.
+- #887 added `global.json` (SDK 11.0.100, `rollForward` `latestFeature`), and both build jobs now take the SDK from it ([build.yml:32](../../.github/workflows/build.yml) and `:146`).
 
-Read: every `*.csproj`, the `.wixproj`, the Linux `.proj`, `Directory.Build.props`, `iTerminal.slnx`, the notice generator, `Overrides.txt` and `ThirdPartyNotices.targets`, `Package.wxs`, `build-and-packaging.md`, `runtime-dependencies.md`, and the build and WinGet workflows.
+Read: every `*.csproj`, the `.wixproj`, the Linux `.proj`, `Directory.Build.props`, `global.json`, `iTerminal.slnx`, `Overrides.txt` and `ThirdPartyNotices.targets`, `build-and-packaging.md`, `runtime-dependencies.md`, and the build, release and WinGet workflows.
 
-Run against nuget.org, read-only: `dotnet list iTerminal.slnx package --outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated` (26 PackageReference projects), and `--vulnerable --include-transitive` for `iTerminal.ThirdPartyNotices`, which is not in the solution. The WiX project is skipped by restore (`NU1503`), and `Packaging.Targets` is restored only when `LinuxPackaging` is `true`, so their latest versions stay **unverified**, as does the stable line of `Serilog.Sinks.File`.
+Run against nuget.org, read-only: `dotnet list iTerminal.slnx package --outdated`, `--outdated --include-prerelease`, `--vulnerable --include-transitive` and `--deprecated` (28 projects with package references), and `--vulnerable --include-transitive` for `iTerminal.ThirdPartyNotices`, which is not in the solution. The WiX project is skipped by restore (`NU1503`), and `Packaging.Targets` is restored only when `LinuxPackaging` is `true`, so their latest versions stay **unverified**, as does the stable line of `Serilog.Sinks.File`.
 
-Licence check: `iTerminal/obj/project.assets.json` has the targets `net11.0` and `net11.0/linux-x64`. 94 packages under them carry runtime, native or resource files, every nuspec was in the local cache, and the licence statements are the same as at the fourth pass. The Windows runtime target was not restored here, so the Windows-only natives are **unverified**.
+Licence check: `iTerminal/obj/project.assets.json` has the targets `net11.0` and `net11.0/linux-x64`. 96 packages under them carry runtime, native or resource files (94 at the fifth pass; the two new ones are `NfsSharp.Client` and `NfsSharp.Protocol`, both MIT), and every nuspec was in the local cache. The Windows and macOS runtime targets were not restored here, so the Windows-only and macOS natives are **unverified**; the macOS archives are new since #850.
 
-Not done: no build, no test run, no publish. There is still no `global.json`, `Directory.Packages.props`, `Directory.Build.targets`, `nuget.config` or `.github/dependabot.yml`.
+Not done: no build, no test run, no publish. There is still no `Directory.Packages.props`, `Directory.Build.targets`, `nuget.config` or `.github/dependabot.yml`.
 
 **Summary**
 
-- No package has a known vulnerability, direct or transitive, in any of the 27 projects checked. `imobiledevice-net` is still the only deprecated package (finding 4).
-- Three updates wait: `OpenMcdf` 3.4.0 (held back on purpose, finding 25), and, new since the fourth pass, `Svg.Skia` 5.2.4 and `ZstdSharp.Port` 0.9.1 (finding 63).
-- Licences of the 94 shipped packages are unchanged: 75 MIT, 6 Apache-2.0, 6 licence files (5 MIT texts and SQLite's public-domain notice), one each of MPL-2.0 (`OpenMcdf`), LGPL-3.0-or-later (`SMBLibrary`), BSD-3-Clause (`Snappier`), BSD-2-Clause (`Tomlyn`) and MS-PL (`Svg.Custom`), and two URL-only statements (`K4os.Compression.LZ4`, `iMobileDevice-net`) that `Overrides.txt` covers. No shipped package is under a strong copyleft licence, and every release carries `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt`.
+- No package has a known vulnerability, direct or transitive, in any of the 28 projects checked or in the notice generator. `imobiledevice-net` is still the only deprecated package (finding 4).
+- Two updates wait: `OpenMcdf` 3.4.0 (held back on purpose, finding 25) and, new, `Serilog` 4.4.1 (finding 75). `Svg.Skia` and `ZstdSharp.Port` were taken (finding 63, resolved).
+- Licences of the 96 shipped packages: 77 MIT, 6 Apache-2.0, 6 licence files (5 MIT texts and SQLite's public-domain notice), one each of MPL-2.0 (`OpenMcdf`), LGPL-3.0-or-later (`SMBLibrary`), BSD-3-Clause (`Snappier`), BSD-2-Clause (`Tomlyn`) and MS-PL (`Svg.Custom`), and two URL-only statements (`K4os.Compression.LZ4`, `iMobileDevice-net`) that `Overrides.txt` covers. No shipped package is under a strong copyleft licence, and every release carries `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt`.
+- The SDK is pinned now; what is left of finding 14 is a sentence about `runtime-async`. WiX 7 brings a licence decision for the build: its maintenance-fee EULA is accepted in the project file (finding 75).
+- Four package updates and a toolset major version arrived inside one feature pull request, and the installer build broke on `main` until the next one (finding 75); finding 6's automation would have split them.
 - The audit is not silenced (no `NuGetAuditMode`, `NuGetAuditLevel` or `NoWarn` for `NU1901` to `NU1904` anywhere), but it is not enforced either (finding 6).
-- The copied version lines grew: the test packages are now in up to 14 project files, and the analyzer is in 13 (finding 5).
 
 **Findings**
 
 3. **The log sink is a development pre-release** — **Medium**, kind: dependency.
-   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:35](../../iTerminal.Core/iTerminal.Core.csproj) (`Serilog.Sinks.File` `8.0.0-dev-02318`, there since the first public commit `6a1069a2`). The only use is `.WriteTo.File(path)` in [iTerminal.Core/Logger/Logger.cs:33](../../iTerminal.Core/Logger/Logger.cs).
+   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:36](../../iTerminal.Core/iTerminal.Core.csproj) (`Serilog.Sinks.File` `8.0.0-dev-02318`, there since the first public commit `6a1069a2`). The only use is `.WriteTo.File(path)` in [iTerminal.Core/Logger/Logger.cs:33](../../iTerminal.Core/Logger/Logger.cs). `--include-prerelease` now lists a newer CI build, `8.0.0-nblumhardt-02322`, and still no stable 8.x.
    - **Problem:** every release ships a CI build of the sink that was never published as stable, and `dotnet list --outdated` cannot report a stable update for it because the stable line is below it. The one call used exists in every stable version. Principle: shipped dependencies are stable unless a feature needs otherwise.
-   - **Improvement:** reference the newest stable `Serilog.Sinks.File` (7.x; the exact number was not listed by the commands run, so it is **unverified**) and keep `Serilog` 4.4.0.
+   - **Improvement:** reference the newest stable `Serilog.Sinks.File` (7.x; the exact number was not listed by the commands run, so it is **unverified**) together with `Serilog` 4.4.1 (finding 75).
    - **Effort:** S.
    - **Risk of the change:** a downgrade of a pre-release. The build and `iTerminal.Core.Test` (the `Logger` tests) show any API gap, and NuGet reports NU1605 if another package needs the newer one.
 
 4. **`imobiledevice-net` is deprecated and its Linux native files are never shipped; the warning that says so is silenced** — **Medium**, kind: dependency.
-   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:25](../../iTerminal.Core/iTerminal.Core.csproj); [Directory.Build.props:6](../../Directory.Build.props) (`NETSDK1206` suppressed for the whole solution); [iTerminal.Core/Services/IPhoneDeviceService.cs:39](../../iTerminal.Core/Services/IPhoneDeviceService.cs) (a failure to load shows no devices); [panels-and-drives.md:26](../architecture/panels-and-drives.md) (`iphone://`).
-   - **Problem:** `dotnet list --deprecated` still reports the package as "Legacy" with no alternative. Its native files are for `win-x86`, `win-x64`, `osx-x64` and `ubuntu.16.04-x64` only. .NET 8 and later ignore the Ubuntu identifier, so the Linux packages carry no `libimobiledevice`, and on Linux the `iphone://` drive can only work with a system library of a matching name. The suppressed warning is the build's only signal of that. Whether a system library is picked up was not tried: **unverified**.
+   - **Where:** [iTerminal.Core/iTerminal.Core.csproj:26](../../iTerminal.Core/iTerminal.Core.csproj); [Directory.Build.props:6](../../Directory.Build.props) (`NETSDK1206` suppressed for the whole solution); [iTerminal.Core/Services/IPhoneDeviceService.cs:39](../../iTerminal.Core/Services/IPhoneDeviceService.cs) (a failure to load shows no devices); [panels-and-drives.md:26](../architecture/panels-and-drives.md) (`iphone://`).
+   - **Problem:** `dotnet list --deprecated` still reports the package as "Legacy" with no alternative. Its native files are for `win-x86`, `win-x64`, `osx-x64` and `ubuntu.16.04-x64` only. .NET 8 and later ignore the Ubuntu identifier, so the Linux packages carry no `libimobiledevice`, and on Linux the `iphone://` drive can only work with a system library of a matching name. The new macOS arm64 archive (#850) gets no native file either. The suppressed warning is the build's only signal of that. Whether a system library is picked up was not tried: **unverified**.
    - **Improvement:** decide the platform contract of the iPhone drive first. If it is Windows only (and macOS x64), say so in `panels-and-drives.md`, hide the drive elsewhere through `OperatingSystem` checks, and scope the `NoWarn` to `iTerminal.Core.csproj` with a comment that names the effect. If Linux matters, the replacement needs a maintained binding, which is a new dependency decision for the maintainer.
    - **Effort:** M.
    - **Risk of the change:** hiding the drive changes the drive list on Linux. The drive-selector tests in `iTerminal.Core.Test` and the Places page tests in `iTerminal.Test` show it.
@@ -530,21 +636,21 @@ Not done: no build, no test run, no publish. There is still no `global.json`, `D
    - **Effort:** S.
    - **Risk of the change:** a version bump needs the hash updated in the same edit. A stale hash fails the run before anything is submitted.
 
-5. **No Central Package Management: each version is written in up to fourteen project files** — **Medium**, kind: dependency, consistency.
+5. **No Central Package Management: each version is written in up to fifteen project files** — **Medium**, kind: dependency, consistency.
    - **Where:** there is no `Directory.Packages.props`.
-     - `MSTest.TestFramework` 4.5.3 is in 14 project files; `MSTest.TestAdapter` 4.5.3 and `Microsoft.NET.Test.Sdk` 18.12.0 in 13; `coverlet.collector` 10.1.1 in 11; `Moq` 4.21.0 in 5.
-     - `SonarAnalyzer.CSharp` 10.37.0.15768 is in 13 project files, each with the same `PrivateAssets="all"` line and comment, for example [iConsole/iConsole.csproj:22](../../iConsole/iConsole.csproj). It is the one package that every non-test project shares, which `Directory.Build.props` can hold once with `Condition="'$(IsTestProject)' != 'true'"`.
-     - `Microsoft.Playwright` 1.65.1 is in 3 ([iTerminal.Core/iTerminal.Core.csproj:32](../../iTerminal.Core/iTerminal.Core.csproj), [iTerminal.Core.Test/iTerminal.Core.Test.csproj:26](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj), [iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj:22](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj)), and `Microsoft.Data.Sqlite` 11.0.0 in 2.
+     - `MSTest.TestFramework` 4.5.3 is in 15 project files; `MSTest.TestAdapter` 4.5.3 and `Microsoft.NET.Test.Sdk` 18.12.0 in 14; `coverlet.collector` 10.1.1 in 12; `Moq` 4.21.0 in 6 (each one more than at the fifth pass, from `iTerminal.DevelopmentStudio.Test`).
+     - `SonarAnalyzer.CSharp` 10.37.0.15768 is in 14 project files, each with the same `PrivateAssets="all"` line and comment, for example [iConsole/iConsole.csproj:22](../../iConsole/iConsole.csproj). It is the one package that every non-test project shares, which `Directory.Build.props` can hold once with `Condition="'$(IsTestProject)' != 'true'"`.
+     - `Microsoft.Playwright` 1.65.1 is in 4 ([iTerminal.Core/iTerminal.Core.csproj:33](../../iTerminal.Core/iTerminal.Core.csproj), [iTerminal.Core.Test/iTerminal.Core.Test.csproj:26](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj), [iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj:22](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) and [iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj:22](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj)), and `Microsoft.Data.Sqlite` 11.0.0 in 2.
      - Several `Version="11.0.0"` lines cover the Microsoft packages that move with the runtime.
-     - The WiX version 5.0.2 appears four times in [iTerminal.Installer/iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj), `:31`, `:32` and `:57`.
-   - **Problem:** an update means editing every copy by hand, and a missed copy is silent. The project splits since the third pass added twelve more project files with copied test-package lines, and the analyzer added 13 copies of one line. The Playwright pair matters most: `PlaywrightRuntimeDependency.LibraryVersion()` ([PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs)) installs the driver for the library version, so a test project on another version tests a driver the app never asks for. Principle: one place per decision.
+     - The WiX version 7.0.1 appears four times in [iTerminal.Installer/iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj), `:33`, `:34` and `:59`.
+   - **Problem:** an update means editing every copy by hand, and a missed copy is silent. The Playwright set matters most: `PlaywrightRuntimeDependency.LibraryVersion()` ([PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs)) installs the driver for the library version, so a test project on another version tests a driver the app never asks for. Principle: one place per decision.
    - **Improvement:** add `Directory.Packages.props` with `ManagePackageVersionsCentrally` and one `PackageVersion` per package, and remove the `Version` attributes from the `PackageReference` items. Keep the WiX SDK version in one MSBuild property used by both `Import` elements and the two extensions. `Packaging.Targets` can stay conditional.
-   - **Effort:** M (about 27 project files, mechanical); S for the analyzer alone in `Directory.Build.props`.
+   - **Effort:** M (about 29 project files, mechanical); S for the analyzer alone in `Directory.Build.props`.
    - **Risk of the change:** restore resolves exactly as before if the versions are copied as they are; `dotnet list package --include-transitive` before and after must match. Build and run all test projects; the Windows job checks the installer.
 
 6. **Restore has no guard rails: no lock files, no audit gate, no update automation, no source mapping** — **Medium**, kind: dependency.
    - **Where:** no `packages.lock.json`; no `NuGetAuditMode`, `NuGetAuditLevel` or `WarningsAsErrors` for `NU1901`–`NU1904` in any project file; no `nuget.config`; no `.github/dependabot.yml`. The build workflows restore from the default feed ([.github/workflows/build.yml:32](../../.github/workflows/build.yml)).
-   - **Problem:** today `--vulnerable --include-transitive` is clean, but nothing makes a future advisory fail a pull request: the SDK's audit only warns. Without lock files a release build can resolve a different transitive set from the one tested. Without package source mapping, any feed added later is searched for every package. Principle: explicit contracts for the build.
+   - **Problem:** today `--vulnerable --include-transitive` is clean, but nothing makes a future advisory fail a pull request: the SDK's audit only warns. Without lock files a release build can resolve a different transitive set from the one tested. Without package source mapping, any feed added later is searched for every package. Without update automation, updates arrive by hand inside feature work, as in #880 (finding 75). Principle: explicit contracts for the build.
    - **Improvement:**
      - in `Directory.Build.props`, set `NuGetAuditMode` to `all` and turn `NU1903` and `NU1904` (high and critical) into errors;
      - add `RestorePackagesWithLockFile`, with `--locked-mode` in the workflows;
@@ -559,39 +665,50 @@ Not done: no build, no test run, no publish. There is still no `global.json`, `D
      - [PowerShellRuntimeDependency.cs:24](../../iTerminal.Core/Services/RuntimeDependencies/PowerShellRuntimeDependency.cs) and `:84`: `Built` 7.7.0, any 7.x;
      - [WhisperRuntimeDependency.cs:29](../../iTerminal.Core/Services/RuntimeDependencies/WhisperRuntimeDependency.cs): pinned URL, size and SHA-256;
      - [PlaywrightRuntimeDependency.cs:70](../../iTerminal.Core/Services/RuntimeDependencies/PlaywrightRuntimeDependency.cs): the library's own version, NuGet SHA-512;
-     - the package-manager tools (git, ffmpeg, yt-dlp, rar), [runtime-dependencies.md:5](../architecture/runtime-dependencies.md) to `:22`.
-   - **Problem:** for Ollama and PowerShell, what a user installs depends on the day: the newest release of the line, checked only against the digest GitHub records next to the file. A release cannot say which version it was tested with, and one compromised account changes the file and its digest together (security overview, item 27). Principle: explicit contracts and reproducibility. The Playwright and Whisper policies are the sound ones.
+     - the package-manager tools (git, ffmpeg, yt-dlp, rar), [runtime-dependencies.md:5](../architecture/runtime-dependencies.md) to `:22`;
+     - new since the fifth pass, not a runtime dependency but the same policy question: the studio's SDK manager installs .NET SDKs and JDKs that the user picks, each checked against the digest its own feed lists ([runtime-dependencies.md:24](../architecture/runtime-dependencies.md)).
+   - **Problem:** for Ollama and PowerShell, what a user installs depends on the day: the newest release of the line, checked only against the digest GitHub records next to the file. A release cannot say which version it was tested with, and one compromised account changes the file and its digest together (security overview, item 27). The SDK manager has the same "digest from the same place as the file" property, which is acceptable for a list the user chooses from. Principle: explicit contracts and reproducibility. The Playwright and Whisper policies are the sound ones.
    - **Improvement:** give `OllamaRuntimeDependency` and `PowerShellRuntimeDependency` a pinned default, installed by default: a version plus the SHA-256 of each platform asset, verified once by a real download as for Whisper. Keep "newer on the same line" as an offered update that the user accepts. Put the pins of all four downloaded dependencies in one internal `RuntimeDependencyPins` class.
    - **Effort:** M.
    - **Risk of the change:** a wrong pinned hash refuses the install; `VerifiedDownload` already deletes a mismatch. The `*RuntimeDependencyTest` classes fake the feeds and cover the line rule.
 
 9. **`Microsoft.FeatureManagement` is referenced and never used** — **Low**, kind: dependency.
-   - **Where:** [iConsole/iConsole.csproj:17](../../iConsole/iConsole.csproj), one of only two packages `iConsole` references. The only feature flag is read as plain configuration in [iConsole.Inputs.Windows/Extensions/BuilderExtension.cs:27](../../iConsole.Inputs.Windows/Extensions/BuilderExtension.cs). No source file uses the `Microsoft.FeatureManagement` namespace, `AddFeatureManagement` or `IFeatureManager`.
-   - **Problem:** every consumer of `iConsole` restores and ships the package for nothing, and that now includes the three media projects and the game engines. Principle: no unused dependencies.
+   - **Where:** [iConsole/iConsole.csproj:17](../../iConsole/iConsole.csproj), one of only two packages `iConsole` references. The only feature flag is read as plain configuration in [iConsole.Inputs.Windows/Extensions/BuilderExtension.cs:27](../../iConsole.Inputs.Windows/Extensions/BuilderExtension.cs). No source file uses the `Microsoft.FeatureManagement` namespace, `AddFeatureManagement` or `IFeatureManager` (checked again on 2026-11-29).
+   - **Problem:** every consumer of `iConsole` restores and ships the package for nothing, and that now includes the three media projects, the game engines and the studio. Principle: no unused dependencies.
    - **Improvement:** remove the reference. Keep the `FeatureManagement` section name in `appSettings.json`, so existing settings still apply.
    - **Effort:** S.
    - **Risk of the change:** a transitive package it brought may be needed elsewhere; the build shows a missing type. `BuilderExtensionCoverageTest` covers the flag.
 
-14. **The SDK floats, and a compiler feature is switched on for every project without a note in the architecture pages** — **Low**, kind: dependency, documentation.
-    - **Where:** no `global.json`; the build workflow installs `11.0.x` ([.github/workflows/build.yml:32](../../.github/workflows/build.yml) and `:146`); [Directory.Build.props:8](../../Directory.Build.props) (`runtime-async=on`).
-    - **Problem:** a new SDK feature band changes analyzers and the compiler under the same commit, so a red build on `main` can come from the runner image, not the code. `runtime-async` changes how every async method runs (stack traces, profiler output, the `Job` and `TaskManager` behaviour the threading rules rely on), yet no page in `Documentation/architecture/` mentions it. Whether the current SDK still needs the switch was not checked: **unverified**.
-    - **Improvement:** add a `global.json` with `"version": "11.0.100"` and `"rollForward": "latestPatch"`. Add one paragraph in `ui-framework.md` (threading) that says runtime async is on, why, and how to turn it off for a diagnosis.
-    - **Effort:** S.
-    - **Risk of the change:** a machine without that feature band fails to build until it installs it; the error says which version.
+75. **Package and toolset updates arrive inside feature pull requests: WiX 7 and its maintenance-fee EULA came with a studio change, and `Serilog` 4.4.1 waits** — **Low**, kind: dependency.
+   - **Where:**
+     - #880 (`619ece9d`, "Development studio: context hot key bar, settings dialog, Ctrl+W close") also updated `SkiaSharp`, `Svg.Skia`, `NfsSharp.Client` and `ZstdSharp.Port` and moved the installer from WiX 5.0.2 to 7.0.1 ([iTerminal.Installer.wixproj:20](../../iTerminal.Installer/iTerminal.Installer.wixproj)). The Windows job then failed with `WIX7015` until #882 added `<AcceptEula>wix7</AcceptEula>` (`:24`), whose comment links the Open Source Maintenance Fee page; that commit's message says the page asks for the fee to be paid before accepting.
+     - `Serilog` 4.4.0 in [iTerminal.Core.csproj:35](../../iTerminal.Core/iTerminal.Core.csproj); `--outdated` lists 4.4.1 (a patch, no advisory; 68 files use the namespace).
+   - **Problem:** a feature pull request that also changes a shipped native library and the installer's toolset major version cannot be reverted for one reason without the other, and a red `main` from the toolset looks like a studio regression. Accepting a EULA in the build is a licence decision for the maintainer, not a build fix, and it is recorded only in a comment and a commit message. WiX is build-only and ships nothing, so this is Low. Principle: one reason per update, explicit contracts for the release.
+   - **Improvement:** record the WiX decision in `build-and-packaging.md` (WiX 7 is under the OSMF EULA; whether the fee applies to this project is the maintainer's call, and who decided). Take `Serilog` 4.4.1 in its own pull request together with finding 3. From now on, one package or toolset per pull request until finding 6's Dependabot does it.
+   - **Effort:** S.
+   - **Risk of the change:** `Serilog` 4.4.1 is a patch; `iTerminal.Core.Test` (the `Logger` tests) covers it. The WiX part is text only.
 
-15. **The packaging files and pages disagree on the default version, the licence page and arm64** — **Low**, kind: documentation.
+14. **A compiler feature is switched on for every project without a note in the architecture pages** — **Low**, kind: documentation.
+    - **Status:** the SDK half of this finding is done: #887 added `global.json` with `11.0.100` and `rollForward` `latestFeature` (the finding asked for `latestPatch`; `latestFeature` lets a newer feature band in, which is the maintainer's choice), the workflows read it, and `Tools/ensure-sdk.sh` and `.ps1` install a missing SDK.
+    - **Where:** [Directory.Build.props:8](../../Directory.Build.props) (`runtime-async=on`). No page in `Documentation/architecture/` mentions it, and `build-and-packaging.md` does not mention `global.json` either (finding 41).
+    - **Problem:** `runtime-async` changes how every async method runs (stack traces, profiler output, the `Job` and `TaskManager` behaviour the threading rules rely on), and a developer who reads a strange stack trace has no page that says why. Whether the current SDK still needs the switch was not checked: **unverified**.
+    - **Improvement:** add one paragraph in `ui-framework.md` (threading) that says runtime async is on, why, and how to turn it off for a diagnosis, and one line in `build-and-packaging.md` on `global.json`.
+    - **Effort:** S.
+    - **Risk of the change:** none (text only).
+
+15. **The packaging files and pages disagree on the default version, the licence page, arm64 and macOS** — **Low**, kind: documentation.
     - **Where:**
       - The default version: [Directory.Build.props:4](../../Directory.Build.props) (`0.0.0.0`); [iTerminal.Installer/iTerminal.Installer.wixproj:22](../../iTerminal.Installer/iTerminal.Installer.wixproj) and [iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj:27](../../iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj) (`1.0.0`); [build-and-packaging.md:10](../architecture/build-and-packaging.md) ("default `1.0.0`").
-      - The licence: [Package.wxs:37](../../iTerminal.Installer/Package.wxs) says "the repository has no licence text", while [build-and-packaging.md:12](../architecture/build-and-packaging.md) says the `LICENSE` file is MIT.
+      - The licence: [Package.wxs:38](../../iTerminal.Installer/Package.wxs) says "the repository has no licence text", while [build-and-packaging.md:12](../architecture/build-and-packaging.md) says the `LICENSE` file is MIT.
       - arm64: [build-and-packaging.md:58](../architecture/build-and-packaging.md) says "`linux-arm64` is mapped but has not been built here", while the release workflow builds it.
-      - Fixed since the third pass: the RPM licence field is now `MIT` ([iTerminal.Packaging.Linux.proj:30](../../iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj)).
-    - **Problem:** three defaults for one number, and two sentences that are no longer true. Releases always pass `-p:Version`, so only local builds and readers are affected.
-    - **Improvement:** keep the default in `Directory.Build.props` only, give the Linux `.proj` (not an SDK project) the same `0.0.0.0`, correct the `Package.wxs` comment, and correct the two sentences in `build-and-packaging.md`.
+      - macOS: the release workflow publishes `osx-arm64` and `osx-x64` archives since #850 ([release.yml:125](../../.github/workflows/release.yml)); `build-and-packaging.md` does not name them.
+    - **Problem:** three defaults for one number, two sentences that are no longer true, and one release form the page does not list. Releases always pass `-p:Version`, so only local builds and readers are affected.
+    - **Improvement:** keep the default in `Directory.Build.props` only, give the Linux `.proj` (not an SDK project) the same `0.0.0.0`, correct the `Package.wxs` comment, correct the two sentences, and add the macOS archives to `build-and-packaging.md`.
     - **Effort:** S.
     - **Risk of the change:** a local `.deb` built without `-p:Version` gets version `0.0.0.0`, which dpkg accepts.
 
-25. **`OpenMcdf` is held at 3.3.0 for a known defect that is recorded only in a commit message** — **Low**, kind: dependency, documentation.
-    - **Where:** [iConsole.Formats/iConsole.Formats.csproj:21](../../iConsole.Formats/iConsole.Formats.csproj) has no comment, while the references beside it each have one. The reason is in the message of `74982a77` (#777): 3.4.0 throws "Commit or revert the changes to a transacted storage before consolidating it" when the `.msg` and legacy Office readers dispose their read-only storage. `dotnet list --outdated` still reports 3.4.0 as the latest.
+25. **`OpenMcdf` is held at 3.3.0 for a known defect that is recorded only in commit messages** — **Low**, kind: dependency, documentation.
+    - **Where:** [iConsole.Formats/iConsole.Formats.csproj:21](../../iConsole.Formats/iConsole.Formats.csproj) has no comment, while the references beside it each have one. The reason is in the message of `74982a77` (#777): 3.4.0 throws "Commit or revert the changes to a transacted storage before consolidating it" when the `.msg` and legacy Office readers dispose their read-only storage. #880's message says it again ("3.4.0 breaks MSG reading"). `dotnet list --outdated` still reports 3.4.0 as the latest.
     - **Problem:** the next update pass, by hand or by automation (finding 6), sees an outdated package and no reason not to take it. Principle: a pin says why.
     - **Improvement:** add an XML comment above the reference with the error text, the two readers, and the condition for lifting the pin: a release after 3.4.0 that disposes a read-only storage without committing, checked with the `.msg`, `.doc`, `.xls` and `.ppt` fixtures.
     - **Effort:** S.
@@ -608,17 +725,10 @@ Not done: no build, no test run, no publish. There is still no `global.json`, `D
     - **Effort:** S.
     - **Risk of the change:** a release fails on a new package with no licence statement until its override line is added, which is the intent.
 
-63. **Two updates wait: `Svg.Skia` 5.2.4 (a patch) and `ZstdSharp.Port` 0.9.1 (a minor release of a 0.x library)** — **Low**, kind: dependency.
-    - **Where:** [iConsole.Formats/iConsole.Formats.csproj:25](../../iConsole.Formats/iConsole.Formats.csproj) (`Svg.Skia` 5.2.3; used in [SvgVideoDecoder.cs](../../iConsole.Media.Video/SvgVideoDecoder.cs) and `FileToTextConverterService`) and [iTerminal.Core/iTerminal.Core.csproj:42](../../iTerminal.Core/iTerminal.Core.csproj) (`ZstdSharp.Port` 0.8.8; `DecompressionStream` in [ArchiveExtractionService.cs:279](../../iTerminal.Core/Services/Archives/ArchiveExtractionService.cs), [ArchiveDriveService.cs:270](../../iTerminal.Core/Services/Archives/ArchiveDriveService.cs) and [ReleaseArchive.cs:49](../../iTerminal.Core/Services/RuntimeDependencies/ReleaseArchive.cs), and `CompressionStream` in one test). Both were reported by `--outdated`; neither has an advisory.
-    - **Problem:** `ZstdSharp.Port` is below 1.0, so a minor release may change its API under semantic versioning, and it reads release archives in the self-update path, where a regression blocks updates. `Svg.Skia` moves with `SkiaSharp` and `Svg.Custom` (MS-PL); a patch is low risk but changes a shipped binary and the notice file. Principle: keep shipped dependencies current, one reason per update.
-    - **Improvement:** two separate pull requests. `Svg.Skia` 5.2.4: check that it does not raise the `SkiaSharp` floor above 4.157.0 (`dotnet list package --include-transitive` before and after) and run `iConsole.Media.Video.Test` and `iConsole.Formats.Test`. `ZstdSharp.Port` 0.9.1: read its release notes for `DecompressionStream` changes, then run the archive tests (`ArchiveExtractionServiceTest`, `ArchiveDriveServiceTest`) and `OllamaRuntimeDependencyTest`, which compresses with it. With finding 6's Dependabot both would arrive on their own.
-    - **Effort:** S each.
-    - **Risk of the change:** a changed decoder default in `ZstdSharp.Port`; the archive tests with `.tar.zst` fixtures show it. The release-archive reader is covered through `OllamaRuntimeDependencyTest` and `PowerShellRuntimeDependencyTest`.
-
 **Package table**
 
-- "Used by" is the number of source files, in all projects with tests included, that have a `using` of the package's namespace. "native" means the package carries native files only; "build only" means a package used by the build.
-- "Latest" is the latest stable version on nuget.org on 2026-11-24, from `dotnet list --outdated`, which reported updates for `OpenMcdf`, `Svg.Skia` and `ZstdSharp.Port` only.
+- "Used by" is the number of source files, in all projects with tests included, that have a `using` of the package's namespace (counted with `git grep` on 2026-11-29). "native" means the package carries native files only; "build only" means a package used by the build.
+- "Latest" is the latest stable version on nuget.org on 2026-11-29, from `dotnet list --outdated`, which reported updates for `OpenMcdf` and `Serilog` only.
 - "Licence" is the nuspec's statement, and `—` for a build-only or test-only package.
 - "Advisories" is the result of `--vulnerable --include-transitive`.
 
@@ -632,23 +742,24 @@ Not done: no build, no test run, no publish. There is still no `global.json`, `D
 | DocumentFormat.OpenXml | iConsole.Formats | 3.5.1 | 3.5.1 | No | MIT | none | 5 | Keep |
 | OpenMcdf | iConsole.Formats | 3.3.0 | 3.4.0 | No | MPL-2.0 | none | 3 | Hold, write the reason down (finding 25) |
 | PdfPig | iConsole.Formats | 0.1.16 | 0.1.16 | No | Apache-2.0 | none | 1 | Keep |
-| SkiaSharp | iConsole.Formats | 4.157.0 | 4.157.0 | No | MIT | none | 20 | Keep |
-| SkiaSharp.NativeAssets.Linux.NoDependencies | iConsole.Formats | 4.157.0 | 4.157.0 | No | MIT | none | native | Keep with SkiaSharp |
-| Svg.Skia | iConsole.Formats | 5.2.3 | 5.2.4 | No | MIT | none | 1 | Update (finding 63) |
+| SkiaSharp | iConsole.Formats | 4.158.0 | 4.158.0 | No | MIT | none | 19 | Keep (updated in #880) |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | iConsole.Formats | 4.158.0 | 4.158.0 | No | MIT | none | native | Keep with SkiaSharp |
+| Svg.Skia | iConsole.Formats | 5.2.4 | 5.2.4 | No | MIT | none | 1 | Keep (updated in #880; finding 63 resolved) |
 | System.Security.Cryptography.Pkcs | iConsole.Formats | 11.0.0 | 11.0.0 | No | MIT | none | 5 | Keep |
 | Tomlyn | iConsole.Formats | 2.11.1 | 2.11.1 | No | BSD-2-Clause | none | 2 | Keep |
 | YamlDotNet | iConsole.Formats | 18.1.0 | 18.1.0 | No | MIT | none | 2 | Keep |
-| PureHDF | iConsole.Formats | 2.2.0 | 2.2.0 | No | MIT | none | 2 | Keep; watch the 3.0 line |
+| PureHDF | iConsole.Formats | 2.2.0 | 2.2.0 | No | MIT | none | 2 | Keep; 3.0.0-beta.1 exists, watch it |
 | Parquet.Net | iConsole.Formats | 6.1.0 | 6.1.0 | No | MIT | none | 3 | Keep |
-| Microsoft.Data.Sqlite | iConsole.Formats, iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 12 | Keep in both (the comment says why); centralize (finding 5) |
-| NLayer | iConsole.Media.Audio | 3.0.1 | 3.0.1 | No | MIT | none | 1 | Keep (moved in #792) |
-| Whisper.net | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT (licence file) | none | 1 | Keep (moved in #797) |
+| Microsoft.Data.Sqlite | iConsole.Formats, iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 13 | Keep in both (the comment says why); centralize (finding 5) |
+| NLayer | iConsole.Media.Audio | 3.0.1 | 3.0.1 | No | MIT | none | 1 | Keep |
+| Whisper.net | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT (licence file) | none | 1 | Keep |
 | Whisper.net.Runtime | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT | none | native | Keep |
 | System.CommandLine | iTerminal.Core | 3.0.0 | 3.0.0 | No | MIT | none | 1 | Keep |
 | FluentFTP | iTerminal.Core | 55.1.0 | 55.1.0 | No | MIT | none | 2 | Keep |
+| NfsSharp.Client | iTerminal.Core | 1.4.0 | 1.4.0 | No | MIT | none | 2 | Keep (new in #856; a small project, so watch its releases) |
 | Microsoft.AspNetCore.DataProtection | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 2 | Optional drop (brought by .Extensions) |
 | Microsoft.AspNetCore.DataProtection.Extensions | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 2 | Keep |
-| Microsoft.EntityFrameworkCore | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 35 | Keep |
+| Microsoft.EntityFrameworkCore | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 40 | Keep |
 | Microsoft.EntityFrameworkCore.Sqlite | iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | provider of EF | Keep |
 | Microsoft.Extensions.AI | iTerminal.Core | 11.0.1 | 11.0.1 | No | MIT | none | 15 | Keep |
 | Microsoft.Extensions.AI.OpenAI | iTerminal.Core | 11.0.1 | 11.0.1 | No | MIT | none | with Microsoft.Extensions.AI | Keep |
@@ -656,50 +767,51 @@ Not done: no build, no test run, no publish. There is still no `global.json`, `D
 | Microsoft.Mxc.Sdk | iTerminal.Core | 1.1.0 | 1.1.0 | No | MIT (licence file) | none | 2 | Keep |
 | Microsoft.Playwright | iTerminal.Core | 1.65.1 | 1.65.1 | No | MIT | none | 2 | Keep (also used by iTerminal.Widgets, transitively) |
 | MonoTorrent | iTerminal.Core | 3.0.2 | 3.0.2 | No | MIT (licence file) | none | 1 | Keep |
-| Serilog | iTerminal.Core | 4.4.0 | 4.4.0 | No | Apache-2.0 | none | 61 | Keep |
+| Serilog | iTerminal.Core | 4.4.0 | 4.4.1 | No | Apache-2.0 | none | 68 | Update with finding 3 (finding 75) |
 | Serilog.Sinks.File | iTerminal.Core | 8.0.0-dev-02318 | stable 7.x (unverified) | Yes (to stable) | Apache-2.0 | none | 1 | Move to stable (finding 3) |
 | SharpZipLib | iTerminal.Core | 1.4.2 | 1.4.2 | No | MIT | none | 10 | Keep |
 | SMBLibrary | iTerminal.Core | 1.5.8.1 | 1.5.8.1 | No | LGPL-3.0-or-later | none | 2 | Keep; notice shipped since #789 |
-| SSH.NET | iTerminal.Core | 2026.0.1 | 2026.0.1 | No | MIT | none | 1 | Keep; the SSH commands are quoted (finding 30, resolved) |
-| ZstdSharp.Port | iTerminal.Core | 0.8.8 | 0.9.1 | Possibly (0.x minor) | MIT | none | 3 | Update after the release notes (finding 63) |
+| SSH.NET | iTerminal.Core | 2026.0.1 | 2026.0.1 | No | MIT | none | 1 | Keep |
+| ZstdSharp.Port | iTerminal.Core | 0.9.1 | 0.9.1 | No | MIT | none | 3 | Keep (updated in #880; finding 63 resolved) |
 | Packaging.Targets | iTerminal (Linux packaging only) | 0.1.232 | unverified | Unknown | — | not checked | build only | Check by hand |
-| WixToolset.Sdk, .UI.wixext, .Util.wixext | iTerminal.Installer | 5.0.2 | unverified | Unknown | — | not checked | build only | Check by hand; one version property (finding 5) |
-| SonarAnalyzer.CSharp | 13 non-test project files | 10.37.0.15768 | 10.37.0.15768 | No | — | none | build only | Keep; one line in `Directory.Build.props` (finding 5) |
-| MSTest.TestFramework | 14 project files | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
-| MSTest.TestAdapter | 13 test projects | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
-| Microsoft.NET.Test.Sdk | 13 test projects | 18.12.0 | 18.12.0 | No | — | none | all tests | Keep; centralize (finding 5) |
-| coverlet.collector | 11 test projects | 10.1.1 | 10.1.1 | No | — | none | coverage | Keep |
-| Moq | iConsole.Test.Core, iConsole.Test, iConsole.Formats.Test, iTerminal.Core.Test, iTerminal.Widgets.Test | 4.21.0 | 4.21.0 | No | — | none | 548 | Keep |
+| WixToolset.Sdk, .UI.wixext, .Util.wixext | iTerminal.Installer | 7.0.1 | unverified | Yes (5 to 7, in #880) | — | not checked | build only | Record the EULA decision (finding 75); one version property (finding 5) |
+| SonarAnalyzer.CSharp | 14 non-test project files | 10.37.0.15768 | 10.37.0.15768 | No | — | none | build only | Keep; one line in `Directory.Build.props` (finding 5) |
+| MSTest.TestFramework | 15 project files | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
+| MSTest.TestAdapter | 14 test projects | 4.5.3 | 4.5.3 | No | — | none | all tests | Keep; centralize (finding 5) |
+| Microsoft.NET.Test.Sdk | 14 test projects | 18.12.0 | 18.12.0 | No | — | none | all tests | Keep; centralize (finding 5) |
+| coverlet.collector | 12 test projects | 10.1.1 | 10.1.1 | No | — | none | coverage | Keep |
+| Moq | 6 test projects | 4.21.0 | 4.21.0 | No | — | none | 558 | Keep |
 | ZXing.Net | iConsole.Test | 0.16.11 | 0.16.11 | No | — | none | 1 | Keep |
 | Reqnroll.MSTest | iTerminal.Specifications.Test | 3.3.4 | 3.3.4 | No | — | none | 75 | Keep |
-| Microsoft.Playwright | iTerminal.Core.Test, iTerminal.Widgets.Test | 1.65.1 | 1.65.1 | No | — | none | test helper | Same version as Core (finding 5) |
+| Microsoft.Playwright | iTerminal.Core.Test, iTerminal.Widgets.Test, iTerminal.DevelopmentStudio.Test | 1.65.1 | 1.65.1 | No | — | none | test helper | Same version as Core (finding 5) |
 
-Which check found what: the vulnerability check found no advisory for any package. The outdated check named `OpenMcdf`, `Svg.Skia` and `ZstdSharp.Port`. The licence check found the LGPL, MPL-2.0 and URL-only statements in the table and the summary. `imobiledevice-net` was named by both the deprecation check and the licence check (URL only).
+Which check found what: the vulnerability check found no advisory for any package. The outdated check named `OpenMcdf` and `Serilog`; with `--include-prerelease` it also listed pre-releases of `Parquet.Net`, `PdfPig`, `PureHDF`, `SkiaSharp`, `Whisper.net`, `MonoTorrent` and `Serilog.Sinks.File`, none of which is a reason to move. The licence check found the LGPL, MPL-2.0 and URL-only statements in the table and the summary, and the two new MIT packages of NFS. `imobiledevice-net` was named by both the deprecation check and the licence check (URL only). The WiX EULA was found by reading the project file, not by a check.
 
 **What works well**
 
 - Since #789 every installable form carries `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt`, generated per runtime from `project.assets.json` and the nuspecs, with hand-checked overrides that name their source.
-- The Playwright pair is on one version (1.65.1 in both projects), so the driver the tests use is the one the app installs. The library is shipped and its 130 MB driver is not ([iTerminal.Core/iTerminal.Core.csproj:27](../../iTerminal.Core/iTerminal.Core.csproj)).
+- `global.json` and the workflows now agree on the SDK, and a missing SDK has a script that installs it (#887).
+- The Playwright references are on one version (1.65.1 in all four projects), so the driver the tests use is the one the app installs. The library is shipped and its 130 MB driver is not ([iTerminal.Core/iTerminal.Core.csproj:28](../../iTerminal.Core/iTerminal.Core.csproj)).
 - The Whisper model is pinned by commit URL, size and SHA-256 and written through `VerifiedDownload`, and every GitHub download refuses an asset without a published digest ([GitHubReleaseFeed.cs:39](../../iTerminal.Core/Services/RuntimeDependencies/GitHubReleaseFeed.cs)).
-- The native-heavy packages have one owner each, and each project file says why: `iConsole.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer. Since #805, `iTerminal.Core.csproj` says in a comment that SkiaSharp and Svg.Skia arrive through those projects.
-- Non-free and large tools (rar, unrar, 7-Zip, ffmpeg, git, yt-dlp) are left to the system package manager and never bundled.
+- The native-heavy packages have one owner each, and each project file says why: `iConsole.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer. The studio added no package at all.
+- Non-free and large tools (rar, unrar, 7-Zip, ffmpeg, git, yt-dlp) and the studio's tools (`csharp-ls`, `netcoredbg`, `debugpy`) are left to the user or the system package manager and never bundled.
 - Every project targets `net11.0`, and the Microsoft packages that move with the runtime are on 11.0.0 or its first patch.
 
 **Research cross-reference**
 
 - Security overview, item 27 (TUF signed metadata for self-update): confirmed, and finding 7 extends the same weakness to the Ollama and PowerShell downloads.
 - Security overview, "security-tools 3.6" (OSV package check): finding 6 is the same check for iTerminal's own build.
-- No research document covers the release workflows; findings 29 and 40 are the items on that pipeline.
+- No research document covers the release workflows; findings 29, 40 and 75 are the items on that pipeline.
 
 **Suggested order**
 
-1. Quick wins, no dependencies: findings 9, 25, 29, 3, 40, 14 and 15; finding 63, one package per pull request.
+1. Quick wins, no dependencies: findings 9, 25, 29, 40, 14 and 15; findings 3 and 75 together (the log packages), and the WiX note of finding 75.
 2. Finding 5 (Central Package Management; the analyzer line in `Directory.Build.props` can go first on its own), then finding 6 (audit, lock files, source mapping, Dependabot with the `OpenMcdf` ignore).
 3. Finding 4 (the iPhone drive's platform contract) and finding 7 (pinned runtime downloads), which need a decision from the maintainer first.
 
 ## Duplication and refactoring
 
-Reviewed on 2026-11-22, scope "Duplication and refactoring" (asked for by name), on branch `feature/ai-panel-tools-more-operations` at commit `cf844281`. No review branch was cut, because the branch is not `main`. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). Two findings gained copies in this pass (42: the `PATH` updates; 43: the command-line fallback), finding 44 lost two unused copies (#840), and finding 45 has a better target since #835 (`FormPanel`).
+Reviewed on 2026-11-22, scope "Duplication and refactoring" (asked for by name), on branch `feature/ai-panel-tools-more-operations` at commit `cf844281`. No review branch was cut, because the branch is not `main`. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). Two findings gained copies in this pass (42: the `PATH` updates; 43: the command-line fallback), finding 44 lost two unused copies (#840), and finding 45 has a better target since #835 (`FormPanel`). Re-checked on 2026-11-29 at `6e467c64` in the whole-repository pass: the open findings still hold, finding 48 gained a seventh copy in the studio, and findings 66, 70, 71 and 73 were added (the studio's dialog, its two runners and two transports, and the test settings fakes).
 
 Read: `CLAUDE.md`; `ui-framework.md`, `runtime-dependencies.md` and `testing.md`; the design-features, profiling and security overviews and the earlier sections of this document. In the source: the runtime-dependency classes, `SystemPackageInstallPlan`, `ExternalProcessRunner` and `IExternalProcessRunner`, `GitService`, `PackageManagerProcess` and `DefenderScanService`; the dialogs that hand-paint their rows (Contacts, Environment Variables, Online Radio, To-Do, Calendar, Mail, Password Manager, Remote Connections, Workspaces, Access Control, Print, Scanner, Streams, Torrents); `SplitPaneDialog`; `TextWidth`, `StringHelper`, `FileSizeHelper`, `TextEncodings`, `ProgressGroup`, `StreamCopyHelper` and `UrlPath`; `WeatherJob` and `OpenMeteoForecastProvider`; the settings-backed JSON stores; the stream-copy loops of the drive services; and the new AI panel tools.
 
@@ -713,7 +825,8 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
   - the F3 viewer, the file comparison and the document index decode the same file differently (finding 46).
 - In most cases the helper already exists and the copies do not use it: `TextWidth.Fit`, `ProgressGroup.FormatDuration`, `StreamCopyHelper`, `SystemPackageInstallPlan`, `IExternalProcessRunner`, `UrlPath.Child`. The cheapest fixes point copies at the helper that is already there.
 - The largest families are hand-copied dialogs: 14 copies of the same 14-line `Put` (finding 44), and three record-manager dialogs written three times (finding 45).
-- No finding is High. None loses data or causes a race, and each refactoring can be done one behaviour-preserving step at a time.
+- New on 2026-11-29, in the Development studio: two process runners (finding 70) and two JSON-RPC transports (finding 71) one copy apart with drift, and one dialog class that holds the whole studio (finding 66). In the tests, 15 settings fakes, of which the shared one ignores stored booleans (finding 73).
+- No finding in this section is High. None loses data, and each refactoring can be done one behaviour-preserving step at a time; the run lifecycle copied five times in the studio, which does race, is finding 67 in "Threading and state".
 - Strong parts: the remote content models, the cloud services and the split-pane dialogs each share one base class. The AI panel tools added on this branch reuse the properties, checksum and search services instead of copying them.
 
 **Findings**
@@ -749,7 +862,7 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 43. **Nine hand-written process runs beside `IExternalProcessRunner` differ on UTF-8, standard input and cancellation** — **Medium**, kind: duplication, consistency, testability.
     - **Where:**
       - The shared runner: [ExternalProcessRunner.cs:12](../../iTerminal.Core/Services/Processes/ExternalProcessRunner.cs). It drains both pipes, reads UTF-8 (`:143`), kills the process tree on its 30 s timeout, and rethrows when the caller cancels (`:66`). It is injected in 30 files.
-      - [GitService.cs:461](../../iTerminal.Core/Services/Git/GitService.cs) (the Git client dialog) is the same method again, down to `GIT_TERMINAL_PROMPT` (`:479`) and the 30 s timeout. It sets no output encoding, and it returns "git command timed out" when the caller cancels (`:498` to `:503`). The git drive beside it uses the shared runner. Because `GitService` builds its process itself, its 13 tests need a real git (`GitServiceTest`).
+      - [GitService.cs:462](../../iTerminal.Core/Services/Git/GitService.cs) (the Git client dialog) is the same method again, down to `GIT_TERMINAL_PROMPT` (`:480`) and the 30 s timeout. It sets no output encoding, and it returns "git command timed out" when the caller cancels (`:499` to `:504`). The git drive beside it uses the shared runner. Because `GitService` builds its process itself, its 13 tests need a real git (`GitServiceTest`).
       - [PackageManagerProcess.cs:23](../../iTerminal.Core/Services/PackageManager/PackageManagerProcess.cs): the same again with a timeout parameter, and the same "timed out" answer for a cancellation (`:53` to `:58`). It has 7 callers (apt, WinGet, yt-dlp).
       - Five version probes with a 5 s timeout: [GitRuntimeDependency.cs:225](../../iTerminal.Core/Services/RuntimeDependencies/GitRuntimeDependency.cs), [FfmpegRuntimeDependency.cs:255](../../iTerminal.Core/Services/RuntimeDependencies/FfmpegRuntimeDependency.cs), [SystemToolRuntimeDependency.cs:206](../../iTerminal.Core/Services/RuntimeDependencies/SystemToolRuntimeDependency.cs), [PowerShellRuntimeDependency.cs:329](../../iTerminal.Core/Services/RuntimeDependencies/PowerShellRuntimeDependency.cs), and [OllamaRuntimeDependency.cs:257](../../iTerminal.Core/Services/RuntimeDependencies/OllamaRuntimeDependency.cs), which blocks in `WaitForExit(3000)` with no token. The git and ffmpeg probes redirect standard error but never read it.
       - [DefenderScanService.cs:55](../../iTerminal.Core/Services/Defender/DefenderScanService.cs): the same capture without a timeout.
@@ -785,7 +898,7 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 44. **Fourteen dialogs carry the same private `Put`, and about 24 private clip helpers sit beside `TextWidth.Fit`** — **Medium**, kind: duplication, consistency.
     - **Where:**
       - `private void Put(IBuffer buffer, int x, int y, int width, string text, Color foreground, Color background)`, which writes one row inside the border. Compared by hash, four variants:
-        - byte-identical in 8 dialogs: [AccessControlDialog.cs:920](../../iTerminal.Core/Dialogs/AccessControlDialog.cs), [ContactManagerDialog.cs:647](../../iTerminal.Core/Dialogs/Contacts/ContactManagerDialog.cs), [EnvironmentVariablesDialog.cs:916](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs), [MailDialog.cs:1143](../../iTerminal.Core/Dialogs/Mail/MailDialog.cs), [PasswordManagerDialog.cs:648](../../iTerminal.Core/Dialogs/PasswordManager/PasswordManagerDialog.cs), [OnlineRadioDialog.cs:870](../../iTerminal.Widgets/Dialogs/Radio/OnlineRadioDialog.cs), [RemoteConnectionManagerDialog.cs:822](../../iTerminal.Core/Dialogs/Remote/RemoteConnectionManagerDialog.cs) and [ToDoListDialog.cs:670](../../iTerminal.Core/Dialogs/ToDo/ToDoListDialog.cs);
+        - byte-identical in 8 dialogs: [AccessControlDialog.cs:920](../../iTerminal.Core/Dialogs/AccessControlDialog.cs), [ContactManagerDialog.cs:647](../../iTerminal.Core/Dialogs/Contacts/ContactManagerDialog.cs), [EnvironmentVariablesDialog.cs:1105](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs), [MailDialog.cs:1143](../../iTerminal.Core/Dialogs/Mail/MailDialog.cs), [PasswordManagerDialog.cs:648](../../iTerminal.Core/Dialogs/PasswordManager/PasswordManagerDialog.cs), [OnlineRadioDialog.cs:870](../../iTerminal.Widgets/Dialogs/Radio/OnlineRadioDialog.cs), [RemoteConnectionManagerDialog.cs:822](../../iTerminal.Core/Dialogs/Remote/RemoteConnectionManagerDialog.cs) and [ToDoListDialog.cs:670](../../iTerminal.Core/Dialogs/ToDo/ToDoListDialog.cs);
         - the same with `string` for `var` in 3: [PrintDialog.cs:625](../../iTerminal.Core/Dialogs/PrintDialog.cs), [ScannerDialog.cs:774](../../iTerminal.Core/Dialogs/Scanning/ScannerDialog.cs) and [StreamsDialog.cs:690](../../iTerminal.Core/Dialogs/StreamsDialog.cs);
         - with an ellipsis in 2: [WorkspaceManagerDialog.cs:750](../../iTerminal.Core/Dialogs/Workspaces/WorkspaceManagerDialog.cs) and [TorrentManagerDialog.cs:706](../../iTerminal.Core/Dialogs/Torrents/TorrentManagerDialog.cs);
         - with a row-bounds check in 1: [CalendarDialog.cs:602](../../iTerminal.Core/Dialogs/Calendar/CalendarDialog.cs) ("a row below the inner area would be drawn on the bottom border").
@@ -816,12 +929,12 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 
 45. **The contact manager, the environment-variable editor and the radio station list are one dialog written three times** — **Medium**, kind: duplication.
     - **Where:**
-      - The same `private enum Mode { Browse, Form, Filter, ConfirmDelete }`: [ContactManagerDialog.cs:53](../../iTerminal.Core/Dialogs/Contacts/ContactManagerDialog.cs), [EnvironmentVariablesDialog.cs:49](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs) and [OnlineRadioDialog.cs:47](../../iTerminal.Widgets/Dialogs/Radio/OnlineRadioDialog.cs).
+      - The same `private enum Mode { Browse, Form, Filter, ConfirmDelete }`: [ContactManagerDialog.cs:53](../../iTerminal.Core/Dialogs/Contacts/ContactManagerDialog.cs), [EnvironmentVariablesDialog.cs:67](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs) and [OnlineRadioDialog.cs:47](../../iTerminal.Widgets/Dialogs/Radio/OnlineRadioDialog.cs).
       - The same delete question: `case Mode.ConfirmDelete` at `ContactManagerDialog.cs:130`, `EnvironmentVariablesDialog.cs:298` and `OnlineRadioDialog.cs:152`.
       - The same filter editor, 53 to 57 lines (`HandleFilterKey` at `:306`, `:508` and `:351` of the same three files).
       - The same form editor, 72 to 73 lines (`HandleFormKey` at `:231`, `:417` and `:276`). The contact and radio copies are identical; the environment-variable copy adds a locked name field.
       - The same `Fit` and `Put` (finding 44).
-    - **Drift:** the environment-variable filter caps typed text at a literal `200` ([EnvironmentVariablesDialog.cs:550](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs)), not at its `MaxFieldLength` of 4 000. Its paste has no cap at all (`:519`). The contact and radio copies cap both with `MaxFieldLength` (`ContactManagerDialog.cs:320` and `:352`, `OnlineRadioDialog.cs:365` and `:397`). The radio dialog moved to `iTerminal.Widgets` in #822, so the three copies are now in two projects.
+    - **Drift:** the environment-variable filter caps typed text at a literal `200` ([EnvironmentVariablesDialog.cs:568](../../iTerminal.Core/Dialogs/EnvVars/EnvironmentVariablesDialog.cs)), not at its `MaxFieldLength` of 4 000. Its paste has no cap at all (`:537`). The contact and radio copies cap both with `MaxFieldLength` (`ContactManagerDialog.cs:320` and `:352`, `OnlineRadioDialog.cs:365` and `:397`). The radio dialog moved to `iTerminal.Widgets` in #822, so the three copies are now in two projects.
     - **Problem:** a change to how a field edits (a new key, Ctrl+Left, wide characters, an undo) is made three times or drifts, as the paste cap already has. The same y/n delete question is hand-written in To-Do ([ToDoListDialog.cs:222](../../iTerminal.Core/Dialogs/ToDo/ToDoListDialog.cs)) and Calendar ([CalendarDialog.cs:172](../../iTerminal.Core/Dialogs/Calendar/CalendarDialog.cs)) too. Principle: DRY. This is the code side of design review finding 68 and of the Tui comparison item 72 ("form bound to a model").
     - **Improvement:** since #835 the target exists in the code. The remote connection manager's edit form is a `FormPanel` of `TextBox` fields ([RemoteConnectionManagerDialog.cs:119](../../iTerminal.Core/Dialogs/Remote/RemoteConnectionManagerDialog.cs)), so the text editing, paste and caps are the `TextBox`'s. Do the same in the three dialogs, one per pull request, starting with the environment-variable editor (the copy that drifted): the form becomes a `FormPanel`, the filter a single `TextBox` with `MaxLength`, and `HandleFormKey` and `HandleFilterKey` go. This revises the step the pass of 2026-11-22 proposed. The line editor below is the fallback only if a dialog cannot host child controls:
 
@@ -862,33 +975,57 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
     - **Effort:** S once the fallback is decided.
     - **Risk of the change:** text already in the document index keeps its old decoding until the file is indexed again, so old and new entries can differ until a rescan. `PlainAndMarkupExtractorTest`, `FileDiffDialogTest`, the preview and search tests, and the `TextEncodings` tests in `iConsole.Test` cover each path.
 
+66. **`DevelopmentStudioDialog` is one class of 4 267 lines and about 100 fields: explorer, editor, output, commands, debugger, coverage, analysis, SDKs and the background build** — **Medium**, kind: duplication, testability (cohesion).
+    - **Where:** [DevelopmentStudioDialog.cs:38](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs) (3 639 lines, the largest file in the repository; the next is `GitClientDialog` at 1 774), [DevelopmentStudioDialog.AutoBuild.cs](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs) (456) and [DevelopmentStudioDialog.MenuBar.cs](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.MenuBar.cs) (172). 88 private fields in the main file and 13 in the background-build partial (counted with `grep`), about 185 methods, one `_stateLock` taken in 64 places, and regions in the main file for lifecycle, keys, explorer and views ([DevelopmentStudioDialog.cs:1026](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs), 830 lines), breakpoints, commands (`:1952`, 890 lines), debugging (`:2842`, 310 lines), drawing, editing and layout. The constructor takes 14 services (`:317`).
+    - **Problem:** 24 commits between 2026-11-26 and 2026-11-29 edited this one file, so two studio changes in flight conflict in the same file, and the threading contract (which field which thread writes, which lock guards it) is spread over 100 fields with per-field comments that have already drifted (finding 41, finding 67). The tests can only reach a part through the whole dialog, so `DevelopmentStudioDialogTest` builds the full studio for each case. Principle: single responsibility and cohesion, testability seams.
+    - **Improvement:** extract one part per pull request, behaviour-preserving, starting where the state is already separate:
+      1. (S) The output log: `_output`, `_diagnostics`, `_diagnosticTexts`, the cap and `AppendOutput` into a `StudioOutputLog` class in `Model/` that owns its lock and exposes a `Version` the idle pass compares, as `CSharpLanguageServer.Version` does. This is also the fix of finding 68.
+
+         ```csharp
+         public sealed class StudioOutputLog
+         {
+             /// <summary>Any thread.</summary> public void Append(string line);
+             /// <summary>Any thread. Moves on every change, so the UI thread rebuilds once per change.</summary> public long Version { get; }
+             /// <summary>Any thread. A copy.</summary> public IReadOnlyList<string> Lines();
+             public IReadOnlyList<BuildDiagnostic> Diagnostics();
+         }
+         ```
+      2. (S) The run lifecycle of finding 67 into a `StudioRun` that the background coordinator of finding 65 can also use.
+      3. (M) The debug state (`_session`, `_stack`, `_locals`, the watches and the stop line) into a `StudioDebugState` beside `DebugSession`.
+      4. (M) The coverage, analysis and profile views (each a result plus its lines) into one view class each, behind the output panel's tab.
+      Each step moves fields and their methods unchanged; the dialog keeps its public members, which the tests use.
+    - **Copies:** not a copy; the class is reported here because the remedy is a series of extractions. Finding 67 is the one block that is copied.
+    - **Effort:** M in total; S for each of steps 1 and 2.
+    - **Risk of the change:** a field moved out of `_stateLock` into a part with its own lock changes the lock order; `DevelopmentStudioDialogTest`, `DevelopmentStudioAnalysisDialogTest` and `JavaToolchainTest` drive every view through the fakes.
+
 47. **The status-bar weather calls Open-Meteo itself beside `IForecastProvider`, so the end-to-end suite has to leave the job out** — **Low**, kind: duplication, testability.
     - **Where:**
       - [WeatherJob.cs:15](../../iTerminal.Widgets/Jobs/WeatherJob.cs): a static `HttpClient` with the default 100 s timeout and no User-Agent. The same forecast endpoint is called at `:96` and parsed at `:127`.
       - [OpenMeteoForecastProvider.cs:44](../../iTerminal.Widgets/Services/Weather/OpenMeteoForecastProvider.cs): the Weather dialog's client, with a 15 s timeout and a User-Agent. Its `FetchAsync` (`:49`) already returns `CurrentConditions` ([WeatherModels.cs:18](../../iTerminal.Widgets/Services/Weather/WeatherModels.cs)).
-      - [iTerminal.Test/TerminalApp.cs:38](../../iTerminal.Test/TerminalApp.cs) omits `WeatherJob`, while the provider has a sandbox replacement (`:243`).
+      - [iTerminal.Test/TerminalApp.cs:39](../../iTerminal.Test/TerminalApp.cs) omits `WeatherJob`, while the provider has a sandbox replacement (`:247`).
     - **Problem:** two clients and two parsers for one API have already drifted on timeout and identification. The job has no seam, so the end-to-end suite cannot run it, and the status-bar weather is untested in the app. Principle: DRY, testability seams.
     - **Improvement:** let `WeatherJob` take `IForecastProvider` and read `Forecast.Current`, or add `Task<CurrentConditions> FetchCurrentAsync(SavedPlace, CancellationToken)` to the interface if the full forecast is too heavy for a 15-minute poll. Keep the IP lookup in the job behind its own small interface, so the sandbox can answer both.
     - **Copies:** 2 clients, 2 parsers; about 40 lines would go. Drifted: yes (timeout, User-Agent).
     - **Effort:** S.
     - **Risk of the change:** the status bar's request gets the provider's 15 s timeout. `WeatherJobTest` tests the parser it would lose and needs a fake provider. The job could then be run in the end-to-end suite against `SandboxServices.WeatherForecasts`.
 
-48. **Six PATH searches, and the shared one lives in the git dependency** — **Low**, kind: duplication, consistency.
+48. **Seven PATH searches, and the shared one lives in the git dependency** — **Low**, kind: duplication, consistency.
     - **Where:**
-      - [GitRuntimeDependency.cs:198](../../iTerminal.Core/Services/RuntimeDependencies/GitRuntimeDependency.cs) (`FindOnPath`, with `PATHEXT` and quoted entries) is used by ffmpeg, PowerShell, rar, unrar and yt-dlp, by `YtDlpYouTubeService`, and by the microphone registration ([iTerminalApplicationBuilderExtension.cs:657](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)).
+      - [GitRuntimeDependency.cs:198](../../iTerminal.Core/Services/RuntimeDependencies/GitRuntimeDependency.cs) (`FindOnPath`, with `PATHEXT` and quoted entries) is used by ffmpeg, PowerShell, rar, unrar and yt-dlp, by `YtDlpYouTubeService`, and by the microphone registration ([iTerminalApplicationBuilderExtension.cs:700](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)).
       - Its siblings:
         - [ShellLaunch.cs:87](../../iTerminal.Core/Services/Shell/ShellLaunch.cs), with no `PATHEXT`, so its callers pass `pwsh.exe` themselves;
         - [ElevationService.cs:282](../../iTerminal.Core/Services/Elevation/ElevationService.cs), which does not strip quotes;
         - [RarArchiveWriter.cs:153](../../iTerminal.Core/Services/Archives/RarArchiveWriter.cs) (`RarTools.Find`) and [SevenZipArchiveWriter.cs:34](../../iTerminal.Core/Services/Archives/SevenZipArchiveWriter.cs);
         - [DriveActionsService.cs:339](../../iTerminal.Core/Services/Drives/DriveActionsService.cs), which returns the bare name, not the path (`:351`).
+        - new since 2026-11-24, in the studio: [LanguageServerLauncher.cs:37](../../iTerminal.DevelopmentStudio/Services/Lsp/LanguageServerLauncher.cs) (`Locate`), with a hard-coded `.exe` instead of `PATHEXT` and no quote stripping.
     - **Problem:** whether a program "is installed" depends on which feature asks. A quoted PATH entry on Windows finds `pwsh` for the shell but not for elevation. A helper used by the speech registration sits in the git dependency class. Principle: DRY, cohesion.
-    - **Improvement:** `internal static class ExecutableSearch { public static string? Find(string program); public static string? FindAny(params string[] names); }` in `iTerminal.Core/Helper`, with the git copy's rules (quotes, `PATHEXT`, a malformed entry skipped). The other five call it, and the remaining delegate parameters take `ExecutableSearch.Find`.
-    - **Copies:** 6 in 6 files; about 90 lines would go. Drifted: yes (quotes, `PATHEXT`, return value).
+    - **Improvement:** `internal static class ExecutableSearch { public static string? Find(string program); public static string? FindAny(params string[] names); }` in `iTerminal.Core/Helper`, with the git copy's rules (quotes, `PATHEXT`, a malformed entry skipped). The other six call it, and the remaining delegate parameters take `ExecutableSearch.Find`. The studio has no access to Core's internals (only `iTerminal.Widgets` is in `InternalsVisibleTo`), so the class must be `public`, or the studio keeps its copy.
+    - **Copies:** 7 in 7 files; about 105 lines would go. Drifted: yes (quotes, `PATHEXT`, return value).
     - **Effort:** S.
     - **Risk of the change:** the elevation check starts finding `sudo` in a quoted entry. `ElevationServiceTest`, `ShellLaunchTest` and the archive-writer tests show any change.
 
 49. **Six stream-copy loops with progress beside `StreamCopyHelper`** — **Low**, kind: duplication.
-    - **Where:** [StreamCopyHelper.cs:12](../../iTerminal.Core/Helper/StreamCopyHelper.cs) (`CopyWithProgressAsync`, used by the local, memory and archive drives). The same eight-line loop is written out at [HttpFileSystemServiceBase.cs:197](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs), [WebDavFileSystemService.cs:457](../../iTerminal.Core/Services/WebDavFileSystemService.cs), [ShellMtpBackend.cs:194](../../iTerminal.Core/Services/Mtp/ShellMtpBackend.cs) and `:219`, [RecycleBinService.cs:199](../../iTerminal.Core/Services/Recycle/RecycleBinService.cs) and [EvidenceNotebookService.cs:266](../../iTerminal.Core/Services/Evidence/EvidenceNotebookService.cs).
+    - **Where:** [StreamCopyHelper.cs:12](../../iTerminal.Core/Helper/StreamCopyHelper.cs) (`CopyWithProgressAsync`, used by the local, memory and archive drives). The same eight-line loop is written out at [HttpFileSystemServiceBase.cs:209](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs), [WebDavFileSystemService.cs:522](../../iTerminal.Core/Services/WebDavFileSystemService.cs), [ShellMtpBackend.cs:194](../../iTerminal.Core/Services/Mtp/ShellMtpBackend.cs) and `:219`, [RecycleBinService.cs:199](../../iTerminal.Core/Services/Recycle/RecycleBinService.cs) and [EvidenceNotebookService.cs:266](../../iTerminal.Core/Services/Evidence/EvidenceNotebookService.cs).
     - **Problem:** the copies report no initial 0 and use a 64 KB buffer where the helper uses 128 KB. A change to progress pacing (design review finding 17 asks for long copies to report through `TaskManager`) has seven places to go. Principle: DRY; the helper exists.
     - **Improvement:** replace each loop with `await StreamCopyHelper.CopyWithProgressAsync(source, destination, progress, cancellationToken, 1 << 16);`. The SMB loop ([SmbFileSystemService.cs:548](../../iTerminal.Core/Services/SmbFileSystemService.cs)) writes in the server's chunk size and stays as it is.
     - **Copies:** 6 in 5 files; about 45 lines would go. Drifted: slightly (the initial report).
@@ -904,7 +1041,7 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
         - [TorrentManagerDialog.cs:587](../../iTerminal.Core/Dialogs/Torrents/TorrentManagerDialog.cs), which uses `0.0`;
         - [WebBrowserModel.cs:1021](../../iTerminal.Core/Model/Web/WebBrowserModel.cs), which stops at MB.
 
-        A one-line `Megabytes` is in four files ([VerifiedDownload.cs:82](../../iTerminal.Core/Services/RuntimeDependencies/VerifiedDownload.cs), `GitHubReleaseFeed.cs`, `NuGetPackageFeed.cs`, `OllamaServer.cs`). [FilePropertiesService.cs:263](../../iTerminal.Core/Services/Properties/FilePropertiesService.cs) is the copy that builds on the shared helper.
+        A one-line `Megabytes` is in four files ([VerifiedDownload.cs:102](../../iTerminal.Core/Services/RuntimeDependencies/VerifiedDownload.cs), `GitHubReleaseFeed.cs`, `NuGetPackageFeed.cs`, `OllamaServer.cs`). [FilePropertiesService.cs:263](../../iTerminal.Core/Services/Properties/FilePropertiesService.cs) is the copy that builds on the shared helper.
       - Durations: [ProgressGroup.cs:302](../../iConsole/Controls/Progress/ProgressGroup.cs) (`FormatDuration`, public) is written again in [MusicFileViewerDialog.cs:603](../../iTerminal.Core/Dialogs/Music/MusicFileViewerDialog.cs), [VideoFileViewerDialog.cs:557](../../iTerminal.Core/Dialogs/Video/VideoFileViewerDialog.cs), [ContentModelMusicBase.cs:197](../../iTerminal.Core/Model/ContentModels/ContentModelMusicBase.cs), [YouTubeDialog.cs:410](../../iTerminal.Widgets/Dialogs/YouTube/YouTubeDialog.cs), [FilePreviewService.cs:488](../../iTerminal.Core/Services/Preview/FilePreviewService.cs) and [OnlineRadioDialog.cs:863](../../iTerminal.Widgets/Dialogs/Radio/OnlineRadioDialog.cs). A zero length shows as `--:--` in the music copies, `0:00` in YouTube and preview, and `00:00` in the radio.
     - **Problem:** the same file has a different size in the panel, the disk manager and the torrent list, and the same track length looks different in three places. The copies exist because the shared size helper rounds away the decimal, and because the duration helper sits on a progress control where nobody looks. Principle: DRY, consistency with the framework.
     - **Improvement:** in `iConsole/Helper`, add `public static string ToFileSize(this long value, int decimals)` beside the existing overload (additive), and move `FormatDuration` to a `DurationText` helper, keeping a forwarding member on `ProgressGroup` because it is public. Add a `zeroAsUnknown` flag for the music rule. Point the copies at them, and remove the dead branch of `ThreeNonZeroDigits`. The panel's size column keeps its whole-number format, which is tested ([FileSizeHelperTest.cs:13](../../iConsole.Test/Helper/FileSizeHelperTest.cs)).
@@ -951,11 +1088,62 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 **Candidates checked and not reported**
 
 - The 88 `ShowDialogCommand<T>` subclasses (most are 13 or 14 lines) differ in key, title, description and `CanExecute`, and the base class already holds the shared part. Their construction cost is finding 32.
-- The remote and cloud drive models are already factored: each subclass of `ContentModelRemoteDrive` is 32 to 64 lines and only resolves credentials, and the three cloud services share `HttpFileSystemServiceBase`, including its throttling retry ([HttpFileSystemServiceBase.cs:86](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs)).
+- The remote and cloud drive models are already factored: each subclass of `ContentModelRemoteDrive` is 32 to 64 lines and only resolves credentials, and the three cloud services share `HttpFileSystemServiceBase`, including its throttling retry ([HttpFileSystemServiceBase.cs:98](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs)).
 - The two `ProgressStream` classes ([ProgressStream.cs:7](../../iTerminal.Core/Helper/ProgressStream.cs) and the private one in `WebDavFileSystemService`) look alike but count writes and reads respectively; merging them would join two things that change for different reasons.
 - The ffmpeg processes in `iConsole.Media.Audio` and `iConsole.Media.Video` stream for the life of a playback. They are not run-to-completion calls and are outside finding 43.
 - The three file-name sanitisers ([EvidenceNotebookService.cs:427](../../iTerminal.Core/Services/Evidence/EvidenceNotebookService.cs), [WebBrowserModel.cs:993](../../iTerminal.Core/Model/Web/WebBrowserModel.cs), [RenderingDumpHelper.cs:198](../../iConsole/Helper/RenderingDumpHelper.cs)) differ in what they keep. They are short, and the web copy's caller handles the empty result. Use the evidence copy if a fourth is ever needed.
 - The six `.resx` files and their checklist are guarded by `LocalizationResourcesTest`; the URL-scheme checklist is finding 37.
+
+70. **The studio's two process runners are copies, and the NuGet copy reports a failed add or remove as a failed listing** — **Low**, kind: duplication, consistency.
+    - **Where:** [DevelopmentProcessRunner.cs:13](../../iTerminal.DevelopmentStudio/Services/DevelopmentProcessRunner.cs) (`RunAsync`, 70 lines) and [NuGetPackageService.cs:73](../../iTerminal.DevelopmentStudio/Services/NuGet/NuGetPackageService.cs) (a private static `RunAsync`, 88 lines). Both build a redirected `ProcessStartInfo` with UTF-8, wire `Exited` to a `TaskCompletionSource`, cancel before killing the process tree, and wait up to two seconds for the readers to drain.
+    - **Copies:** 2 in 2 files; about 60 lines would go. Drifted: yes.
+      - Messages: the runner writes English text ("Could not start {0}.", "(cancelled)", `:49`, `:80`); the NuGet copy localizes, but writes `NuGet.CouldNotRun`, "Could not run dotnet to list the packages.", for every start failure (`:115`), including `AddAsync` and `RemoveAsync`.
+      - Drain: the NuGet copy skips the drain on a cancelled or failed start (`:148`); the runner never drains after a cancel either, by a different route.
+      - Environment: the runner applies `ProcessCommand.Environment` (the SDK pin of #888); the NuGet copy cannot take one, so `dotnet add package` does not run on the SDK the studio chose for the build.
+      - The NuGet copy captures standard output for the JSON listing; that is the one real difference.
+      - Neither is `IExternalProcessRunner` (finding 43), which buffers instead of streaming lines, so a third family is justified; a second copy inside the studio is not.
+    - **Problem:** a user whose `dotnet` cannot start is told that the listing failed when they asked to add a package, and a fix to the runner (the environment, a drain rule) does not reach NuGet. `NuGetPackageService` has no seam: its process start is a private static, so its tests can cover the parser and the command lines but not the run. Principle: DRY, testability seams.
+    - **Improvement:** let `NuGetPackageService` take `IDevelopmentProcessRunner` and add the one missing capability to the interface:
+
+      ```csharp
+      // before
+      Task<int> RunAsync(ProcessCommand command, Action<string> onOutputLine, CancellationToken cancellationToken = default);
+      // after (added; the existing member calls it with onStandardOutputLine: null)
+      Task<int> RunAsync(ProcessCommand command, Action<string> onOutputLine, Action<string>? onStandardOutputLine, CancellationToken cancellationToken);
+      ```
+
+      Implementations: `DevelopmentProcessRunner` and `FakeProcessRunner` in the test project. Callers of the new member: the three in `NuGetPackageService`. Use the localized messages in the runner. The interface is public in the studio project, which no project outside the solution uses.
+    - **Effort:** S.
+    - **Risk of the change:** the NuGet listing reads standard output only; the new callback keeps standard error out of the JSON. `NuGetListParserTest`, `NuGetCommandsTest` and `NuGetManagerDialogTest` cover the parser, the arguments and the dialog; a runner test with `FakeProcessRunner` can then cover the service.
+
+71. **The debugger and language-server clients are two copies of one `Content-Length` transport, and the debugger copy leaks a request when a write fails** — **Low**, kind: duplication.
+    - **Where:** [DapClient.cs](../../iTerminal.DevelopmentStudio/Services/Dap/DapClient.cs) (214 lines) and [LspClient.cs](../../iTerminal.DevelopmentStudio/Services/Lsp/LspClient.cs) (200 lines). Both keep a `ConcurrentDictionary<int, TaskCompletionSource<…>>` of pending requests, frame each message with a `Content-Length` header, read headers one byte at a time, fail the pending requests when the read loop ends, and start the loop with `Task.Run`.
+    - **Copies:** 2 in 2 files; about 80 lines would go (framing, header read, pending map, read loop). Drifted: yes, and the language-server copy is the correct one each time:
+      - the DAP request registers its pending entry (`:44`) and then awaits the write outside the `try` that removes it (`:54`, `:56`), so a cancelled or failed write leaves the entry until the adapter stops; the LSP copy writes inside the `try` (`:47`);
+      - the DAP copy parses the length with the current culture (`:164`) and does not catch `FormatException` in its loop, so a bad header faults the reader task; the LSP copy parses with `InvariantCulture` (`:124`) and catches it;
+      - the DAP copy writes with a synchronous `Write` inside `Task.Run` under a `lock`, the LSP copy with `WriteAsync` under a `SemaphoreSlim`; the DAP copy reads the body with a loop, the LSP copy with `ReadExactlyAsync` (`:130`).
+    - **Problem:** a fix to framing or shutdown in one client does not reach the other, and the two already differ on three rules. Principle: DRY.
+    - **Improvement:** one internal transport in `iTerminal.DevelopmentStudio/Services/JsonRpc/`, written from the LSP copy, used by both clients; each client keeps its own message shapes (DAP's `seq` and `request_seq`, JSON-RPC's `id`) and dispatch.
+
+      ```csharp
+      internal sealed class ContentLengthTransport(Stream input, Stream output) : IAsyncDisposable
+      {
+          public Task WriteAsync(JsonNode message, CancellationToken cancellationToken);
+          public Task<JsonNode?> ReadAsync(CancellationToken cancellationToken); // null at end of stream
+      }
+      ```
+
+      Do not merge the two clients: they speak different protocols and change for different reasons.
+    - **Effort:** S.
+    - **Risk of the change:** the debugger's events arrive on the reader thread today and must stay there; `DapClientTest`, `DebugSessionTest` (through `FakeDapAdapter`) and `CSharpLanguageServerTest` (through `FakeLanguageServer`) show a change of thread or framing.
+
+73. **Fifteen in-memory settings fakes in the tests, and the shared one ignores stored booleans** — **Low**, kind: duplication (tests).
+    - **Where:** 15 test classes implement `ISettingsService` in memory (counted with `grep` on 2026-11-29), among them [MemorySettings.cs:6](../../iTerminal.Core.Test/Helper/MemorySettings.cs) (the shared one, 43 uses, also used by the widget tests), [FakeSettingsService.cs:6](../../iTerminal.DevelopmentStudio.Test/FakeSettingsService.cs) and private ones in `CommandPaletteDialogTest`, `SortAndOpenWithDialogTest`, `WebBrowserModelTest`, `TorrentSourceTest`, `SdkManagerTest` and eight widget tests.
+    - **Copies:** 15, about 10 lines each; about 130 lines would go. Drifted: yes. `MemorySettings.GetAsBool` returns `defaultValue` whatever was stored (`:11`), so a test that sets a boolean through it and reads it back through the code under test always sees the default; `FakeSettingsService` parses the stored value, as `SettingsService` does. `FakeSettingsService` is the correct copy.
+    - **Problem:** a test of a boolean setting written with `MemorySettings` passes or fails for the wrong reason. Principle: DRY in test support, a fake behaves like the real thing.
+    - **Improvement:** fix `MemorySettings.GetAsBool` to parse the stored value (as `FakeSettingsService` does), move it to the test-support project of finding 38 so the studio tests can use it, and replace the private copies when their files are touched. It is also the in-memory half of finding 34.
+    - **Effort:** S.
+    - **Risk of the change:** a test that passed only because `GetAsBool` ignored a stored value starts to fail, which is the point.
 
 **What works well**
 
@@ -978,10 +1166,11 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 2. Finding 43, step 1 then 2 then 3. Do it before finding 42 step 2, because the version probes move to the runner and the base class then takes the probe as data.
 3. Finding 44 (the inner-row helper and `TextWidth.Ellipsize`), then finding 45 (the line editor), because the three dialogs of 45 use the `Put` that 44 replaces.
 4. Finding 46 after a maintainer decision on the fallback encoding, then findings 50 and 52, one store or dialog at a time when it is touched anyway.
+5. Findings 70, 71 and 73 (S each, independent). Finding 66 step 1 together with finding 68, then step 2 together with finding 67, then steps 3 and 4.
 
 ## Rendering pipeline
 
-Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this scope; the caller asked for a full review, and the whole-repository pass of 2026-11-21 had already refreshed the other scopes a day earlier, so this run takes the one scope never reviewed. Branch `docs/architecture-review-rendering-pipeline`, cut from `main` at `b9b81269`. Read: `CLAUDE.md`, `ui-framework.md`, `ui-framework/rendering-pipeline.md`, the profiling and design-review overviews; in the source `ControlRendererJob`, `ConsoleBufferRendererJob`, `Job`, `Desktop`, `IDesktop`, `Buffer`, `BufferLayer`, `IBuffer`, `OffscreenBuffer`, `RenderingDumpHelper`, `Cursor`, `Position`, the render and invalidation members of `Control`, `IConsoleDriver` and the two drivers' frame methods, `TerminalScreen.OnWindowSizeChanged`, the rendering registrations in `iConsoleApplicationBuilderExtension`, and the names of the rendering tests in `iConsole.Test/Jobs` and `iConsole.Test/Buffers`. Run: `dotnet list iTerminal.slnx package` with `--vulnerable --include-transitive`, `--outdated` and `--deprecated` (read-only, nuget.org reachable), to check that the "Dependencies and packages" section still holds: no advisory, `OpenMcdf` 3.4.0 the only update (finding 25), `imobiledevice-net` still deprecated (finding 4); that section is not rewritten. Not done: no build, no test run, no run-time check, no render dump, no resize or clock change tried on a running app. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). The rendering files changed only through the warning fixes of #840, #841 and this branch; no finding changed in substance.
+Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this scope; the caller asked for a full review, and the whole-repository pass of 2026-11-21 had already refreshed the other scopes a day earlier, so this run takes the one scope never reviewed. Branch `docs/architecture-review-rendering-pipeline`, cut from `main` at `b9b81269`. Read: `CLAUDE.md`, `ui-framework.md`, `ui-framework/rendering-pipeline.md`, the profiling and design-review overviews; in the source `ControlRendererJob`, `ConsoleBufferRendererJob`, `Job`, `Desktop`, `IDesktop`, `Buffer`, `BufferLayer`, `IBuffer`, `OffscreenBuffer`, `RenderingDumpHelper`, `Cursor`, `Position`, the render and invalidation members of `Control`, `IConsoleDriver` and the two drivers' frame methods, `TerminalScreen.OnWindowSizeChanged`, the rendering registrations in `iConsoleApplicationBuilderExtension`, and the names of the rendering tests in `iConsole.Test/Jobs` and `iConsole.Test/Buffers`. Run: `dotnet list iTerminal.slnx package` with `--vulnerable --include-transitive`, `--outdated` and `--deprecated` (read-only, nuget.org reachable), to check that the "Dependencies and packages" section still holds: no advisory, `OpenMcdf` 3.4.0 the only update (finding 25), `imobiledevice-net` still deprecated (finding 4); that section is not rewritten. Not done: no build, no test run, no run-time check, no render dump, no resize or clock change tried on a running app. Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3`: every open finding below still holds, and its file and line references were moved to that commit (files that #822 moved now point into `iTerminal.Widgets`). The rendering files changed only through the warning fixes of #840, #841 and this branch; no finding changed in substance. Re-checked on 2026-11-29 at `6e467c64` in the whole-repository pass: in the pipeline only `Desktop.cs` changed (#892, ten lines that let a control which takes all input win the key routing); findings 54 to 60 still hold and their line references were moved to that commit.
 
 **Summary**
 
@@ -994,7 +1183,7 @@ Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this s
 **Findings**
 
 54. **On a resize the writer thread lays out and renders the control tree, beside the control renderer, and `Buffer.SyncLock` does not cover the writes** — **Medium**, kind: concurrency.
-    - **Where:** [ConsoleBufferRendererJob.cs:209](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) (`DetectWindowSizeChanges`, on the writer thread) resizes the buffer under the lock (line 225) and then raises `WindowSizeChanged` (line 241). [Desktop.cs:270](../../iConsole/Desktops/Desktop.cs) handles it: `Screens[0].OnWindowSizeChanged`, which in [TerminalScreen.cs:180](../../iTerminal.Core/Screens/TerminalScreen.cs) sets `ViewSize` and runs the whole layout, then `RenderInitialState` ([Desktop.cs:276](../../iConsole/Desktops/Desktop.cs)), which calls `Buffer.UpdateLayers` and `screen.Render(Buffer)` for the whole tree. At the same time `ControlRendererJob` calls `UpdateLayers` ([ControlRendererJob.cs:81](../../iConsole/Jobs/ControlRendererJob.cs)) and `control.Render` (line 101) outside the lock; it takes the lock only around `Merge` (line 130) and the layer wipe (line 180). `Buffer.Write` resizes the layer it writes to without the lock ([Buffer.cs:140](../../iConsole/Buffers/Buffer.cs)), and `BufferLayer.Resize` replaces `Size` and `Content` in two steps ([BufferLayer.cs:88](../../iConsole/Buffers/BufferLayer.cs)). [rendering-pipeline.md:13](../architecture/ui-framework/rendering-pipeline.md) says the lock "guards the layer array", which `UpdateLayers` changes without it.
+    - **Where:** [ConsoleBufferRendererJob.cs:209](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) (`DetectWindowSizeChanges`, on the writer thread) resizes the buffer under the lock (line 225) and then raises `WindowSizeChanged` (line 241). [Desktop.cs:270](../../iConsole/Desktops/Desktop.cs) handles it: `Screens[0].OnWindowSizeChanged`, which in [TerminalScreen.cs:181](../../iTerminal.Core/Screens/TerminalScreen.cs) sets `ViewSize` and runs the whole layout, then `RenderInitialState` ([Desktop.cs:276](../../iConsole/Desktops/Desktop.cs)), which calls `Buffer.UpdateLayers` and `screen.Render(Buffer)` for the whole tree. At the same time `ControlRendererJob` calls `UpdateLayers` ([ControlRendererJob.cs:81](../../iConsole/Jobs/ControlRendererJob.cs)) and `control.Render` (line 101) outside the lock; it takes the lock only around `Merge` (line 130) and the layer wipe (line 180). `Buffer.Write` resizes the layer it writes to without the lock ([Buffer.cs:140](../../iConsole/Buffers/Buffer.cs)), and `BufferLayer.Resize` replaces `Size` and `Content` in two steps ([BufferLayer.cs:88](../../iConsole/Buffers/BufferLayer.cs)). [rendering-pipeline.md:13](../architecture/ui-framework/rendering-pipeline.md) says the lock "guards the layer array", which `UpdateLayers` changes without it.
     - **Problem:** two threads draw into the same layers and one of them moves controls while the other draws them. The rule "don't mutate the control tree from a worker thread" is broken by the framework itself, and the code knows it: the comment at [ConsoleBufferRendererJob.cs:234](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) says the layout handler can throw because "the tree can change under it", and retries it up to five times. A user who resizes the window can see a frame mixed from the old and new layout until the next full repaint, and an `IndexOutOfRangeException` in a write lands in an empty `catch` (finding 57). Principles: ownership (one thread owns the tree), explicit contracts.
     - **Improvement:** keep the writer thread to "measure and report". It records the new size in `_layoutPending` (already there) and stops; `ControlRendererJob` applies it at the start of its next pass, on the thread that owns the tree:
 
@@ -1017,7 +1206,7 @@ Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this s
     - **unverified:** not reproduced by changing the clock of a running app.
 
 56. **No change signal: four loops poll, and two independent one-second fallbacks repaint the whole screen** — **Medium**, kind: performance, consistency.
-    - **Where:** profiling item 1 (measured: 25 % of a core and 6.9 kB/s of output at idle). `Thread.Sleep(1)` in [ControlRendererJob.cs:36](../../iConsole/Jobs/ControlRendererJob.cs), [ConsoleBufferRendererJob.cs:151](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) and [KeyboardEventPublisherJob.cs:45](../../iConsole/Jobs/KeyboardEventPublisherJob.cs); `Thread.Sleep(10)` on a thread-pool thread for the whole life of the app in [Desktop.cs:205](../../iConsole/Desktops/Desktop.cs). The fallbacks: `FullRedrawFallbackInterval` in [ControlRendererJob.cs:10](../../iConsole/Jobs/ControlRendererJob.cs) marks the whole tree changed, and the one in [ConsoleBufferRendererJob.cs:19](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) clears `LastBuffer` (line 187), so every cell is written again. The Sixel code has to work around the second one ([ConsoleBufferRendererJob.cs:404](../../iConsole/Jobs/ConsoleBufferRendererJob.cs)). On Windows the 1 ms sleeps need the machine-wide timer resolution raised for the life of the app ([Desktop.cs:72](../../iConsole/Desktops/Desktop.cs)). The tree version that the renderer compares is one process-wide static ([Control.cs:35](../../iConsole/Controls/Control.cs)). The tests that pin the fallback are named `TriggersRedrawEvery500ms` ([RendererJobRedrawTimingTest.cs:12](../../iConsole.Test/Jobs/RendererJobRedrawTimingTest.cs), line 34) for an interval of one second.
+    - **Where:** profiling item 1 (measured: 25 % of a core and 6.9 kB/s of output at idle). `Thread.Sleep(1)` in [ControlRendererJob.cs:36](../../iConsole/Jobs/ControlRendererJob.cs), [ConsoleBufferRendererJob.cs:151](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) and [KeyboardEventPublisherJob.cs:45](../../iConsole/Jobs/KeyboardEventPublisherJob.cs); `Thread.Sleep(10)` on a thread-pool thread for the whole life of the app in [Desktop.cs:205](../../iConsole/Desktops/Desktop.cs). The fallbacks: `FullRedrawFallbackInterval` in [ControlRendererJob.cs:10](../../iConsole/Jobs/ControlRendererJob.cs) marks the whole tree changed, and the one in [ConsoleBufferRendererJob.cs:19](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) clears `LastBuffer` (line 187), so every cell is written again. The Sixel code has to work around the second one ([ConsoleBufferRendererJob.cs:404](../../iConsole/Jobs/ConsoleBufferRendererJob.cs)). On Windows the 1 ms sleeps need the machine-wide timer resolution raised for the life of the app ([Desktop.cs:72](../../iConsole/Desktops/Desktop.cs)). The tree version that the renderer compares is one process-wide static ([Control.cs:37](../../iConsole/Controls/Control.cs)). The tests that pin the fallback are named `TriggersRedrawEvery500ms` ([RendererJobRedrawTimingTest.cs:12](../../iConsole.Test/Jobs/RendererJobRedrawTimingTest.cs), line 34) for an interval of one second.
     - **Problem:** the pipeline does not trust its own change tracking, so it pays for it twice: every millisecond on three threads, and a full repaint once a second, which over SSH is a frame of traffic per second for nothing. The same "has anything changed" question is answered three ways (`HasStateChanged`, `TreeVersion`, the fallback timers). The whole-repository section gave the decision (one signal owned by `Desktop`); this finding turns it into steps. Principle: performance structure, consistency.
     - **Improvement:** add one small primitive in `iConsole` and move the loops onto it one at a time:
 
@@ -1035,7 +1224,7 @@ Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this s
     - **Risk of the change:** a path that changes the screen without setting the signal shows the change only at the fallback. `ControlRendererJobTest`, `ConsoleBufferRendererJobRunTest` and the end-to-end suite (which waits on drawn text) catch a missed wake-up; keep the fallback at one second until the suite is green with the signal.
 
 57. **A failing `Draw` is swallowed in five places under four policies, and none reaches the log** — **Medium**, kind: consistency, testability.
-    - **Where:** [ControlRendererJob.cs:40](../../iConsole/Jobs/ControlRendererJob.cs) (empty `catch`); [Control.cs:371](../../iConsole/Controls/Control.cs) (`Debug.WriteLine`, compiled out of a release build; the call uses the `(message, category)` overload, so the text is never formatted); [Control.cs:430](../../iConsole/Controls/Control.cs) (written to the render dump, which is off unless `ITERMINAL_RENDER_DUMPS` is set); [ConsoleBufferRendererJob.cs:361](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) (`Debug.WriteLine`); [Job.cs:23](../../iConsole/Jobs/Job.cs) (empty `catch` around the whole job). The only diagnostic that reaches Serilog from the render path is the stall report: `MainLoopWatchDog` raises `Stalled` and `Recovered`, and [MainLoopWatchDogLoggingHostedService.cs](../../iTerminal.Core/Services/Diagnostics/MainLoopWatchDogLoggingHostedService.cs) logs them.
+    - **Where:** [ControlRendererJob.cs:40](../../iConsole/Jobs/ControlRendererJob.cs) (empty `catch`); [Control.cs:373](../../iConsole/Controls/Control.cs) (`Debug.WriteLine`, compiled out of a release build; the call uses the `(message, category)` overload, so the text is never formatted); [Control.cs:432](../../iConsole/Controls/Control.cs) (written to the render dump, which is off unless `ITERMINAL_RENDER_DUMPS` is set); [ConsoleBufferRendererJob.cs:361](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) (`Debug.WriteLine`); [Job.cs:23](../../iConsole/Jobs/Job.cs) (empty `catch` around the whole job). The only diagnostic that reaches Serilog from the render path is the stall report: `MainLoopWatchDog` raises `Stalled` and `Recovered`, and [MainLoopWatchDogLoggingHostedService.cs](../../iTerminal.Core/Services/Diagnostics/MainLoopWatchDogLoggingHostedService.cs) logs them.
     - **Problem:** a control whose `Draw` throws keeps `HasStateChanged` set, so `GetControlsToRender` picks it up again and it throws on every pass, about a thousand times a second, while its rectangle shows whatever was there before. In a release build nothing is written anywhere, so a user report "this panel stopped updating" has no trace in the log. Principle: explicit contracts (error behaviour), consistency.
     - **Improvement:** one reporting path in `iConsole`, logged by the app the same way as the stalls:
 
@@ -1107,7 +1296,7 @@ Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this s
 **Research cross-reference**
 
 - Profiling overview, item 1: finding 56 is its structural side and gives the steps; the measured cost is the profiling item's. Ranked Medium here because it costs CPU and traffic, not data; it is still the first change to make in this scope.
-- The whole-repository pass of 2026-11-21, research cross-reference (the per-root change signal and the static `Control._treeVersion`, [Control.cs:35](../../iConsole/Controls/Control.cs)): finding 56 step 5 is that decision, and it waits for finding 54 so that one thread owns the tree.
+- The whole-repository pass of 2026-11-21, research cross-reference (the per-root change signal and the static `Control._treeVersion`, [Control.cs:37](../../iConsole/Controls/Control.cs)): finding 56 step 5 is that decision, and it waits for finding 54 so that one thread owns the tree.
 - Design review, finding 25 (folder selector rows cut once at a width and not again after a resize): a control-level resize gap; finding 54 does not fix it, but after 54 a resize reaches every control on the render thread, where a re-cut can run safely.
 - Console features overview: synchronized output and diff rendering are recorded as built; this review agrees.
 
@@ -1121,7 +1310,7 @@ Reviewed on 2026-11-22, scope "Rendering pipeline". No review had covered this s
 
 ## Interfaces and seams
 
-Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repository pass at `c5c693b3` on `fix/build-warnings-3` (see that section). No review had covered this scope. Read: the central contracts of `iConsole` (`IContentModel` with `IFileSystem`, `IContentModelService`, `IDesktop`, `IBuffer`, `IControl`, `ICommand`), the eight contracts in `iTerminal.Core/Extensions` with their one implementation each (`WidgetContributions.cs`) and their consumers (`ToolsMenuItem`, `HotKeys`, `TerminalMenuBar`, `UiService`, `StartupWarmUp`), `ISettingsService`, `IExternalProcessRunner`, and the tests that touch the contracts (`WidgetsApplicationBuilderExtensionTest`, `ToolsMenuItemTest`). Counted with `grep` across the eight product projects: the clock, process and HTTP seams, the literal panel names, and the members of each interface. Not done: no build, no test run, no run-time check.
+Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repository pass at `c5c693b3` on `fix/build-warnings-3` (see that section). No review had covered this scope. Read: the central contracts of `iConsole` (`IContentModel` with `IFileSystem`, `IContentModelService`, `IDesktop`, `IBuffer`, `IControl`, `ICommand`), the eight contracts in `iTerminal.Core/Extensions` with their one implementation each (`WidgetContributions.cs`) and their consumers (`ToolsMenuItem`, `HotKeys`, `TerminalMenuBar`, `UiService`, `StartupWarmUp`), `ISettingsService`, `IExternalProcessRunner`, and the tests that touch the contracts (`WidgetsApplicationBuilderExtensionTest`, `ToolsMenuItemTest`). Counted with `grep` across the eight product projects: the clock, process and HTTP seams, the literal panel names, and the members of each interface. Not done: no build, no test run, no run-time check. Re-checked on 2026-11-29 at `6e467c64` in the whole-repository pass: findings 62 and 64 still hold; the studio is a second implementer of the contracts (finding 62), and its `ISolutionDialogFactory` is the factory-shaped contract that finding 62 proposes.
 
 **Summary**
 
@@ -1133,11 +1322,12 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
 
 62. **The extension contracts hand over built dialogs and a free-string menu group, so one widget dialog exists three times and a mistyped group drops its entry without a word** — **Medium**, kind: interface, lifetime.
     - **Where:**
-      - [IToolsMenuContribution.cs:11](../../iTerminal.Core/Extensions/IToolsMenuContribution.cs): `string Group`. Its comment (`:7`) lists five names; the menu knows six ([ToolsMenuItem.cs:93](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs), with "media"), and two widgets use the sixth ([WidgetsApplicationBuilderExtension.cs:115](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs) and `:116`). A contribution whose group is not in the dictionary is skipped ([ToolsMenuItem.cs:138](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs)), and no test asserts that each contribution lands in a submenu (`WidgetsApplicationBuilderExtensionTest` has two tests, neither about groups).
+      - [IToolsMenuContribution.cs:11](../../iTerminal.Core/Extensions/IToolsMenuContribution.cs): `string Group`. Its comment (`:7`) lists five names; the menu knows six ([ToolsMenuItem.cs:94](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs), with "media"), and two widgets use the sixth ([WidgetsApplicationBuilderExtension.cs:115](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs) and `:116`). A contribution whose group is not in the dictionary is skipped ([ToolsMenuItem.cs:140](../../iTerminal.Core/Controls/MenuBar/ToolsMenuItem.cs)), and no test asserts that each contribution lands in a submenu (`WidgetsApplicationBuilderExtensionTest` has two tests, neither about groups).
       - Built commands, not factories: `AddToolsMenuEntry` resolves the dialog when the contribution is resolved ([WidgetsApplicationBuilderExtension.cs:141](../../iTerminal.Widgets/Application/WidgetsApplicationBuilderExtension.cs)), and the three hot keys resolve the same transient dialogs again (`:118` to `:123`; registrations at `:55`, `:83` and `:88`).
+      - New since 2026-11-24: the Development studio contributes a Tools entry the same way, with the group as the free string `"sys"` and the dialog resolved when the contribution is resolved ([DevelopmentStudioApplicationBuilderExtension.cs:37](../../iTerminal.DevelopmentStudio/Application/DevelopmentStudioApplicationBuilderExtension.cs) and `:38`). The same project's `ISolutionDialogFactory` ([ISolutionDialogFactory.cs:9](../../iTerminal.Core/Extensions/ISolutionDialogFactory.cs)) builds its dialog only when called, so the two shapes now sit side by side.
       - [IOpenableDialogContribution.cs:12](../../iTerminal.Core/Extensions/IOpenableDialogContribution.cs): `Dialog Resolve(IServiceProvider services)`. The only implementation calls `GetRequiredService` ([WidgetContributions.cs:23](../../iTerminal.Widgets/Application/WidgetContributions.cs)), so the contract passes the container to the plug-in, and [UiService.cs:72](../../iTerminal.Core/AI/UiService.cs) gets a new transient instance on every AI call.
     - **Problem:** the contracts exist so that a feature can plug in without Core naming it, but they copy the two weaknesses of finding 32 into a public seam. `TranslatorDialog`, `CurrencyConverterDialog` and `StockBrowserDialog` are built before the first frame, twice each, and a third time when the AI opens one, so the text typed into the translator from its hot key is not there when the menu or the AI opens it. A widget that writes "network" instead of "net" never appears in the menu, and nothing fails. `Resolve(IServiceProvider)` lets an implementer do anything with the container, which makes the contract hard to fake and hides what it needs. Principle: explicit contracts, ownership and lifetime, interface segregation.
-    - **Improvement:** two steps, each one pull request. Both change only `iTerminal.Core.Extensions`, which has one implementer (`iTerminal.Widgets`) and no caller outside the solution, so nothing outside breaks.
+    - **Improvement:** two steps, each one pull request. Both change only `iTerminal.Core.Extensions`, which has two implementers (`iTerminal.Widgets` and, since #854, `iTerminal.DevelopmentStudio`) and no caller outside the solution, so nothing outside breaks.
       1. (S) Type the group and test it:
 
          ```csharp
@@ -1148,7 +1338,7 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
          public interface IToolsMenuContribution { ToolsMenuGroup Group { get; } ICommand Command { get; } }
          ```
 
-         `ToolsMenuItem` keys its dictionary by the enum; the nine `AddToolsMenuEntry` calls change their second argument.
+         `ToolsMenuItem` keys its dictionary by the enum; the nine `AddToolsMenuEntry` calls and the studio's `DevelopmentStudioToolsMenuEntry` change their group argument.
       2. (M) Share one command per dialog and resolve it on first use. Register each widget command once (`services.AddSingleton<TranslatorDialogCommand>()`), let the Tools entry and the hot key take that instance, and give the command the dialog factory of finding 32 (`IDialogFactory<TDialog>`) instead of the dialog. Replace `Resolve` by a type:
 
          ```csharp
@@ -1163,7 +1353,7 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
     - **Risk of the change:** step 2 moves a dialog's construction to its first open, so a constructor that does I/O shows on the key path; the end-to-end `DialogsTest` opens the widget dialogs by key, and `ToolsMenuItemTest` and `TerminalMenuBarTest` (which build widget dialogs today) need the factory.
 
 64. **A panel is named by a string, defined in two classes in `iTerminal.Core` and in none in the framework whose interface takes it** — **Low**, kind: interface, consistency.
-    - **Where:** [IContentModelService.cs:10](../../iConsole/Interfaces/IContentModelService.cs) and `:11` (`string FocusedPanel`, `string LastFocusedPanel`), `:16`, `:17` and `:21` (`AddContentBrowser(string name, …)`, `AddContentModel(string name, Url url)`, `SetUrlAsync(string name, Url …)`). The values are defined twice, as `Content.Left`/`Right` ([Content.cs:17](../../iTerminal.Core/Controls/Contents/Content.cs), 20 uses) and `ContentModelService.Left`/`Right` ([ContentModelService.cs:478](../../iTerminal.Core/Services/ContentModelService.cs), 23 uses), and written out as `"RightPanel"` in [WorkspaceManagerDialog.cs:685](../../iTerminal.Core/Dialogs/Workspaces/WorkspaceManagerDialog.cs). The tests write the literals 104 times in 27 files. [AiPanelTools.cs:143](../../iTerminal.Core/AI/AiPanelTools.cs) maps the names to "left" and "right" for the model, and `:108` back.
+    - **Where:** [IContentModelService.cs:10](../../iConsole/Interfaces/IContentModelService.cs) and `:11` (`string FocusedPanel`, `string LastFocusedPanel`), `:16`, `:17` and `:21` (`AddContentBrowser(string name, …)`, `AddContentModel(string name, Url url)`, `SetUrlAsync(string name, Url …)`). The values are defined twice, as `Content.Left`/`Right` ([Content.cs:17](../../iTerminal.Core/Controls/Contents/Content.cs), 20 uses) and `ContentModelService.Left`/`Right` ([ContentModelService.cs:502](../../iTerminal.Core/Services/ContentModelService.cs), 23 uses), and written out as `"RightPanel"` in [WorkspaceManagerDialog.cs:685](../../iTerminal.Core/Dialogs/Workspaces/WorkspaceManagerDialog.cs). The tests write the literals 104 times in 27 files. [AiPanelTools.cs:145](../../iTerminal.Core/AI/AiPanelTools.cs) maps the names to "left" and "right" for the model, and `:110` back.
     - **Problem:** a mistyped name compiles and finds no panel, the two constant pairs can drift, and `iConsole`, which owns the interface, has no name to pass. Principle: explicit contracts, one place per decision.
     - **Improvement:** one constant class beside the interface, and the two existing pairs forward to it (additive, so no public member goes):
 
@@ -1202,6 +1392,7 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
 
 ## Resolved
 
+- **Finding 63 (`Svg.Skia` 5.2.4 and `ZstdSharp.Port` 0.9.1 waiting)** — resolved in #880 (`619ece9d`), merged to `main` on 2026-11-28, together with `SkiaSharp` 4.158.0 and the WiX 7 move that finding 75 is about. Checked on 2026-11-29: both are on the latest stable version and have no advisory. Not checked here: the archive and decoder tests that the finding asked for; the commit's own verification is in its pull request.
 - **Finding 31 (`CanExecute` reaches the network on every draw; the contract is not on `ICommand`)** — resolved in #831 (`076107da`), merged to `main` on 2026-11-23.
   - The F3 and F4 gates (`ViewFileDialogCommand`, `EditTextFileDialogCommand`) and the F6 rename gate (`RenameDialogCommand`, through `FocusedEntry.ActionableUrl(model, fromListing: true)`) ask `ContentModelListing`. A remote drive answers from its listing with no I/O; the other drives answer as before.
   - `ContentModelAsyncDrive` uses the same `ContentModelListing.FindListed`, so the lookup exists once.
