@@ -66,9 +66,11 @@ internal sealed class Wiring : IDisposable
 
     public void Dispose()
     {
+        // The adapter's write end closes first, so the client's reader sees the end of the stream and its read returns
+        // before the client's end is disposed.
+        _adapterOut.Dispose();
         ClientReads.Dispose();
         ClientWrites.Dispose();
-        _adapterOut.Dispose();
         _adapterIn.Dispose();
     }
 }
