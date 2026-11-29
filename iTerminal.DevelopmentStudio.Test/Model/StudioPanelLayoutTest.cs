@@ -12,9 +12,9 @@ public class StudioPanelLayoutTest
         var layout = StudioPanelLayout.Default();
 
         Assert.AreEqual(DockSide.Fill, layout.SideOf(StudioPanelKind.Editor));
-        Assert.AreEqual(DockSide.Right, layout.SideOf(StudioPanelKind.Explorer));
+        Assert.AreEqual(DockSide.Left, layout.SideOf(StudioPanelKind.Explorer));
         Assert.AreEqual(DockSide.Bottom, layout.SideOf(StudioPanelKind.Output));
-        Assert.IsNull(layout.At(DockSide.Left), "the left edge is free by default");
+        Assert.IsNull(layout.At(DockSide.Right), "the right edge is free by default");
         Assert.IsNull(layout.At(DockSide.Top), "the top edge is free by default");
     }
 
@@ -31,10 +31,10 @@ public class StudioPanelLayoutTest
     {
         var layout = StudioPanelLayout.Default();
 
-        Assert.AreEqual(StudioPanelMove.Moved, layout.Move(StudioPanelKind.Explorer, DockSide.Left));
+        Assert.AreEqual(StudioPanelMove.Moved, layout.Move(StudioPanelKind.Explorer, DockSide.Right));
 
-        Assert.AreEqual(DockSide.Left, layout.SideOf(StudioPanelKind.Explorer));
-        Assert.IsNull(layout.At(DockSide.Right), "the edge it left is now empty");
+        Assert.AreEqual(DockSide.Right, layout.SideOf(StudioPanelKind.Explorer));
+        Assert.IsNull(layout.At(DockSide.Left), "the edge it left is now empty");
     }
 
     [TestMethod]
@@ -45,7 +45,7 @@ public class StudioPanelLayoutTest
         Assert.AreEqual(StudioPanelMove.Swapped, layout.Move(StudioPanelKind.Explorer, DockSide.Bottom));
 
         Assert.AreEqual(DockSide.Bottom, layout.SideOf(StudioPanelKind.Explorer));
-        Assert.AreEqual(DockSide.Right, layout.SideOf(StudioPanelKind.Output));
+        Assert.AreEqual(DockSide.Left, layout.SideOf(StudioPanelKind.Output));
     }
 
     [TestMethod]
@@ -53,10 +53,10 @@ public class StudioPanelLayoutTest
     {
         var layout = StudioPanelLayout.Default();
 
-        Assert.AreEqual(StudioPanelMove.Refused, layout.Move(StudioPanelKind.Editor, DockSide.Left));
+        Assert.AreEqual(StudioPanelMove.Refused, layout.Move(StudioPanelKind.Editor, DockSide.Right));
 
         Assert.AreEqual(DockSide.Fill, layout.SideOf(StudioPanelKind.Editor));
-        Assert.IsNull(layout.At(DockSide.Left));
+        Assert.IsNull(layout.At(DockSide.Right));
     }
 
     [TestMethod]
@@ -84,9 +84,11 @@ public class StudioPanelLayoutTest
     public void APanelMovedOutOfTheCentreTakesADefaultShareOfItsEdge()
     {
         var layout = StudioPanelLayout.Default();
-        layout.Move(StudioPanelKind.Editor, DockSide.Right);
+        // The Explorer holds the left edge, so the centre swaps with it; the centre then takes the edge at the default share.
+        Assert.AreEqual(StudioPanelMove.Swapped, layout.Move(StudioPanelKind.Editor, DockSide.Left));
 
-        Assert.AreEqual(DockSide.Right, layout.SideOf(StudioPanelKind.Editor));
+        Assert.AreEqual(DockSide.Left, layout.SideOf(StudioPanelKind.Editor));
+        Assert.AreEqual(DockSide.Fill, layout.SideOf(StudioPanelKind.Explorer), "the Explorer took the centre");
         Assert.AreEqual(25, layout.PercentOf(StudioPanelKind.Editor), "the centre keeps no share, so the edge starts at 25%");
         Assert.AreEqual(34, layout.PercentOf(StudioPanelKind.Explorer), "the panel it swapped with keeps its share");
     }

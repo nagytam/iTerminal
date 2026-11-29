@@ -9,7 +9,7 @@ public enum StudioPanelKind
     /// <summary>The source view (the centre by default).</summary>
     Editor,
 
-    /// <summary>The Solution, Test or File Explorer (the right edge by default).</summary>
+    /// <summary>The Solution, Test or File Explorer (the left edge by default).</summary>
     Explorer,
 
     /// <summary>The output panel: Output, Errors, Debug, Coverage and Profile tabs (the bottom edge by default).</summary>
@@ -50,11 +50,11 @@ public sealed class StudioPanelLayout
     private readonly Dictionary<StudioPanelKind, (DockSide Side, int Percent)> _placements = new()
     {
         [StudioPanelKind.Editor] = (DockSide.Fill, 0),
-        [StudioPanelKind.Explorer] = (DockSide.Right, 34),
+        [StudioPanelKind.Explorer] = (DockSide.Left, 34),
         [StudioPanelKind.Output] = (DockSide.Bottom, 33),
     };
 
-    /// <summary>The arrangement the studio opens with: the editor in the centre, the Explorer on the right and the output at the bottom.</summary>
+    /// <summary>The arrangement the studio opens with: the Explorer on the left, the editor in the centre and the output at the bottom.</summary>
     public static StudioPanelLayout Default() => new();
 
     /// <summary>The side a panel is docked to.</summary>

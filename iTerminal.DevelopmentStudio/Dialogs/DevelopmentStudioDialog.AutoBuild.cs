@@ -307,6 +307,16 @@ public partial class DevelopmentStudioDialog
             if (!token.IsCancellationRequested)
             {
                 _backgroundPhase = BackgroundPhase.Idle;
+
+                // The run's outcome stays under the Explorer's progress, where the eye already is, until the next run starts.
+                (string outcome, StatusSeverity severity) = (_status, _statusSeverity);
+                Color? outcomeColor = severity switch
+                {
+                    StatusSeverity.Error => Color.Red,
+                    StatusSeverity.Success => Color.Green,
+                    _ => null,
+                };
+                lock (_stateLock) _progressResult = (outcome, outcomeColor);
             }
 
             lock (_stateLock) _itemStates.Clear();
@@ -452,14 +462,17 @@ public partial class DevelopmentStudioDialog
         ];
     }
 
-    /// <summary>One indicator: a glyph for its step, then its label. Waiting and skipped keep the header's colour.</summary>
+    /// <summary>
+    /// One indicator: a glyph for its step, then its label. The colours and glyphs are the Explorer's (running yellow, passed green,
+    /// failed red); paused is dark yellow so it is not taken for running, and skipped is dark gray. Waiting keeps the header's colour.
+    /// </summary>
     private static (string Text, Color? Color) BackgroundIndicator(string label, BackgroundStep step) => step switch
     {
-        BackgroundStep.Running => ("▶ " + label, Color.Cyan),
+        BackgroundStep.Running => ("▶ " + label, Color.Yellow),
         BackgroundStep.Passed => ("✓ " + label, Color.Green),
         BackgroundStep.Failed => ("✗ " + label, Color.Red),
-        BackgroundStep.Paused => ("❚❚ " + label, Color.Yellow),
-        BackgroundStep.Skipped => ("· " + label, null),
+        BackgroundStep.Paused => ("❚❚ " + label, Color.DarkYellow),
+        BackgroundStep.Skipped => ("· " + label, Color.DarkGray),
         _ => ("○ " + label, null),
     };
 
