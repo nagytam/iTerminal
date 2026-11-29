@@ -141,17 +141,6 @@ public class DevelopmentWorkloadsTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void PowerShellRunsAndTestsButOffersNoDebugger()
-    {
-        var script = new DevelopmentProject("tool.ps1", DevelopmentLanguage.PowerShell, DevelopmentProjectKind.Script, "/src/tool.ps1");
-        var toolchain = Registry.ToolchainFor(script);
-
-        CollectionAssert.AreEqual(new[] { "-NoProfile", "-File", "/src/tool.ps1" }, toolchain.Run(script)!.Arguments.ToArray());
-        Assert.IsNull(toolchain.PlanDebug(script, null, debugTests: false));
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
     public void JavaBuildsAndTestsWithMavenAndRunsASourceFile()
     {
         var module = new DevelopmentProject("svc", DevelopmentLanguage.Java, DevelopmentProjectKind.JavaProject, "/src/svc/pom.xml");

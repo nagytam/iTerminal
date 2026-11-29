@@ -28,6 +28,16 @@
     <BuildDependency Project="iTerminal.Core\iTerminal.Core.csproj" />
   </Project>
   <Project Path="iTerminal.DevelopmentStudio\iTerminal.DevelopmentStudio.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads\iTerminal.DevelopmentStudio.Workloads.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.DotNet\iTerminal.DevelopmentStudio.Workloads.DotNet.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.Python\iTerminal.DevelopmentStudio.Workloads.Python.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.Java\iTerminal.DevelopmentStudio.Workloads.Java.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.PowerShell\iTerminal.DevelopmentStudio.Workloads.PowerShell.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.WorkloadTestBase\iTerminal.DevelopmentStudio.WorkloadTestBase.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.DotNet.Test\iTerminal.DevelopmentStudio.Workloads.DotNet.Test.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.Python.Test\iTerminal.DevelopmentStudio.Workloads.Python.Test.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.Java.Test\iTerminal.DevelopmentStudio.Workloads.Java.Test.csproj" />
+  <Project Path="iTerminal.DevelopmentStudio.Workloads.PowerShell.Test\iTerminal.DevelopmentStudio.Workloads.PowerShell.Test.csproj" />
   <Project Path="iTerminal.DevelopmentStudio.Test\iTerminal.DevelopmentStudio.Test.csproj">
     <BuildDependency Project="iTerminal.Core\iTerminal.Core.csproj" />
   </Project>
