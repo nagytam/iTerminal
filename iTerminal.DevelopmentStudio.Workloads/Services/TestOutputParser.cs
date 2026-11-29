@@ -47,6 +47,11 @@ public static partial class TestOutputParser
     private static partial Regex VsTestCase();
 
     /// <summary>
+    /// Whether a line is a VSTest summary: <c>dotnet test</c> prints one as each test project's run ends, so it marks a finished test project.
+    /// </summary>
+    public static bool IsVsTestSummary(string line) => VsTestSummary().IsMatch(line.Trim());
+
+    /// <summary>
     /// The outcome of each test a run printed a line for (VSTest or cargo): <c>true</c> when it passed, <c>false</c> when it failed.
     /// A skipped test has no line here, so it is not in the result. Only lines printed at normal verbosity carry the names.
     /// </summary>

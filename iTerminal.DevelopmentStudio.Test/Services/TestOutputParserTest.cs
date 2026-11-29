@@ -99,4 +99,14 @@ public class TestOutputParserTest
         Assert.IsTrue(cases["parse::reads_numbers"]);
         Assert.IsFalse(cases["parse::rejects_text"]);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ASummaryLineMarksOneFinishedVsTestProject()
+    {
+        Assert.IsTrue(TestOutputParser.IsVsTestSummary("Passed!  - Failed: 0, Passed: 2, Skipped: 0, Total: 2, Duration: 1 s - App.Test.dll"));
+        Assert.IsTrue(TestOutputParser.IsVsTestSummary("Failed!  - Failed: 1, Passed: 0, Skipped: 0, Total: 1, Duration: 1 s - App.Test.dll"));
+        Assert.IsFalse(TestOutputParser.IsVsTestSummary("  Passed App.Test.SumTests.Adds [1 ms]"), "a test's own line is not a project's summary");
+        Assert.IsFalse(TestOutputParser.IsVsTestSummary("Test run for /src/App.Test.dll (.NETCoreApp,Version=v11.0)"));
+    }
 }

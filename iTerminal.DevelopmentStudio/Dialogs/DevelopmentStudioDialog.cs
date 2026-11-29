@@ -904,10 +904,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>Left and Right: collapse or expand the container under the cursor. A file, or a row that is already so, does nothing.</summary>
     private void ExpandOrCollapseAtCursor(bool expand)
     {
-        if (_explorerMode == ExplorerMode.Tests) return;
-        if (_explorerMode == ExplorerMode.Specs)
+        if (_explorerMode is ExplorerMode.Specs or ExplorerMode.Tests)
         {
-            if (SelectedRow?.ExpandKey is { } specKey && _expandedFolders.Contains(specKey) == !expand) ToggleExpandedAt(specKey);
+            // A feature, or a test project with discovered names, expands to show what it holds.
+            if (SelectedRow?.ExpandKey is { } key && _expandedFolders.Contains(key) == !expand) ToggleExpandedAt(key);
             return;
         }
 
@@ -1146,17 +1146,25 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             foreach (var item in _items.Where(i => i.IsTest))
             {
-                // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
-                ItemStatus status = StatusOf(item);
-                rows.Add(new ExplorerRow($" {LanguageLabel(item.Language)}  {item.Name}", item, status.Tint, Mark: status.Mark));
-
-                // The names the background discovery listed, under their item; a row with no item is not selectable.
+                // The names the background discovery listed for the project. They show only while the project is expanded, which
+                // the user sets (Left and Right); a background run leaves the expansion as it is.
                 IReadOnlyList<string> names = [];
                 lock (_stateLock)
                 {
                     if (_discoveredTests.TryGetValue(item.Path, out var discovered)) names = discovered;
                 }
 
+                bool expandable = names.Count > 0;
+                string key = TestsExpandKey(item);
+                bool expanded = expandable && _expandedFolders.Contains(key);
+
+                // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
+                ItemStatus status = StatusOf(item);
+                rows.Add(new ExplorerRow($" {ExpandMarker(expandable, expanded)}{LanguageLabel(item.Language)}  {item.Name}", item, status.Tint,
+                    Mark: status.Mark, ExpandKey: expandable ? key : null));
+                if (!expanded) continue;
+
+                // The names are under their item; a row with no item is not selectable.
                 foreach (string name in names)
                 {
                     ItemStatus nameStatus = SpecStatus(item, name);
@@ -1348,12 +1356,18 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
     }
 
-    /// <summary>The marker before a Spec Explorer row: a down arrow when it is expanded, a right arrow when it is not, and blank for a row with nothing under it.</summary>
+    /// <summary>The marker before an explorer row: a down arrow when it is expanded, a right arrow when it is not, and blank for a row with nothing under it.</summary>
     private static string ExpandMarker(bool expandable, bool expanded)
     {
         if (!expandable) return "  ";
         return expanded ? "▾ " : "▸ ";
     }
+
+    /// <summary>
+    /// The key of a test project's expansion in the Test Explorer. It has its own prefix, so expanding a project here does not
+    /// expand the same project in the Solution Explorer, which keys its rows by the project's path.
+    /// </summary>
+    private static string TestsExpandKey(DevelopmentProject item) => "tests:" + item.Path;
 
     /// <summary>Adds the items of one level of a feature file, and the items under each one that is expanded.</summary>
     private void AddSpecItems(List<ExplorerRow> rows, string path, IReadOnlyList<SpecItem> items, int depth)
@@ -1597,7 +1611,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         return RunningElapsedText();
     }
 
-    /// <summary>Starts the progress for a run of <paramref name="total"/> steps, none done yet, and clears the last run's outcome.</summary>
+    /// <summary>
+    /// Starts the progress for a run of <paramref name="total"/> steps, none done yet, and clears the last run's outcome. Both runs
+    /// (the background one and a forced command) call this on a worker thread, so the explorer is redrawn on the idle pass.
+    /// </summary>
     private void BeginProgress(int total)
     {
         lock (_stateLock)
@@ -1608,10 +1625,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             _progressResult = null;
         }
 
-        RebuildExplorer();
+        _progressStale = true;
     }
 
-    /// <summary>Counts one step done and names it in the bar.</summary>
+    /// <summary>Counts one step done and names it in the bar. The idle pass redraws the bar.</summary>
     private void StepProgress(string label)
     {
         lock (_stateLock)
@@ -1620,14 +1637,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             _progressLabel = label;
         }
 
-        RebuildExplorer();
+        _progressStale = true;
     }
 
-    /// <summary>Hides the progress bar.</summary>
+    /// <summary>Hides the progress bar. The idle pass redraws the explorer.</summary>
     private void EndProgress()
     {
         lock (_stateLock) _progressTotal = 0;
-        RebuildExplorer();
+        _progressStale = true;
     }
 
     private string LanguageLabel(DevelopmentLanguage language) => _workloads.For(language).Label;

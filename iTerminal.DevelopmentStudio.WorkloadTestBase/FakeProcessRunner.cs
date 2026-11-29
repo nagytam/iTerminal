@@ -27,6 +27,12 @@ public sealed class FakeProcessRunner : IDevelopmentProcessRunner
     /// <summary>When set, a command runs until its cancellation token fires, as a long build does, and then returns a negative exit code.</summary>
     public bool HoldUntilCancelled { get; set; }
 
+    /// <summary>
+    /// When set and true for a command, the command holds after its output is replayed, until it is cancelled: a test run that has
+    /// printed its summaries but has not ended.
+    /// </summary>
+    public Func<ProcessCommand, bool>? HoldAfterOutputFor { get; set; }
+
     /// <summary>How many commands were cancelled while held.</summary>
     public int CancelledCommands { get; private set; }
 
@@ -48,6 +54,19 @@ public sealed class FakeProcessRunner : IDevelopmentProcessRunner
         }
 
         foreach (string line in OutputFor?.Invoke(command) ?? Output) onOutputLine(line);
+        if (HoldAfterOutputFor?.Invoke(command) == true)
+        {
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                lock (Commands) CancelledCommands++;
+                return -1;
+            }
+        }
+
         return ExitCodeFor?.Invoke(command) ?? ExitCode;
     }
 }
