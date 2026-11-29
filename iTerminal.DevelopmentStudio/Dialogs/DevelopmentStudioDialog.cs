@@ -520,11 +520,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// Ctrl+W: stops a running command and the debugged program, then closes the studio. Esc does not close it: a menu or a
-    /// popup open on the studio takes Esc, and otherwise Esc does nothing.
+    /// Ctrl+W: stops a running command, the background build and test, and the debugged program, then closes the studio. Esc does
+    /// not close it: a menu or a popup open on the studio takes Esc, and otherwise Esc does nothing.
     /// </summary>
     private async Task CloseAsync()
     {
+        // The background run outlives the dialog otherwise: reopening the studio would start the same folders building again.
+        _backgroundRequested = false;
+        _backgroundPaused = true;
+        _backgroundCts?.Cancel();
         if (_runCts is not null) await _runCts.CancelAsync();
         DebugSession? session;
         lock (_stateLock)

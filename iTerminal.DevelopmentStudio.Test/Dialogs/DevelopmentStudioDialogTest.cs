@@ -1036,6 +1036,20 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ClosingTheStudioCancelsTheBackgroundRunSoReopeningDoesNotBuildTwice()
+    {
+        var runner = new FakeProcessRunner { HoldUntilCancelled = true };
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => runner.Commands.Count == 1, "the background build to start");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.W, 'w', control: true));
+
+        await WaitUntilAsync(() => runner.CancelledCommands == 1, "the background build to be cancelled when the studio closes");
+        Assert.AreEqual(1, runner.Commands.Count, "no run starts after the studio has closed");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheHotKeyBarListsTheCommandsOfThePanelThatHasTheFocus()
     {
         var harness = await OpenAsync([Solution, App]);
