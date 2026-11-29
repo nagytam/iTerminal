@@ -21,6 +21,7 @@ using iTerminal.DevelopmentStudio.Services.Analysis;
 using iTerminal.DevelopmentStudio.Services.Dap;
 using iTerminal.DevelopmentStudio.Services.Lsp;
 using iTerminal.DevelopmentStudio.Services.NuGet;
+using iTerminal.DevelopmentStudio.Services.Specs;
 using iTerminal.Core.Services.Dotnet;
 using iTerminal.Core.Services.Sdk;
 
@@ -38,7 +39,7 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 public partial class DevelopmentStudioDialog : SplitPaneDialog
 {
     /// <summary>What the left pane lists: the Solution Explorer, or the Test Explorer.</summary>
-    public enum ExplorerMode { Solution, Tests, Files }
+    public enum ExplorerMode { Solution, Tests, Files, Specs }
 
     /// <summary>The tabs of the bottom output panel: the output log, the error list, the code analysis, the debug view, the coverage and the profile.</summary>
     public enum OutputTab { Output, Errors, Analysis, Debug, Coverage, Profile }
@@ -47,7 +48,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// The focus the hot key bar follows: the panel that has the keys, and for the output panel its tab. <see cref="Default"/> is
     /// what no panel has the focus of.
     /// </summary>
-    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, Output, Errors, Analysis, Debug, Coverage, Profile }
+    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, Output, Errors, Analysis, Debug, Coverage, Profile }
 
     /// <summary>The result of the last code analysis: its counts, how long it took, and whether it was cancelled.</summary>
     private sealed record AnalysisSummary(string Target, int Errors, int Warnings, TimeSpan Elapsed, bool Cancelled, int ExitCode);
@@ -55,8 +56,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private enum StatusSeverity { Info, Success, Error }
 
     /// <summary>One row of the explorer. <see cref="Item"/> is null for a heading row.</summary>
-    /// <summary>One row of the explorer. A File Explorer row carries <see cref="FilePath"/> instead of a project.</summary>
-    private sealed record ExplorerRow(string DisplayName, DevelopmentProject? Item, Color? Tint, string? FilePath = null, bool IsDirectory = false);
+    /// <summary>
+    /// One row of the explorer. A File Explorer row carries <see cref="FilePath"/> instead of a project. A Spec Explorer row carries
+    /// the file and <see cref="Line"/> that Enter opens (a step with no step definition carries no file), and <see cref="ExpandKey"/>
+    /// when Left and Right can collapse or expand it.
+    /// </summary>
+    private sealed record ExplorerRow(string DisplayName, DevelopmentProject? Item, Color? Tint, string? FilePath = null, bool IsDirectory = false, int Line = 1, string? ExpandKey = null);
 
     /// <summary>A file or folder of the File Explorer tree. <see cref="Children"/> is empty for a file.</summary>
     private sealed record FileNode(string Path, bool IsDirectory, List<FileNode> Children);
@@ -268,6 +273,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// The Reqnroll feature files of the folder, with the step definitions beside them, for the Spec Explorer. They are read in the
+    /// background the first time the mode is shown; <see cref="_specsLoading"/> holds the read while it runs.
+    /// </summary>
+    private IReadOnlyList<SpecFeature> _specs = [];
+    private bool _specsBuilt;
+    private bool _specsLoading;
+
+    /// <summary>
     /// The files and folders under each project of the Solution Explorer, by project path. They are read in the background the
     /// first time a project is expanded; <see cref="_loadingProjects"/> holds the ones being read.
     /// </summary>
@@ -463,7 +476,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         RebuildExplorer();
         RequestBackgroundBuild();
         if (_pendingSelection is null) SelectSolutionRow();
-        if (_explorerMode == ExplorerMode.Files && !_fileTreeBuilt) _ = LoadFileTreeAsync();
+        LoadTreeOfMode();
         RebuildView();
         StateHasChanged();
     }
@@ -772,6 +785,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             return;
         }
 
+        if (_explorerMode == ExplorerMode.Specs)
+        {
+            EnterSpecRow();
+            return;
+        }
+
         if (_explorerMode == ExplorerMode.Files)
         {
             EnterFileRow();
@@ -849,6 +868,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private void ExpandOrCollapseAtCursor(bool expand)
     {
         if (_explorerMode == ExplorerMode.Tests) return;
+        if (_explorerMode == ExplorerMode.Specs)
+        {
+            if (SelectedRow?.ExpandKey is { } specKey && _expandedFolders.Contains(specKey) == !expand) ToggleExpandedAt(specKey);
+            return;
+        }
+
         var row = SelectedRow;
         if (row is null) return;
 
@@ -912,13 +937,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             },
         };
 
-    /// <summary>F6 cycles the left pane: Solution Explorer, Test Explorer, File Explorer.</summary>
+    /// <summary>F6 cycles the left pane: Solution Explorer, Test Explorer, File Explorer, Spec Explorer.</summary>
     private void ToggleExplorerMode()
     {
         _explorerMode = _explorerMode switch
         {
             ExplorerMode.Solution => ExplorerMode.Tests,
             ExplorerMode.Tests => ExplorerMode.Files,
+            ExplorerMode.Files => ExplorerMode.Specs,
             _ => ExplorerMode.Solution,
         };
         _settings.Set(StudioSettings.ExplorerModeKey, _explorerMode.ToString());
@@ -927,6 +953,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             _ = LoadFileTreeAsync();
             SetStatus(UiText.Get("DevelopmentStudio.FileExplorer", "File Explorer: Enter expands a folder or opens a file."), StatusSeverity.Info);
+            return;
+        }
+
+        if (_explorerMode == ExplorerMode.Specs)
+        {
+            LoadTreeOfMode();
+            SetStatus(UiText.Get("DevelopmentStudio.SpecExplorer", "Spec Explorer: Enter opens the feature, scenario or step definition under the cursor; Left and Right expand."), StatusSeverity.Info);
             return;
         }
 
@@ -1067,6 +1100,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         else if (_explorerMode == ExplorerMode.Solution)
         {
             AddSolutionTree(rows);
+        }
+        else if (_explorerMode == ExplorerMode.Specs)
+        {
+            AddSpecRows(rows);
         }
         else
         {
@@ -1225,6 +1262,110 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _projectFiles[project.Path] = nodes;
         RebuildExplorer();
         StateHasChanged();
+    }
+
+    /// <summary>Starts the read of the tree the explorer mode shows, when it is not read yet: the File Explorer's folder or the Spec Explorer's features.</summary>
+    private void LoadTreeOfMode()
+    {
+        if (_explorerMode == ExplorerMode.Files && !_fileTreeBuilt) _ = LoadFileTreeAsync();
+        if (_explorerMode == ExplorerMode.Specs && !_specsBuilt) _ = LoadSpecsAsync();
+    }
+
+    /// <summary>
+    /// Reads the Reqnroll feature files of the folder, with the step definitions of the C# files beside them, off the UI thread,
+    /// then lists them. A re-scan that starts meanwhile moves the generation on, so this read is dropped rather than shown stale.
+    /// </summary>
+    private async Task LoadSpecsAsync()
+    {
+        if (_specsLoading || _specsBuilt) return;
+        _specsLoading = true;
+        int generation = _treeGeneration;
+        string folder = string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder;
+        var features = await Task.Run(() => SpecWorkspaceScanner.Scan(folder, SkippedFileFolders, CancellationToken.None), CancellationToken.None);
+        if (generation != _treeGeneration) return;
+        _specs = features;
+        _specsBuilt = true;
+        _specsLoading = false;
+        RebuildExplorer();
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// The Spec Explorer: each feature file, then its background, rules and scenarios, and the steps of each. A step shows the file of
+    /// its step definition, or "(no step definition)" in red when no step definition matches it. Left and Right expand a feature and
+    /// the rows under it; the expansion is kept as <see cref="_expandedFolders"/> keys (the file, and a file and line for the rest).
+    /// </summary>
+    private void AddSpecRows(List<ExplorerRow> rows)
+    {
+        if (!_specsBuilt)
+        {
+            rows.Add(new ExplorerRow(UiText.Get("DevelopmentStudio.ReadingSpecs", "(reading the feature files...)"), null, null));
+            return;
+        }
+
+        if (_specs.Count == 0)
+        {
+            rows.Add(new ExplorerRow(UiText.Get("DevelopmentStudio.NoFeatures", "(no feature files in this folder)"), null, null));
+            return;
+        }
+
+        foreach (var feature in _specs)
+        {
+            bool expandable = feature.Items.Count > 0;
+            bool expanded = expandable && _expandedFolders.Contains(feature.Path);
+            string marker = ExpandMarker(expandable, expanded);
+            rows.Add(new ExplorerRow($"{marker}Feature: {feature.Name}  ({feature.RelativePath})", null, Color.Cyan, feature.Path, Line: feature.Line,
+                ExpandKey: expandable ? feature.Path : null));
+            if (expanded) AddSpecItems(rows, feature.Path, feature.Items, 1);
+        }
+    }
+
+    /// <summary>The marker before a Spec Explorer row: a down arrow when it is expanded, a right arrow when it is not, and blank for a row with nothing under it.</summary>
+    private static string ExpandMarker(bool expandable, bool expanded)
+    {
+        if (!expandable) return "  ";
+        return expanded ? "▾ " : "▸ ";
+    }
+
+    /// <summary>Adds the items of one level of a feature file, and the items under each one that is expanded.</summary>
+    private void AddSpecItems(List<ExplorerRow> rows, string path, IReadOnlyList<SpecItem> items, int depth)
+    {
+        string indent = new(' ', depth * 2);
+        foreach (var item in items)
+        {
+            if (item.Kind == SpecItemKind.Step)
+            {
+                string text = $"{indent}  {item.Keyword} {item.Text}";
+                rows.Add(item.Binding is { } binding
+                    ? new ExplorerRow(text, null, null, binding.Path, Line: binding.Line)
+                    : new ExplorerRow($"{text}  {UiText.Get("DevelopmentStudio.SpecUndefined", "(no step definition)")}", null, Color.Red));
+                continue;
+            }
+
+            string key = $"{path}#{item.Line}";
+            bool expandable = item.Children.Count > 0;
+            bool expanded = expandable && _expandedFolders.Contains(key);
+            string marker = ExpandMarker(expandable, expanded);
+            string label = item.Text.Length == 0 ? $"{item.Keyword}:" : $"{item.Keyword}: {item.Text}";
+            rows.Add(new ExplorerRow($"{indent}{marker}{label}", null, null, path, Line: item.Line, ExpandKey: expandable ? key : null));
+            if (expanded) AddSpecItems(rows, path, item.Children, depth + 1);
+        }
+    }
+
+    /// <summary>
+    /// Enter on a Spec Explorer row opens its file at its line: a feature, background, rule or scenario in its feature file, and a
+    /// step in the file of its step definition. A row with no file (an undefined step, or a heading) says so.
+    /// </summary>
+    private void EnterSpecRow()
+    {
+        var row = SelectedRow;
+        if (row is null || row.FilePath is null)
+        {
+            SetStatus(UiText.Get("DevelopmentStudio.SpecNothingToOpen", "Nothing to open on this row. A step with no step definition has no file to open."), StatusSeverity.Info);
+            return;
+        }
+
+        OpenSource(row.FilePath, row.Line);
     }
 
     /// <summary>The name of an item's row: its checkbox for a .NET project, and the tags for a test and for the Main program.</summary>
@@ -2499,12 +2640,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private async Task RefreshAsync()
     {
         _fileTreeBuilt = false;
+        _specsBuilt = false;
+        _specsLoading = false;
         _treeGeneration++;
         _projectFiles.Clear();
         _loadingProjects.Clear();
         _items = await ScanAsync();
         OpenSolutionsInTree();
         RebuildExplorer();
+        LoadTreeOfMode();
         SetStatus(string.Format(UiText.Get("DevelopmentStudio.Refreshed", "Found {0} items."), _items.Count), StatusSeverity.Info);
         RequestBackgroundBuild();
     }
@@ -2683,7 +2827,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             _explorerMode = explorerMode;
             RebuildExplorer();
-            if (_explorerMode == ExplorerMode.Files && !_fileTreeBuilt) _ = LoadFileTreeAsync();
+            LoadTreeOfMode();
         }
 
         var outputTab = ParseSetting(_settings.Get(StudioSettings.OutputTabKey), _outputTab);
@@ -3504,6 +3648,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         ExplorerMode.Solution => UiText.Get("DevelopmentStudio.SolutionExplorerHeading", "Solution Explorer"),
         ExplorerMode.Tests => UiText.Get("DevelopmentStudio.TestExplorerHeading", "Test Explorer"),
+        ExplorerMode.Specs => UiText.Get("DevelopmentStudio.SpecExplorerHeading", "Spec Explorer"),
         _ => UiText.Get("DevelopmentStudio.FileExplorerHeading", "File Explorer"),
     };
 
@@ -3593,6 +3738,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             {
                 ExplorerMode.Tests => HotKeyContext.ExplorerTests,
                 ExplorerMode.Files => HotKeyContext.ExplorerFiles,
+                ExplorerMode.Specs => HotKeyContext.ExplorerSpecs,
                 _ => HotKeyContext.ExplorerSolution,
             },
             _ => HotKeyContext.Default,
@@ -3606,7 +3752,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Type to edit  Tab/Shift+Tab:indent  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles", "Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerSpecs => UiText.Get("Hints.DevelopmentStudioExplorerSpecs", "Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles","Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.Errors => UiText.Get("Hints.DevelopmentStudioErrors", "Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.Analysis => UiText.Get("Hints.DevelopmentStudioAnalysis", "Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),

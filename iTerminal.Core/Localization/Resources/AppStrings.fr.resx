@@ -2713,6 +2713,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Aucune erreur ni avertissement. Le build, l'exécution et les tests les signalent ici.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(aucun fichier de fonctionnalité dans ce dossier)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>Pas encore de profil. P profile le script Python sélectionné.</value>
   </data>
@@ -2779,6 +2782,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(lecture du dossier...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(lecture des fichiers de fonctionnalités...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>{0} Elemente gefunden.</value>
   </data>
@@ -2832,6 +2838,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Quelltext</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Explorateur de specs : Entrée ouvre la fonctionnalité, le scénario ou la définition d'étape sous le curseur ; Gauche et Droite déplient ou replient.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Explorateur de specs</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>Rien à ouvrir sur cette ligne. Une étape sans définition n'a pas de fichier à ouvrir.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(pas de définition d'étape)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>Der Zustand des Programms konnte nicht gelesen werden: {0}</value>
@@ -6791,6 +6809,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Haut/Bas:déplacer  Entrée:ouvrir un fichier ou déplier un dossier  Gauche/Droite:replier ou déplier  Ctrl+F5:exécuter le principal  F5:déboguer  V:SDK  K:SDK  Ctrl+R:actualiser  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Haut/Bas:déplacer  Entrée:ouvrir la fonctionnalité, le scénario ou la définition d'étape  Gauche/Droite:replier ou déplier  Ctrl+R:actualiser  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Haut/Bas:déplacer  Entrée:lancer l'élément de test  Espace:cocher  A:tout cocher  Maj+T:cocher les tests  B/C/T/R:build/nettoyer/tester/exécuter  Ctrl+F5:exécuter le principal  F5:déboguer  D:configuration  M:principal  Ctrl+R:actualiser  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>

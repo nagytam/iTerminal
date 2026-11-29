@@ -2855,6 +2855,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>No errors or warnings. Build, run and test report theirs here.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(no feature files in this folder)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>No profile yet. P profiles the selected Python script.</value>
   </data>
@@ -2921,6 +2924,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(reading the folder...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(reading the feature files...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>Found {0} items.</value>
   </data>
@@ -2974,6 +2980,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Source</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Spec Explorer: Enter opens the feature, scenario or step definition under the cursor; Left and Right expand.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Spec Explorer</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>Nothing to open on this row. A step with no step definition has no file to open.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(no step definition)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>Could not read the program's state: {0}</value>
@@ -6997,6 +7015,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>

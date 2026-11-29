@@ -2713,6 +2713,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>No hay errores ni advertencias. La compilación, la ejecución y las pruebas los notifican aquí.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(no hay archivos de funcionalidad en esta carpeta)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>Aún no hay perfil. P perfila el script de Python seleccionado.</value>
   </data>
@@ -2779,6 +2782,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(leyendo la carpeta...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(leyendo los archivos de funcionalidad...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>{0} éléments trouvés.</value>
   </data>
@@ -2832,6 +2838,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Source</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Explorador de specs: Intro abre la funcionalidad, el escenario o la definición del paso bajo el cursor; Izq/Der expande o contrae.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Explorador de specs</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>No hay nada que abrir en esta fila. Un paso sin definición no tiene archivo que abrir.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(sin definición de paso)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>Impossible de lire l'état du programme : {0}</value>
@@ -6791,6 +6809,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Arriba/Abajo:mover  Intro:abrir un archivo o expandir una carpeta  Izq/Der:contraer o expandir  Ctrl+F5:ejecutar principal  F5:depurar  V:SDK  K:SDK  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Arriba/Abajo:mover  Intro:abrir la funcionalidad, el escenario o la definición del paso  Izq/Der:contraer o expandir  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Arriba/Abajo:mover  Intro:ejecutar el elemento de prueba  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>

@@ -2713,6 +2713,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Nincs hiba vagy figyelmeztetés. A build, a futtatás és a tesztek itt jelenítik meg őket.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(nincs funkciófájl ebben a mappában)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>Még nincs profil. A P a kijelölt Python-szkriptet profilozza.</value>
   </data>
@@ -2779,6 +2782,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(mappa olvasása...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(funkciófájlok olvasása...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>Trovati {0} elementi.</value>
   </data>
@@ -2832,6 +2838,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Sorgente</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Specifikáció-böngésző: Enter megnyitja a kurzor alatti funkciót, forgatókönyvet vagy lépésdefiníciót; Bal/Jobb kibont vagy összecsuk.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Specifikáció-böngésző</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>Ezen a soron nincs mit megnyitni. Lépésdefiníció nélküli lépéshez nincs megnyitható fájl.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(nincs lépésdefiníció)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>Impossibile leggere lo stato del programma: {0}</value>
@@ -6791,6 +6809,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Fel/Le:mozgás  Enter:fájl megnyitása vagy mappa kibontása  Bal/Jobb:összecsukás vagy kibontás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  V:SDK  K:SDK-k  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Fel/Le:mozgás  Enter:funkció, forgatókönyv vagy lépésdefiníció megnyitása  Bal/Jobb:összecsukás vagy kibontás  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimenet-fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Fel/Le:mozgás  Enter:tesztelem futtatása  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
