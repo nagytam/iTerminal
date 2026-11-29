@@ -1501,6 +1501,22 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ARunningStepNamesItsProjectInTheMenuRowAndTheExplorerHasNoBracketedMarkers()
+    {
+        var runner = new FakeProcessRunner { HoldUntilCancelled = true };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => runner.Commands.Count == 1, "the background restore to start");
+
+        // The restore of the solution is held: its indicator names the project and the count of the run's five steps.
+        AssertScreenContains(Render(harness.Dialog), "▶ Restore (App) 0/5", "the running step names its project and counts the steps done");
+
+        // The test rows carry no "[    ]" or "[pass]" marker; a result shows as the row's glyph and colour.
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("[    ]") || row.Contains("[pass]") || row.Contains("[fail]")), "no test row carries a bracketed result marker");
+        Assert.IsFalse(harness.Dialog.ExplorerFooterLines.Any(line => line.Contains('[') || line.Contains(']')), "the progress bar has no brackets");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AFailedBackgroundBuildMarksTheDiscoveryAndTheTestsSkipped()
     {
         var runner = new FakeProcessRunner { ExitCodeFor = command => command.Arguments.Contains("build") ? 1 : 0 };

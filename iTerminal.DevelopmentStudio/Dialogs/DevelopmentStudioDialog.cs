@@ -1146,11 +1146,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             foreach (var item in _items.Where(i => i.IsTest))
             {
-                string marker = "    ";
-                if (_testOutcomes.TryGetValue(item.Path, out var outcome)) marker = outcome.Passed ? "pass" : "fail";
-
+                // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
                 ItemStatus status = StatusOf(item);
-                rows.Add(new ExplorerRow($" [{marker}] {LanguageLabel(item.Language)}  {item.Name}", item, status.Tint, Mark: status.Mark));
+                rows.Add(new ExplorerRow($" {LanguageLabel(item.Language)}  {item.Name}", item, status.Tint, Mark: status.Mark));
 
                 // The names the background discovery listed, under their item; a row with no item is not selectable.
                 IReadOnlyList<string> names = [];
@@ -1580,7 +1578,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             int percent = Math.Min(100, done * 100 / total);
             int filled = percent * ProgressCells / 100;
-            string bar = $" ▶ [{new string('█', filled)}{new string('░', ProgressCells - filled)}] {percent,3}%  {done}/{total}";
+            string bar = $" ▶ {new string('█', filled)}{new string('░', ProgressCells - filled)} {percent,3}%  {done}/{total}";
             if (ProgressElapsedText() is { } elapsed) bar += "  " + elapsed;
             return [(bar, Color.Yellow), ("   " + label, Color.Yellow)];
         }
