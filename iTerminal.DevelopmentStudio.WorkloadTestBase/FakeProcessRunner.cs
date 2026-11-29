@@ -15,6 +15,9 @@ public sealed class FakeProcessRunner : IDevelopmentProcessRunner
 
     public int ExitCode { get; set; }
 
+    /// <summary>The exit code of one command, when set; otherwise <see cref="ExitCode"/>.</summary>
+    public Func<ProcessCommand, int>? ExitCodeFor { get; set; }
+
     /// <summary>Runs for each command before its output is replayed (a test writes the files a real tool would).</summary>
     public Action<ProcessCommand>? OnRun { get; set; }
 
@@ -45,6 +48,6 @@ public sealed class FakeProcessRunner : IDevelopmentProcessRunner
         }
 
         foreach (string line in OutputFor?.Invoke(command) ?? Output) onOutputLine(line);
-        return ExitCode;
+        return ExitCodeFor?.Invoke(command) ?? ExitCode;
     }
 }

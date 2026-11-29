@@ -14,6 +14,9 @@ public interface IDevelopmentToolchain
 {
     DevelopmentLanguage Language { get; }
 
+    /// <summary>Restores the item's packages, the step before its build. Null when the language has no restore.</summary>
+    ProcessCommand? Restore(DevelopmentProject project) => null;
+
     /// <summary>Builds the item (a syntax check for scripts).</summary>
     ProcessCommand? Build(DevelopmentProject project);
 
