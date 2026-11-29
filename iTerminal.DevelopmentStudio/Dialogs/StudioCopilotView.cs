@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using iConsole.Controls;
 using iConsole.Data;
-using iConsole.Dialogs;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.DevelopmentStudio.Copilot.Catalog;
@@ -13,8 +12,9 @@ using iTerminal.Core.Services;
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
 /// <summary>
-/// The Copilot chat of the studio. Each chat session works in its own git worktree, created when the session starts. The sessions
-/// outlive the dialog: closing it leaves them running, and the agent's questions are then refused until it is opened again.
+/// The Copilot chat of the studio, as a view of the Source panel: the transcript, the footer and the prompt line. Each chat session
+/// works in its own git worktree, created when the session starts. The sessions outlive the view: hiding it (the panel shows the
+/// editor) leaves them running, and the agent's questions are answered by the studio's keys while the question is open.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -22,15 +22,15 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 /// <item>Ctrl+N starts a session in a new worktree; Ctrl+Left and Ctrl+Right change session; Ctrl+W closes the session (its worktree stays
 /// on disk, for the Worktrees explorer to remove); Ctrl+K lists the skills and custom agents the settings point at.</item>
 /// <item>An action that changes something, runs a command or reaches the network waits for y or n in the footer, unless the approval
-/// mode refuses it. Esc closes the dialog, and a question still open then counts as refused.</item>
+/// mode refuses it. The studio attaches the approval handler while it is open (<see cref="AttachApprovals"/>).</item>
 /// <item>The worker tasks never touch the controls: they queue their result (<see cref="Post"/>), and <see cref="OnIdle"/> applies it.</item>
 /// </list>
 /// </remarks>
-public class StudioCopilotDialog : Dialog
+internal sealed class StudioCopilotView : Control
 {
     private readonly CopilotSessionManager _sessions;
     private readonly ISettingsService _settings;
-    private readonly string _folder;
+    private readonly Func<string> _folder;
     private readonly TextBox _input;
     private readonly LogView _transcript;
     private readonly Label _footer;
@@ -47,39 +47,51 @@ public class StudioCopilotDialog : Dialog
 
     /// <param name="sessions">The studio's chat sessions.</param>
     /// <param name="settings">The Copilot settings, read when the skills and agents are listed.</param>
-    /// <param name="folder">The folder the studio works in: a new session creates its worktree in the repository it is in.</param>
-    /// <param name="session">The session the dialog opens on; null for the last session open, or a new one when there is none.</param>
-    public StudioCopilotDialog(CopilotSessionManager sessions, ISettingsService settings, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, string folder, IThemeService themeService, CopilotChatSession? session = null)
-        : base(nameof(StudioCopilotDialog), themeService)
+    /// <param name="folder">The folder the studio works in, read when a session is created: its worktree is made in the repository it is in.</param>
+    public StudioCopilotView(CopilotSessionManager sessions, ISettingsService settings, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, Func<string> folder, IThemeService themeService)
+        : base(themeService)
     {
-        Title = UiText.Get("Copilot.Title", "Copilot chat");
         _sessions = sessions;
         _settings = settings;
         _folder = folder;
-        _current = session;
+        CanFocus = false;
         _input = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
         _transcript = new LogView(themeService);
         _footer = new Label(string.Empty, themeService);
+        // The prompt line is added first: the view passes the focus to the first focusable control it holds.
         AddControl(_input);
         AddControl(_transcript);
         AddControl(_footer);
     }
 
-    public override async Task ShowAsync()
+    /// <summary>Whether the agent's question is open: the studio then sends every key to the view, so the answer is y or n.</summary>
+    public bool AwaitingAnswer
     {
-        _sessions.ApprovalHandler = AskApprovalAsync;
-        await base.ShowAsync();
-        _current ??= _sessions.Sessions.LastOrDefault();
-        if (_current is null) CreateSession();
+        get
+        {
+            lock (_gate) return _question is not null;
+        }
+    }
+
+    /// <summary>
+    /// Shows the session given, or else the one the view showed last, or the last session open. With <paramref name="createIfNone"/>
+    /// a session is started in a new worktree when there is none: the Y key asks for the chat, so it may start one.
+    /// </summary>
+    public void Activate(CopilotChatSession? session, bool createIfNone)
+    {
+        _current = session ?? _current ?? _sessions.Sessions.LastOrDefault();
+        if (_current is null && createIfNone) CreateSession();
         else SetStatus(string.Empty);
     }
 
-    /// <summary>Closing refuses a question still open and stops answering the agent's questions: the sessions keep running without a dialog.</summary>
-    public override void Close()
+    /// <summary>The studio is open: the agent's questions are asked in the view's footer.</summary>
+    public void AttachApprovals() => _sessions.ApprovalHandler = AskApprovalAsync;
+
+    /// <summary>The studio closes: a question still open is refused, and the sessions run on without a view to ask.</summary>
+    public void DetachApprovals()
     {
         _sessions.ApprovalHandler = null;
         lock (_gate) _answer?.TrySetResult(false);
-        base.Close();
     }
 
     public override void OnIdle()
@@ -97,19 +109,14 @@ public class StudioCopilotDialog : Dialog
 
     public override void OnInitializeLayout()
     {
-        if (Parent != null)
-        {
-            CenterInParent(Parent.ViewSize * 0.8);
-        }
-
         long width = ViewSize.Width;
         long height = ViewSize.Height;
-        _transcript.Position = new Position(1, 1);
-        _transcript.ViewSize = new Size(width - 2, height - 5);
-        _footer.Position = new Position(1, height - 4);
-        _footer.ViewSize = new Size(width - 2, 1);
-        _input.Position = new Position(1, height - 3);
-        _input.ViewSize = new Size(width - 2, 1);
+        _transcript.Position = new Position(0, 0);
+        _transcript.ViewSize = new Size(width, Math.Max(0, height - 2));
+        _footer.Position = new Position(0, Math.Max(0, height - 2));
+        _footer.ViewSize = new Size(width, Math.Min(1, height));
+        _input.Position = new Position(0, Math.Max(0, height - 1));
+        _input.ViewSize = new Size(width, Math.Min(1, height));
         base.OnInitializeLayout();
     }
 
@@ -121,7 +128,6 @@ public class StudioCopilotDialog : Dialog
         yield return ("Ctrl+X", UiText.Get("Copilot.HintStop", "Stop the answer"));
         yield return ("Ctrl+W", UiText.Get("Copilot.HintClose", "Close the session"));
         yield return ("Ctrl+K", UiText.Get("Copilot.HintDefinitions", "List the skills and custom agents"));
-        yield return ("Esc", UiText.Get("Copilot.HintDismiss", "Close the dialog"));
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -196,7 +202,7 @@ public class StudioCopilotDialog : Dialog
     {
         try
         {
-            CopilotChatSession session = await _sessions.NewSessionAsync(_folder);
+            CopilotChatSession session = await _sessions.NewSessionAsync(_folder());
             Post(() =>
             {
                 _creating = false;

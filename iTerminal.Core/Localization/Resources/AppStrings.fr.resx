@@ -2506,8 +2506,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Basculer la configuration de compilation : Debug ou Release (Release désactive le débogage)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Affiche le chat Copilot dans le panneau source, et démarre une session s'il n'y en a pas</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>Mesurer la couverture de l'élément sélectionné / profiler le script sélectionné</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Affiche l'éditeur de source dans le panneau source</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Replier ou déplier la solution, le projet ou le dossier sous le curseur</value>
@@ -2733,6 +2739,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Paramètres...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Panneau source : chat Copilot</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Panneau source : l'éditeur</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Démarrer le débogage ou continuer</value>
@@ -6950,6 +6962,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Haut/Bas/PgUp/PgDn:défiler  Entrée ou clic:ouvrir la constatation à sa ligne  N:analyser  X:annuler  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Entrée:envoyer  Ctrl+N:nouvelle session  Ctrl+Gauche/Droite:session  Ctrl+X:arrêter  Ctrl+K:définitions  Ctrl+W:fermer la session  F2/F3/F4:explorateur/source/sortie  F8:disposition  F12:menu  Ctrl+,:paramètres</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Haut/Bas/PgUp/PgDn:défiler  G:ouvrir le fichier sous le curseur  O:mesurer la couverture  X:annuler  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>

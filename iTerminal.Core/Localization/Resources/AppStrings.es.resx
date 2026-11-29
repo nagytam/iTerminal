@@ -2506,8 +2506,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Cambiar la configuración de compilación: Debug o Release (Release desactiva la depuración)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Muestra el chat de Copilot en el panel de código y comienza una sesión si no hay ninguna</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>Medir la cobertura del elemento seleccionado / perfilar el script seleccionado</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Muestra el editor de código en el panel de código</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Contraer o expandir la solución, el proyecto o la carpeta bajo el cursor</value>
@@ -2733,6 +2739,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Configuración...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Panel de código: chat de Copilot</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Panel de código: el editor</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Iniciar la depuración o continuar</value>
@@ -6950,6 +6962,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro o clic:abrir el hallazgo en su línea  N:analizar  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Intro:enviar  Ctrl+N:nueva sesión  Ctrl+Izq/Der:sesión  Ctrl+X:detener  Ctrl+K:definiciones  Ctrl+W:cerrar la sesión  F2/F3/F4:explorador/código/salida  F8:disposición  F12:menú  Ctrl+,:ajustes</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Arriba/Abajo/RePág/AvPág:desplazar  G:abrir el archivo bajo el cursor  O:medir cobertura  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>

@@ -50,11 +50,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The tabs of the bottom output panel: the output log, the error list, the code analysis, the debug view, the coverage and the profile.</summary>
     public enum OutputTab { Output, Errors, Analysis, Debug, Coverage, Profile }
 
+    /// <summary>What the Source panel shows: the Copilot chat, the default, or the source editor.</summary>
+    public enum SourceView { Copilot, Editor }
+
     /// <summary>
     /// The focus the hot key bar follows: the panel that has the keys, and for the output panel its tab. <see cref="Default"/> is
     /// what no panel has the focus of.
     /// </summary>
-    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees, Output, Errors, Analysis, Debug, Coverage, Profile }
+    private enum HotKeyContext { Default, Layout, Editor, Copilot, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees, Output, Errors, Analysis, Debug, Coverage, Profile }
 
     /// <summary>The result of the last code analysis: its counts, how long it took, and whether it was cancelled.</summary>
     private sealed record AnalysisSummary(string Target, int Errors, int Warnings, TimeSpan Elapsed, bool Cancelled, int ExitCode);
@@ -207,6 +210,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private readonly ConcurrentObservableCollection<string> _outputItems = new();
     private readonly ExplorerListBox _explorerListBox;
     private readonly StudioSourceEditor _editor;
+    private readonly StudioCopilotView _copilot;
+    /// <summary>What the Source panel shows. The setting keeps the choice between openings.</summary>
+    private SourceView _sourceView;
     private readonly ViewListBox _outputListBox;
 
     /// <summary>Guards everything the background tasks write: output, the debug state and the source.</summary>
@@ -419,6 +425,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _configuration = ParseSetting(settings.Get(StudioSettings.BuildConfigurationKey), BuildConfiguration.Debug);
         _explorerMode = ParseSetting(settings.Get(StudioSettings.ExplorerModeKey), ExplorerMode.Solution);
         _outputTab = ParseSetting(settings.Get(StudioSettings.OutputTabKey), OutputTab.Output);
+        _sourceView = ParseSetting(settings.Get(StudioSettings.SourceViewKey), SourceView.Copilot);
         _analysisDurations = new Dictionary<string, double>(StudioSettings.DecodeDurations(settings.Get(StudioSettings.AnalysisDurationsKey)));
         ReadAutoBuildSetting();
         foreach (string folder in StudioSettings.DecodeList(settings.Get(StudioSettings.ExpandedFoldersKey))) _expandedFolders.Add(folder);
@@ -431,6 +438,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             ScrollsHorizontally = true,
         };
         _editor = new StudioSourceEditor(themeService, highlighting);
+        _copilot = new StudioCopilotView(copilotSessions, settings, beepService, dateTimeProviderService, () => string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder, themeService);
+        // The last session open, if the sessions outlive an earlier opening of the studio; no worktree is made until one is asked for.
+        _copilot.Activate(null, createIfNone: false);
         _outputListBox = new ViewListBox(
             new ListBoxModel<string>(_outputItems) { TransformItem = (line, _) => new ListItem<string>(line) { Value = line, IsEnabled = true } },
             themeService);
@@ -441,7 +451,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
         // Each panel is a component of its own; the dock places them in the order _layout gives.
         _dock = new DockPanel(themeService) { Gap = 1 };
-        _panels[StudioPanelKind.Editor] = new StudioPanel(StudioPanelKind.Editor, _editor, EditorTitle, themeService);
+        _panels[StudioPanelKind.Editor] = new StudioPanel(StudioPanelKind.Editor, SourceBody(), SourceHeading, themeService);
         _panels[StudioPanelKind.Explorer] = new StudioPanel(StudioPanelKind.Explorer, _explorerListBox, ExplorerHeading, themeService, _explorerListBox.ScrollableModel)
         {
             Footer = ExplorerFooter,
@@ -592,6 +602,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// </summary>
     public override async Task ShowAsync()
     {
+        _copilot.AttachApprovals();
         await base.ShowAsync();
 
         // The dialog is added to its parent only after this returns, so the root cannot clear the flags the first focus left behind:
@@ -624,6 +635,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
 
         SaveExplorerSelection();
+        _copilot.DetachApprovals();
         Close();
     }
 
@@ -659,6 +671,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         yield return ("O / P", UiText.Get("DevelopmentStudio.HintCoverage", "Measure the coverage of the selected item / profile the selected Python script"));
         yield return ("N", UiText.Get("DevelopmentStudio.HintAnalysis", "Analyze the code of the selected item: the Analysis tab lists the findings, and Enter or a click opens one"));
         yield return ("G", UiText.Get("DevelopmentStudio.HintGoToFile", "In the coverage view, open the file under the cursor"));
+        yield return ("E", UiText.Get("DevelopmentStudio.HintEditorView", "Show the source editor in the Source panel"));
+        yield return ("Y", UiText.Get("DevelopmentStudio.HintCopilotView", "Show the Copilot chat in the Source panel, and start a session when there is none"));
         yield return ("X", UiText.Get("DevelopmentStudio.HintCancel", "Cancel the running command"));
         yield return ("Ctrl+,", UiText.Get("DevelopmentStudio.HintSettings", "Settings: the start-up tabs, the SDK and SBOM format, the layout and the analysis estimates"));
         yield return ("Ctrl+W", UiText.Get("DevelopmentStudio.HintClose", "Close the studio. Esc does not close it."));
@@ -675,9 +689,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         // In the layout mode Esc ends the mode rather than closing the dialog.
         if (_layoutMode && HandleLayoutKey(keyEvent)) return true;
 
+        // While the agent asks a question, the chat takes every key, wherever the focus is: the answer is y or n.
+        if (_copilot.AwaitingAnswer && await _copilot.HandleKeyEventAsync(keyEvent)) return true;
+
         // While the editor has the focus and a file is open, the editor takes the keys: its letters are text, not commands, and the
         // cursor, selection, undo and clipboard keys are its own. A key it declines goes on to the studio's commands.
         if (IsEditorKey(keyEvent) && await _editor.HandleKeyEventAsync(keyEvent)) return true;
+
+        // The Copilot chat takes the keys of its prompt line the same way: its letters are text, and a key it declines goes on.
+        if (IsCopilotKey(keyEvent) && await _copilot.HandleKeyEventAsync(keyEvent)) return true;
 
         bool plain = !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift;
         bool shift = keyEvent.Shift && !keyEvent.Alt && !keyEvent.Control;
@@ -825,6 +845,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 return true;
             case ConsoleKey.Y when plain:
                 await OpenCopilotChatAsync();
+                return true;
+            case ConsoleKey.E when plain:
+                ShowEditorView();
                 return true;
             case ConsoleKey.K when plain:
                 await OpenSdkManagerAsync();
@@ -2012,6 +2035,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     public override void OnIdle()
     {
         base.OnIdle();
+        _copilot.OnIdle();
         ApplySdkReload();
         ApplyLoadedSource();
         ApplySavedText();
@@ -2147,6 +2171,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             _reveal = (path, line, column);
         }
 
+        ShowSourceView(SourceView.Editor);
         _editor.SetFocus();
         _ = Task.Run(() =>
         {
@@ -2941,11 +2966,40 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>Y, or Tools > Copilot chat: the chat, on the session given or else the last one open.</summary>
-    private async Task OpenCopilotChatAsync(CopilotChatSession? session = null)
+    private Task OpenCopilotChatAsync(CopilotChatSession? session = null)
     {
-        var chat = new StudioCopilotDialog(_copilotSessions, _settings, _beepService, _dateTimeProviderService, string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder, ThemeService, session);
-        await ShowDialogAsync(chat);
+        ShowSourceView(SourceView.Copilot);
+        _copilot.Activate(session, createIfNone: true);
+        FocusPanel(StudioPanelKind.Editor);
+        return Task.CompletedTask;
     }
+
+    /// <summary>E, or View > Source panel: the editor, on the file open, in the Source panel.</summary>
+    private void ShowEditorView()
+    {
+        ShowSourceView(SourceView.Editor);
+        FocusPanel(StudioPanelKind.Editor);
+    }
+
+    /// <summary>
+    /// Shows the view in the Source panel. The panel keeps the focus when it had it: the new view takes it, so the keys go where
+    /// the panel shows.
+    /// </summary>
+    private void ShowSourceView(SourceView view)
+    {
+        if (_sourceView == view) return;
+        bool focused = _panels[StudioPanelKind.Editor].HasFocus;
+        _sourceView = view;
+        _settings.Set(StudioSettings.SourceViewKey, view.ToString());
+        _panels[StudioPanelKind.Editor].SwapBody(SourceBody());
+        if (focused) FocusPanel(StudioPanelKind.Editor);
+    }
+
+    /// <summary>The body the Source panel shows: the Copilot chat or the editor.</summary>
+    private IControl SourceBody() => _sourceView == SourceView.Copilot ? _copilot : _editor;
+
+    /// <summary>The Source panel's band: the chat's name, or the editor's band while the editor is shown.</summary>
+    private string SourceHeading() => _sourceView == SourceView.Copilot ? UiText.Get("Copilot.Title", "Copilot chat") : EditorTitle();
 
     /// <summary>Ctrl+,: the studio's settings, in tabs. Each change is saved as it is made; when the dialog closes the studio reads them again.</summary>
     private async Task OpenSettingsAsync()
@@ -3449,6 +3503,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>Loads the stopped file for the editor. A stop is not a key handler, so the short read is allowed here; the editor takes the file on its idle pass.</summary>
     private void OpenSourceAndWait(string path)
     {
+        ShowSourceView(SourceView.Editor);
         LoadedSource loaded = ReadSource(path);
         lock (_stateLock)
         {
@@ -3501,7 +3556,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// debugger, the panels and the close key work from the editor; a key the editor declines goes on to the studio's commands.
     /// </summary>
     private bool IsEditorKey(KeyEvent keyEvent) =>
-        FocusedPanelKind() == StudioPanelKind.Editor && SourceOpen
+        FocusedPanelKind() == StudioPanelKind.Editor && _sourceView == SourceView.Editor && SourceOpen
         && keyEvent.ConsoleKey is not (ConsoleKey.Escape or ConsoleKey.F5 or ConsoleKey.F6 or ConsoleKey.F7 or ConsoleKey.F8
             or ConsoleKey.F9 or ConsoleKey.F10 or ConsoleKey.F11);
 
@@ -3790,6 +3845,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         return $"{Path.GetFileName(path)}{(IsSourceDirty ? " *" : string.Empty)}   {position}";
     }
 
+    /// <summary>Whether a key goes to the Copilot chat: the Source panel shows it and has the focus.</summary>
+    private bool IsCopilotKey(KeyEvent keyEvent) => FocusedPanelKind() == StudioPanelKind.Editor && _sourceView == SourceView.Copilot;
+
     /// <summary>The Solution Explorer's band: the heading of the mode F6 has shown.</summary>
     private string ExplorerHeading() => ExplorerModeHeading(_explorerMode);
 
@@ -3875,6 +3933,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (_layoutMode) return HotKeyContext.Layout;
         return FocusedPanelKind() switch
         {
+            StudioPanelKind.Editor when _sourceView == SourceView.Copilot => HotKeyContext.Copilot,
             StudioPanelKind.Editor when SourceOpen => HotKeyContext.Editor,
             StudioPanelKind.Output => _outputTab switch
             {
@@ -3901,6 +3960,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private static string HotKeyText(HotKeyContext context) => context switch
     {
         HotKeyContext.Layout => UiText.Get("Hints.DevelopmentStudioLayout", "Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode"),
+        HotKeyContext.Copilot => UiText.Get("Hints.DevelopmentStudioCopilot", "Enter:send  Ctrl+N:new session  Ctrl+Left/Right:session  Ctrl+X:stop  Ctrl+K:definitions  Ctrl+W:close the session  F2/F3/F4:explorer/source/output  F8:layout  F12:menu  Ctrl+,:settings"),
         HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Read-only  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Shift+Left/Right:scroll sideways  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Shift+Left/Right:scroll sideways  Enter:run the test item  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),

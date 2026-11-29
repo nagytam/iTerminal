@@ -2506,8 +2506,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Cambia la configurazione di build: Debug o Release (Release disattiva il debug)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Mostra la chat Copilot nel pannello sorgente e avvia una sessione se non ce n'è una</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>Misura la copertura dell'elemento selezionato / profila lo script selezionato</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Mostra l'editor del sorgente nel pannello sorgente</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Comprimi o espandi la soluzione, il progetto o la cartella sotto il cursore</value>
@@ -2733,6 +2739,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Impostazioni...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Pannello sorgente: chat Copilot</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Pannello sorgente: l'editor</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Avvia il debug o continua</value>
@@ -6950,6 +6962,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Su/Giù/PgSu/PgGiù:scorri  Invio o clic:apri il rilievo alla sua riga  N:analizza  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Invio:invia  Ctrl+N:nuova sessione  Ctrl+Sin/Des:sessione  Ctrl+X:ferma  Ctrl+K:definizioni  Ctrl+W:chiudi la sessione  F2/F3/F4:esplora/sorgente/output  F8:layout  F12:menu  Ctrl+,:impostazioni</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Su/Giù/PgSu/PgGiù:scorri  G:apri il file sotto il cursore  O:misura copertura  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>

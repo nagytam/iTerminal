@@ -2648,8 +2648,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Switch the build configuration: Debug or Release (Release disables debugging)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Show the Copilot chat in the Source panel, and start a session when there is none</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>Measure the coverage of the selected item / profile the selected script</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Show the source editor in the Source panel</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Collapse or expand the solution, project or folder under the cursor</value>
@@ -2875,6 +2881,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Settings...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Source panel: Copilot chat</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Source panel: the editor</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Start debugging, or continue</value>
@@ -7156,6 +7168,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Enter:send  Ctrl+N:new session  Ctrl+Left/Right:session  Ctrl+X:stop  Ctrl+K:definitions  Ctrl+W:close the session  F2/F3/F4:explorer/source/output  F8:layout  F12:menu  Ctrl+,:settings</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>

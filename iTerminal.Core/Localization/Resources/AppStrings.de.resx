@@ -2506,8 +2506,14 @@
   <data name="DevelopmentStudio.HintConfiguration" xml:space="preserve">
     <value>Build-Konfiguration umschalten: Debug oder Release (Release deaktiviert das Debuggen)</value>
   </data>
+  <data name="DevelopmentStudio.HintCopilotView" xml:space="preserve">
+    <value>Zeigt den Copilot-Chat im Quelltext-Bereich und startet eine Sitzung, wenn keine vorhanden ist</value>
+  </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
     <value>Abdeckung des ausgewählten Elements messen / ausgewähltes Skript profilieren</value>
+  </data>
+  <data name="DevelopmentStudio.HintEditorView" xml:space="preserve">
+    <value>Zeigt den Quelltext-Editor im Quelltext-Bereich</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Den Eintrag unter dem Cursor (Projektmappe, Projekt oder Ordner) einklappen oder ausklappen</value>
@@ -2733,6 +2739,12 @@
   </data>
   <data name="DevelopmentStudio.MenuSettings" xml:space="preserve">
     <value>Einstellungen...</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowCopilot" xml:space="preserve">
+    <value>Quelltext-Bereich: Copilot-Chat</value>
+  </data>
+  <data name="DevelopmentStudio.MenuShowEditor" xml:space="preserve">
+    <value>Quelltext-Bereich: der Editor</value>
   </data>
   <data name="DevelopmentStudio.MenuStartDebugging" xml:space="preserve">
     <value>Debugging starten oder fortsetzen</value>
@@ -7014,6 +7026,9 @@
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
     <value>Auf/Ab/PgUp/PgDn:blättern  Enter oder Klick:Befund an seiner Zeile öffnen  N:analysieren  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+  </data>
+  <data name="Hints.DevelopmentStudioCopilot" xml:space="preserve">
+    <value>Eingabe:senden  Strg+N:neue Sitzung  Strg+Links/Rechts:Sitzung  Strg+X:stoppen  Strg+K:Definitionen  Strg+W:Sitzung schließen  F2/F3/F4:Explorer/Quelltext/Ausgabe  F8:Layout  F12:Menü  Strg+,:Einstellungen</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
     <value>Auf/Ab/PgUp/PgDn:blättern  G:Datei unter dem Cursor öffnen  O:Abdeckung messen  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>

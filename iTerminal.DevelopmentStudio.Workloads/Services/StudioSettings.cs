@@ -33,6 +33,9 @@ public static class StudioSettings
     /// <summary>The tab of the output panel: <c>Output</c>, <c>Errors</c>, <c>Debug</c>, <c>Coverage</c> or <c>Profile</c>.</summary>
     public const string OutputTabKey = "DevelopmentStudio.OutputTab";
 
+    /// <summary>The view the Source panel shows: <c>Copilot</c> (the default) or <c>Editor</c>.</summary>
+    public const string SourceViewKey = "DevelopmentStudio.SourceView";
+
     /// <summary>The seconds the last code analysis of each item took, as a JSON object (path to seconds): the estimate of the next one.</summary>
     public const string AnalysisDurationsKey = "DevelopmentStudio.AnalysisDurations";
 

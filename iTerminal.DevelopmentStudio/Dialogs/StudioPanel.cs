@@ -52,8 +52,26 @@ internal sealed class StudioPanel : Control
     /// <summary>Which panel this is. The dialog docks, moves and resizes it by this kind.</summary>
     public StudioPanelKind Kind { get; }
 
-    /// <summary>The list the panel shows. It takes the keys while it has focus.</summary>
-    public IControl Body { get; }
+    /// <summary>The list the panel shows. It takes the keys while it has focus. <see cref="SwapBody"/> changes it.</summary>
+    public IControl Body { get; private set; }
+
+    /// <summary>
+    /// Shows another body in the panel's place (the Source panel shows the editor or the Copilot chat). The old one leaves the tree,
+    /// so it neither draws nor takes keys; the caller gives the focus to the new one when the old one had it.
+    /// </summary>
+    public void SwapBody(IControl body)
+    {
+        if (ReferenceEquals(body, Body)) return;
+        RemoveControl(Body);
+        Body = body;
+        AddControl(body);
+        LayoutBody();
+
+        // A body the dock never laid out (the editor, shown after the start) takes its layer and its view size only from these hooks.
+        body.OnInitializeZOrder();
+        body.OnInitializeLayout();
+        StateHasChanged();
+    }
 
     /// <summary>The band's text, read on every draw so a changed cursor or mode shows at once.</summary>
     public Func<string> Heading { get; }
