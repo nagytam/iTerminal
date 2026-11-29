@@ -112,4 +112,50 @@ public class JavaToolchainTest : WorkloadTestBase
         CollectionAssert.Contains(output, "hi");
         Assert.AreEqual(2, runner.Commands.Count);
     }
+
+    [TestMethod]
+    public void ASingleFileIsAnalysedWithLintAndAProjectIsNot()
+    {
+        string folder = CreateFolder("JavaLint");
+        string main = WritePackageTree(folder);
+        var file = new DevelopmentProject("Main.java", DevelopmentLanguage.Java, DevelopmentProjectKind.Script, main);
+        var module = new DevelopmentProject("svc", DevelopmentLanguage.Java, DevelopmentProjectKind.JavaProject, Path.Combine(folder, "pom.xml"));
+        var toolchain = new JavaToolchain();
+
+        ProcessCommand analysis = toolchain.Analyze(file)!;
+        Assert.AreEqual("javac", analysis.FileName);
+        CollectionAssert.AreEqual(new[] { "-Xlint:all", "-d", Path.Combine(folder, "src", JavaSourceLayout.ClassesFolderName), "-sourcepath", Path.Combine(folder, "src"), main },
+            analysis.Arguments.ToArray(), "the lint warnings come out in the compiler's form, which the Analysis tab reads");
+        Assert.IsNull(toolchain.Analyze(module), "a project's lint options belong in its build file");
+    }
+
+    [TestMethod]
+    public void ASingleFileProfilesUnderTheFlightRecorderAndAProjectIsNotProfiled()
+    {
+        string folder = CreateFolder("JavaProfile");
+        string main = WritePackageTree(folder);
+        var file = new DevelopmentProject("Main.java", DevelopmentLanguage.Java, DevelopmentProjectKind.Script, main);
+        var module = new DevelopmentProject("svc", DevelopmentLanguage.Java, DevelopmentProjectKind.JavaProject, Path.Combine(folder, "pom.xml"));
+        var toolchain = new JavaToolchain();
+        string profile = Path.Combine(folder, "profile.jfr");
+        string recording = "-XX:StartFlightRecording:filename=" + profile + ",settings=profile,dumponexit=true";
+
+        CollectionAssert.AreEqual(new[] { recording, main }, toolchain.Profile(file, profile)!.Arguments.ToArray(), "before a build the source launcher runs the file");
+
+        string classFile = Path.Combine(folder, "src", JavaSourceLayout.ClassesFolderName, "app", "Main.class");
+        Directory.CreateDirectory(Path.GetDirectoryName(classFile)!);
+        File.WriteAllText(classFile, string.Empty);
+        CollectionAssert.AreEqual(new[] { recording, "-cp", Path.Combine(folder, "src", JavaSourceLayout.ClassesFolderName), "app.Main" },
+            toolchain.Profile(file, profile)!.Arguments.ToArray(), "after a build the compiled class runs, as it does for Run");
+
+        ProcessCommand summary = toolchain.ProfileSummary(file, profile)!;
+        Assert.AreEqual("jfr", summary.FileName);
+        CollectionAssert.AreEqual(new[] { "print", "--json", "--stack-depth", "64", "--events", "jdk.ExecutionSample", profile }, summary.Arguments.ToArray());
+
+        Assert.IsNull(toolchain.Profile(module, profile), "the recorder's option would have to reach the JVM of the build tool");
+        Assert.IsNull(toolchain.ProfileSummary(module, profile));
+
+        string home = Path.Combine(Path.GetTempPath(), "jdk-25.0.5.1");
+        Assert.AreEqual(Path.Combine(home, "bin", Exe("jfr")), new JavaToolchain { JavaHome = home }.ProfileSummary(file, profile)!.FileName, "the JDK's own jfr reads the recording");
+    }
 }

@@ -164,6 +164,42 @@ public class DevelopmentStudioAnalysisDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ProfileOfAJavaScriptFillsTheProfileViewThroughTheRecording()
+    {
+        string folder = NewFolder();
+        string program = Path.Combine(folder, "Main.java");
+        File.WriteAllText(program, "class Main { public static void main(String[] args) { } }\n");
+        var item = new DevelopmentProject("Main.java", DevelopmentLanguage.Java, DevelopmentProjectKind.Script, program);
+        var runner = new FakeProcessRunner
+        {
+            OnRun = command =>
+            {
+                // The recorder writes its file when the JVM exits: the path is the one the option names.
+                string? option = command.Arguments.FirstOrDefault(argument => argument.StartsWith("-XX:StartFlightRecording:", StringComparison.Ordinal));
+                if (option is not null) File.WriteAllText(option.Split("filename=")[1].Split(',')[0], "recording");
+            },
+            OutputFor = command => command.FileName == "jfr"
+                ? ["""{"recording": {"events": [{"type": "jdk.ExecutionSample", "values": {"stackTrace": {"frames": [{"method": {"type": {"name": "Main"}, "name": "main"}}]}}}]}}"""]
+                : [],
+        };
+        try
+        {
+            var dialog = await OpenAsync(folder, [item], runner);
+
+            await dialog.HandleKeyEventAsync(Key(ConsoleKey.P, 'p'));
+            await WaitUntilAsync(() => !dialog.IsBusy, "the profile to finish");
+
+            Assert.AreEqual("Profiled Main.java: 1 functions. Most time: Main.main.", dialog.Status);
+            Assert.AreEqual(DevelopmentStudioDialog.OutputTab.Profile, dialog.ActiveOutputTab);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task ACleanRunWithNoCoverageSaysSoAndRunsNothing()
     {
         var item = new DevelopmentProject("Main.java", DevelopmentLanguage.Java, DevelopmentProjectKind.Script, "/src/Main.java");

@@ -100,6 +100,8 @@ public class DevelopmentWorkloadsTest
         // --no-incremental: an up-to-date build runs no analyzer, so it would report nothing.
         CollectionAssert.AreEqual(new[] { "build", "/src/App.slnx", "--no-incremental", "-p:EnforceCodeStyleInBuild=true", "-p:AnalysisLevel=latest-recommended", "-c", "Debug" }, command.Arguments.ToArray());
         Assert.IsTrue(Registry.ToolchainFor(script).Analyze(script)!.Arguments.Contains("ruff"), "Python is analysed by ruff");
+        var powershell = new DevelopmentProject("tool.ps1", DevelopmentLanguage.PowerShell, DevelopmentProjectKind.Script, "/src/tool.ps1");
+        Assert.IsNotNull(Registry.ToolchainFor(powershell).Analyze(powershell), "PowerShell is analysed by PSScriptAnalyzer");
     }
 
     [Timeout(60_000)]

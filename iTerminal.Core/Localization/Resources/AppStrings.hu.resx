@@ -2438,7 +2438,7 @@
     <value>Build-konfiguráció váltása: Debug vagy Release (a Release kikapcsolja a hibakeresést)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>A kijelölt elem lefedettségének mérése / a kijelölt Python-szkript profilozása</value>
+    <value>A kijelölt elem lefedettségének mérése / a kijelölt szkript profilozása</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>A kurzor alatti megoldás, projekt vagy mappa összecsukása vagy kibontása</value>
@@ -2717,7 +2717,7 @@
     <value>(nincs funkciófájl ebben a mappában)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>Még nincs profil. A P a kijelölt Python-szkriptet profilozza.</value>
+    <value>Még nincs profil. A P a kijelölt szkriptet profilozza.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>A profilozó nem írt profilt. Ellenőrizze a kimenetet.</value>
