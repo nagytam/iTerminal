@@ -2270,6 +2270,9 @@
   <data name="Copilot.Busy" xml:space="preserve">
     <value>The agent is still answering; Ctrl+X stops it.</value>
   </data>
+  <data name="Copilot.ConnectionError" xml:space="preserve">
+    <value>Connection to the AI service failed: {0}</value>
+  </data>
   <data name="Copilot.CreatingWorktree" xml:space="preserve">
     <value>Creating the session's worktree...</value>
   </data>
@@ -2305,6 +2308,9 @@
   </data>
   <data name="Copilot.NoneFound" xml:space="preserve">
     <value>none in the folders the settings name</value>
+  </data>
+  <data name="Copilot.ServiceError" xml:space="preserve">
+    <value>The AI service reported an error: {0}</value>
   </data>
   <data name="Copilot.SessionStarted" xml:space="preserve">
     <value>Session in {0}.</value>

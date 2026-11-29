@@ -2128,6 +2128,9 @@
   <data name="Copilot.Busy" xml:space="preserve">
     <value>Az ügynök még válaszol; a Ctrl+X megszakítja.</value>
   </data>
+  <data name="Copilot.ConnectionError" xml:space="preserve">
+    <value>Nem sikerült kapcsolódni az MI-szolgáltatáshoz: {0}</value>
+  </data>
   <data name="Copilot.CreatingWorktree" xml:space="preserve">
     <value>A munkamenet worktree-jének létrehozása...</value>
   </data>
@@ -2163,6 +2166,9 @@
   </data>
   <data name="Copilot.NoneFound" xml:space="preserve">
     <value>nincs a beállításokban megadott mappákban</value>
+  </data>
+  <data name="Copilot.ServiceError" xml:space="preserve">
+    <value>Az MI-szolgáltatás hibát jelzett: {0}</value>
   </data>
   <data name="Copilot.SessionStarted" xml:space="preserve">
     <value>Munkamenet itt: {0}.</value>

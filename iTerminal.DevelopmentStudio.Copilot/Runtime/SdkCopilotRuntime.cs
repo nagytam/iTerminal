@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using GitHub.Copilot;
 using GitHub.Copilot.Rpc;
+using iConsole.Localization;
 using iTerminal.Core.AI;
 using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Copilot.Permissions;
@@ -208,6 +209,10 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
             await _session.SendAsync(new MessageOptions { Prompt = prompt }, cancellationToken);
             await idle.Task.WaitAsync(cancellationToken);
         }
+        catch (Exception exception) when (exception is not OperationCanceledException && IsConnectionFailure(exception))
+        {
+            throw new InvalidOperationException(string.Format(UiText.Get("Copilot.ConnectionError", "Connection to the AI service failed: {0}"), exception.Message), exception);
+        }
         finally
         {
             _idle = null;
@@ -215,6 +220,11 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
             _onActivity = null;
         }
     }
+
+    /// <summary>A transport failure: the connection to the runtime or the service went down, or the runtime's stream closed.</summary>
+    private static bool IsConnectionFailure(Exception exception) =>
+        exception is IOException or HttpRequestException or System.Net.Sockets.SocketException
+        || exception.GetType().Name.Contains("ConnectionLost", StringComparison.Ordinal);
 
     public Task AbortAsync(CancellationToken cancellationToken = default) => _session.AbortAsync(cancellationToken);
 
@@ -233,6 +243,10 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
                 break;
             case ToolExecutionStartEvent tool:
                 _onActivity?.Invoke(tool.Data.ToolName);
+                break;
+            case SessionErrorEvent error when error.Data.EligibleForAutoSwitch != true:
+                // The service failed the turn: the turn ends here, or the wait for the idle event would never return.
+                _idle?.TrySetException(new InvalidOperationException(string.Format(UiText.Get("Copilot.ServiceError", "The AI service reported an error: {0}"), error.Data.Message)));
                 break;
             case SessionIdleEvent:
                 _idle?.TrySetResult();

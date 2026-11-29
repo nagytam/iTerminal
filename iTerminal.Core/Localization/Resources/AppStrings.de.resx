@@ -2128,6 +2128,9 @@
   <data name="Copilot.Busy" xml:space="preserve">
     <value>Der Agent antwortet noch; Strg+X bricht ab.</value>
   </data>
+  <data name="Copilot.ConnectionError" xml:space="preserve">
+    <value>Verbindung zum KI-Dienst fehlgeschlagen: {0}</value>
+  </data>
   <data name="Copilot.CreatingWorktree" xml:space="preserve">
     <value>Worktree der Sitzung wird erstellt...</value>
   </data>
@@ -2163,6 +2166,9 @@
   </data>
   <data name="Copilot.NoneFound" xml:space="preserve">
     <value>keine in den Ordnern der Einstellungen</value>
+  </data>
+  <data name="Copilot.ServiceError" xml:space="preserve">
+    <value>Der KI-Dienst meldet einen Fehler: {0}</value>
   </data>
   <data name="Copilot.SessionStarted" xml:space="preserve">
     <value>Sitzung in {0}.</value>
