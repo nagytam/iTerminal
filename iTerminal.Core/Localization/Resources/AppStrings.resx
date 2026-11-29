@@ -3140,6 +3140,9 @@
   <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
     <value>Custom agent folders, separated by ;</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotApiKeyEnvVar" xml:space="preserve">
+    <value>API key environment variable (empty: the AI chat's)</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
     <value>Approve the agent's actions</value>
   </data>
@@ -3148,6 +3151,9 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
     <value>Refuse every action but reads</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotBaseUrl" xml:space="preserve">
+    <value>Endpoint URL (empty: the AI chat's endpoint)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
     <value>Check the sign-in and the models</value>
@@ -3164,6 +3170,12 @@
   <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
     <value>model's default</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointReachable" xml:space="preserve">
+    <value>Endpoint {0} answers. Models: {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointUnreachable" xml:space="preserve">
+    <value>Endpoint not reached: {0}</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
     <value>A new chat session creates its own worktree. Closing the dialog keeps the sessions running; the settings apply to the sessions started after them.</value>
   </data>
@@ -3172,6 +3184,18 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
     <value>Not signed in: {0} Run copilot and sign in, then check again.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProvider" xml:space="preserve">
+    <value>Model provider</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderAiChat" xml:space="preserve">
+    <value>Follow the AI chat (Ollama; otherwise the GitHub account)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderGitHub" xml:space="preserve">
+    <value>GitHub Copilot account</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderOpenAi" xml:space="preserve">
+    <value>OpenAI-compatible endpoint (such as Ollama)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
     <value>Signed in as {0}. Models: {1}.</value>

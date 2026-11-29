@@ -509,8 +509,16 @@ plain C# behind `ICopilotRuntime`, so they are unit tested with fakes.
   repository and marks each worktree with an open chat. Enter opens the chat of the worktree under the cursor; Del removes the worktree
   after a y (git refuses a worktree with changes, and the refusal is shown; the main working tree is never removed). The explorer
   polls the session manager's `Version` from `OnIdle`, so a session the chat starts appears here, and a worktree removed here closes its session.
-- **Settings.** Ctrl+, opens the studio settings, tab 6-Copilot: the approval mode, the model and reasoning effort, the Copilot CLI path,
-  and the folders of skills and custom agents. A check button asks the CLI for the sign-in and the models.
+- **Settings.** Ctrl+, opens the studio settings, tab 6-Copilot: the approval mode, the model provider, the model and reasoning effort,
+  the Copilot CLI path, and the folders of skills and custom agents. A check button asks the CLI for the sign-in and the models.
+- **Model provider.** The default, `FollowAiChat`, takes over the AI chat's Ollama connection when `AI:Provider` is `Ollama`, so the
+  Copilot agent runs on the same local model with no setting to make; otherwise it uses the GitHub Copilot account. `GitHubAccount` forces
+  the account, and `OpenAiCompatible` points the session at an OpenAI-compatible endpoint
+  (bring-your-own-key) through the SDK's session `Provider` (`type: openai`, `wireApi: chat-completions`), so the agent runs on a local
+  Ollama model with no GitHub account. Blank fields take the AI chat's settings (`AI:ApiBaseUrl`, `AI:ModelId`, `AI:ApiKeyEnvVar`), so the
+  two share one connection. The AI chat's key is used only when the endpoint is the AI chat's too; an endpoint the user names gets only
+  its own key variable. The resolution is `Runtime/OpenAiConnection.cs`, a pure function. The settings are
+  `DevelopmentStudio.Copilot.Provider`, `.BaseUrl` and `.ApiKeyEnvVar`.
 
 The Copilot CLI is not bundled: the SDK's build-time download is off (`CopilotSkipCliDownload`), and the studio starts the CLI the user
 has installed, from the path in the settings or `copilot` on the PATH. See [runtime-dependencies.md](runtime-dependencies.md).

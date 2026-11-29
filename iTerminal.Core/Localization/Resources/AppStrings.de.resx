@@ -2998,6 +2998,9 @@
   <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
     <value>Ordner eigener Agenten, durch ; getrennt</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotApiKeyEnvVar" xml:space="preserve">
+    <value>Umgebungsvariable des API-Schlüssels (leer: die des KI-Chats)</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
     <value>Aktionen des Agenten genehmigen</value>
   </data>
@@ -3006,6 +3009,9 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
     <value>Alle Aktionen außer Lesen ablehnen</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotBaseUrl" xml:space="preserve">
+    <value>Endpunkt-URL (leer: der Endpunkt des KI-Chats)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
     <value>Anmeldung und Modelle prüfen</value>
@@ -3022,6 +3028,12 @@
   <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
     <value>Standard des Modells</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointReachable" xml:space="preserve">
+    <value>Endpunkt {0} antwortet. Modelle: {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointUnreachable" xml:space="preserve">
+    <value>Endpunkt nicht erreichbar: {0}</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
     <value>Eine neue Chat-Sitzung erstellt einen eigenen Worktree. Beim Schließen des Dialogs laufen die Sitzungen weiter; die Einstellungen gelten für danach gestartete Sitzungen.</value>
   </data>
@@ -3030,6 +3042,18 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
     <value>Nicht angemeldet: {0} Starten Sie copilot, melden Sie sich an und prüfen Sie erneut.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProvider" xml:space="preserve">
+    <value>Modellanbieter</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderAiChat" xml:space="preserve">
+    <value>Wie der KI-Chat (Ollama; sonst das GitHub-Konto)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderGitHub" xml:space="preserve">
+    <value>GitHub-Copilot-Konto</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderOpenAi" xml:space="preserve">
+    <value>OpenAI-kompatibler Endpunkt (z. B. Ollama)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
     <value>Angemeldet als {0}. Modelle: {1}.</value>

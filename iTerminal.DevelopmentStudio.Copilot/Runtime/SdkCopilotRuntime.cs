@@ -1,7 +1,13 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
 using GitHub.Copilot;
 using GitHub.Copilot.Rpc;
+using iTerminal.Core.AI;
+using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
+using Microsoft.Extensions.Options;
+using ProviderConfig = GitHub.Copilot.ProviderConfig;
 
 // PermissionDecision is marked experimental by the SDK; the permission answers are the one place the studio relies on it, so the warning is suppressed here only.
 #pragma warning disable GHCP001
@@ -11,20 +17,36 @@ namespace iTerminal.DevelopmentStudio.Copilot.Runtime;
 /// <summary>
 /// The Copilot SDK behind <see cref="ICopilotRuntime"/>. One client per CLI path is started on first use and kept until the runtime is
 /// disposed, so a session that is still open keeps its client when the path changes for the sessions after it.
+/// <para>
+/// With the OpenAI-compatible provider the session's model is served by the endpoint the settings name (or the AI chat's), through the
+/// SDK's provider setting; the CLI still runs the agent, but no GitHub account is needed. <paramref name="ai"/> and
+/// <paramref name="passwords"/> supply the AI chat's endpoint and key for the blanks; without them the defaults apply.
+/// </para>
 /// </summary>
-public sealed class SdkCopilotRuntime : ICopilotRuntime
+public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordManager? passwords = null) : ICopilotRuntime
 {
     /// <summary>The command the studio starts when the settings name no CLI path.</summary>
     public const string DefaultCliCommand = "copilot";
 
+    /// <summary>Sent when an endpoint needs no key: Ollama ignores it, but the SDK refuses to start a provider without one.</summary>
+    private const string NoKeyPlaceholder = "no-api-key-configured";
+
     private readonly Dictionary<string, CopilotClient> _clients = [];
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly AiOptions _ai = ai?.Value ?? new AiOptions();
 
     public async Task<CopilotRuntimeStatus> GetStatusAsync(CopilotOptions options, CancellationToken cancellationToken = default)
     {
         try
         {
             CopilotClient client = await ClientAsync(options.CliPath, cancellationToken);
+            OpenAiConnection? connection = OpenAiConnection.Resolve(options, _ai);
+            if (connection is not null)
+            {
+                IReadOnlyList<string> endpointModels = await ListEndpointModelsAsync(connection, cancellationToken);
+                return new CopilotRuntimeStatus(true, connection.BaseUrl, string.Empty, endpointModels, IsEndpoint: true);
+            }
+
             GetAuthStatusResponse auth = await client.GetAuthStatusAsync(cancellationToken);
             IReadOnlyList<string> models = (await client.ListModelsAsync(cancellationToken)).Select(model => model.Id).ToList();
             return new CopilotRuntimeStatus(auth.IsAuthenticated, auth.Login ?? string.Empty, auth.StatusMessage ?? string.Empty, models);
@@ -35,16 +57,18 @@ public sealed class SdkCopilotRuntime : ICopilotRuntime
         }
         catch (Exception exception)
         {
-            return new CopilotRuntimeStatus(false, string.Empty, exception.Message, []);
+            return new CopilotRuntimeStatus(false, string.Empty, exception.Message, [], IsEndpoint: OpenAiConnection.Resolve(options, _ai) is not null);
         }
     }
 
     public async Task<ICopilotRuntimeSession> StartSessionAsync(CopilotSessionStart start, CancellationToken cancellationToken = default)
     {
         CopilotClient client = await ClientAsync(start.Options.CliPath, cancellationToken);
+        OpenAiConnection? connection = OpenAiConnection.Resolve(start.Options, _ai);
         var config = new SessionConfig
         {
-            Model = NullIfEmpty(start.Options.Model),
+            Model = connection?.Model ?? NullIfEmpty(start.Options.Model),
+            Provider = connection is null ? null : ToProviderConfig(connection, ApiKeyFor(connection)),
             ReasoningEffort = NullIfEmpty(start.Options.ReasoningEffort),
             WorkingDirectory = start.WorkingDirectory,
             SkillDirectories = [.. start.Options.SkillFolders],
@@ -54,6 +78,18 @@ public sealed class SdkCopilotRuntime : ICopilotRuntime
         CopilotSession session = await client.CreateSessionAsync(config, cancellationToken);
         return new SdkCopilotRuntimeSession(session);
     }
+
+    /// <summary>
+    /// The SDK's provider for an OpenAI-compatible endpoint: the chat-completions wire format, the endpoint and the key. Public so the
+    /// mapping is tested without a CLI.
+    /// </summary>
+    public static ProviderConfig ToProviderConfig(OpenAiConnection connection, string? apiKey) => new()
+    {
+        Type = "openai",
+        WireApi = "chat-completions",
+        BaseUrl = connection.BaseUrl,
+        ApiKey = string.IsNullOrEmpty(apiKey) ? NoKeyPlaceholder : apiKey,
+    };
 
     public async ValueTask DisposeAsync()
     {
@@ -67,6 +103,35 @@ public sealed class SdkCopilotRuntime : ICopilotRuntime
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>The key the endpoint takes: the environment variable named, then (for the AI chat's endpoint) the password store entry the AI chat uses.</summary>
+    private string? ApiKeyFor(OpenAiConnection connection)
+    {
+        string? key = string.IsNullOrEmpty(connection.ApiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(connection.ApiKeyEnvVar);
+        if (string.IsNullOrEmpty(key) && connection.UsesAiChatKey && passwords is not null)
+        {
+            key = passwords.GetSecret(AiOptions.ApiKeyPasswordId);
+        }
+
+        return string.IsNullOrEmpty(key) ? null : key;
+    }
+
+    /// <summary>The models the endpoint lists (<c>GET {base}/models</c>); a failure to reach it throws, and the status shows the reason.</summary>
+    private async Task<IReadOnlyList<string>> ListEndpointModelsAsync(OpenAiConnection connection, CancellationToken cancellationToken)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        using var request = new HttpRequestMessage(HttpMethod.Get, connection.BaseUrl.TrimEnd('/') + "/models");
+        string? apiKey = ApiKeyFor(connection);
+        if (!string.IsNullOrEmpty(apiKey)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+
+        using HttpResponseMessage response = await http.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        return document.RootElement.GetProperty("data").EnumerateArray()
+            .Select(model => model.GetProperty("id").GetString() ?? string.Empty)
+            .Where(id => id.Length > 0)
+            .ToList();
     }
 
     private async Task<CopilotClient> ClientAsync(string cliPath, CancellationToken cancellationToken)

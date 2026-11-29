@@ -2998,6 +2998,9 @@
   <data name="DevelopmentStudioSettings.CopilotAgentFolders" xml:space="preserve">
     <value>Dossiers d'agents personnalisés, séparés par ;</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotApiKeyEnvVar" xml:space="preserve">
+    <value>Variable d'environnement de la clé API (vide : celle du chat IA)</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotApproval" xml:space="preserve">
     <value>Actions de l'agent : approbation</value>
   </data>
@@ -3006,6 +3009,9 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotApprovalReadOnly" xml:space="preserve">
     <value>Refuser toute action sauf la lecture</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotBaseUrl" xml:space="preserve">
+    <value>URL du point d'accès (vide : celui du chat IA)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotCheck" xml:space="preserve">
     <value>Vérifier la connexion et les modèles</value>
@@ -3022,6 +3028,12 @@
   <data name="DevelopmentStudioSettings.CopilotEffortDefault" xml:space="preserve">
     <value>par défaut du modèle</value>
   </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointReachable" xml:space="preserve">
+    <value>Le point d'accès {0} répond. Modèles : {1}.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotEndpointUnreachable" xml:space="preserve">
+    <value>Point d'accès injoignable : {0}</value>
+  </data>
   <data name="DevelopmentStudioSettings.CopilotHint" xml:space="preserve">
     <value>Une nouvelle session de chat crée son propre worktree. Fermer la boîte de dialogue laisse les sessions en cours ; les réglages valent pour les sessions démarrées ensuite.</value>
   </data>
@@ -3030,6 +3042,18 @@
   </data>
   <data name="DevelopmentStudioSettings.CopilotNotSignedIn" xml:space="preserve">
     <value>Non connecté : {0} Lancez copilot, connectez-vous, puis vérifiez à nouveau.</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProvider" xml:space="preserve">
+    <value>Fournisseur de modèle</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderAiChat" xml:space="preserve">
+    <value>Comme le chat IA (Ollama ; sinon le compte GitHub)</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderGitHub" xml:space="preserve">
+    <value>Compte GitHub Copilot</value>
+  </data>
+  <data name="DevelopmentStudioSettings.CopilotProviderOpenAi" xml:space="preserve">
+    <value>Point d'accès compatible OpenAI (par ex. Ollama)</value>
   </data>
   <data name="DevelopmentStudioSettings.CopilotSignedIn" xml:space="preserve">
     <value>Connecté en tant que {0}. Modèles : {1}.</value>

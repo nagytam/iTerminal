@@ -5,8 +5,11 @@ namespace iTerminal.DevelopmentStudio.Copilot.Runtime;
 /// <summary>An action the agent wants to take that the user has to approve: its permission kind and a line describing it.</summary>
 public sealed record CopilotApprovalRequest(string Kind, string Summary);
 
-/// <summary>Whether the runtime is signed in, who the user is, and the models it offers. <see cref="Message"/> says why when the runtime cannot start.</summary>
-public sealed record CopilotRuntimeStatus(bool IsAuthenticated, string Login, string Message, IReadOnlyList<string> Models);
+/// <summary>
+/// Whether the runtime is signed in, who the user is, and the models it offers. <see cref="Message"/> says why when the runtime cannot start.
+/// <see cref="IsEndpoint"/> is true when the model is served by an OpenAI-compatible endpoint, in which case <see cref="Login"/> is its URL.
+/// </summary>
+public sealed record CopilotRuntimeStatus(bool IsAuthenticated, string Login, string Message, IReadOnlyList<string> Models, bool IsEndpoint = false);
 
 /// <summary>What a new session starts with: the folder it works in, the settings, and the question of approval for an action.</summary>
 public sealed record CopilotSessionStart(string WorkingDirectory, CopilotOptions Options, Func<CopilotApprovalRequest, CancellationToken, Task<bool>> Approve);

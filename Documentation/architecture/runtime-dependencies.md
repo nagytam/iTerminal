@@ -25,7 +25,9 @@ Components the app needs at run time but does not ship are downloaded into the d
 The Copilot agent runs in the GitHub Copilot CLI, which is not shipped. The SDK would download a pinned runtime at build time, so the
 project sets `CopilotSkipCliDownload`; the studio starts the CLI the user has installed: the path in the Copilot settings, or `copilot`
 on the PATH. When it cannot be started, the Copilot settings page shows the reason and the chat reports it in its transcript.
-Signing in is done by the user in the CLI itself; the studio only asks the CLI whether the user is signed in.
+Signing in is done by the user in the CLI itself; the studio only asks the CLI whether the user is signed in. With the OpenAI-compatible
+model provider (`DevelopmentStudio.Copilot.Provider`) no GitHub account is needed for the models, but the CLI still has to be installed:
+it runs the agent loop, and the model is served by the configured endpoint, such as a local Ollama.
 
 ### SDKs and JDKs (`Services/Sdk/`, the Development studio's SDK manager, `K`)
 Not runtime dependencies: nothing here is needed to run iTerminal. The .NET SDKs and the JDKs the Development studio builds with are installed on request into the same data folder, one folder per version (`dotnet/<version>`, `jdk/<release>`), and are never offered at start-up. Both feeds are read on demand by `SdkManager`, and each archive is checked against the digest its publisher lists before it is unpacked (SHA-512 for .NET, SHA-256 for Adoptium). The file-level rules are in `dialogs.md`, under the Development studio.
