@@ -58,6 +58,8 @@ public sealed class PythonToolchain : IDevelopmentToolchain
     public ProcessCommand ProfileSummary(DevelopmentProject project, string profilePath) =>
         Python(project, ["-c", PythonProfileParser.SummaryScript, profilePath]);
 
+    public IReadOnlyList<ProfileEntry> ParseProfile(IEnumerable<string> summaryLines) => PythonProfileParser.Parse(summaryLines);
+
     public DebugPlan? PlanDebug(DevelopmentProject project, string? builtAssembly, bool debugTests)
     {
         if (project.Kind != DevelopmentProjectKind.Script || project.Language != DevelopmentLanguage.Python) return null;

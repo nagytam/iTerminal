@@ -2438,7 +2438,7 @@
     <value>Cambia la configurazione di build: Debug o Release (Release disattiva il debug)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>Misura la copertura dell'elemento selezionato / profila lo script Python selezionato</value>
+    <value>Misura la copertura dell'elemento selezionato / profila lo script selezionato</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Comprimi o espandi la soluzione, il progetto o la cartella sotto il cursore</value>
@@ -2717,7 +2717,7 @@
     <value>(nessun file di funzionalità in questa cartella)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>Nessun profilo ancora. P profila lo script Python selezionato.</value>
+    <value>Nessun profilo ancora. P profila lo script selezionato.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>Il profiler non ha scritto alcun profilo. Controlla l'output.</value>

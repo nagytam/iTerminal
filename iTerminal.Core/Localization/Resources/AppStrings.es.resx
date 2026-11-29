@@ -2438,7 +2438,7 @@
     <value>Cambiar la configuración de compilación: Debug o Release (Release desactiva la depuración)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>Medir la cobertura del elemento seleccionado / perfilar el script de Python seleccionado</value>
+    <value>Medir la cobertura del elemento seleccionado / perfilar el script seleccionado</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Contraer o expandir la solución, el proyecto o la carpeta bajo el cursor</value>
@@ -2717,7 +2717,7 @@
     <value>(no hay archivos de funcionalidad en esta carpeta)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>Aún no hay perfil. P perfila el script de Python seleccionado.</value>
+    <value>Aún no hay perfil. P perfila el script seleccionado.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>El perfilador no escribió ningún perfil. Revise la salida.</value>

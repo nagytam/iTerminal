@@ -68,6 +68,9 @@ public interface IDevelopmentToolchain
     /// <summary>The command that profiles the item into <paramref name="profilePath"/>. Null when the language offers no profiler here.</summary>
     ProcessCommand? Profile(DevelopmentProject project, string profilePath) => null;
 
-    /// <summary>The command that prints the profile at <paramref name="profilePath"/> as tab-separated lines (see <c>PythonProfileParser</c>).</summary>
+    /// <summary>The command that prints the profile at <paramref name="profilePath"/>. Its output is what <see cref="ParseProfile"/> reads.</summary>
     ProcessCommand? ProfileSummary(DevelopmentProject project, string profilePath) => null;
+
+    /// <summary>The functions of a profile, read from the output of <see cref="ProfileSummary"/>. Empty when the language has no profiler here.</summary>
+    IReadOnlyList<ProfileEntry> ParseProfile(IEnumerable<string> summaryLines) => [];
 }

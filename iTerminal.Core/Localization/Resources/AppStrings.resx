@@ -2580,7 +2580,7 @@
     <value>Switch the build configuration: Debug or Release (Release disables debugging)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>Measure the coverage of the selected item / profile the selected Python script</value>
+    <value>Measure the coverage of the selected item / profile the selected script</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Collapse or expand the solution, project or folder under the cursor</value>
@@ -2859,7 +2859,7 @@
     <value>(no feature files in this folder)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>No profile yet. P profiles the selected Python script.</value>
+    <value>No profile yet. P profiles the selected script.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>The profiler wrote no profile. Check the output.</value>
