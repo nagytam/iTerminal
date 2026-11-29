@@ -1,4 +1,5 @@
 using iTerminal.Core.Application;
+using iTerminal.Core.Services.RuntimeDependencies;
 using iTerminal.Core.Services.Updates;
 using Moq;
 
@@ -168,5 +169,64 @@ public class UpdateCommandLineTest
 
         Assert.AreEqual(UpdateCommandLine.Failed, code);
         StringAssert.Contains(output.ToString(), "The installer was not started.");
+    }
+
+    [TestMethod]
+    public void TheBarShowsThePercentageTheSizesAndTheRate()
+    {
+        string line = UpdateCommandLine.TransferBar.Frame(new TransferProgress(512 * 1048576L, 1024 * 1048576L), TimeSpan.FromSeconds(2), "Downloading iTerminal 1.2.0", 80);
+
+        StringAssert.Contains(line, "Downloading iTerminal 1.2.0 [");
+        StringAssert.Contains(line, " 50%  512.0 of 1024.0 MB  256.0 MB/s");
+        StringAssert.Contains(line, "[" + new string('#', 6) + new string('-', 7) + "]");
+    }
+
+    [TestMethod]
+    public void TheBarIsNeverWiderThanTheTerminalLessOne()
+    {
+        foreach (int columns in new[] { 80, 120 })
+        {
+            string line = UpdateCommandLine.TransferBar.Frame(new TransferProgress(99 * 1048576L, 100 * 1048576L), TimeSpan.FromSeconds(3), "Downloading iTerminal 1.2.0", columns);
+
+            Assert.IsTrue(line.Length <= columns - 1, $"{line.Length} characters on a {columns}-column terminal");
+        }
+    }
+
+    [TestMethod]
+    public void AnUnknownSizeShowsOnlyTheBytesReceived()
+    {
+        string line = UpdateCommandLine.TransferBar.Frame(new TransferProgress(3 * 1048576L, null), TimeSpan.FromSeconds(1), "Downloading iTerminal 1.2.0", 80);
+
+        Assert.AreEqual("Downloading iTerminal 1.2.0: 3.0 MB  3.0 MB/s", line);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ADownloadIsDrawnAsABarRedrawnInPlace()
+    {
+        Mock<IUpdateService> updates = Updates(new UpdateInfo("1.2.0", null), canInstall: true, installed: true);
+        updates.SetupGet(u => u.Transfer).Returns(new TransferProgress(1048576, 2097152));
+        var output = new StringWriter();
+
+        int code = await UpdateCommandLine.RunAsync(updates.Object, output, CancellationToken.None, barColumns: 80);
+
+        Assert.AreEqual(UpdateCommandLine.Success, code);
+        StringAssert.Contains(output.ToString(), "\rDownloading iTerminal 1.2.0 [");
+        StringAssert.Contains(output.ToString(), " 50%  1.0 of 2.0 MB");
+        Assert.IsTrue(output.ToString().EndsWith(Environment.NewLine, StringComparison.Ordinal), "The bar's line is ended once the install finishes.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task WithRedirectedOutputTheDownloadIsReportedALineATenth()
+    {
+        Mock<IUpdateService> updates = Updates(new UpdateInfo("1.2.0", null), canInstall: true, installed: true);
+        updates.SetupGet(u => u.Transfer).Returns(new TransferProgress(10485760, 10485760));
+        var output = new StringWriter();
+
+        await UpdateCommandLine.RunAsync(updates.Object, output, CancellationToken.None);
+
+        StringAssert.Contains(output.ToString(), "Downloading iTerminal 1.2.0: 100% (10.0 of 10.0 MB)");
+        Assert.IsFalse(output.ToString().Contains('\r'), "Redirected output has no line to redraw.");
     }
 }

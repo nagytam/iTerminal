@@ -268,6 +268,29 @@ public class UpdateServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task InstallReportsTheBytesOfTheDownloadForTheProgressBar()
+    {
+        string directory = NewDirectory();
+        try
+        {
+            UpdateService service = NewService("1.1.0", Tags, directory: directory);
+            await service.CheckAsync(CancellationToken.None);
+            Assert.IsNull(service.Transfer, "Nothing is reported before a download starts.");
+
+            Assert.IsTrue(await service.InstallAsync(CancellationToken.None));
+
+            Assert.AreEqual(new TransferProgress(Msi.Length, Msi.Length), service.Transfer);
+            Assert.IsTrue(service.Log.Any(line => line.StartsWith("Downloaded iTerminal-1.2.0-x64.msi", StringComparison.Ordinal)));
+            Assert.IsFalse(service.Log.Any(line => line.StartsWith("Downloading", StringComparison.Ordinal)), "The byte count is not written to the log a line a second.");
+        }
+        finally
+        {
+            DeleteQuietly(directory);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AVerifiedInstallerLogsItsSignerAndStarts()
     {
         string directory = NewDirectory();

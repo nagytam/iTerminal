@@ -1,3 +1,5 @@
+using iTerminal.Core.Services.RuntimeDependencies;
+
 namespace iTerminal.Core.Services.Updates;
 
 /// <summary>A newer iTerminal release than the one running.</summary>
@@ -50,6 +52,12 @@ public interface IUpdateService
     bool CanInstall { get; }
 
     bool IsBusy { get; }
+
+    /// <summary>
+    /// The bytes of the download of the last <see cref="InstallAsync"/>: null before one starts. It stays at the final
+    /// count after the download, so a progress bar can show it complete.
+    /// </summary>
+    TransferProgress? Transfer { get; }
 
     /// <summary>What the download and install did so far, oldest first.</summary>
     IReadOnlyList<string> Log { get; }

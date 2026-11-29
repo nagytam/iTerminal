@@ -29,6 +29,8 @@ public class UpdateDialogProgressTest
 
         public bool IsBusy { get; set; }
 
+        public TransferProgress? Transfer => null;
+
         public IReadOnlyList<string> Log => _log;
 
         public string ReleasesAddress => "https://example.invalid/releases";

@@ -85,7 +85,7 @@ if (launch.Update)
         Console.CancelKeyPress += onCancel;
         try
         {
-            return await UpdateCommandLine.RunAsync(app.Services.GetRequiredService<IUpdateService>(), Console.Out, cancel.Token);
+            return await UpdateCommandLine.RunAsync(app.Services.GetRequiredService<IUpdateService>(), Console.Out, cancel.Token, UpdateCommandLine.ConsoleBarColumns());
         }
         finally
         {
