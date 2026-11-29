@@ -184,6 +184,7 @@ public partial class DevelopmentStudioDialog
                 int projects = BuiltProjectsOf(item);
                 int built = 0;
                 SetProgress(stepsBefore, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
+                MarkRunning(BuildScope(item), ItemState.Building);
                 var build = ToolchainFor(item).Build(item);
                 if (build is not null)
                 {
@@ -202,6 +203,7 @@ public partial class DevelopmentStudioDialog
                 }
 
                 SetProgress(stepsBefore + projects, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
+                MarkRunning(BuildScope(item), null);
             }
 
             if (buildFailures > 0)
@@ -219,7 +221,10 @@ public partial class DevelopmentStudioDialog
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = discovered.Name;
-                if (!await DiscoverTestsAsync(discovered, token)) discoverFailures++;
+                MarkRunning([discovered], ItemState.Discovering);
+                bool listed = await DiscoverTestsAsync(discovered, token);
+                MarkRunning([discovered], null);
+                if (!listed) discoverFailures++;
                 StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
             }
 
@@ -233,11 +238,20 @@ public partial class DevelopmentStudioDialog
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
                 var test = ToolchainFor(item).Test(item);
+                MarkRunning(TestScope(item), ItemState.Testing);
+                var targetLines = new List<string>();
                 if (test is not null)
                 {
-                    int exitCode = await _runner.RunAsync(test, line => { lock (lines) lines.Add(line); }, token);
+                    int exitCode = await _runner.RunAsync(test, line =>
+                    {
+                        lock (lines) lines.Add(line);
+                        lock (targetLines) targetLines.Add(line);
+                    }, token);
                     if (exitCode != 0) testFailures++;
                 }
+
+                RecordSpecOutcomes(TestProjectsOf([item]), targetLines);
+                MarkRunning(TestScope(item), null);
 
                 StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
             }
@@ -263,6 +277,7 @@ public partial class DevelopmentStudioDialog
                 _backgroundPhase = BackgroundPhase.Idle;
             }
 
+            lock (_stateLock) _itemStates.Clear();
             _errorsStale = true;
             EndProgress();
             StateHasChanged();

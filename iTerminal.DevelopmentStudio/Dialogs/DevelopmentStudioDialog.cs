@@ -69,6 +69,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The result of the last test run of one test item.</summary>
     private sealed record TestOutcome(bool Passed, TestTotals Totals);
 
+    /// <summary>What a running step does to an explorer item: its build, its test discovery, or its test run.</summary>
+    private enum ItemState { Building, Discovering, Testing }
+
     /// <summary>A source file read in the background: its lines, its line ending, and why it could not be shown (null when it was read).</summary>
     private sealed record LoadedSource(string Path, string[] Lines, string LineEnding, string? Error);
 
@@ -217,6 +220,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     /// <summary>Whether each item's last build passed, keyed by the item's path. Guarded by <see cref="_stateLock"/>.</summary>
     private readonly Dictionary<string, bool> _buildOutcomes = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What a running build, test discovery or test run is doing to an item, for the explorer's colours. Guarded by <see cref="_stateLock"/>.</summary>
+    private readonly Dictionary<string, ItemState> _itemStates = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The result of each test of a test project's last run, keyed by the project's path and then by the test's name: true when it
+    /// passed. A test with no result yet is shown as discovered. Guarded by <see cref="_stateLock"/>.
+    /// </summary>
+    private readonly Dictionary<string, Dictionary<string, bool>> _specOutcomes = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The cells of the Solution Explorer's progress bar.</summary>
     private const int ProgressCells = 20;
@@ -406,6 +418,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The explorer rows as they are drawn, in order.</summary>
     public IReadOnlyList<string> ExplorerRows => _explorerItems.Select(row => row.DisplayName).ToList();
 
+    /// <summary>The colour of each explorer row, in the same order as <see cref="ExplorerRows"/>; null for the plain colour.</summary>
+    public IReadOnlyList<Color?> ExplorerTints => _explorerItems.Select(row => row.Tint).ToList();
+
     /// <summary>The lines of the editor as they are drawn, in order (the gutter included).</summary>
     public IReadOnlyList<string> EditorLines => [.. _editor.TextModel.Lines.AsSnapshot()];
 
@@ -454,6 +469,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             _discoveredTests.Clear();
             _buildOutcomes.Clear();
+            _itemStates.Clear();
+            _specOutcomes.Clear();
             _progressTotal = 0;
         }
 
@@ -1110,14 +1127,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             foreach (var item in _items.Where(i => i.IsTest))
             {
                 string marker = "    ";
-                Color? tint = null;
-                if (_testOutcomes.TryGetValue(item.Path, out var outcome))
-                {
-                    marker = outcome.Passed ? "pass" : "fail";
-                    tint = outcome.Passed ? Color.Green : Color.Red;
-                }
+                if (_testOutcomes.TryGetValue(item.Path, out var outcome)) marker = outcome.Passed ? "pass" : "fail";
 
-                rows.Add(new ExplorerRow($" [{marker}] {LanguageLabel(item.Language)}  {item.Name}", item, tint));
+                rows.Add(new ExplorerRow($" [{marker}] {LanguageLabel(item.Language)}  {item.Name}", item, TintFor(item)));
 
                 // The names the background discovery listed, under their item; a row with no item is not selectable.
                 IReadOnlyList<string> names = [];
@@ -1126,7 +1138,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     if (_discoveredTests.TryGetValue(item.Path, out var discovered)) names = discovered;
                 }
 
-                foreach (string name in names) rows.Add(new ExplorerRow("        " + name, null, null));
+                foreach (string name in names) rows.Add(new ExplorerRow("        " + name, null, SpecTint(item, name)));
             }
         }
 
@@ -1432,15 +1444,104 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private Color? TintFor(DevelopmentProject item)
     {
         bool? built = null;
+        ItemState? state = null;
         lock (_stateLock)
         {
             if (_buildOutcomes.TryGetValue(item.Path, out bool value)) built = value;
+            if (_itemStates.TryGetValue(item.Path, out var running)) state = running;
         }
 
+        // A running step shows first: blue while building, orange while its tests are being discovered or run.
+        if (state == ItemState.Building) return Color.Blue;
+        if (state is not null) return RunningTint;
         if (built == false) return Color.Red;
         if (_testOutcomes.TryGetValue(item.Path, out var outcome)) return outcome.Passed ? Color.Green : Color.Red;
         if (built == true) return Color.Green;
         return item.Kind == DevelopmentProjectKind.Solution ? Color.Cyan : null;
+    }
+
+    /// <summary>
+    /// Orange: a test discovery or a test run in progress. The 16-colour palette has no orange, so dark yellow, the nearest, is used.
+    /// </summary>
+    private const Color RunningTint = Color.DarkYellow;
+
+    /// <summary>
+    /// The colour of a test name under a test project: orange while the project's tests run, green or red by its last result, and
+    /// yellow while the name is only discovered and has no result yet.
+    /// </summary>
+    private Color SpecTint(DevelopmentProject item, string name)
+    {
+        lock (_stateLock)
+        {
+            if (_itemStates.TryGetValue(item.Path, out var state) && state == ItemState.Testing) return RunningTint;
+            if (_specOutcomes.TryGetValue(item.Path, out var outcomes) && outcomes.TryGetValue(name, out bool passed))
+            {
+                return passed ? Color.Green : Color.Red;
+            }
+        }
+
+        return Color.Yellow;
+    }
+
+    /// <summary>The items a build of <paramref name="target"/> covers: the target, and for a solution the .NET projects it lists.</summary>
+    private IEnumerable<DevelopmentProject> BuildScope(DevelopmentProject target) => target.Kind == DevelopmentProjectKind.Solution
+        ? [target, .. _items.Where(item => item.Kind == DevelopmentProjectKind.DotNetProject
+            && item.SolutionPath?.Equals(target.Path, StringComparison.OrdinalIgnoreCase) == true)]
+        : [target];
+
+    /// <summary>The items a test run of <paramref name="target"/> covers: the target, and the test projects it lists.</summary>
+    private IEnumerable<DevelopmentProject> TestScope(DevelopmentProject target) => [target, .. TestProjectsOf([target])];
+
+    /// <summary>
+    /// Marks the items with a running step, or clears their step when <paramref name="state"/> is null. Starting a test run also
+    /// drops the results the items held, so a run that is cancelled does not keep showing the last one as current.
+    /// </summary>
+    private void MarkRunning(IEnumerable<DevelopmentProject> items, ItemState? state)
+    {
+        lock (_stateLock)
+        {
+            foreach (var item in items)
+            {
+                if (state is { } value)
+                {
+                    _itemStates[item.Path] = value;
+                    if (value == ItemState.Testing) _specOutcomes.Remove(item.Path);
+                }
+                else
+                {
+                    _itemStates.Remove(item.Path);
+                }
+            }
+        }
+
+        _progressStale = true;
+    }
+
+    /// <summary>
+    /// Keeps the result of each test a run printed, for each test project the run covered. Only the names the discovery listed for
+    /// that project count, so a test of another project with the same name does not colour it.
+    /// </summary>
+    private void RecordSpecOutcomes(IEnumerable<DevelopmentProject> testProjects, IEnumerable<string> output)
+    {
+        var cases = TestOutputParser.ParseCases(output);
+        lock (_stateLock)
+        {
+            foreach (var project in testProjects)
+            {
+                var outcomes = new Dictionary<string, bool>(StringComparer.Ordinal);
+                if (_discoveredTests.TryGetValue(project.Path, out var names))
+                {
+                    foreach (string name in names)
+                    {
+                        if (cases.TryGetValue(name, out bool passed)) outcomes[name] = passed;
+                    }
+                }
+
+                _specOutcomes[project.Path] = outcomes;
+            }
+        }
+
+        _progressStale = true;
     }
 
     /// <summary>The progress bar's text: the share of the running build's or test's steps done, or null when none runs.</summary>
@@ -2298,7 +2399,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             finally
             {
                 // The view is rebuilt before the run is marked finished, so anyone who waits for it sees the result.
-                lock (_stateLock) clock.Stop();
+                lock (_stateLock)
+                {
+                    clock.Stop();
+                    _itemStates.Clear();
+                }
+
+                _progressStale = true;
                 RebuildView();
                 _busy = false;
                 _runCts = null;
@@ -2567,9 +2674,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     int start;
                     lock (_stateLock) start = _output.Count;
 
+                    // The explorer shows the item blue while it builds, and orange while its tests run.
+                    ItemState? runningState = verb switch { "build" => ItemState.Building, "test" => ItemState.Testing, _ => null };
+                    IReadOnlyList<DevelopmentProject> runningItems = verb switch { "build" => BuildScope(item).ToList(), "test" => TestScope(item).ToList(), _ => [] };
+                    if (runningState is { } running) MarkRunning(runningItems, running);
+
                     AppendOutput($"$ {command.Display}{sdkNote}");
                     int exitCode = await _runner.RunAsync(command, AppendOutput, cts.Token);
                     if (exitCode != 0 && firstFailure == 0) firstFailure = exitCode;
+                    if (runningState is not null) MarkRunning(runningItems, null);
                     if (verb == "build")
                     {
                         lock (_stateLock) _buildOutcomes[item.Path] = exitCode == 0;
@@ -2582,6 +2695,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                         List<string> segment;
                         lock (_stateLock) segment = _output.Skip(start).ToList();
                         var totals = TestOutputParser.Parse(segment);
+                        RecordSpecOutcomes(TestProjectsOf([item]), segment);
                         _testOutcomes[item.Path] = new TestOutcome(exitCode == 0 && totals.Failed == 0, totals);
                         runTotals = runTotals.Add(totals);
                         RebuildExplorer();
