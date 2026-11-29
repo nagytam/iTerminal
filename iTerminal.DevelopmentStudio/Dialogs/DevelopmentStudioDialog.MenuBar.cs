@@ -1,6 +1,7 @@
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Localization;
+using iTerminal.DevelopmentStudio.Model;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
@@ -143,6 +144,11 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuExplorerTab", "Explorer tab: Solution, Tests or Files"), "F6", ToggleExplorerMode),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuOutputTab", "Output panel tab"), "F7", CycleOutputTab),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuLayout", "Move and resize the panels"), "F8", ToggleLayoutMode),
+        ContextMenuItem.Separator(),
+        CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), ExplorerHeading()), "F2", () => FocusPanel(StudioPanelKind.Explorer)),
+        CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), UiText.Get("DevelopmentStudio.SourceHeading", "Source")), "F3", () => FocusPanel(StudioPanelKind.Editor)),
+        CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuFocus", "Focus: {0}"), UiText.Get("DevelopmentStudio.OutputHeading", "Output")), "F4", () => FocusPanel(StudioPanelKind.Output)),
+        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuPreviousOutputTab", "Previous output panel tab"), "Shift+F7", () => StepOutputTab(-1)),
         ContextMenuItem.Separator(),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuExpand", "Expand the solution, project or folder"), "Right", () => ExpandOrCollapseAtCursor(expand: true)),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuCollapse", "Collapse the solution, project or folder"), "Left", () => ExpandOrCollapseAtCursor(expand: false)),

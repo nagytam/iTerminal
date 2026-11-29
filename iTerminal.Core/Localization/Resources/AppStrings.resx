@@ -2585,6 +2585,9 @@
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Collapse or expand the solution, project or folder under the cursor</value>
   </data>
+  <data name="DevelopmentStudio.HintFocus" xml:space="preserve">
+    <value>Focus the Solution Explorer, the editor or the output panel</value>
+  </data>
   <data name="DevelopmentStudio.HintGoToFile" xml:space="preserve">
     <value>In the coverage view, open the file under the cursor</value>
   </data>
@@ -2607,7 +2610,7 @@
     <value>Open the file (or run the test)</value>
   </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
-    <value>Explorer tab (Solution, Tests, Files) / output panel tab (Output, Errors, Analysis, Debug, Coverage, Profile)</value>
+    <value>Explorer tab (Solution, Tests, Files) / output panel tab (Output, Errors, Analysis, Debug, Coverage, Profile); Shift+F7 goes back one tab</value>
   </data>
   <data name="DevelopmentStudio.HintRunNoDebug" xml:space="preserve">
     <value>Run without debugging</value>
@@ -2635,6 +2638,9 @@
   </data>
   <data name="DevelopmentStudio.HintStop" xml:space="preserve">
     <value>Stop debugging</value>
+  </data>
+  <data name="DevelopmentStudio.HintTab" xml:space="preserve">
+    <value>Move the focus to the next or the previous panel. In the editor Tab indents, so use F2, F3 and F4 to leave it</value>
   </data>
   <data name="DevelopmentStudio.HintWatch" xml:space="preserve">
     <value>Watch the word under the cursor (in the debug view, remove it)</value>
@@ -2735,6 +2741,9 @@
   <data name="DevelopmentStudio.MenuGoToCoverage" xml:space="preserve">
     <value>Open the coverage file under the cursor</value>
   </data>
+  <data name="DevelopmentStudio.MenuFocus" xml:space="preserve">
+    <value>Focus: {0}</value>
+  </data>
   <data name="DevelopmentStudio.MenuLayout" xml:space="preserve">
     <value>Move and resize the panels</value>
   </data>
@@ -2755,6 +2764,9 @@
   </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Output panel tab</value>
+  </data>
+  <data name="DevelopmentStudio.MenuPreviousOutputTab" xml:space="preserve">
+    <value>Previous output panel tab</value>
   </data>
   <data name="DevelopmentStudio.MenuProfile" xml:space="preserve">
     <value>Profile the Python script</value>
@@ -6963,34 +6975,40 @@
     <value>Tab:next field  Up/Down:choose  F5:refresh rates  F6:swap  Esc:close</value>
   </data>
   <data name="Hints.DevelopmentStudio" xml:space="preserve">
-    <value>F5:debug  F9:breakpoint  F10/F11:step  Shift+F5:stop  Space:check  B/C/T/R:build/clean/test/run  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  F6/F7:tabs  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>F5:debug  F9:breakpoint  F10/F11:step  Shift+F5:stop  Space:check  B/C/T/R:build/clean/test/run  D:configuration  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Tab:next panel  F2/F3/F4:explorer/editor/output  F6/F7:tabs  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioDebug" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  W:watch the word under the cursor  Delete:remove the watch  F5:start or continue  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  Delete:remove the watch on the row  F5:start or continue  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Type to edit  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Type to edit  Tab/Shift+Tab:indent  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run  F5:debug  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  F6:explorer tab  F7:output tab  F8:layout  Ctrl+R:refresh  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
+    <value>Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
+    <value>Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode</value>
   </data>
   <data name="Hints.DevelopmentStudioOutput" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioProfile" xml:space="preserve">
-    <value>Up/Down/PgUp/PgDn:scroll  P:profile the selected script  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down/PgUp/PgDn:scroll  P:profile the selected script  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:search/read  Tab:field  F3:whole  F2:browser  Esc:close</value>

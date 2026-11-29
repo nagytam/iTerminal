@@ -2443,6 +2443,9 @@
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Contraer o expandir la solución, el proyecto o la carpeta bajo el cursor</value>
   </data>
+  <data name="DevelopmentStudio.HintFocus" xml:space="preserve">
+    <value>Enfoca el Explorador de soluciones, el editor o el panel de salida</value>
+  </data>
   <data name="DevelopmentStudio.HintGoToFile" xml:space="preserve">
     <value>En la vista de cobertura, abrir el archivo bajo el cursor</value>
   </data>
@@ -2465,7 +2468,7 @@
     <value>Ouvrir le fichier (ou lancer le test)</value>
   </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
-    <value>Pestaña del explorador (Solución, Pruebas, Archivos) / pestaña del panel de salida (Salida, Errores, Análisis, Debug, Cobertura, Perfil)</value>
+    <value>Pestaña del explorador (Solución, Pruebas, Archivos) / pestaña del panel de salida (Salida, Errores, Análisis, Debug, Cobertura, Perfil); Mayús+F7 vuelve una pestaña</value>
   </data>
   <data name="DevelopmentStudio.HintRunNoDebug" xml:space="preserve">
     <value>Exécuter sans débogage</value>
@@ -2493,6 +2496,9 @@
   </data>
   <data name="DevelopmentStudio.HintStop" xml:space="preserve">
     <value>Arrêter le débogage</value>
+  </data>
+  <data name="DevelopmentStudio.HintTab" xml:space="preserve">
+    <value>Mueve el foco al panel siguiente o al anterior. En el editor, Tab sangra, así que use F2, F3 o F4 para salir de él</value>
   </data>
   <data name="DevelopmentStudio.HintWatch" xml:space="preserve">
     <value>Surveiller le mot sous le curseur (dans la vue de débogage, le retirer)</value>
@@ -2593,6 +2599,9 @@
   <data name="DevelopmentStudio.MenuGoToCoverage" xml:space="preserve">
     <value>Abrir el archivo de cobertura bajo el cursor</value>
   </data>
+  <data name="DevelopmentStudio.MenuFocus" xml:space="preserve">
+    <value>Enfocar: {0}</value>
+  </data>
   <data name="DevelopmentStudio.MenuLayout" xml:space="preserve">
     <value>Mover y cambiar el tamaño de los paneles</value>
   </data>
@@ -2613,6 +2622,9 @@
   </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Pestaña del panel de salida</value>
+  </data>
+  <data name="DevelopmentStudio.MenuPreviousOutputTab" xml:space="preserve">
+    <value>Pestaña anterior del panel de salida</value>
   </data>
   <data name="DevelopmentStudio.MenuProfile" xml:space="preserve">
     <value>Perfilar el script de Python</value>
@@ -6757,34 +6769,40 @@
     <value>Tab:campo siguiente  Arriba/Abajo:elegir  F5:actualizar tasas  F6:intercambiar  Esc:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudio" xml:space="preserve">
-    <value>F5:depurar  F9:punto de interrupción  F10/F11:paso  Mayús+F5:detener  Espacio:marcar  B/C/T/R:compilar/limpiar/probar/ejecutar  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  F6/F7:pestañas  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>F5:depurar  F9:punto de interrupción  F10/F11:paso  Mayús+F5:detener  Espacio:marcar  B/C/T/R:compilar/limpiar/probar/ejecutar  D:configuración  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6/F7:pestañas  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro o clic:abrir el hallazgo en su línea  N:analizar  X:cancelar  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro o clic:abrir el hallazgo en su línea  N:analizar  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  G:abrir el archivo bajo el cursor  O:medir la cobertura  X:cancelar  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  G:abrir el archivo bajo el cursor  O:medir cobertura  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioDebug" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  W:vigilar la palabra bajo el cursor  Supr:quitar la vigilancia  F5:iniciar o continuar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliente  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  Supr:quitar la vigilancia de la fila  F5:iniciar o continuar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliendo  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Escriba para editar  Ctrl+S:guardar  Ctrl+R:actualizar  F5:depurar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliente  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Escribir  Tab/Mayús+Tab:sangrar  Ctrl+S:guardar  Ctrl+R:actualizar  F5:depurar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliendo  F2/F3/F4:explorador/editor/salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro:abrir el error en su línea  X:cancelar  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro:abrir el error en su línea  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Arriba/Abajo:mover  Intro:abrir, ejecutar una prueba o expandir  Izq/Der:contraer o expandir  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar  F5:depurar  M:principal  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+R:actualizar  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo:mover  Intro:abrir, ejecutar una prueba o expandir  Izq/Der:contraer o expandir  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  V:SDK  K:SDK  N:analizar  U:NuGet  S/F:SBOM  O/P:cobertura/perfil  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
+    <value>Arriba/Abajo:mover  Intro:abrir un archivo o expandir una carpeta  Izq/Der:contraer o expandir  Ctrl+F5:ejecutar principal  F5:depurar  V:SDK  K:SDK  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
+    <value>Arriba/Abajo:mover  Intro:ejecutar el elemento de prueba  Espacio:marcar  A:marcar todo  Mayús+T:marcar pruebas  B/C/T/R:compilar/limpiar/probar/ejecutar  Ctrl+F5:ejecutar principal  F5:depurar  D:configuración  M:principal  Ctrl+R:actualizar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Flechas:mover el panel a ese borde  Mayús+flechas:cambiar tamaño  Esc o F8:salir del modo de disposición</value>
   </data>
   <data name="Hints.DevelopmentStudioOutput" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  B/C/T/R:compilar/limpiar/probar/ejecutar  F5:depurar  Mayús+F5:detener  X:cancelar  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  B/C/T/R:compilar/limpiar/probar/ejecutar  F5:depurar  Mayús+F5:detener  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioProfile" xml:space="preserve">
-    <value>Arriba/Abajo/RePág/AvPág:desplazar  P:perfilar el script seleccionado  X:cancelar  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Arriba/Abajo/RePág/AvPág:desplazar  P:perfilar el script seleccionado  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:buscar/leer  Tab:campo  F3:completo  F2:navegador  Esc:cerrar</value>

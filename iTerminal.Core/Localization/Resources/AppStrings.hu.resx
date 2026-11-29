@@ -2443,6 +2443,9 @@
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>A kurzor alatti megoldás, projekt vagy mappa összecsukása vagy kibontása</value>
   </data>
+  <data name="DevelopmentStudio.HintFocus" xml:space="preserve">
+    <value>A megoldás-böngészőre, a szerkesztőre vagy a kimeneti panelre viszi a fókuszt</value>
+  </data>
   <data name="DevelopmentStudio.HintGoToFile" xml:space="preserve">
     <value>A lefedettségi nézetben a kurzor alatti fájl megnyitása</value>
   </data>
@@ -2465,7 +2468,7 @@
     <value>Apri il file (o esegui il test)</value>
   </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
-    <value>Böngésző-fül (Megoldás, Tesztek, Fájlok) / kimeneti panel fül (Kimenet, Hibák, Elemzés, Hibakeresés, Lefedettség, Profil)</value>
+    <value>Böngésző-fül (Megoldás, Tesztek, Fájlok) / kimeneti panel fül (Kimenet, Hibák, Elemzés, Hibakeresés, Lefedettség, Profil); Shift+F7 egy fület visszalép</value>
   </data>
   <data name="DevelopmentStudio.HintRunNoDebug" xml:space="preserve">
     <value>Esegui senza debug</value>
@@ -2493,6 +2496,9 @@
   </data>
   <data name="DevelopmentStudio.HintStop" xml:space="preserve">
     <value>Interrompi il debug</value>
+  </data>
+  <data name="DevelopmentStudio.HintTab" xml:space="preserve">
+    <value>A fókuszt a következő vagy az előző panelre viszi. A szerkesztőben a Tab behúz, ezért onnan F2, F3 vagy F4 billentyűvel léphet ki</value>
   </data>
   <data name="DevelopmentStudio.HintWatch" xml:space="preserve">
     <value>Osserva la parola sotto il cursore (nella vista debug, rimuovila)</value>
@@ -2593,6 +2599,9 @@
   <data name="DevelopmentStudio.MenuGoToCoverage" xml:space="preserve">
     <value>A kurzor alatti lefedettségi fájl megnyitása</value>
   </data>
+  <data name="DevelopmentStudio.MenuFocus" xml:space="preserve">
+    <value>Fókusz: {0}</value>
+  </data>
   <data name="DevelopmentStudio.MenuLayout" xml:space="preserve">
     <value>A panelek mozgatása és átméretezése</value>
   </data>
@@ -2613,6 +2622,9 @@
   </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>A kimeneti panel füle</value>
+  </data>
+  <data name="DevelopmentStudio.MenuPreviousOutputTab" xml:space="preserve">
+    <value>A kimeneti panel előző füle</value>
   </data>
   <data name="DevelopmentStudio.MenuProfile" xml:space="preserve">
     <value>A Python-szkript profilozása</value>
@@ -6757,34 +6769,40 @@
     <value>Tab:következő mező  Fel/Le:választás  F5:árfolyamok frissítése  F6:csere  Esc:bezár</value>
   </data>
   <data name="Hints.DevelopmentStudio" xml:space="preserve">
-    <value>F5:hibakeresés  F9:töréspont  F10/F11:lépés  Shift+F5:leállítás  Space:jelölés  B/C/T/R:build/tisztítás/teszt/futtatás  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  F6/F7:fülek  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>F5:hibakeresés  F9:töréspont  F10/F11:lépés  Shift+F5:leállítás  Space:jelölés  B/C/T/R:build/tisztítás/teszt/futtatás  D:konfiguráció  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6/F7:fülek  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  Enter vagy kattintás:a megállapítás megnyitása a sorában  N:elemzés  X:megszakítás  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  Enter vagy kattintás:a megállapítás megnyitása a sorában  N:elemzés  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  G:a kurzor alatti fájl megnyitása  O:lefedettség mérése  X:megszakítás  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  G:a kurzor alatti fájl megnyitása  O:lefedettség mérése  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioDebug" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  W:a kurzor alatti szó figyelése  Delete:figyelés törlése  F5:indítás vagy folytatás  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  Delete:a sor figyelésének törlése  F5:indítás vagy folytatás  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Gépelés a szerkesztéshez  Ctrl+S:mentés  Ctrl+R:frissítés  F5:hibakeresés  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Gépelés  Tab/Shift+Tab:behúzás  Ctrl+S:mentés  Ctrl+R:frissítés  F5:hibakeresés  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  F2/F3/F4:Explorer/szerkesztő/kimenet  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  Enter:a hiba megnyitása a sorában  X:megszakítás  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  Enter:a hiba megnyitása a sorában  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Fel/Le:mozgás  Enter:megnyitás, teszt futtatása vagy kibontás  Bal/Jobb:összecsukás vagy kibontás  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:futtatás  F5:hibakeresés  M:főprogram  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+R:frissítés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le:mozgás  Enter:megnyitás, teszt futtatása vagy kibontás  Bal/Jobb:összecsukás vagy kibontás  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
+    <value>Fel/Le:mozgás  Enter:fájl megnyitása vagy mappa kibontása  Bal/Jobb:összecsukás vagy kibontás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  V:SDK  K:SDK-k  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
+    <value>Fel/Le:mozgás  Enter:tesztelem futtatása  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Nyilak:panel mozgatása ahhoz a szélhez  Shift+nyilak:átméretezés  Esc vagy F8:kilépés az elrendezési módból</value>
   </data>
   <data name="Hints.DevelopmentStudioOutput" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  B/C/T/R:build/tisztítás/teszt/futtatás  F5:hibakeresés  Shift+F5:leállítás  X:megszakítás  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  B/C/T/R:build/tisztítás/teszt/futtatás  F5:hibakeresés  Shift+F5:leállítás  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioProfile" xml:space="preserve">
-    <value>Fel/Le/PgUp/PgDn:görgetés  P:a kijelölt szkript profilozása  X:megszakítás  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le/PgUp/PgDn:görgetés  P:a kiválasztott szkript profilozása  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:keresés/olvasás  Tab:mező  F3:teljes  F2:böngésző  Esc:bezár</value>
