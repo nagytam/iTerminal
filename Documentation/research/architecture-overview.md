@@ -12,7 +12,7 @@ Run against nuget.org, read-only: `dotnet list iTerminal.slnx package` with `--o
 
 **Summary**
 
-- One new High finding: closing the Development studio cancels its command but not its background build and test, which start by default when it opens, so a second studio (F3 on the same solution) builds the same folders at the same time (finding 65). Finding 33 (user data in the cache database) is still High and got worse: two more user tables (custom recipes, studio breakpoints) were added, and each of those model changes recreated every user's database on upgrade.
+- One new High finding, now fixed in #900: closing the Development studio cancelled its command but not its background build and test, which start by default when it opens, so a second studio (F3 on the same solution) built the same folders at the same time (finding 65). Its shared-owner and shutdown parts are still open. Finding 33 (user data in the cache database) is still High and got worse: two more user tables (custom recipes, studio breakpoints) were added, and each of those model changes recreated every user's database on upgrade.
 - The studio project respects the dependency rule (Core never names it, it plugs in through `IToolsMenuContribution` and the new `ISolutionDialogFactory`), but its main dialog is a 4 267-line class with about 100 fields (finding 66), its run lifecycle is copied five times with drift (finding 67), every output line rebuilds the whole output panel (finding 68), and its SDK manager, solution service and breakpoint table stayed in Core (finding 69).
 - #878 did the first step of finding 36 well (default bodies, six services implement the async members natively), but left WebDAV with two locking regimes for the same requests (finding 72).
 - Each new drive again edited `iConsole`'s `Container`, `ContainerType` and `Url`, and five hand-kept drive-kind lists that the `CLAUDE.md` checklist does not name (finding 37, updated).
@@ -55,13 +55,13 @@ Run against nuget.org, read-only: `dotnet list iTerminal.slnx package` with `--o
 **Suggested order** (all scopes in this document)
 
 1. Quick wins, S, no dependencies:
-   - finding 65 step 1 (cancel the background run on close) and finding 67 (one run lifecycle, which fixes the order and the `_runCts` race);
+   - finding 65 step 1 (cancel the background run on close, done in #900) and finding 67 (one run lifecycle, which fixes the order and the `_runCts` race);
    - finding 43 step 4 and finding 42 step 1; finding 70 and 71 (the studio's two runners and two JSON-RPC transports);
    - finding 61 steps 1 and 2, finding 69 step 1, finding 62 step 1, finding 64;
    - findings 9, 25, 29, 3, 40, 75, 14 and 15 (packages and documents, one per pull request);
    - findings 27, 28, 35 step 1, 39; findings 55, 59, 60;
    - findings 38, 41, 47, 48, 49, 51, 53 and 73.
-2. High: finding 65 (above). Finding 33 needs a maintainer decision (a second database file) before code; its hash part, step 3 of finding 61 and step 2 of finding 69 come only after the split, because each recreates the cache and would drop the labels, the queue, the recipes and the breakpoints with it.
+2. High: finding 65's open steps (the shared run owner and the shutdown cancellation; step 1 is done in #900). Finding 33 needs a maintainer decision (a second database file) before code; its hash part, step 3 of finding 61 and step 2 of finding 69 come only after the split, because each recreates the cache and would drop the labels, the queue, the recipes and the breakpoints with it.
 3. Medium:
    - finding 68 after finding 67, then finding 66 one extraction per pull request;
    - finding 72, then finding 36's remaining step;
@@ -88,35 +88,12 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 at `c5
 
 **Summary**
 
-- The studio starts work on background tasks as the rules ask, but it has no single owner for that work: closing it stops the command and not the background build (finding 65), five run methods each write their own begin-and-end code (finding 67), and the output path rebuilds the whole panel for each line it receives (finding 68).
+- The studio starts work on background tasks as the rules ask, but it has no single owner for that work: closing it stopped the command and not the background build (finding 65, fixed in #900 for the close), five run methods each write their own begin-and-end code (finding 67), and the output path rebuilds the whole panel for each line it receives (finding 68).
 - `CanExecute` is on the render path: a `Button` asks it on every draw. Its contract is on `ICommand` since #831 (finding 31, resolved).
 - The terminal-ownership rule holds everywhere: the four loops that read or write the terminal bracket each pass, and only the console drivers write to it. The studio does not touch the terminal.
 - The worker-to-UI hand-off is still written by hand in 12 dialogs (finding 19, in "Layering and dependencies"); the studio is a thirteenth, with its own `_stateLock`, two `volatile` flags and eight `Apply*` steps in `OnIdle`.
 
 **Findings**
-
-65. **Closing the Development studio leaves its background build and test running, and a second studio builds the same folders at the same time** — **High**, kind: concurrency, lifetime.
-    - **Where:**
-      - The background build starts by default: `_autoBuildTest = true` ([DevelopmentStudioDialog.AutoBuild.cs:34](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs)), read from the setting at `:84`, and requested after every scan ([DevelopmentStudioDialog.cs:2494](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs)). It runs `dotnet build`, the test listing and `dotnet test` on every solution of the folder on a `Task.Run` with its own `_backgroundCts` ([DevelopmentStudioDialog.AutoBuild.cs:138](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs) to `:149`).
-      - Ctrl+W ([DevelopmentStudioDialog.cs:526](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs)) cancels `_runCts` (`:528`) and ends the debug session, and does not touch `_backgroundCts`. `_backgroundCts` is cancelled only by `PauseBackground` ([DevelopmentStudioDialog.AutoBuild.cs:100](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs), when a foreground command starts) and by turning the setting off (`:452`). The menu's Cancel entry also cancels `_runCts` only ([DevelopmentStudioDialog.MenuBar.cs:170](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.MenuBar.cs)).
-      - F3 on a solution builds a fresh dialog each time ([DevelopmentStudioContributions.cs:13](../../iTerminal.DevelopmentStudio/Contributions/DevelopmentStudioContributions.cs); the dialog is transient, [DevelopmentStudioApplicationBuilderExtension.cs:34](../../iTerminal.DevelopmentStudio/Application/DevelopmentStudioApplicationBuilderExtension.cs)). The Tools entry keeps one instance. Nothing registers either with the host, so neither is cancelled when the app stops.
-    - **Problem:** a user who closes the studio while its background build runs, then presses F3 on the same solution again, gets two `dotnet build` runs of one solution into the same `obj` and `bin` folders, which fail on locked files or leave mixed output, and the first run's `dotnet test` keeps the CPU busy for a dialog nobody can see. A run that is still going when the app exits is never cancelled, so its process tree is not killed; whether the child outlives the app depends on the platform (**unverified**). Principle: ownership and lifetime (every background run has an owner that stops it), shutdown within five seconds.
-    - **Improvement:**
-      1. (S) In `CloseAsync`, cancel `_backgroundCts` beside `_runCts`, and set the background phase to idle. `PauseBackground` already shows the shape.
-      2. (S) Give the studio one owner for its runs that outlives a dialog: a singleton `StudioRunCoordinator` in `iTerminal.DevelopmentStudio/Services`, registered in `AddDevelopmentStudio`, that holds the one active background run per folder (a new request for the same folder cancels and awaits the old one), and cancels everything from `IHostApplicationLifetime.ApplicationStopping`.
-
-         ```csharp
-         public sealed class StudioRunCoordinator(IHostApplicationLifetime lifetime)
-         {
-             /// <summary>Any thread. Cancels and awaits the run on <paramref name="folder"/>, then starts <paramref name="run"/>.</summary>
-             public Task StartAsync(string folder, Func<CancellationToken, Task> run);
-             /// <summary>Any thread. Cancels the run on <paramref name="folder"/>, if there is one.</summary>
-             public Task CancelAsync(string folder);
-         }
-         ```
-    - **Effort:** S for step 1, M for step 2.
-    - **Risk of the change:** a user who relied on the build finishing after the studio closed loses that result; the status of the next opening shows the build again. `DevelopmentStudioDialogTest` covers the close key and the background phases through `FakeProcessRunner`, and needs a case "Ctrl+W during a background build cancels it".
-    - **unverified:** read from the code; the studio was not run.
 
 67. **The run lifecycle is written five times, the copies disagree on order, and a finished run can clear the next run's cancellation** — **Medium**, kind: concurrency, duplication.
     - **Where:** [DevelopmentStudioDialog.cs](../../iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.cs). Begin: `new CancellationTokenSource()`, `_runCts = cts`, `_busy = true` at `:1984` (coverage), `:2069` (code analysis), `:2199` (profile), `:2386` (build, test, run) and `:2885` (debug start). End, in each `finally` on the worker: `:2034`, `:2147`, `:2241`, `:2475` and `:2943`.
@@ -165,7 +142,7 @@ Part of the whole-repository pass of 2026-11-21. Re-checked on 2026-11-24 at `c5
 
 **Suggested order**
 
-1. Finding 65 step 1 and finding 67 (S each, independent).
+1. Finding 67 (S; finding 65 step 1 is done in #900).
 2. Finding 68, after 67.
 3. Finding 65 step 2.
 
@@ -1392,6 +1369,10 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
 
 ## Resolved
 
+- **Finding 65 (closing the Development studio leaves its background build and test running)** — resolved in #900 (`20b23f93`), merged to `main`. `CloseAsync` cancels `_backgroundCts` and clears the pending request, as a forced command does, so a studio closed during a build no longer leaves that build running when it is reopened.
+  - `DevelopmentStudioDialogTest.ClosingTheStudioCancelsTheBackgroundRunSoReopeningDoesNotBuildTwice` holds a background build open with `FakeProcessRunner.HoldUntilCancelled`, presses Ctrl+W and checks the build is cancelled and nothing starts after it. It failed before the change.
+  - Verification: `DevelopmentStudioDialogTest` 66 of 66 passed with the change. Not run: the full suite and the end-to-end suite.
+  - Still open from the finding, not done by #900: step 2 (one `StudioRunCoordinator` per folder, which also covers a second studio opened while the first is still open) and the cancellation of background runs at application shutdown (`IHostApplicationLifetime.ApplicationStopping`).
 - **Finding 63 (`Svg.Skia` 5.2.4 and `ZstdSharp.Port` 0.9.1 waiting)** — resolved in #880 (`619ece9d`), merged to `main` on 2026-11-28, together with `SkiaSharp` 4.158.0 and the WiX 7 move that finding 75 is about. Checked on 2026-11-29: both are on the latest stable version and have no advisory. Not checked here: the archive and decoder tests that the finding asked for; the commit's own verification is in its pull request.
 - **Finding 31 (`CanExecute` reaches the network on every draw; the contract is not on `ICommand`)** — resolved in #831 (`076107da`), merged to `main` on 2026-11-23.
   - The F3 and F4 gates (`ViewFileDialogCommand`, `EditTextFileDialogCommand`) and the F6 rename gate (`RenameDialogCommand`, through `FocusedEntry.ActionableUrl(model, fromListing: true)`) ask `ContentModelListing`. A remote drive answers from its listing with no I/O; the other drives answer as before.
