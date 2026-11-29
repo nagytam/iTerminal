@@ -47,7 +47,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// The focus the hot key bar follows: the panel that has the keys, and for the output panel its tab. <see cref="Default"/> is
     /// what no panel has the focus of.
     /// </summary>
-    private enum HotKeyContext { Default, Layout, Editor, Explorer, Output, Errors, Analysis, Debug, Coverage, Profile }
+    private enum HotKeyContext { Default, Layout, Editor, ExplorerSolution, ExplorerTests, ExplorerFiles, Output, Errors, Analysis, Debug, Coverage, Profile }
 
     /// <summary>The result of the last code analysis: its counts, how long it took, and whether it was cancelled.</summary>
     private sealed record AnalysisSummary(string Target, int Errors, int Warnings, TimeSpan Elapsed, bool Cancelled, int ExitCode);
@@ -520,11 +520,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// Ctrl+W: stops a running command and the debugged program, then closes the studio. Esc does not close it: a menu or a
-    /// popup open on the studio takes Esc, and otherwise Esc does nothing.
+    /// Ctrl+W: stops a running command, the background build and test, and the debugged program, then closes the studio. Esc does
+    /// not close it: a menu or a popup open on the studio takes Esc, and otherwise Esc does nothing.
     /// </summary>
     private async Task CloseAsync()
     {
+        // The background run outlives the dialog otherwise: reopening the studio would start the same folders building again.
+        _backgroundRequested = false;
+        _backgroundPaused = true;
+        _backgroundCts?.Cancel();
         if (_runCts is not null) await _runCts.CancelAsync();
         DebugSession? session;
         lock (_stateLock)
@@ -558,7 +562,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         yield return ("Shift+F11", UiText.Get("DevelopmentStudio.HintStepOut", "Step out"));
         yield return ("B / C / T / R", UiText.Get("DevelopmentStudio.HintCommands", "Build, clean, test, run the selected item"));
         yield return ("W", UiText.Get("DevelopmentStudio.HintWatch", "Watch the word under the cursor (in the debug view, remove it)"));
-        yield return ("F6 / F7", UiText.Get("DevelopmentStudio.HintPanes", "Explorer tab (Solution, Tests, Files) / output panel tab (Output, Errors, Analysis, Debug, Coverage, Profile)"));
+        yield return ("Tab / Shift+Tab", UiText.Get("DevelopmentStudio.HintTab", "Move the focus to the next or the previous panel. In the editor Tab indents, so use F2, F3 and F4 to leave it"));
+        yield return ("F2 / F3 / F4", UiText.Get("DevelopmentStudio.HintFocus", "Focus the Solution Explorer, the editor or the output panel"));
+        yield return ("F6 / F7", UiText.Get("DevelopmentStudio.HintPanes", "Explorer tab (Solution, Tests, Files) / output panel tab (Output, Errors, Analysis, Debug, Coverage, Profile); Shift+F7 goes back one tab"));
         yield return ("F8", UiText.Get("DevelopmentStudio.HintLayout", "Move and resize the panels: arrows move the focused one to that edge, Shift+arrows resize it"));
         yield return ("Enter", UiText.Get("DevelopmentStudio.HintOpen", "Open the file (or run the test)"));
         yield return ("Left / Right", UiText.Get("DevelopmentStudio.HintExpand", "Collapse or expand the solution, project or folder under the cursor"));
@@ -617,7 +623,19 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 ToggleExplorerMode();
                 return true;
             case ConsoleKey.F7 when plain:
-                CycleOutputTab();
+                StepOutputTab(1);
+                return true;
+            case ConsoleKey.F7 when shift:
+                StepOutputTab(-1);
+                return true;
+            case ConsoleKey.F2 when plain:
+                FocusPanel(StudioPanelKind.Explorer);
+                return true;
+            case ConsoleKey.F3 when plain:
+                FocusPanel(StudioPanelKind.Editor);
+                return true;
+            case ConsoleKey.F4 when plain:
+                FocusPanel(StudioPanelKind.Output);
                 return true;
             case ConsoleKey.F8 when plain:
                 ToggleLayoutMode();
@@ -984,18 +1002,15 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
     }
 
-    /// <summary>F7 cycles the output panel's tabs: Output, Errors, Analysis, Debug, Coverage, Profile. The editor is not affected.</summary>
-    private void CycleOutputTab()
+    /// <summary>F7 cycles the output panel's tabs forwards: Output, Errors, Analysis, Debug, Coverage, Profile. Shift+F7 goes back one.</summary>
+    private void CycleOutputTab() => StepOutputTab(1);
+
+    /// <summary>Moves the output panel to the tab <paramref name="step"/> places along (wrapping at both ends). The editor is not affected.</summary>
+    private void StepOutputTab(int step)
     {
-        _outputTab = _outputTab switch
-        {
-            OutputTab.Output => OutputTab.Errors,
-            OutputTab.Errors => OutputTab.Analysis,
-            OutputTab.Analysis => OutputTab.Debug,
-            OutputTab.Debug => OutputTab.Coverage,
-            OutputTab.Coverage => OutputTab.Profile,
-            _ => OutputTab.Output,
-        };
+        OutputTab[] tabs = Enum.GetValues<OutputTab>();
+        int index = Array.IndexOf(tabs, _outputTab);
+        _outputTab = tabs[((index + step) % tabs.Length + tabs.Length) % tabs.Length];
         _settings.Set(StudioSettings.OutputTabKey, _outputTab.ToString());
         RebuildOutputPanel();
 
@@ -3343,6 +3358,17 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
     }
 
+    /// <summary>
+    /// F2, F3 and F4 put the focus on the Solution Explorer, the editor or the output panel. Tab cannot leave the editor (it
+    /// indents there), so these keys are how the keyboard reaches every panel. The panel's band shows where the focus went.
+    /// </summary>
+    private void FocusPanel(StudioPanelKind kind)
+    {
+        ResetFocus();
+        _panels[kind].Body.SetFocus();
+        StateHasChanged();
+    }
+
     /// <summary>F8 starts or ends the panel layout mode.</summary>
     private void ToggleLayoutMode()
     {
@@ -3563,7 +3589,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 OutputTab.Profile => HotKeyContext.Profile,
                 _ => HotKeyContext.Output,
             },
-            StudioPanelKind.Explorer => HotKeyContext.Explorer,
+            StudioPanelKind.Explorer => _explorerMode switch
+            {
+                ExplorerMode.Tests => HotKeyContext.ExplorerTests,
+                ExplorerMode.Files => HotKeyContext.ExplorerFiles,
+                _ => HotKeyContext.ExplorerSolution,
+            },
             _ => HotKeyContext.Default,
         };
     }
@@ -3572,15 +3603,17 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private static string HotKeyText(HotKeyContext context) => context switch
     {
         HotKeyContext.Layout => UiText.Get("Hints.DevelopmentStudioLayout", "Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode"),
-        HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Type to edit  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Explorer => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run  F5:debug  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  F6:explorer tab  F7:output tab  F8:layout  Ctrl+R:refresh  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Errors => UiText.Get("Hints.DevelopmentStudioErrors", "Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Analysis => UiText.Get("Hints.DevelopmentStudioAnalysis", "Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Debug => UiText.Get("Hints.DevelopmentStudioDebug", "Up/Down/PgUp/PgDn:scroll  W:watch the word under the cursor  Delete:remove the watch  F5:start or continue  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Coverage => UiText.Get("Hints.DevelopmentStudioCoverage", "Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Profile => UiText.Get("Hints.DevelopmentStudioProfile", "Up/Down/PgUp/PgDn:scroll  P:profile the selected script  X:cancel  F6:explorer tab  F7:output tab  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
-        _ => UiText.Get("Hints.DevelopmentStudio", "F5:debug  F9:breakpoint  F10/F11:step  Shift+F5:stop  Space:check  B/C/T/R:build/clean/test/run  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  F6/F7:tabs  F8:layout  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Type to edit  Tab/Shift+Tab:indent  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles", "Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Errors => UiText.Get("Hints.DevelopmentStudioErrors", "Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Analysis => UiText.Get("Hints.DevelopmentStudioAnalysis", "Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Debug => UiText.Get("Hints.DevelopmentStudioDebug", "Up/Down/PgUp/PgDn:scroll  Delete:remove the watch on the row  F5:start or continue  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Coverage => UiText.Get("Hints.DevelopmentStudioCoverage", "Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Profile => UiText.Get("Hints.DevelopmentStudioProfile", "Up/Down/PgUp/PgDn:scroll  P:profile the selected script  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        _ => UiText.Get("Hints.DevelopmentStudio", "F5:debug  F9:breakpoint  F10/F11:step  Shift+F5:stop  Space:check  B/C/T/R:build/clean/test/run  D:configuration  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Tab:next panel  F2/F3/F4:explorer/editor/output  F6/F7:tabs  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
     };
 
     /// <summary>The commands of the hot key bar now: the ones of the focused panel, in the order they are listed.</summary>

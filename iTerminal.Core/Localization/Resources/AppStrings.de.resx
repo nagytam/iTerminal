@@ -2443,6 +2443,9 @@
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Den Eintrag unter dem Cursor (Projektmappe, Projekt oder Ordner) einklappen oder ausklappen</value>
   </data>
+  <data name="DevelopmentStudio.HintFocus" xml:space="preserve">
+    <value>Gibt den Fokus an den Solution-Explorer, den Editor oder das Ausgabe-Panel</value>
+  </data>
   <data name="DevelopmentStudio.HintGoToFile" xml:space="preserve">
     <value>In der Abdeckungsansicht die Datei unter dem Cursor öffnen</value>
   </data>
@@ -2465,7 +2468,7 @@
     <value>Open the file (or run the test)</value>
   </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
-    <value>Explorer-Reiter (Solution, Tests, Dateien) / Reiter des Ausgabebereichs (Ausgabe, Fehler, Analyse, Debug, Abdeckung, Profil)</value>
+    <value>Explorer-Reiter (Solution, Tests, Files) / Ausgabe-Reiter (Output, Errors, Analysis, Debug, Coverage, Profile); Shift+F7 geht einen Reiter zurück</value>
   </data>
   <data name="DevelopmentStudio.HintRunNoDebug" xml:space="preserve">
     <value>Run without debugging</value>
@@ -2493,6 +2496,9 @@
   </data>
   <data name="DevelopmentStudio.HintStop" xml:space="preserve">
     <value>Stop debugging</value>
+  </data>
+  <data name="DevelopmentStudio.HintTab" xml:space="preserve">
+    <value>Verschiebt den Fokus auf das nächste oder das vorige Panel. Im Editor rückt Tab ein, daher F2, F3 oder F4 zum Verlassen benutzen</value>
   </data>
   <data name="DevelopmentStudio.HintWatch" xml:space="preserve">
     <value>Watch the word under the cursor (in the debug view, remove it)</value>
@@ -2593,6 +2599,9 @@
   <data name="DevelopmentStudio.MenuGoToCoverage" xml:space="preserve">
     <value>Die Coverage-Datei unter dem Cursor öffnen</value>
   </data>
+  <data name="DevelopmentStudio.MenuFocus" xml:space="preserve">
+    <value>Fokus: {0}</value>
+  </data>
   <data name="DevelopmentStudio.MenuLayout" xml:space="preserve">
     <value>Bereiche verschieben und Größe ändern</value>
   </data>
@@ -2613,6 +2622,9 @@
   </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Reiter des Ausgabebereichs</value>
+  </data>
+  <data name="DevelopmentStudio.MenuPreviousOutputTab" xml:space="preserve">
+    <value>Vorheriger Ausgabe-Reiter</value>
   </data>
   <data name="DevelopmentStudio.MenuProfile" xml:space="preserve">
     <value>Python-Skript profilieren</value>
@@ -6821,34 +6833,40 @@
     <value>Tab:nächstes Feld  Auf/Ab:wählen  F5:Kurse aktualisieren  F6:tauschen  Esc:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudio" xml:space="preserve">
-    <value>F5:Debuggen  F9:Haltepunkt  F10/F11:Schritt  Shift+F5:Stopp  Space:markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  F6/F7:Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>F5:Debuggen  F9:Haltepunkt  F10/F11:Schritt  Shift+F5:Stopp  Space:markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  D:Konfiguration  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6/F7:Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  Enter oder Klick:Befund an seiner Zeile öffnen  N:analysieren  X:abbrechen  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  Enter oder Klick:Befund an seiner Zeile öffnen  N:analysieren  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  G:Datei unter dem Cursor öffnen  O:Abdeckung messen  X:abbrechen  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  G:Datei unter dem Cursor öffnen  O:Abdeckung messen  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioDebug" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  W:Wort unter dem Cursor beobachten  Entf:Beobachtung entfernen  F5:starten oder fortsetzen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  Entf:Beobachtung dieser Zeile entfernen  F5:starten oder fortsetzen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Schreiben  Strg+S:speichern  Strg+R:aktualisieren  F5:Debuggen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Schreiben  Tab/Shift+Tab:einrücken  Strg+S:speichern  Strg+R:aktualisieren  F5:Debuggen  Shift+F5:Stopp  F9:Haltepunkt  F10/F11:Schritt  Shift+F11:Schritt heraus  F2/F3/F4:Explorer/Editor/Ausgabe  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  Enter:Fehler an seiner Zeile öffnen  X:abbrechen  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  Enter:Fehler an seiner Zeile öffnen  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Auf/Ab:wählen  Enter:öffnen, Test ausführen oder ausklappen  Links/Rechts:einklappen oder ausklappen  Space:markieren  A:alle markieren  Shift+T:Tests markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:ausführen  F5:Debuggen  M:Haupt  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+R:aktualisieren  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab:wählen  Enter:öffnen, Test ausführen oder ausklappen  Links/Rechts:einklappen oder ausklappen  Space:markieren  A:alle markieren  Shift+T:Tests markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
+    <value>Auf/Ab:wählen  Enter:Datei öffnen oder Ordner ausklappen  Links/Rechts:einklappen oder ausklappen  Strg+F5:Haupt ausführen  F5:Debuggen  V:SDK  K:SDKs  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
+    <value>Auf/Ab:wählen  Enter:Testeintrag ausführen  Space:markieren  A:alle markieren  Shift+T:Testprojekte markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Pfeile:Feld zu dieser Kante verschieben  Shift+Pfeile:Größe ändern  Esc oder F8:Layout-Modus beenden</value>
   </data>
   <data name="Hints.DevelopmentStudioOutput" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  B/C/T/R:erstellen/bereinigen/testen/ausführen  F5:Debuggen  Shift+F5:Stopp  X:abbrechen  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  B/C/T/R:erstellen/bereinigen/testen/ausführen  F5:Debuggen  Shift+F5:Stopp  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioProfile" xml:space="preserve">
-    <value>Auf/Ab/PgUp/PgDn:blättern  P:Skript profilieren  X:abbrechen  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab/PgUp/PgDn:blättern  P:ausgewähltes Skript profilieren  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:suchen/lesen  Tab:Feld  F3:ganz  F2:Browser  Esc:schließen</value>

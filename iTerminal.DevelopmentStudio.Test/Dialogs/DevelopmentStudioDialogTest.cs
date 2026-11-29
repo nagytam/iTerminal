@@ -1,5 +1,6 @@
 using ScreenBuffer = iConsole.Test.Core.ScreenBuffer;
 using iConsole.Controls;
+using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
 using iTerminal.Core.Model.Dotnet;
@@ -1036,6 +1037,20 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ClosingTheStudioCancelsTheBackgroundRunSoReopeningDoesNotBuildTwice()
+    {
+        var runner = new FakeProcessRunner { HoldUntilCancelled = true };
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => runner.Commands.Count == 1, "the background build to start");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.W, 'w', control: true));
+
+        await WaitUntilAsync(() => runner.CancelledCommands == 1, "the background build to be cancelled when the studio closes");
+        Assert.AreEqual(1, runner.Commands.Count, "no run starts after the studio has closed");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheHotKeyBarListsTheCommandsOfThePanelThatHasTheFocus()
     {
         var harness = await OpenAsync([Solution, App]);
@@ -1053,9 +1068,102 @@ public class DevelopmentStudioDialogTest
 
         Assert.AreEqual(StudioPanelKind.Output, harness.Dialog.FocusedPanel, "the output panel has the focus after a command");
         var debug = harness.Dialog.HotKeyCommands.ToList();
-        CollectionAssert.Contains(debug, "W:watch the word under the cursor");
+        CollectionAssert.Contains(debug, "Delete:remove the watch on the row");
         CollectionAssert.Contains(debug, "Shift+F5:stop");
         CollectionAssert.DoesNotContain(debug, "Enter:open, run a test or expand");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F2F3AndF4FocusTheSolutionExplorerTheEditorAndTheOutputPanel()
+    {
+        var harness = await OpenAsync([Solution, App]);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F4));
+        Assert.AreEqual(StudioPanelKind.Output, harness.Dialog.FocusedPanel, "F4 focuses the output panel");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F3));
+        Assert.AreEqual(StudioPanelKind.Editor, harness.Dialog.FocusedPanel, "F3 focuses the editor");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F2));
+        Assert.AreEqual(StudioPanelKind.Explorer, harness.Dialog.FocusedPanel, "F2 focuses the Solution Explorer");
+        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "U:NuGet", "the explorer's bar is back");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TabIndentsInTheEditorAndF2LeavesIt()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), $"DevStudio_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(folder);
+        string path = Path.Combine(folder, "tool.py");
+        File.WriteAllText(path, "one\ntwo\nthree\n");
+        try
+        {
+            var script = new DevelopmentProject("tool.py", DevelopmentLanguage.Python, DevelopmentProjectKind.Script, path);
+            var harness = await OpenAsync([script]);
+            await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+            await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.EditorLines.Contains("three"), "the file to open");
+            var before = harness.Dialog.EditorLines.ToList();
+
+            // The editor keeps Tab for indenting, so the Tab that moves the focus between panels cannot leave it.
+            await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Tab));
+            Assert.AreEqual(StudioPanelKind.Editor, harness.Dialog.FocusedPanel, "Tab indents in the editor rather than leaving it");
+            CollectionAssert.AreNotEqual(before, harness.Dialog.EditorLines.ToList(), "Tab indented a line");
+            CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "Tab/Shift+Tab:indent", "the editor's bar says what Tab does there");
+
+            await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F2));
+            Assert.AreEqual(StudioPanelKind.Explorer, harness.Dialog.FocusedPanel, "F2 leaves the editor for the Solution Explorer");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF7CyclesTheOutputTabsBackwards()
+    {
+        var harness = await OpenAsync([Solution]);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F4));
+        await harness.Dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.F7, true, false, false));
+        Assert.AreEqual(DevelopmentStudioDialog.OutputTab.Profile, harness.Dialog.ActiveOutputTab, "Shift+F7 from Output goes back to the last tab, Profile");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F7));
+        Assert.AreEqual(DevelopmentStudioDialog.OutputTab.Output, harness.Dialog.ActiveOutputTab, "F7 wraps forward to Output again");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheHotKeyBarOfEachExplorerModeListsOnlyTheKeysItsRowsUse()
+    {
+        var harness = await OpenAsync([Solution, App]);
+        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "B/C/T/R:build/clean/test/run", "the Solution Explorer builds the selected item");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        var tests = harness.Dialog.HotKeyCommands.ToList();
+        CollectionAssert.Contains(tests, "Enter:run the test item");
+        CollectionAssert.DoesNotContain(tests, "Enter:open, run a test or expand");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        var files = harness.Dialog.HotKeyCommands.ToList();
+        CollectionAssert.Contains(files, "Enter:open a file or expand a folder");
+        CollectionAssert.Contains(files, "Tab:next panel", "the focus keys are listed in every mode");
+        CollectionAssert.Contains(files, "F2/F3/F4:explorer/editor/output");
+        CollectionAssert.DoesNotContain(files, "B/C/T/R:build/clean/test/run", "the File Explorer has no item to build");
+        CollectionAssert.DoesNotContain(files, "Space:check", "the File Explorer has no projects to check");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheHintsNameTheFocusKeysAndTab()
+    {
+        var harness = await OpenAsync([Solution, App]);
+        var keys = harness.Dialog.GetKeyHints().Select(hint => hint.Key).ToList();
+        CollectionAssert.Contains(keys, "Tab / Shift+Tab");
+        CollectionAssert.Contains(keys, "F2 / F3 / F4");
     }
 
     [Timeout(60_000)]
@@ -1246,7 +1354,7 @@ public class DevelopmentStudioDialogTest
         string[] hotKeys =
         [
             "Enter", "Ctrl+S", "Ctrl+R", "Ctrl+,", "Ctrl+W", "Ctrl+F5", "B", "R", "T", "C", "X", "Space", "A", "Shift+T", "D", "V", "K", "U",
-            "F5", "Shift+F5", "F9", "F10", "F11", "Shift+F11", "W", "Delete", "M", "F6", "F7", "F8", "Right", "Left", "G", "N", "O", "P", "S", "F",
+            "F5", "Shift+F5", "F9", "F10", "F11", "Shift+F11", "W", "Delete", "M", "F6", "F7", "F8", "Shift+F7", "F2", "F3", "F4", "Right", "Left", "G", "N", "O", "P", "S", "F",
         ];
         CollectionAssert.IsSubsetOf(hotKeys, listed.ToArray(), "every key the studio handles is also an entry of a menu");
     }
