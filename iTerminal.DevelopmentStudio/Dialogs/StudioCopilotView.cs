@@ -55,7 +55,8 @@ internal sealed class StudioCopilotView : Control
         _settings = settings;
         _folder = folder;
         CanFocus = false;
-        _input = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
+        // The prompt takes text only once a session is shown: OnIdle enables it.
+        _input = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true, IsEnabled = false };
         _transcript = new LogView(themeService);
         _footer = new Label(string.Empty, themeService);
         // The prompt line is added first: the view passes the focus to the first focusable control it holds.
@@ -103,6 +104,8 @@ internal sealed class StudioCopilotView : Control
             ShowTranscript(current);
         }
 
+        bool hasSession = current is not null;
+        if (_input.IsEnabled != hasSession) _input.IsEnabled = hasSession;
         _footer.Text = FooterText(current);
         base.OnIdle();
     }
