@@ -2443,6 +2443,9 @@
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Comprimi o espandi la soluzione, il progetto o la cartella sotto il cursore</value>
   </data>
+  <data name="DevelopmentStudio.HintFocus" xml:space="preserve">
+    <value>Porta il focus su Esplora soluzione, sull'editor o sul pannello di output</value>
+  </data>
   <data name="DevelopmentStudio.HintGoToFile" xml:space="preserve">
     <value>Nella vista copertura, apri il file sotto il cursore</value>
   </data>
@@ -2465,7 +2468,7 @@
     <value>Abrir el archivo (o ejecutar la prueba)</value>
   </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
-    <value>Scheda dell'esplora (Soluzione, Test, File) / scheda del pannello di output (Output, Errori, Analisi, Debug, Copertura, Profilo)</value>
+    <value>Scheda dell'esplora (Soluzione, Test, File) / scheda del pannello di output (Output, Errori, Analisi, Debug, Copertura, Profilo); Maiusc+F7 torna indietro di una scheda</value>
   </data>
   <data name="DevelopmentStudio.HintRunNoDebug" xml:space="preserve">
     <value>Ejecutar sin depurar</value>
@@ -2493,6 +2496,9 @@
   </data>
   <data name="DevelopmentStudio.HintStop" xml:space="preserve">
     <value>Detener la depuración</value>
+  </data>
+  <data name="DevelopmentStudio.HintTab" xml:space="preserve">
+    <value>Sposta il focus al pannello successivo o al precedente. Nell'editor Tab rientra, quindi per uscire usa F2, F3 o F4</value>
   </data>
   <data name="DevelopmentStudio.HintWatch" xml:space="preserve">
     <value>Vigilar la palabra bajo el cursor (en la vista de depuración, quitarla)</value>
@@ -2593,6 +2599,9 @@
   <data name="DevelopmentStudio.MenuGoToCoverage" xml:space="preserve">
     <value>Apri il file di copertura sotto il cursore</value>
   </data>
+  <data name="DevelopmentStudio.MenuFocus" xml:space="preserve">
+    <value>Focus: {0}</value>
+  </data>
   <data name="DevelopmentStudio.MenuLayout" xml:space="preserve">
     <value>Sposta e ridimensiona i pannelli</value>
   </data>
@@ -2613,6 +2622,9 @@
   </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Scheda del pannello di output</value>
+  </data>
+  <data name="DevelopmentStudio.MenuPreviousOutputTab" xml:space="preserve">
+    <value>Scheda precedente del pannello di output</value>
   </data>
   <data name="DevelopmentStudio.MenuProfile" xml:space="preserve">
     <value>Profila lo script Python</value>
@@ -6757,34 +6769,40 @@
     <value>Tab:campo successivo  Su/Giù:scegli  F5:aggiorna tassi  F6:scambia  Esc:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudio" xml:space="preserve">
-    <value>F5:debug  F9:punto di interruzione  F10/F11:passo  Maiusc+F5:arresta  Spazio:seleziona  B/C/T/R:compila/pulisci/testa/esegui  V:SDK  K:SDK  N:analizza  U:NuGet  S/F:SBOM  O/P:copertura/profilo  F6/F7:schede  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>F5:debug  F9:punto di interruzione  F10/F11:passo  Maiusc+F5:arresta  Spazio:seleziona  B/C/T/R:compila/pulisci/testa/esegui  D:configurazione  V:SDK  K:SDK  N:analizza  U:NuGet  S/F:SBOM  O/P:copertura/profilo  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6/F7:schede  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioAnalysis" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  Invio o clic:apri il risultato alla sua riga  N:analizza  X:annulla  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  Invio o clic:apri il rilievo alla sua riga  N:analizza  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioCoverage" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  G:apri il file sotto il cursore  O:misura la copertura  X:annulla  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  G:apri il file sotto il cursore  O:misura copertura  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioDebug" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  W:controlla la parola sotto il cursore  Canc:rimuovi il controllo  F5:avvia o continua  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  Canc:rimuovi l'osservazione della riga  F5:avvia o continua  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Digita per modificare  Ctrl+S:salva  Ctrl+R:aggiorna  F5:debug  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Scrivi  Tab/Maiusc+Tab:rientra  Ctrl+S:salva  Ctrl+R:aggiorna  F5:debug  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  F2/F3/F4:esplora/editor/output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  Invio:apri l'errore alla sua riga  X:annulla  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  Invio:apri l'errore alla sua riga  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Su/Giù:sposta  Invio:apri, esegui un test o espandi  Sinistra/Destra:comprimi o espandi  Spazio:seleziona  A:seleziona tutto  Maiusc+T:seleziona i test  B/C/T/R:compila/pulisci/testa/esegui  Ctrl+F5:esegui  F5:debug  M:principale  V:SDK  K:SDK  N:analizza  U:NuGet  S/F:SBOM  O/P:copertura/profilo  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+R:aggiorna  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù:sposta  Invio:apri, esegui un test o espandi  Sinistra/Destra:comprimi o espandi  Spazio:seleziona  A:seleziona tutto  Maiusc+T:seleziona i test  B/C/T/R:compila/pulisci/testa/esegui  Ctrl+F5:esegui principale  F5:debug  D:configurazione  M:principale  V:SDK  K:SDK  N:analizza  U:NuGet  S/F:SBOM  O/P:copertura/profilo  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
+    <value>Su/Giù:sposta  Invio:apri un file o espandi una cartella  Sinistra/Destra:comprimi o espandi  Ctrl+F5:esegui principale  F5:debug  V:SDK  K:SDK  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
+    <value>Su/Giù:sposta  Invio:esegui l'elemento di test  Spazio:seleziona  A:seleziona tutto  Maiusc+T:seleziona i test  B/C/T/R:compila/pulisci/testa/esegui  Ctrl+F5:esegui principale  F5:debug  D:configurazione  M:principale  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Frecce:sposta il pannello su quel bordo  Maiusc+frecce:ridimensiona  Esc o F8:esci dalla modalità layout</value>
   </data>
   <data name="Hints.DevelopmentStudioOutput" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  B/C/T/R:compila/pulisci/testa/esegui  F5:debug  Maiusc+F5:arresta  X:annulla  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  B/C/T/R:compila/pulisci/testa/esegui  F5:debug  Maiusc+F5:arresta  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioProfile" xml:space="preserve">
-    <value>Su/Giù/PgSu/PgGiù:scorri  P:profila lo script selezionato  X:annulla  F6:scheda Esplora  F7:scheda Output  F8:layout  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Su/Giù/PgSu/PgGiù:scorri  P:profila lo script selezionato  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:cerca/leggi  Tab:campo  F3:intero  F2:browser  Esc:chiudi</value>
