@@ -9,7 +9,7 @@
   <!--
     The Development studio's shared layer: the model, the toolchain and workload contracts (IDevelopmentWorkload, WorkloadSettings),
     the process runner, the debugger and language-server clients, and the parsers every language uses. The language workloads
-    (iTerminal.DevelopmentStudio.Workloads.DotNet, .Python, .Java, .PowerShell) reference this project; the studio project
+    (iTerminal.DevelopmentStudio.Workloads.DotNet, .Python, .Java, .PowerShell, .Rust) reference this project; the studio project
     (iTerminal.DevelopmentStudio) references them all, so nothing here knows about a particular language.
   -->
   <ItemGroup>

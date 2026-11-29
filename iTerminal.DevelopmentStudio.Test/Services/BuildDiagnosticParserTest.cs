@@ -149,4 +149,22 @@ public class BuildDiagnosticParserTest
             Assert.IsNull(BuildDiagnosticParser.ProjectBuilt(line), $"'{line}' does not report a built project");
         }
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ARustcOrCargoShortErrorNamesItsCodeAndItsPosition()
+    {
+        var error = BuildDiagnosticParser.Parse("src/main.rs:3:5: error[E0425]: cannot find value `x` in this scope");
+
+        Assert.IsNotNull(error);
+        Assert.IsTrue(error.IsError);
+        Assert.AreEqual("src/main.rs", error.File);
+        Assert.AreEqual(3, error.Line);
+        Assert.AreEqual(5, error.Column);
+        Assert.AreEqual("cannot find value `x` in this scope", error.Message);
+
+        var warning = BuildDiagnosticParser.Parse("src/lib.rs:7:9: warning: unused variable: `y`");
+        Assert.IsNotNull(warning);
+        Assert.IsFalse(warning.IsError);
+    }
 }

@@ -3155,9 +3155,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             await _backgroundTask;
             string? assembly = null;
-            if (item.Language == DevelopmentLanguage.DotNet)
+            if (item.Language is DevelopmentLanguage.DotNet or DevelopmentLanguage.Rust)
             {
-                // A .NET program is built first, so the debugger starts the DLL that matches the source.
+                // A .NET or Rust program is built first, so the debugger starts the DLL or binary that matches the source.
                 var build = toolchain.Build(item)!;
                 lock (_stateLock) ClearOutputLocked();
                 RebuildErrorPanel();

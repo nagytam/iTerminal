@@ -43,4 +43,20 @@ public class TestDiscoveryParserTest
     {
         Assert.AreEqual(0, TestDiscoveryParser.Parse(DevelopmentLanguage.Python, ["tests/test_tool.py::test_adds"]).Count);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ReadsTheCargoTestNamesAndLeavesOutTheBenchmarks()
+    {
+        var names = TestDiscoveryParser.Parse(DevelopmentLanguage.Rust, [
+            "     Running unittests src/lib.rs (target/debug/deps/app-1a2b.exe)",
+            "parse::reads_numbers: test",
+            "parse::rejects_text: test",
+            "bench_sum: bench",
+            "",
+            "2 tests, 1 benchmarks",
+        ]);
+
+        CollectionAssert.AreEqual(new[] { "parse::reads_numbers", "parse::rejects_text" }, names.ToArray());
+    }
 }

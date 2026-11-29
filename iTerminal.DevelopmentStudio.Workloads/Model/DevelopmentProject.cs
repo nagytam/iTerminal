@@ -14,9 +14,15 @@ public enum DevelopmentProjectKind
 
     /// <summary>A Maven (<c>pom.xml</c>) or Gradle (<c>build.gradle</c>, <c>build.gradle.kts</c>) Java project.</summary>
     JavaProject,
+
+    /// <summary>A Cargo package (a <c>Cargo.toml</c> with a <c>[package]</c> table). Builds, runs, tests and cleans with cargo.</summary>
+    CargoPackage,
 }
 
-/// <summary>What a .NET project builds to, read from its project file. Only a console or web project has a program to start.</summary>
+/// <summary>
+/// What a .NET project builds to, read from its project file, or what a Cargo package builds to (a binary target is a console
+/// program, a library-only package is a library). Only a console or web project has a program to start.
+/// </summary>
 public enum DotNetOutputKind
 {
     /// <summary>The project file does not say (or the scan did not read it). It is offered as startable.</summary>
@@ -41,7 +47,7 @@ public enum DotNetOutputKind
 /// <param name="Path">The absolute path of the project, solution or script file.</param>
 /// <param name="IsTest">Whether the item holds tests (a test project, or a test file).</param>
 /// <param name="SolutionPath">The solution that lists the project, when the scan found one. The explorer draws the project under it.</param>
-/// <param name="Output">What a .NET project builds to. Only a console or web project can be the Main program.</param>
+/// <param name="Output">What a .NET project or a Cargo package builds to. Only a console or web project can be the Main program.</param>
 public sealed record DevelopmentProject(
     string Name,
     DevelopmentLanguage Language,
@@ -56,6 +62,7 @@ public sealed record DevelopmentProject(
     {
         DevelopmentProjectKind.Solution => false,
         DevelopmentProjectKind.DotNetProject => !IsTest && Output is not DotNetOutputKind.Library,
+        DevelopmentProjectKind.CargoPackage => !IsTest && Output is not DotNetOutputKind.Library,
         _ => true,
     };
 

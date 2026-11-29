@@ -16,7 +16,7 @@ public sealed record WorkloadSettings(string? DotNetHost = null, BuildConfigurat
 /// <summary>
 /// A language the Development studio works with, as one unit: its label in the explorer and the messages, and the toolchain
 /// that builds, runs, tests, cleans, analyses, profiles and debugs its items. Each workload lives in its own namespace
-/// (<c>Workloads.DotNet</c>, <c>Workloads.Python</c>, <c>Workloads.Java</c>, <c>Workloads.PowerShell</c>), with the classes
+/// (<c>Workloads.DotNet</c>, <c>Workloads.Python</c>, <c>Workloads.Java</c>, <c>Workloads.PowerShell</c>, <c>Workloads.Rust</c>), with the classes
 /// that only that language needs.
 /// </summary>
 public interface IDevelopmentWorkload

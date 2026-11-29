@@ -114,4 +114,45 @@ public class DevelopmentWorkspaceScannerTest
 
         Assert.AreEqual(0, new DevelopmentWorkspaceScanner(dotnet.Object).Scan(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).Count);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void FindsCargoPackagesAndLooseRustFilesAndSkipsPackageSourcesAndTheTargetFolder()
+    {
+        string folder = NewFolder();
+        try
+        {
+            string app = Path.Combine(folder, "app");
+            Directory.CreateDirectory(Path.Combine(app, "src"));
+            File.WriteAllText(Path.Combine(app, "Cargo.toml"), "[package]\nname = \"my-app\"\nversion = \"0.1.0\"\n");
+            File.WriteAllText(Path.Combine(app, "src", "main.rs"), "fn main() {}");
+            Directory.CreateDirectory(Path.Combine(app, "target", "debug"));
+            File.WriteAllText(Path.Combine(app, "target", "debug", "generated.rs"), "");
+
+            string lib = Path.Combine(folder, "lib");
+            Directory.CreateDirectory(Path.Combine(lib, "src"));
+            File.WriteAllText(Path.Combine(lib, "Cargo.toml"), "[package]\nname = \"util\"\n");
+            File.WriteAllText(Path.Combine(lib, "src", "lib.rs"), "");
+
+            string workspace = Path.Combine(folder, "ws");
+            Directory.CreateDirectory(workspace);
+            File.WriteAllText(Path.Combine(workspace, "Cargo.toml"), "[workspace]\nmembers = []\n");
+            File.WriteAllText(Path.Combine(folder, "tool.rs"), "fn main() {}");
+
+            var items = new DevelopmentWorkspaceScanner(new Mock<IDotnetSolutionService>().Object).Scan(folder);
+
+            var rust = items.Where(i => i.Language == DevelopmentLanguage.Rust).Select(i => (i.Kind, i.Name, i.Output)).ToList();
+            CollectionAssert.Contains(rust, (DevelopmentProjectKind.CargoPackage, "my-app", DotNetOutputKind.Console));
+            CollectionAssert.Contains(rust, (DevelopmentProjectKind.CargoPackage, "util", DotNetOutputKind.Library));
+            CollectionAssert.Contains(rust, (DevelopmentProjectKind.Script, "tool.rs", DotNetOutputKind.Unknown));
+            Assert.AreEqual(3, rust.Count, "a virtual workspace has no package, and a package's sources and the target folder are not items");
+            Assert.AreEqual(Path.Combine(app, "Cargo.toml"), items.Single(i => i.Name == "my-app").Path, "a package is the item of its manifest");
+            Assert.IsTrue(items.Single(i => i.Name == "my-app").IsStartable);
+            Assert.IsFalse(items.Single(i => i.Name == "util").IsStartable, "a library has no program to start");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }
