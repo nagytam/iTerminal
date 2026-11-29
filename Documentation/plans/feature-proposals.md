@@ -8,7 +8,6 @@ Each proposal is one slice that can be delivered as one `/incremental-improvemen
 
 | Id | Title | Kind | Size | Status |
 | --- | --- | --- | --- | --- |
-| P1 | Give the voice recorder its own chord (Ctrl+Shift+X collision) | Revision | S | Proposed |
 | P2 | Remove the 30 s race in `BlockingCompletionModelTest` | Revision | S | Proposed |
 | P3 | Parallel test projects and an injectable `aplay` timeout | Revision | S | Proposed |
 | P4 | WinGet "already installed" for git and yt-dlp, shared install plan | Revision | S | Proposed |
@@ -27,15 +26,6 @@ Each proposal is one slice that can be delivered as one `/incremental-improvemen
 ## Round 1: 2026-11-22 everything
 
 Scope: all research overviews (console, security, AI, architecture, design review, profiling, promotion), the QA overview, and the source. Branch searched: `docs/compare-console-survey-6`, commit `b9b81269`. "Not found" lists case-insensitive `*.cs` greps over `iConsole/`, `iConsole.Formats/` and `iTerminal.Core/` that returned no file. The research documents were read for their rankings and item numbers; each proposal below was re-checked against the source where a search term is given. Items marked **unverified** rest on a research or QA document and were not re-read in the source.
-
-### P1. Give the voice recorder its own chord (Ctrl+Shift+X collision)  (Revision)
-
-- **Why**: two dialogs claim Ctrl+Shift+X, so one is unreachable or the wrong one opens, and the footer and palette show a key that does something else.
-- **Evidence**: QA-18 (`Documentation/QA/qa-overview.md`). Confirmed in source: `iTerminal.Core/Commands/VoiceRecorderDialogCommand.cs:14` (`Key`) and `iTerminal.Core/Commands/PasswordManagerDialogCommand.cs:19` (`AlternateKey`) are both `new Key(ConsoleKey.X, true, false, true)`. Design review finding 11 was the same bug class.
-- **Where**: `iTerminal.Core` commands; `iTerminal.Core.Test/Commands/HotKeyCollisionTest.cs`; `Documentation/architecture/dialogs.md` (needs a sentence fix; not edited here).
-- **Slice**: pick a free function-key or Ctrl+Shift chord (no Alt+letter, not Ctrl+M) for the recorder; add a generic test that no two commands share a `Key` or `AlternateKey`; a `DialogsTest` scenario pressing the chord. Leaves the password manager alone.
-- **Risks**: keys; localisation of any footer text; which command won today was not traced.
-- **Size**: S.
 
 ### P2. Remove the 30 s race in `BlockingCompletionModelTest`  (Revision)
 
@@ -173,13 +163,12 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 ### Suggested order
 
-1. P1: a real bug on a default chord, with a test that guards every future chord.
-2. P4: a likely failure on Windows, small and independent.
-3. P2, then P3: remove the CI flake first, then CI time; test-only.
-4. P6: data loss without a message, in the same area as P1.
-5. P7, P8: defensive items with no new dependency.
-6. P11, then P12: redaction before anything else sends terminal output.
-7. P5: biggest user-visible cost, but needs measurement first and touches rendering.
+1. P4: a likely failure on Windows, small and independent.
+2. P2, then P3: remove the CI flake first, then CI time; test-only.
+3. P6: data loss without a message.
+4. P7, P8: defensive items with no new dependency.
+5. P11, then P12: redaction before anything else sends terminal output.
+6. P5: biggest user-visible cost, but needs measurement first and touches rendering.
 8. P10, P9, P15, P14, P13: independent, ordered by size and by what they depend on (P13 needs a runtime decision).
 
 ### Skipped
