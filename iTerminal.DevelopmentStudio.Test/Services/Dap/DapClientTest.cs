@@ -20,7 +20,7 @@ public class DapClientTest
         client.Start();
         var adapter = new FakeAdapter(wiring.AdapterReads, wiring.AdapterWrites);
 
-        var adapterTask = Task.Run(() =>
+        var adapterTask = Task.Factory.StartNew(() =>
         {
             JsonNode request = adapter.ReadRequest();
             adapter.Write(new JsonObject
@@ -32,7 +32,7 @@ public class DapClientTest
                 ["command"] = request["command"]!.GetValue<string>(),
                 ["body"] = new JsonObject { ["supportsConfigurationDoneRequest"] = true },
             });
-        });
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         JsonElement body = await client.RequestAsync("initialize", new JsonObject { ["clientID"] = "iterminal" });
         await adapterTask;
@@ -49,7 +49,7 @@ public class DapClientTest
         client.Start();
         var adapter = new FakeAdapter(wiring.AdapterReads, wiring.AdapterWrites);
 
-        var adapterTask = Task.Run(() =>
+        var adapterTask = Task.Factory.StartNew(() =>
         {
             JsonNode request = adapter.ReadRequest();
             adapter.Write(new JsonObject
@@ -60,7 +60,7 @@ public class DapClientTest
                 ["command"] = "launch",
                 ["message"] = "No such file: tool.py",
             });
-        });
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         var exception = await Assert.ThrowsExactlyAsync<DapException>(() => client.RequestAsync("launch", new JsonObject()));
         await adapterTask;
@@ -108,7 +108,7 @@ public class DapClientTest
         var adapter = new FakeAdapter(wiring.AdapterReads, wiring.AdapterWrites);
 
         adapter.Write(new JsonObject { ["seq"] = 5, ["type"] = "request", ["command"] = "runInTerminal" });
-        JsonNode refusal = await Task.Run(adapter.ReadRequest).WaitAsync(TimeSpan.FromSeconds(20));
+        JsonNode refusal = await Task.Factory.StartNew(adapter.ReadRequest, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).WaitAsync(TimeSpan.FromSeconds(20));
 
         Assert.AreEqual("response", refusal["type"]!.GetValue<string>());
         Assert.IsFalse(refusal["success"]!.GetValue<bool>());
