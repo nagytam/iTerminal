@@ -16,7 +16,7 @@ public class DevelopmentToolchainsTest
         var toolchain = Toolchains.For(project);
 
         CollectionAssert.AreEqual(new[] { "build", "/src/App/App.csproj", "-c", "Debug" }, toolchain.Build(project)!.Arguments.ToArray());
-        CollectionAssert.AreEqual(new[] { "test", "/src/App/App.csproj", "-c", "Debug" }, toolchain.Test(project)!.Arguments.ToArray());
+        CollectionAssert.AreEqual(new[] { "test", "/src/App/App.csproj", "--logger", "console;verbosity=normal", "-c", "Debug" }, toolchain.Test(project)!.Arguments.ToArray());
         CollectionAssert.AreEqual(new[] { "clean", "/src/App/App.csproj", "-c", "Debug" }, toolchain.Clean(project)!.Arguments.ToArray());
         CollectionAssert.AreEqual(new[] { "run", "--project", "/src/App/App.csproj", "-c", "Debug" }, toolchain.Run(project)!.Arguments.ToArray());
         Assert.AreEqual(Path.GetDirectoryName("/src/App/App.csproj"), toolchain.Build(project)!.WorkingDirectory);

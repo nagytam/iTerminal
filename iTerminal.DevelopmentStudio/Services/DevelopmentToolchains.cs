@@ -43,7 +43,11 @@ public sealed class DotNetToolchain : IDevelopmentToolchain
     public ProcessCommand? Run(DevelopmentProject project) =>
         project.Kind == DevelopmentProjectKind.DotNetProject ? Dotnet(project, "run", "--project", project.Path) : null;
 
-    public ProcessCommand Test(DevelopmentProject project) => Dotnet(project, "test", project.Path);
+    /// <summary>
+    /// The tests, with one line per test at normal verbosity, so the Test Explorer can colour each spec by its result. The summary
+    /// lines are printed at every verbosity, so the totals are not affected.
+    /// </summary>
+    public ProcessCommand Test(DevelopmentProject project) => Dotnet(project, "test", project.Path, "--logger", "console;verbosity=normal");
 
     /// <summary>The VSTest names of the tests, from the build the background run has just made (<c>--no-build</c>).</summary>
     public ProcessCommand ListTests(DevelopmentProject project) => Dotnet(project, "test", project.Path, "--no-build", "--list-tests");

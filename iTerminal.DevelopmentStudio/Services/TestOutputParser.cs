@@ -33,6 +33,27 @@ public static partial class TestOutputParser
     [GeneratedRegex(@"(\d+) (passed|failed|skipped|error|errors|xfailed|xpassed)")]
     private static partial Regex PytestCount();
 
+    // VSTest's normal verbosity prints one line per test: "  Passed Name [5 ms]" or "  Failed Name [12 ms]" (the duration is optional).
+    // The summary line starts with "Passed!" or "Failed!", so the space after the word keeps it out.
+    [GeneratedRegex(@"^(Passed|Failed) (.+?)\s*(?:\[[^\]]*\])?$")]
+    private static partial Regex VsTestCase();
+
+    /// <summary>
+    /// The outcome of each test a VSTest run printed a line for: <c>true</c> when it passed, <c>false</c> when it failed. A skipped
+    /// test has no line here, so it is not in the result. Only lines printed at normal verbosity carry the names.
+    /// </summary>
+    public static IReadOnlyDictionary<string, bool> ParseCases(IEnumerable<string> output)
+    {
+        var cases = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (string line in output)
+        {
+            var match = VsTestCase().Match(line.Trim());
+            if (match.Success) cases[match.Groups[2].Value] = match.Groups[1].Value == "Passed";
+        }
+
+        return cases;
+    }
+
     /// <summary>
     /// The totals of a run, from the summary lines of <paramref name="output"/>. A run can print several summaries (one per
     /// test project of a solution), so their counts are added. Returns <see cref="TestTotals.Empty"/> when there is none.

@@ -1436,6 +1436,29 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ATestNameIsGreenWhenItPassedAndRedWhenItFailed()
+    {
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--list-tests")
+                ? ["The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
+                : command.Arguments.Contains("test")
+                    ? ["  Passed App.Test.SumTests.Adds [1 ms]", "  Failed App.Test.SumTests.Subtracts [2 ms]"]
+                    : [],
+        };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 3, "the background build, listing and test to finish");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+
+        var rows = harness.Dialog.ExplorerRows.ToList();
+        var tints = harness.Dialog.ExplorerTints.ToList();
+        Assert.AreEqual(Color.Green, tints[rows.IndexOf("        App.Test.SumTests.Adds")], "a passing test is green");
+        Assert.AreEqual(Color.Red, tints[rows.IndexOf("        App.Test.SumTests.Subtracts")], "a failing test is red");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AForcedBuildPausesTheBackgroundAndItStartsAgainAfterIt()
     {
         var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true));

@@ -53,4 +53,20 @@ public class TestOutputParserTest
 
         Assert.AreEqual(TestTotals.Empty, totals);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ReadsThePassedAndFailedLineOfEachTestAtNormalVerbosity()
+    {
+        var cases = TestOutputParser.ParseCases([
+            "  Passed Login.WorksWithAValidPassword [5 ms]",
+            "  Failed Login.RejectsAnEmptyName [< 1 ms]",
+            "  Skipped Login.Pending",
+            "Passed!  - Failed: 1, Passed: 1, Skipped: 1, Total: 3, Duration: 1 s - App.Test.dll",
+        ]);
+
+        Assert.AreEqual(2, cases.Count, "a skipped test and the summary line have no result");
+        Assert.IsTrue(cases["Login.WorksWithAValidPassword"]);
+        Assert.IsFalse(cases["Login.RejectsAnEmptyName"]);
+    }
 }
