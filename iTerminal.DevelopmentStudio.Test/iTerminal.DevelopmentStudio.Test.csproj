@@ -29,6 +29,7 @@
     <ProjectReference Include="..\iConsole.Test.Core\iConsole.Test.Core.csproj" />
     <ProjectReference Include="..\iTerminal.Core.Test\iTerminal.Core.Test.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio\iTerminal.DevelopmentStudio.csproj" />
+    <ProjectReference Include="..\iTerminal.DevelopmentStudio.WorkloadTestBase\iTerminal.DevelopmentStudio.WorkloadTestBase.csproj" />
   </ItemGroup>
 
   <ItemGroup>

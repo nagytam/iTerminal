@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using iTerminal.DevelopmentStudio.Services.Lsp;
 
-namespace iTerminal.DevelopmentStudio.Test.Services.Lsp;
+namespace iTerminal.DevelopmentStudio.Workloads.Testing;
 
 /// <summary>
 /// A language server the test plays over anonymous pipes, in the Content-Length framing. It answers <c>initialize</c> and

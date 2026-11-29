@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
-using iTerminal.DevelopmentStudio.Test.Services.Lsp;
+using iTerminal.DevelopmentStudio.Workloads.Testing;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services.Lsp;

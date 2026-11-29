@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    The Development studio's shared layer: the model, the toolchain and workload contracts (IDevelopmentWorkload, WorkloadSettings),
+    the process runner, the debugger and language-server clients, and the parsers every language uses. The language workloads
+    (iTerminal.DevelopmentStudio.Workloads.DotNet, .Python, .Java, .PowerShell) reference this project; the studio project
+    (iTerminal.DevelopmentStudio) references them all, so nothing here knows about a particular language.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Core\iTerminal.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

@@ -6,7 +6,7 @@ using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using iTerminal.DevelopmentStudio.Services.Lsp;
-using iTerminal.DevelopmentStudio.Test.Services.Lsp;
+using iTerminal.DevelopmentStudio.Workloads.Testing;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.DevelopmentStudio.Test.Dialogs;
