@@ -63,7 +63,26 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// the file and <see cref="Line"/> that Enter opens (a step with no step definition carries no file), and <see cref="ExpandKey"/>
     /// when Left and Right can collapse or expand it.
     /// </summary>
-    private sealed record ExplorerRow(string DisplayName, DevelopmentProject? Item, Color? Tint, string? FilePath = null, bool IsDirectory = false, int Line = 1, string? ExpandKey = null);
+    private sealed record ExplorerRow(string DisplayName, DevelopmentProject? Item, Color? Tint, string? FilePath = null, bool IsDirectory = false, int Line = 1, string? ExpandKey = null,
+        string? Mark = null);
+
+    /// <summary>
+    /// The state of an explorer row: its colour and its glyph. The glyph is drawn in a column of its own before the name, so the
+    /// state reads without colour too (the header's indicators use the same glyphs).
+    /// </summary>
+    private sealed record ItemStatus(Color? Tint, string Mark);
+
+    /// <summary>
+    /// The colours and glyphs of the explorer states. Yellow is the running colour, green and red are the results, and no two
+    /// states share a colour (the header's indicators follow the same palette).
+    /// </summary>
+    private static readonly ItemStatus RunningStatus = new(Color.Yellow, "▶ ");
+    private static readonly ItemStatus PassedStatus = new(Color.Green, "✓ ");
+    private static readonly ItemStatus FailedStatus = new(Color.Red, "✗ ");
+    private static readonly ItemStatus PlainStatus = new(null, string.Empty);
+
+    /// <summary>The width of the glyph column in front of each explorer row. A row with no state keeps it as blanks.</summary>
+    private const string EmptyMark = "  ";
 
     /// <summary>A file or folder of the File Explorer tree. <see cref="Children"/> is empty for a file.</summary>
     private sealed record FileNode(string Path, bool IsDirectory, List<FileNode> Children);
@@ -232,16 +251,19 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// </summary>
     private readonly Dictionary<string, Dictionary<string, bool>> _specOutcomes = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The cells of the Solution Explorer's progress bar.</summary>
-    private const int ProgressCells = 20;
+    /// <summary>The cells of the progress bar in the Explorer's footer.</summary>
+    private const int ProgressCells = 10;
 
     /// <summary>The steps done of the running build or test, out of its total (0 when none runs), and what the last step was. Guarded by <see cref="_stateLock"/>.</summary>
     private int _progressDone;
     private int _progressTotal;
     private string _progressLabel = string.Empty;
 
-    /// <summary>Whether the progress bar row is listed, so the cursor can keep its item when the row comes or goes.</summary>
-    private bool _progressRowShown;
+    /// <summary>
+    /// How the last background run ended, shown under the progress until the next run starts: its status line and a colour. Null
+    /// while a run is going or none has finished. Guarded by <see cref="_stateLock"/>.
+    /// </summary>
+    private (string Text, Color? Color)? _progressResult;
     private ExplorerMode _explorerMode = ExplorerMode.Solution;
     /// <summary>The panels, docked by <see cref="_dock"/> in the arrangement <see cref="_layout"/> gives them. F8 changes the arrangement.</summary>
     private readonly DockPanel _dock;
@@ -384,7 +406,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         Title = UiText.Get("DevelopmentStudio.Title", "Development studio");
 
         _explorerListBox = new ExplorerListBox(
-            new ListBoxModel<ExplorerRow>(_explorerItems) { TransformItem = (row, _) => new ListItem<ExplorerRow>(row) { Value = row.DisplayName, IsEnabled = true } },
+            new ListBoxModel<ExplorerRow>(_explorerItems) { TransformItem = (row, _) => new ListItem<ExplorerRow>(row) { Value = (string.IsNullOrEmpty(row.Mark) ? EmptyMark : row.Mark) + row.DisplayName, IsEnabled = true } },
             themeService);
         _editor = new StudioSourceEditor(themeService, highlighting);
         _outputListBox = new ViewListBox(
@@ -398,7 +420,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         // Each panel is a component of its own; the dock places them in the order _layout gives.
         _dock = new DockPanel(themeService) { Gap = 1 };
         _panels[StudioPanelKind.Editor] = new StudioPanel(StudioPanelKind.Editor, _editor, EditorTitle, themeService);
-        _panels[StudioPanelKind.Explorer] = new StudioPanel(StudioPanelKind.Explorer, _explorerListBox, ExplorerHeading, themeService, _explorerListBox.ScrollableModel);
+        _panels[StudioPanelKind.Explorer] = new StudioPanel(StudioPanelKind.Explorer, _explorerListBox, ExplorerHeading, themeService, _explorerListBox.ScrollableModel)
+        {
+            Footer = ExplorerFooter,
+        };
         _panels[StudioPanelKind.Output] = new StudioPanel(StudioPanelKind.Output, _outputListBox, () => string.Empty, themeService)
         {
             BandPainter = (buffer, x, y, width, colorScheme, focused) => DrawOutputTabs(buffer, x, y, width, colorScheme, focused),
@@ -422,6 +447,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     /// <summary>The colour of each explorer row, in the same order as <see cref="ExplorerRows"/>; null for the plain colour.</summary>
     public IReadOnlyList<Color?> ExplorerTints => _explorerItems.Select(row => row.Tint).ToList();
+
+    /// <summary>The lines under the Explorer's list as they are drawn: the progress of a running build or test, or how the last run ended.</summary>
+    public IReadOnlyList<string> ExplorerFooterLines => ExplorerFooter().Select(line => line.Text).ToList();
 
     /// <summary>The lines of the editor as they are drawn, in order (the gutter included).</summary>
     public IReadOnlyList<string> EditorLines => [.. _editor.TextModel.Lines.AsSnapshot()];
@@ -1131,7 +1159,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 string marker = "    ";
                 if (_testOutcomes.TryGetValue(item.Path, out var outcome)) marker = outcome.Passed ? "pass" : "fail";
 
-                rows.Add(new ExplorerRow($" [{marker}] {LanguageLabel(item.Language)}  {item.Name}", item, TintFor(item)));
+                ItemStatus status = StatusOf(item);
+                rows.Add(new ExplorerRow($" [{marker}] {LanguageLabel(item.Language)}  {item.Name}", item, status.Tint, Mark: status.Mark));
 
                 // The names the background discovery listed, under their item; a row with no item is not selectable.
                 IReadOnlyList<string> names = [];
@@ -1140,7 +1169,11 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     if (_discoveredTests.TryGetValue(item.Path, out var discovered)) names = discovered;
                 }
 
-                foreach (string name in names) rows.Add(new ExplorerRow("        " + name, null, SpecTint(item, name)));
+                foreach (string name in names)
+                {
+                    ItemStatus nameStatus = SpecStatus(item, name);
+                    rows.Add(new ExplorerRow("        " + name, null, nameStatus.Tint, Mark: nameStatus.Mark));
+                }
             }
         }
 
@@ -1149,15 +1182,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             rows.Add(new ExplorerRow(UiText.Get("DevelopmentStudio.EmptyExplorer", "(nothing here)"), null, null));
         }
 
-        // The progress bar of a running build or test sits at the top; the cursor keeps its item when the bar comes or goes.
-        string? bar = _explorerMode == ExplorerMode.Files ? null : ProgressBarText();
-        if (bar is not null) rows.Insert(0, new ExplorerRow(bar, null, null));
-        if ((bar is not null) != _progressRowShown)
-        {
-            _progressRowShown = bar is not null;
-            _explorerListBox.ScrollableModel.CursorPosition.Y = Math.Max(0, _explorerListBox.ScrollableModel.CursorPosition.Y + (_progressRowShown ? 1 : -1));
-        }
-
+        // The progress of a running build or test is pinned under the list (the panel's footer), not listed among the rows.
         _explorerItems.ReplaceAll(rows);
         _explorerListBox.UpdateModel();
         ApplyPendingSelection();
@@ -1205,7 +1230,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         bool container = IsContainer(item);
         bool expanded = container && _expandedFolders.Contains(item.Path);
         string marker = container ? (expanded ? "▾ " : "▸ ") : "  ";
-        rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + ItemRowName(item), item, TintFor(item)));
+        ItemStatus status = StatusOf(item);
+        rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + ItemRowName(item), item, status.Tint, Mark: status.Mark));
         if (!expanded) return;
 
         if (item.Kind == DevelopmentProjectKind.Solution)
@@ -1440,10 +1466,11 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// The colour of an item's row: red when its last build failed, otherwise its test result (green or red), green when its build
-    /// passed, and cyan for a solution. An item not built yet keeps the plain colour.
+    /// The state of an item's row: yellow while a build, a test discovery or a test run is going on; red when its last build
+    /// failed, otherwise its test result (green or red), green when its build passed. A solution with no result yet keeps its
+    /// cyan, the colour that names it; any other item not built yet is plain.
     /// </summary>
-    private Color? TintFor(DevelopmentProject item)
+    private ItemStatus StatusOf(DevelopmentProject item)
     {
         bool? built = null;
         ItemState? state = null;
@@ -1453,36 +1480,29 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             if (_itemStates.TryGetValue(item.Path, out var running)) state = running;
         }
 
-        // A running step shows first: blue while building, orange while its tests are being discovered or run.
-        if (state == ItemState.Building) return Color.Blue;
-        if (state is not null) return RunningTint;
-        if (built == false) return Color.Red;
-        if (_testOutcomes.TryGetValue(item.Path, out var outcome)) return outcome.Passed ? Color.Green : Color.Red;
-        if (built == true) return Color.Green;
-        return item.Kind == DevelopmentProjectKind.Solution ? Color.Cyan : null;
+        if (state is not null) return RunningStatus;
+        if (built == false) return FailedStatus;
+        if (_testOutcomes.TryGetValue(item.Path, out var outcome)) return outcome.Passed ? PassedStatus : FailedStatus;
+        if (built == true) return PassedStatus;
+        return item.Kind == DevelopmentProjectKind.Solution ? new ItemStatus(Color.Cyan, string.Empty) : PlainStatus;
     }
 
     /// <summary>
-    /// Orange: a test discovery or a test run in progress. The 16-colour palette has no orange, so dark yellow, the nearest, is used.
+    /// The state of a test name under a test project: yellow while the project's tests run, green or red by its last result, and
+    /// dark gray while the name is only discovered and has not run yet (so it does not look like a warning).
     /// </summary>
-    private const Color RunningTint = Color.DarkYellow;
-
-    /// <summary>
-    /// The colour of a test name under a test project: orange while the project's tests run, green or red by its last result, and
-    /// yellow while the name is only discovered and has no result yet.
-    /// </summary>
-    private Color SpecTint(DevelopmentProject item, string name)
+    private ItemStatus SpecStatus(DevelopmentProject item, string name)
     {
         lock (_stateLock)
         {
-            if (_itemStates.TryGetValue(item.Path, out var state) && state == ItemState.Testing) return RunningTint;
+            if (_itemStates.TryGetValue(item.Path, out var state) && state == ItemState.Testing) return RunningStatus;
             if (_specOutcomes.TryGetValue(item.Path, out var outcomes) && outcomes.TryGetValue(name, out bool passed))
             {
-                return passed ? Color.Green : Color.Red;
+                return passed ? PassedStatus : FailedStatus;
             }
         }
 
-        return Color.Yellow;
+        return new ItemStatus(Color.DarkGray, string.Empty);
     }
 
     /// <summary>The items a build of <paramref name="target"/> covers: the target, and for a solution the .NET projects it lists.</summary>
@@ -1546,19 +1566,49 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _progressStale = true;
     }
 
-    /// <summary>The progress bar's text: the share of the running build's or test's steps done, or null when none runs.</summary>
-    private string? ProgressBarText()
+    /// <summary>
+    /// The Explorer's footer. While a build or test runs: a bar of the steps done, the count, the elapsed time, and the step under
+    /// way on the line below. After a background run: its outcome, in green or red, until the next run starts. Otherwise none.
+    /// The footer is read on every draw, so the elapsed time moves with the dialog's redraw.
+    /// </summary>
+    private IReadOnlyList<(string Text, Color? Color)> ExplorerFooter()
     {
+        int done;
+        int total;
+        string label;
+        (string Text, Color? Color)? result;
         lock (_stateLock)
         {
-            if (_progressTotal <= 0) return null;
-            int percent = Math.Min(100, _progressDone * 100 / _progressTotal);
-            int filled = percent * ProgressCells / 100;
-            return $" [{new string('█', filled)}{new string('░', ProgressCells - filled)}] {percent,3}%  {_progressLabel}";
+            done = _progressDone;
+            total = _progressTotal;
+            label = _progressLabel;
+            result = _progressResult;
         }
+
+        if (total > 0)
+        {
+            int percent = Math.Min(100, done * 100 / total);
+            int filled = percent * ProgressCells / 100;
+            string bar = $" ▶ [{new string('█', filled)}{new string('░', ProgressCells - filled)}] {percent,3}%  {done}/{total}";
+            if (ProgressElapsedText() is { } elapsed) bar += "  " + elapsed;
+            return [(bar, Color.Yellow), ("   " + label, Color.Yellow)];
+        }
+
+        return result is { } outcome ? [(" " + outcome.Text, outcome.Color)] : [];
     }
 
-    /// <summary>Starts the progress bar for a run of <paramref name="total"/> steps, none done yet.</summary>
+    /// <summary>The time the running build or test has taken, for the footer: the background run's clock, or the command's.</summary>
+    private string? ProgressElapsedText()
+    {
+        if (_backgroundClock is { IsRunning: true } background && _backgroundPhase is BackgroundPhase.Building or BackgroundPhase.Discovering or BackgroundPhase.Testing)
+        {
+            return FormatElapsed(background.Elapsed);
+        }
+
+        return RunningElapsedText();
+    }
+
+    /// <summary>Starts the progress for a run of <paramref name="total"/> steps, none done yet, and clears the last run's outcome.</summary>
     private void BeginProgress(int total)
     {
         lock (_stateLock)
@@ -1566,6 +1616,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             _progressDone = 0;
             _progressTotal = total;
             _progressLabel = string.Empty;
+            _progressResult = null;
         }
 
         RebuildExplorer();

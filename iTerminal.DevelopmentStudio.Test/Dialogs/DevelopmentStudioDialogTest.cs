@@ -624,7 +624,7 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task TheEditorIsOnTheLeftTheSolutionExplorerOnTheRightAndTheOutputPanelAtTheBottom()
+    public async Task TheSolutionExplorerIsOnTheLeftTheEditorInTheCentreAndTheOutputPanelAtTheBottom()
     {
         var harness = await OpenAsync([Solution, App]);
 
@@ -634,8 +634,8 @@ public class DevelopmentStudioDialogTest
         var explorer = Locate(screen, " Solution Explorer");
         var output = Locate(screen, " Output ");
         Assert.AreEqual(editor.Row, explorer.Row, "the editor and the explorer share the top band");
-        Assert.IsTrue(editor.Column < iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Width / 2, "the editor is the left column");
-        Assert.IsTrue(explorer.Column > iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Width / 2, "the Solution Explorer is the right column");
+        Assert.IsTrue(explorer.Column < iTerminal.Core.Test.Helper.UiTestHelper.ScreenSize.Width / 2, "the Solution Explorer is the left column");
+        Assert.IsTrue(editor.Column > explorer.Column + 10, "the editor is in the centre, to the right of the Explorer");
         Assert.IsTrue(output.Row > explorer.Row + 5, "the output panel sits below the panes");
         Assert.AreEqual(1, output.Column, "the output tabs start at the left edge of the dialog, inside the frame");
     }
@@ -968,7 +968,8 @@ public class DevelopmentStudioDialogTest
         FocusPanel(harness.Dialog, StudioPanelKind.Editor);
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F8));
 
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.LeftArrow));
+        // The Explorer holds the left edge, so the right edge is the empty one the centre cannot move to.
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
 
         Assert.AreEqual(DockSide.Fill, SideOf(harness.Dialog, StudioPanelKind.Editor));
         StringAssert.Contains(harness.Dialog.Status, "swap places");
@@ -981,8 +982,8 @@ public class DevelopmentStudioDialogTest
         var harness = await OpenAsync([Solution, App]);
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F8));
 
-        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.LeftArrow, shift: true));
-        Assert.AreEqual(39, PercentOf(harness.Dialog, StudioPanelKind.Explorer), "the Explorer is on the right, so Shift+Left grows it");
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow, shift: true));
+        Assert.AreEqual(39, PercentOf(harness.Dialog, StudioPanelKind.Explorer), "the Explorer is on the left, so Shift+Right grows it");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow, shift: true));
         Assert.AreEqual(39, PercentOf(harness.Dialog, StudioPanelKind.Explorer), "the arrow along the panel's edge does nothing");
@@ -1455,6 +1456,48 @@ public class DevelopmentStudioDialogTest
         var tints = harness.Dialog.ExplorerTints.ToList();
         Assert.AreEqual(Color.Green, tints[rows.IndexOf("        App.Test.SumTests.Adds")], "a passing test is green");
         Assert.AreEqual(Color.Red, tints[rows.IndexOf("        App.Test.SumTests.Subtracts")], "a failing test is red");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ABackgroundRunsOutcomeIsShownUnderTheExplorerNotAmongItsRows()
+    {
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        var footer = harness.Dialog.ExplorerFooterLines.ToList();
+        Assert.AreEqual(1, footer.Count, "the finished run leaves its outcome on one line");
+        StringAssert.Contains(footer[0], "Background tests:", "the outcome names the run");
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains('█') || row.Contains('░')), "the progress is not one of the rows that scroll");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFailedBackgroundBuildSaysSoUnderTheExplorerAndMarksTheSolutionRed()
+    {
+        var runner = new FakeProcessRunner { ExitCode = 1 };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background build to fail");
+        await WaitIdleAsync(harness.Dialog);
+
+        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.Single(), "Background build failed", "the failure is said where the progress was");
+        int solution = harness.Dialog.ExplorerRows.ToList().FindIndex(row => row.Contains("Solution  App", StringComparison.Ordinal));
+        Assert.AreEqual(Color.Red, harness.Dialog.ExplorerTints[solution], "a failed solution is red");
+        AssertScreenContains(Render(harness.Dialog), "✗ ▾ Solution  App", "the state has a glyph too, not only a colour");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ASolutionThatPassedIsGreenWithAGlyphInItsRow()
+    {
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 3, "the background build, listing and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        int solution = harness.Dialog.ExplorerRows.ToList().FindIndex(row => row.Contains("Solution  App", StringComparison.Ordinal));
+        Assert.AreEqual(Color.Green, harness.Dialog.ExplorerTints[solution], "a built solution is green");
+        AssertScreenContains(Render(harness.Dialog), "✓ ▾ Solution  App");
     }
 
     [Timeout(60_000)]

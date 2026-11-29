@@ -56,6 +56,13 @@ internal sealed class StudioPanel : Control
     /// <summary>Paints the band instead of the heading, when the band holds something more than a title (the output tabs).</summary>
     public StudioPanelBandPainter? BandPainter { get; init; }
 
+    /// <summary>
+    /// The rows pinned under the body, outside any scrolling: their text and colours are read on every draw, so a running clock
+    /// moves with the dialog's redraw. The footer takes one row per line it returns, and none when it returns no line, so the body
+    /// gives up only the rows it needs. Null when the panel has no footer.
+    /// </summary>
+    public Func<IReadOnlyList<(string Text, Color? Color)>>? Footer { get; init; }
+
     /// <summary>Whether the panel's body has the focus, which is when its band is highlighted.</summary>
     public bool HasFocus => Body.IsFocused;
 
@@ -68,10 +75,13 @@ internal sealed class StudioPanel : Control
         int width = (int)ViewSize.Width;
         int height = (int)ViewSize.Height;
 
+        // The band takes the top row, and the footer the bottom rows; the body fills the rows between.
+        int bodyHeight = Math.Max(0, height - 1 - FooterRows());
+
         // With a scrollbar the body gives up its right-hand column to the bar.
         int bodyWidth = _scrollBar is null ? width : Math.Max(0, width - 1);
         Body.Position = new Position(0, 1);
-        Body.ViewSize = new Size(Math.Max(0, bodyWidth), Math.Max(0, height - 1));
+        Body.ViewSize = new Size(Math.Max(0, bodyWidth), bodyHeight);
 
         if (_scrollBar is null || _scrollModel is null) return;
 
@@ -79,7 +89,7 @@ internal sealed class StudioPanel : Control
         // is given the rows the body shows here: the cursor then scrolls the list to keep it on screen.
         _scrollModel.ViewSize = Body.ViewSize;
         _scrollBar.Position = new Position(Math.Max(0, width - 1), 1);
-        _scrollBar.ViewSize = new Size(1, Math.Max(0, height - 1));
+        _scrollBar.ViewSize = new Size(1, bodyHeight);
     }
 
     public override void Draw(IBuffer buffer)
@@ -101,7 +111,33 @@ internal sealed class StudioPanel : Control
             BandPainter(buffer, x, y, width, colorScheme, HasFocus);
         }
 
+        if (Footer is not null)
+        {
+            // The footer is read once, so the rows counted and the rows drawn are the same ones; its lines end the panel.
+            var lines = Footer();
+            int height = (int)ViewSize.Height;
+            int shown = Math.Clamp(lines.Count, 0, Math.Max(0, height - 1));
+            int top = height - shown;
+            for (int row = 0; row < shown; row++)
+            {
+                WriteFooterLine(buffer, x, y + top + row, width, lines[lines.Count - shown + row], colorScheme);
+            }
+        }
+
         base.Draw(buffer);
+    }
+
+    /// <summary>The rows the footer takes now, never the band's row or more than the panel has below it.</summary>
+    private int FooterRows() => Footer is null ? 0 : Math.Clamp(Footer().Count, 0, Math.Max(0, (int)ViewSize.Height - 1));
+
+    /// <summary>One footer line, in its own colour when it has one and the panel's foreground otherwise; it is blank past its text.</summary>
+    private void WriteFooterLine(IBuffer buffer, int x, int y, int width, (string Text, Color? Color) line, ColorScheme colorScheme)
+    {
+        if (width <= 0) return;
+
+        string text = line.Text.Length > width ? line.Text[..width] : line.Text.PadRight(width);
+        var foreground = line.Color ?? colorScheme.Foreground;
+        buffer.Write(ZOrder, new Position(x, y), new Size(width, 1), new ConxelString(text, foreground, colorScheme.Background));
     }
 
     /// <summary>A band is a single line of text: the focused one is drawn in the selection colours, the others on the quiet band.</summary>
