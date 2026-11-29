@@ -39,6 +39,16 @@ public class DevelopmentWorkloadsTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void DotnetRestoreTakesTheConfigurationAsAPropertyBecauseRestoreHasNoConfigurationSwitch()
+    {
+        var project = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, "/src/App/App.csproj");
+
+        CollectionAssert.AreEqual(new[] { "restore", "/src/App/App.csproj", "-p:Configuration=Debug" }, Registry.ToolchainFor(project).Restore(project).Arguments.ToArray());
+        CollectionAssert.AreEqual(new[] { "restore", "/src/App/App.csproj", "-p:Configuration=Release" }, new DotNetToolchain { Configuration = BuildConfiguration.Release }.Restore(project).Arguments.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void DotnetListsTheTestsOfTheBuildWithoutBuildingAgain()
     {
         var project = new DevelopmentProject("App.Test", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, "/src/App.Test/App.Test.csproj", IsTest: true);
