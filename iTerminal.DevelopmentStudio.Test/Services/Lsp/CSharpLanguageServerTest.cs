@@ -5,7 +5,12 @@ using iTerminal.DevelopmentStudio.Services.Lsp;
 
 namespace iTerminal.DevelopmentStudio.Test.Services.Lsp;
 
+/// <summary>
+/// Runs one test at a time. Each test starts a fake server on pipes and waits up to 20 s for it in the background; in the
+/// parallel CI run (3a07c890) two of these waits ran out.
+/// </summary>
 [TestClass]
+[DoNotParallelize]
 public class CSharpLanguageServerTest
 {
     private static readonly string Folder = Path.Combine(Path.GetTempPath(), "CSharpStudio");
