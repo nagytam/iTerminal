@@ -2438,7 +2438,7 @@
     <value>Build-Konfiguration umschalten: Debug oder Release (Release deaktiviert das Debuggen)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>Abdeckung des ausgewählten Elements messen / ausgewähltes Python-Skript profilieren</value>
+    <value>Abdeckung des ausgewählten Elements messen / ausgewähltes Skript profilieren</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Den Eintrag unter dem Cursor (Projektmappe, Projekt oder Ordner) einklappen oder ausklappen</value>
@@ -2717,7 +2717,7 @@
     <value>(keine Feature-Dateien in diesem Ordner)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>Noch kein Profil. P profiliert das ausgewählte Python-Skript.</value>
+    <value>Noch kein Profil. P profiliert das ausgewählte Skript.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>Der Profiler hat kein Profil geschrieben. Prüfen Sie die Ausgabe.</value>

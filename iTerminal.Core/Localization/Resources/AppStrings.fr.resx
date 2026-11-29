@@ -2438,7 +2438,7 @@
     <value>Basculer la configuration de compilation : Debug ou Release (Release désactive le débogage)</value>
   </data>
   <data name="DevelopmentStudio.HintCoverage" xml:space="preserve">
-    <value>Mesurer la couverture de l'élément sélectionné / profiler le script Python sélectionné</value>
+    <value>Mesurer la couverture de l'élément sélectionné / profiler le script sélectionné</value>
   </data>
   <data name="DevelopmentStudio.HintExpand" xml:space="preserve">
     <value>Replier ou déplier la solution, le projet ou le dossier sous le curseur</value>
@@ -2717,7 +2717,7 @@
     <value>(aucun fichier de fonctionnalité dans ce dossier)</value>
   </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
-    <value>Pas encore de profil. P profile le script Python sélectionné.</value>
+    <value>Pas encore de profil. P profile le script sélectionné.</value>
   </data>
   <data name="DevelopmentStudio.NoProfileWritten" xml:space="preserve">
     <value>Le profileur n'a écrit aucun profil. Vérifiez la sortie.</value>

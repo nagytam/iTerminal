@@ -16,7 +16,6 @@ using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Workloads;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
-using iTerminal.DevelopmentStudio.Workloads.Python;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using iTerminal.Core.Model.Dotnet;
@@ -2477,7 +2476,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
                 var lines = new List<string>();
                 await _runner.RunAsync(summary, line => { lock (lines) lines.Add(line); }, cts.Token);
-                var entries = PythonProfileParser.Parse(lines);
+                var entries = toolchain.ParseProfile(lines);
                 lock (_stateLock)
                 {
                     _profile = entries;
