@@ -189,12 +189,33 @@ public class PopUpWindow : Window
         // A PopUpWindow should be above its parent when present. In unit tests
         // the dialog may not be added to a parent control, so avoid throwing
         // when Parent is null and default to ZOrder 1 in that case.
-        ZOrder = (Parent?.ZOrder + 1) ?? 1;
+        // A dialog that hangs off the screen itself sits above everything else on it, as a popup does. Two dialogs on the
+        // same layer repaint over each other: a dialog opened from another one would share its layer, and the one beneath
+        // (which repaints on its own while a background task runs) would show through the top one, so the top one flickered.
+        ZOrder = Parent is { Parent: null } screen ? ZOrderAboveVisibleControls(screen) : (Parent?.ZOrder + 1) ?? 1;
         foreach (var control in Controls.AsArray())
         {
             control.OnInitializeZOrder();
         }
         StateHasChanged();
+    }
+
+    /// <summary>
+    /// One above the highest layer of the controls on the screen other than this one, so a dialog opened over another one gets
+    /// a layer of its own. This dialog is left out, so showing it again does not raise it another layer each time.
+    /// </summary>
+    private int ZOrderAboveVisibleControls(IControl screen)
+    {
+        int highest = 0;
+        foreach (var control in screen.Controls.AsArray())
+        {
+            if (control is not null && !ReferenceEquals(control, this) && control.IsVisible)
+            {
+                highest = Math.Max(highest, control.GetMaxZOrder());
+            }
+        }
+
+        return Math.Max(screen.ZOrder + 1, highest + 1);
     }
 
     /// <summary>

@@ -256,6 +256,7 @@ A control that wants a real bitmap rather than characters (today: the F3 image v
 
 ### Movable windows
 
+- **A dialog on the screen gets its own layer.** `PopUpWindow.OnInitializeZOrder` puts a dialog attached to the screen one layer above everything else visible on it (as `Popup` does), so a dialog opened from another one (the Copilot chat from the Development studio, say) never shares the layer beneath. Two windows on one layer repaint over each other: the one beneath repaints on its own while a background task runs, and the top one flickered. `PopUpWindowLayerTest` checks the top dialog's cells stay put when the one beneath repaints.
 - **Mouse.** A `Dialog` can be dragged by its title bar (`IsMovable`, on for dialogs) and, with `IsResizable` (off), resized by dragging its bottom right corner. The window stays on the screen, and the layout a dialog runs again after a resize no longer centres it: `MoveTo` and `ResizeTo` remember where the user put it and how big they made it, and `CenterInParent` keeps to both.
 - **Keyboard.** Ctrl+F7 starts moving and Ctrl+F8 resizing; then the arrow keys move or resize by one cell (Shift: five), and Enter or Escape ends it, Escape without closing the dialog. While a move or resize is on every key belongs to it. `MinimumSize` (20 by 5) bounds resizing.
 
