@@ -228,6 +228,7 @@ public partial class DevelopmentStudioDialog
                         if (BuildDiagnosticParser.ProjectBuilt(line) is not { } project || built >= projects) return;
 
                         built++;
+                        _backgroundTarget = project;
                         SetProgress(stepsBefore + built, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), project));
                     }, token);
                     if (exitCode != 0) buildFailures++;
@@ -437,12 +438,14 @@ public partial class DevelopmentStudioDialog
 
     /// <summary>
     /// The background indicators at the right of the menu row: the restore, the build, the test discovery and the test run, each with a glyph for
-    /// its step and its label, with the count once it has one. Empty when the background run is off.
+    /// its step and its label, with the count once it has one. The running step also names the project it is on, in brackets, and
+    /// shows the run's count (steps done out of the run's steps). Empty when the background run is off.
     /// </summary>
     private IReadOnlyList<(string Text, Color? Color)> BackgroundIndicators()
     {
         if (!_autoBuildTest) return [];
         BackgroundActivities activities = _activities;
+        string running = RunningDetail();
 
         string discoverLabel = UiText.Get("DevelopmentStudio.IndicatorDiscover", "Discover");
         if (activities.Discover == BackgroundStep.Passed) discoverLabel += $" ({activities.TestProjects})";
@@ -455,20 +458,38 @@ public partial class DevelopmentStudioDialog
 
         return
         [
-            BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorRestore", "Restore"), activities.Restore),
-            BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorBuild", "Build"), activities.Build),
-            BackgroundIndicator(discoverLabel, activities.Discover),
-            BackgroundIndicator(testsLabel, activities.Tests),
+            BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorRestore", "Restore"), activities.Restore, running),
+            BackgroundIndicator(UiText.Get("DevelopmentStudio.IndicatorBuild", "Build"), activities.Build, running),
+            BackgroundIndicator(discoverLabel, activities.Discover, running),
+            BackgroundIndicator(testsLabel, activities.Tests, running),
         ];
     }
 
-    /// <summary>
-    /// One indicator: a glyph for its step, then its label. The colours and glyphs are the Explorer's (running yellow, passed green,
-    /// failed red); paused is dark yellow so it is not taken for running, and skipped is dark gray. Waiting keeps the header's colour.
-    /// </summary>
-    private static (string Text, Color? Color) BackgroundIndicator(string label, BackgroundStep step) => step switch
+    /// <summary>The project the run is on and the run's count, as the running step's suffix: " (App) 3/7". Empty between steps.</summary>
+    private string RunningDetail()
     {
-        BackgroundStep.Running => ("▶ " + label, Color.Yellow),
+        string project = _backgroundTarget;
+        int done;
+        int total;
+        lock (_stateLock)
+        {
+            done = _progressDone;
+            total = _progressTotal;
+        }
+
+        string projectPart = project.Length > 0 ? $" ({project})" : string.Empty;
+        string countPart = total > 0 ? $" {done}/{total}" : string.Empty;
+        return projectPart + countPart;
+    }
+
+    /// <summary>
+    /// One indicator: a glyph for its step, then its label. Only a running step takes <paramref name="detail"/>. The colours and glyphs are the
+    /// Explorer's (running yellow, passed green, failed red); paused is dark yellow so it is not taken for running, and skipped is dark gray.
+    /// Waiting keeps the header's colour.
+    /// </summary>
+    private static (string Text, Color? Color) BackgroundIndicator(string label, BackgroundStep step, string detail) => step switch
+    {
+        BackgroundStep.Running => ("▶ " + label + detail, Color.Yellow),
         BackgroundStep.Passed => ("✓ " + label, Color.Green),
         BackgroundStep.Failed => ("✗ " + label, Color.Red),
         BackgroundStep.Paused => ("❚❚ " + label, Color.DarkYellow),
