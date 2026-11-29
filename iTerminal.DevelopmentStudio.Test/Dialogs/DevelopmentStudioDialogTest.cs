@@ -48,8 +48,13 @@ public class DevelopmentStudioDialogTest
         return new Harness(dialog, runner, dotnet, breakpoints);
     }
 
+    /// <summary>Waits for a forced command to finish. Each check runs one idle pass first, which applies the redraw the command asked for.</summary>
     private static async Task WaitIdleAsync(DevelopmentStudioDialog dialog) =>
-        await WaitUntilAsync(() => !dialog.IsBusy, "the command to finish");
+        await WaitUntilAsync(() =>
+        {
+            dialog.OnIdle();
+            return !dialog.IsBusy;
+        }, "the command to finish");
 
     /// <summary>
     /// Waits for a condition on the editor. A file read in the background is put in the editor on the UI thread's idle pass, so
@@ -1175,7 +1180,8 @@ public class DevelopmentStudioDialogTest
         try
         {
             var runner = new FakeProcessRunner { Output = [$"{path}(3,5): error CS1002: ; expected"] };
-            var harness = await OpenAsync([Solution, App], runner: runner);
+            // The background build is off, so the errors on the Errors tab are the forced build's alone.
+            var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
             await WaitIdleAsync(harness.Dialog);
             FocusPanel(harness.Dialog, StudioPanelKind.Output);
@@ -1345,8 +1351,9 @@ public class DevelopmentStudioDialogTest
     [TestMethod]
     public async Task AMenuEntryRunsTheCommandItsHotKeyRuns()
     {
+        // The background build is off, so the only command is the one the menu entry starts.
         var runner = new FakeProcessRunner();
-        var harness = await OpenAsync([Solution, App], runner: runner);
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(false), runner: runner);
         var build = harness.Dialog.MenuItemsOf(DevelopmentStudioDialog.MenuBarTitle.Build).Single(item => item.Shortcut == "B");
 
         await build.Execute!();
@@ -1354,6 +1361,14 @@ public class DevelopmentStudioDialogTest
 
         Assert.AreEqual(1, runner.Commands.Count, "the Build entry starts the build, as B does");
     }
+
+    /// <summary>A runner whose test listing names two tests, so the Test Explorer has names to expand.</summary>
+    private static FakeProcessRunner ListingTestsRunner() => new()
+    {
+        OutputFor = command => command.Arguments.Contains("--list-tests")
+            ? ["The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
+            : [],
+    };
 
     private static FakeSettingsService SettingsWithAutoBuild(bool enabled)
     {
@@ -1385,7 +1400,7 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task TheBackgroundListsTheTestNamesUnderTheirTestProjectInTheTestExplorer()
+    public async Task TheBackgroundListsTheTestNamesUnderTheirTestProjectOnceItIsExpanded()
     {
         var runner = new FakeProcessRunner
         {
@@ -1397,9 +1412,64 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Contains("        App.Test.SumTests.Adds"), "a collapsed test project does not list its tests");
 
-        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Adds", "the discovered tests are listed in the Test Explorer");
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
+
+        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Adds", "the discovered tests are listed in the Test Explorer once the project is expanded");
         CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Subtracts");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheTestProjectsStayCollapsedAndTheExpansionIsKeptAcrossTheBackgroundRun()
+    {
+        var settings = SettingsWithAutoBuild(true);
+        var harness = await OpenAsync([Solution, App, AppTest], settings: settings, runner: ListingTestsRunner());
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+
+        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▸') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "a test project the background run has listed starts collapsed");
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Contains("        App.Test.SumTests.Adds"), "the background run does not expand the project");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.LeftArrow));
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Contains("        App.Test.SumTests.Adds"), "Left collapses the project again");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ATestProjectExpandedBeforeTheRunStaysExpandedAfterIt()
+    {
+        var settings = SettingsWithAutoBuild(true);
+        settings.Set(StudioSettings.ExpandedFoldersKey, StudioSettings.EncodeList(["tests:" + AppTest.Path]));
+        var harness = await OpenAsync([Solution, App, AppTest], settings: settings, runner: ListingTestsRunner());
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+
+        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Adds", "the saved expansion is read, and the run keeps it");
+        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▾') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "the project is drawn expanded after the run");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheProgressAndTheTestCountsMoveWhenATestProjectFinishesNotWhenTheRunEnds()
+    {
+        // The test run prints its summary (one test project, two passed) and then holds, as a run that has not ended does.
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--logger")
+                ? ["Passed!  - Failed: 0, Passed: 2, Skipped: 0, Total: 2, Duration: 1 s - App.Test.dll"]
+                : [],
+            HoldAfterOutputFor = command => command.Arguments.Contains("--logger"),
+        };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Activities.Totals.Total == 2, "the test project's summary to arrive while its run is still going");
+        await WaitIdleAsync(harness.Dialog);
+
+        Assert.AreEqual(DevelopmentStudioDialog.BackgroundPhase.Testing, harness.Dialog.Background, "the run has not ended");
+        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.First(), "5/5", "the test project's step is counted as it finishes");
+        AssertScreenContains(Render(harness.Dialog), "2 passed, 0 failed", "the Tests indicator counts the passes while the run goes");
     }
 
     [Timeout(60_000)]
@@ -1418,6 +1488,7 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
 
         var rows = harness.Dialog.ExplorerRows.ToList();
         var tints = harness.Dialog.ExplorerTints.ToList();

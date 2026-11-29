@@ -69,8 +69,14 @@ public partial class DevelopmentStudioDialog
     /// <summary>Set by the background build's stream when its first error or warning arrives; the idle pass shows the Errors tab once.</summary>
     private volatile bool _showErrorsPending;
 
-    /// <summary>Set when the background run moved the progress bar; the idle pass redraws the explorer. Volatile: written on a worker thread.</summary>
+    /// <summary>
+    /// Set when a run (the background one, or a forced command) moved the progress bar or the test list; the idle pass redraws the
+    /// explorer. Volatile: written on a worker thread.
+    /// </summary>
     private volatile bool _progressStale;
+
+    /// <summary>Set when the background run changed its indicators; the idle pass redraws the header. Volatile: written on a worker thread.</summary>
+    private volatile bool _indicatorsStale;
 
     /// <summary>The phase the header and the tests read: what the background run is doing now.</summary>
     public BackgroundPhase Background => _backgroundPhase;
@@ -169,9 +175,9 @@ public partial class DevelopmentStudioDialog
         try
         {
             // The bar counts a restore for each target, each project a target builds, then a test listing and a test run for each
-            // target: one step each.
+            // test project: one step each.
             var testProjects = TestProjectsOf(targets);
-            BeginProgress(targets.Count + targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + targets.Count);
+            BeginProgress(targets.Count + targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + testProjects.Count);
             ClearBackgroundDiagnostics();
             _activities = BackgroundActivities.Waiting with { Restore = BackgroundStep.Running };
             _backgroundPhase = BackgroundPhase.Restoring;
@@ -273,20 +279,33 @@ public partial class DevelopmentStudioDialog
                 var test = ToolchainFor(item).Test(item);
                 MarkRunning(TestScope(item), ItemState.Testing);
                 var targetLines = new List<string>();
+
+                // One step per test project of the target. dotnet test prints a summary as each project's run ends: that project's
+                // step is done and the counts move then, not when the whole solution has run.
+                int stepsBefore;
+                lock (_stateLock) stepsBefore = _progressDone;
+                int projects = TestProjectsOf([item]).Count;
+                int finished = 0;
+                string testing = UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background");
                 if (test is not null)
                 {
                     int exitCode = await _runner.RunAsync(test, line =>
                     {
                         lock (lines) lines.Add(line);
                         lock (targetLines) targetLines.Add(line);
+                        if (!TestOutputParser.IsVsTestSummary(line)) return;
+
+                        finished = Math.Min(finished + 1, projects);
+                        SetProgress(stepsBefore + finished, testing);
+                        SetActivities(activities => activities with { Totals = activities.Totals.Add(TestOutputParser.Parse([line])) });
                     }, token);
                     if (exitCode != 0) testFailures++;
                 }
 
+                // A run whose summaries did not all come (no test host, or a project without tests) still moves the bar to its end.
+                SetProgress(stepsBefore + projects, testing);
                 RecordSpecOutcomes(TestProjectsOf([item]), targetLines);
                 MarkRunning(TestScope(item), null);
-
-                StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
             }
 
             TestTotals totals;
@@ -307,8 +326,6 @@ public partial class DevelopmentStudioDialog
         {
             if (!token.IsCancellationRequested)
             {
-                _backgroundPhase = BackgroundPhase.Idle;
-
                 // The run's outcome stays under the Explorer's progress, where the eye already is, until the next run starts.
                 (string outcome, StatusSeverity severity) = (_status, _statusSeverity);
                 Color? outcomeColor = severity switch
@@ -323,6 +340,9 @@ public partial class DevelopmentStudioDialog
             lock (_stateLock) _itemStates.Clear();
             _errorsStale = true;
             EndProgress();
+
+            // Idle is set last: a reader that sees it also sees the explorer's redraw already requested for the idle pass.
+            if (!token.IsCancellationRequested) _backgroundPhase = BackgroundPhase.Idle;
             StateHasChanged();
         }
     }
@@ -388,6 +408,12 @@ public partial class DevelopmentStudioDialog
     /// </summary>
     private void ApplyBackgroundStreams()
     {
+        if (_indicatorsStale)
+        {
+            _indicatorsStale = false;
+            StateHasChanged();
+        }
+
         if (_progressStale)
         {
             _progressStale = false;
@@ -432,7 +458,7 @@ public partial class DevelopmentStudioDialog
         IReadOnlyList<string> names = [];
         if (exitCode == 0) lock (lines) names = TestDiscoveryParser.Parse(item.Language, lines);
         lock (_stateLock) _discoveredTests[item.Path] = names;
-        RebuildExplorer();
+        _progressStale = true;
         return exitCode == 0;
     }
 
@@ -451,7 +477,7 @@ public partial class DevelopmentStudioDialog
         if (activities.Discover == BackgroundStep.Passed) discoverLabel += $" ({activities.TestProjects})";
 
         string testsLabel = UiText.Get("DevelopmentStudio.IndicatorTests", "Tests");
-        if (activities.Tests is BackgroundStep.Passed or BackgroundStep.Failed && activities.Totals.Total > 0)
+        if (activities.Tests is (BackgroundStep.Running or BackgroundStep.Paused or BackgroundStep.Passed or BackgroundStep.Failed) && activities.Totals.Total > 0)
         {
             testsLabel += " " + string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.IndicatorTestCounts", "{0} passed, {1} failed"), activities.Totals.Passed, activities.Totals.Failed);
         }
@@ -499,10 +525,14 @@ public partial class DevelopmentStudioDialog
 
     private static BackgroundStep PausedStep(BackgroundStep step) => step == BackgroundStep.Running ? BackgroundStep.Paused : step;
 
+    /// <summary>
+    /// Changes the activities the indicators show. Runs on the worker thread, so it only records the change and sets the flag;
+    /// the idle pass (<see cref="ApplyBackgroundStreams"/>) redraws the header.
+    /// </summary>
     private void SetActivities(Func<BackgroundActivities, BackgroundActivities> change)
     {
         _activities = change(_activities);
-        StateHasChanged();
+        _indicatorsStale = true;
     }
 
     /// <summary>The header's background note moves while the run goes, so the dialog redraws when the second on screen changes.</summary>
