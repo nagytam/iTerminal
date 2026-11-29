@@ -13,11 +13,19 @@ public sealed record TestTotals(int Passed, int Failed, int Skipped)
 }
 
 /// <summary>
-/// Reads the summary of a test run from its output: VSTest (<c>dotnet test</c>), pytest and Pester. Only summary lines are
-/// matched, so a test's own printed text does not count.
+/// Reads the summary of a test run from its output: VSTest (<c>dotnet test</c>), pytest, Pester and cargo (<c>cargo test</c>).
+/// Only summary lines are matched, so a test's own printed text does not count.
 /// </summary>
 public static partial class TestOutputParser
 {
+    // cargo test prints one summary per test binary: "test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    [GeneratedRegex(@"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored")]
+    private static partial Regex CargoSummary();
+
+    // cargo test prints one line per test that ran: "test module::name ... ok" or "... FAILED". An ignored test prints "... ignored", which is no case.
+    [GeneratedRegex(@"^test (.+?) \.\.\. (ok|FAILED)$")]
+    private static partial Regex CargoCase();
+
     // VSTest: "Passed!  - Failed: 0, Passed: 42, Skipped: 0, Total: 42, Duration: 1 s - Foo.dll"
     [GeneratedRegex(@"^(?:Passed|Failed)!\s*-\s*Failed:\s*(\d+),\s*Passed:\s*(\d+),\s*Skipped:\s*(\d+)")]
     private static partial Regex VsTestSummary();
@@ -39,16 +47,24 @@ public static partial class TestOutputParser
     private static partial Regex VsTestCase();
 
     /// <summary>
-    /// The outcome of each test a VSTest run printed a line for: <c>true</c> when it passed, <c>false</c> when it failed. A skipped
-    /// test has no line here, so it is not in the result. Only lines printed at normal verbosity carry the names.
+    /// The outcome of each test a run printed a line for (VSTest or cargo): <c>true</c> when it passed, <c>false</c> when it failed.
+    /// A skipped test has no line here, so it is not in the result. Only lines printed at normal verbosity carry the names.
     /// </summary>
     public static IReadOnlyDictionary<string, bool> ParseCases(IEnumerable<string> output)
     {
         var cases = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (string line in output)
         {
-            var match = VsTestCase().Match(line.Trim());
-            if (match.Success) cases[match.Groups[2].Value] = match.Groups[1].Value == "Passed";
+            string trimmed = line.Trim();
+            var match = VsTestCase().Match(trimmed);
+            if (match.Success)
+            {
+                cases[match.Groups[2].Value] = match.Groups[1].Value == "Passed";
+                continue;
+            }
+
+            var cargo = CargoCase().Match(trimmed);
+            if (cargo.Success) cases[cargo.Groups[1].Value] = cargo.Groups[2].Value == "ok";
         }
 
         return cases;
@@ -75,6 +91,13 @@ public static partial class TestOutputParser
             if (pester.Success)
             {
                 totals = totals.Add(new TestTotals(int.Parse(pester.Groups[1].Value), int.Parse(pester.Groups[2].Value), int.Parse(pester.Groups[3].Value)));
+                continue;
+            }
+
+            var cargo = CargoSummary().Match(trimmed);
+            if (cargo.Success)
+            {
+                totals = totals.Add(new TestTotals(int.Parse(cargo.Groups[1].Value), int.Parse(cargo.Groups[2].Value), int.Parse(cargo.Groups[3].Value)));
                 continue;
             }
 

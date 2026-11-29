@@ -69,4 +69,34 @@ public class TestOutputParserTest
         Assert.IsTrue(cases["Login.WorksWithAValidPassword"]);
         Assert.IsFalse(cases["Login.RejectsAnEmptyName"]);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ReadsTheCargoSummaryOfEachTestBinaryAndAddsThem()
+    {
+        var totals = TestOutputParser.Parse([
+            "running 3 tests",
+            "test parse::reads_numbers ... ok",
+            "test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        ]);
+
+        Assert.AreEqual(new TestTotals(3, 2, 1), totals);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ReadsTheCargoOutcomeOfEachTestThatRan()
+    {
+        var cases = TestOutputParser.ParseCases([
+            "test parse::reads_numbers ... ok",
+            "test parse::rejects_text ... FAILED",
+            "test parse::slow ... ignored",
+            "test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ]);
+
+        Assert.AreEqual(2, cases.Count, "an ignored test prints no outcome, so it is not a case");
+        Assert.IsTrue(cases["parse::reads_numbers"]);
+        Assert.IsFalse(cases["parse::rejects_text"]);
+    }
 }

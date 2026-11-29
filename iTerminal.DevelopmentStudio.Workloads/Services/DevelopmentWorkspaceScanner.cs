@@ -16,7 +16,7 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
     private static readonly HashSet<string> SkippedFolders = new(StringComparer.OrdinalIgnoreCase)
     {
         ".git", ".vs", ".vscode", ".idea", "bin", "obj", "node_modules", ".venv", "venv", "env", "__pycache__",
-        ".pytest_cache", "TestResults", "packages", ".mypy_cache",
+        ".pytest_cache", "TestResults", "packages", ".mypy_cache", "target",
     };
 
     [GeneratedRegex(@"<IsTestProject>\s*true\s*</IsTestProject>", RegexOptions.IgnoreCase)]
@@ -68,6 +68,19 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
             items.Add(new DevelopmentProject(Path.GetFileName(moduleFolder) is { Length: > 0 } name ? name : Path.GetFileName(file), DevelopmentLanguage.Java, DevelopmentProjectKind.JavaProject, file, IsJavaTestFolder(moduleFolder)));
         }
 
+        // A Cargo package is a folder with a Cargo.toml that has a [package]; the .rs files inside it are shown under the package, not
+        // again. A virtual workspace (a Cargo.toml with only [workspace]) has no package to build, so it is not an item.
+        var cargoPackageFolders = new List<string>();
+        foreach (string file in files.Where(IsCargoManifest))
+        {
+            if (items.Count >= MaxItems) break;
+            CargoManifest manifest = CargoManifest.Parse(SafeRead(file));
+            if (manifest.PackageName is not { Length: > 0 } packageName) continue;
+            string packageFolder = Path.GetDirectoryName(file) ?? string.Empty;
+            cargoPackageFolders.Add(packageFolder);
+            items.Add(new DevelopmentProject(packageName, DevelopmentLanguage.Rust, DevelopmentProjectKind.CargoPackage, file, false, null, CargoOutputOf(packageFolder, manifest)));
+        }
+
         foreach (string file in files)
         {
             if (items.Count >= MaxItems) break;
@@ -88,6 +101,11 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
                 string sourceFolder = Path.GetDirectoryName(file) ?? string.Empty;
                 if (javaProjectFolders.Any(project => file.StartsWith(project + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))) continue;
                 items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Java, DevelopmentProjectKind.Script, file, file.EndsWith("Test.java", StringComparison.Ordinal) || IsJavaTestFolder(sourceFolder)));
+            }
+            else if (extension.Equals(".rs", StringComparison.OrdinalIgnoreCase))
+            {
+                if (cargoPackageFolders.Any(folder => file.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))) continue;
+                items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Rust, DevelopmentProjectKind.Script, file));
             }
             else if (extension.Equals(".ps1", StringComparison.OrdinalIgnoreCase))
             {
@@ -149,6 +167,19 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
         return name.Equals("pom.xml", StringComparison.OrdinalIgnoreCase)
             || name.Equals("build.gradle", StringComparison.OrdinalIgnoreCase)
             || name.Equals("build.gradle.kts", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsCargoManifest(string file) => Path.GetFileName(file).Equals("Cargo.toml", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What a Cargo package builds to: a binary target (<c>[[bin]]</c>, <c>src/main.rs</c> or a <c>src/bin</c> folder) is a console
+    /// program; a library-only package (<c>[lib]</c> or <c>src/lib.rs</c>) is a library.
+    /// </summary>
+    private static DotNetOutputKind CargoOutputOf(string packageFolder, CargoManifest manifest)
+    {
+        string source = Path.Combine(packageFolder, "src");
+        if (manifest.HasBinaryTarget || File.Exists(Path.Combine(source, "main.rs")) || Directory.Exists(Path.Combine(source, "bin"))) return DotNetOutputKind.Console;
+        return manifest.HasLibraryTarget || File.Exists(Path.Combine(source, "lib.rs")) ? DotNetOutputKind.Library : DotNetOutputKind.Unknown;
     }
 
     /// <summary>A Java folder under a <c>test</c> folder (the Maven and Gradle layout) holds tests.</summary>

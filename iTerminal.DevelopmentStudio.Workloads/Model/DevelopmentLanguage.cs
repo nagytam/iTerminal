@@ -7,4 +7,5 @@ public enum DevelopmentLanguage
     Python,
     PowerShell,
     Java,
+    Rust,
 }
