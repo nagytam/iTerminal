@@ -2713,6 +2713,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Keine Fehler oder Warnungen. Build, Ausführung und Tests melden sie hier.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(keine Feature-Dateien in diesem Ordner)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>Noch kein Profil. P profiliert das ausgewählte Python-Skript.</value>
   </data>
@@ -2779,6 +2782,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(Ordner wird gelesen ...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(Feature-Dateien werden gelesen ...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>Found {0} items.</value>
   </data>
@@ -2832,6 +2838,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Source</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Spec-Explorer: Enter öffnet das Feature, das Szenario oder die Schrittdefinition unter dem Cursor; Links/Rechts klappt auf oder zu.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Spec-Explorer</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>Auf dieser Zeile gibt es nichts zu öffnen. Ein Schritt ohne Schrittdefinition hat keine Datei, die sich öffnen ließe.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(keine Schrittdefinition)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>Could not read the program's state: {0}</value>
@@ -6855,6 +6873,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Auf/Ab:wählen  Enter:Datei öffnen oder Ordner ausklappen  Links/Rechts:einklappen oder ausklappen  Strg+F5:Haupt ausführen  F5:Debuggen  V:SDK  K:SDKs  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Auf/Ab:wählen  Enter:Feature, Szenario oder Schrittdefinition öffnen  Links/Rechts:einklappen oder ausklappen  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Auf/Ab:wählen  Enter:Testeintrag ausführen  Space:markieren  A:alle markieren  Shift+T:Testprojekte markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>

@@ -2713,6 +2713,9 @@
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Nessun errore o avviso. Build, esecuzione e test li segnalano qui.</value>
   </data>
+  <data name="DevelopmentStudio.NoFeatures" xml:space="preserve">
+    <value>(nessun file di funzionalità in questa cartella)</value>
+  </data>
   <data name="DevelopmentStudio.NoProfile" xml:space="preserve">
     <value>Nessun profilo ancora. P profila lo script Python selezionato.</value>
   </data>
@@ -2779,6 +2782,9 @@
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(lettura della cartella...)</value>
   </data>
+  <data name="DevelopmentStudio.ReadingSpecs" xml:space="preserve">
+    <value>(lettura dei file di funzionalità...)</value>
+  </data>
   <data name="DevelopmentStudio.Refreshed" xml:space="preserve">
     <value>{0} elementos encontrados.</value>
   </data>
@@ -2832,6 +2838,18 @@
   </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Código</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorer" xml:space="preserve">
+    <value>Esplora specifiche: Invio apre la funzionalità, lo scenario o la definizione del passo sotto il cursore; Sinistra/Destra espande o comprime.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecExplorerHeading" xml:space="preserve">
+    <value>Esplora specifiche</value>
+  </data>
+  <data name="DevelopmentStudio.SpecNothingToOpen" xml:space="preserve">
+    <value>Niente da aprire su questa riga. Un passo senza definizione non ha un file da aprire.</value>
+  </data>
+  <data name="DevelopmentStudio.SpecUndefined" xml:space="preserve">
+    <value>(nessuna definizione del passo)</value>
   </data>
   <data name="DevelopmentStudio.StackFailed" xml:space="preserve">
     <value>No se pudo leer el estado del programa: {0}</value>
@@ -6791,6 +6809,9 @@
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Su/Giù:sposta  Invio:apri un file o espandi una cartella  Sinistra/Destra:comprimi o espandi  Ctrl+F5:esegui principale  F5:debug  V:SDK  K:SDK  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+  </data>
+  <data name="Hints.DevelopmentStudioExplorerSpecs" xml:space="preserve">
+    <value>Su/Giù:sposta  Invio:apri la funzionalità, lo scenario o la definizione del passo  Sinistra/Destra:comprimi o espandi  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
     <value>Su/Giù:sposta  Invio:esegui l'elemento di test  Spazio:seleziona  A:seleziona tutto  Maiusc+T:seleziona i test  B/C/T/R:compila/pulisci/testa/esegui  Ctrl+F5:esegui principale  F5:debug  D:configurazione  M:principale  Ctrl+R:aggiorna  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
