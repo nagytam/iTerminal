@@ -6799,7 +6799,7 @@
     <value>Arriba/Abajo/RePág/AvPág:desplazar  Supr:quitar la vigilancia de la fila  F5:iniciar o continuar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliendo  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Escribir  Tab/Mayús+Tab:sangrar  Ctrl+S:guardar  Ctrl+R:actualizar  F5:depurar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliendo  F2/F3/F4:explorador/editor/salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
+    <value>Solo lectura  Ctrl+R:actualizar  F5:depurar  Mayús+F5:detener  F9:punto de interrupción  F10/F11:paso  Mayús+F11:paso a paso saliendo  F2/F3/F4:explorador/editor/salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
     <value>Arriba/Abajo/RePág/AvPág:desplazar  Intro:abrir el error en su línea  X:cancelar  Tab:panel siguiente  F2/F3/F4:explorador/editor/salida  F6:pestaña Explorador  F7:pestaña Salida  F8:disposición  F12:menú  Ctrl+,:ajustes  Ctrl+W:cerrar</value>

@@ -6799,7 +6799,7 @@
     <value>Fel/Le/PgUp/PgDn:görgetés  Delete:a sor figyelésének törlése  F5:indítás vagy folytatás  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Gépelés  Tab/Shift+Tab:behúzás  Ctrl+S:mentés  Ctrl+R:frissítés  F5:hibakeresés  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  F2/F3/F4:Explorer/szerkesztő/kimenet  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Csak olvasás  Ctrl+R:frissítés  F5:hibakeresés  Shift+F5:leállítás  F9:töréspont  F10/F11:lépés  Shift+F11:lépés kilépés  F2/F3/F4:Explorer/szerkesztő/kimenet  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
     <value>Fel/Le/PgUp/PgDn:görgetés  Enter:a hiba megnyitása a sorában  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>

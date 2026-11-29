@@ -4,8 +4,9 @@ using iConsole.Services;
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
 /// <summary>
-/// The studio's source view: a full text editor (the cursor and selection keys, undo and redo, the clipboard, find and the line
-/// tools, folding and bracket matching) that also shows the studio's marks in its gutter. The studio sets the marks on the UI
+/// The studio's source view: a read-only text viewer (the cursor and selection keys, find, folding and bracket matching) that also
+/// shows the studio's marks in its gutter. It never changes the file: the editing keys are declined, and the studio loads the text
+/// into it with <see cref="TextEditorControl.ReplaceAllText"/>, which is not an edit. The studio sets the marks on the UI
 /// thread; the editor draws them in the gutter's mark column, which is the fold marker's column, so folding is on.
 /// </summary>
 internal sealed class StudioSourceEditor : TextEditorControl
@@ -19,6 +20,7 @@ internal sealed class StudioSourceEditor : TextEditorControl
         CanFocus = true;
         ShowLineNumbers = true;
         EnableFolding = true;
+        IsReadOnly = true;
     }
 
     /// <summary>The marks by line index (counted from 0): the stop line, breakpoints, diagnostics and coverage. Replaced as a whole.</summary>

@@ -6799,7 +6799,7 @@
     <value>Su/Giù/PgSu/PgGiù:scorri  Canc:rimuovi l'osservazione della riga  F5:avvia o continua  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Scrivi  Tab/Maiusc+Tab:rientra  Ctrl+S:salva  Ctrl+R:aggiorna  F5:debug  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  F2/F3/F4:esplora/editor/output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
+    <value>Sola lettura  Ctrl+R:aggiorna  F5:debug  Maiusc+F5:arresta  F9:punto di interruzione  F10/F11:passo  Maiusc+F11:passo uscita  F2/F3/F4:esplora/editor/output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
     <value>Su/Giù/PgSu/PgGiù:scorri  Invio:apri l'errore alla sua riga  X:annulla  Tab:pannello successivo  F2/F3/F4:esplora/editor/output  F6:scheda Esplora  F7:scheda Output  F8:layout  F12:menu  Ctrl+,:impostazioni  Ctrl+W:chiudi</value>

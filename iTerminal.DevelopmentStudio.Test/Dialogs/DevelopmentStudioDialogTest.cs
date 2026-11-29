@@ -920,11 +920,12 @@ public class DevelopmentStudioDialogTest
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
             await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.CursorLineNumber == 3, "the editor to open the file at line 3");
 
-            // No FocusPanel here: the key goes straight to the file the user just opened.
+            // No FocusPanel here: the file the user just opened has the focus without another key.
             Assert.AreEqual(StudioPanelKind.Editor, harness.Dialog.FocusedPanel, "the opened file has the focus without another key");
+            var before = harness.Dialog.EditorLines.ToList();
             await harness.Dialog.HandleKeyEventAsync(Char('X'));
-            // The error names column 5, so the cursor is before the fifth character of "three".
-            StringAssert.Contains(harness.Dialog.EditorLines[2], "threXe", "a key pressed right after opening goes into the file, at the column the error names");
+            // The editor is read-only: a key pressed there does not change the file.
+            CollectionAssert.AreEqual(before, harness.Dialog.EditorLines.ToList(), "a key pressed in the read-only editor does not change the file");
         }
         finally
         {
@@ -1108,11 +1109,10 @@ public class DevelopmentStudioDialogTest
             await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.EditorLines.Contains("three"), "the file to open");
             var before = harness.Dialog.EditorLines.ToList();
 
-            // The editor keeps Tab for indenting, so the Tab that moves the focus between panels cannot leave it.
+            // The editor is read-only, so Tab does not indent; it is not an editing key any more.
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Tab));
-            Assert.AreEqual(StudioPanelKind.Editor, harness.Dialog.FocusedPanel, "Tab indents in the editor rather than leaving it");
-            CollectionAssert.AreNotEqual(before, harness.Dialog.EditorLines.ToList(), "Tab indented a line");
-            CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "Tab/Shift+Tab:indent", "the editor's bar says what Tab does there");
+            CollectionAssert.AreEqual(before, harness.Dialog.EditorLines.ToList(), "Tab does not change a read-only file");
+            Assert.IsFalse(harness.Dialog.HotKeyCommands.Any(command => command.Contains("indent", StringComparison.Ordinal)), "the editor's bar offers no indent");
 
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F2));
             Assert.AreEqual(StudioPanelKind.Explorer, harness.Dialog.FocusedPanel, "F2 leaves the editor for the Solution Explorer");
@@ -1199,7 +1199,7 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task TypingInTheEditorEditsTheFileAndCtrlSSavesIt()
+    public async Task TypingInTheReadOnlyEditorLeavesTheFileAlone()
     {
         string folder = Path.Combine(Path.GetTempPath(), $"DevStudio_{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
@@ -1217,12 +1217,10 @@ public class DevelopmentStudioDialogTest
             await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.CursorLineNumber == 3, "the editor to open the file at line 3");
 
             FocusPanel(harness.Dialog, StudioPanelKind.Editor);
+            var before = harness.Dialog.EditorLines.ToList();
             await harness.Dialog.HandleKeyEventAsync(Char('X'));
-            StringAssert.Contains(harness.Dialog.EditorLines[2], "threXe", "a typed letter goes into the file, not to a command");
-
-            await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.S, 's', control: true));
-            await WaitUntilAsync(() => File.ReadAllText(path).Contains("threXe", StringComparison.Ordinal), "Ctrl+S to write the file");
-            StringAssert.Contains(File.ReadAllText(path), "threXe");
+            CollectionAssert.AreEqual(before, harness.Dialog.EditorLines.ToList(), "a typed letter does not change the editor");
+            Assert.AreEqual("one\ntwo\nthree\nfour\n", File.ReadAllText(path), "the file on disk is unchanged");
         }
         finally
         {
@@ -1269,7 +1267,7 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task TheEditorTakesTheCursorKeysPunctuationAndUndo()
+    public async Task TheReadOnlyEditorTakesTheCursorKeysButNoPunctuationOrUndo()
     {
         string folder = Path.Combine(Path.GetTempPath(), $"DevStudio_{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
@@ -1288,10 +1286,10 @@ public class DevelopmentStudioDialogTest
 
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.End));
             await harness.Dialog.HandleKeyEventAsync(Char('('));
-            Assert.AreEqual("three()", harness.Dialog.EditorLines[2], "a punctuation mark is typed, and a bracket is closed as in the other editors");
+            Assert.AreEqual("three", harness.Dialog.EditorLines[2], "a punctuation mark does not change a read-only file");
 
             await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Z, 'z', control: true));
-            Assert.AreEqual("three", harness.Dialog.EditorLines[2], "Ctrl+Z takes the typing back");
+            Assert.AreEqual("three", harness.Dialog.EditorLines[2], "there is no edit for Ctrl+Z to take back");
         }
         finally
         {

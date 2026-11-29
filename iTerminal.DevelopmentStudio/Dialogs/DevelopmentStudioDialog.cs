@@ -1640,10 +1640,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private void ShowNoSource()
     {
         lock (_stateLock) _sourcePath = string.Empty;
-        _editor.IsReadOnly = false;
         _editor.Syntax = null;
         _editor.ReplaceAllText([UiText.Get("DevelopmentStudio.NoSource", "Select a file in the explorer and press Enter to open it here.")], "\n", Utf8NoBom);
-        _editor.IsReadOnly = true;
         RefreshEditorMarks();
     }
 
@@ -1658,13 +1656,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
 
         if (loaded is null) return;
-        if (IsSourceDirty)
-        {
-            // Edits the file would replace are kept, and the file is not opened over them (a debugger stop in another file, say).
-            _editor.IsReadOnly = false;
-            SetStatus(UiText.Get("DevelopmentStudio.UnsavedSource", "Unsaved changes in the editor: Ctrl+S saves them first."), StatusSeverity.Error);
-            return;
-        }
 
         if (loaded.Error is not null)
         {
@@ -1675,7 +1666,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
 
         lock (_stateLock) _sourcePath = loaded.Path;
-        _editor.IsReadOnly = false;
         _editor.Syntax = _highlighting.FindByFile(loaded.Path);
         _editor.ReplaceAllText(loaded.Lines.Length == 0 ? new[] { string.Empty } : loaded.Lines, loaded.LineEnding, Utf8NoBom);
         RefreshEditorMarks();
@@ -2041,21 +2031,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// </summary>
     private void OpenSource(string path, int line = 1, int column = 0)
     {
-        if (IsSourceDirty)
-        {
-            // Opening another file, or reloading this one, would throw the unsaved edits away.
-            SetStatus(UiText.Get("DevelopmentStudio.UnsavedSource", "Unsaved changes in the editor: Ctrl+S saves them first."), StatusSeverity.Error);
-            return;
-        }
-
         lock (_stateLock)
         {
             _sourceRequest = path;
             _reveal = (path, line, column);
         }
 
-        // Read-only until the file is in the editor, so a key typed in the meantime cannot be lost with the old text.
-        _editor.IsReadOnly = true;
         _editor.SetFocus();
         _ = Task.Run(() =>
         {
@@ -3858,7 +3839,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private static string HotKeyText(HotKeyContext context) => context switch
     {
         HotKeyContext.Layout => UiText.Get("Hints.DevelopmentStudioLayout", "Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode"),
-        HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Type to edit  Tab/Shift+Tab:indent  Ctrl+S:save  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
+        HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Read-only  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
         HotKeyContext.ExplorerSpecs => UiText.Get("Hints.DevelopmentStudioExplorerSpecs", "Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),

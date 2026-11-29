@@ -6799,7 +6799,7 @@
     <value>Haut/Bas/PgUp/PgDn:défiler  Suppr:retirer le suivi de la ligne  F5:démarrer ou continuer  Maj+F5:arrêter  F9:point d'arrêt  F10/F11:pas  Maj+F11:pas sortant  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
   </data>
   <data name="Hints.DevelopmentStudioEditor" xml:space="preserve">
-    <value>Saisie  Tab/Maj+Tab:indenter  Ctrl+S:enregistrer  Ctrl+R:actualiser  F5:déboguer  Maj+F5:arrêter  F9:point d'arrêt  F10/F11:pas  Maj+F11:pas sortant  F2/F3/F4:explorateur/éditeur/sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
+    <value>Lecture seule  Ctrl+R:actualiser  F5:déboguer  Maj+F5:arrêter  F9:point d'arrêt  F10/F11:pas  Maj+F11:pas sortant  F2/F3/F4:explorateur/éditeur/sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
   </data>
   <data name="Hints.DevelopmentStudioErrors" xml:space="preserve">
     <value>Haut/Bas/PgUp/PgDn:défiler  Entrée:ouvrir l'erreur à sa ligne  X:annuler  Tab:panneau suivant  F2/F3/F4:explorateur/éditeur/sortie  F6:onglet Explorateur  F7:onglet Sortie  F8:disposition  F12:menu  Ctrl+,:paramètres  Ctrl+W:fermer</value>
