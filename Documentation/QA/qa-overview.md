@@ -448,10 +448,9 @@ Suppressions: 7 `#pragma warning disable` (all in test code; 5 carry a reason, 2
 
 ### Suggested order
 
-1. QA-18 (duplicate chord, one-line fix plus a collision test).
-2. QA-24 (re-check on the next run).
-3. Coverage: QA-9, QA-10, QA-13 from Q1.
-4. QA-11, QA-15, QA-17 from Q1/Q2, then QA-27.
+1. QA-24 (re-check on the next run).
+2. Coverage: QA-9, QA-10, QA-13 from Q1.
+3. QA-11, QA-15, QA-17 from Q1/Q2, then QA-27.
 
 ### Status of earlier issues
 
