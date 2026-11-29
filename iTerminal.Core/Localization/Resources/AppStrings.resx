@@ -2462,6 +2462,12 @@
   <data name="DevelopmentStudio.BackgroundPaused" xml:space="preserve">
     <value>background build paused</value>
   </data>
+  <data name="DevelopmentStudio.BackgroundRestoreFailed" xml:space="preserve">
+    <value>Background restore failed for {0} item(s).</value>
+  </data>
+  <data name="DevelopmentStudio.BackgroundRestoring" xml:space="preserve">
+    <value>restoring {0} in the background</value>
+  </data>
   <data name="DevelopmentStudio.BackgroundTesting" xml:space="preserve">
     <value>testing in the background</value>
   </data>
@@ -2564,12 +2570,6 @@
   <data name="DevelopmentStudio.HintCancel" xml:space="preserve">
     <value>Cancel the running command</value>
   </data>
-  <data name="DevelopmentStudio.HintCheck" xml:space="preserve">
-    <value>Check or uncheck the .NET project; B, C, T and R then run on the checked ones</value>
-  </data>
-  <data name="DevelopmentStudio.HintCheckAll" xml:space="preserve">
-    <value>Check all projects / all test projects</value>
-  </data>
   <data name="DevelopmentStudio.HintClose" xml:space="preserve">
     <value>Close the studio. Esc does not close it.</value>
   </data>
@@ -2618,6 +2618,9 @@
   <data name="DevelopmentStudio.HintSbom" xml:space="preserve">
     <value>Write a CycloneDX SBOM of the solution / switch it between XML and JSON</value>
   </data>
+  <data name="DevelopmentStudio.HintScroll" xml:space="preserve">
+    <value>Scroll the Solution Explorer sideways</value>
+  </data>
   <data name="DevelopmentStudio.HintSdk" xml:space="preserve">
     <value>Switch to the next .NET SDK</value>
   </data>
@@ -2650,6 +2653,9 @@
   </data>
   <data name="DevelopmentStudio.IndicatorDiscover" xml:space="preserve">
     <value>Discover</value>
+  </data>
+  <data name="DevelopmentStudio.IndicatorRestore" xml:space="preserve">
+    <value>Restore</value>
   </data>
   <data name="DevelopmentStudio.IndicatorTestCounts" xml:space="preserve">
     <value>{0} passed, {1} failed</value>
@@ -2701,15 +2707,6 @@
   </data>
   <data name="DevelopmentStudio.MenuCancel" xml:space="preserve">
     <value>Cancel the running command</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheck" xml:space="preserve">
-    <value>Check or uncheck the project</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAll" xml:space="preserve">
-    <value>Check all projects</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAllTests" xml:space="preserve">
-    <value>Check all test projects</value>
   </data>
   <data name="DevelopmentStudio.MenuClean" xml:space="preserve">
     <value>Clean</value>
@@ -2867,9 +2864,6 @@
   <data name="DevelopmentStudio.NoProfilerFor" xml:space="preserve">
     <value>{0} has no profiler here.</value>
   </data>
-  <data name="DevelopmentStudio.NoProjectsToCheck" xml:space="preserve">
-    <value>No .NET projects to check.</value>
-  </data>
   <data name="DevelopmentStudio.NoSolutionForSbom" xml:space="preserve">
     <value>There is no solution here to write an SBOM for.</value>
   </data>
@@ -2896,9 +2890,6 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Select a .NET solution or project to manage its NuGet packages.</value>
-  </data>
-  <data name="DevelopmentStudio.OnlyCheckProjects" xml:space="preserve">
-    <value>Only .NET projects can be checked.</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>
@@ -7011,7 +7002,7 @@
     <value>Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Shift+Left/Right:scroll sideways  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
@@ -7020,7 +7011,7 @@
     <value>Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
-    <value>Up/Down:move  Enter:run the test item  Space:check  A:check all  Shift+T:check tests  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
+    <value>Up/Down:move  Shift+Left/Right:scroll sideways  Enter:run the test item  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode</value>
@@ -10284,9 +10275,6 @@
   </data>
   <data name="Solution.NoSdk" xml:space="preserve">
     <value>No .NET SDK was found; commands run with the dotnet on the PATH.</value>
-  </data>
-  <data name="Solution.NoTests" xml:space="preserve">
-    <value>No test projects in this solution.</value>
   </data>
   <data name="Solution.OnlySdk" xml:space="preserve">
     <value>Only .NET SDK {0} is installed.</value>

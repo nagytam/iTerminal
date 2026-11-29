@@ -1,4 +1,4 @@
-﻿using iConsole.Localization;
+using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Data;
@@ -37,6 +37,9 @@ public class ListBox<T> : Control
         AddCommand(_selectItemCommand);
     }
 
+    /// <summary>Columns the Shift+Left and Shift+Right keys move a list that scrolls sideways by.</summary>
+    private const int HorizontalStep = 4;
+
     /// <summary>Rows the wheel moves the cursor by in one notch.</summary>
     // One row at a time is built here and written into the buffer, which copies it: no new string per row.
     private readonly ConxelString _rowScratch = new();
@@ -54,6 +57,13 @@ public class ListBox<T> : Control
     public int Count => ListModel.ListItems.Count;
 
     /// <summary>
+    /// Whether the rows scroll sideways too. A row wider than the list is then drawn from the scroll model's X position, which
+    /// Shift+Left and Shift+Right move, and the scroll model's width is the longest row. Off by default: a row is cut at the edge.
+    /// The horizontal position is kept apart from the cursor, so moving the cursor up or down keeps the columns it is at.
+    /// </summary>
+    public bool ScrollsHorizontally { get; set; }
+
+    /// <summary>
     /// Drawn on the first row, in the disabled colours, while the list has no items — so an empty
     /// list says so instead of looking like a panel that has not finished loading. Empty by default.
     /// </summary>
@@ -63,14 +73,31 @@ public class ListBox<T> : Control
     {
         base.OnInitializeLayout();
         ScrollableModel.ViewSize = ViewSize;
-        ScrollableModel.ScrollableSize = new Size(ViewSize.Width, ListModel.ListItems.Count);
+        ScrollableModel.ScrollableSize = ContentSize();
     }
+
+    /// <summary>The size of everything the list holds: its rows, and the longest row's width when the rows scroll sideways.</summary>
+    private Size ContentSize()
+    {
+        long width = ViewSize.Width;
+        if (ScrollsHorizontally)
+        {
+            long longest = 0;
+            foreach (var item in ListModel.ListItems) longest = Math.Max(longest, item?.Value?.Length ?? 0);
+            width = Math.Max(width, longest);
+        }
+
+        return new Size(width, ListModel.ListItems.Count);
+    }
+
+    /// <summary>The columns a sideways scroll may reach: the content wider than the list, less the list's width.</summary>
+    private long MaxHorizontalOffset() => Math.Max(0, ScrollableModel.ScrollableSize.Width - ViewSize.Width);
 
     private void OnListModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(IListBoxModel<T>.ListItems) or nameof(IListBoxModel<T>.Items) or nameof(IListBoxModel<T>.HasPendingUpdate))
         {
-            ScrollableModel.ScrollableSize = new Size(ViewSize.Width, ListModel.ListItems.Count);
+            ScrollableModel.ScrollableSize = ContentSize();
             ScrollableModel.Update();
             StateHasChanged();
         }
@@ -89,7 +116,7 @@ public class ListBox<T> : Control
     public void UpdateModel()
     {
         ListModel.UpdateListItems();
-        ScrollableModel.ScrollableSize = new Size(ViewSize.Width, ListModel.ListItems.Count);
+        ScrollableModel.ScrollableSize = ContentSize();
         ScrollableModel.Update();
         StateHasChanged();
     }
@@ -150,6 +177,15 @@ public class ListBox<T> : Control
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         var isHandled = await base.HandleKeyEventAsync(keyEvent);
+        if (!isHandled && ScrollsHorizontally && IsFocused && IsEnabled && keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt
+            && keyEvent.ConsoleKey is ConsoleKey.LeftArrow or ConsoleKey.RightArrow)
+        {
+            var step = keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -HorizontalStep : HorizontalStep;
+            ScrollableModel.ScrollPosition.X = Math.Clamp(ScrollableModel.ScrollPosition.X + step, 0, MaxHorizontalOffset());
+            StateHasChanged();
+            return true;
+        }
+
         if (isHandled || !EnableTypeAhead || !IsFocused || !IsEnabled || Count == 0
             || keyEvent.Control || keyEvent.Alt || !char.IsLetterOrDigit(keyEvent.KeyChar))
         {
@@ -174,7 +210,7 @@ public class ListBox<T> : Control
         }
 
         ScrollableModel.CursorPosition.Y = index;
-        ScrollableModel.ScrollToVisible();
+        ScrollableModel.ScrollToVisibleVertical();
         StateHasChanged();
         return true;
     }
@@ -202,7 +238,7 @@ public class ListBox<T> : Control
         {
             var target = ScrollableModel.CursorPosition.Y + (mouseEvent.WheelDelta > 0 ? -WheelRows : WheelRows);
             ScrollableModel.CursorPosition.Y = Math.Clamp(target, 0, Count - 1);
-            ScrollableModel.ScrollToVisible();
+            ScrollableModel.ScrollToVisibleVertical();
             StateHasChanged();
             return true;
         }
@@ -217,7 +253,7 @@ public class ListBox<T> : Control
                     SetFocus();
                 }
                 ScrollableModel.CursorPosition.Y = index;
-                ScrollableModel.ScrollToVisible();
+                ScrollableModel.ScrollToVisibleVertical();
                 await _selectItemCommand.RunAsync(null);
                 StateHasChanged();
                 return true;
@@ -237,7 +273,7 @@ public class ListBox<T> : Control
         }
 
         ListModel.UpdateListItems();
-        ScrollableModel.ScrollableSize = new Size(ViewSize.Width, ListModel.ListItems.Count);
+        ScrollableModel.ScrollableSize = ContentSize();
         ScrollableModel.Update();
         StateHasChanged();
     }
@@ -249,6 +285,11 @@ public class ListBox<T> : Control
         var filteredItems = ListModel.ListItems.ToList();
         var width = (int)ViewSize.Width;
         var emptyLines = filteredItems.Count == 0 ? WrapEmptyText(EmptyText, width) : [];
+
+        if (ScrollsHorizontally && ScrollableModel.ScrollPosition.X > MaxHorizontalOffset())
+        {
+            ScrollableModel.ScrollPosition.X = MaxHorizontalOffset();
+        }
 
         // Every row of the control is painted, including the ones below the last item: nothing
         // clears a layer between frames, so a list that shrinks (a filter, a refresh, a deletion)
@@ -263,6 +304,12 @@ public class ListBox<T> : Control
             {
                 var item = filteredItems[index];
                 text = item?.Value ?? string.Empty;
+                if (ScrollsHorizontally)
+                {
+                    // The offset is kept inside the rows the list holds, so a row shorter than it shows nothing.
+                    var offset = (int)Math.Min(ScrollableModel.ScrollPosition.X, text.Length);
+                    text = text[offset..];
+                }
                 var visualState = GetVisualState(index);
                 GetColor(colorScheme, visualState, out foregroundColor, out backgroundColor);
                 if (visualState is VisualState.Normal or VisualState.Disabled)

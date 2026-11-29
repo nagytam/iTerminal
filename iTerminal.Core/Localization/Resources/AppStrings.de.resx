@@ -2320,6 +2320,12 @@
   <data name="DevelopmentStudio.BackgroundPaused" xml:space="preserve">
     <value>Hintergrund-Build pausiert</value>
   </data>
+  <data name="DevelopmentStudio.BackgroundRestoreFailed" xml:space="preserve">
+    <value>Die Wiederherstellung im Hintergrund ist für {0} Element(e) fehlgeschlagen.</value>
+  </data>
+  <data name="DevelopmentStudio.BackgroundRestoring" xml:space="preserve">
+    <value>stellt {0} im Hintergrund wieder her</value>
+  </data>
   <data name="DevelopmentStudio.BackgroundTesting" xml:space="preserve">
     <value>testet im Hintergrund</value>
   </data>
@@ -2422,12 +2428,6 @@
   <data name="DevelopmentStudio.HintCancel" xml:space="preserve">
     <value>Cancel the running command</value>
   </data>
-  <data name="DevelopmentStudio.HintCheck" xml:space="preserve">
-    <value>Check or uncheck the .NET project; B, C, T and R then run on the checked ones</value>
-  </data>
-  <data name="DevelopmentStudio.HintCheckAll" xml:space="preserve">
-    <value>Check all projects / all test projects</value>
-  </data>
   <data name="DevelopmentStudio.HintClose" xml:space="preserve">
     <value>Studio schließen. Esc schließt es nicht.</value>
   </data>
@@ -2476,6 +2476,9 @@
   <data name="DevelopmentStudio.HintSbom" xml:space="preserve">
     <value>Write a CycloneDX SBOM of the solution / switch it between XML and JSON</value>
   </data>
+  <data name="DevelopmentStudio.HintScroll" xml:space="preserve">
+    <value>Den Solution-Explorer seitlich scrollen</value>
+  </data>
   <data name="DevelopmentStudio.HintSdk" xml:space="preserve">
     <value>Switch to the next .NET SDK</value>
   </data>
@@ -2508,6 +2511,9 @@
   </data>
   <data name="DevelopmentStudio.IndicatorDiscover" xml:space="preserve">
     <value>Erkennen</value>
+  </data>
+  <data name="DevelopmentStudio.IndicatorRestore" xml:space="preserve">
+    <value>Wiederherstellen</value>
   </data>
   <data name="DevelopmentStudio.IndicatorTestCounts" xml:space="preserve">
     <value>{0} bestanden, {1} fehlgeschlagen</value>
@@ -2559,15 +2565,6 @@
   </data>
   <data name="DevelopmentStudio.MenuCancel" xml:space="preserve">
     <value>Laufenden Befehl abbrechen</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheck" xml:space="preserve">
-    <value>Projekt aktivieren oder deaktivieren</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAll" xml:space="preserve">
-    <value>Alle Projekte aktivieren</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAllTests" xml:space="preserve">
-    <value>Alle Testprojekte aktivieren</value>
   </data>
   <data name="DevelopmentStudio.MenuClean" xml:space="preserve">
     <value>Bereinigen</value>
@@ -2725,9 +2722,6 @@
   <data name="DevelopmentStudio.NoProfilerFor" xml:space="preserve">
     <value>{0} hat hier keinen Profiler.</value>
   </data>
-  <data name="DevelopmentStudio.NoProjectsToCheck" xml:space="preserve">
-    <value>No .NET projects to check.</value>
-  </data>
   <data name="DevelopmentStudio.NoSolutionForSbom" xml:space="preserve">
     <value>There is no solution here to write an SBOM for.</value>
   </data>
@@ -2754,9 +2748,6 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Select a .NET solution or project to manage its NuGet packages.</value>
-  </data>
-  <data name="DevelopmentStudio.OnlyCheckProjects" xml:space="preserve">
-    <value>Only .NET projects can be checked.</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>
@@ -6869,7 +6860,7 @@
     <value>Auf/Ab/PgUp/PgDn:blättern  Enter:Fehler an seiner Zeile öffnen  X:abbrechen  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Auf/Ab:wählen  Enter:öffnen, Test ausführen oder ausklappen  Links/Rechts:einklappen oder ausklappen  Space:markieren  A:alle markieren  Shift+T:Tests markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab:wählen  Enter:öffnen, Test ausführen oder ausklappen  Links/Rechts:einklappen oder ausklappen  Shift+Links/Rechts:seitlich scrollen  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  V:SDK  K:SDKs  N:analysieren  U:NuGet  S/F:SBOM  O/P:Abdeckung/Profil  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Auf/Ab:wählen  Enter:Datei öffnen oder Ordner ausklappen  Links/Rechts:einklappen oder ausklappen  Strg+F5:Haupt ausführen  F5:Debuggen  V:SDK  K:SDKs  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
@@ -6878,7 +6869,7 @@
     <value>Auf/Ab:wählen  Enter:Feature, Szenario oder Schrittdefinition öffnen  Links/Rechts:einklappen oder ausklappen  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
-    <value>Auf/Ab:wählen  Enter:Testeintrag ausführen  Space:markieren  A:alle markieren  Shift+T:Testprojekte markieren  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
+    <value>Auf/Ab:wählen  Shift+Links/Rechts:seitlich scrollen  Enter:Testeintrag ausführen  B/C/T/R:erstellen/bereinigen/testen/ausführen  Strg+F5:Haupt ausführen  F5:Debuggen  D:Konfiguration  M:Haupt  Strg+R:aktualisieren  Tab:nächstes Feld  F2/F3/F4:Explorer/Editor/Ausgabe  F6:Explorer-Reiter  F7:Ausgabe-Reiter  F8:Layout  F12:Menü  Strg+,:Einstellungen  Strg+W:schließen</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Pfeile:Feld zu dieser Kante verschieben  Shift+Pfeile:Größe ändern  Esc oder F8:Layout-Modus beenden</value>
@@ -10142,9 +10133,6 @@
   </data>
   <data name="Solution.NoSdk" xml:space="preserve">
     <value>Kein .NET SDK gefunden; Befehle verwenden das dotnet aus dem PATH.</value>
-  </data>
-  <data name="Solution.NoTests" xml:space="preserve">
-    <value>Diese Projektmappe enthält keine Testprojekte.</value>
   </data>
   <data name="Solution.OnlySdk" xml:space="preserve">
     <value>Nur das .NET SDK {0} ist installiert.</value>

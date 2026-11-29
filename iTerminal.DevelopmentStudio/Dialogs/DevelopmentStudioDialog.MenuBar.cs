@@ -116,10 +116,6 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuClean", "Clean"), "C", () => RunSelected("clean")),
         AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuCancel", "Cancel the running command"), "X", CancelRunAsync),
         ContextMenuItem.Separator(),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuCheck", "Check or uncheck the project"), "Space", ToggleCheckAtCursor),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuCheckAll", "Check all projects"), "A", CheckAllProjects),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuCheckAllTests", "Check all test projects"), "Shift+T", CheckAllTestProjects),
-        ContextMenuItem.Separator(),
         CommandMenuItem(string.Format(UiText.Get("DevelopmentStudio.MenuConfiguration", "Configuration: {0}"), _configuration), "D", ToggleBuildConfiguration),
     ];
 

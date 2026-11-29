@@ -19,6 +19,9 @@ public sealed class DotNetToolchain : IDevelopmentToolchain
     /// <summary>The configuration every command passes to <c>dotnet</c> with <c>-c</c>. Release has no debugger (see <see cref="PlanDebug"/>).</summary>
     public BuildConfiguration Configuration { get; init; } = BuildConfiguration.Debug;
 
+    /// <summary>The NuGet package restore of the item (<c>dotnet restore</c>), the step the background run takes before its build.</summary>
+    public ProcessCommand Restore(DevelopmentProject project) => Dotnet(project, "restore", project.Path);
+
     public ProcessCommand Build(DevelopmentProject project) => Dotnet(project, "build", project.Path);
 
     public ProcessCommand? Run(DevelopmentProject project) =>

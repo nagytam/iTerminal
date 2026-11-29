@@ -2320,6 +2320,12 @@
   <data name="DevelopmentStudio.BackgroundPaused" xml:space="preserve">
     <value>háttérbeli build szüneteltetve</value>
   </data>
+  <data name="DevelopmentStudio.BackgroundRestoreFailed" xml:space="preserve">
+    <value>A háttérbeli visszaállítás {0} elemnél sikertelen.</value>
+  </data>
+  <data name="DevelopmentStudio.BackgroundRestoring" xml:space="preserve">
+    <value>{0} visszaállítása háttérben</value>
+  </data>
   <data name="DevelopmentStudio.BackgroundTesting" xml:space="preserve">
     <value>tesztelés háttérben</value>
   </data>
@@ -2422,12 +2428,6 @@
   <data name="DevelopmentStudio.HintCancel" xml:space="preserve">
     <value>Annulla il comando in esecuzione</value>
   </data>
-  <data name="DevelopmentStudio.HintCheck" xml:space="preserve">
-    <value>Seleziona o deseleziona il progetto .NET; B, C, T e R agiscono sui selezionati</value>
-  </data>
-  <data name="DevelopmentStudio.HintCheckAll" xml:space="preserve">
-    <value>Seleziona tutti i progetti / tutti i progetti di test</value>
-  </data>
   <data name="DevelopmentStudio.HintClose" xml:space="preserve">
     <value>A stúdió bezárása. Az Esc nem zárja be.</value>
   </data>
@@ -2476,6 +2476,9 @@
   <data name="DevelopmentStudio.HintSbom" xml:space="preserve">
     <value>Scrive una SBOM CycloneDX della soluzione / passa tra XML e JSON</value>
   </data>
+  <data name="DevelopmentStudio.HintScroll" xml:space="preserve">
+    <value>A Solution Explorer oldalra görgetése</value>
+  </data>
   <data name="DevelopmentStudio.HintSdk" xml:space="preserve">
     <value>Passa al prossimo SDK .NET</value>
   </data>
@@ -2508,6 +2511,9 @@
   </data>
   <data name="DevelopmentStudio.IndicatorDiscover" xml:space="preserve">
     <value>Felismerés</value>
+  </data>
+  <data name="DevelopmentStudio.IndicatorRestore" xml:space="preserve">
+    <value>Visszaállítás</value>
   </data>
   <data name="DevelopmentStudio.IndicatorTestCounts" xml:space="preserve">
     <value>{0} sikeres, {1} sikertelen</value>
@@ -2559,15 +2565,6 @@
   </data>
   <data name="DevelopmentStudio.MenuCancel" xml:space="preserve">
     <value>A futó parancs megszakítása</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheck" xml:space="preserve">
-    <value>A projekt bejelölése vagy a jelölés törlése</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAll" xml:space="preserve">
-    <value>Összes projekt bejelölése</value>
-  </data>
-  <data name="DevelopmentStudio.MenuCheckAllTests" xml:space="preserve">
-    <value>Összes tesztprojekt bejelölése</value>
   </data>
   <data name="DevelopmentStudio.MenuClean" xml:space="preserve">
     <value>Tisztítás</value>
@@ -2725,9 +2722,6 @@
   <data name="DevelopmentStudio.NoProfilerFor" xml:space="preserve">
     <value>A(z) {0} itt nem profilozható.</value>
   </data>
-  <data name="DevelopmentStudio.NoProjectsToCheck" xml:space="preserve">
-    <value>Nessun progetto .NET da selezionare.</value>
-  </data>
   <data name="DevelopmentStudio.NoSolutionForSbom" xml:space="preserve">
     <value>Qui non c'è una soluzione per cui scrivere una SBOM.</value>
   </data>
@@ -2754,9 +2748,6 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Seleziona una soluzione o un progetto .NET per gestirne i pacchetti NuGet.</value>
-  </data>
-  <data name="DevelopmentStudio.OnlyCheckProjects" xml:space="preserve">
-    <value>Solo i progetti .NET possono essere selezionati.</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>
@@ -6805,7 +6796,7 @@
     <value>Fel/Le/PgUp/PgDn:görgetés  Enter:a hiba megnyitása a sorában  X:megszakítás  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorer" xml:space="preserve">
-    <value>Fel/Le:mozgás  Enter:megnyitás, teszt futtatása vagy kibontás  Bal/Jobb:összecsukás vagy kibontás  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le:mozgás  Enter:megnyitás, teszt futtatása vagy kibontás  Bal/Jobb:összecsukás vagy kibontás  Shift+Bal/Jobb:oldalra görgetés  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  V:SDK  K:SDK-k  N:elemzés  U:NuGet  S/F:SBOM  O/P:lefedettség/profil  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerFiles" xml:space="preserve">
     <value>Fel/Le:mozgás  Enter:fájl megnyitása vagy mappa kibontása  Bal/Jobb:összecsukás vagy kibontás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  V:SDK  K:SDK-k  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
@@ -6814,7 +6805,7 @@
     <value>Fel/Le:mozgás  Enter:funkció, forgatókönyv vagy lépésdefiníció megnyitása  Bal/Jobb:összecsukás vagy kibontás  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimenet-fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioExplorerTests" xml:space="preserve">
-    <value>Fel/Le:mozgás  Enter:tesztelem futtatása  Space:jelölés  A:mindent jelöl  Shift+T:teszteket jelöl  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
+    <value>Fel/Le:mozgás  Shift+Bal/Jobb:oldalra görgetés  Enter:tesztelem futtatása  B/C/T/R:build/tisztítás/teszt/futtatás  Ctrl+F5:főprogram futtatása  F5:hibakeresés  D:konfiguráció  M:főprogram  Ctrl+R:frissítés  Tab:következő panel  F2/F3/F4:Explorer/szerkesztő/kimenet  F6:Explorer-fül  F7:kimeneti fül  F8:elrendezés  F12:menü  Ctrl+,:beállítások  Ctrl+W:bezárás</value>
   </data>
   <data name="Hints.DevelopmentStudioLayout" xml:space="preserve">
     <value>Nyilak:panel mozgatása ahhoz a szélhez  Shift+nyilak:átméretezés  Esc vagy F8:kilépés az elrendezési módból</value>
@@ -10078,9 +10069,6 @@
   </data>
   <data name="Solution.NoSdk" xml:space="preserve">
     <value>Nem található .NET SDK; a parancsok a PATH-ban lévő dotnetet használják.</value>
-  </data>
-  <data name="Solution.NoTests" xml:space="preserve">
-    <value>Ebben a megoldásban nincs tesztprojekt.</value>
   </data>
   <data name="Solution.OnlySdk" xml:space="preserve">
     <value>Csak a(z) {0} .NET SDK van telepítve.</value>
