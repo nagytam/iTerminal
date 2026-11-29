@@ -1,7 +1,7 @@
 using iConsole.Prompts;
 using iConsole.Services;
-using iTerminal.DevelopmentStudio.Model.NuGet;
-using iTerminal.DevelopmentStudio.Services.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.DevelopmentStudio.Test;
 

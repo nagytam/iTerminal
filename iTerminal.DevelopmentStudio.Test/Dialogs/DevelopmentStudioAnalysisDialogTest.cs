@@ -1,5 +1,7 @@
 using iTerminal.Core.Model.Dotnet;
 using iTerminal.Core.Services.Dotnet;
+using iTerminal.DevelopmentStudio.Workloads;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
@@ -15,7 +17,7 @@ public class DevelopmentStudioAnalysisDialogTest
 {
     private static async Task<DevelopmentStudioDialog> OpenAsync(string folder, IReadOnlyList<DevelopmentProject> items, FakeProcessRunner runner)
     {
-        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentToolchains(), new BreakpointStore(new TestDatabase()),
+        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), new BreakpointStore(new TestDatabase()),
             new MainProgramStore(), new FakeDotnetSolutionService { Sdks = [] }, TestTheme(), new CSharpLanguageServer(new FakeLanguageServer()), iConsole.Services.SyntaxHighlightingService.Default, new FakeSdkManager(), new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService())
         {
             Folder = folder,

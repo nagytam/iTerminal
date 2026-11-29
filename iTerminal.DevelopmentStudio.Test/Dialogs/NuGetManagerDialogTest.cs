@@ -1,6 +1,6 @@
 using iTerminal.DevelopmentStudio.Dialogs;
-using iTerminal.DevelopmentStudio.Model.NuGet;
-using iTerminal.DevelopmentStudio.Services.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.DevelopmentStudio.Test.Dialogs;

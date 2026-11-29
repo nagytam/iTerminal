@@ -1,10 +1,12 @@
 using iTerminal.Core.Extensions;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Commands;
 using iTerminal.DevelopmentStudio.Contributions;
 using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Services;
 using iTerminal.DevelopmentStudio.Services.Lsp;
-using iTerminal.DevelopmentStudio.Services.NuGet;
+using iTerminal.DevelopmentStudio.Workloads;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -21,7 +23,7 @@ public static class DevelopmentStudioApplicationBuilderExtension
     {
         services.AddSingleton<IDevelopmentWorkspaceScanner, DevelopmentWorkspaceScanner>();
         services.AddSingleton<IDevelopmentProcessRunner, DevelopmentProcessRunner>();
-        services.AddSingleton(_ => new DevelopmentToolchains());
+        services.AddSingleton(_ => new DevelopmentWorkloads());
         // The breakpoints are a singleton, so they survive closing the dialog.
         services.AddSingleton<BreakpointStore>();
         // The Main program is a singleton too, so the choice survives closing the dialog.

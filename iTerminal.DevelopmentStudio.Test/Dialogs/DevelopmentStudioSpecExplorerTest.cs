@@ -1,5 +1,7 @@
 using iTerminal.Core.Model.Dotnet;
 using iTerminal.Core.Services.Dotnet;
+using iTerminal.DevelopmentStudio.Workloads;
+using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
@@ -18,7 +20,7 @@ public class DevelopmentStudioSpecExplorerTest
 
     private static async Task<DevelopmentStudioDialog> OpenAsync(string folder)
     {
-        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner([]), new FakeProcessRunner(), new DevelopmentToolchains(), new BreakpointStore(new TestDatabase()),
+        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner([]), new FakeProcessRunner(), new DevelopmentWorkloads(), new BreakpointStore(new TestDatabase()),
             new MainProgramStore(), new FakeDotnetSolutionService { Sdks = [] }, TestTheme(), new CSharpLanguageServer(new FakeLanguageServer()), iConsole.Services.SyntaxHighlightingService.Default, new FakeSdkManager(), new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService())
         {
             Folder = folder,
