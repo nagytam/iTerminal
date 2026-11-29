@@ -9,9 +9,10 @@ namespace iTerminal.DevelopmentStudio.Workloads.Java;
 /// Java: Maven or Gradle for project folders (<c>pom.xml</c>, <c>build.gradle</c>). A single file is compiled with
 /// <c>javac</c> and the source root of its package on the source path, so a file that uses its package's other classes
 /// compiles; the classes go to <see cref="JavaSourceLayout.ClassesFolderName"/> under that root. A run starts the compiled
-/// class when there is one, and otherwise hands a single-file program to the source launcher (<c>java File.java</c>). No
-/// debugger is offered: the Eclipse java-debug adapter needs a jar the Development Studio does not ship, so debugging Java
-/// says so rather than failing silently.
+/// class when there is one, and otherwise hands a single-file program to the source launcher (<c>java File.java</c>). A single
+/// file is analysed with <c>javac -Xlint:all</c> and profiled with the JDK's flight recorder (JFR). Coverage is not measured
+/// (it needs a JaCoCo agent the studio does not ship), and no debugger is offered: the Eclipse java-debug adapter needs a jar
+/// the Development Studio does not ship, so debugging Java says so rather than failing silently.
 /// </summary>
 public sealed class JavaToolchain : IDevelopmentToolchain
 {
@@ -24,6 +25,9 @@ public sealed class JavaToolchain : IDevelopmentToolchain
     public string Javac { get; init; } = "javac";
 
     public string JavaRuntime { get; init; } = "java";
+
+    /// <summary>The flight recorder's reader: <c>jfr print</c> turns a recording into JSON.</summary>
+    public string Jfr { get; init; } = "jfr";
 
     /// <summary>
     /// The JDK the commands run with: its <c>bin</c> holds <c>javac</c>, <c>java</c>, and it becomes <c>JAVA_HOME</c> for Maven and
@@ -46,20 +50,43 @@ public sealed class JavaToolchain : IDevelopmentToolchain
 
     public ProcessCommand? Run(DevelopmentProject project)
     {
-        if (project.Kind == DevelopmentProjectKind.Script)
-        {
-            string root = JavaSourceLayout.RootOf(project.Path);
-            string classes = JavaSourceLayout.ClassesFolder(root);
-            string name = JavaSourceLayout.QualifiedName(project.Path);
-            return File.Exists(Path.Combine(classes, name.Replace('.', Path.DirectorySeparatorChar) + ".class"))
-                ? Command(ToolPath(JavaRuntime), ["-cp", classes, name], project.Directory)
-                : Command(ToolPath(JavaRuntime), [project.Path], project.Directory);
-        }
+        if (project.Kind == DevelopmentProjectKind.Script) return ScriptLaunch(project, []);
 
         return project.Path.EndsWith("pom.xml", StringComparison.OrdinalIgnoreCase)
             ? Command(Maven, ["-B", "-q", "exec:java"], project.Directory)
             : Command(GradleHost(project), ["run"], project.Directory);
     }
+
+    /// <summary>
+    /// <c>javac -Xlint:all</c> on a single file: the lint warnings are read as diagnostics, like the compiler's. A project has no
+    /// analysis here (its lint options belong in its build file).
+    /// </summary>
+    public ProcessCommand? Analyze(DevelopmentProject project)
+    {
+        if (project.Kind != DevelopmentProjectKind.Script) return null;
+        string root = JavaSourceLayout.RootOf(project.Path);
+        return Command(ToolPath(Javac), ["-Xlint:all", "-d", JavaSourceLayout.ClassesFolder(root), "-sourcepath", root, project.Path], project.Directory);
+    }
+
+    /// <summary>
+    /// A single file runs under the flight recorder, with the <c>profile</c> settings, and the recording is written to
+    /// <paramref name="profilePath"/> when the JVM exits. A project has none here: the recorder's option would have to reach the
+    /// JVM the build tool starts.
+    /// </summary>
+    public ProcessCommand? Profile(DevelopmentProject project, string profilePath)
+    {
+        if (project.Kind != DevelopmentProjectKind.Script) return null;
+        return ScriptLaunch(project, ["-XX:StartFlightRecording:filename=" + profilePath + ",settings=profile,dumponexit=true"]);
+    }
+
+    /// <summary>The recording's execution samples as JSON, with the stack deep enough for <see cref="JfrProfileParser"/>.</summary>
+    public ProcessCommand? ProfileSummary(DevelopmentProject project, string profilePath)
+    {
+        if (project.Kind != DevelopmentProjectKind.Script) return null;
+        return Command(ToolPath(Jfr), ["print", "--json", "--stack-depth", JfrProfileParser.StackDepth.ToString(System.Globalization.CultureInfo.InvariantCulture), "--events", "jdk.ExecutionSample", profilePath], project.Directory);
+    }
+
+    public IReadOnlyList<ProfileEntry> ParseProfile(IEnumerable<string> summaryLines) => JfrProfileParser.Parse(summaryLines);
 
     public ProcessCommand? Test(DevelopmentProject project)
     {
@@ -86,6 +113,21 @@ public sealed class JavaToolchain : IDevelopmentToolchain
     }
 
     public DebugPlan? PlanDebug(DevelopmentProject project, string? builtAssembly, bool debugTests) => null;
+
+    /// <summary>
+    /// A single file on the JVM: its compiled class when the build left one (<c>java -cp</c>), otherwise the file itself through the
+    /// source launcher. <paramref name="options"/> are the JVM's options before the class or the file.
+    /// </summary>
+    private ProcessCommand ScriptLaunch(DevelopmentProject project, IReadOnlyList<string> options)
+    {
+        string root = JavaSourceLayout.RootOf(project.Path);
+        string classes = JavaSourceLayout.ClassesFolder(root);
+        string name = JavaSourceLayout.QualifiedName(project.Path);
+        IReadOnlyList<string> target = File.Exists(Path.Combine(classes, name.Replace('.', Path.DirectorySeparatorChar) + ".class"))
+            ? ["-cp", classes, name]
+            : [project.Path];
+        return Command(ToolPath(JavaRuntime), [.. options, .. target], project.Directory);
+    }
 
     /// <summary>The project's Gradle wrapper when it has one (the usual setup), otherwise the <c>gradle</c> on the PATH.</summary>
     private string GradleHost(DevelopmentProject project)
