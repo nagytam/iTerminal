@@ -116,6 +116,7 @@ public class FilePanelFactory(
             textClipboard: textClipboard,
             microphoneCaptureFactory: microphoneCaptureFactory,
             popoverService: popoverService,
+            focusLogger: logger,
             solutionDialogFactory: solutionDialogFactory,
             contentLenses: contentLenses,
             musicFileViewerDialog: musicFileViewerDialog,
