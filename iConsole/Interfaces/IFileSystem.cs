@@ -41,6 +41,36 @@ public interface IFileSystem
     Task CreateFolderAsync(Url url);
 
     /// <summary>
+    /// Creates the folder at <paramref name="url"/>. The default ignores <paramref name="cancellationToken"/> and calls the
+    /// overload without one; a drive that can stop its request overrides this one.
+    /// </summary>
+    Task CreateFolderAsync(Url url, CancellationToken cancellationToken) => CreateFolderAsync(url);
+
+    /// <summary>
+    /// Reads the file at <paramref name="url"/>. The default ignores <paramref name="cancellationToken"/> and calls the
+    /// overload without one; a drive that can stop its request overrides this one.
+    /// </summary>
+    Task<IMemoryFile?> ReadFileAsync(Url url, CancellationToken cancellationToken) => ReadFileAsync(url);
+
+    /// <summary>
+    /// Writes <paramref name="inputStream"/> to <paramref name="url"/>. The default ignores <paramref name="cancellationToken"/>
+    /// and calls the overload without one; a drive that can stop its request overrides this one.
+    /// </summary>
+    Task WriteFileAsync(Url url, MemoryStream inputStream, CancellationToken cancellationToken) => WriteFileAsync(url, inputStream);
+
+    /// <summary>
+    /// Moves the entry at <paramref name="sourceUrl"/> to <paramref name="targetUrl"/>. The default ignores
+    /// <paramref name="cancellationToken"/> and calls the overload without one; a drive that can stop its request overrides this one.
+    /// </summary>
+    Task MoveAsync(Url sourceUrl, Url targetUrl, bool overwrite, CancellationToken cancellationToken) => MoveAsync(sourceUrl, targetUrl, overwrite);
+
+    /// <summary>
+    /// Copies the entry at <paramref name="sourceUrl"/> to <paramref name="targetUrl"/>. The default ignores
+    /// <paramref name="cancellationToken"/> and calls the overload without one; a drive that can stop its request overrides this one.
+    /// </summary>
+    Task CopyAsync(Url sourceUrl, Url targetUrl, bool overwrite, CancellationToken cancellationToken) => CopyAsync(sourceUrl, targetUrl, overwrite);
+
+    /// <summary>
     /// Streams the content of the entry at <paramref name="url"/> into <paramref name="destination"/>,
     /// reporting cumulative bytes copied via <paramref name="progress"/> when supplied.
     /// </summary>

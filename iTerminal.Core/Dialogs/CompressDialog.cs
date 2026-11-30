@@ -635,7 +635,7 @@ public class CompressDialog : FormDialog, ITransientOverlayHost
                 var archiveUrl = new Url(dialog.ArchivePath);
                 if (archiveUrl.ContainerType != ContainerType.FileSystem)
                 {
-                    dialog.BeginReplaceCheck(Task.Run(() => ResolveFileSystem(archiveUrl).ExistsFile(archiveUrl)), dialog.ArchivePath, proceed);
+                    dialog.BeginReplaceCheck(Task.Run(async () => await ResolveFileSystem(archiveUrl).ExistsFileAsync(archiveUrl, CancellationToken.None)), dialog.ArchivePath, proceed);
                     return;
                 }
 

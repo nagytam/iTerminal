@@ -80,7 +80,7 @@ public class FilePluginDispatchTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(url)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new Mock<IContentModelService>();
         service.Setup(s => s.FocusedFileUrl).Returns(url);
         service.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);

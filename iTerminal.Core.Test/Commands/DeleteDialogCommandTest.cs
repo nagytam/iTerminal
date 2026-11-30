@@ -76,8 +76,9 @@ public class DeleteDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         contentModel.Setup(m => m.ExistsFolder(fileUrl)).Returns(false);
-
+        contentModel.Setup(m => m.ExistsFolderAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -100,8 +101,9 @@ public class DeleteDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(folderUrl)).Returns(false);
+        contentModel.Setup(m => m.ExistsFileAsync(folderUrl, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         contentModel.Setup(m => m.ExistsFolder(folderUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFolderAsync(folderUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -160,8 +162,9 @@ public class DeleteDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(url)).Returns(false);
+        contentModel.Setup(m => m.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         contentModel.Setup(m => m.ExistsFolder(url)).Returns(false);
-
+        contentModel.Setup(m => m.ExistsFolderAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 

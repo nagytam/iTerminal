@@ -21,6 +21,7 @@ public class ScanWithDefenderCommandTest
         var model = new Mock<IContentModel>();
         model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         model.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new Mock<IContentModelService>();
         service.Setup(s => s.GetFocusedModel()).Returns(model.Object);
         var notes = new Mock<INotificationService>();

@@ -159,6 +159,7 @@ public class ContentModelSmbDriveTest
         var smbFileSystemService = new Mock<ISmbFileSystemService>();
         var url = new Url("smb://user@host/Share/a.txt");
         smbFileSystemService.Setup(s => s.ExistsFile(url)).Returns(true);
+        smbFileSystemService.Setup(s => s.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var model = CreateModel(smbFileSystemService);
 
         Assert.IsTrue(model.ExistsFile(url));

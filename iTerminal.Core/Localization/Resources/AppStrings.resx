@@ -789,6 +789,9 @@
     <value>Change the computer name, workgroup, environment variables and time zone.</value>
     <comment>Change the computer name, workgroup, environment variables and time zone.</comment>
   </data>
+  <data name="CmdDesc.20dbaaf7" xml:space="preserve">
+    <value>Step the playing track back five seconds from either music panel.</value>
+  </data>
   <data name="CmdDesc.247f4ead" xml:space="preserve">
     <value>Save the program and return to the list.</value>
   </data>
@@ -802,6 +805,9 @@
   <data name="CmdDesc.251ba63d" xml:space="preserve">
     <value>Show two files side by side with their differences: the cursor file against the other panel's, or two marked files.</value>
     <comment>Show two files side by side with their differences: the cursor file against the other panel's, or two marked files.</comment>
+  </data>
+  <data name="CmdDesc.25295238" xml:space="preserve">
+    <value>Step the playing track forward five seconds from either music panel.</value>
   </data>
   <data name="CmdDesc.26098a96" xml:space="preserve">
     <value>Open the password manager: every saved network, mail and service password.</value>
@@ -873,6 +879,9 @@
   </data>
   <data name="CmdDesc.3e40361b" xml:space="preserve">
     <value>Mark or unmark the rows matching the pattern.</value>
+  </data>
+  <data name="CmdDesc.3f97cc16" xml:space="preserve">
+    <value>Play the next track in the playing queue from either music panel.</value>
   </data>
   <data name="CmdDesc.3fb63d44" xml:space="preserve">
     <value>Open the BitTorrent manager: download magnet links and .torrent files, pause, resume and remove them.</value>
@@ -1162,6 +1171,9 @@
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Manage local users, groups, passwords and group membership.</value>
   </data>
+  <data name="CmdDesc.9855061f" xml:space="preserve">
+    <value>Stop playback from either music panel.</value>
+  </data>
   <data name="CmdDesc.9ba1a714" xml:space="preserve">
     <value>Score this machine's CPU, memory, disk, network and timer latency, with an overall score. Only reads; never writes to disk.</value>
     <comment>Score this machine's CPU, memory, disk, network and timer latency, with an overall score. Only reads; never writes to disk.</comment>
@@ -1231,6 +1243,9 @@
     <value>Move the cursor one column right within its row.</value>
     <comment>Move the cursor one column right within its row.</comment>
   </data>
+  <data name="CmdDesc.bc754f8d" xml:space="preserve">
+    <value>Cycle the repeat mode of the playing queue from either music panel.</value>
+  </data>
   <data name="CmdDesc.bcd8375e" xml:space="preserve">
     <value>Pull the current branch's upstream and rebase the local commits onto it (the panel's folder is a git working tree).</value>
     <comment>Pull the current branch's upstream and rebase the local commits onto it (the panel's folder is a git working tree).</comment>
@@ -1270,6 +1285,9 @@
   <data name="CmdDesc.c821bfe7" xml:space="preserve">
     <value>Unpack the marked archives, or the one under the cursor, into a folder.</value>
     <comment>Unpack the marked archives, or the one under the cursor, into a folder.</comment>
+  </data>
+  <data name="CmdDesc.c9d3ae34" xml:space="preserve">
+    <value>Turn shuffle on or off for the playing queue from either music panel.</value>
   </data>
   <data name="CmdDesc.cb195d52" xml:space="preserve">
     <value>Filter the panel and close.</value>
@@ -1414,6 +1432,9 @@
     <value>View, add, change and delete environment variables for this session, the user or the machine.</value>
     <comment>View, add, change and delete environment variables for this session, the user or the machine.</comment>
   </data>
+  <data name="CmdDesc.f8b103b1" xml:space="preserve">
+    <value>Play the previous track in the playing queue from either music panel.</value>
+  </data>
   <data name="CmdDesc.f9bca138" xml:space="preserve">
     <value>Show the folder of the focused panel in the other panel too.</value>
   </data>
@@ -1545,6 +1566,9 @@
   <data name="CmdTitle.3064d79a" xml:space="preserve">
     <value>Rename</value>
   </data>
+  <data name="CmdTitle.317cb3a7" xml:space="preserve">
+    <value>Shuffle</value>
+  </data>
   <data name="CmdTitle.31e392d1" xml:space="preserve">
     <value>Apply</value>
   </data>
@@ -1644,6 +1668,9 @@
   <data name="CmdTitle.50328128" xml:space="preserve">
     <value>Full-screen command log</value>
   </data>
+  <data name="CmdTitle.50f181e3" xml:space="preserve">
+    <value>Rewind 5 seconds</value>
+  </data>
   <data name="CmdTitle.51ab858b" xml:space="preserve">
     <value>Unmark by pattern</value>
   </data>
@@ -1685,6 +1712,9 @@
   </data>
   <data name="CmdTitle.5efb77ca" xml:space="preserve">
     <value>Scan with Microsoft Defender</value>
+  </data>
+  <data name="CmdTitle.5fa76468" xml:space="preserve">
+    <value>Forward 5 seconds</value>
   </data>
   <data name="CmdTitle.62b2e1b1" xml:space="preserve">
     <value>Bluetooth devices</value>
@@ -1823,6 +1853,9 @@
   </data>
   <data name="CmdTitle.913f7d42" xml:space="preserve">
     <value>Process manager</value>
+  </data>
+  <data name="CmdTitle.935f1390" xml:space="preserve">
+    <value>Repeat mode</value>
   </data>
   <data name="CmdTitle.93a5927c" xml:space="preserve">
     <value>Add evidence</value>
@@ -1974,6 +2007,9 @@
   <data name="CmdTitle.c387cb05" xml:space="preserve">
     <value>Runtime Dependencies</value>
   </data>
+  <data name="CmdTitle.c50a886d" xml:space="preserve">
+    <value>Previous track</value>
+  </data>
   <data name="CmdTitle.c5644bc8" xml:space="preserve">
     <value>Invert marks</value>
   </data>
@@ -1991,6 +2027,9 @@
   </data>
   <data name="CmdTitle.c8f53f58" xml:space="preserve">
     <value>Delete Favourite</value>
+  </data>
+  <data name="CmdTitle.cae7d57b" xml:space="preserve">
+    <value>Stop</value>
   </data>
   <data name="CmdTitle.cdcd3bc6" xml:space="preserve">
     <value>Mark down</value>
@@ -2119,6 +2158,9 @@
   </data>
   <data name="CmdTitle.f8cd7419" xml:space="preserve">
     <value>Plugin manager…</value>
+  </data>
+  <data name="CmdTitle.f930a5df" xml:space="preserve">
+    <value>Next track</value>
   </data>
   <data name="CmdTitle.fa7d4143" xml:space="preserve">
     <value>Open or play</value>
@@ -8619,6 +8661,12 @@
   <data name="Music.HeaderFiltered" xml:space="preserve">
     <value>Playlist "{0}" ({1} of {2})</value>
   </data>
+  <data name="Music.LoadFailed" xml:space="preserve">
+    <value>Could not load {0}: {1}</value>
+  </data>
+  <data name="Music.Loaded" xml:space="preserve">
+    <value>Loaded {0}: {1} tracks in the queue</value>
+  </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Louder (+5)</value>
   </data>
@@ -8660,6 +8708,9 @@
   </data>
   <data name="Music.Playing" xml:space="preserve">
     <value>Playing {0}</value>
+  </data>
+  <data name="Music.PlaylistsFolder" xml:space="preserve">
+    <value>[Playlists]</value>
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Previous track</value>
@@ -8705,6 +8756,15 @@
   </data>
   <data name="Music.Rewind" xml:space="preserve">
     <value>Rewind 5s</value>
+  </data>
+  <data name="Music.SaveFailed" xml:space="preserve">
+    <value>Could not save the playlist: {0}</value>
+  </data>
+  <data name="Music.SaveQueue" xml:space="preserve">
+    <value>Save the queue as a playlist</value>
+  </data>
+  <data name="Music.Saved" xml:space="preserve">
+    <value>Saved the queue as {0}</value>
   </data>
   <data name="Music.SetTo" xml:space="preserve">
     <value>Set to {0}%</value>

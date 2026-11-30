@@ -73,6 +73,7 @@ public class MenuShortcutTest
         {
             var contentModel = new Mock<IContentModel>();
             contentModel.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
+            contentModel.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
             var contentModelService = new Mock<IContentModelService>();
             contentModelService.Setup(s => s.FocusedFileUrl).Returns(new Url(path));
             contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);

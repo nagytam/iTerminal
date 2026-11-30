@@ -31,6 +31,9 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
     /// </summary>
     private readonly HashSet<string> _selectedKeys = new(StringComparer.Ordinal);
 
+    /// <summary>The library's track count when the listing was last built; a change means new rows to show.</summary>
+    private int _listedTrackCount = -1;
+
     public ContentModelMusicCatalog(
         string name,
         ISettingsService? settingsService,
@@ -170,10 +173,24 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
 
     /// <summary>
     /// A scan publishes nothing through <c>LibraryChanged</c> until it has finished, so without this
-    /// the header and footer would sit at their first value for the whole scan. The service
-    /// rate-limits the event, so repainting here costs a few frames a second.
+    /// the header and footer would sit at their first value for the whole scan, and rows indexed
+    /// mid-scan would not reach the panel. The service rate-limits the event. The listing is rebuilt
+    /// only when the library has gained tracks since it was last built; a report that adds none
+    /// repaints the header and footer, which read the progress at draw time. Rebuilding on every
+    /// report copied and regrouped the whole library, which a scan of a large folder reports many
+    /// times a second.
     /// </summary>
-    private void OnIndexingProgressChanged(object? sender, MusicIndexingProgress progress) => Refresh();
+    private void OnIndexingProgressChanged(object? sender, MusicIndexingProgress progress)
+    {
+        if (_libraryService.TrackCount != _listedTrackCount)
+        {
+            Refresh();
+        }
+        else
+        {
+            Update();
+        }
+    }
 
     /// <summary>
     /// Rebuilds the listing. <paramref name="forceRefresh"/> — Ctrl+R in the panel — means "re-index
@@ -187,6 +204,7 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
             StartReindex();
         }
 
+        _listedTrackCount = _libraryService.TrackCount;
         List<IEntry> entries = [];
         if (IsSearching)
         {
@@ -221,7 +239,7 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
     private void BuildArtistEntries(List<IEntry> entries)
     {
         foreach (var group in _libraryService.Entries
-            .GroupBy(entry => string.IsNullOrWhiteSpace(entry.Artist) ? "Unknown artist" : entry.Artist, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(entry => string.IsNullOrWhiteSpace(entry.Artist) ? MusicLibraryEntry.UnknownArtist : entry.Artist, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
         {
             var albumCount = group
@@ -246,7 +264,7 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
 
         var tracks = EntriesOfArtist(artist);
         foreach (var group in tracks
-            .GroupBy(entry => string.IsNullOrWhiteSpace(entry.Album) ? "Unknown album" : entry.Album, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(entry => string.IsNullOrWhiteSpace(entry.Album) ? MusicLibraryEntry.UnknownAlbum : entry.Album, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
         {
             var album = new MusicSearchResult(MusicSearchResultKind.Album, artist, group.Key, null, group.Count());
@@ -264,9 +282,11 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
     {
         AddParentEntry(entries);
 
+        // Path order, the order the queue takes an album in: the file names of a ripped album carry its track order,
+        // which a title sort does not (the library keeps no track number).
         foreach (var entry in EntriesOfArtist(artist)
             .Where(candidate => AlbumMatches(candidate, album))
-            .OrderBy(candidate => candidate.Title, StringComparer.OrdinalIgnoreCase))
+            .OrderBy(candidate => candidate.Path, StringComparer.OrdinalIgnoreCase))
         {
             entries.Add(CreateTrackEntry(entry.ToTrack(), album));
         }
@@ -323,14 +343,10 @@ public sealed class ContentModelMusicCatalog : ContentModelMusicBase
         [.. _libraryService.Entries.Where(entry => ArtistMatches(entry, artist))];
 
     private static bool ArtistMatches(MusicLibraryEntry entry, string artist) =>
-        string.IsNullOrWhiteSpace(entry.Artist)
-            ? string.Equals(artist, "Unknown artist", StringComparison.OrdinalIgnoreCase)
-            : string.Equals(entry.Artist, artist, StringComparison.OrdinalIgnoreCase);
+        string.Equals(string.IsNullOrWhiteSpace(entry.Artist) ? MusicLibraryEntry.UnknownArtist : entry.Artist, artist, StringComparison.OrdinalIgnoreCase);
 
     private static bool AlbumMatches(MusicLibraryEntry entry, string album) =>
-        string.IsNullOrWhiteSpace(entry.Album)
-            ? string.Equals(album, "Unknown album", StringComparison.OrdinalIgnoreCase)
-            : string.Equals(entry.Album, album, StringComparison.OrdinalIgnoreCase);
+        string.Equals(string.IsNullOrWhiteSpace(entry.Album) ? MusicLibraryEntry.UnknownAlbum : entry.Album, album, StringComparison.OrdinalIgnoreCase);
 
     public override void Activate(IEntry entry)
     {

@@ -110,6 +110,7 @@ public class CompressTaskTest
         // GZIP replaces its archive, so the old one is never brought down: only the new file goes up.
         var drive = new Mock<IFileSystem>();
         drive.Setup(d => d.ExistsFile(It.IsAny<Url>())).Returns(true);
+        drive.Setup(d => d.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         drive.Setup(d => d.StreamToAsync(It.IsAny<Url>(), It.IsAny<Stream>(), It.IsAny<IProgress<long>?>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         var uploaded = new MemoryStream();

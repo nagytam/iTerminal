@@ -54,7 +54,7 @@ public sealed class CompressTask(
                 Directory.CreateDirectory(workFolder);
                 workPath = Path.Combine(workFolder, archiveName);
                 // A format that replaces its target (GZIP, BZIP2, XZ, TAR.XZ) writes a new file: nothing to fetch.
-                if (options.Format.AddsToExisting && target.ExistsFile(archiveUrl))
+                if (options.Format.AddsToExisting && await target.ExistsFileAsync(archiveUrl, CancellationToken))
                 {
                     Description = string.Join(Environment.NewLine, UiText.Get("Task.Compress", "Compress"), archiveName, UiText.Get("Task.FetchingArchiveToAdd", "fetching the archive to add to…"));
                     await using var download = new FileStream(workPath, FileMode.Create, FileAccess.Write);

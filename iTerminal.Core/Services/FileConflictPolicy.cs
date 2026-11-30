@@ -11,7 +11,7 @@ namespace iTerminal.Core.Services;
 /// </summary>
 public static class FileConflictPolicy
 {
-    public static FileConflictDecision? Decide(FileConflictChoice choice, Url sourceUrl, Url targetUrl, Func<Url, bool> exists)
+    public static async Task<FileConflictDecision?> DecideAsync(FileConflictChoice choice, Url sourceUrl, Url targetUrl, Func<Url, CancellationToken, Task<bool>> exists, CancellationToken cancellationToken)
     {
         switch (choice)
         {
@@ -20,7 +20,7 @@ public static class FileConflictPolicy
             case FileConflictChoice.Skip:
                 return new FileConflictDecision(Skip: true, targetUrl, Replace: false);
             case FileConflictChoice.Rename:
-                return new FileConflictDecision(Skip: false, RenamedTarget(targetUrl, exists), Replace: false);
+                return new FileConflictDecision(Skip: false, await RenamedTargetAsync(targetUrl, exists, cancellationToken), Replace: false);
             case FileConflictChoice.KeepNewer:
             {
                 var source = ModifiedOf(sourceUrl);
@@ -51,7 +51,7 @@ public static class FileConflictPolicy
     }
 
     /// <summary>Explorer-style free name beside the target: "a.txt" → "a (2).txt", "a (3).txt", ...</summary>
-    public static Url RenamedTarget(Url targetUrl, Func<Url, bool> exists)
+    public static async Task<Url> RenamedTargetAsync(Url targetUrl, Func<Url, CancellationToken, Task<bool>> exists, CancellationToken cancellationToken)
     {
         var name = targetUrl.Name;
         var parent = targetUrl.FullUrl[..(targetUrl.FullUrl.Length - name.Length)];
@@ -61,7 +61,7 @@ public static class FileConflictPolicy
         while (true)
         {
             var candidate = new Url(parent + $"{stem} ({number}){extension}");
-            if (!exists(candidate))
+            if (!await exists(candidate, cancellationToken))
             {
                 return candidate;
             }

@@ -12,6 +12,15 @@ namespace iTerminal.Core.Data.Music;
 /// </summary>
 public class MusicLibraryEntry
 {
+    /// <summary>
+    /// The name the catalog gives the entries with no artist tag. Search results carry the same name, so
+    /// expanding one has to find the untagged entries again.
+    /// </summary>
+    public const string UnknownArtist = "Unknown artist";
+
+    /// <summary>The name the catalog gives the entries with no album tag.</summary>
+    public const string UnknownAlbum = "Unknown album";
+
     /// <summary>Full path of the file. The primary key: one row per file on disk.</summary>
     public string Path { get; set; } = string.Empty;
 

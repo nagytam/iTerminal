@@ -748,7 +748,7 @@ public partial class AiPanelTools(
             Url destination = new(UrlPath.Child(targetFolder.FullUrl, name, url.PathType == PathType.Folder));
             try
             {
-                if (target.ExistsFile(destination) || target.ExistsFolder(destination))
+                if (await target.EntryExistsAsync(destination, CancellationToken.None))
                 {
                     failed.Add($"{name}: already exists in the target");
                     continue;
@@ -806,7 +806,7 @@ public partial class AiPanelTools(
         Url destination = new(UrlPath.Child(parent, newName, source.PathType == PathType.Folder));
         try
         {
-            if (model.ExistsFile(destination) || model.ExistsFolder(destination))
+            if (await model.EntryExistsAsync(destination, CancellationToken.None))
             {
                 return $"Error: '{newName}' already exists.";
             }

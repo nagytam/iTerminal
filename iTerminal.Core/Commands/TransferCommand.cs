@@ -163,7 +163,7 @@ public abstract class TransferCommand(
             var folderUrl = targetFolder.FullUrl.EndsWith('/') || targetFolder.FullUrl.EndsWith('\\')
                 ? targetFolder
                 : new Url(targetFolder.FullUrl + "/");
-            if (!target.ExistsFolder(folderUrl))
+            if (!await target.ExistsFolderAsync(folderUrl, CancellationToken.None))
             {
                 await target.CreateFolderAsync(folderUrl);
             }
@@ -235,7 +235,7 @@ public abstract class TransferCommand(
             var folderUrl = targetFolder.FullUrl.EndsWith('/') || targetFolder.FullUrl.EndsWith('\\')
                 ? targetFolder
                 : new Url(targetFolder.FullUrl + "/");
-            if (!target.ExistsFolder(folderUrl))
+            if (!await target.ExistsFolderAsync(folderUrl, CancellationToken.None))
             {
                 await target.CreateFolderAsync(folderUrl);
             }

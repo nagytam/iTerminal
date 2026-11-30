@@ -11,7 +11,7 @@ public class FileConflictResolverTest
     private static readonly Url Source = new("/tmp/conflict-resolver/src.txt");
     private static readonly Url Target = new("/tmp/conflict-resolver/dst.txt");
 
-    private static bool NothingExists(Url _) => false;
+    private static Task<bool> NothingExists(Url _, CancellationToken _c) => Task.FromResult(false);
 
     private static async Task<T> ThrowsAsync<T>(Func<Task> action) where T : Exception
     {

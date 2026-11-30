@@ -25,7 +25,7 @@ public sealed class FileConflictResolver(FileConflictMode mode, IConflictPromptS
     /// tells whether a candidate name is taken. Throws for <see cref="FileConflictMode.Legacy"/>
     /// (the error paste has always given) and for a Cancel answer.
     /// </summary>
-    public async Task<FileConflictDecision> DecideAsync(Url sourceUrl, Url targetUrl, Func<Url, bool> exists, CancellationToken cancellationToken)
+    public async Task<FileConflictDecision> DecideAsync(Url sourceUrl, Url targetUrl, Func<Url, CancellationToken, Task<bool>> exists, CancellationToken cancellationToken)
     {
         if (mode == FileConflictMode.Legacy)
         {
@@ -65,7 +65,7 @@ public sealed class FileConflictResolver(FileConflictMode mode, IConflictPromptS
                     throw new OperationCanceledException("Cancelled at a file conflict.");
                 }
 
-                var decision = FileConflictPolicy.Decide(choice, sourceUrl, targetUrl, exists);
+                var decision = await FileConflictPolicy.DecideAsync(choice, sourceUrl, targetUrl, exists, cancellationToken);
                 if (decision is not null)
                 {
                     return decision;

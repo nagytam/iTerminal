@@ -115,7 +115,7 @@ public partial class AiPanelTools
         string finalName = chosen.ApplyExtension(archiveName);
         Url archiveUrl = new(UrlPath.Child(folderModel.Url.FullUrl, finalName, isFolder: false));
         IFileSystem archiveSystem = fileSystemResolver.Resolve(archiveUrl, folderModel, "Compress");
-        bool archiveExists = archiveSystem.ExistsFile(archiveUrl);
+        bool archiveExists = await archiveSystem.ExistsFileAsync(archiveUrl, CancellationToken.None);
         if (archiveExists && !addToExisting)
         {
             return $"Error: {finalName} already exists; choose another name or pass addToExisting=true.";
@@ -140,7 +140,7 @@ public partial class AiPanelTools
             return refusal;
         }
 
-        if (!archiveExists && archiveSystem.ExistsFile(archiveUrl))
+        if (!archiveExists && await archiveSystem.ExistsFileAsync(archiveUrl, CancellationToken.None))
         {
             return $"Error: {finalName} appeared while approval was pending; nothing was compressed. Review the plan again.";
         }

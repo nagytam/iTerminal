@@ -257,6 +257,7 @@ public class EditorBasicsTest
             byte[]? written = null;
             Mock<IContentModel> model = new();
             model.Setup(m => m.ExistsFile(url)).Returns(true);
+            model.Setup(m => m.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
             model.Setup(m => m.ReadFileAsync(url)).ReturnsAsync(file.Object);
             model.Setup(m => m.WriteFileAsync(url, It.IsAny<MemoryStream>()))
                 .Callback<Url, MemoryStream>((_, s) => written = s.ToArray())
@@ -290,6 +291,7 @@ public class EditorBasicsTest
         byte[]? written = null;
         Mock<IContentModel> model = new();
         model.Setup(m => m.ExistsFile(url)).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         model.Setup(m => m.ReadFileAsync(url)).ReturnsAsync(file.Object);
         model.Setup(m => m.WriteFileAsync(url, It.IsAny<MemoryStream>()))
             .Callback<Url, MemoryStream>((_, s) => written = s.ToArray())

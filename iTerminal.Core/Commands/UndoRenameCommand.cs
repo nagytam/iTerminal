@@ -50,7 +50,7 @@ public class UndoRenameCommand(
         {
             try
             {
-                if (IsSafeToUndo(rename) && await MoveBackAsync(rename))
+                if (await IsSafeToUndoAsync(rename) && await MoveBackAsync(rename))
                 {
                     putBack++;
                 }
@@ -77,13 +77,13 @@ public class UndoRenameCommand(
     {
         try
         {
-            if (!Exists(rename.Model, rename.Target))
+            if (!await rename.Model.EntryExistsAsync(rename.Target, CancellationToken.None))
             {
                 Say(UiText.Get("Undo.RenameGone", "The entry is no longer there, so there is nothing to put back."), NotificationSeverity.Warning);
                 return;
             }
 
-            if (Exists(rename.Model, rename.Source))
+            if (await rename.Model.EntryExistsAsync(rename.Source, CancellationToken.None))
             {
                 Say(UiText.Get("Undo.RenameNameTaken", "The old name is taken now, so it was not put back."), NotificationSeverity.Warning);
                 return;
@@ -98,8 +98,8 @@ public class UndoRenameCommand(
         }
     }
 
-    private static bool IsSafeToUndo(RenameUndoService.Rename rename) =>
-        Exists(rename.Model, rename.Target) && !Exists(rename.Model, rename.Source);
+    private static async Task<bool> IsSafeToUndoAsync(RenameUndoService.Rename rename) =>
+        await rename.Model.EntryExistsAsync(rename.Target, CancellationToken.None) && !await rename.Model.EntryExistsAsync(rename.Source, CancellationToken.None);
 
     private static async Task<bool> MoveBackAsync(RenameUndoService.Rename rename)
     {
@@ -107,8 +107,6 @@ public class UndoRenameCommand(
         return true;
     }
 
-    private static bool Exists(iConsole.Interfaces.IContentModel model, Url url) =>
-        model.ExistsFile(url) || model.ExistsFolder(url);
 
     private void Say(string message, NotificationSeverity severity) =>
         notificationService?.Notify(UiText.Get("Undo.RenameTitle", "Undo rename or move"), message, severity);

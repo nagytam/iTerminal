@@ -367,7 +367,7 @@ public partial class AiPanelTools
         try
         {
             Url target = new(UrlPath.Child(model.Url.FullUrl, name, isFolder: false));
-            if (model.ExistsFile(target) || model.ExistsFolder(target))
+            if (await model.EntryExistsAsync(target, CancellationToken.None))
             {
                 return $"Error: '{name}' already exists.";
             }
@@ -441,7 +441,7 @@ public partial class AiPanelTools
             // A change of case only (Report.txt to report.txt) finds the entry itself on a case-insensitive file system, so
             // it is not a clash. Where a different entry already has the name, the move itself refuses to overwrite it.
             bool caseOnly = string.Equals(oldName, newName, StringComparison.OrdinalIgnoreCase);
-            if (!caseOnly && (model.ExistsFile(destination) || model.ExistsFolder(destination)))
+            if (!caseOnly && await model.EntryExistsAsync(destination, CancellationToken.None))
             {
                 skipped.Add($"{oldName}: '{newName}' already exists");
                 continue;
@@ -519,11 +519,11 @@ public partial class AiPanelTools
             string name = FocusedEntry.NameOf(step.Source);
             try
             {
-                if (!step.Model.ExistsFile(step.Target) && !step.Model.ExistsFolder(step.Target))
+                if (!await step.Model.EntryExistsAsync(step.Target, CancellationToken.None))
                 {
                     failed.Add($"{name}: the renamed entry is gone");
                 }
-                else if (step.Model.ExistsFile(step.Source) || step.Model.ExistsFolder(step.Source))
+                else if (await step.Model.EntryExistsAsync(step.Source, CancellationToken.None))
                 {
                     failed.Add($"{name}: the old name is taken");
                 }

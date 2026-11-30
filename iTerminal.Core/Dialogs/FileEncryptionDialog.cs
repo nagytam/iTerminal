@@ -337,7 +337,7 @@ public class FileEncryptionDialog : FormDialog
                     var url = new Url(source);
                     if (DeleteDialog.CanRecycle(url))
                     {
-                        if (_fileSystem.DeleteFile(url, moveToRecycleBin: true))
+                        if (await _fileSystem.DeleteFileAsync(url, moveToRecycleBin: true, CancellationToken.None))
                         {
                             deleted++;
                         }

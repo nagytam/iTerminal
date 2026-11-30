@@ -48,7 +48,7 @@ public class NavigateToFolderCommand(
                 }
                 else
                 {
-                    if (contentModel.ExistsFolder(entry.Url))
+                    if (await contentModel.ExistsFolderAsync(entry.Url, CancellationToken.None))
                     {
                         var url = entry.FullName;
                         if (!url.EndsWith(Path.DirectorySeparatorChar))

@@ -98,6 +98,7 @@ public class OfficeVariantPreviewTest
         memory.Setup(m => m.Content).Returns([0x50, 0x4B, 0x03, 0x04]);
         Mock<IFileSystem> drive = new();
         drive.Setup(f => f.ExistsFile(It.IsAny<Url>())).Returns(true);
+        drive.Setup(f => f.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         drive.Setup(f => f.ReadFileAsync(It.IsAny<Url>())).ReturnsAsync(memory.Object);
 
         var entry = new VirtualDriveEntry(new Url("smb://host/Share/" + fileName), fileName) { Size = 8 };

@@ -18,7 +18,11 @@ public class UndoRenameCommandTest
     {
         Mock<IContentModel> model = new();
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == Target.FullUrl))).Returns(targetExists);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(targetExists);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(targetExists);
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == Source.FullUrl))).Returns(sourceTaken);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == Source.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(sourceTaken);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == Source.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(sourceTaken);
         model.Setup(m => m.MoveAsync(It.IsAny<Url>(), It.IsAny<Url>(), It.IsAny<bool>())).Returns(Task.CompletedTask);
         return (model, new Mock<INotificationService>());
     }
@@ -108,6 +112,8 @@ public class UndoRenameCommandTest
         foreach (var pair in new[] { a, b, c })
         {
             model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == pair.Target.FullUrl))).Returns(true);
+            model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == pair.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == pair.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         }
 
         List<string> movedFrom = [];
@@ -135,8 +141,14 @@ public class UndoRenameCommandTest
         var (gone, taken, fine) = (Pair("gone"), Pair("taken"), Pair("fine"));
         Mock<IContentModel> model = new();
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == taken.Target.FullUrl))).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == taken.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == taken.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == taken.Source.FullUrl))).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == taken.Source.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == taken.Source.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == fine.Target.FullUrl))).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == fine.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == fine.Target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         model.Setup(m => m.MoveAsync(It.IsAny<Url>(), It.IsAny<Url>(), false)).Returns(Task.CompletedTask);
         Mock<INotificationService> notifications = new();
         undo.RememberBatch(model.Object, [gone, taken, fine]);

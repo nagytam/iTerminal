@@ -37,8 +37,11 @@ public class MusicFileViewerDialog : Dialog
     /// <summary>Rows above the tag list: path, artist, title, album, format, and the section band.</summary>
     private const int HeaderRows = 6;
 
-    /// <summary>Rows below the tag list: the section band, the transport line, the levels line and the hints.</summary>
-    private const int PlayerRows = 4;
+    /// <summary>Rows below the tag list: the section band, the transport line, the levels line and up to two rows of hints.</summary>
+    private const int PlayerRows = 5;
+
+    /// <summary>The key hints wrap onto this many rows; a hint that still does not fit is cut at the last row's edge.</summary>
+    private const int HintRows = 2;
 
     private readonly IMusicPlayerService _player;
     private readonly IAudioDeviceService _deviceService;
@@ -505,14 +508,54 @@ public class MusicFileViewerDialog : Dialog
 
         WriteLine(buffer, x, y + 2, w, levels, foreground, colorScheme.Background);
 
-        WriteLine(
-            buffer,
-            x,
-            y + 3,
-            w,
-            KeyHints,
-            colorScheme.Foreground,
-            colorScheme.Background);
+        var hintLines = WrapWords(KeyHints, w, HintRows);
+        for (var line = 0; line < HintRows; line++)
+        {
+            WriteLine(buffer, x, y + 3 + line, w, line < hintLines.Count ? hintLines[line] : string.Empty, colorScheme.Foreground, colorScheme.Background);
+        }
+    }
+
+    /// <summary>
+    /// Breaks <paramref name="text"/> at spaces into at most <paramref name="maxLines"/> lines of at most <paramref name="width"/>
+    /// cells. A word is never split across lines, so "Esc:close" is either whole on a line or on the next one. A word longer than
+    /// a line is cut to the width, which is what <see cref="WriteLine"/> would do anyway.
+    /// </summary>
+    internal static List<string> WrapWords(string text, int width, int maxLines)
+    {
+        List<string> lines = [];
+        if (width <= 0 || maxLines <= 0)
+        {
+            return lines;
+        }
+
+        var current = new System.Text.StringBuilder();
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = current.Length == 0 ? word : current + " " + word;
+            if (candidate.Length <= width)
+            {
+                current.Clear().Append(candidate);
+                continue;
+            }
+
+            if (current.Length > 0)
+            {
+                lines.Add(current.ToString());
+                if (lines.Count == maxLines)
+                {
+                    return lines;
+                }
+            }
+
+            current.Clear().Append(word.Length > width ? word[..width] : word);
+        }
+
+        if (current.Length > 0 && lines.Count < maxLines)
+        {
+            lines.Add(current.ToString());
+        }
+
+        return lines;
     }
 
     internal static string KeyHints => iConsole.Localization.UiText.Get("Hints.MusicViewer", " Space:play/pause Enter:from start s:stop ←/→:seek Shift+←/→:seek further +/-:volume e:tags Esc:close");

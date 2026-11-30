@@ -30,6 +30,21 @@ public sealed class PlaylistService : IPlaylistService
 
     public string LastPlaylistPath => Path.Combine(_playlistDirectory, LastPlaylistFileName);
 
+    public string PlaylistDirectory => _playlistDirectory;
+
+    public IReadOnlyList<string> ListPlaylists()
+    {
+        if (!Directory.Exists(_playlistDirectory))
+        {
+            return [];
+        }
+
+        return [.. Directory.EnumerateFiles(_playlistDirectory)
+            .Where(IsPlaylistFile)
+            .Where(path => !string.Equals(Path.GetFileName(path), LastPlaylistFileName, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(path => File.GetLastWriteTimeUtc(path))];
+    }
+
     public bool IsPlaylistFile(string path) =>
         !string.IsNullOrEmpty(path) && PlaylistExtensions.Contains(Path.GetExtension(path));
 

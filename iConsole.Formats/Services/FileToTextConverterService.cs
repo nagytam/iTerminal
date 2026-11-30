@@ -230,7 +230,7 @@ public class FileToTextConverterService : IFileToTextConverterService
 
     public async Task<IReadOnlyList<string>> BuildDisassemblyAsync(Url? url, IFileSystem fileSystem, CancellationToken cancellationToken)
     {
-        if (url is null || !HasDisassembly(url) || !fileSystem.ExistsFile(url))
+        if (url is null || !HasDisassembly(url) || !await fileSystem.ExistsFileAsync(url, cancellationToken))
         {
             return [];
         }
@@ -251,7 +251,7 @@ public class FileToTextConverterService : IFileToTextConverterService
 
     public async Task<IReadOnlyList<string>> BuildPdfSignatureLinesAsync(Url? url, IFileSystem fileSystem, CancellationToken cancellationToken)
     {
-        if (url is null || !HasPdfSignatures(url) || !fileSystem.ExistsFile(url))
+        if (url is null || !HasPdfSignatures(url) || !await fileSystem.ExistsFileAsync(url, cancellationToken))
         {
             return [];
         }
@@ -322,7 +322,7 @@ public class FileToTextConverterService : IFileToTextConverterService
     public async Task ReadFileAsync(Url? url, IFileSystem fileSystem, ITextModel textModel)
     {
         textModel.Lines.Clear();
-        if (url != null && fileSystem.ExistsFile(url))
+        if (url != null && await fileSystem.ExistsFileAsync(url, CancellationToken.None))
         {
             if (url.Extension.Equals("pdf", StringComparison.InvariantCultureIgnoreCase))
             {
@@ -592,7 +592,7 @@ public class FileToTextConverterService : IFileToTextConverterService
             {
                 section.Add($"[{ViewerText.Get("File.LinkedDocumentOutsideFolder", "The linked document is outside this file's folder")}]");
             }
-            else if (!fileSystem.ExistsFile(linked))
+            else if (!await fileSystem.ExistsFileAsync(linked, CancellationToken.None))
             {
                 section.Add($"[{ViewerText.Get("File.LinkedDocumentMissing", "The linked document is not in this folder")}]");
             }

@@ -431,7 +431,7 @@ public class AiPanelToolsTest
         var f = new Fixture();
         f.AddEntry("same.txt");
         f.Right.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
-
+        f.Right.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         string text = await f.Tools.CopyToOtherPanel("left", "same.txt");
 
         StringAssert.Contains(text, "already exists");

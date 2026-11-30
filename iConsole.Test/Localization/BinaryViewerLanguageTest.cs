@@ -86,7 +86,7 @@ public class BinaryViewerLanguageTest
             Url accessUrl = new(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".mdb"));
             Mock<IFileSystem> fileSystem = new();
             fileSystem.Setup(fs => fs.ExistsFile(accessUrl)).Returns(true);
-
+            fileSystem.Setup(fs => fs.ExistsFileAsync(accessUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
             FileToTextConverterService service = new(new iConsole.Formats.Services.XpsTextReader(new iConsole.Formats.Xps.XpsDocumentReader()));
             foreach (LanguageInfo language in Localizer.SupportedLanguages)
             {

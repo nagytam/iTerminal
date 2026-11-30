@@ -35,7 +35,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///nonexistent.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(false);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         await service.ReadFileAsync(url, mockFileSystem.Object, textModel);
 
         Assert.AreEqual(0, textModel.Lines.Count);
@@ -50,7 +50,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///test.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var mockMemoryFile = new Mock<IMemoryFile>();
         var content = Encoding.UTF8.GetBytes("Line 1\nLine 2\nLine 3");
         mockMemoryFile.Setup(mf => mf.Content).Returns(content);
@@ -75,7 +75,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///empty.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Array.Empty<byte>());
 
@@ -99,7 +99,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///test.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var mockMemoryFile = new Mock<IMemoryFile>();
         var content = Encoding.UTF8.GetBytes("New Line");
         mockMemoryFile.Setup(mf => mf.Content).Returns(content);
@@ -122,7 +122,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///utf8.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var mockMemoryFile = new Mock<IMemoryFile>();
         var content = Encoding.UTF8.GetBytes("Test content");
         mockMemoryFile.Setup(mf => mf.Content).Returns(content);
@@ -144,7 +144,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///test.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns((byte[]?)null);
 
@@ -165,6 +165,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///test.txt");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         mockFileSystem.Setup(fs => fs.ReadFileAsync(url))
             .ReturnsAsync((IMemoryFile?)null);
 
@@ -184,7 +185,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.html");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><body><h1>Hello</h1><p>World</p></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));
@@ -206,7 +207,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.html");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><body><p>Text</p><script>alert('secret');</script></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));
@@ -228,7 +229,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.html");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><head><style>body { color: red; }</style></head><body><p>Visible</p></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));
@@ -250,7 +251,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.htm");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><body><p>HTM content</p></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));
@@ -271,7 +272,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.html");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><body><p>Hello &amp; World &lt;3&gt;</p></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));
@@ -292,7 +293,7 @@ public class FileToTextConverterServiceTest
         var url = new Url("file:///page.html");
         var mockFileSystem = new Mock<IFileSystem>();
         mockFileSystem.Setup(fs => fs.ExistsFile(url)).Returns(true);
-
+        mockFileSystem.Setup(fs => fs.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var html = "<html><body><p>First</p><p>   </p><p>Last</p></body></html>";
         var mockMemoryFile = new Mock<IMemoryFile>();
         mockMemoryFile.Setup(mf => mf.Content).Returns(Encoding.UTF8.GetBytes(html));

@@ -772,6 +772,9 @@
   <data name="CmdDesc.1dccc52c" xml:space="preserve">
     <value>Cambiar el nombre del equipo, el grupo de trabajo, las variables de entorno y la zona horaria.</value>
   </data>
+  <data name="CmdDesc.20dbaaf7" xml:space="preserve">
+    <value>Retrocede cinco segundos la pista en reproducción desde cualquiera de los paneles de música.</value>
+  </data>
   <data name="CmdDesc.247f4ead" xml:space="preserve">
     <value>Guardar el programa y volver a la lista.</value>
   </data>
@@ -783,6 +786,9 @@
   </data>
   <data name="CmdDesc.251ba63d" xml:space="preserve">
     <value>Mostrar dos archivos lado a lado con sus diferencias: el archivo bajo el cursor frente al del otro panel, o dos archivos marcados.</value>
+  </data>
+  <data name="CmdDesc.25295238" xml:space="preserve">
+    <value>Avanza cinco segundos la pista en reproducción desde cualquiera de los paneles de música.</value>
   </data>
   <data name="CmdDesc.26098a96" xml:space="preserve">
     <value>Abrir el administrador de contraseñas: todas las contraseñas guardadas de red, correo y servicios.</value>
@@ -840,6 +846,9 @@
   </data>
   <data name="CmdDesc.3e40361b" xml:space="preserve">
     <value>Marcar o desmarcar las filas que coinciden con el patrón.</value>
+  </data>
+  <data name="CmdDesc.3f97cc16" xml:space="preserve">
+    <value>Reproduce la siguiente pista de la cola desde cualquiera de los paneles de música.</value>
   </data>
   <data name="CmdDesc.3fb63d44" xml:space="preserve">
     <value>Abrir el administrador de BitTorrent: descargar enlaces magnet y archivos .torrent, pausarlos, reanudarlos y quitarlos.</value>
@@ -1070,6 +1079,9 @@
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Administra usuarios locales, grupos, contraseñas y membresías de grupo.</value>
   </data>
+  <data name="CmdDesc.9855061f" xml:space="preserve">
+    <value>Detiene la reproducción desde cualquiera de los paneles de música.</value>
+  </data>
   <data name="CmdDesc.9ba1a714" xml:space="preserve">
     <value>Puntuar la CPU, la memoria, el disco, la red y la latencia del temporizador de este equipo, con una puntuación global. Solo lee; nunca escribe en el disco.</value>
   </data>
@@ -1124,6 +1136,9 @@
   <data name="CmdDesc.b9f55e3f" xml:space="preserve">
     <value>Mover el cursor una columna a la derecha dentro de su fila.</value>
   </data>
+  <data name="CmdDesc.bc754f8d" xml:space="preserve">
+    <value>Cambia el modo de repetición de la cola desde cualquiera de los paneles de música.</value>
+  </data>
   <data name="CmdDesc.bcd8375e" xml:space="preserve">
     <value>Traer el upstream de la rama actual y rebasar los commits locales sobre él (la carpeta del panel es un árbol de trabajo de git).</value>
   </data>
@@ -1157,6 +1172,9 @@
   </data>
   <data name="CmdDesc.c821bfe7" xml:space="preserve">
     <value>Descomprimir los archivos comprimidos marcados, o el que está bajo el cursor, en una carpeta.</value>
+  </data>
+  <data name="CmdDesc.c9d3ae34" xml:space="preserve">
+    <value>Activa o desactiva la reproducción aleatoria de la cola desde cualquiera de los paneles de música.</value>
   </data>
   <data name="CmdDesc.cb195d52" xml:space="preserve">
     <value>Filtrar el panel y cerrar.</value>
@@ -1272,6 +1290,9 @@
   </data>
   <data name="CmdDesc.f602a2c7" xml:space="preserve">
     <value>Ver, añadir, cambiar y eliminar variables de entorno de esta sesión, del usuario o del equipo.</value>
+  </data>
+  <data name="CmdDesc.f8b103b1" xml:space="preserve">
+    <value>Reproduce la pista anterior de la cola desde cualquiera de los paneles de música.</value>
   </data>
   <data name="CmdDesc.f9bca138" xml:space="preserve">
     <value>Mostrar también la carpeta del panel activo en el otro panel.</value>
@@ -1402,6 +1423,9 @@
   <data name="CmdTitle.3064d79a" xml:space="preserve">
     <value>Renombrar</value>
   </data>
+  <data name="CmdTitle.317cb3a7" xml:space="preserve">
+    <value>Reproducción aleatoria</value>
+  </data>
   <data name="CmdTitle.31e392d1" xml:space="preserve">
     <value>Aplicar</value>
   </data>
@@ -1501,6 +1525,9 @@
   <data name="CmdTitle.50328128" xml:space="preserve">
     <value>Registro de comandos a pantalla completa</value>
   </data>
+  <data name="CmdTitle.50f181e3" xml:space="preserve">
+    <value>Retroceder 5 segundos</value>
+  </data>
   <data name="CmdTitle.51ab858b" xml:space="preserve">
     <value>Desmarcar por patrón</value>
   </data>
@@ -1542,6 +1569,9 @@
   </data>
   <data name="CmdTitle.5efb77ca" xml:space="preserve">
     <value>Analizar con Microsoft Defender</value>
+  </data>
+  <data name="CmdTitle.5fa76468" xml:space="preserve">
+    <value>Avanzar 5 segundos</value>
   </data>
   <data name="CmdTitle.62b2e1b1" xml:space="preserve">
     <value>Dispositivos Bluetooth</value>
@@ -1680,6 +1710,9 @@
   </data>
   <data name="CmdTitle.913f7d42" xml:space="preserve">
     <value>Administrador de procesos</value>
+  </data>
+  <data name="CmdTitle.935f1390" xml:space="preserve">
+    <value>Modo de repetición</value>
   </data>
   <data name="CmdTitle.93a5927c" xml:space="preserve">
     <value>Añadir evidencia</value>
@@ -1831,6 +1864,9 @@
   <data name="CmdTitle.c387cb05" xml:space="preserve">
     <value>Dependencias de ejecución</value>
   </data>
+  <data name="CmdTitle.c50a886d" xml:space="preserve">
+    <value>Pista anterior</value>
+  </data>
   <data name="CmdTitle.c5644bc8" xml:space="preserve">
     <value>Invertir marcas</value>
   </data>
@@ -1848,6 +1884,9 @@
   </data>
   <data name="CmdTitle.c8f53f58" xml:space="preserve">
     <value>Eliminar favorito</value>
+  </data>
+  <data name="CmdTitle.cae7d57b" xml:space="preserve">
+    <value>Detener</value>
   </data>
   <data name="CmdTitle.cdcd3bc6" xml:space="preserve">
     <value>Marcar hacia abajo</value>
@@ -1974,6 +2013,9 @@
   </data>
   <data name="CmdTitle.f8cd7419" xml:space="preserve">
     <value>Administrador de complementos…</value>
+  </data>
+  <data name="CmdTitle.f930a5df" xml:space="preserve">
+    <value>Pista siguiente</value>
   </data>
   <data name="CmdTitle.fa7d4143" xml:space="preserve">
     <value>Abrir o reproducir</value>
@@ -8410,6 +8452,12 @@
   <data name="Music.HeaderFiltered" xml:space="preserve">
     <value>Lista «{0}» ({1} de {2})</value>
   </data>
+  <data name="Music.LoadFailed" xml:space="preserve">
+    <value>No se pudo cargar {0}: {1}</value>
+  </data>
+  <data name="Music.Loaded" xml:space="preserve">
+    <value>{0} cargada: {1} pistas en la cola</value>
+  </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Más alto (+5)</value>
   </data>
@@ -8451,6 +8499,9 @@
   </data>
   <data name="Music.Playing" xml:space="preserve">
     <value>Reproduciendo {0}</value>
+  </data>
+  <data name="Music.PlaylistsFolder" xml:space="preserve">
+    <value>[Listas]</value>
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Pista anterior</value>
@@ -8496,6 +8547,15 @@
   </data>
   <data name="Music.Rewind" xml:space="preserve">
     <value>Retroceder 5 s</value>
+  </data>
+  <data name="Music.SaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la lista de reproducción: {0}</value>
+  </data>
+  <data name="Music.SaveQueue" xml:space="preserve">
+    <value>Guardar la cola como lista de reproducción</value>
+  </data>
+  <data name="Music.Saved" xml:space="preserve">
+    <value>Cola guardada como {0}</value>
   </data>
   <data name="Music.SetTo" xml:space="preserve">
     <value>Poner en {0} %</value>

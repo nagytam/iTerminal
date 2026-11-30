@@ -772,6 +772,9 @@
   <data name="CmdDesc.1dccc52c" xml:space="preserve">
     <value>A számítógép nevének, munkacsoportjának, környezeti változóinak és időzónájának módosítása.</value>
   </data>
+  <data name="CmdDesc.20dbaaf7" xml:space="preserve">
+    <value>Öt másodpercet visszaugrik a lejátszott számban bármelyik zenei panelből.</value>
+  </data>
   <data name="CmdDesc.247f4ead" xml:space="preserve">
     <value>A program mentése és vissza a listához.</value>
   </data>
@@ -783,6 +786,9 @@
   </data>
   <data name="CmdDesc.251ba63d" xml:space="preserve">
     <value>Két fájl egymás mellett, a különbségeikkel: a kurzor alatti fájl a másik panelbelivel, vagy két megjelölt fájl.</value>
+  </data>
+  <data name="CmdDesc.25295238" xml:space="preserve">
+    <value>Öt másodpercet előreugrik a lejátszott számban bármelyik zenei panelből.</value>
   </data>
   <data name="CmdDesc.26098a96" xml:space="preserve">
     <value>A jelszókezelő megnyitása: minden mentett hálózati, levelezési és szolgáltatási jelszó.</value>
@@ -840,6 +846,9 @@
   </data>
   <data name="CmdDesc.3e40361b" xml:space="preserve">
     <value>A mintára illeszkedő sorok kijelölése vagy kijelölésének törlése.</value>
+  </data>
+  <data name="CmdDesc.3f97cc16" xml:space="preserve">
+    <value>Lejátssza a sor következő számát bármelyik zenei panelből.</value>
   </data>
   <data name="CmdDesc.3fb63d44" xml:space="preserve">
     <value>A BitTorrent-kezelő megnyitása: magnet-hivatkozások és .torrent fájlok letöltése, szüneteltetése, folytatása és eltávolítása.</value>
@@ -1070,6 +1079,9 @@
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Helyi felhasználók, csoportok, jelszavak és csoporttagságok kezelése.</value>
   </data>
+  <data name="CmdDesc.9855061f" xml:space="preserve">
+    <value>Leállítja a lejátszást bármelyik zenei panelből.</value>
+  </data>
   <data name="CmdDesc.9ba1a714" xml:space="preserve">
     <value>A gép processzorának, memóriájának, lemezének, hálózatának és időzítési késleltetésének pontozása, összpontszámmal. Csak olvas; sosem ír lemezre.</value>
   </data>
@@ -1124,6 +1136,9 @@
   <data name="CmdDesc.b9f55e3f" xml:space="preserve">
     <value>A kurzor egy oszloppal jobbra a soron belül.</value>
   </data>
+  <data name="CmdDesc.bc754f8d" xml:space="preserve">
+    <value>Végigváltja a sor ismétlési módját bármelyik zenei panelből.</value>
+  </data>
   <data name="CmdDesc.bcd8375e" xml:space="preserve">
     <value>Az aktuális ág upstreamjének lehúzása és a helyi commitok rebase-elése rá (a panel mappája git munkafa).</value>
   </data>
@@ -1157,6 +1172,9 @@
   </data>
   <data name="CmdDesc.c821bfe7" xml:space="preserve">
     <value>A megjelölt archívumok (vagy a kurzor alatti) kicsomagolása egy mappába.</value>
+  </data>
+  <data name="CmdDesc.c9d3ae34" xml:space="preserve">
+    <value>Be- vagy kikapcsolja a sor véletlen sorrendű lejátszását bármelyik zenei panelből.</value>
   </data>
   <data name="CmdDesc.cb195d52" xml:space="preserve">
     <value>A panel szűrése, majd bezárás.</value>
@@ -1272,6 +1290,9 @@
   </data>
   <data name="CmdDesc.f602a2c7" xml:space="preserve">
     <value>Környezeti változók megtekintése, hozzáadása, módosítása és törlése a munkamenetre, a felhasználóra vagy a gépre.</value>
+  </data>
+  <data name="CmdDesc.f8b103b1" xml:space="preserve">
+    <value>Lejátssza a sor előző számát bármelyik zenei panelből.</value>
   </data>
   <data name="CmdDesc.f9bca138" xml:space="preserve">
     <value>A fókuszban lévő panel mappáját a másik panelban is megmutatja.</value>
@@ -1402,6 +1423,9 @@
   <data name="CmdTitle.3064d79a" xml:space="preserve">
     <value>Átnevezés</value>
   </data>
+  <data name="CmdTitle.317cb3a7" xml:space="preserve">
+    <value>Véletlen sorrend</value>
+  </data>
   <data name="CmdTitle.31e392d1" xml:space="preserve">
     <value>Alkalmaz</value>
   </data>
@@ -1501,6 +1525,9 @@
   <data name="CmdTitle.50328128" xml:space="preserve">
     <value>Teljes képernyős parancsnapló</value>
   </data>
+  <data name="CmdTitle.50f181e3" xml:space="preserve">
+    <value>Vissza 5 másodpercet</value>
+  </data>
   <data name="CmdTitle.51ab858b" xml:space="preserve">
     <value>Kijelölés törlése mintára</value>
   </data>
@@ -1542,6 +1569,9 @@
   </data>
   <data name="CmdTitle.5efb77ca" xml:space="preserve">
     <value>Vizsgálat a Microsoft Defenderrel</value>
+  </data>
+  <data name="CmdTitle.5fa76468" xml:space="preserve">
+    <value>Előre 5 másodpercet</value>
   </data>
   <data name="CmdTitle.62b2e1b1" xml:space="preserve">
     <value>Bluetooth-eszközök</value>
@@ -1680,6 +1710,9 @@
   </data>
   <data name="CmdTitle.913f7d42" xml:space="preserve">
     <value>Folyamatkezelő</value>
+  </data>
+  <data name="CmdTitle.935f1390" xml:space="preserve">
+    <value>Ismétlési mód</value>
   </data>
   <data name="CmdTitle.93a5927c" xml:space="preserve">
     <value>Bizonyíték hozzáadása</value>
@@ -1831,6 +1864,9 @@
   <data name="CmdTitle.c387cb05" xml:space="preserve">
     <value>Futásidejű függőségek</value>
   </data>
+  <data name="CmdTitle.c50a886d" xml:space="preserve">
+    <value>Előző szám</value>
+  </data>
   <data name="CmdTitle.c5644bc8" xml:space="preserve">
     <value>Kijelölés megfordítása</value>
   </data>
@@ -1848,6 +1884,9 @@
   </data>
   <data name="CmdTitle.c8f53f58" xml:space="preserve">
     <value>Kedvenc törlése</value>
+  </data>
+  <data name="CmdTitle.cae7d57b" xml:space="preserve">
+    <value>Leállítás</value>
   </data>
   <data name="CmdTitle.cdcd3bc6" xml:space="preserve">
     <value>Kijelölés lefelé</value>
@@ -1974,6 +2013,9 @@
   </data>
   <data name="CmdTitle.f8cd7419" xml:space="preserve">
     <value>Bővítménykezelő…</value>
+  </data>
+  <data name="CmdTitle.f930a5df" xml:space="preserve">
+    <value>Következő szám</value>
   </data>
   <data name="CmdTitle.fa7d4143" xml:space="preserve">
     <value>Megnyitás vagy lejátszás</value>
@@ -8410,6 +8452,12 @@
   <data name="Music.HeaderFiltered" xml:space="preserve">
     <value>Lejátszási lista „{0}” ({1} / {2})</value>
   </data>
+  <data name="Music.LoadFailed" xml:space="preserve">
+    <value>Nem sikerült betölteni: {0}: {1}</value>
+  </data>
+  <data name="Music.Loaded" xml:space="preserve">
+    <value>{0} betöltve: {1} szám a sorban</value>
+  </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Hangosabb (+5)</value>
   </data>
@@ -8451,6 +8499,9 @@
   </data>
   <data name="Music.Playing" xml:space="preserve">
     <value>Lejátszás: {0}</value>
+  </data>
+  <data name="Music.PlaylistsFolder" xml:space="preserve">
+    <value>[Lejátszólisták]</value>
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Előző szám</value>
@@ -8496,6 +8547,15 @@
   </data>
   <data name="Music.Rewind" xml:space="preserve">
     <value>5 mp vissza</value>
+  </data>
+  <data name="Music.SaveFailed" xml:space="preserve">
+    <value>A lejátszólistát nem sikerült menteni: {0}</value>
+  </data>
+  <data name="Music.SaveQueue" xml:space="preserve">
+    <value>A sor mentése lejátszólistaként</value>
+  </data>
+  <data name="Music.Saved" xml:space="preserve">
+    <value>A sor mentve: {0}</value>
   </data>
   <data name="Music.SetTo" xml:space="preserve">
     <value>Beállítás: {0}%</value>

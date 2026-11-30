@@ -110,6 +110,26 @@ public class PlaylistServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void ListPlaylists_ReturnsTheSavedFilesAndLeavesTheOldQueueFileOut()
+    {
+        _service.Save(Path.Combine(_service.PlaylistDirectory, "evening.m3u8"), [new MusicTrack(@"C:\Music\a.mp3")]);
+        File.WriteAllText(_service.LastPlaylistPath, "#EXTM3U\n");
+        File.WriteAllText(Path.Combine(_service.PlaylistDirectory, "notes.txt"), "not a playlist");
+
+        var listed = _service.ListPlaylists();
+
+        CollectionAssert.AreEqual(new[] { Path.Combine(_service.PlaylistDirectory, "evening.m3u8") }, listed.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ListPlaylists_IsEmptyWhenTheFolderDoesNotExist()
+    {
+        Assert.AreEqual(0, _service.ListPlaylists().Count);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void Load_MissingFile_ReturnsEmptyRatherThanThrowing()
     {
         var loaded = _service.Load(Path.Combine(_tempRoot, "nope.m3u"));
