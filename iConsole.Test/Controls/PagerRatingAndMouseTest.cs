@@ -36,7 +36,7 @@ public class PagerRatingAndMouseTest
     {
         Pagination pager = new(Theme()) { PageSize = 10, TotalItems = 25 };
         int raised = 0;
-        pager.PageChanged += (_, _) => raised++;
+        pager.ValueChanged += (_, _) => raised++;
         pager.Page = 9;
         Assert.AreEqual(2, pager.Page);
         Assert.AreEqual(20, pager.FirstItemIndex);

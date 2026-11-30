@@ -34,7 +34,7 @@ public class Splitter : Control
     }
 
     /// <summary>Raised when the divider moves, by key, drag or code.</summary>
-    public event EventHandler? SplitChanged;
+    public event EventHandler? ValueChanged;
 
     public Orientation Orientation
     {
@@ -62,7 +62,7 @@ public class Splitter : Control
             #pragma warning restore S1244
             {
                 _ratio = clamped;
-                OnSplitChanged();
+                OnValueChanged();
             }
         }
     }
@@ -150,11 +150,11 @@ public class Splitter : Control
         return replacement;
     }
 
-    private void OnSplitChanged()
+    private void OnValueChanged()
     {
         LayoutPanes();
         StateHasChanged();
-        SplitChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public override void OnInitializeLayout()

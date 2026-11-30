@@ -120,12 +120,12 @@ public class SplitterTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task ArrowKeys_MoveTheDividerAlongTheAxis_AndRaiseSplitChanged()
+    public async Task ArrowKeys_MoveTheDividerAlongTheAxis_AndRaiseValueChanged()
     {
         Splitter splitter = Create(21, 3);
         splitter.SetFocus();
         int raised = 0;
-        splitter.SplitChanged += (_, _) => raised++;
+        splitter.ValueChanged += (_, _) => raised++;
 
         Assert.IsTrue(await splitter.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.RightArrow, false, false, false)));
         Assert.AreEqual(11, splitter.FirstSize);
