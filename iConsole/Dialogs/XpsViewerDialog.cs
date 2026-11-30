@@ -43,7 +43,7 @@ public class XpsViewerDialog : Dialog
             Label = UiText.Get("Xps.Picker.Label", "Page"),
             DisplaySelector = PageLabel,
         };
-        _pagePicker.SelectionChanged += (_, _) => ShowSelectedPage();
+        _pagePicker.ValueChanged += (_, _) => ShowSelectedPage();
         _textViewerControl = new TextViewerControl(false, themeService);
         _statusLabel = new Label(string.Empty, themeService);
         AddControl(_pagePicker);

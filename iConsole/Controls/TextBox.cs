@@ -19,7 +19,7 @@ public partial class TextBox : Control, IReadOnly
         Lines = [string.Empty]
     };
     /// <summary>Raised after the text changes, whether the user typed, pasted or the program set it. Not raised when the text is set to what it already is.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
 
     public string Text 
     {
@@ -37,7 +37,7 @@ public partial class TextBox : Control, IReadOnly
                 ClearSelection();
                 TextModel.TriggerPropertyChanged();
                 OnPropertyChanged(Text);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }

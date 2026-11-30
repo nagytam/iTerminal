@@ -22,7 +22,7 @@ public class NumericUpDown : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private long _value;
     private long _minimum;
     private long _maximum = 100;
@@ -70,8 +70,6 @@ public class NumericUpDown : Control, IReadOnly
         set => _largeStep = Math.Max(1, value);
     }
 
-    public event EventHandler? ValueChanged;
-
     public long Minimum
     {
         get => _minimum;
@@ -112,7 +110,6 @@ public class NumericUpDown : Control, IReadOnly
             {
                 _value = clamped;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

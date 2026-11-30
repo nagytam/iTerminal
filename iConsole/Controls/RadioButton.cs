@@ -17,7 +17,7 @@ public class RadioButton : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private const string SelectedGlyph = "◉ ";
     private const string UnselectedGlyph = "○ ";
 
@@ -46,15 +46,11 @@ public class RadioButton : Control, IReadOnly
             if (_isSelected != value)
             {
                 _isSelected = value;
-                SelectedChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }
     }
-
-    /// <summary>Raised when <see cref="IsSelected"/> changes.</summary>
-    public event EventHandler? SelectedChanged;
 
     /// <summary>Raised when the user picks this option (click or Space), before exclusivity is applied.</summary>
     public event EventHandler? SelectRequested;

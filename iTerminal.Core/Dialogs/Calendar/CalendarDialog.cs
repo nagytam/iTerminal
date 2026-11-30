@@ -79,7 +79,7 @@ public class CalendarDialog : Dialog
             CanFocus = false,
             Culture = CultureInfo.CurrentCulture,
         };
-        _grid.SelectedDateChanged += (_, _) => OnSelectionChanged();
+        _grid.ValueChanged += (_, _) => OnSelectionChanged();
         AddControl(_grid);
     }
 

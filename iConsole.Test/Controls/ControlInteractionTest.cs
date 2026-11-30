@@ -255,7 +255,7 @@ public class ControlInteractionTest
     {
         SegmentedControl control = NewSegments();
         int raised = 0;
-        control.SelectionChanged += (_, _) => raised++;
+        control.ValueChanged += (_, _) => raised++;
         control.SelectedIndex = 2;
         control.SelectedIndex = 2;
         Assert.AreEqual(1, raised);
@@ -753,7 +753,7 @@ public class ControlInteractionTest
     {
         CheckList list = NewCheckList();
         int changed = 0;
-        list.CheckedChanged += (_, _) => changed++;
+        list.ValueChanged += (_, _) => changed++;
         await list.HandleMouseEventAsync(Click(2, 0));
         Assert.IsTrue(list.IsFocused);
         Assert.AreEqual(1, changed);
@@ -792,7 +792,7 @@ public class ControlInteractionTest
     {
         CheckList list = new(Theme());
         int changed = 0;
-        list.CheckedChanged += (_, _) => changed++;
+        list.ValueChanged += (_, _) => changed++;
         list.InvertAll();
         list.SetChecked(3, true);
         Assert.AreEqual(0, changed);
@@ -1115,7 +1115,7 @@ public class ControlInteractionTest
         CheckList list = NewCheckList();
         list.SetFocus();
         int changed = 0;
-        list.CheckedChanged += (_, _) => changed++;
+        list.ValueChanged += (_, _) => changed++;
 
         Assert.IsTrue(await list.HandleKeyEventAsync(Key(ConsoleKey.OemPlus, '+')));
         Assert.AreEqual(5, list.CheckedItems.Count());
@@ -1134,7 +1134,7 @@ public class ControlInteractionTest
         list.SetFocus();
         list.SetAll(true);
         int changed = 0;
-        list.CheckedChanged += (_, _) => changed++;
+        list.ValueChanged += (_, _) => changed++;
 
         await list.HandleKeyEventAsync(Key(ConsoleKey.OemPlus, '+'));
 

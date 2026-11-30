@@ -11,7 +11,7 @@ public class CheckBox : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private bool _isChecked;
     public bool IsChecked
     {
@@ -24,8 +24,7 @@ public class CheckBox : Control, IReadOnly
             if (_isChecked != value)
             {
                 _isChecked = value;
-                CheckedChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }
@@ -35,8 +34,6 @@ public class CheckBox : Control, IReadOnly
     public string Label { get; set; }
     private string CheckedText { get; set; }
     private string UncheckedText { get; set; }
-    public event EventHandler? CheckedChanged;
-
     public CheckBox(IThemeService themeService) : base(themeService)
     {
         CanFocus = true;

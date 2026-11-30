@@ -47,7 +47,7 @@ public class CertificateViewerDialog : Dialog
             Label = UiText.Get("Certificate.Picker.Label", "Certificate"),
             DisplaySelector = PickerLabel,
         };
-        _picker.SelectionChanged += (_, _) => ShowSelectedCertificate();
+        _picker.ValueChanged += (_, _) => ShowSelectedCertificate();
         _textViewer = new TextViewerControl(false, themeService);
         _statusLabel = new Label(string.Empty, themeService);
         AddControl(_picker);

@@ -202,7 +202,7 @@ public class CalendarAndRuleTest
         SharedModel model = new();
         Calendar calendar = new(Theme()) { Model = model };
         int changed = 0;
-        calendar.SelectedDateChanged += (_, _) => changed++;
+        calendar.ValueChanged += (_, _) => changed++;
         model.Select(new DateOnly(2026, 11, 5));
         Assert.AreEqual(new DateOnly(2026, 11, 5), calendar.SelectedDate);
         Assert.AreEqual(1, changed);
@@ -219,7 +219,7 @@ public class CalendarAndRuleTest
         Calendar calendar = new(Theme()) { Model = first };
         calendar.Model = second;
         int changed = 0;
-        calendar.SelectedDateChanged += (_, _) => changed++;
+        calendar.ValueChanged += (_, _) => changed++;
         first.Raise();
         Assert.AreEqual(0, changed);
         second.Raise();

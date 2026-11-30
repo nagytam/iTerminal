@@ -22,7 +22,7 @@ public class Calendar : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     public const int Columns = 20;
     public const int Rows = 8;
 
@@ -55,8 +55,7 @@ public class Calendar : Control, IReadOnly
                 _model.Changed -= OnModelChanged;
                 _model = value;
                 _model.Changed += OnModelChanged;
-                SelectedDateChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }
@@ -64,8 +63,7 @@ public class Calendar : Control, IReadOnly
 
     private void OnModelChanged(object? sender, EventArgs e)
     {
-        SelectedDateChanged?.Invoke(this, EventArgs.Empty);
-        OnChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 
@@ -116,8 +114,6 @@ public class Calendar : Control, IReadOnly
     }
 
     public CultureInfo Culture { get; set; } = CultureInfo.InvariantCulture;
-
-    public event EventHandler? SelectedDateChanged;
 
     /// <summary>Raised on Enter.</summary>
     public event EventHandler<DateOnly>? DateActivated;

@@ -193,7 +193,7 @@ public class CompressDialog : FormDialog, ITransientOverlayHost
 
         _comboFormat = new ComboBox<ArchiveFormat>(themeService) { DisplaySelector = DescribeFormat };
         _comboFormat.SetItems(compressionService.AvailableFormats);
-        _comboFormat.SelectionChanged += (_, _) => OnFormatChanged();
+        _comboFormat.ValueChanged += (_, _) => OnFormatChanged();
 
         _level = new Slider(themeService) { Step = 1, LargeStep = 3, ShowValue = true };
         _password = new PasswordBox(beepService, dateTimeProviderService, themeService);

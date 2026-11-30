@@ -15,7 +15,7 @@ public class Slider : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private long _value;
     private long _minimum;
     private long _maximum = 100;
@@ -50,8 +50,6 @@ public class Slider : Control, IReadOnly
     private int ValueColumns => ShowValue ? Math.Max(_maximum.ToString().Length, _minimum.ToString().Length) + 1 : 0;
 
     private int TrackWidth => Math.Max(1, (int)ViewSize.Width - ValueColumns);
-
-    public event EventHandler? ValueChanged;
 
     public long Minimum
     {
@@ -95,7 +93,6 @@ public class Slider : Control, IReadOnly
             {
                 _value = clamped;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

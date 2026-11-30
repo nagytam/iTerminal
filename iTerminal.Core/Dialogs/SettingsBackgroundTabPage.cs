@@ -39,7 +39,7 @@ public class SettingsBackgroundTabPage : TabPage
             // Declared order: the index of a mode is its value.
             mode.SetItems([BackgroundStartMode.Immediately, BackgroundStartMode.Delayed, BackgroundStartMode.OnDemand]);
             string serviceId = id;
-            mode.SelectionChanged += (_, _) => OnModeChanged(serviceId, mode);
+            mode.ValueChanged += (_, _) => OnModeChanged(serviceId, mode);
             AddControl(mode);
 
             _rows.Add((id, label, mode));

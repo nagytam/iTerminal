@@ -36,7 +36,7 @@ public class SettingsScreenSaverTabPage : TabPage
         _effect = new ComboBox<ScreenSaverKind>(themeService) { DisplaySelector = DisplayName };
         // Declared order: the index of a kind is its value.
         _effect.SetItems([ScreenSaverKind.Off, ScreenSaverKind.Starfield, ScreenSaverKind.MatrixRain, ScreenSaverKind.Clock]);
-        _effect.SelectionChanged += (_, _) => OnEffectChanged();
+        _effect.ValueChanged += (_, _) => OnEffectChanged();
         AddControl(_effect);
 
         _idleLabel = new Label(UiText.Get("ScreenSaver.Delay", "Start after (minutes)"), themeService);

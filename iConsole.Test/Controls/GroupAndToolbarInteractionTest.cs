@@ -104,7 +104,7 @@ public class GroupAndToolbarInteractionTest
         RadioGroup<string> group = NewGroup();
         group.SetFocus();
         int raised = 0;
-        group.SelectionChanged += (_, _) => raised++;
+        group.ValueChanged += (_, _) => raised++;
         await group.HandleKeyEventAsync(Key(ConsoleKey.UpArrow));
         Assert.AreEqual(0, raised);
         await group.HandleKeyEventAsync(Key(ConsoleKey.End));

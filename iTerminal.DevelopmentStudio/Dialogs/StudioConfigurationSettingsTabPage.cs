@@ -28,7 +28,7 @@ public class StudioConfigurationSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = configuration => configuration.ToString(),
         };
         _configuration.SetItems(Configurations);
-        _configuration.SelectionChanged += OnChanged;
+        _configuration.ValueChanged += OnChanged;
 
         _hintLabel = new Label(UiText.Get("DevelopmentStudioSettings.ConfigurationHint", "D switches Debug and Release; Release builds optimised and does not start the debugger."), themeService);
 
