@@ -1064,6 +1064,9 @@
   <data name="CmdDesc.96256810" xml:space="preserve">
     <value>Scansiona una pagina o l'alimentatore, visualizzala e salvala.</value>
   </data>
+  <data name="CmdDesc.963abaeb" xml:space="preserve">
+    <value>Sposta il brano selezionato di una posizione in su o in giù nella coda di riproduzione. Il file non viene modificato.</value>
+  </data>
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Gestisci utenti locali, gruppi, password e appartenenze ai gruppi.</value>
   </data>
@@ -1852,6 +1855,9 @@
   <data name="CmdTitle.d21368e7" xml:space="preserve">
     <value>Scegli unità o cartella</value>
   </data>
+  <data name="CmdTitle.d307a5a2" xml:space="preserve">
+    <value>Sposta il brano giù nella playlist</value>
+  </data>
   <data name="CmdTitle.d348acae" xml:space="preserve">
     <value>Firme</value>
   </data>
@@ -1884,6 +1890,9 @@
   </data>
   <data name="CmdTitle.d83b9465" xml:space="preserve">
     <value>Ordina per…</value>
+  </data>
+  <data name="CmdTitle.db875ca3" xml:space="preserve">
+    <value>Sposta il brano su nella playlist</value>
   </data>
   <data name="CmdTitle.dc2d6f20" xml:space="preserve">
     <value>Incolla dagli appunti</value>
@@ -8403,6 +8412,9 @@
   </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Più forte (+5)</value>
+  </data>
+  <data name="Music.Moved" xml:space="preserve">
+    <value>{0} spostato</value>
   </data>
   <data name="Music.Mute" xml:space="preserve">
     <value>Muto</value>

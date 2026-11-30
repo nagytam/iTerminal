@@ -389,6 +389,20 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
         return true;
     }
 
+    /// <summary>Moves the track under the cursor one place up (offset -1) or down (offset 1) in the queue.</summary>
+    public bool MoveInPlaylist(IEntry? entry, int offset)
+    {
+        if (entry is not MusicEntry { Kind: MusicEntryKind.Track, PlaylistIndex: >= 0 } musicEntry
+            || !Player.Playlist.Move(musicEntry.PlaylistIndex, offset))
+        {
+            return false;
+        }
+
+        SetStatus(string.Format(UiText.Get("Music.Moved", "Moved {0}"), musicEntry.Track?.DisplayName));
+        Refresh();
+        return true;
+    }
+
     /// <summary>Appends tracks, skipping ones already queued. Returns how many were actually added.</summary>
     public int AddTracks(IReadOnlyList<MusicTrack> tracks)
     {

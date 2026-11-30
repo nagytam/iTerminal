@@ -17,7 +17,7 @@ This document records console and terminal UI libraries from languages the older
 
 | Feature | Seen in | Status in iConsole | Fits |
 | --- | --- | --- | --- |
-| Reorderable list (item 132) | SageTUI, fortran-dialog | Missing; the collection's `MoveItem` is not a control | `ListBox<T>`, `VirtualListBox<T>` |
+| Reorderable list (item 132) | SageTUI, fortran-dialog | Partly: the playing queue moves with Ctrl+Up and Ctrl+Down (branch `feature/playlist-move-track`); no generic control yet | `ListBox<T>`, `VirtualListBox<T>` |
 | Reusable diff view (item 133) | SageTUI | Partly: the diff code is in `iTerminal.Core`, none in `iConsole` | `TextViewerControl`, `Table<T>` |
 | Node-and-link diagram (item 134) | ConsoleMonster | Missing | `LineCanvas`, `BorderedGrid` |
 | Grouped table rows (item 135) | ConsoleMonster | Missing | `Table<T>`, `VirtualTable<T>` |
@@ -49,7 +49,7 @@ This document records console and terminal UI libraries from languages the older
 Ranked for iTerminal, for items 132 to 143 (Survey 1).
 
 1. Item 142 (crash banner and restore): a terminal left broken by a crash is the most visible failure. Read the existing restore path before work starts.
-2. Item 132 (reorderable list): the playing queue has no move command (`MoveUp`, `MoveDown` and `Reorder` find nothing in `iTerminal.Core`).
+2. Item 132 (reorderable list): built for the playing queue on branch `feature/playlist-move-track` (Ctrl+Up and Ctrl+Down); a generic `ListBox<T>` reorder is still to do.
 3. Item 136 (find in a log view): git, docker and transfer output is shown in `LogView`. Built on 2026-11-26 as the control's API; the key or dialog that calls it is still to do (see the status block of 2026-11-26).
 4. Item 137 (export of table data): search results and comparisons could be saved as CSV or Markdown.
 5. Item 133 (diff view in `iConsole`): moves the diff drawing out of `iTerminal.Core` and removes a second copy later.
@@ -88,7 +88,7 @@ Items 144 to 153 were ranked inside their own surveys, so the blocks below are n
 
 #### 132. Reorderable list
 
-- Status: Missing. `ConcurrentObservableCollection<T>` has a `MoveItem` override, but it moves items in the collection only; no control moves rows.
+- Status: Partly (built for the playing queue, on branch `feature/playlist-move-track`). `Playlist.Move` in `iTerminal.Core/Data/Music/Playlist.cs` already swapped rows and followed the current track, but no key used it. Now `MoveInMusicPlaylistCommand` moves the selected track one place with Ctrl+Up and Ctrl+Down (`ContentModelMusicPlaylist.MoveInPlaylist`). Still missing: a generic reorder in `ListBox<T>` and `VirtualListBox<T>`, which no control has, and mouse drag. The Ctrl+Up and Ctrl+Down keys are a proposal and need the user's confirmation.
 - What it is: move a row up or down with keys or the mouse, and keep the new order in the list's model.
 - Sources: [SageTUI](https://github.com/WillEhrendreich/SageTUI) (`OrderableList`, `OrderableVirtualList`), [fortran-dialog](https://github.com/interkosmos/fortran-dialog) (`buildlist`).
 - Search terms with no match in a control: `Orderable`, `Reorderable`, `ReorderItem`, `MoveUp(`, `MoveDown(` (also nothing in `iTerminal.Core`).
