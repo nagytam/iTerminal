@@ -43,6 +43,8 @@ public enum MusicAction
     VolumeUp,
     VolumeDown,
     RescanDevices,
+    SaveQueue,
+    LoadPlaylist,
 }
 
 /// <summary>
@@ -95,6 +97,9 @@ public record MusicEntry : EntryBase, IEntry
 
     /// <summary>What an <see cref="MusicEntryKind.Action"/> row does when activated.</summary>
     public MusicAction Action { get; init; }
+
+    /// <summary>The saved playlist a <see cref="MusicAction.LoadPlaylist"/> row loads.</summary>
+    public string? PlaylistPath { get; init; }
 
     /// <summary>Argument of <see cref="MusicAction.SetVolume"/>, 0–100.</summary>
     public int VolumeLevel { get; init; } = -1;

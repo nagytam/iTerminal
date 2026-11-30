@@ -184,14 +184,14 @@ public sealed class ExtractTask(
         foreach (var folder in Directory.EnumerateDirectories(localFolder, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await target.CreateFolderAsync(new Url(UrlPath.Child(root, Path.GetRelativePath(localFolder, folder), isFolder: true)));
+            await target.CreateFolderAsync(new Url(UrlPath.Child(root, Path.GetRelativePath(localFolder, folder), isFolder: true)), cancellationToken);
         }
 
         foreach (var file in Directory.EnumerateFiles(localFolder, "*", SearchOption.AllDirectories))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var url = new Url(UrlPath.Child(root, Path.GetRelativePath(localFolder, file), isFolder: false));
-            if (!options.Overwrite && target.ExistsFile(url))
+            if (!options.Overwrite && await target.ExistsFileAsync(url, cancellationToken))
             {
                 skipped++;
                 continue;

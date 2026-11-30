@@ -261,7 +261,7 @@ public class HashManifestDialog : Dialog
         {
             try
             {
-                Url? manifest = hint ?? FindManifest(baseFolder!, fileSystem!);
+                Url? manifest = hint ?? await FindManifestAsync(baseFolder!, fileSystem!, token);
                 if (manifest is null)
                 {
                     SetStatus(UiText.Get("Manifest.Status.NoManifest", "No manifest here: put the cursor on one (SHA256SUMS…) or create one with F2."), true);
@@ -295,7 +295,7 @@ public class HashManifestDialog : Dialog
     }
 
     /// <summary>The conventional manifest in the folder, if there is one: <c>SHA256SUMS</c> first, then the others.</summary>
-    private static Url? FindManifest(Url folder, IFileSystem fileSystem)
+    private static async Task<Url?> FindManifestAsync(Url folder, IFileSystem fileSystem, CancellationToken cancellationToken)
     {
         foreach (ChecksumAlgorithm algorithm in ChecksumService.Algorithms.Reverse())
         {
@@ -304,7 +304,7 @@ public class HashManifestDialog : Dialog
                 Url candidate = new(UrlPath.Child(folder.FullUrl, name, isFolder: false));
                 try
                 {
-                    if (candidate.ContainerType == ContainerType.FileSystem ? File.Exists(candidate.FullName) : fileSystem.ExistsFile(candidate))
+                    if (candidate.ContainerType == ContainerType.FileSystem ? File.Exists(candidate.FullName) : await fileSystem.ExistsFileAsync(candidate, cancellationToken))
                     {
                         return candidate;
                     }

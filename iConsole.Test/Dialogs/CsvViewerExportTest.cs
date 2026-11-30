@@ -34,6 +34,7 @@ public class CsvViewerExportTest
         fileSystem.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
         fileSystem.Setup(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>())).Returns(Task.CompletedTask);
         fileSystem.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(true);
+        fileSystem.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
         Mock<IPromptService> prompts = new();
@@ -135,6 +136,7 @@ public class CsvViewerExportTest
     {
         Fixture fixture = CreateFixture(Sales, "name\nA\n");
         fixture.FileSystem.Setup(f => f.ExistsFile(It.IsAny<Url>())).Returns(true);
+        fixture.FileSystem.Setup(f => f.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         AnswerName(fixture, "out.csv");
         AnswerOverwrite(fixture, true);
         await fixture.Dialog.OnInitializeAsync();
@@ -149,6 +151,7 @@ public class CsvViewerExportTest
     {
         Fixture fixture = CreateFixture(Sales, "name\nA\n");
         fixture.FileSystem.Setup(f => f.ExistsFile(It.IsAny<Url>())).Returns(true);
+        fixture.FileSystem.Setup(f => f.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         AnswerName(fixture, "out.csv");
         AnswerOverwrite(fixture, false);
         await fixture.Dialog.OnInitializeAsync();
@@ -164,6 +167,7 @@ public class CsvViewerExportTest
     {
         Fixture fixture = CreateFixture(Sales, "name\nA\n");
         fixture.FileSystem.Setup(f => f.ExistsFile(It.IsAny<Url>())).Returns(true);
+        fixture.FileSystem.Setup(f => f.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         AnswerName(fixture, "out.csv");
         AnswerOverwrite(fixture, null);
         await fixture.Dialog.OnInitializeAsync();

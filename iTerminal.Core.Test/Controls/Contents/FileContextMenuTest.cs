@@ -28,7 +28,9 @@ public class FileContextMenuTest
         var model = new Mock<IContentModel>();
         model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         model.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(!Directory.Exists(path));
+        model.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(!Directory.Exists(path));
         model.Setup(m => m.ExistsFolder(It.IsAny<Url>())).Returns(Directory.Exists(path));
+        model.Setup(m => m.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(Directory.Exists(path));
         var service = new Mock<IContentModelService>();
         service.Setup(s => s.GetFocusedModel()).Returns(model.Object);
         return new iTerminal.Core.Commands.PrintDialogCommand(null!, service.Object);

@@ -22,7 +22,9 @@ public class FocusedEntryTest
         var model = new Mock<IContentModel>();
         model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         model.Setup(m => m.ExistsFile(entryUrl)).Returns(isFile);
+        model.Setup(m => m.ExistsFileAsync(entryUrl, It.IsAny<CancellationToken>())).ReturnsAsync(isFile);
         model.Setup(m => m.ExistsFolder(entryUrl)).Returns(isFolder);
+        model.Setup(m => m.ExistsFolderAsync(entryUrl, It.IsAny<CancellationToken>())).ReturnsAsync(isFolder);
         return model;
     }
 

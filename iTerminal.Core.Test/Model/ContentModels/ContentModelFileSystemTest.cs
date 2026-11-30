@@ -25,6 +25,7 @@ public class ContentModelFileSystemTest
         guard.Setup(g => g.Execute(It.IsAny<Action>())).Callback<Action>(a => a());
         var files = new Mock<IFileSystemService>();
         files.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(folderExists);
+        files.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync((Url url, CancellationToken _) => folderExists(url));
         var settings = new Mock<ISettingsService>();
         return new ContentModelFileSystem(
             "Test",
@@ -76,6 +77,7 @@ public class ContentModelFileSystemTest
             guard.Setup(g => g.Execute(It.IsAny<Action>())).Callback<Action>(a => a());
             var files = new Mock<IFileSystemService>();
             files.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(true);
+            files.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
             var settings = new Mock<ISettingsService>();
             var tasks = new TaskManager();
             int queued = 0;
@@ -115,6 +117,7 @@ public class ContentModelFileSystemTest
         guard.Setup(g => g.Execute(It.IsAny<Action>())).Callback<Action>(a => a());
         var files = new Mock<IFileSystemService>();
         files.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(true);
+        files.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var settings = new Mock<ISettingsService>();
         var tasks = new TaskManager();
         var model = new ContentModelFileSystem(

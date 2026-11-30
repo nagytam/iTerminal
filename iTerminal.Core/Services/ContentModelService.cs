@@ -29,6 +29,7 @@ public sealed class ContentModelService(
     iTerminal.Core.Services.Music.IMusicLibraryService? musicLibraryService = null,
     iTerminal.Core.Services.Music.IAudioDeviceService? audioDeviceService = null,
     iTerminal.Core.Services.Music.IMusicSessionRestoreService? musicSessionRestoreService = null,
+    iTerminal.Core.Services.Music.IPlaylistService? musicPlaylistService = null,
     iTerminal.Core.Services.Git.IGitDriveService? gitDriveService = null,
     iTerminal.Core.Services.Docker.IDockerDriveService? dockerDriveService = null,
     iTerminal.Core.Services.Search.IFileSearchService? fileSearchService = null,
@@ -54,7 +55,8 @@ public sealed class ContentModelService(
         iTerminal.Core.Services.Music.IAudioDeviceService Devices,
         iTerminal.Core.Services.Music.IMusicPlayerService Player,
         iTerminal.Core.Services.Music.IMusicLibraryService Library,
-        iTerminal.Core.Services.Music.IMusicSessionRestoreService SessionRestore);
+        iTerminal.Core.Services.Music.IMusicSessionRestoreService SessionRestore,
+        iTerminal.Core.Services.Music.IPlaylistService? Playlists);
 
     /// <summary>
     /// Resolved lazily and only substituted when the container did not supply them: building a
@@ -76,7 +78,10 @@ public sealed class ContentModelService(
                 player,
                 new iTerminal.Core.Services.Music.MusicPlaylistStore(dbContextFactory, logger),
                 playlistService: null,
-                settingsService));
+                settingsService),
+            // Not substituted: a saved playlist lives in the user's folder, so without the service the
+            // playlists folder stays empty rather than being pointed at a default location.
+            musicPlaylistService);
     });
 
     /// <summary>Substituted only when the container did not supply them, as the music services are.</summary>
@@ -233,7 +238,8 @@ public sealed class ContentModelService(
                         _musicServices.Value.Devices,
                         folderHistoryService,
                         frequentExecutionGuardService,
-                        _musicServices.Value.SessionRestore);
+                        _musicServices.Value.SessionRestore,
+                        _musicServices.Value.Playlists);
                     break;
                 }
             case ContainerType.MusicCatalog:

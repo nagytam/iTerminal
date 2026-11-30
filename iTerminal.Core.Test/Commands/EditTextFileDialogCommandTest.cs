@@ -70,7 +70,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -93,7 +93,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -116,7 +116,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -139,7 +139,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -162,7 +162,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -186,7 +186,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -215,6 +215,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
@@ -240,6 +241,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
         return new EditTextFileDialogCommand(dialog, contentModelService.Object).CanExecute();
@@ -332,7 +334,7 @@ public class EditTextFileDialogCommandTest
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(false);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var contentModelService = new Mock<IContentModelService>();
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 

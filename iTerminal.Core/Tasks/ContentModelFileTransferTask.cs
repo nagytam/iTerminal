@@ -75,8 +75,8 @@ public abstract class ContentModelFileTransferTask(IFileSystem source, IFileSyst
             var replace = false;
             if (await target.ExistsFileAsync(_targetUrl, CancellationToken).ConfigureAwait(false))
             {
-                // The resolver asks by name, several times, so it keeps the synchronous check (a Func<Url, bool>).
-                var decision = await resolver.DecideAsync(sourceUrl, _targetUrl, target.ExistsFile, CancellationToken);
+                // The resolver asks by name, several times, each answer awaited on the drive.
+                var decision = await resolver.DecideAsync(sourceUrl, _targetUrl, target.ExistsFileAsync, CancellationToken);
                 if (decision.Skip)
                 {
                     Description = string.Join(Environment.NewLine, UiText.Get("Task.Skipped", "Skipped"), sourceUrl.FullName.Shrink(60), UiText.Get("Task.To", "to"), _targetUrl.FullName.Shrink(60));

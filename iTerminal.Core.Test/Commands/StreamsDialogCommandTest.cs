@@ -26,7 +26,9 @@ public class StreamsDialogCommandTest
             entry.SetupGet(e => e.Url).Returns(new Url(path));
             model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
             model.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
+            model.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
             model.Setup(m => m.ExistsFolder(It.IsAny<Url>())).Returns(false);
+            model.Setup(m => m.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
         }
 
         var service = new Mock<IContentModelService>();

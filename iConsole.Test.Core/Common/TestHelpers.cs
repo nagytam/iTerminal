@@ -33,6 +33,7 @@ public static class TestHelpers
     {
         var m = new Mock<IFileSystem>();
         m.Setup(f => f.ExistsFile(It.IsAny<iConsole.Data.Url>())).Returns(content != null);
+        m.Setup(f => f.ExistsFileAsync(It.IsAny<iConsole.Data.Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(content != null);
         if (content != null)
         {
             var mem = new iConsole.Test.Core.MockMemoryFile(content);

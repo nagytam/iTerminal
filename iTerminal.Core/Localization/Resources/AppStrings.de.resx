@@ -772,6 +772,9 @@
   <data name="CmdDesc.1dccc52c" xml:space="preserve">
     <value>Computername, Arbeitsgruppe, Umgebungsvariablen und Zeitzone ändern.</value>
   </data>
+  <data name="CmdDesc.20dbaaf7" xml:space="preserve">
+    <value>Spult den laufenden Titel aus jedem Musikfenster fünf Sekunden zurück.</value>
+  </data>
   <data name="CmdDesc.247f4ead" xml:space="preserve">
     <value>Das Programm speichern und zur Liste zurückkehren.</value>
   </data>
@@ -783,6 +786,9 @@
   </data>
   <data name="CmdDesc.251ba63d" xml:space="preserve">
     <value>Zwei Dateien nebeneinander mit ihren Unterschieden zeigen: die Datei unter dem Cursor gegen die des anderen Panels oder zwei markierte Dateien.</value>
+  </data>
+  <data name="CmdDesc.25295238" xml:space="preserve">
+    <value>Spult den laufenden Titel aus jedem Musikfenster fünf Sekunden vor.</value>
   </data>
   <data name="CmdDesc.26098a96" xml:space="preserve">
     <value>Die Kennwortverwaltung öffnen: jedes gespeicherte Netzwerk-, Mail- und Dienstkennwort.</value>
@@ -840,6 +846,9 @@
   </data>
   <data name="CmdDesc.3e40361b" xml:space="preserve">
     <value>Die zum Muster passenden Zeilen markieren oder die Markierung aufheben.</value>
+  </data>
+  <data name="CmdDesc.3f97cc16" xml:space="preserve">
+    <value>Spielt den nächsten Titel der Warteschlange, aus jedem Musikfenster.</value>
   </data>
   <data name="CmdDesc.3fb63d44" xml:space="preserve">
     <value>Die BitTorrent-Verwaltung öffnen: Magnet-Links und .torrent-Dateien laden, pausieren, fortsetzen und entfernen.</value>
@@ -1070,6 +1079,9 @@
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Lokale Benutzer, Gruppen, Passwörter und Gruppenmitgliedschaften verwalten.</value>
   </data>
+  <data name="CmdDesc.9855061f" xml:space="preserve">
+    <value>Beendet die Wiedergabe aus jedem Musikfenster.</value>
+  </data>
   <data name="CmdDesc.9ba1a714" xml:space="preserve">
     <value>CPU, Speicher, Datenträger, Netzwerk und Timer-Latenz dieses Rechners bewerten, mit Gesamtwertung. Liest nur; schreibt nie auf den Datenträger.</value>
   </data>
@@ -1124,6 +1136,9 @@
   <data name="CmdDesc.b9f55e3f" xml:space="preserve">
     <value>Den Cursor in seiner Zeile um eine Spalte nach rechts bewegen.</value>
   </data>
+  <data name="CmdDesc.bc754f8d" xml:space="preserve">
+    <value>Wechselt den Wiederholungsmodus der Warteschlange, aus jedem Musikfenster.</value>
+  </data>
   <data name="CmdDesc.bcd8375e" xml:space="preserve">
     <value>Den Upstream des aktuellen Branches pullen und die lokalen Commits darauf rebasen (der Ordner des Panels ist ein Git-Arbeitsverzeichnis).</value>
   </data>
@@ -1157,6 +1172,9 @@
   </data>
   <data name="CmdDesc.c821bfe7" xml:space="preserve">
     <value>Die markierten Archive oder das unter dem Cursor in einen Ordner entpacken.</value>
+  </data>
+  <data name="CmdDesc.c9d3ae34" xml:space="preserve">
+    <value>Schaltet die Zufallswiedergabe der Warteschlange aus jedem Musikfenster ein oder aus.</value>
   </data>
   <data name="CmdDesc.cb195d52" xml:space="preserve">
     <value>Das Panel filtern und schließen.</value>
@@ -1272,6 +1290,9 @@
   </data>
   <data name="CmdDesc.f602a2c7" xml:space="preserve">
     <value>Umgebungsvariablen für diese Sitzung, den Benutzer oder den Computer anzeigen, hinzufügen, ändern und löschen.</value>
+  </data>
+  <data name="CmdDesc.f8b103b1" xml:space="preserve">
+    <value>Spielt den vorherigen Titel der Warteschlange, aus jedem Musikfenster.</value>
   </data>
   <data name="CmdDesc.f9bca138" xml:space="preserve">
     <value>Den Ordner des aktiven Panels auch im anderen Panel zeigen.</value>
@@ -1402,6 +1423,9 @@
   <data name="CmdTitle.3064d79a" xml:space="preserve">
     <value>Umbenennen</value>
   </data>
+  <data name="CmdTitle.317cb3a7" xml:space="preserve">
+    <value>Zufallsreihenfolge</value>
+  </data>
   <data name="CmdTitle.31e392d1" xml:space="preserve">
     <value>Anwenden</value>
   </data>
@@ -1501,6 +1525,9 @@
   <data name="CmdTitle.50328128" xml:space="preserve">
     <value>Befehlsprotokoll im Vollbild</value>
   </data>
+  <data name="CmdTitle.50f181e3" xml:space="preserve">
+    <value>5 Sekunden zurück</value>
+  </data>
   <data name="CmdTitle.51ab858b" xml:space="preserve">
     <value>Markierung nach Muster aufheben</value>
   </data>
@@ -1542,6 +1569,9 @@
   </data>
   <data name="CmdTitle.5efb77ca" xml:space="preserve">
     <value>Mit Microsoft Defender prüfen</value>
+  </data>
+  <data name="CmdTitle.5fa76468" xml:space="preserve">
+    <value>5 Sekunden vor</value>
   </data>
   <data name="CmdTitle.62b2e1b1" xml:space="preserve">
     <value>Bluetooth-Geräte</value>
@@ -1680,6 +1710,9 @@
   </data>
   <data name="CmdTitle.913f7d42" xml:space="preserve">
     <value>Prozessverwaltung</value>
+  </data>
+  <data name="CmdTitle.935f1390" xml:space="preserve">
+    <value>Wiederholungsmodus</value>
   </data>
   <data name="CmdTitle.93a5927c" xml:space="preserve">
     <value>Beweis hinzufügen</value>
@@ -1831,6 +1864,9 @@
   <data name="CmdTitle.c387cb05" xml:space="preserve">
     <value>Laufzeitabhängigkeiten</value>
   </data>
+  <data name="CmdTitle.c50a886d" xml:space="preserve">
+    <value>Vorheriger Titel</value>
+  </data>
   <data name="CmdTitle.c5644bc8" xml:space="preserve">
     <value>Markierung umkehren</value>
   </data>
@@ -1848,6 +1884,9 @@
   </data>
   <data name="CmdTitle.c8f53f58" xml:space="preserve">
     <value>Favorit löschen</value>
+  </data>
+  <data name="CmdTitle.cae7d57b" xml:space="preserve">
+    <value>Anhalten</value>
   </data>
   <data name="CmdTitle.cdcd3bc6" xml:space="preserve">
     <value>Nach unten markieren</value>
@@ -1974,6 +2013,9 @@
   </data>
   <data name="CmdTitle.f8cd7419" xml:space="preserve">
     <value>Plug-in-Verwaltung…</value>
+  </data>
+  <data name="CmdTitle.f930a5df" xml:space="preserve">
+    <value>Nächster Titel</value>
   </data>
   <data name="CmdTitle.fa7d4143" xml:space="preserve">
     <value>Öffnen oder abspielen</value>
@@ -8474,6 +8516,12 @@
   <data name="Music.HeaderFiltered" xml:space="preserve">
     <value>Wiedergabeliste „{0}“ ({1} von {2})</value>
   </data>
+  <data name="Music.LoadFailed" xml:space="preserve">
+    <value>{0} konnte nicht geladen werden: {1}</value>
+  </data>
+  <data name="Music.Loaded" xml:space="preserve">
+    <value>{0} geladen: {1} Titel in der Warteschlange</value>
+  </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Lauter (+5)</value>
   </data>
@@ -8515,6 +8563,9 @@
   </data>
   <data name="Music.Playing" xml:space="preserve">
     <value>{0} wird abgespielt</value>
+  </data>
+  <data name="Music.PlaylistsFolder" xml:space="preserve">
+    <value>[Playlists]</value>
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Vorheriger Titel</value>
@@ -8560,6 +8611,15 @@
   </data>
   <data name="Music.Rewind" xml:space="preserve">
     <value>5 s zurück</value>
+  </data>
+  <data name="Music.SaveFailed" xml:space="preserve">
+    <value>Die Playlist konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="Music.SaveQueue" xml:space="preserve">
+    <value>Warteschlange als Playlist speichern</value>
+  </data>
+  <data name="Music.Saved" xml:space="preserve">
+    <value>Warteschlange gespeichert als {0}</value>
   </data>
   <data name="Music.SetTo" xml:space="preserve">
     <value>Auf {0} % setzen</value>

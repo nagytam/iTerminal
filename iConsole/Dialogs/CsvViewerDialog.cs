@@ -527,7 +527,7 @@ public class CsvViewerDialog : Dialog
 
         // A folder URL is not always typed as one (a path without a trailing slash reads as a file), so the folder is checked on disk.
         Url folder = Url.ParentUrl;
-        if (!fileSystem.ExistsFolder(folder))
+        if (!await fileSystem.ExistsFolderAsync(folder, CancellationToken.None))
         {
             _statusLabel.Text = UiText.Get("Csv.Export.NoFolder", "Nothing can be written next to this file");
             return;
@@ -564,7 +564,7 @@ public class CsvViewerDialog : Dialog
 
         string folderText = folder.FullUrl.EndsWith(Path.DirectorySeparatorChar) ? folder.FullUrl : folder.FullUrl + Path.DirectorySeparatorChar;
         Url target = new(folderText + name);
-        if (fileSystem.ExistsFile(target))
+        if (await fileSystem.ExistsFileAsync(target, CancellationToken.None))
         {
             bool? overwrite = await _promptService.ConfirmAsync(
                 new ConfirmationPrompt(string.Format(UiText.Get("Csv.Export.Overwrite", "{0} already exists. Overwrite it?"), name)), CancellationToken.None);

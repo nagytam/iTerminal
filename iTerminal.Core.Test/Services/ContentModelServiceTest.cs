@@ -18,6 +18,7 @@ public class ContentModelServiceTest
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns(Directory.GetCurrentDirectory());
         var fileSystem = new Mock<IFileSystemService>();
         fileSystem.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(true);
+        fileSystem.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var memoryDrive = new Mock<IMemoryDriveService>();
         var sshFs = new Mock<ISshFileSystemService>();
         var folderHistory = new Mock<FolderHistoryService>(settings.Object);

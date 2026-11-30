@@ -27,6 +27,7 @@ public class FileViewerKeysTest
         file.SetupGet(f => f.Content).Returns(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", Enumerable.Range(0, lines).Select(i => "row " + i))));
         Mock<IContentModel> model = new();
         model.Setup(m => m.ExistsFile(url)).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         model.Setup(m => m.ReadFileAsync(url)).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(model.Object);

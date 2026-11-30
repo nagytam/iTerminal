@@ -25,10 +25,12 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
     private const string TransportSection = "transport";
     private const string VolumeSection = "volume";
     private const string DevicesSection = "devices";
+    private const string PlaylistsSection = "playlists";
 
     private static readonly int[] VolumePresets = [0, 25, 50, 75, 100];
 
     private readonly IAudioDeviceService _deviceService;
+    private readonly IPlaylistService? _playlistService;
 
     /// <summary>
     /// Last rendered snapshot of everything that changes a row: the playlist's own version stamp,
@@ -45,10 +47,12 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
         IAudioDeviceService deviceService,
         FolderHistoryService? folderHistoryService,
         IFrequentExecutionGuardService frequentExecutionGuardService,
-        IMusicSessionRestoreService? sessionRestoreService = null)
+        IMusicSessionRestoreService? sessionRestoreService = null,
+        IPlaylistService? playlistService = null)
         : base(name, settingsService, player, folderHistoryService, frequentExecutionGuardService)
     {
         _deviceService = deviceService;
+        _playlistService = playlistService;
 
         // Before the first listing is built, and before the session job has necessarily started: a
         // panel restored from the last session is created while the app is still coming up, and
@@ -161,6 +165,9 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
             case DevicesSection:
                 BuildDeviceEntries(entries);
                 break;
+            case PlaylistsSection:
+                BuildPlaylistEntries(entries);
+                break;
             default:
                 BuildRootEntries(entries);
                 break;
@@ -183,6 +190,8 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
         entries.Add(new MusicEntry(MusicEntryKind.Folder, ChildUrl(DevicesSection), UiText.Get("Music.Output", "[Output]"))
             .WithValue(OutputValue())
             .WithContext(CurrentDeviceName()));
+
+        entries.Add(new MusicEntry(MusicEntryKind.Folder, ChildUrl(PlaylistsSection), UiText.Get("Music.PlaylistsFolder", "[Playlists]")));
 
         var tracks = Player.Playlist.Tracks;
         var currentIndex = Player.Playlist.CurrentIndex;
@@ -307,6 +316,27 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
         }
     }
 
+    /// <summary>
+    /// The saved playlists: a row that saves the queue as a new one, then one row per playlist file in the
+    /// playlists folder. Enter on a playlist replaces the queue with it.
+    /// </summary>
+    private void BuildPlaylistEntries(List<IEntry> entries)
+    {
+        AddParentEntry(entries);
+
+        AddAction(entries, MusicAction.SaveQueue, UiText.Get("Music.SaveQueue", "Save the queue as a playlist"), string.Empty, string.Empty);
+
+        foreach (var path in _playlistService?.ListPlaylists() ?? [])
+        {
+            var name = System.IO.Path.GetFileName(path);
+            entries.Add(new MusicEntry(MusicEntryKind.Action, ActionUrl(MusicAction.LoadPlaylist, name), "  " + name)
+            {
+                Action = MusicAction.LoadPlaylist,
+                PlaylistPath = path,
+            });
+        }
+    }
+
     private void AddAction(List<IEntry> entries, MusicAction action, string label, string value, string context)
     {
         entries.Add(new MusicEntry(MusicEntryKind.Action, ActionUrl(action, action.ToString()), "  " + label)
@@ -367,6 +397,14 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
                 SetStatus(UiText.Get("Music.Probing", "Looking for outputs…"));
                 break;
 
+            case MusicAction.SaveQueue:
+                SaveQueueAsPlaylist();
+                break;
+
+            case MusicAction.LoadPlaylist when entry.PlaylistPath is not null:
+                LoadPlaylist(entry.PlaylistPath);
+                break;
+
             default:
                 Perform(entry.Action);
                 break;
@@ -401,6 +439,66 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
         SetStatus(string.Format(UiText.Get("Music.Moved", "Moved {0}"), musicEntry.Track?.DisplayName));
         Refresh();
         return true;
+    }
+
+    /// <summary>
+    /// Writes the queue to a new playlist file in the playlists folder, named by the time. The write runs
+    /// on a background task, so the key handler does not wait on the disk.
+    /// </summary>
+    private void SaveQueueAsPlaylist()
+    {
+        if (_playlistService is null)
+        {
+            return;
+        }
+
+        var tracks = Player.Playlist.Tracks.ToList();
+        var name = $"queue-{DateTime.Now:yyyyMMdd-HHmmss}.m3u8";
+        var path = System.IO.Path.Combine(_playlistService.PlaylistDirectory, name);
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                _playlistService.Save(path, tracks);
+                SetStatus(string.Format(UiText.Get("Music.Saved", "Saved the queue as {0}"), name));
+            }
+            catch (Exception exception)
+            {
+                SetStatus(string.Format(UiText.Get("Music.SaveFailed", "Could not save the playlist: {0}"), exception.Message));
+            }
+
+            Refresh();
+        });
+    }
+
+    /// <summary>
+    /// Replaces the queue with the tracks of a saved playlist. The file is read on a background task, and
+    /// the queue is swapped through the player, which tells every view about it.
+    /// </summary>
+    private void LoadPlaylist(string path)
+    {
+        if (_playlistService is null)
+        {
+            return;
+        }
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var tracks = _playlistService.Load(path);
+                // The old queue's track must not keep playing under the new one, as Clear does.
+                Player.Stop();
+                Player.ReplacePlaylist(tracks);
+                SetStatus(string.Format(UiText.Get("Music.Loaded", "Loaded {0}: {1} tracks in the queue"), System.IO.Path.GetFileName(path), tracks.Count));
+            }
+            catch (Exception exception)
+            {
+                SetStatus(string.Format(UiText.Get("Music.LoadFailed", "Could not load {0}: {1}"), System.IO.Path.GetFileName(path), exception.Message));
+            }
+
+            Refresh();
+        });
     }
 
     /// <summary>Appends tracks, skipping ones already queued. Returns how many were actually added.</summary>

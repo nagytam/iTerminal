@@ -538,7 +538,7 @@ public class DuplicateFinderDialog : Dialog
 
         var paths = _marked.ToList();
         SetStatus(Say("DupFinder.Status.Deleting", "Deleting {0} files…", paths.Count.ToString("N0")), isError: false);
-        DeleteTask = Task.Run(() =>
+        DeleteTask = Task.Run(async () =>
         {
             var removed = new HashSet<string>(_marked.Comparer);
             var failures = new List<string>();
@@ -546,7 +546,7 @@ public class DuplicateFinderDialog : Dialog
             {
                 try
                 {
-                    if (fileSystem.DeleteFile(new Url(path), moveToRecycleBin: true))
+                    if (await fileSystem.DeleteFileAsync(new Url(path), moveToRecycleBin: true, CancellationToken.None))
                     {
                         removed.Add(path);
                     }

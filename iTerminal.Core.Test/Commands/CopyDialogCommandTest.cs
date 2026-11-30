@@ -83,7 +83,7 @@ public class CopyDialogCommandTest
         focusedEntry.Setup(e => e.Url).Returns(fileUrl);
         contentModel.Setup(m => m.GetFocusedEntry()).Returns(focusedEntry.Object);
         contentModel.Setup(m => m.ExistsFile(fileUrl)).Returns(true);
-
+        contentModel.Setup(m => m.ExistsFileAsync(fileUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var command = new CopyDialogCommand(dialog, contentModelService.Object);
 
         Assert.IsTrue(command.CanExecute());

@@ -145,7 +145,7 @@ public class FileEncryptionDialogTest
         Assert.AreEqual(string.Empty, _dialog.PassphraseConfirmation);
         Assert.AreEqual(EncryptionPhase.AskDelete, _dialog.Phase);
         StringAssert.Contains(_dialog.StatusForTest, "y/n");
-        _fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        _fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [TestMethod]
@@ -163,7 +163,7 @@ public class FileEncryptionDialogTest
         Assert.AreEqual(EncryptionPhase.Finished, _dialog.Phase);
         Assert.IsTrue(File.Exists(path));
         StringAssert.Contains(_dialog.StatusForTest, "kept");
-        _fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        _fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         _wipe.Verify(w => w.WipeAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<WipePattern>(), It.IsAny<IProgress<WipeProgress>?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -177,13 +177,13 @@ public class FileEncryptionDialogTest
         await OpenAsync(done, existing);
         Fill("s3cret passphrase");
         await RunAsync();
-        _fileSystem.Setup(f => f.DeleteFile(It.IsAny<Url>(), true)).Returns(true);
+        _fileSystem.Setup(f => f.DeleteFileAsync(It.IsAny<Url>(), true, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         await _dialog.HandleKeyEventAsync(UiTestHelper.Key(ConsoleKey.Y, 'y'));
         await _dialog.DeleteTask;
 
-        _fileSystem.Verify(f => f.DeleteFile(It.Is<Url>(u => u.FullName == done), true), Times.Once);
-        _fileSystem.Verify(f => f.DeleteFile(It.Is<Url>(u => u.FullName == existing), It.IsAny<bool>()), Times.Never, "its output was refused, so its original must stay");
+        _fileSystem.Verify(f => f.DeleteFileAsync(It.Is<Url>(u => u.FullName == done), true, It.IsAny<CancellationToken>()), Times.Once);
+        _fileSystem.Verify(f => f.DeleteFileAsync(It.Is<Url>(u => u.FullName == existing), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never, "its output was refused, so its original must stay");
         Assert.AreEqual(EncryptionPhase.Finished, _dialog.Phase);
     }
 
@@ -202,7 +202,7 @@ public class FileEncryptionDialogTest
         Assert.AreEqual(EncryptionPhase.Finished, _dialog.Phase);
         StringAssert.Contains(_dialog.ErrorMessage.Text, "already exists");
         await _dialog.HandleKeyEventAsync(UiTestHelper.Key(ConsoleKey.Y, 'y'));
-        _fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        _fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [TestMethod]

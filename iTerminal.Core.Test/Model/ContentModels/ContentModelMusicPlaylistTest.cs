@@ -287,9 +287,9 @@ public class ContentModelMusicPlaylistTest
 
             var rows = model.FilteredEntries.OfType<MusicEntry>().ToList();
 
-            Assert.AreEqual(5, rows.Count, "Three control folders plus the two tracks");
+            Assert.AreEqual(6, rows.Count, "Four control folders plus the two tracks");
             CollectionAssert.AreEqual(
-                new[] { MusicEntryKind.Folder, MusicEntryKind.Folder, MusicEntryKind.Folder, MusicEntryKind.Track, MusicEntryKind.Track },
+                new[] { MusicEntryKind.Folder, MusicEntryKind.Folder, MusicEntryKind.Folder, MusicEntryKind.Folder, MusicEntryKind.Track, MusicEntryKind.Track },
                 rows.Select(row => row.Kind).ToArray());
         }
     }

@@ -173,6 +173,7 @@ public class OfficeVariantFixtureTest
 
         Mock<IFileSystem> remote = new();
         remote.Setup(f => f.ExistsFile(It.IsAny<Url>())).Returns(true);
+        remote.Setup(f => f.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         remote.Setup(f => f.ReadFileAsync(It.IsAny<Url>())).ReturnsAsync(memoryFile.Object);
 
         var textModel = new TextModel();

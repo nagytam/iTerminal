@@ -66,7 +66,9 @@ public class AiPanelToolsArchivesAndFoldersTest
         model.Setup(m => m.Name).Returns(name);
         model.Setup(m => m.Url).Returns(new Url(folder));
         model.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns((Url u) => File.Exists(u.FullName));
+        model.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync((Url u, CancellationToken _) => File.Exists(u.FullName));
         model.Setup(m => m.ExistsFolder(It.IsAny<Url>())).Returns((Url u) => Directory.Exists(u.FullName));
+        model.Setup(m => m.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync((Url u, CancellationToken _) => Directory.Exists(u.FullName));
         model.Setup(m => m.FilteredEntries).Returns(() =>
             [.. Directory.GetFileSystemEntries(folder).Select(path =>
             {

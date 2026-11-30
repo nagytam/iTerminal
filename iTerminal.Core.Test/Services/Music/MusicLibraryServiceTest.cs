@@ -316,6 +316,40 @@ public class MusicLibraryServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ExpandResult_UntaggedArtistAndAlbum_ReturnTheUntaggedFiles()
+    {
+        WriteTrack("", "loose.mp3", "Loose", "", "");
+        WriteTrack("", "second.mp3", "Second", "", "");
+        MusicLibraryService service = CreateService();
+        await service.RefreshAsync();
+
+        // The catalog names these rows "Unknown artist" and "Unknown album"; search results carry the same names.
+        MusicSearchResult artist = new(MusicSearchResultKind.Artist, MusicLibraryEntry.UnknownArtist, string.Empty, null, 2);
+        MusicSearchResult album = new(MusicSearchResultKind.Album, MusicLibraryEntry.UnknownArtist, MusicLibraryEntry.UnknownAlbum, null, 2);
+
+        Assert.AreEqual(2, service.ExpandResult(artist).Count);
+        Assert.AreEqual(2, service.ExpandResult(album).Count);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ExpandResult_Album_QueuesTracksInFileNameOrder()
+    {
+        WriteTrack("Band", "03 - three.mp3", "Three", "Band", "Live");
+        WriteTrack("Band", "01 - one.mp3", "One", "Band", "Live");
+        WriteTrack("Band", "02 - two.mp3", "Two", "Band", "Live");
+        MusicLibraryService service = CreateService();
+        await service.RefreshAsync();
+
+        MusicSearchResult album = service.Search("live").First(r => r.Kind == MusicSearchResultKind.Album);
+
+        CollectionAssert.AreEqual(
+            new[] { "One", "Two", "Three" },
+            service.ExpandResult(album).Select(track => track.Title).ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task LibraryChanged_FiresOnlyWhenTheIndexActuallyMoved()
     {
         WriteTrack("Artist", "song.mp3", "Song", "Artist", "Album");

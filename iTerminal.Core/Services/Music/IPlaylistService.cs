@@ -28,6 +28,15 @@ public interface IPlaylistService
     /// <summary>Writes an extended M3U8 playlist.</summary>
     void Save(string path, IEnumerable<MusicTrack> tracks);
 
+    /// <summary>The folder the playlists the user saves are written to.</summary>
+    string PlaylistDirectory { get; }
+
+    /// <summary>
+    /// The playlist files in <see cref="PlaylistDirectory"/>, the newest first. The queue file of the
+    /// older versions is left out. Empty when there are none, or when the folder does not exist yet.
+    /// </summary>
+    IReadOnlyList<string> ListPlaylists();
+
     /// <summary>
     /// Where the playing queue used to be auto-saved, before it moved into the database
     /// (<see cref="IMusicPlaylistStore"/>). Nothing writes this file any more; it is kept only so an

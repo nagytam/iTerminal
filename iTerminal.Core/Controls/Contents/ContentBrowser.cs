@@ -282,6 +282,13 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         AddCommand(new MusicPlayPauseCommand(ContentModel, ContentModelService));
         AddCommand(new MusicVolumeUpCommand(ContentModel, ContentModelService));
         AddCommand(new MusicVolumeDownCommand(ContentModel, ContentModelService));
+        AddCommand(new NextTrackCommand(ContentModel, ContentModelService));
+        AddCommand(new PreviousTrackCommand(ContentModel, ContentModelService));
+        AddCommand(new StopPlaybackCommand(ContentModel, ContentModelService));
+        AddCommand(new RewindCommand(ContentModel, ContentModelService));
+        AddCommand(new ForwardCommand(ContentModel, ContentModelService));
+        AddCommand(new CycleRepeatCommand(ContentModel, ContentModelService));
+        AddCommand(new ToggleShuffleCommand(ContentModel, ContentModelService));
 
         // Enter runs what is on the command line before it opens anything; Alt+Enter, Ctrl+Enter,
         // Shift+Enter and Ctrl+Shift+Enter copy names to it. Ctrl+X T/P of mc is not available:

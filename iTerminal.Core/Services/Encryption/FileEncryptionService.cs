@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using iConsole.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
 using iConsole.Data;
@@ -329,14 +330,14 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
     private async Task<string> ProcessOneAsync(string path, EncryptionMode mode, string passphrase, IProgress<long> progress, CancellationToken cancellationToken)
     {
         var sourceUrl = new Url(path);
-        if (!fileSystem.ExistsFile(sourceUrl))
+        if (!await fileSystem.ExistsFileAsync(sourceUrl, cancellationToken))
         {
             throw new IOException("Not a file.");
         }
 
         var target = TargetPathFor(path, mode);
         var targetUrl = new Url(target);
-        if (fileSystem.ExistsFile(targetUrl) || fileSystem.ExistsFolder(targetUrl))
+        if (await fileSystem.EntryExistsAsync(targetUrl, cancellationToken))
         {
             throw new IOException($"'{Path.GetFileName(target)}' already exists; nothing was overwritten.");
         }

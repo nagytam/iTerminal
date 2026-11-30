@@ -1,4 +1,4 @@
-using iConsole.Data;
+﻿using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Services;
 
@@ -8,16 +8,18 @@ namespace iTerminal.Core.Services.Test;
 public class FileConflictPolicyTest
 {
     private string _tempDir = null!;
+    private static readonly Func<Url, CancellationToken, Task<bool>> Yes = (_, _) => Task.FromResult(true);
+    private static readonly Func<Url, CancellationToken, Task<bool>> No = (_, _) => Task.FromResult(false);
 
     [TestInitialize]
-    public void Setup()
+    public async Task Setup()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), "conflict-policy-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
     }
 
     [TestCleanup]
-    public void Cleanup()
+    public async Task Cleanup()
     {
         if (Directory.Exists(_tempDir))
         {
@@ -47,19 +49,19 @@ public class FileConflictPolicyTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void Overwrite_Replaces_Skip_Keeps_Rename_WritesNewName()
+    public async Task Overwrite_Replaces_Skip_Keeps_Rename_WritesNewName()
     {
         var (source, target) = Pair("new", "old");
 
-        var overwrite = FileConflictPolicy.Decide(FileConflictChoice.Overwrite, source, target, _ => true);
+        var overwrite = await FileConflictPolicy.DecideAsync(FileConflictChoice.Overwrite, source, target, Yes, CancellationToken.None);
         Assert.IsFalse(overwrite!.Skip);
         Assert.IsTrue(overwrite.Replace);
 
-        var skip = FileConflictPolicy.Decide(FileConflictChoice.Skip, source, target, _ => true);
+        var skip = await FileConflictPolicy.DecideAsync(FileConflictChoice.Skip, source, target, Yes, CancellationToken.None);
         Assert.IsTrue(skip!.Skip);
         Assert.IsFalse(skip.Replace);
 
-        var rename = FileConflictPolicy.Decide(FileConflictChoice.Rename, source, target, _ => false);
+        var rename = await FileConflictPolicy.DecideAsync(FileConflictChoice.Rename, source, target, No, CancellationToken.None);
         Assert.IsFalse(rename!.Skip);
         Assert.IsFalse(rename.Replace);
         StringAssert.EndsWith(rename.Target.FullUrl, "dst (2).txt");
@@ -67,23 +69,23 @@ public class FileConflictPolicyTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void Rename_PicksTheLowestFreeNumber()
+    public async Task Rename_PicksTheLowestFreeNumber()
     {
         var (_, target) = Pair("a", "b");
         var taken = new HashSet<string>(StringComparer.Ordinal) { target.FullUrl[..^4] + " (2).txt", target.FullUrl[..^4] + " (3).txt" };
 
-        var renamed = FileConflictPolicy.RenamedTarget(target, u => taken.Contains(u.FullUrl));
+        var renamed = await FileConflictPolicy.RenamedTargetAsync(target, (u, _) => Task.FromResult(taken.Contains(u.FullUrl)), CancellationToken.None);
 
         StringAssert.EndsWith(renamed.FullUrl, "dst (4).txt");
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void KeepNewer_SourceNewer_Overwrites()
+    public async Task KeepNewer_SourceNewer_Overwrites()
     {
         var (source, target) = Pair("new", "old", DateTime.Now.AddDays(-1).Date.AddHours(10), DateTime.Now.AddDays(-2).Date.AddHours(10));
 
-        var decision = FileConflictPolicy.Decide(FileConflictChoice.KeepNewer, source, target, _ => true);
+        var decision = await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepNewer, source, target, Yes, CancellationToken.None);
 
         Assert.IsFalse(decision!.Skip);
         Assert.IsTrue(decision.Replace);
@@ -91,48 +93,48 @@ public class FileConflictPolicyTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void KeepNewer_TargetNewer_Skips()
+    public async Task KeepNewer_TargetNewer_Skips()
     {
         var (source, target) = Pair("new", "old", DateTime.Now.AddDays(-2).Date.AddHours(10), DateTime.Now.AddDays(-1).Date.AddHours(10));
 
-        var decision = FileConflictPolicy.Decide(FileConflictChoice.KeepNewer, source, target, _ => true);
+        var decision = await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepNewer, source, target, Yes, CancellationToken.None);
 
         Assert.IsTrue(decision!.Skip);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void KeepNewer_EqualDates_AsksAgain()
+    public async Task KeepNewer_EqualDates_AsksAgain()
     {
         var same = DateTime.Now.AddDays(-1).Date.AddHours(10);
         var (source, target) = Pair("new", "old", same, same);
 
-        Assert.IsNull(FileConflictPolicy.Decide(FileConflictChoice.KeepNewer, source, target, _ => true));
+        Assert.IsNull(await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepNewer, source, target, Yes, CancellationToken.None));
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void KeepLarger_EqualSizes_AsksAgain()
+    public async Task KeepLarger_EqualSizes_AsksAgain()
     {
         var (source, target) = Pair("same", "same");
 
-        Assert.IsNull(FileConflictPolicy.Decide(FileConflictChoice.KeepLarger, source, target, _ => true));
+        Assert.IsNull(await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepLarger, source, target, Yes, CancellationToken.None));
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void KeepLarger_LargerSourceOverwrites_SmallerSourceSkips()
+    public async Task KeepLarger_LargerSourceOverwrites_SmallerSourceSkips()
     {
         var (source, target) = Pair("much longer text", "short");
-        Assert.IsFalse(FileConflictPolicy.Decide(FileConflictChoice.KeepLarger, source, target, _ => true)!.Skip);
+        Assert.IsFalse((await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepLarger, source, target, Yes, CancellationToken.None))!.Skip);
 
         var (smallSource, smallTarget) = Pair("x", "much longer text");
-        Assert.IsTrue(FileConflictPolicy.Decide(FileConflictChoice.KeepLarger, smallSource, smallTarget, _ => true)!.Skip);
+        Assert.IsTrue((await FileConflictPolicy.DecideAsync(FileConflictChoice.KeepLarger, smallSource, smallTarget, Yes, CancellationToken.None))!.Skip);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void Metadata_IsUnknown_ForNonLocalPaths()
+    public async Task Metadata_IsUnknown_ForNonLocalPaths()
     {
         Assert.IsNull(FileConflictPolicy.ModifiedOf(new Url("memdrive://copy/a.txt")));
         Assert.IsNull(FileConflictPolicy.SizeOf(new Url("memdrive://copy/a.txt")));

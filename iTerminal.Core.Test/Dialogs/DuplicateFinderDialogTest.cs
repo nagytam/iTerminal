@@ -49,7 +49,7 @@ public class DuplicateFinderDialogTest
     {
         // A fake file system: a real delete would put the test's files in the machine's recycle bin.
         var fileSystem = new Mock<IFileSystemService>();
-        fileSystem.Setup(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>())).Returns(true);
+        fileSystem.Setup(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var dialog = new DuplicateFinderDialog(new DuplicateFinderService(), TestTheme(), Mock.Of<IContentModelService>(), fileSystem.Object);
         dialog.Load(_root, "LeftPanel");
         await ShowAsync(dialog);
@@ -105,12 +105,12 @@ public class DuplicateFinderDialogTest
         await PressAsync(dialog, ConsoleKey.Delete);
         Assert.IsTrue(dialog.IsConfirmingDelete);
         StringAssert.Contains(dialog.Status, "y/n");
-        fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 
         // Anything but y withdraws it.
         await PressAsync(dialog, ConsoleKey.N);
         Assert.IsFalse(dialog.IsConfirmingDelete);
-        fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Timeout(60_000)]
@@ -124,7 +124,7 @@ public class DuplicateFinderDialogTest
         await PressAsync(dialog, ConsoleKey.Y);
         await dialog.DeleteTask;
 
-        fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), true), Times.Exactly(2));
+        fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), true, It.IsAny<CancellationToken>()), Times.Exactly(2));
         Assert.AreEqual(0, dialog.Groups.Count, "one copy left: nothing is duplicated any more");
         Assert.AreEqual(0, dialog.MarkedPaths.Count);
         StringAssert.Contains(dialog.Status, "Deleted 2 files");
@@ -156,7 +156,7 @@ public class DuplicateFinderDialogTest
 
         Assert.IsFalse(dialog.IsConfirmingDelete);
         StringAssert.Contains(dialog.Status, "Nothing is marked");
-        fileSystem.Verify(f => f.DeleteFile(It.IsAny<Url>(), It.IsAny<bool>()), Times.Never);
+        fileSystem.Verify(f => f.DeleteFileAsync(It.IsAny<Url>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Timeout(60_000)]

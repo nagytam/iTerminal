@@ -102,7 +102,7 @@ public class AiPanelToolsMoreOperationsTest
         f.AddEntry("img_1.jpg");
         // On a case-insensitive file system the new name finds the entry being renamed.
         f.Left.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
-
+        f.Left.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         string preview = await f.Tools.MultiRename("img_1", "IMG_1", "left", "img_1.jpg");
 
         StringAssert.Contains(preview, "IMG_1.jpg");
@@ -202,7 +202,8 @@ public class AiPanelToolsMoreOperationsTest
         Url target = new(Path.Combine(f.Folder, "new.txt"));
         f.Undo.Remember(model.Object, source, target);
         model.Setup(m => m.ExistsFile(It.Is<Url>(u => u.FullUrl == target.FullUrl))).Returns(true);
-
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        model.Setup(m => m.ExistsFileAsync(It.Is<Url>(u => u.FullUrl == target.FullUrl), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Assert.IsTrue((await f.Tools.UndoLastRename()).StartsWith("Preview"));
         string done = await f.Tools.UndoLastRename(confirmed: true);
 

@@ -462,14 +462,26 @@ public sealed class MusicLibraryService : IMusicLibraryService
             entries = [.. _entries];
         }
 
+        // The same order the catalog lists an album in, so the queue plays what the user saw.
+        string artist = ArtistName(result.Artist);
         IEnumerable<MusicLibraryEntry> matches = result.Kind == MusicSearchResultKind.Artist
-            ? entries.Where(entry => string.Equals(entry.Artist, result.Artist, StringComparison.OrdinalIgnoreCase))
+            ? entries.Where(entry => string.Equals(ArtistName(entry.Artist), artist, StringComparison.OrdinalIgnoreCase))
             : entries.Where(entry =>
-                string.Equals(entry.Album, result.Album, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(entry.Artist, result.Artist, StringComparison.OrdinalIgnoreCase));
+                string.Equals(AlbumName(entry.Album), AlbumName(result.Album), StringComparison.OrdinalIgnoreCase)
+                && string.Equals(ArtistName(entry.Artist), artist, StringComparison.OrdinalIgnoreCase));
 
-        return [.. matches.Select(entry => entry.ToTrack())];
+        return [.. matches
+            .OrderBy(entry => entry.Path, StringComparer.OrdinalIgnoreCase)
+            .Select(entry => entry.ToTrack())];
     }
+
+    /// <summary>The artist a catalog row is named by: the tag, or the name given to untagged files.</summary>
+    private static string ArtistName(string? artist) =>
+        string.IsNullOrWhiteSpace(artist) ? MusicLibraryEntry.UnknownArtist : artist;
+
+    /// <summary>The album a catalog row is named by: the tag, or the name given to untagged files.</summary>
+    private static string AlbumName(string? album) =>
+        string.IsNullOrWhiteSpace(album) ? MusicLibraryEntry.UnknownAlbum : album;
 
     private static string Haystack(MusicLibraryEntry entry) =>
         $"{entry.Artist} {entry.Album} {entry.Title} {System.IO.Path.GetFileNameWithoutExtension(entry.Path)}";

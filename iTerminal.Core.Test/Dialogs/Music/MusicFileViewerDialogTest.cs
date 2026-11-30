@@ -375,4 +375,17 @@ public class MusicFileViewerDialogTest
             StringAssert.Contains(Render(dialog), "Shift+←/→:seek further");
         }
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void WrapWords_KeepsEveryKeyHintOnTwoRowsOfTheDialogWidth()
+    {
+        // The dialog is 80 columns wide, so the frame leaves 78 cells for the hints. "e:tags" and "Esc:close" were cut off on one row.
+        var lines = MusicFileViewerDialog.WrapWords(MusicFileViewerDialog.KeyHints, 78, 2);
+
+        Assert.AreEqual(2, lines.Count);
+        Assert.IsTrue(lines.All(line => line.Length <= 78));
+        StringAssert.Contains(string.Join(" ", lines), "e:tags");
+        StringAssert.Contains(string.Join(" ", lines), "Esc:close");
+    }
 }

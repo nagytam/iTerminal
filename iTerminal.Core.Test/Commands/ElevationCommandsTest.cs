@@ -43,6 +43,7 @@ public class ElevationCommandsTest
         var model = new Mock<iConsole.Interfaces.IContentModel>();
         model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
         model.Setup(m => m.ExistsFile(It.IsAny<iConsole.Data.Url>())).Returns(true);
+        model.Setup(m => m.ExistsFileAsync(It.IsAny<iConsole.Data.Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         contentModelService.Setup(s => s.GetFocusedModel()).Returns(model.Object);
         contentModelService.SetupGet(s => s.ContentModels).Returns(new iConsole.Data.ConcurrentList<iConsole.Interfaces.IContentModel>());
         var command = new RunAsAdministratorCommand(contentModelService.Object, elevation.Object, notes.Object);

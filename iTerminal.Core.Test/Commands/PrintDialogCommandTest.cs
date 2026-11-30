@@ -24,7 +24,9 @@ public class PrintDialogCommandTest
             model.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
             // The drive says the row exists, whatever kind of drive it is: the gate under test is the URL's own kind.
             model.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(!Directory.Exists(path));
+            model.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(!Directory.Exists(path));
             model.Setup(m => m.ExistsFolder(It.IsAny<Url>())).Returns(Directory.Exists(path));
+            model.Setup(m => m.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(Directory.Exists(path));
         }
 
         var service = new Mock<IContentModelService>();
