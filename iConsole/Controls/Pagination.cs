@@ -23,7 +23,8 @@ public class Pagination : Control
         ViewSize = new Size(20, 1);
     }
 
-    public event EventHandler? PageChanged;
+    /// <summary>Raised when the page changes, by key, wheel, click or code.</summary>
+    public event EventHandler? ValueChanged;
 
     public int TotalItems
     {
@@ -60,7 +61,7 @@ public class Pagination : Control
             if (_page != clamped)
             {
                 _page = clamped;
-                PageChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

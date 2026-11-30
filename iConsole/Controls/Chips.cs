@@ -39,7 +39,8 @@ public class Chips : Control, IReadOnly
 
     public IReadOnlyList<string> Items => _items;
 
-    public event EventHandler? ItemsChanged;
+    /// <summary>Raised when an item is added or removed.</summary>
+    public event EventHandler? ValueChanged;
 
     /// <summary>Raised when the user activates the <c>[+]</c> chip.</summary>
     public event EventHandler? AddRequested;
@@ -64,7 +65,7 @@ public class Chips : Control, IReadOnly
         }
 
         _items.Add(trimmed);
-        ItemsChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
         return true;
     }
@@ -78,7 +79,7 @@ public class Chips : Control, IReadOnly
 
         _items.RemoveAt(index);
         ActiveIndex = _active;
-        ItemsChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
         return true;
     }
