@@ -13,6 +13,40 @@ public class Window(IThemeService themeService)
     /// <summary>Draws a drop shadow down the right and along the bottom of the window (see <see cref="Shadow"/>).</summary>
     public bool HasShadow { get; set; }
 
+    /// <summary>
+    /// Raised as the window starts to close, before it is hidden. Only an open window raises it. It cannot
+    /// cancel the close: a dialog's own <c>Close</c> runs its clean-up first, so a handler can only observe.
+    /// </summary>
+    public event EventHandler? Closing;
+
+    /// <summary>Raised after the window has been hidden. Only an open window raises it.</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>True while the window is open. A window that is shown but not yet open, or already closed, raises no close events.</summary>
+    protected virtual bool IsWindowOpen => IsVisible;
+
+    public override void Close()
+    {
+        bool wasOpen = IsWindowOpen;
+        if (wasOpen)
+        {
+            Closing?.Invoke(this, EventArgs.Empty);
+        }
+
+        base.Close();
+
+        if (wasOpen)
+        {
+            Closed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Raises <see cref="Closing"/>. For a subclass that closes without calling <see cref="Close"/>.</summary>
+    protected void RaiseClosing() => Closing?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raises <see cref="Closed"/>. For a subclass that closes without calling <see cref="Close"/>.</summary>
+    protected void RaiseClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
     public override void Draw(IBuffer buffer)
     {
         if (ViewSize.IsEmpty)
