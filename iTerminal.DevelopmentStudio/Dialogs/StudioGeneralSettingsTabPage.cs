@@ -30,7 +30,7 @@ public class StudioGeneralSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = DevelopmentStudioDialog.ExplorerModeHeading,
         };
         _explorer.SetItems(ExplorerModes);
-        _explorer.SelectionChanged += OnChanged;
+        _explorer.ValueChanged += OnChanged;
 
         _output = new ComboBox<DevelopmentStudioDialog.OutputTab>(themeService)
         {
@@ -38,13 +38,13 @@ public class StudioGeneralSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = DevelopmentStudioDialog.OutputTabHeading,
         };
         _output.SetItems(OutputTabs);
-        _output.SelectionChanged += OnChanged;
+        _output.ValueChanged += OnChanged;
 
         _autoBuildTest = new CheckBox(themeService)
         {
             Label = UiText.Get("DevelopmentStudioSettings.AutoBuildTest", "Build and test the solutions in the background"),
         };
-        _autoBuildTest.CheckedChanged += OnChanged;
+        _autoBuildTest.ValueChanged += OnChanged;
 
         _hintLabel = new Label(UiText.Get("DevelopmentStudioSettings.GeneralHint", "F6 and F7 change these too: the studio opens on the tab it was last left on."), themeService);
 

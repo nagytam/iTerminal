@@ -41,7 +41,7 @@ public class SettingsGlobalTabPage : TabPage
             Label = UiText.Get("Field.DrawPicturesAsSixel", "Draw pictures as Sixel bitmaps"),
             IsChecked = true,
         };
-        _sixelCheckBox.CheckedChanged += (_, _) => _settingsService.Set(Settings.SixelEnabled, _sixelCheckBox.IsChecked.ToString());
+        _sixelCheckBox.ValueChanged += (_, _) => _settingsService.Set(Settings.SixelEnabled, _sixelCheckBox.IsChecked.ToString());
 
         // A fixed set of rows, filled at layout: each line is word-wrapped to the page's width, and
         // building labels per wrapped row would change the control tree on every layout. On an

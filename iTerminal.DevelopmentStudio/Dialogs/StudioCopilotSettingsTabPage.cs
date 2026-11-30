@@ -14,7 +14,7 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 /// The Copilot settings: the approval mode, the model provider (the GitHub Copilot account, or an OpenAI-compatible endpoint such as Ollama
 /// with its URL and key variable), the model and its reasoning effort, the Copilot CLI, and the folders of skills and custom agents. The
 /// choices apply to the sessions started after them. Every change is saved as it is made (the text boxes raise
-/// <see cref="TextBox.OnChanged"/>); the check button asks the CLI, and the endpoint, whether the model is reachable.
+/// <see cref="TextBox.ValueChanged"/>); the check button asks the CLI, and the endpoint, whether the model is reachable.
 /// </summary>
 public class StudioCopilotSettingsTabPage : StudioSettingsTabPage
 {
@@ -55,11 +55,11 @@ public class StudioCopilotSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = ApprovalHeading,
         };
         _approval.SetItems(ApprovalModes);
-        _approval.SelectionChanged += OnChanged;
+        _approval.ValueChanged += OnChanged;
 
         _modelLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotModel", "Model (empty: the runtime's default)"), themeService);
         _model = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _model.OnChanged += OnChanged;
+        _model.ValueChanged += OnChanged;
 
         _effort = new ComboBox<string>(themeService)
         {
@@ -67,7 +67,7 @@ public class StudioCopilotSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = effort => effort.Length == 0 ? UiText.Get("DevelopmentStudioSettings.CopilotEffortDefault", "model's default") : effort,
         };
         _effort.SetItems(CopilotSettings.ReasoningEfforts);
-        _effort.SelectionChanged += OnChanged;
+        _effort.ValueChanged += OnChanged;
 
         _provider = new ComboBox<CopilotProvider>(themeService)
         {
@@ -75,27 +75,27 @@ public class StudioCopilotSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = ProviderHeading,
         };
         _provider.SetItems(Providers);
-        _provider.SelectionChanged += OnChanged;
+        _provider.ValueChanged += OnChanged;
 
         _baseUrlLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotBaseUrl", "Endpoint URL (empty: the AI chat's endpoint)"), themeService);
         _baseUrl = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _baseUrl.OnChanged += OnChanged;
+        _baseUrl.ValueChanged += OnChanged;
 
         _apiKeyEnvVarLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotApiKeyEnvVar", "API key environment variable (empty: the AI chat's)"), themeService);
         _apiKeyEnvVar = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _apiKeyEnvVar.OnChanged += OnChanged;
+        _apiKeyEnvVar.ValueChanged += OnChanged;
 
         _cliPathLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotCliPath", "Copilot CLI path (empty: copilot on the PATH)"), themeService);
         _cliPath = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _cliPath.OnChanged += OnChanged;
+        _cliPath.ValueChanged += OnChanged;
 
         _skillFoldersLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotSkillFolders", "Skill folders, separated by ;"), themeService);
         _skillFolders = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _skillFolders.OnChanged += OnChanged;
+        _skillFolders.ValueChanged += OnChanged;
 
         _agentFoldersLabel = new Label(UiText.Get("DevelopmentStudioSettings.CopilotAgentFolders", "Custom agent folders, separated by ;"), themeService);
         _agentFolders = new TextBox(beepService, dateTimeProviderService, themeService) { CanFocus = true };
-        _agentFolders.OnChanged += OnChanged;
+        _agentFolders.ValueChanged += OnChanged;
 
         _check = new Button(UiText.Get("DevelopmentStudioSettings.CopilotCheck", "Check the sign-in and the models"), new StudioActionCommand(UiText.Get("DevelopmentStudioSettings.CopilotCheck", "Check the sign-in and the models"), CheckSignIn), themeService)
         {

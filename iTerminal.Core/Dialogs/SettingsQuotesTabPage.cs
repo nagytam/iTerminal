@@ -81,7 +81,7 @@ public class SettingsQuotesTabPage : TabPage
             Label = UiText.Get("Field.EnableQuotes", "Enable quotes"),
             IsChecked = _isQuotesIndicatorEnabled
         };
-        _checkBoxEnableQuotes.CheckedChanged += OnCheckBoxEnableQuotesCheckedChanged;
+        _checkBoxEnableQuotes.ValueChanged += OnCheckBoxEnableQuotesCheckedChanged;
         AddControl(_checkBoxEnableQuotes);
 
         _checkBoxEnableWeather = new CheckBox(themeService)
@@ -89,7 +89,7 @@ public class SettingsQuotesTabPage : TabPage
             Label = UiText.Get("Field.EnableWeather", "Enable weather"),
             IsChecked = _isWeatherIndicatorEnabled
         };
-        _checkBoxEnableWeather.CheckedChanged += OnCheckBoxEnableWeatherCheckedChanged;
+        _checkBoxEnableWeather.ValueChanged += OnCheckBoxEnableWeatherCheckedChanged;
         AddControl(_checkBoxEnableWeather);
 
         _checkBoxEnableOnline = new CheckBox(themeService)
@@ -97,7 +97,7 @@ public class SettingsQuotesTabPage : TabPage
             Label = UiText.Get("Field.EnableOnline", "Enable online status"),
             IsChecked = _isOnlineIndicatorEnabled
         };
-        _checkBoxEnableOnline.CheckedChanged += OnCheckBoxEnableOnlineCheckedChanged;
+        _checkBoxEnableOnline.ValueChanged += OnCheckBoxEnableOnlineCheckedChanged;
         AddControl(_checkBoxEnableOnline);
     }
 

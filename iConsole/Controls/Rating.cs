@@ -14,7 +14,7 @@ public class Rating : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private int _value;
     private int _maximum = 5;
 
@@ -28,8 +28,6 @@ public class Rating : Control, IReadOnly
 
     /// <summary>The most stars a rating can have.</summary>
     public const int MaxStars = 1000;
-
-    public event EventHandler? ValueChanged;
 
     public int Maximum
     {
@@ -54,7 +52,6 @@ public class Rating : Control, IReadOnly
             {
                 _value = clamped;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

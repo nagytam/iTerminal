@@ -15,7 +15,7 @@ public class SegmentedControl : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private List<string> _options = [];
     private int _selectedIndex;
 
@@ -26,8 +26,6 @@ public class SegmentedControl : Control, IReadOnly
     }
 
     public bool IsReadOnly { get; set; }
-
-    public event EventHandler? SelectionChanged;
 
     public IReadOnlyList<string> Options
     {
@@ -42,8 +40,7 @@ public class SegmentedControl : Control, IReadOnly
             if (moved)
             {
                 // A shorter list moved the choice: whoever listens to it must hear about that.
-                SelectionChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -57,8 +54,7 @@ public class SegmentedControl : Control, IReadOnly
             if (_selectedIndex != clamped)
             {
                 _selectedIndex = clamped;
-                SelectionChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

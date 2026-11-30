@@ -92,7 +92,7 @@ public class FileEncryptionDialog : FormDialog
         _labelSource = new Label(string.Empty, themeService);
         _comboMode = new ComboBox<EncryptionMode>(themeService) { DisplaySelector = DescribeMode };
         _comboMode.SetItems([EncryptionMode.Encrypt, EncryptionMode.Decrypt]);
-        _comboMode.SelectionChanged += (_, _) => UpdateMode();
+        _comboMode.ValueChanged += (_, _) => UpdateMode();
         _passphrase = new PasswordBox(beepService, dateTimeProviderService, themeService);
         _confirm = new PasswordBox(beepService, dateTimeProviderService, themeService);
 

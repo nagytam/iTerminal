@@ -82,7 +82,7 @@ public class HdfViewerDialog : Dialog
             Label = UiText.Get("Hdf.Picker.Label", "Dataset"),
             DisplaySelector = dataset => dataset.Path,
         };
-        _picker.SelectionChanged += (_, _) => SelectCurrent();
+        _picker.ValueChanged += (_, _) => SelectCurrent();
         _grid = new CsvGrid(themeService) { EmptyText = UiText.Get("Hdf.Grid.Empty", "This dataset has no values") };
         _sliceLabel = new Label(string.Empty, themeService);
         _statusLabel = new Label(string.Empty, themeService);

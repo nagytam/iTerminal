@@ -97,7 +97,7 @@ public class RadioGroupTest
     {
         var control = CreateControl();
         var raised = 0;
-        control.SelectionChanged += (_, _) => raised++;
+        control.ValueChanged += (_, _) => raised++;
 
         await control.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
         Assert.AreEqual(1, raised);

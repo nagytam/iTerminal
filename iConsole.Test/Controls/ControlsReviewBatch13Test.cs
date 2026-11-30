@@ -154,7 +154,7 @@ public class ControlsReviewBatch13Test
     {
         SegmentedControl control = new(Theme()) { Options = ["a", "b", "c"], SelectedIndex = 2 };
         int raised = 0;
-        control.SelectionChanged += (_, _) => raised++;
+        control.ValueChanged += (_, _) => raised++;
         control.Options = ["a", "b", "c", "d"];
         Assert.AreEqual(0, raised, "the choice stayed where it was");
         control.Options = ["a", "b"];

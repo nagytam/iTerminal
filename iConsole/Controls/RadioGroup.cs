@@ -15,7 +15,7 @@ public class RadioGroup<T> : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private readonly List<T> _items = [];
     private readonly List<RadioButton> _buttons = [];
     private int _selectedIndex = -1;
@@ -41,8 +41,6 @@ public class RadioGroup<T> : Control, IReadOnly
         }
     }
     public Func<T, string> DisplaySelector { get; set; } = item => item?.ToString() ?? string.Empty;
-
-    public event EventHandler? SelectionChanged;
 
     public IReadOnlyList<T> Items => _items;
 
@@ -70,8 +68,7 @@ public class RadioGroup<T> : Control, IReadOnly
             {
                 _selectedIndex = clamped;
                 ApplySelection();
-                SelectionChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

@@ -33,7 +33,7 @@ public class PluginManagerDialog : Dialog
         _plugins = plugins;
         Title = UiText.Get("Plugins.Title", "Plugin manager");
         _list = new CheckList(themeService);
-        _list.CheckedChanged += OnCheckedChanged;
+        _list.ValueChanged += OnCheckedChanged;
         _list.Activated += (_, index) =>
         {
             if (index >= 0 && index < _list.Items.Count)

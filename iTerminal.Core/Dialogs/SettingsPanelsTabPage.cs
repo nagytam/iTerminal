@@ -78,7 +78,7 @@ public class SettingsPanelsTabPage : TabPage
     {
         var box = new ComboBox<PanelSortMode>(themeService) { Label = label, DisplaySelector = PanelSort.DisplayName };
         box.SetItems(Modes);
-        box.SelectionChanged += OnChanged;
+        box.ValueChanged += OnChanged;
         return box;
     }
 
@@ -92,7 +92,7 @@ public class SettingsPanelsTabPage : TabPage
     private CheckBox CreateCheckBox(string label, IThemeService themeService)
     {
         var box = new CheckBox(themeService) { Label = label };
-        box.CheckedChanged += OnChanged;
+        box.ValueChanged += OnChanged;
         return box;
     }
 

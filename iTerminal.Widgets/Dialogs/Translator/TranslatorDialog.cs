@@ -122,7 +122,7 @@ public class TranslatorDialog : SplitPaneDialog
         _from.SetItems([DetectChoice, .. TranslationLanguages.All]);
         _to.SetItems(TranslationLanguages.All);
         _engine.SetItems(EngineChoices);
-        _from.SelectionChanged += (_, _) => _detectedSource = null;
+        _from.ValueChanged += (_, _) => _detectedSource = null;
 
         AddControl(_from);
         AddControl(_to);

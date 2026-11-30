@@ -126,7 +126,7 @@ public class ExtractDialog : FormDialog
             IsChecked = true,
             HotKeyChar = iConsole.Localization.HotKeys.VisibleIn(iConsole.Localization.UiText.Get("Field.EachArchiveOwnFolder", "Each archive into a folder of its own"), 'F'),
         };
-        _checkBoxOwnFolder.CheckedChanged += (_, _) => UpdateLanding();
+        _checkBoxOwnFolder.ValueChanged += (_, _) => UpdateLanding();
         _checkBoxOverwrite = new CheckBox(themeService)
         {
             Label = UiText.Get("Field.OverwriteExisting", "Overwrite files that are already there"),

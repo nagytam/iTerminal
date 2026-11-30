@@ -17,7 +17,7 @@ public class CheckList : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private const int WheelRows = 3;
 
     private readonly List<(string Text, bool Checked)> _items = [];
@@ -47,9 +47,6 @@ public class CheckList : Control, IReadOnly
 
     public IEnumerable<string> CheckedItems => _items.Where(i => i.Checked).Select(i => i.Text);
 
-    /// <summary>Raised after any check state changes.</summary>
-    public event EventHandler? CheckedChanged;
-
     /// <summary>Raised when the user presses Enter on a row; the argument is the row's index.</summary>
     public event EventHandler<int>? Activated;
 
@@ -68,8 +65,7 @@ public class CheckList : Control, IReadOnly
         if (index >= 0 && index < _items.Count && _items[index].Checked != isChecked)
         {
             _items[index] = (_items[index].Text, isChecked);
-            CheckedChanged?.Invoke(this, EventArgs.Empty);
-            OnChanged?.Invoke(this, EventArgs.Empty);
+            ValueChanged?.Invoke(this, EventArgs.Empty);
             StateHasChanged();
         }
     }
@@ -87,8 +83,7 @@ public class CheckList : Control, IReadOnly
             _items[i] = (_items[i].Text, isChecked);
         }
 
-        CheckedChanged?.Invoke(this, EventArgs.Empty);
-        OnChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 
@@ -104,8 +99,7 @@ public class CheckList : Control, IReadOnly
             _items[i] = (_items[i].Text, !_items[i].Checked);
         }
 
-        CheckedChanged?.Invoke(this, EventArgs.Empty);
-        OnChanged?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
         StateHasChanged();
     }
 

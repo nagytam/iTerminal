@@ -22,7 +22,7 @@ public class ComboBox<T> : Control, IReadOnly
 {
 
     /// <summary>Raised after the value changes, whichever way it changed: by the user or by the program.</summary>
-    public event EventHandler? OnChanged;
+    public event EventHandler? ValueChanged;
     private const string DropDownGlyph = "▾";
 
     private readonly List<T> _items = [];
@@ -40,8 +40,6 @@ public class ComboBox<T> : Control, IReadOnly
     public int MaxDropDownRows { get; set; } = 6;
     public Func<T, string> DisplaySelector { get; set; } = item => item?.ToString() ?? string.Empty;
 
-    public event EventHandler? SelectionChanged;
-
     public IReadOnlyList<T> Items => _items;
 
     public bool IsOpen => _popup?.IsOpen ?? false;
@@ -55,8 +53,7 @@ public class ComboBox<T> : Control, IReadOnly
             if (_selectedIndex != clamped)
             {
                 _selectedIndex = clamped;
-                SelectionChanged?.Invoke(this, EventArgs.Empty);
-                OnChanged?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }
         }

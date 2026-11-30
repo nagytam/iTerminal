@@ -31,7 +31,7 @@ public class StudioBuildSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = sdk => $"{sdk.Version}  {sdk.HostPath}",
         };
         _sdk.SetItems(_sdks);
-        _sdk.SelectionChanged += OnChanged;
+        _sdk.ValueChanged += OnChanged;
 
         _sbom = new ComboBox<SbomFormat>(themeService)
         {
@@ -39,7 +39,7 @@ public class StudioBuildSettingsTabPage : StudioSettingsTabPage
             DisplaySelector = format => format == SbomFormat.Json ? "JSON" : "XML",
         };
         _sbom.SetItems(SbomFormats);
-        _sbom.SelectionChanged += OnChanged;
+        _sbom.ValueChanged += OnChanged;
 
         _hintLabel = new Label(UiText.Get("DevelopmentStudioSettings.BuildHint", "V switches the SDK and F the SBOM format; both changes are kept."), themeService);
 

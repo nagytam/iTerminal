@@ -58,7 +58,7 @@ public class FolderSelectorAddServerDialog : FormDialog
         };
         _protocol.SetItems([RemoteProtocol.Ftp, RemoteProtocol.Ssh]);
         _protocol.SelectedIndex = 0;
-        _protocol.SelectionChanged += (_, _) => OnProtocolChanged();
+        _protocol.ValueChanged += (_, _) => OnProtocolChanged();
 
         _textBoxHost = new TextBox(beepService, dateTimeProviderService, themeService)
         {

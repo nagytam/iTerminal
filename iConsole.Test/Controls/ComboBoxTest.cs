@@ -169,7 +169,7 @@ public class ComboBoxTest
     {
         var harness = CreateHarness();
         var raised = 0;
-        harness.Combo.SelectionChanged += (_, _) => raised++;
+        harness.Combo.ValueChanged += (_, _) => raised++;
 
         await harness.Combo.HandleKeyEventAsync(Key(ConsoleKey.Enter));
         var popup = OpenPopup(harness.Root);

@@ -113,7 +113,7 @@ public class EncyclopediaDialog : SplitPaneDialog
             MaxDropDownRows = 9,
         };
         _source.SetItems([.. service.Sources]);
-        _source.SelectionChanged += (_, _) => OnSourceChanged();
+        _source.ValueChanged += (_, _) => OnSourceChanged();
 
         _results = new ResultListBox(new ListBoxModel<EncyclopediaHit>(_hits), themeService)
         {

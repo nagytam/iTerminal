@@ -113,8 +113,8 @@ public class RemoteConnectionManagerDialog : Dialog
         _notes = Box();
         _password = new PasswordBox(beepService, dateTimeProviderService, themeService) { MaxLength = MaxFieldLength };
         _folder = Box();
-        _type.SelectionChanged += (_, _) => UpdateFormFields();
-        _transport.SelectionChanged += (_, _) => UpdateFormFields();
+        _type.ValueChanged += (_, _) => UpdateFormFields();
+        _transport.ValueChanged += (_, _) => UpdateFormFields();
 
         _form = new FormPanel(themeService);
         _form.AddField(UiText.Get("Remote.FieldName", "Name"), _name);

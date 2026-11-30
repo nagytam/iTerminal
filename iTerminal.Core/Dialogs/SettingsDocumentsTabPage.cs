@@ -54,7 +54,7 @@ public class SettingsDocumentsTabPage : TabPage
         {
             Label = UiText.Get("Field.ReadTextFromImages", "Read text from images (OCR)"),
         };
-        _ocrCheckBox.CheckedChanged += OnOcrCheckedChanged;
+        _ocrCheckBox.ValueChanged += OnOcrCheckedChanged;
         AddControl(_ocrCheckBox);
 
         _ocrHintLabel = new Label(string.Empty, themeService);

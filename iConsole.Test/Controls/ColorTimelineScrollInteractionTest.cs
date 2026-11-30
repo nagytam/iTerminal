@@ -57,7 +57,7 @@ public class ColorTimelineScrollInteractionTest
         ColorPicker picker = new(Theme()) { Position = new Position(0, 0) };
         picker.SetFocus();
         int raised = 0;
-        picker.SelectedColorChanged += (_, _) => raised++;
+        picker.ValueChanged += (_, _) => raised++;
         await picker.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
         await picker.HandleKeyEventAsync(Key(ConsoleKey.Enter));
         Color picked = picker.SelectedColor;
