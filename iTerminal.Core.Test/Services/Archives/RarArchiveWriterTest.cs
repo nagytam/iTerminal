@@ -60,7 +60,7 @@ public class RarArchiveWriterTest
             var file = Path.Combine(root, "a.txt");
             File.WriteAllText(file, "hello");
             var runner = new FakeProcessRunner().Answer("/usr/bin/rar a", "Adding a.txt 100% OK\nDone\n");
-            var writer = new RarArchiveWriter(runner, () => "/usr/bin/rar");
+            var writer = new RarArchiveWriter(runner, () => "/usr/bin/rar", allowPasswordOnWindows: true);
 
             await writer.WriteAsync(
                 Path.Combine(root, "out.rar"),
@@ -91,7 +91,7 @@ public class RarArchiveWriterTest
             var file = Path.Combine(root, "a.txt");
             File.WriteAllText(file, "hello");
             var runner = new FakeProcessRunner().Answer("/usr/bin/rar a", "", exitCode: 3, stderr: "ERROR: Cannot create out.rar\n");
-            var writer = new RarArchiveWriter(runner, () => "/usr/bin/rar");
+            var writer = new RarArchiveWriter(runner, () => "/usr/bin/rar", allowPasswordOnWindows: true);
 
             var error = await AssertAsync.ThrowsAsync<IOException>(() => writer.WriteAsync(
                 Path.Combine(root, "out.rar"),

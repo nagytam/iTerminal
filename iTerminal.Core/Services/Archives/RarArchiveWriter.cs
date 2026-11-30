@@ -14,7 +14,7 @@ namespace iTerminal.Core.Services.Archives;
 /// <para><b>The password goes in on stdin, never on the command line.</b> <c>-p</c> (or <c>-hp</c> when the names
 /// are encrypted) with no value makes <c>rar</c> ask for it, and it reads the answer from a redirected stdin.</para>
 /// </summary>
-public sealed class RarArchiveWriter(IExternalProcessRunner runner, Func<string?>? locate = null)
+public sealed class RarArchiveWriter(IExternalProcessRunner runner, Func<string?>? locate = null, bool allowPasswordOnWindows = false)
 {
     private readonly Lazy<string?> _executable = new(locate ?? FindExecutable);
 
@@ -58,6 +58,15 @@ public sealed class RarArchiveWriter(IExternalProcessRunner runner, Func<string?
         CancellationToken cancellationToken)
     {
         var executable = Executable ?? throw new InvalidOperationException("RAR archives need the rar program installed.");
+
+        // WinRAR's rar.exe ignores a password piped on stdin: it asks on the console instead, and the archive is then
+        // written with a password nobody typed. Passing it on the command line would expose it to other processes, so
+        // on Windows a password-protected RAR is refused rather than written unreadable.
+        if (options.HasPassword && OperatingSystem.IsWindows() && !allowPasswordOnWindows)
+        {
+            throw new IOException("Password-protected RAR archives cannot be written on Windows: WinRAR does not read the password from its input. Use ZIP or 7z instead.");
+        }
+
         var files = items.Count(i => !i.IsFolder);
         var total = items.Where(i => !i.IsFolder).Sum(i => Math.Max(0, i.Size));
 

@@ -88,9 +88,31 @@ public class RarToolRoundTripTest
 
     [Timeout(120_000)]
     [TestMethod]
+    public async Task AWindowsWriterRefusesAPassword()
+    {
+        RequireTools();
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("This refusal applies to WinRAR on Windows only.");
+        }
+
+        var archive = Path.Combine(_root, "refused.rar");
+        var error = await AssertAsync.ThrowsAsync<IOException>(() => Write(archive, Sources(), Options(password: "hunter2")));
+        StringAssert.Contains(error.Message, "cannot be written on Windows");
+        Assert.IsFalse(File.Exists(archive), "no archive is left behind");
+    }
+
+    [Timeout(120_000)]
+    [TestMethod]
     public async Task APasswordIsNeededToReadAndTheRightOneOpensIt()
     {
         RequireTools();
+        if (OperatingSystem.IsWindows())
+        {
+            // The writer refuses a password on Windows (see AWindowsWriterRefusesAPassword), so there is no archive to read.
+            Assert.Inconclusive("WinRAR cannot write a password-protected archive from iTerminal on Windows.");
+        }
+
         var archive = Path.Combine(_root, "secret.rar");
         await Write(archive, Sources(), Options(password: "hunter2"));
         var reader = new UnrarArchiveReader(new ExternalProcessRunner());
@@ -113,6 +135,11 @@ public class RarToolRoundTripTest
     public async Task EncryptedNamesHideTheListingUntilTheArchiveIsOpened()
     {
         RequireTools();
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("WinRAR cannot write a password-protected archive from iTerminal on Windows.");
+        }
+
         var archive = Path.Combine(_root, "hidden.rar");
         await Write(archive, Sources(), Options(password: "hunter2", encryptNames: true));
 
