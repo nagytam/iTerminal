@@ -1155,6 +1155,10 @@
   <data name="CmdDesc.96256810" xml:space="preserve">
     <value>Scan a page or the document feeder, preview it and save it.</value>
   </data>
+  <data name="CmdDesc.963abaeb" xml:space="preserve">
+    <value>Move the selected track one place up or down in the playing queue. The file is left alone.</value>
+    <comment>Move the selected track one place up or down in the playing queue. The file is left alone.</comment>
+  </data>
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Manage local users, groups, passwords and group membership.</value>
   </data>
@@ -1994,6 +1998,10 @@
   <data name="CmdTitle.d21368e7" xml:space="preserve">
     <value>Select drive or folder</value>
   </data>
+  <data name="CmdTitle.d307a5a2" xml:space="preserve">
+    <value>Move track down in playlist</value>
+    <comment>Move track down in playlist</comment>
+  </data>
   <data name="CmdTitle.d348acae" xml:space="preserve">
     <value>Signatures</value>
   </data>
@@ -2026,6 +2034,10 @@
   </data>
   <data name="CmdTitle.d83b9465" xml:space="preserve">
     <value>Sort by…</value>
+  </data>
+  <data name="CmdTitle.db875ca3" xml:space="preserve">
+    <value>Move track up in playlist</value>
+    <comment>Move track up in playlist</comment>
   </data>
   <data name="CmdTitle.dc2d6f20" xml:space="preserve">
     <value>Paste from clipboard</value>
@@ -8609,6 +8621,9 @@
   </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Louder (+5)</value>
+  </data>
+  <data name="Music.Moved" xml:space="preserve">
+    <value>Moved {0}</value>
   </data>
   <data name="Music.Mute" xml:space="preserve">
     <value>Mute</value>

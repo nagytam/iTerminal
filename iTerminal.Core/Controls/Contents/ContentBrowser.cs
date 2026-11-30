@@ -277,6 +277,8 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         AddCommand(new ToggleMusicSelectionCommand(ContentModel, ContentModelService));
         AddCommand(new AddToMusicPlaylistCommand(ContentModel, ContentModelService));
         AddCommand(new RemoveFromMusicPlaylistCommand(ContentModel, ContentModelService));
+        AddCommand(new MoveInMusicPlaylistCommand(ContentModel, ContentModelService, -1));
+        AddCommand(new MoveInMusicPlaylistCommand(ContentModel, ContentModelService, 1));
         AddCommand(new MusicPlayPauseCommand(ContentModel, ContentModelService));
         AddCommand(new MusicVolumeUpCommand(ContentModel, ContentModelService));
         AddCommand(new MusicVolumeDownCommand(ContentModel, ContentModelService));

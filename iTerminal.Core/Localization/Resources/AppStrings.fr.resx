@@ -1064,6 +1064,9 @@
   <data name="CmdDesc.96256810" xml:space="preserve">
     <value>Numériser une page ou le chargeur, la visualiser et l'enregistrer.</value>
   </data>
+  <data name="CmdDesc.963abaeb" xml:space="preserve">
+    <value>Déplacer le titre sélectionné d'une place vers le haut ou le bas dans la file de lecture. Le fichier n'est pas modifié.</value>
+  </data>
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Gérer les utilisateurs locaux, les groupes, les mots de passe et les appartenances aux groupes.</value>
   </data>
@@ -1852,6 +1855,9 @@
   <data name="CmdTitle.d21368e7" xml:space="preserve">
     <value>Choisir un lecteur ou un dossier</value>
   </data>
+  <data name="CmdTitle.d307a5a2" xml:space="preserve">
+    <value>Déplacer le titre vers le bas dans la liste</value>
+  </data>
   <data name="CmdTitle.d348acae" xml:space="preserve">
     <value>Signatures</value>
   </data>
@@ -1884,6 +1890,9 @@
   </data>
   <data name="CmdTitle.d83b9465" xml:space="preserve">
     <value>Trier par…</value>
+  </data>
+  <data name="CmdTitle.db875ca3" xml:space="preserve">
+    <value>Déplacer le titre vers le haut dans la liste</value>
   </data>
   <data name="CmdTitle.dc2d6f20" xml:space="preserve">
     <value>Coller depuis le presse-papiers</value>
@@ -8403,6 +8412,9 @@
   </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Plus fort (+5)</value>
+  </data>
+  <data name="Music.Moved" xml:space="preserve">
+    <value>{0} déplacé</value>
   </data>
   <data name="Music.Mute" xml:space="preserve">
     <value>Muet</value>

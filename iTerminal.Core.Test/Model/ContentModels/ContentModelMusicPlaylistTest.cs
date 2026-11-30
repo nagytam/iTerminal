@@ -394,6 +394,27 @@ public class ContentModelMusicPlaylistTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void MoveInPlaylist_SwapsTheTrackWithItsNeighbourAndRejectsTheEnds()
+    {
+        var (model, player, _) = Create();
+        using (player)
+        {
+            player.Playlist.AddRange([new MusicTrack(@"C:\Music\a.mp3"), new MusicTrack(@"C:\Music\b.mp3")]);
+            model.Refresh();
+
+            var first = model.FilteredEntries.OfType<MusicEntry>().First(entry => entry.Kind == MusicEntryKind.Track);
+
+            Assert.IsFalse(model.MoveInPlaylist(first, -1), "The first track has nowhere to go up");
+            Assert.IsTrue(model.MoveInPlaylist(first, 1));
+            Assert.AreEqual(@"C:\Music\b.mp3", player.Playlist[0]?.Path);
+            Assert.AreEqual(@"C:\Music\a.mp3", player.Playlist[1]?.Path);
+            var last = model.FilteredEntries.OfType<MusicEntry>().Single(entry => entry.Track?.Path == @"C:\Music\a.mp3");
+            Assert.IsFalse(model.MoveInPlaylist(last, 1), "The last track has nowhere to go down");
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void Header_ReportsWhatIsCuedAndFitsTheWidth()
     {
         var (model, player, _) = Create();

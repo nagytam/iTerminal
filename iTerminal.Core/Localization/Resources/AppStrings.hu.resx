@@ -1064,6 +1064,9 @@
   <data name="CmdDesc.96256810" xml:space="preserve">
     <value>Egy oldal vagy az adagoló beolvasása, előnézete és mentése.</value>
   </data>
+  <data name="CmdDesc.963abaeb" xml:space="preserve">
+    <value>A kiválasztott számot egy hellyel feljebb vagy lejjebb mozgatja a lejátszási sorban. A fájl nem változik.</value>
+  </data>
   <data name="CmdDesc.980a9856" xml:space="preserve">
     <value>Helyi felhasználók, csoportok, jelszavak és csoporttagságok kezelése.</value>
   </data>
@@ -1852,6 +1855,9 @@
   <data name="CmdTitle.d21368e7" xml:space="preserve">
     <value>Meghajtó vagy mappa választása</value>
   </data>
+  <data name="CmdTitle.d307a5a2" xml:space="preserve">
+    <value>Szám mozgatása lefelé a lejátszólistában</value>
+  </data>
   <data name="CmdTitle.d348acae" xml:space="preserve">
     <value>Aláírások</value>
   </data>
@@ -1884,6 +1890,9 @@
   </data>
   <data name="CmdTitle.d83b9465" xml:space="preserve">
     <value>Rendezés…</value>
+  </data>
+  <data name="CmdTitle.db875ca3" xml:space="preserve">
+    <value>Szám mozgatása felfelé a lejátszólistában</value>
   </data>
   <data name="CmdTitle.dc2d6f20" xml:space="preserve">
     <value>Beillesztés a vágólapról</value>
@@ -8403,6 +8412,9 @@
   </data>
   <data name="Music.Louder" xml:space="preserve">
     <value>Hangosabb (+5)</value>
+  </data>
+  <data name="Music.Moved" xml:space="preserve">
+    <value>{0} áthelyezve</value>
   </data>
   <data name="Music.Mute" xml:space="preserve">
     <value>Néma</value>
