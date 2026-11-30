@@ -43,12 +43,33 @@ public class Wizard : Control
     /// <summary>Raised when the current step changes.</summary>
     public event EventHandler? StepChanged;
 
+    /// <summary>Raised once when the wizard is cancelled before it finished, by <see cref="Cancel"/>.</summary>
+    public event EventHandler? Cancelled;
+
     public IReadOnlyList<WizardStep> Steps => _steps;
     public int CurrentIndex => _currentIndex;
     public WizardStep? CurrentStep => _currentIndex < _steps.Count ? _steps[_currentIndex] : null;
     public bool IsFirstStep => _currentIndex == 0;
     public bool IsLastStep => _currentIndex >= _steps.Count - 1;
     public bool IsFinished { get; private set; }
+    public bool IsCancelled { get; private set; }
+
+    /// <summary>
+    /// Cancels the wizard, unless it has already finished or been cancelled. Nothing is validated and no step is
+    /// changed; a host calls this when the user leaves the flow. Returns false when it had no effect.
+    /// </summary>
+    public bool Cancel()
+    {
+        if (IsFinished || IsCancelled)
+        {
+            return false;
+        }
+
+        IsCancelled = true;
+        Cancelled?.Invoke(this, EventArgs.Empty);
+        StateHasChanged();
+        return true;
+    }
 
     /// <summary>The validation message of the last failed forward move; empty otherwise.</summary>
     public string Error => _error;
@@ -66,7 +87,7 @@ public class Wizard : Control
     /// <summary>Goes one step back. Never validates, so the user can always leave a half-filled page.</summary>
     public bool Back()
     {
-        if (IsFirstStep)
+        if (IsFirstStep || IsCancelled)
         {
             return false;
         }
@@ -82,7 +103,7 @@ public class Wizard : Control
     public async Task<bool> NextAsync()
     {
         WizardStep? step = CurrentStep;
-        if (step is null || IsFinished)
+        if (step is null || IsFinished || IsCancelled)
         {
             return false;
         }
@@ -190,7 +211,7 @@ public class Wizard : Control
     private sealed class WizardBackCommand(Wizard wizard) : Command
     {
         public override string Title => UiText.Get("Common.Back", "Back");
-        public override bool CanExecute() => !wizard.IsFirstStep && !wizard.IsFinished;
+        public override bool CanExecute() => !wizard.IsFirstStep && !wizard.IsFinished && !wizard.IsCancelled;
 
         public override Task ExecuteAsync(object? args)
         {
@@ -202,7 +223,7 @@ public class Wizard : Control
     private sealed class WizardNextCommand(Wizard wizard) : Command
     {
         public override string Title => wizard.IsLastStep ? UiText.Get("Wizard.Finish", "Finish") : UiText.Get("Wizard.Next", "Next");
-        public override bool CanExecute() => !wizard.IsFinished && wizard.Steps.Count > 0;
+        public override bool CanExecute() => !wizard.IsFinished && !wizard.IsCancelled && wizard.Steps.Count > 0;
 
         public override async Task ExecuteAsync(object? args) => await wizard.NextAsync();
     }

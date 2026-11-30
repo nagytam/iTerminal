@@ -34,6 +34,12 @@ public class Control : INotifyPropertyChanged, IControl
     public bool CanFocus { get; set; } = false;
     public bool IsFocused { get; private set; } = false;
 
+    /// <summary>Raised when this control gains focus. A parent that takes focus through <see cref="SetParentFocus"/> raises it too, as <see cref="IsFocused"/> does.</summary>
+    public event EventHandler? GotFocus;
+
+    /// <summary>Raised when this control loses focus.</summary>
+    public event EventHandler? LostFocus;
+
     private static long _treeVersion;
 
     /// <summary>
@@ -540,7 +546,7 @@ public class Control : INotifyPropertyChanged, IControl
             {
                 var root = GetRootControl();
                 root.ResetFocus();
-                IsFocused = true;
+                ChangeFocus(true);
                 Parent?.SetParentFocus();
                 StateHasChanged();
             }
@@ -554,7 +560,7 @@ public class Control : INotifyPropertyChanged, IControl
 
     public void SetParentFocus()
     {
-        IsFocused = true;
+        ChangeFocus(true);
         OnFocusChanged();
         Parent?.SetParentFocus();
         StateHasChanged();
@@ -564,6 +570,25 @@ public class Control : INotifyPropertyChanged, IControl
     {
         IsCursorVisible = CanFocus && IsFocused && IsVisible && IsEnabled;
         Debug.WriteLine($"Focus changed to {Name} {IsFocused}");
+    }
+
+    /// <summary>Sets <see cref="IsFocused"/> and raises <see cref="GotFocus"/> or <see cref="LostFocus"/> only when it changes.</summary>
+    private void ChangeFocus(bool focused)
+    {
+        if (IsFocused == focused)
+        {
+            return;
+        }
+
+        IsFocused = focused;
+        if (focused)
+        {
+            GotFocus?.Invoke(this, EventArgs.Empty);
+        }
+        else
+        {
+            LostFocus?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     public IControl GetRootControl()
@@ -580,10 +605,7 @@ public class Control : INotifyPropertyChanged, IControl
 
     public void ResetFocus()
     {
-        if (IsFocused)
-        {
-            IsFocused = false;
-        }
+        ChangeFocus(false);
         OnFocusChanged();
         foreach (var control in Controls.AsArray())
         {

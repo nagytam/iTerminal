@@ -62,7 +62,7 @@ public class Popup : Window
     /// </summary>
     public bool Modal { get; set; } = true;
 
-    public event EventHandler? Closed;
+    protected override bool IsWindowOpen => IsOpen;
 
     public Position ContentPosition => HasBorder ? new Position(1, 1) : new Position(0, 0);
 
@@ -211,6 +211,7 @@ public class Popup : Window
             return;
         }
 
+        RaiseClosing();
         IsOpen = false;
         IsModal = false;
         IsVisible = false;
@@ -226,7 +227,7 @@ public class Popup : Window
 
         // Repaint every layer so the cells we overlaid are restored (mirrors Control.Hide()).
         (parent ?? Owner)?.GetRootControl().Refresh(0);
-        Closed?.Invoke(this, EventArgs.Empty);
+        RaiseClosed();
     }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
