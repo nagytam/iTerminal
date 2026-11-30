@@ -17,6 +17,8 @@ public sealed class SqliteDatabaseReader : ISqliteDatabaseReader
 
     private const int HeaderLength = 16;
 
+    private static readonly TimeSpan InterruptRetryInterval = TimeSpan.FromMilliseconds(20);
+
     public async Task<SqlTable> QueryAsync(string path, string sql, int maxRows, CancellationToken cancellationToken)
     {
         SqliteStatementChecker.Validate(sql);
@@ -35,6 +37,8 @@ public sealed class SqliteDatabaseReader : ISqliteDatabaseReader
             Pooling = false,
         };
         await using var connection = new SqliteConnection(builder.ConnectionString);
+        using var queryEnded = new CancellationTokenSource();
+        Task? interrupts = null;
         try
         {
             await connection.OpenAsync(cancellationToken);
@@ -44,13 +48,14 @@ public sealed class SqliteDatabaseReader : ISqliteDatabaseReader
                 await guard.ExecuteNonQueryAsync(cancellationToken);
             }
 
-            using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = sql;
-            command.CommandTimeout = CommandTimeoutSeconds;
             // Cancelling the token interrupts the running statement. SqliteCommand.Cancel does not stop a step that is
             // already running, so the native sqlite3_interrupt is called on the connection's handle instead; SQLite allows
             // that call from another thread. Without it a runaway query keeps its worker until it finishes.
-            using CancellationTokenRegistration interrupt = cancellationToken.Register(() => SQLitePCL.raw.sqlite3_interrupt(connection.Handle));
+            interrupts = InterruptWhileCancelledAsync(connection, cancellationToken, queryEnded.Token);
+
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.CommandTimeout = CommandTimeoutSeconds;
             await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
             return await ReadRowsAsync(reader, maxRows, cancellationToken);
         }
@@ -61,6 +66,39 @@ public sealed class SqliteDatabaseReader : ISqliteDatabaseReader
         catch (SqliteException ex)
         {
             throw new SqlQueryException(ex.Message);
+        }
+        finally
+        {
+            queryEnded.Cancel();
+            if (interrupts is not null)
+            {
+                await interrupts;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Calls sqlite3_interrupt once the token is cancelled, and keeps calling it until the query ends. A single call can be
+    /// lost: SQLite clears the interrupt flag when the next statement starts stepping, so a cancel that lands just before the
+    /// step begins would otherwise leave a runaway query running to its end.
+    /// </summary>
+    private static async Task InterruptWhileCancelledAsync(SqliteConnection connection, CancellationToken cancellationToken, CancellationToken queryEnded)
+    {
+        while (!queryEnded.IsCancellationRequested)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                SQLitePCL.raw.sqlite3_interrupt(connection.Handle);
+            }
+
+            try
+            {
+                await Task.Delay(InterruptRetryInterval, queryEnded);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
     }
 
