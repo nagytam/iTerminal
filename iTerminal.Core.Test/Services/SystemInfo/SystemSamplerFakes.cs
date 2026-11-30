@@ -279,6 +279,26 @@ internal sealed class FakeIntervalClock(TimeSpan interval, bool holdBudgets = fa
         }
     }
 
+    /// <summary>Waits until at least <paramref name="count"/> budgets are held at once, so a test can see the probes start together.</summary>
+    public async Task WaitForBudgetsAsync(int count)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(15);
+        while (DateTime.UtcNow < deadline)
+        {
+            lock (_lock)
+            {
+                if (_budgets.Count >= count)
+                {
+                    return;
+                }
+            }
+
+            await Task.Delay(5);
+        }
+
+        throw new TimeoutException($"Fewer than {count} budgets were started together.");
+    }
+
     /// <summary>Lets the sampler's next pass run, once the sampler is waiting for it.</summary>
     public async Task ReleaseAsync()
     {

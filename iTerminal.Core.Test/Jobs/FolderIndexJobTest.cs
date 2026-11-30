@@ -107,7 +107,9 @@ public class FolderIndexJobTest
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
-        DateTime deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        // The walk runs on the thread pool, which is shared with the rest of the suite; on a loaded CI runner 10 s was
+        // not always enough for the walker to be scheduled, so allow the test's whole timeout budget.
+        DateTime deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
         while (!condition())
         {
             Assert.IsTrue(DateTime.UtcNow < deadline, "The condition was not met in time.");

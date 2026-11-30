@@ -124,8 +124,10 @@ public class SystemSamplerTest
     [TestMethod]
     public async Task SeveralHungProbes_FinishThePassWithinOneBudget()
     {
-        // Sequential units would take three budgets (about 900 ms here); started together, the pass takes one.
+        // Sequential units would wait one budget at a time; started together, all three budgets are held at once. The
+        // budgets are held, not timed, so the check does not depend on how long a loaded runner takes.
         _sampler.Dispose();
+        _clock = new FakeIntervalClock(Interval, holdBudgets: true);
         _sampler = Create(TimeSpan.FromMilliseconds(300));
         _probes.DiskList = ["sda", "sdb", "sdc"];
         _probes.HangingDisks.Add("sda");
@@ -133,14 +135,18 @@ public class SystemSamplerTest
         _probes.HangingDisks.Add("sdc");
         _sampler.Watch();
 
+        // A pass starts eight shared units and then the three disks, each with its budget held. All eleven budgets are
+        // held at once, so one expiry finishes the pass; sequential units would hold only one budget at a time.
+        const int budgetsPerPass = 11;
+        await _clock.WaitForBudgetsAsync(budgetsPerPass);
+        _clock.ExpireBudgets();
         SystemSnapshot first = await NextSnapshotAsync(null);
 
-        var clock = Stopwatch.StartNew();
         await _clock.ReleaseAsync();
+        await _clock.WaitForBudgetsAsync(budgetsPerPass);
+        _clock.ExpireBudgets();
         SystemSnapshot second = await NextSnapshotAsync(first);
-        clock.Stop();
 
-        Assert.IsTrue(clock.ElapsedMilliseconds < 800, $"the pass took {clock.ElapsedMilliseconds} ms");
         Assert.AreEqual(ProbeState.NotAnswering, DiskState(second, "sda"));
         Assert.AreEqual(ProbeState.NotAnswering, DiskState(second, "sdb"));
         Assert.AreEqual(ProbeState.NotAnswering, DiskState(second, "sdc"));
