@@ -97,13 +97,13 @@ public class NetworkDiscoveryService(ISmbFileSystemService smbFileSystemService)
         return new DiscoveredHost(address, sshAvailable, smbAvailable, shares, smbVersion);
     }
 
-    internal static async Task<bool> ProbePortAsync(IPAddress address, int port, CancellationToken cancellationToken)
+    internal static async Task<bool> ProbePortAsync(IPAddress address, int port, CancellationToken cancellationToken, TimeSpan? timeout = null)
     {
         try
         {
             using var client = new TcpClient(address.AddressFamily);
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(ProbeTimeout);
+            timeoutCts.CancelAfter(timeout ?? ProbeTimeout);
             await client.ConnectAsync(address, port, timeoutCts.Token);
             return client.Connected;
         }

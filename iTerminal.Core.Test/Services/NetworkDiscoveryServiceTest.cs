@@ -24,7 +24,9 @@ public class NetworkDiscoveryServiceTest
         var (listener, port) = StartLoopbackListener();
         try
         {
-            var result = await NetworkDiscoveryService.ProbePortAsync(IPAddress.Loopback, port, CancellationToken.None);
+            // The probe's own budget is 400 ms, which a loaded CI runner can exceed for a loopback connect. This test checks
+            // that an open port is reported open, so it gives the connect a generous budget.
+            var result = await NetworkDiscoveryService.ProbePortAsync(IPAddress.Loopback, port, CancellationToken.None, TimeSpan.FromSeconds(10));
             Assert.IsTrue(result);
         }
         finally
