@@ -433,6 +433,28 @@ public sealed class TerminalApp : IAsyncDisposable
     /// <summary>The name of the entry under the focused panel's cursor.</summary>
     public string? FocusedEntryName => FocusedModel?.GetFocusedEntry()?.Name;
 
+    /// <summary>The last lines of the app's log in this run's data folder, or a note when there is none yet.</summary>
+    public string AppLogTail()
+    {
+        var path = Path.Combine(DataDirectory, "iTerminal.log");
+        if (!File.Exists(path))
+        {
+            return $"(no log at {path})";
+        }
+
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(stream);
+            var lines = reader.ReadToEnd().Split('\n');
+            return string.Join("\n", lines.TakeLast(60));
+        }
+        catch (IOException ex)
+        {
+            return $"(log unreadable: {ex.Message})";
+        }
+    }
+
     /// <summary>True when the cursor is on the <c>..</c> row, whose <see cref="IEntry.Name"/> is the parent's name, not <c>..</c>.</summary>
     public bool ParentRowFocused => FocusedModel?.GetFocusedEntry() is { } entry && FocusedEntry.IsParentEntry(entry);
 
@@ -442,9 +464,19 @@ public sealed class TerminalApp : IAsyncDisposable
     /// </summary>
     public async Task SelectEntryAsync(string name)
     {
-        await WaitUntilAsync(
-            () => FocusedModel?.FilteredEntries.Any(e => e.Name == name) == true,
-            $"'{name}' to be listed in the focused panel");
+        try
+        {
+            await WaitUntilAsync(
+                () => FocusedModel?.FilteredEntries.Any(e => e.Name == name) == true,
+                $"'{name}' to be listed in the focused panel");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Attach the app's own log: the focus trace that says where a key went, not only what the screen showed.
+            // The file sink flushes in batches, so the last events may still be buffered: give it a moment first.
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            throw new InvalidOperationException($"{ex.Message}\n--- app log (tail) ---\n{AppLogTail()}", ex);
+        }
         await PressAsync("Home");
         for (var step = 0; step < 100 && FocusedEntryName != name; step++)
         {

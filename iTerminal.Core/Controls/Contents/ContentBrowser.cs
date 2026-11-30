@@ -93,6 +93,7 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
     private iConsole.Services.ITextClipboardService? _textClipboard { get; set; }
     private iConsole.Media.Speech.IMicrophoneCaptureFactory? _microphoneCaptureFactory { get; set; }
     private IPopoverService? _popoverService { get; set; }
+    private Serilog.ILogger? _focusLogger { get; set; }
     private iTerminal.Core.Services.Git.IGitService? _gitService { get; set; }
     private iTerminal.Core.Dialogs.Git.GitSyncDialog? _gitSyncDialog { get; set; }
     private readonly iConsole.Viewers.FileViewerRegistry? _fileViewers;
@@ -167,10 +168,12 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         iConsole.Services.IPromptService? promptService = null,
         iConsole.Services.ITextClipboardService? textClipboard = null,
         iConsole.Media.Speech.IMicrophoneCaptureFactory? microphoneCaptureFactory = null,
-        IPopoverService? popoverService = null)
+        IPopoverService? popoverService = null,
+        Serilog.ILogger? focusLogger = null)
         : base(themeService)
     {
         _popoverService = popoverService;
+        _focusLogger = focusLogger;
         _evidenceNotebookService = evidenceNotebookService;
         _evidenceSettingsService = evidenceSettingsService;
         _promptService = promptService;
@@ -1000,6 +1003,10 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
             {
                 nextPanel?.SetFocus();
             }
+
+            // Diagnostic: records every Tab decided on a panel, so a Tab that does not move focus can be traced.
+            _focusLogger?.Information("Tab from panel {Panel} (index {Index} of {Count}) moved focus to {Next}, focused now {Focused}",
+                Name, index, focusableControls.Count, nextPanel?.Name, nextPanel?.IsFocused);
         }
     }
 
