@@ -26,7 +26,18 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 - `Dispose` sends SIGHUP, and SIGKILL after 500 ms if the program is still there.
 - The libc calls use `DllImport`, because the project does not allow unsafe code. The constants are for glibc on x86-64 and arm64.
 
-Windows has no back end yet. `PseudoTerminalService.IsSupported` is false there, and the pane shows a line saying so.
+## Windows back end
+
+- `CreatePipe` makes the input and output pipes, and `CreatePseudoConsole` (ConPTY) joins them to a console. The parent's
+  copies of the console-side pipe ends are closed at once.
+- `CreateProcessW` starts the program with the pseudo-console in its `STARTUPINFOEX` attribute list. The environment is the
+  inherited one plus the changes, as a sorted UTF-16 block.
+- The writer thread owns the input pipe and the console. It is the only thread that writes, resizes, or closes the console.
+- A waiter thread records the exit code when the program ends, then asks the writer to close the console. Closing the
+  console ends the output, so the reader reports the exit.
+- `Kill` and `Dispose` call `TerminateProcess`. Windows has no SIGHUP equivalent here.
+- Available on Windows 10 version 1809 (build 17763) and later. Earlier systems get the unavailable message.
+- Verified by the Windows CI job only (`WindowsPseudoTerminalTest`); not run on a Windows machine by its author.
 
 ## The pane
 
