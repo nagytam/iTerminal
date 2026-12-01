@@ -333,6 +333,7 @@ public class HashManifestDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Nobody is left to read the result, and over ssh the read is a transfer.
         _cancellation?.Cancel();
         base.Close();

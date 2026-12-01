@@ -160,6 +160,7 @@ public class EncyclopediaDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _settings.Set(SourceKey, SelectedSource.Id);
         _settings.Set(QueryKey, _query.Text);
 

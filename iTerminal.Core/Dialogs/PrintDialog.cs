@@ -117,6 +117,7 @@ public class PrintDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         lock (_sync)
         {
             _cancellation.Cancel();

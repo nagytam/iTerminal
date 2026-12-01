@@ -158,6 +158,7 @@ public class FileTransferDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         if (_failureKey is null)
         {
             _ = Task.Run(() => _service.StopAsync());

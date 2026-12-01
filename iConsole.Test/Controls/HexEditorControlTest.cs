@@ -64,7 +64,7 @@ public class HexEditorControlTest
     {
         var control = Create([0xC3]);
         int edits = 0;
-        control.Edited += () => edits++;
+        control.Edited += (_, _) => edits++;
 
         await Type(control, 'c');
         await Type(control, '3');
@@ -79,7 +79,7 @@ public class HexEditorControlTest
     {
         var control = Create([0x00, 0x00]);
         int edits = 0;
-        control.Edited += () => edits++;
+        control.Edited += (_, _) => edits++;
 
         await Type(control, '1');
         await Type(control, '2');

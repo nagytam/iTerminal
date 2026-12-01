@@ -108,6 +108,7 @@ public class StreamsDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         lock (_sync)
         {
             _cancellation.Cancel();

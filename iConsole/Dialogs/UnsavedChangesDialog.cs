@@ -98,6 +98,7 @@ public class UnsavedChangesDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _choice.TrySetResult(UnsavedChoice.Cancel);
         base.Close();
     }

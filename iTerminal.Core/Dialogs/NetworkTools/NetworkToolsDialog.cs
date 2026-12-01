@@ -188,6 +188,7 @@ public class NetworkToolsDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         CancelRun();
         base.Close();
     }

@@ -199,6 +199,7 @@ public class VideoFileViewerDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         DisposePlayer();
         base.Close();
     }

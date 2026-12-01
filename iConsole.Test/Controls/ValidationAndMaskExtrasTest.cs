@@ -156,7 +156,7 @@ public class ValidationAndMaskExtrasTest
     {
         var landed = new TaskCompletionSource();
         ValidatorPipeline pipeline = Pipeline(() => "v").AddAsync((_, _) => Task.FromResult<string?>("no"));
-        pipeline.Completed += () => landed.TrySetResult();
+        pipeline.Completed += (_, _) => landed.TrySetResult();
 
         _ = pipeline.IsValid;
 

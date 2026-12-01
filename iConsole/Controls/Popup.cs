@@ -199,6 +199,12 @@ public class Popup : Window
 
     public override void Close()
     {
+        // An open overlay may be kept open by a handler of Closing, and then nothing below runs: its claim stays too.
+        if (IsOpen && !BeginClose())
+        {
+            return;
+        }
+
         // Released first: a close that lands while ShowAsync is still awaiting its initialisation
         // has to leave the overlay openable again, and has to detach it — by then it is already a
         // child of the root even though IsOpen is still false.
@@ -211,7 +217,6 @@ public class Popup : Window
             return;
         }
 
-        RaiseClosing();
         IsOpen = false;
         IsModal = false;
         IsVisible = false;
@@ -227,6 +232,7 @@ public class Popup : Window
 
         // Repaint every layer so the cells we overlaid are restored (mirrors Control.Hide()).
         (parent ?? Owner)?.GetRootControl().Refresh(0);
+        EndClose();
         RaiseClosed();
     }
 

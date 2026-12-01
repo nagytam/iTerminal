@@ -214,6 +214,7 @@ public class DocumentManagerDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _documentLibraryService.LibraryChanged -= OnLibraryChanged;
         _documentLibraryService.IndexingProgressChanged -= OnIndexingProgressChanged;
 

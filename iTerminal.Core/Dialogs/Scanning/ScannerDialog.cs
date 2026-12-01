@@ -109,6 +109,7 @@ public class ScannerDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         lock (_sync)
         {
             // A scan or a decode still in flight must not land on a closed dialog.

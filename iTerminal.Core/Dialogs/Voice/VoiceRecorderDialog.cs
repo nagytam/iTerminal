@@ -387,6 +387,7 @@ public class VoiceRecorderDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         bool discard;
         lock (_gate)
         {

@@ -267,6 +267,7 @@ public class FindFilesDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         if (!_handedToPanel)
         {
             _searchService.Cancel();

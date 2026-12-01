@@ -134,6 +134,7 @@ public class ContextMenu : Popup
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         if (_child is { IsOpen: true })
         {
             _child.Close();

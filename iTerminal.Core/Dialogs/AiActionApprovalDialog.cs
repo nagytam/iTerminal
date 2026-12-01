@@ -82,6 +82,7 @@ public sealed class AiActionApprovalDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _result.TrySetResult(false);
         base.Close();
     }

@@ -157,6 +157,7 @@ public class AboutDialog : Dialog
     /// <summary>Withdraws the emblem with the dialog, so it does not stay on screen after About has gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _sixelOverlay?.Hide(this);
         base.Close();
     }

@@ -75,6 +75,7 @@ public class ConflictPromptDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Esc, or any close without an answer, is Cancel. The first answer wins, so closing after a button is harmless.
         _choice.TrySetResult((FileConflictChoice.Cancel, false));
         base.Close();

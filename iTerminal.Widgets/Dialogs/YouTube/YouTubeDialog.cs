@@ -122,6 +122,7 @@ public class YouTubeDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Cancelled, not awaited: the request ends on its own, and a late outcome is dropped by its generation.
         _cancellation?.Cancel();
         NextGeneration();

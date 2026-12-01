@@ -72,6 +72,7 @@ public class SplashDialog : Dialog
     /// </summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         if (Interlocked.Exchange(ref _isClosed, 1) == 1)
         {
             return;

@@ -207,6 +207,7 @@ public class ProgressWindow : PopUpWindow
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // The task outlives this window when it is dismissed while still running, so leaving the
         // handler attached would keep the closed window (and everything it draws with) alive and
         // marking itself changed for the rest of the operation.

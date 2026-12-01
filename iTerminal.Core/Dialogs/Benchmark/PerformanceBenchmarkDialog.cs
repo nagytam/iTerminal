@@ -183,6 +183,7 @@ public class PerformanceBenchmarkDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         CancelRun();
         base.Close();
     }

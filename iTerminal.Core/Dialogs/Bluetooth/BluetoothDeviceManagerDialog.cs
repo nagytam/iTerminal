@@ -89,6 +89,7 @@ public class BluetoothDeviceManagerDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _cancellation.Cancel();
         base.Close();
     }

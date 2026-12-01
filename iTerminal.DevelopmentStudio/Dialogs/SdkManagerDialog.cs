@@ -141,6 +141,7 @@ public class SdkManagerDialog : Dialog
     /// <summary>Esc closes the dialog. A download in progress is cancelled, and the studio is told the dialog closed.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _lifetime.Cancel();
         base.Close();
         Closed?.Invoke();

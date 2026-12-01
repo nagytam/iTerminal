@@ -60,6 +60,7 @@ public class DevelopmentStudioSettingsDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         base.Close();
         Closed?.Invoke();
     }
