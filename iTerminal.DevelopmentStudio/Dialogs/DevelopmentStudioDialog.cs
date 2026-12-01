@@ -3911,8 +3911,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         string debugState = _session is null ? string.Empty : _paused ? "   ● paused" : "   ▶ running";
         string busy = _busy ? "   * " + (RunningElapsedText() ?? string.Empty) : string.Empty;
         // The background indicators sit at the right end of the row, two spaces apart; the folder keeps the room left of them.
+        // When the full indicators do not fit beside the menu titles, the compact form (no counts) takes their place.
         var indicators = BackgroundIndicators();
-        int indicatorsWidth = indicators.Sum(indicator => indicator.Text.Length) + 2 * indicators.Count;
+        if (IndicatorsWidth(indicators) > w - column) indicators = BackgroundIndicators(compact: true);
+        int indicatorsWidth = IndicatorsWidth(indicators);
         bool showIndicators = indicators.Count > 0 && w - column >= indicatorsWidth;
         int folderWidth = showIndicators ? w - column - indicatorsWidth : w - column;
         WriteLine(buffer, x + column, y, folderWidth, $"   {folder}   ({_items.Count} items){debugState}{busy}", Color.Cyan, colorScheme.Background);
@@ -3925,6 +3927,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             indicatorColumn += text.Length + 2;
         }
     }
+
+    /// <summary>The columns the indicators take: their texts and the two spaces between them.</summary>
+    private static int IndicatorsWidth(IReadOnlyList<(string Text, Color? Color)> indicators) =>
+        indicators.Count == 0 ? 0 : indicators.Sum(indicator => indicator.Text.Length) + 2 * indicators.Count;
 
     /// <summary>
     /// The context the hot key bar follows: the layout mode, the editor while a file is open, the output tab shown while the

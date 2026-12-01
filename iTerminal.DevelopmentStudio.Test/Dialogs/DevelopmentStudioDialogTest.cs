@@ -1630,6 +1630,24 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task InANarrowHeaderTheIndicatorsKeepTheirStepsWithoutTheCounts()
+    {
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true));
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+
+        // At 80 columns the full indicators (with the counts) do not fit beside the menu titles; the compact form still shows every step.
+        harness.Dialog.ViewSize = new Size(80, 40);
+        var screen = Render(harness.Dialog, new Size(80, 40));
+        AssertScreenContains(screen, "✓ Restore", "the restore's indicator stays in the narrow header");
+        AssertScreenContains(screen, "✓ Build");
+        AssertScreenContains(screen, "✓ Discover", "the discovery's indicator stays in the narrow header");
+        AssertScreenContains(screen, "✓ Tests", "the tests' indicator stays in the narrow header");
+        int headerRow = Locate(screen, "✓ Restore").Row;
+        Assert.IsFalse(screen.Line(headerRow).Contains("passed", StringComparison.Ordinal), "the counts are left out of the header when the full indicators do not fit");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task ARunningStepNamesItsProjectInTheMenuRowAndTheExplorerHasNoBracketedMarkers()
     {
         var runner = new FakeProcessRunner { HoldUntilCancelled = true };

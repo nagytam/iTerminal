@@ -465,19 +465,20 @@ public partial class DevelopmentStudioDialog
     /// <summary>
     /// The background indicators at the right of the menu row: the restore, the build, the test discovery and the test run, each with a glyph for
     /// its step and its label, with the count once it has one. The running step also names the project it is on, in brackets, and
-    /// shows the run's count (steps done out of the run's steps). Empty when the background run is off.
+    /// shows the run's count (steps done out of the run's steps). Empty when the background run is off. The compact form drops the
+    /// details (the project, the counts) so the indicators fit a narrow header.
     /// </summary>
-    private IReadOnlyList<(string Text, Color? Color)> BackgroundIndicators()
+    private IReadOnlyList<(string Text, Color? Color)> BackgroundIndicators(bool compact = false)
     {
         if (!_autoBuildTest) return [];
         BackgroundActivities activities = _activities;
-        string running = RunningDetail();
+        string running = compact ? string.Empty : RunningDetail();
 
         string discoverLabel = UiText.Get("DevelopmentStudio.IndicatorDiscover", "Discover");
-        if (activities.Discover == BackgroundStep.Passed) discoverLabel += $" ({activities.TestProjects})";
+        if (!compact && activities.Discover == BackgroundStep.Passed) discoverLabel += $" ({activities.TestProjects})";
 
         string testsLabel = UiText.Get("DevelopmentStudio.IndicatorTests", "Tests");
-        if (activities.Tests is (BackgroundStep.Running or BackgroundStep.Paused or BackgroundStep.Passed or BackgroundStep.Failed) && activities.Totals.Total > 0)
+        if (!compact && activities.Tests is (BackgroundStep.Running or BackgroundStep.Paused or BackgroundStep.Passed or BackgroundStep.Failed) && activities.Totals.Total > 0)
         {
             testsLabel += " " + string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.IndicatorTestCounts", "{0} passed, {1} failed"), activities.Totals.Passed, activities.Totals.Failed);
         }
