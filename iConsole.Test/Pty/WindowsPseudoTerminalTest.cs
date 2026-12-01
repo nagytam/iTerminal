@@ -76,6 +76,8 @@ public class WindowsPseudoTerminalTest
     {
         var capture = new Capture();
         using var terminal = new PseudoTerminalService().Start(new PseudoTerminalStartInfo("cmd.exe", ["/d", "/c", "echo hello & ping -n 6 127.0.0.1 >nul & echo after"], null, 80, 24), capture.Output, capture.Exit);
+        Thread.Sleep(1000);
+        terminal.Resize(81, 25);
         capture.WaitFor(() => capture.Text.Contains("hello"), 4_000);
         var early = capture.Text;
         capture.WaitFor(() => capture.Exited);
