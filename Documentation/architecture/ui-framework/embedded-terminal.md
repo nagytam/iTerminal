@@ -35,9 +35,10 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 - The writer thread owns the input pipe and the console. It is the only thread that writes, resizes, or closes the console.
 - A waiter thread records the exit code when the program ends, then asks the writer to close the console. Closing the
   console ends the output, so the reader reports the exit.
-- `Kill` and `Dispose` call `TerminateProcess`. Windows has no SIGHUP equivalent here.
+- `Kill` and `Dispose` call `TerminateProcess`. Windows has no SIGHUP equivalent here. The waiter closes the process
+  handle under the same lock that guards the terminate call, so a handle is never used after it closes.
 - Available on Windows 10 version 1809 (build 17763) and later. Earlier systems get the unavailable message.
-- Verified by the Windows CI job only (`WindowsPseudoTerminalTest`); not run on a Windows machine by its author.
+- Verified by the Windows CI job only (`WindowsPseudoTerminalTest`); the Linux development machine cannot run it.
 
 ## The pane
 
@@ -51,17 +52,21 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   strikethrough pass through.
 - **Keys.** Every key goes to the program except the toggle (Ctrl+Shift+P, which returns `false` so the content handles it),
   and Shift+PageUp and Shift+PageDown, which scroll the scrollback. Any key sent to the program returns to the live screen.
-  After the program exits the last row says so, and Enter starts a new shell.
+  After the program exits the last row says so, and Enter starts a new shell. The arrows, Home and End follow the program's
+  application cursor mode (DECCKM): SS3 when it is on, CSI when it is off, and CSI with a parameter when a modifier is held.
+- **Answers.** The emulator's replies to the program's questions (cursor position, device attributes, device status) are
+  written back to the program's input. They are written by the reader thread under the screen lock, and only queue bytes.
+  A question asked before the terminal is assigned is answered right after the start, so it is not lost.
 - **Size.** The pane takes two fifths of the height (at least four rows) above the bottom bar. A layout change resizes the
   emulator and the program's window.
 - **Not in the pane.** Focus cannot move from the pane to a file panel without hiding the pane, because Tab goes to the
-  shell. Tab cycling does not include the pane. Application cursor mode, the mouse and bracketed paste are not supported,
-  as the spec says.
+  shell. Tab cycling does not include the pane. The mouse and bracketed paste are not supported, as the emulator spec says.
 
 ## Tests
 
-- `iConsole.Test/Emulation/`, `iConsole.Test/Helper/AnsiSgrTest.cs`: the emulator rules in the spec.
+- `iConsole.Test/Emulation/`, `iConsole.Test/Helper/AnsiSgrTest.cs`: the emulator rules in the spec, and the replies
+  (`TerminalEmulatorQueriesTest`).
 - `iConsole.Test/Pty/LinuxPseudoTerminalTest.cs`: real programs on a pty (output, exit code, input, Ctrl+C, resize,
-  dispose). They are Linux-only and inconclusive elsewhere.
+  dispose, and a cursor position answer that reaches the program). They are Linux-only and inconclusive elsewhere.
 - `iTerminal.Core.Test/Controls/Terminals/EmbeddedTerminalPaneTest.cs` and `TerminalKeyEncoderTest.cs`: the pane with a fake
   pseudo-terminal service, so no process starts.

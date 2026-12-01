@@ -69,6 +69,9 @@ public sealed partial class TerminalEmulator
     /// <summary>Whether the cursor is shown (DECTCEM).</summary>
     public bool IsCursorVisible => _cursorVisible;
 
+    /// <summary>True when the program asked for application cursor keys (DECCKM, <c>?1</c>): the arrows and Home and End are sent as SS3.</summary>
+    public bool ApplicationCursorKeys => _applicationCursorKeys;
+
     /// <summary>Feeds decoded text into the emulator. Any length is accepted; the caller keeps large calls off the render path.</summary>
     public void Feed(string text)
     {

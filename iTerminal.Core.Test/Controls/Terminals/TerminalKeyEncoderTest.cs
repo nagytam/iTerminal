@@ -82,4 +82,13 @@ public class TerminalKeyEncoderTest
         Assert.AreEqual("<null>", Encode(Key(ConsoleKey.Pause)));
         Assert.AreEqual("<null>", Encode(Key(ConsoleKey.Applications)));
     }
+
+    [TestMethod]
+    public void ApplicationCursorKeys_SendTheSs3FormWithoutModifiers_AndCsiWithThem()
+    {
+        Assert.AreEqual("\u001bOA", Encoding.UTF8.GetString(TerminalKeyEncoder.Encode(Key(ConsoleKey.UpArrow), applicationCursorKeys: true)!));
+        Assert.AreEqual("\u001bOH", Encoding.UTF8.GetString(TerminalKeyEncoder.Encode(Key(ConsoleKey.Home), applicationCursorKeys: true)!));
+        Assert.AreEqual("\u001b[1;5A", Encoding.UTF8.GetString(TerminalKeyEncoder.Encode(Key(ConsoleKey.UpArrow, control: true), applicationCursorKeys: true)!));
+        Assert.AreEqual("\u001b[B", Encoding.UTF8.GetString(TerminalKeyEncoder.Encode(Key(ConsoleKey.DownArrow))!), "the normal mode is unchanged");
+    }
 }

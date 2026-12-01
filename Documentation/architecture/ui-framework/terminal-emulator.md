@@ -163,6 +163,7 @@ omitted or 0 means 1 for each coordinate.
 
 | Mode | Name | Behaviour |
 | --- | --- | --- |
+| `?1` | DECCKM | Application cursor keys: a key encoder sends the arrows, Home and End as `ESC O` (SS3) rather than `CSI`. Off by default. Read with `ApplicationCursorKeys` |
 | `?6` | DECOM | Origin mode, as above |
 | `?7` | DECAWM | Autowrap; on by default |
 | `?25` | DECTCEM | Cursor visible; on by default |
@@ -243,7 +244,19 @@ DCS, SOS, PM or APC sequence is skipped up to its ST so its payload is never pri
 - **CSI scroll:** `r` (DECSTBM), `S` (SU), `T` (SD).
 - **CSI SGR:** `m`.
 - **CSI modes:** `h` and `l` with the private modes in [Modes](#modes).
+- **CSI queries:** `c` (DA1, answered `CSI ? 62 ; 22 c`), `CSI > c` (DA2, answered `CSI > 0 ; 95 ; 0 c`), `5n` (answered
+  `CSI 0 n`) and `6n` (CPR, answered with the one-based cursor position, as in [Replies](#replies)).
 - **OSC:** `0` and `2` (the title is parsed and discarded). An OSC ends at BEL, at `ESC \`, or at U+009C.
+
+## Replies
+
+A program asks the terminal questions and waits for the answers: the cursor position (`CSI 6 n`), the device status
+(`CSI 5 n`) and the device attributes (`CSI c`, `CSI > c`). The emulator does not write anything itself. Each answer is
+queued, and `TakeResponses()` returns the queued text and clears it, so the owner writes it to the program's input, in
+order. The emulator never reads the program's input.
+
+- The cursor position is one-based. In origin mode it counts from the top margin, as xterm does.
+- A question changes no state: the grid, the cursor and the pen are as they were before it.
 
 ## Parser limits
 

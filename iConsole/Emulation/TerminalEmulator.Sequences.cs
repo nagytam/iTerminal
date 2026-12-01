@@ -1,3 +1,5 @@
+using System.Text;
+
 using iConsole.Helper;
 
 namespace iConsole.Emulation;
@@ -20,6 +22,8 @@ public sealed partial class TerminalEmulator
     private bool _originMode;
     private bool _autowrap = true;
     private bool _cursorVisible = true;
+    private bool _applicationCursorKeys;
+    private readonly StringBuilder _responses = new();
     private EmulatorCharset _g0 = EmulatorCharset.Ascii;
     private EmulatorCharset _g1 = EmulatorCharset.Ascii;
     private bool _shiftOut;
@@ -40,6 +44,12 @@ public sealed partial class TerminalEmulator
                 }
             }
             return;
+        }
+
+        if (_csiPrivate == '>' && final == 'c' && text is "" or "0")
+        {
+            // Secondary device attributes: a terminal type, a firmware version and no ROM cartridge.
+            Reply("\u001b[>0;95;0c");
         }
 
         if (_csiPrivate != '\0') return;
@@ -68,10 +78,34 @@ public sealed partial class TerminalEmulator
             case 'S': ScrollRegionUp(Argument(text, 0, 1)); break;
             case 'T': ScrollRegionDown(Argument(text, 0, 1)); break;
             case 'm': ApplySgr(text); break;
+            case 'c' when text is "" or "0": Reply("\u001b[?62;22c"); break;
+            case 'n' when text == "5": Reply("\u001b[0n"); break;
+            case 'n' when text == "6": ReportCursorPosition(); break;
             default:
                 // Every other sequence is parsed and ignored, with no state change.
                 break;
         }
+    }
+
+    /// <summary>Queues the reply to a cursor position request, relative to the top margin in origin mode, as xterm does.</summary>
+    private void ReportCursorPosition()
+    {
+        var row = _row - (_originMode ? _active.Top : 0) + 1;
+        Reply($"\u001b[{row};{_column + 1}R");
+    }
+
+    private void Reply(string text) => _responses.Append(text);
+
+    /// <summary>
+    /// The text a program is waiting for, such as the answer to a cursor position or device attributes query. It must be
+    /// written back to the program, in order. Reading it clears it.
+    /// </summary>
+    public string TakeResponses()
+    {
+        if (_responses.Length == 0) return string.Empty;
+        var text = _responses.ToString();
+        _responses.Clear();
+        return text;
     }
 
     /// <summary>A parameter above 65,535 discards the whole sequence.</summary>
@@ -199,6 +233,9 @@ public sealed partial class TerminalEmulator
             case 6:
                 _originMode = on;
                 if (on) MoveCursorTo(0, 0);
+                break;
+            case 1:
+                _applicationCursorKeys = on;
                 break;
             case 7:
                 _autowrap = on;

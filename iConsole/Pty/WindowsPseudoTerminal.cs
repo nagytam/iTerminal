@@ -27,6 +27,10 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
     private volatile bool _disposed;
     private int? _exitCode;
 
+    /// <summary>Guards the process handle: the waiter closes it when the program ends, and Kill and Dispose may be terminating it at the same time.</summary>
+    private readonly object _processLock = new();
+    private bool _processClosed;
+
     /// <summary>One queued action for the writer thread: input bytes, a new size, or the end of the console.</summary>
     private readonly record struct Command(byte[]? Input, short Columns, short Rows, bool CloseConsole);
 
@@ -93,16 +97,13 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
         _commands.Writer.TryWrite(new Command(null, (short)Math.Clamp(columns, 1, short.MaxValue), (short)Math.Clamp(rows, 1, short.MaxValue), false));
     }
 
-    public void Kill()
-    {
-        if (_running) KernelPseudoConsole.TerminateProcess(_process, 1);
-    }
+    public void Kill() => TerminateIfRunning();
 
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
-        if (_running) KernelPseudoConsole.TerminateProcess(_process, 1);
+        TerminateIfRunning();
         // The writer closes the console when the queue ends, which ends the output and so the reader.
         _commands.Writer.TryComplete();
     }
@@ -184,8 +185,21 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
         KernelPseudoConsole.WaitForSingleObject(_process, KernelPseudoConsole.Infinite);
         _exitCode = KernelPseudoConsole.GetExitCodeProcess(_process, out var code) ? (int)code : -1;
         _running = false;
+        lock (_processLock)
+        {
+            _processClosed = true;
+            KernelPseudoConsole.CloseHandle(_process);
+        }
         _commands.Writer.TryWrite(new Command(null, 0, 0, CloseConsole: true));
-        KernelPseudoConsole.CloseHandle(_process);
+    }
+
+    /// <summary>Terminates the program if it is still there. The handle is closed only under the same lock, so it is never used after it closes.</summary>
+    private void TerminateIfRunning()
+    {
+        lock (_processLock)
+        {
+            if (!_processClosed && _running) KernelPseudoConsole.TerminateProcess(_process, 1);
+        }
     }
 
     private IntPtr StartProcess(PseudoTerminalStartInfo info, IntPtr pseudoConsole)
