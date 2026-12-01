@@ -16,6 +16,15 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
     private const int ReadBufferSize = 8192;
     private const uint ErrorBrokenPipe = 109;
 
+    /// <summary>
+    /// The console renders its screen on a timer, so text the program wrote just before it exited is still inside it. Closing
+    /// the console at once drops that text. After the exit the console stays open until the output has been quiet this long.
+    /// </summary>
+    private const long DrainQuietMilliseconds = 200;
+
+    /// <summary>The longest wait for the output to settle after the exit, so a program that leaves output coming does not hold the console open.</summary>
+    private const long DrainMaxMilliseconds = 3_000;
+
     private readonly Action<byte[]> _onOutput;
     private readonly Action _onExit;
     private readonly Channel<Command> _commands = Channel.CreateUnbounded<Command>(new UnboundedChannelOptions { SingleReader = true });
@@ -26,6 +35,7 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
     private volatile bool _running = true;
     private volatile bool _disposed;
     private int? _exitCode;
+    private long _lastOutputTicks;
 
     /// <summary>Guards the process handle: the waiter closes it when the program ends, and Kill and Dispose may be terminating it at the same time.</summary>
     private readonly object _processLock = new();
@@ -160,6 +170,7 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
         {
             while (KernelPseudoConsole.ReadFile(_outputRead, buffer, buffer.Length, out var count, IntPtr.Zero) && count > 0)
             {
+                Volatile.Write(ref _lastOutputTicks, Environment.TickCount64);
                 var chunk = new byte[count];
                 Array.Copy(buffer, chunk, count);
                 _onOutput(chunk);
@@ -185,12 +196,26 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
         KernelPseudoConsole.WaitForSingleObject(_process, KernelPseudoConsole.Infinite);
         _exitCode = KernelPseudoConsole.GetExitCodeProcess(_process, out var code) ? (int)code : -1;
         _running = false;
+        AwaitQuietOutput();
         lock (_processLock)
         {
             _processClosed = true;
             KernelPseudoConsole.CloseHandle(_process);
         }
         _commands.Writer.TryWrite(new Command(null, 0, 0, CloseConsole: true));
+    }
+
+    /// <summary>Returns once the output has been quiet for <see cref="DrainQuietMilliseconds"/>, or after <see cref="DrainMaxMilliseconds"/>.</summary>
+    private void AwaitQuietOutput()
+    {
+        var started = Environment.TickCount64;
+        while (true)
+        {
+            var now = Environment.TickCount64;
+            if (now - started >= DrainMaxMilliseconds) return;
+            if (now - Volatile.Read(ref _lastOutputTicks) >= DrainQuietMilliseconds) return;
+            Thread.Sleep(20);
+        }
     }
 
     /// <summary>Terminates the program if it is still there. The handle is closed only under the same lock, so it is never used after it closes.</summary>

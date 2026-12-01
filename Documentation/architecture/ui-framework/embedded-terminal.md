@@ -33,8 +33,9 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 - `CreateProcessW` starts the program with the pseudo-console in its `STARTUPINFOEX` attribute list. The environment is the
   inherited one plus the changes, as a sorted UTF-16 block.
 - The writer thread owns the input pipe and the console. It is the only thread that writes, resizes, or closes the console.
-- A waiter thread records the exit code when the program ends, then asks the writer to close the console. Closing the
-  console ends the output, so the reader reports the exit.
+- A waiter thread records the exit code when the program ends, waits until the output has been quiet for 200 ms (at most
+  3 s), then asks the writer to close the console. The console renders on a timer, so closing it at once dropped the last
+  text the program wrote. Closing the console ends the output, so the reader reports the exit.
 - `Kill` and `Dispose` call `TerminateProcess`. Windows has no SIGHUP equivalent here. The waiter closes the process
   handle under the same lock that guards the terminate call, so a handle is never used after it closes.
 - Available on Windows 10 version 1809 (build 17763) and later. Earlier systems get the unavailable message.
