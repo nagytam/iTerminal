@@ -223,7 +223,7 @@ public partial class DevelopmentStudioDialog
                 int built = 0;
                 SetProgress(stepsBefore, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
                 MarkRunning(BuildScope(item), ItemState.Building);
-                var build = ToolchainFor(item).Build(item);
+                var build = ToolchainFor(item).BuildAfterRestore(item);
                 if (build is not null)
                 {
                     // The output is read as it streams in: each error and warning reaches the Errors list at once, and each
@@ -255,16 +255,20 @@ public partial class DevelopmentStudioDialog
             // The tests are listed from the build that has just passed, before they run, so the Test Explorer can show their names.
             SetActivities(activities => activities with { Build = BackgroundStep.Passed, Discover = BackgroundStep.Running, TestProjects = testProjects.Count });
             _backgroundPhase = BackgroundPhase.Discovering;
+            // One listing per target, not per test project: the listing of a solution names the tests of all its test projects.
             int discoverFailures = 0;
-            foreach (var discovered in testProjects)
+            foreach (var target in targets)
             {
                 token.ThrowIfCancellationRequested();
-                _backgroundTarget = discovered.Name;
-                MarkRunning([discovered], ItemState.Discovering);
-                bool listed = await DiscoverTestsAsync(discovered, token);
-                MarkRunning([discovered], null);
+                var targetTests = TestProjectsOf([target]);
+                if (targetTests.Count == 0) continue;
+
+                _backgroundTarget = target.Name;
+                MarkRunning(targetTests, ItemState.Discovering);
+                bool listed = await DiscoverTestsAsync(target, targetTests, token);
+                MarkRunning(targetTests, null);
                 if (!listed) discoverFailures++;
-                StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
+                foreach (var _ in targetTests) StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
             }
 
             BackgroundStep discoverStep = discoverFailures > 0 ? BackgroundStep.Failed : testProjects.Count == 0 ? BackgroundStep.Skipped : BackgroundStep.Passed;
@@ -276,7 +280,7 @@ public partial class DevelopmentStudioDialog
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
-                var test = ToolchainFor(item).Test(item);
+                var test = ToolchainFor(item).TestAfterBuild(item);
                 MarkRunning(TestScope(item), ItemState.Testing);
                 var targetLines = new List<string>();
 
@@ -444,22 +448,62 @@ public partial class DevelopmentStudioDialog
             .ToList();
 
     /// <summary>
-    /// Lists the names of one test project's tests and keeps them for the Test Explorer. A failed listing leaves the project with
-    /// no names, so a stale list never outlives its build.
+    /// Lists the names of the tests of one target's test projects, in one listing run, and keeps them per project for the Test
+    /// Explorer. Each test run the listing prints is given to the project whose folder holds its assembly. A failed listing leaves
+    /// the projects with no names, so a stale list never outlives its build.
     /// </summary>
-    private async Task<bool> DiscoverTestsAsync(DevelopmentProject item, CancellationToken token)
+    private async Task<bool> DiscoverTestsAsync(DevelopmentProject target, IReadOnlyList<DevelopmentProject> projects, CancellationToken token)
     {
-        var command = ToolchainFor(item).ListTests(item);
+        var command = ToolchainFor(target).ListTests(target);
         if (command is null) return true;
 
         var lines = new List<string>();
         int exitCode = await _runner.RunAsync(command, line => { lock (lines) lines.Add(line); }, token);
 
-        IReadOnlyList<string> names = [];
-        if (exitCode == 0) lock (lines) names = TestDiscoveryParser.Parse(item.Language, lines);
-        lock (_stateLock) _discoveredTests[item.Path] = names;
+        IReadOnlyList<TestDiscoveryParser.TestRun> runs = [];
+        if (exitCode == 0) lock (lines) runs = TestDiscoveryParser.ParseRuns(target.Language, lines);
+
+        var namesByProject = projects.ToDictionary(project => project.Path, _ => new List<string>(), StringComparer.OrdinalIgnoreCase);
+        foreach (var run in runs)
+        {
+            if (OwnerOf(run.Assembly, projects) is { } owner) namesByProject[owner.Path].AddRange(run.Names);
+        }
+
+        lock (_stateLock)
+        {
+            foreach (var project in projects)
+            {
+                IReadOnlyList<string> names = exitCode == 0 ? namesByProject[project.Path] : [];
+                _discoveredTests[project.Path] = names;
+            }
+        }
+
         _progressStale = true;
         return exitCode == 0;
+    }
+
+    /// <summary>
+    /// The test project a test assembly belongs to: the one whose folder is the longest prefix of the assembly's path, or, when
+    /// none is, the one named like the assembly. Null when no project owns it.
+    /// </summary>
+    private static DevelopmentProject? OwnerOf(string assembly, IReadOnlyList<DevelopmentProject> projects)
+    {
+        string path = assembly.Replace('\\', '/');
+        DevelopmentProject? owner = null;
+        int ownerLength = -1;
+        foreach (var project in projects)
+        {
+            string folder = project.Directory.Replace('\\', '/').TrimEnd('/') + "/";
+            if (path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && folder.Length > ownerLength)
+            {
+                owner = project;
+                ownerLength = folder.Length;
+            }
+        }
+
+        if (owner is not null) return owner;
+        string file = Path.GetFileName(path);
+        return projects.FirstOrDefault(project => file.Equals(project.Name + ".dll", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
