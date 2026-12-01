@@ -71,8 +71,8 @@ public class DevelopmentStudioSpecExplorerTest
             await OpenSpecExplorerAsync(dialog);
 
             CollectionAssert.AreEqual(new[] { FeatureRow("▸ ") }, dialog.ExplorerRows.ToArray());
-            CollectionAssert.Contains(dialog.HotKeyCommands.ToList(), "Enter:open the feature, scenario or step definition", "the hot key bar lists what Enter does here");
-            CollectionAssert.DoesNotContain(dialog.HotKeyCommands.ToList(), "B/C/T/R:build/clean/test/run", "the Spec Explorer has no item to build");
+            CollectionAssert.Contains(dialog.HotKeyCommands.ToList(), "Enter-Open", "the hot key bar lists what Enter does here");
+            CollectionAssert.DoesNotContain(dialog.HotKeyCommands.ToList(), "B-Build", "the Spec Explorer has no item to build");
         }
         finally
         {

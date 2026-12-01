@@ -57,7 +57,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// The focus the hot key bar follows: the panel that has the keys, and for the output panel its tab. <see cref="Default"/> is
     /// what no panel has the focus of.
     /// </summary>
-    private enum HotKeyContext { Default, Layout, Editor, Copilot, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees, Output, Errors, Analysis, Debug, Coverage, Profile }
 
     /// <summary>The result of the last code analysis: its counts, how long it took, and whether it was cancelled.</summary>
     private sealed record AnalysisSummary(string Target, int Errors, int Warnings, TimeSpan Elapsed, bool Cancelled, int ExitCode);
@@ -286,8 +285,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private StudioPanelLayout _layout;
     private bool _layoutMode;
 
-    /// <summary>The rows the hot key bar takes under the panels: the most any focus needs at the current width, so the panels do not move when the focus does.</summary>
-    private int _hotKeyRows = 1;
+    /// <summary>The hot key bar: one row under the status row, its buttons the keys of the focused panel.</summary>
+    private readonly StudioHotKeys _hotKeys;
     private string _statusBeforeLayout = string.Empty;
     private StatusSeverity _statusSeverityBeforeLayout = StatusSeverity.Info;
     /// <summary>The tab the bottom output panel shows (F7 cycles it). The editor always shows the source.</summary>
@@ -462,6 +461,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         };
         ShowNoSource();
         AddControl(_dock);
+        _hotKeys = new StudioHotKeys(HandleKeyEventAsync, themeService);
+        AddControl(_hotKeys);
         RebuildDock();
     }
 
@@ -583,14 +584,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             Position = new Position(0, 0);
         }
 
-        // The panels fill the frame between the header row (row 1) and the footer: the status row and the hot key rows, which are
-        // the most rows any focus needs at this width (the bottom row is the frame's).
+        // The panels fill the frame between the header row (row 1) and the footer: the status row and the hot key row, which the
+        // bottom row of the frame ends.
         int innerWidth = Math.Max(0, (int)ViewSize.Width - 2);
-        _hotKeyRows = Enum.GetValues<HotKeyContext>().Max(context => WrapHotKeys(HotKeyText(context), innerWidth).Count);
-        _hotKeyRows = Math.Max(1, _hotKeyRows);
-        int footerRows = 1 + _hotKeyRows;
         _dock.Position = new Position(1, 2);
-        _dock.ViewSize = new Size(innerWidth, Math.Max(0, (int)ViewSize.Height - 3 - footerRows));
+        _dock.ViewSize = new Size(innerWidth, Math.Max(0, (int)ViewSize.Height - 5));
+        _hotKeys.Position = new Position(1, (int)ViewSize.Height - 2);
+        _hotKeys.ViewSize = new Size(innerWidth, 1);
         base.OnInitializeLayout();
         LayoutPanelBodies();
     }
@@ -3518,6 +3518,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     public override void Draw(IBuffer buffer)
     {
+        // The bar follows the focus, so its buttons are those of the panel that has it when the frame is drawn.
+        _hotKeys.Context = CurrentHotKeyContext();
         base.Draw(buffer);
 
         if (ViewSize.IsEmpty) return;
@@ -3527,7 +3529,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         int x0 = (int)AbsolutePosition.X;
         int y0 = (int)AbsolutePosition.Y;
         int innerWidth = (int)ViewSize.Width - 2;
-        int footerRow = (int)ViewSize.Height - 2 - _hotKeyRows;
+        int footerRow = (int)ViewSize.Height - 3;
 
         DrawHeader(buffer, x0 + 1, y0 + 1, innerWidth, colorScheme);
         DrawFooter(buffer, x0 + 1, y0 + footerRow, innerWidth, colorScheme);
@@ -3928,88 +3930,45 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// The context the hot key bar follows: the layout mode, the editor while a file is open, the output tab shown while the
     /// output panel has the focus, or the explorer. Anything else (the default line) lists the studio's main commands.
     /// </summary>
-    private HotKeyContext CurrentHotKeyContext()
+    private StudioHotKeyContext CurrentHotKeyContext()
     {
-        if (_layoutMode) return HotKeyContext.Layout;
+        if (_layoutMode) return StudioHotKeyContext.Layout;
         return FocusedPanelKind() switch
         {
-            StudioPanelKind.Editor when _sourceView == SourceView.Copilot => HotKeyContext.Copilot,
-            StudioPanelKind.Editor when SourceOpen => HotKeyContext.Editor,
+            StudioPanelKind.Editor when _sourceView == SourceView.Copilot => StudioHotKeyContext.Copilot,
+            StudioPanelKind.Editor when SourceOpen => StudioHotKeyContext.Editor,
             StudioPanelKind.Output => _outputTab switch
             {
-                OutputTab.Errors => HotKeyContext.Errors,
-                OutputTab.Analysis => HotKeyContext.Analysis,
-                OutputTab.Debug => HotKeyContext.Debug,
-                OutputTab.Coverage => HotKeyContext.Coverage,
-                OutputTab.Profile => HotKeyContext.Profile,
-                _ => HotKeyContext.Output,
+                OutputTab.Errors => StudioHotKeyContext.Errors,
+                OutputTab.Analysis => StudioHotKeyContext.Analysis,
+                OutputTab.Debug => StudioHotKeyContext.Debug,
+                OutputTab.Coverage => StudioHotKeyContext.Coverage,
+                OutputTab.Profile => StudioHotKeyContext.Profile,
+                _ => StudioHotKeyContext.Output,
             },
             StudioPanelKind.Explorer => _explorerMode switch
             {
-                ExplorerMode.Tests => HotKeyContext.ExplorerTests,
-                ExplorerMode.Files => HotKeyContext.ExplorerFiles,
-                ExplorerMode.Specs => HotKeyContext.ExplorerSpecs,
-                ExplorerMode.Worktrees => HotKeyContext.ExplorerWorktrees,
-                _ => HotKeyContext.ExplorerSolution,
+                ExplorerMode.Tests => StudioHotKeyContext.ExplorerTests,
+                ExplorerMode.Files => StudioHotKeyContext.ExplorerFiles,
+                ExplorerMode.Specs => StudioHotKeyContext.ExplorerSpecs,
+                ExplorerMode.Worktrees => StudioHotKeyContext.ExplorerWorktrees,
+                _ => StudioHotKeyContext.ExplorerSolution,
             },
-            _ => HotKeyContext.Default,
+            _ => StudioHotKeyContext.Default,
         };
     }
 
-    /// <summary>The hot key bar's text for a context: its commands as "Key:action", two spaces between them.</summary>
-    private static string HotKeyText(HotKeyContext context) => context switch
+    /// <summary>The titles of the hot key bar's buttons now: the keys of the focused panel, as the row shows them.</summary>
+    public IReadOnlyList<string> HotKeyCommands
     {
-        HotKeyContext.Layout => UiText.Get("Hints.DevelopmentStudioLayout", "Arrows:move the panel to that edge  Shift+arrows:resize it  Esc or F8:end the layout mode"),
-        HotKeyContext.Copilot => UiText.Get("Hints.DevelopmentStudioCopilot", "Enter:send  Ctrl+N:new session  Ctrl+Left/Right:session  Ctrl+X:stop  Ctrl+K:definitions  Ctrl+W:close the session  F2/F3/F4:explorer/source/output  F8:layout  F12:menu  Ctrl+,:settings"),
-        HotKeyContext.Editor => UiText.Get("Hints.DevelopmentStudioEditor", "Read-only  Ctrl+R:refresh  F5:debug  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  F2/F3/F4:explorer/editor/output  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerSolution => UiText.Get("Hints.DevelopmentStudioExplorer", "Up/Down:move  Enter:open, run a test or expand  Left/Right:collapse or expand  Shift+Left/Right:scroll sideways  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerTests => UiText.Get("Hints.DevelopmentStudioExplorerTests", "Up/Down:move  Shift+Left/Right:scroll sideways  Enter:run the test item  B/C/T/R:build/clean/test/run  Ctrl+F5:run main  F5:debug  D:configuration  M:main  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerWorktrees => UiText.Get("Hints.DevelopmentStudioExplorerWorktrees", "Up/Down:move  Enter:open the worktree's chat  Del:remove the worktree  F6:explorer tab  F2/F3/F4:explorer/editor/output  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerSpecs => UiText.Get("Hints.DevelopmentStudioExplorerSpecs", "Up/Down:move  Enter:open the feature, scenario or step definition  Left/Right:collapse or expand  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.ExplorerFiles => UiText.Get("Hints.DevelopmentStudioExplorerFiles","Up/Down:move  Enter:open a file or expand a folder  Left/Right:collapse or expand  Ctrl+F5:run main  F5:debug  V:SDK  K:SDKs  Ctrl+R:refresh  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Output => UiText.Get("Hints.DevelopmentStudioOutput", "Up/Down/PgUp/PgDn:scroll  B/C/T/R:build/clean/test/run  F5:debug  Shift+F5:stop  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Errors => UiText.Get("Hints.DevelopmentStudioErrors", "Up/Down/PgUp/PgDn:scroll  Enter:open the error at its line  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Analysis => UiText.Get("Hints.DevelopmentStudioAnalysis", "Up/Down/PgUp/PgDn:scroll  Enter or click:open the finding at its line  N:analyze  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Debug => UiText.Get("Hints.DevelopmentStudioDebug", "Up/Down/PgUp/PgDn:scroll  Delete:remove the watch on the row  F5:start or continue  Shift+F5:stop  F9:breakpoint  F10/F11:step  Shift+F11:step out  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Coverage => UiText.Get("Hints.DevelopmentStudioCoverage", "Up/Down/PgUp/PgDn:scroll  G:open the file under the cursor  O:measure coverage  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        HotKeyContext.Profile => UiText.Get("Hints.DevelopmentStudioProfile", "Up/Down/PgUp/PgDn:scroll  P:profile the selected script  X:cancel  Tab:next panel  F2/F3/F4:explorer/editor/output  F6:explorer tab  F7:output tab  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-        _ => UiText.Get("Hints.DevelopmentStudio", "F5:debug  F9:breakpoint  F10/F11:step  Shift+F5:stop  Space:check  B/C/T/R:build/clean/test/run  D:configuration  V:SDK  K:SDKs  N:analyze  U:NuGet  S/F:SBOM  O/P:coverage/profile  Tab:next panel  F2/F3/F4:explorer/editor/output  F6/F7:tabs  F8:layout  F12:menu  Ctrl+,:settings  Ctrl+W:close"),
-    };
-
-    /// <summary>The commands of the hot key bar now: the ones of the focused panel, in the order they are listed.</summary>
-    public IReadOnlyList<string> HotKeyCommands => SplitHotKeys(HotKeyText(CurrentHotKeyContext()));
-
-    /// <summary>Splits a hot key text into its commands: they are separated by two spaces, and a command has single spaces only.</summary>
-    private static List<string> SplitHotKeys(string text) => text.Split("  ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-
-    /// <summary>
-    /// The rows a hot key text takes at a width. The text is cut between its commands, so no command is split across two rows;
-    /// a command wider than the row is cut by the row.
-    /// </summary>
-    private static List<string> WrapHotKeys(string text, int width)
-    {
-        var rows = new List<string>();
-        var row = new StringBuilder();
-        foreach (string command in SplitHotKeys(text))
+        get
         {
-            if (row.Length > 0 && row.Length + 2 + command.Length > width)
-            {
-                rows.Add(row.ToString());
-                row.Clear();
-            }
-
-            if (row.Length > 0) row.Append("  ");
-            row.Append(command);
+            _hotKeys.Context = CurrentHotKeyContext();
+            return _hotKeys.VisibleTitles;
         }
-
-        if (row.Length > 0) rows.Add(row.ToString());
-        return rows;
     }
 
-    /// <summary>
-    /// Draws the footer: the status on its own row, then the hot key rows of the focused panel's commands. The rows the bar
-    /// takes are the same whatever the focus, and a command that does not fit the rows is cut at the edge.
-    /// </summary>
+    /// <summary>Draws the footer's status row. The hot key row is a control of its own, placed on the row below it.</summary>
     private void DrawFooter(IBuffer buffer, int x, int y, int w, ColorScheme colorScheme)
     {
         Color statusForeground = _statusSeverity switch
@@ -4019,13 +3978,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             _ => colorScheme.Foreground,
         };
         WriteLine(buffer, x, y, w, _status, statusForeground, colorScheme.Background);
-
-        // The status row and the hot key rows end on the frame's second to last row, as Draw placed them.
-        List<string> rows = WrapHotKeys(HotKeyText(CurrentHotKeyContext()), w);
-        for (int row = 0; row < _hotKeyRows; row++)
-        {
-            WriteLine(buffer, x, y + 1 + row, w, row < rows.Count ? rows[row] : string.Empty, colorScheme.Foreground, colorScheme.Background);
-        }
     }
 
     #endregion

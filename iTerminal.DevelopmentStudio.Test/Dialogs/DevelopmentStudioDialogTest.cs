@@ -1087,11 +1087,12 @@ public class DevelopmentStudioDialogTest
     {
         var harness = await OpenAsync([Solution, App]);
 
-        // The explorer has the focus when the studio opens: its commands include the ones only it takes.
+        // The explorer has the focus when the studio opens: its commands include the ones only it takes. The row shows the
+        // keys of the held modifier, as the main bar does, so Ctrl+, is not in the plain row.
         var explorer = harness.Dialog.HotKeyCommands;
-        CollectionAssert.Contains(explorer.ToList(), "Enter:open, run a test or expand");
-        CollectionAssert.Contains(explorer.ToList(), "U:NuGet");
-        CollectionAssert.Contains(explorer.ToList(), "Ctrl+,:settings");
+        CollectionAssert.Contains(explorer.ToList(), "Enter-Open");
+        CollectionAssert.Contains(explorer.ToList(), "U-NuGet");
+        CollectionAssert.DoesNotContain(explorer.ToList(), "Ctrl-,-Settings", "the Ctrl keys show only while Ctrl is held");
 
         // The Debug tab of the output panel lists the debugger's keys, and the explorer's do not appear there.
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.B, 'b'));
@@ -1100,9 +1101,9 @@ public class DevelopmentStudioDialogTest
 
         Assert.AreEqual(StudioPanelKind.Output, harness.Dialog.FocusedPanel, "the output panel has the focus after a command");
         var debug = harness.Dialog.HotKeyCommands.ToList();
-        CollectionAssert.Contains(debug, "Delete:remove the watch on the row");
-        CollectionAssert.Contains(debug, "Shift+F5:stop");
-        CollectionAssert.DoesNotContain(debug, "Enter:open, run a test or expand");
+        CollectionAssert.Contains(debug, "Del-Remove");
+        CollectionAssert.Contains(debug, "F5-Start");
+        CollectionAssert.DoesNotContain(debug, "Enter-Open");
     }
 
     [Timeout(60_000)]
@@ -1119,7 +1120,7 @@ public class DevelopmentStudioDialogTest
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F2));
         Assert.AreEqual(StudioPanelKind.Explorer, harness.Dialog.FocusedPanel, "F2 focuses the Solution Explorer");
-        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "U:NuGet", "the explorer's bar is back");
+        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "U-NuGet", "the explorer's bar is back");
     }
 
     [Timeout(60_000)]
@@ -1171,20 +1172,18 @@ public class DevelopmentStudioDialogTest
     public async Task TheHotKeyBarOfEachExplorerModeListsOnlyTheKeysItsRowsUse()
     {
         var harness = await OpenAsync([Solution, App]);
-        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "B/C/T/R:build/clean/test/run", "the Solution Explorer builds the selected item");
+        CollectionAssert.Contains(harness.Dialog.HotKeyCommands.ToList(), "B-Build", "the Solution Explorer builds the selected item");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
         var tests = harness.Dialog.HotKeyCommands.ToList();
-        CollectionAssert.Contains(tests, "Enter:run the test item");
-        CollectionAssert.DoesNotContain(tests, "Enter:open, run a test or expand");
+        CollectionAssert.Contains(tests, "Enter-Run");
+        CollectionAssert.DoesNotContain(tests, "Enter-Open");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
         var files = harness.Dialog.HotKeyCommands.ToList();
-        CollectionAssert.Contains(files, "Enter:open a file or expand a folder");
-        CollectionAssert.Contains(files, "Tab:next panel", "the focus keys are listed in every mode");
-        CollectionAssert.Contains(files, "F2/F3/F4:explorer/editor/output");
-        CollectionAssert.DoesNotContain(files, "B/C/T/R:build/clean/test/run", "the File Explorer has no item to build");
-        CollectionAssert.DoesNotContain(files, "Space:check", "the File Explorer has no projects to check");
+        CollectionAssert.Contains(files, "Enter-Open");
+        CollectionAssert.Contains(files, "F3-Editor", "the focus keys are listed in every mode");
+        CollectionAssert.DoesNotContain(files, "B-Build", "the File Explorer has no item to build");
     }
 
     [Timeout(60_000)]
@@ -1205,8 +1204,8 @@ public class DevelopmentStudioDialogTest
 
         var screen = Render(harness.Dialog);
 
-        AssertScreenContains(screen, "U:NuGet", "the explorer's commands are drawn in the hot key bar");
-        AssertScreenContains(screen, "Ctrl+W:close");
+        AssertScreenContains(screen, "U-NuGet", "the explorer's commands are drawn in the hot key bar");
+        AssertScreenContains(screen, "F5-Debug");
     }
 
     [Timeout(60_000)]
@@ -1266,10 +1265,10 @@ public class DevelopmentStudioDialogTest
         var harness = await OpenAsync([Solution, App]);
 
         FocusPanel(harness.Dialog, StudioPanelKind.Output);
-        AssertScreenContains(Render(harness.Dialog), "F7:output tab");
+        AssertScreenContains(Render(harness.Dialog), "F7-Tabs");
 
         FocusPanel(harness.Dialog, StudioPanelKind.Explorer);
-        AssertScreenContains(Render(harness.Dialog), "Left/Right:collapse or expand");
+        AssertScreenContains(Render(harness.Dialog), "Enter-Open");
     }
     [Timeout(60_000)]
     [TestMethod]
