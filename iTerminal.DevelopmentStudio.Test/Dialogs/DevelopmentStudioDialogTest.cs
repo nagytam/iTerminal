@@ -1436,6 +1436,30 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task TheBackgroundDoesNotListAMicrosoftTestingPlatformProjectBecauseTheListingRunsItsTests()
+    {
+        // dotnet test --list-tests runs the tests of a Microsoft Testing Platform project, so the discovery must not ask for it.
+        string folder = Path.Combine(Path.GetTempPath(), "DiscoveryMtpTest-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string path = Path.Combine(folder, "App.Test.csproj");
+            File.WriteAllText(path, "<Project><PropertyGroup><TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport></PropertyGroup></Project>");
+            var mtpTest = new DevelopmentProject("App.Test", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, path, IsTest: true, SolutionPath: "/src/App.slnx");
+            var runner = new FakeProcessRunner();
+            var harness = await OpenAsync([Solution, App, mtpTest], settings: SettingsWithAutoBuild(true), runner: runner);
+
+            await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 3, "the background restore, build and test to finish");
+            Assert.IsFalse(runner.Commands.Any(command => command.Arguments.Contains("--list-tests")), "no listing is run for the Microsoft Testing Platform project");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AutoBuildTestIsOnByDefault()
     {
         // A store with no choice saved: the default is on.

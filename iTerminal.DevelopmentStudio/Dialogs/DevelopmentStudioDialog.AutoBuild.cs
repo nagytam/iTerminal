@@ -448,17 +448,35 @@ public partial class DevelopmentStudioDialog
             .ToList();
 
     /// <summary>
-    /// Lists the names of the tests of one target's test projects, in one listing run, and keeps them per project for the Test
-    /// Explorer. Each test run the listing prints is given to the project whose folder holds its assembly. A failed listing leaves
+    /// Lists the names of the tests of one target's test projects, and keeps them per project for the Test Explorer. A solution
+    /// is listed in one run when all its test projects are VSTest; otherwise each VSTest project is listed on its own. Each test
+    /// run the listing prints is given to the project whose folder holds its assembly. Microsoft Testing Platform projects are
+    /// never listed, because <c>dotnet test --list-tests</c> runs their tests; their names stay empty. A failed listing leaves
     /// the projects with no names, so a stale list never outlives its build.
     /// </summary>
     private async Task<bool> DiscoverTestsAsync(DevelopmentProject target, IReadOnlyList<DevelopmentProject> projects, CancellationToken token)
     {
-        var command = ToolchainFor(target).ListTests(target);
-        if (command is null) return true;
+        var toolchain = ToolchainFor(target);
+        var listable = projects.Where(project => !DotNetTestPlatform.UsesMicrosoftTestingPlatform(project.Path)).ToList();
+        var commands = new List<ProcessCommand>();
+        if (listable.Count == projects.Count)
+        {
+            if (toolchain.ListTests(target) is { } solutionCommand) commands.Add(solutionCommand);
+        }
+        else
+        {
+            foreach (var project in listable)
+            {
+                if (ToolchainFor(project).ListTests(project) is { } projectCommand) commands.Add(projectCommand);
+            }
+        }
 
         var lines = new List<string>();
-        int exitCode = await _runner.RunAsync(command, line => { lock (lines) lines.Add(line); }, token);
+        int exitCode = 0;
+        foreach (var command in commands)
+        {
+            if (await _runner.RunAsync(command, line => { lock (lines) lines.Add(line); }, token) != 0) exitCode = 1;
+        }
 
         IReadOnlyList<TestDiscoveryParser.TestRun> runs = [];
         if (exitCode == 0) lock (lines) runs = TestDiscoveryParser.ParseRuns(target.Language, lines);
@@ -466,7 +484,7 @@ public partial class DevelopmentStudioDialog
         var namesByProject = projects.ToDictionary(project => project.Path, _ => new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var run in runs)
         {
-            if (OwnerOf(run.Assembly, projects) is { } owner) namesByProject[owner.Path].AddRange(run.Names);
+            if (OwnerOf(run.Assembly, listable) is { } owner) namesByProject[owner.Path].AddRange(run.Names);
         }
 
         lock (_stateLock)
