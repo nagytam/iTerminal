@@ -72,6 +72,18 @@ public class WindowsPseudoTerminalTest
 
     [TestMethod]
     [Timeout(60_000)]
+    public void Diag_LongLivedChildOutput()
+    {
+        var capture = new Capture();
+        using var terminal = new PseudoTerminalService().Start(new PseudoTerminalStartInfo("cmd.exe", ["/d", "/c", "echo hello & ping -n 6 127.0.0.1 >nul & echo after"], null, 80, 24), capture.Output, capture.Exit);
+        capture.WaitFor(() => capture.Text.Contains("hello"), 4_000);
+        var early = capture.Text;
+        capture.WaitFor(() => capture.Exited);
+        Assert.Fail($"EARLY[{early.Length}]: {early.Replace("\u001b", "ESC")}\nFINAL[{capture.Text.Length}]: {capture.Text.Replace("\u001b", "ESC")}");
+    }
+
+    [TestMethod]
+    [Timeout(60_000)]
     public void Dispose_EndsTheProgram()
     {
         if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows only.");
