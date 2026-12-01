@@ -3934,6 +3934,9 @@
   <data name="DialogHint.GoToToday" xml:space="preserve">
     <value>Aller à aujourd'hui</value>
   </data>
+  <data name="DialogHint.HideEmbeddedTerminal" xml:space="preserve">
+    <value>Masquer le terminal intégré</value>
+  </data>
   <data name="DialogHint.HoldOrResumeJob" xml:space="preserve">
     <value>Suspendre ou reprendre le travail</value>
   </data>
@@ -4446,6 +4449,9 @@
   </data>
   <data name="DialogHint.ScrollHelp" xml:space="preserve">
     <value>Faire défiler l'aide</value>
+  </data>
+  <data name="DialogHint.ScrollHistory" xml:space="preserve">
+    <value>Faire défiler l'historique</value>
   </data>
   <data name="DialogHint.ScrollInformation" xml:space="preserve">
     <value>Faire défiler les informations</value>
@@ -5103,6 +5109,18 @@
   </data>
   <data name="Elevation.NotRestarted" xml:space="preserve">
     <value>Non redémarré en tant qu’administrateur</value>
+  </data>
+  <data name="EmbeddedTerminal.CouldNotStart" xml:space="preserve">
+    <value>Le shell n'a pas pu être démarré : {0}</value>
+  </data>
+  <data name="EmbeddedTerminal.Ended" xml:space="preserve">
+    <value>[Le shell s'est terminé. Appuyez sur Entrée pour en démarrer un nouveau.]</value>
+  </data>
+  <data name="EmbeddedTerminal.Exited" xml:space="preserve">
+    <value>[Le shell s'est arrêté avec le code {0}. Appuyez sur Entrée pour en démarrer un nouveau.]</value>
+  </data>
+  <data name="EmbeddedTerminal.NotAvailable" xml:space="preserve">
+    <value>Un terminal intégré n'est pas encore disponible sur cette plateforme.</value>
   </data>
   <data name="Empty.BluetoothDevices" xml:space="preserve">
     <value>Aucun périphérique Bluetooth connu. Appuyez sur S pour chercher ceux à proximité.</value>

@@ -12,6 +12,11 @@ The embedded pane is built in three stages:
 
 Nothing in this spec changes `iConsole.Display.Color`, `Conxel`, `TextWidth`, or the renderer.
 
+**Status.** All three stages are built on Linux: the emulator and `AnsiSgr` in `iConsole/Emulation/` and `iConsole/Helper/AnsiSgr.cs`,
+the Linux pseudo-terminal in `iConsole/Pty/`, and the pane in `iTerminal.Core/Controls/Terminals/EmbeddedTerminalPane.cs`. The
+ConPTY back end for Windows is not built; on Windows the pane says so instead of starting. See
+[embedded-terminal.md](embedded-terminal.md) for the pane, its keys and the back end.
+
 ## Scope
 
 **In:** the grid; cursor; scroll region; origin mode; autowrap; the primary and alternate buffers; a scrollback;
@@ -315,6 +320,5 @@ Run with `dotnet test iConsole.Test/iConsole.Test.csproj`.
 
 ## Not in this spec
 
-Pseudo-terminal backends and UTF-8 decoding (Stage 2); the pane control, its hot key, its placement and wiring into
-`iTerminal.Core` (Stage 3); the mouse, cursor-shape, hyperlink, title-state and bracketed-paste features listed under
+The ConPTY back end on Windows; the mouse, cursor-shape, hyperlink, title-state and bracketed-paste features listed under
 Scope. Each of those needs its own spec change before it is built.

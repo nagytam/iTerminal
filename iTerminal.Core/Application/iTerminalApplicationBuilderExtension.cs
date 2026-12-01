@@ -712,6 +712,8 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<FolderIndexModel>();
         services.AddTransient<TerminalWindow>();
         services.AddTransient<TerminalPanel>();
+        services.AddSingleton<iConsole.Pty.IPseudoTerminalService, iConsole.Pty.PseudoTerminalService>();
+        services.AddSingleton<EmbeddedTerminalPane>();
         services.AddSingleton<TerminalModel>();
         // The command log's shell session (sh or bash, one process at a time). Disposed with the host.
         services.AddSingleton<Services.Shell.ILocalShellSessionService, Services.Shell.LocalShellSessionService>();
