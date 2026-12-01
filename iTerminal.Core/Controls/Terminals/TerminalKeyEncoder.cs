@@ -5,8 +5,8 @@ namespace iTerminal.Core.Controls.Terminals;
 
 /// <summary>
 /// Turns a key press into the bytes a program on a terminal reads: the xterm sequences that the emulator understands.
-/// It is pure, so the keys can be tested without a process. Cursor keys always use the normal (CSI) form, because the
-/// emulator ignores the application cursor mode.
+/// It is pure, so the keys can be tested without a process. Cursor keys use the normal (CSI) form, or the application
+/// form (SS3) when the program has turned application cursor keys on (DECCKM).
 /// </summary>
 public static class TerminalKeyEncoder
 {
@@ -17,7 +17,9 @@ public static class TerminalKeyEncoder
     private static readonly byte[] Delete = [0x7f];
 
     /// <summary>The bytes for the key, or null when the key has no meaning in a terminal.</summary>
-    public static byte[]? Encode(KeyEvent keyEvent)
+    /// <param name="keyEvent">The key press.</param>
+    /// <param name="applicationCursorKeys">True when the program asked for application cursor keys (DECCKM).</param>
+    public static byte[]? Encode(KeyEvent keyEvent, bool applicationCursorKeys = false)
     {
         ArgumentNullException.ThrowIfNull(keyEvent);
 
@@ -28,12 +30,12 @@ public static class TerminalKeyEncoder
             case ConsoleKey.Tab: return keyEvent.Shift ? BackTab : Tab;
             case ConsoleKey.Escape: return Escape;
             case ConsoleKey.Backspace: return keyEvent.Alt ? [0x1b, 0x7f] : Delete;
-            case ConsoleKey.UpArrow: return Csi('A', modifiers);
-            case ConsoleKey.DownArrow: return Csi('B', modifiers);
-            case ConsoleKey.RightArrow: return Csi('C', modifiers);
-            case ConsoleKey.LeftArrow: return Csi('D', modifiers);
-            case ConsoleKey.Home: return Csi('H', modifiers);
-            case ConsoleKey.End: return Csi('F', modifiers);
+            case ConsoleKey.UpArrow: return Cursor('A', modifiers, applicationCursorKeys);
+            case ConsoleKey.DownArrow: return Cursor('B', modifiers, applicationCursorKeys);
+            case ConsoleKey.RightArrow: return Cursor('C', modifiers, applicationCursorKeys);
+            case ConsoleKey.LeftArrow: return Cursor('D', modifiers, applicationCursorKeys);
+            case ConsoleKey.Home: return Cursor('H', modifiers, applicationCursorKeys);
+            case ConsoleKey.End: return Cursor('F', modifiers, applicationCursorKeys);
             case ConsoleKey.Insert: return Tilde(2, modifiers);
             case ConsoleKey.Delete: return Tilde(3, modifiers);
             case ConsoleKey.PageUp: return Tilde(5, modifiers);
@@ -86,6 +88,12 @@ public static class TerminalKeyEncoder
         control = 0;
         return false;
     }
+
+    /// <summary>An unmodified cursor key is SS3 in application mode and CSI otherwise; a modified one is always CSI.</summary>
+    private static byte[] Cursor(char final, int modifiers, bool application) =>
+        modifiers == 1 && application
+            ? [0x1b, (byte)'O', (byte)final]
+            : Csi(final, modifiers);
 
     private static byte[] Csi(char final, int modifiers) =>
         modifiers == 1

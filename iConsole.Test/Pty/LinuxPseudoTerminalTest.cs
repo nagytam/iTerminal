@@ -1,4 +1,5 @@
 using System.Text;
+using iConsole.Emulation;
 using iConsole.Pty;
 
 namespace iConsole.Test.Pty;
@@ -125,5 +126,52 @@ public class LinuxPseudoTerminalTest
 
         Assert.ThrowsExactly<System.ComponentModel.Win32Exception>(() =>
             new PseudoTerminalService().Start(new PseudoTerminalStartInfo("/no/such/program", [], null, 80, 24), _ => { }, () => { }));
+    }
+
+    [TestMethod]
+    [Timeout(60_000)]
+    public void AnAnswerToACursorPositionRequest_ReachesTheProgram()
+    {
+        if (!OperatingSystem.IsLinux()) Assert.Inconclusive("Linux only.");
+
+        // The emulator answers the request as the pane does: the answer is written back to the program's input.
+        var emulator = new TerminalEmulator(80, 24);
+        var capture = new Capture();
+        var sync = new object();
+        IPseudoTerminal? terminal = null;
+
+        void Answer()
+        {
+            var reply = emulator.TakeResponses();
+            if (reply.Length > 0 && terminal is not null) terminal.Write(Encoding.UTF8.GetBytes(reply));
+        }
+
+        // The output callback waits for the lock, which is held until the terminal has been assigned.
+        lock (sync)
+        {
+            terminal = new PseudoTerminalService().Start(
+                Shell("stty raw -echo; printf '\\033[6n'; dd bs=1 count=6 2>/dev/null; printf DONE"),
+                bytes =>
+                {
+                    lock (sync)
+                    {
+                        emulator.Feed(Encoding.UTF8.GetString(bytes));
+                        Answer();
+                    }
+                    capture.Output(bytes);
+                },
+                capture.Exit);
+        }
+
+        try
+        {
+            capture.WaitFor(() => capture.Exited);
+            StringAssert.Contains(capture.Text, "DONE", $"output was [{capture.Text.Replace("\u001b", "ESC")}] exit {terminal.ExitCode}");
+            Assert.AreEqual(0, terminal.ExitCode);
+        }
+        finally
+        {
+            terminal.Dispose();
+        }
     }
 }

@@ -39,6 +39,9 @@ public class EmbeddedTerminalPaneTest
         public Action<byte[]>? Output { get; private set; }
         public Action? Exit { get; private set; }
 
+        /// <summary>Runs inside <see cref="Start"/>, before it returns, as a program that talks at once would.</summary>
+        public Action? OnStart { get; set; }
+
         public IPseudoTerminal Start(PseudoTerminalStartInfo info, Action<byte[]> onOutput, Action onExit)
         {
             Starts.Add(info);
@@ -46,6 +49,7 @@ public class EmbeddedTerminalPaneTest
             Exit = onExit;
             var terminal = new FakeTerminal();
             Terminals.Add(terminal);
+            OnStart?.Invoke();
             return terminal;
         }
     }
@@ -212,5 +216,40 @@ public class EmbeddedTerminalPaneTest
     {
         Assert.IsTrue(ToggleEmbeddedTerminalCommand.IsToggleKey(new KeyEvent('\u0010', ConsoleKey.P, true, false, true)));
         Assert.IsFalse(ToggleEmbeddedTerminalCommand.IsToggleKey(new KeyEvent('\u0010', ConsoleKey.P, false, false, true)));
+    }
+
+    [TestMethod]
+    public void TheProgramsQuestions_AreAnsweredOnTheTerminal()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        service.Output!("\u001b[6n\u001b[5n"u8.ToArray());
+
+        Assert.AreEqual("\u001b[1;1R\u001b[0n", string.Concat(service.Terminals[0].Written));
+    }
+
+    [TestMethod]
+    public void AQuestionAskedBeforeTheTerminalIsAssigned_IsAnsweredAfterStart()
+    {
+        var service = new FakeService();
+        var shell = new InteractiveShellCommand(Mock.Of<IContentModelService>(), Mock.Of<IInteractiveShellService>());
+        var pane = new EmbeddedTerminalPane(service, shell, new TestThemeService()) { ViewSize = new Size(22, 6) };
+        service.OnStart = () => service.Output!("\u001b[6n"u8.ToArray());
+
+        pane.EnsureStarted();
+
+        Assert.AreEqual("\u001b[1;1R", string.Concat(service.Terminals[0].Written));
+    }
+
+    [TestMethod]
+    public async Task ArrowKeys_FollowTheProgramsCursorKeyMode()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        service.Output!("\u001b[?1h"u8.ToArray());
+
+        await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.UpArrow, false, false, false));
+
+        Assert.AreEqual("\u001bOA", service.Terminals[0].Written.Single());
     }
 }

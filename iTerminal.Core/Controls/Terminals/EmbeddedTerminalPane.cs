@@ -35,7 +35,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     private readonly Decoder _decoder = Encoding.UTF8.GetDecoder();
 
     private TerminalEmulator _emulator = new(DefaultColumns, DefaultRows);
-    private IPseudoTerminal? _terminal;
+    private volatile IPseudoTerminal? _terminal;
     private volatile int _sessionId;
     private volatile bool _dirty;
     private volatile bool _exited;
@@ -89,6 +89,8 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
                 new PseudoTerminalStartInfo(launch.FileName, launch.Arguments, launch.WorkingDirectory, columns, rows),
                 bytes => OnOutput(session, bytes),
                 () => OnExit(session));
+            // The shell may ask a question (cursor position, device attributes) before the terminal was assigned above.
+            lock (_screenLock) FlushReplies();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -109,8 +111,21 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
             var characters = new char[_decoder.GetCharCount(bytes, 0, bytes.Length, flush: false)];
             var count = _decoder.GetChars(bytes, 0, bytes.Length, characters, 0, flush: false);
             _emulator.Feed(new string(characters, 0, count));
+            FlushReplies();
         }
         _dirty = true;
+    }
+
+    /// <summary>
+    /// Writes the answers the program is waiting for (cursor position, device attributes). Called under <see cref="_screenLock"/>.
+    /// The write only queues the bytes. With no terminal yet, the answers stay in the emulator until <see cref="EnsureStarted"/>.
+    /// </summary>
+    private void FlushReplies()
+    {
+        var terminal = _terminal;
+        if (terminal is null) return;
+        var answers = _emulator.TakeResponses();
+        if (answers.Length > 0) terminal.Write(Encoding.UTF8.GetBytes(answers));
     }
 
     private void OnExit(int session)
@@ -170,7 +185,8 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
             return false;
         }
 
-        var bytes = TerminalKeyEncoder.Encode(keyEvent);
+        byte[]? bytes;
+        lock (_screenLock) bytes = TerminalKeyEncoder.Encode(keyEvent, _emulator.ApplicationCursorKeys);
         if (bytes is null) return false;
 
         _scrollOffset = 0;
