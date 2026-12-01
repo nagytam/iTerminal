@@ -1,9 +1,15 @@
 namespace iConsole.Pty;
 
-/// <summary>Starts programs on the pseudo-terminal back end of this platform. Only Linux has one so far.</summary>
+/// <summary>
+/// Starts programs on the pseudo-terminal back end of this platform: a pseudo-terminal on Linux, the pseudo-console (ConPTY)
+/// on Windows 10 version 1809 and later.
+/// </summary>
 public sealed class PseudoTerminalService : IPseudoTerminalService
 {
-    public bool IsSupported => OperatingSystem.IsLinux();
+    private static readonly Version FirstConPtyWindows = new(10, 0, 17763);
+
+    public bool IsSupported =>
+        OperatingSystem.IsLinux() || (OperatingSystem.IsWindows() && Environment.OSVersion.Version >= FirstConPtyWindows);
 
     public IPseudoTerminal Start(PseudoTerminalStartInfo info, Action<byte[]> onOutput, Action onExit)
     {
@@ -12,9 +18,11 @@ public sealed class PseudoTerminalService : IPseudoTerminalService
         ArgumentNullException.ThrowIfNull(onExit);
         if (!IsSupported)
         {
-            throw new PlatformNotSupportedException("An embedded terminal needs a pseudo-terminal, which this platform does not have yet.");
+            throw new PlatformNotSupportedException("An embedded terminal needs a pseudo-terminal, which this platform does not have.");
         }
 
-        return new LinuxPseudoTerminal(info, onOutput, onExit);
+        return OperatingSystem.IsWindows()
+            ? new WindowsPseudoTerminal(info, onOutput, onExit)
+            : new LinuxPseudoTerminal(info, onOutput, onExit);
     }
 }

@@ -1,6 +1,5 @@
 using System.Text;
 using iConsole.Display;
-using iConsole.Display;
 using iConsole.Helper;
 
 namespace iConsole.Emulation;
