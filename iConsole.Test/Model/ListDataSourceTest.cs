@@ -33,7 +33,7 @@ public class ListDataSourceTest
     {
         ListDataSource<string> source = new(["a"]);
         int changed = 0;
-        source.Changed += (_, _) => changed++;
+        source.ValueChanged += (_, _) => changed++;
 
         source.Refresh();
 
@@ -47,7 +47,7 @@ public class ListDataSourceTest
         ObservableCollection<string> list = ["a"];
         ListDataSource<string> source = new(list);
         int changed = 0;
-        source.Changed += (_, _) => changed++;
+        source.ValueChanged += (_, _) => changed++;
 
         list.Add("b");
 

@@ -37,7 +37,7 @@ public abstract class VirtualRowsControl<T> : Control
     {
         Source = source ?? throw new ArgumentNullException(nameof(source));
         CanFocus = true;
-        Source.Changed += OnSourceChanged;
+        Source.ValueChanged += OnSourceChanged;
     }
 
     public IVirtualDataSource<T> Source { get; }

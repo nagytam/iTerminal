@@ -53,5 +53,5 @@ public interface INotificationService
     void Advance(TimeSpan elapsed);
 
     /// <summary>Raised after <see cref="Active"/> changed, on the thread that changed it.</summary>
-    event EventHandler? Changed;
+    event EventHandler? ValueChanged;
 }

@@ -62,7 +62,7 @@ public class PagedDataSourceTest
         Fetcher fetcher = new();
         using PagedDataSource<int> source = new(fetcher.Fetch, 1000, pageSize: 10, readAheadPages: 0);
         int changed = 0;
-        source.Changed += (_, _) => Interlocked.Increment(ref changed);
+        source.ValueChanged += (_, _) => Interlocked.Increment(ref changed);
 
         Assert.IsFalse(source.TryGet(25, out _));
         source.Prefetch(25, 1);

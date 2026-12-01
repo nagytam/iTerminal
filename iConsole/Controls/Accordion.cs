@@ -43,7 +43,7 @@ public class Accordion : Control
             ViewSize = new Size(ViewSize.Width, 1),
         };
         section.Content = content;
-        section.ExpandedChanged += (_, isExpanded) => OnSectionToggled(section, isExpanded);
+        section.ValueChanged += (_, isExpanded) => OnSectionToggled(section, isExpanded);
         _sections.Add(section);
         AddControl(section);
         Reflow();

@@ -57,7 +57,7 @@ public sealed class PagedDataSource<T> : IVirtualDataSource<T>, IDisposable
         _maxInFlight = maxInFlight;
     }
 
-    public event EventHandler? Changed;
+    public event EventHandler? ValueChanged;
 
     public int Count
     {
@@ -208,7 +208,7 @@ public sealed class PagedDataSource<T> : IVirtualDataSource<T>, IDisposable
 
         old.Cancel();
         old.Dispose();
-        Changed?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Changes the number of rows without throwing away the pages already loaded, for a source that grows or shrinks at the end.</summary>
@@ -225,7 +225,7 @@ public sealed class PagedDataSource<T> : IVirtualDataSource<T>, IDisposable
             _count = count;
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Lets pages that failed be asked for again the next time they are on screen.</summary>
@@ -237,7 +237,7 @@ public sealed class PagedDataSource<T> : IVirtualDataSource<T>, IDisposable
             LastError = null;
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()
@@ -302,7 +302,7 @@ public sealed class PagedDataSource<T> : IVirtualDataSource<T>, IDisposable
             }
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void Touch(int page)

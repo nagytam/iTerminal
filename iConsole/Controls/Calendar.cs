@@ -37,7 +37,7 @@ public class Calendar : Control, IReadOnly
         CanFocus = true;
         ViewSize = new Size(Columns, Rows);
         _model = new CalendarState();
-        _model.Changed += OnModelChanged;
+        _model.ValueChanged += OnModelChanged;
     }
 
     /// <summary>
@@ -52,9 +52,9 @@ public class Calendar : Control, IReadOnly
             ArgumentNullException.ThrowIfNull(value);
             if (!ReferenceEquals(_model, value))
             {
-                _model.Changed -= OnModelChanged;
+                _model.ValueChanged -= OnModelChanged;
                 _model = value;
-                _model.Changed += OnModelChanged;
+                _model.ValueChanged += OnModelChanged;
                 ValueChanged?.Invoke(this, EventArgs.Empty);
                 StateHasChanged();
             }

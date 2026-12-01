@@ -22,7 +22,7 @@ public sealed class ListDataSource<T> : IVirtualDataSource<T>
 
     public int Count => _items.Count;
 
-    public event EventHandler? Changed;
+    public event EventHandler? ValueChanged;
 
     public bool TryGet(int index, out T? item)
     {
@@ -49,5 +49,5 @@ public sealed class ListDataSource<T> : IVirtualDataSource<T>
     }
 
     /// <summary>Tells the controls the list changed.</summary>
-    public void Refresh() => Changed?.Invoke(this, EventArgs.Empty);
+    public void Refresh() => ValueChanged?.Invoke(this, EventArgs.Empty);
 }

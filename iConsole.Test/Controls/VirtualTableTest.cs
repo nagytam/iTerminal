@@ -17,7 +17,7 @@ public class VirtualTableTest
         public int Count { get; } = count;
         public HashSet<int> Read { get; } = [];
 
-        public event EventHandler? Changed
+        public event EventHandler? ValueChanged
         {
             add { }
             remove { }

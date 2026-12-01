@@ -21,7 +21,7 @@ public class NotificationService : INotificationService
 
     public long Version => Interlocked.Read(ref _version);
 
-    public event EventHandler? Changed;
+    public event EventHandler? ValueChanged;
 
     public IReadOnlyList<Notification> Active
     {
@@ -198,7 +198,7 @@ public class NotificationService : INotificationService
         Interlocked.Increment(ref _version);
         try
         {
-            Changed?.Invoke(this, EventArgs.Empty);
+            ValueChanged?.Invoke(this, EventArgs.Empty);
         }
         catch
         {

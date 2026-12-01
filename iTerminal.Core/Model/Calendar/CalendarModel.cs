@@ -16,7 +16,7 @@ public sealed record CalendarWeek(int WeekNumber, DateOnly?[] Days);
 ///
 /// <para>It is also the <see cref="ICalendarModel"/> the dialog's <see cref="iConsole.Controls.Calendar"/>
 /// grid is bound to: the dialog moves the selection with its keys, a click on the grid selects through
-/// <see cref="Select"/>, and <see cref="Changed"/> tells the other side — so there is one selected day, not
+/// <see cref="Select"/>, and <see cref="ValueChanged"/> tells the other side — so there is one selected day, not
 /// a copy in the grid that has to be kept in step.</para>
 /// </summary>
 public sealed class CalendarModel : ICalendarModel
@@ -33,7 +33,7 @@ public sealed class CalendarModel : ICalendarModel
     private DateOnly _today;
     private DateOnly _selectedDate;
 
-    public event EventHandler? Changed;
+    public event EventHandler? ValueChanged;
 
     public DateOnly Today
     {
@@ -49,7 +49,7 @@ public sealed class CalendarModel : ICalendarModel
             if (_selectedDate != value)
             {
                 _selectedDate = value;
-                Changed?.Invoke(this, EventArgs.Empty);
+                ValueChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -66,7 +66,7 @@ public sealed class CalendarModel : ICalendarModel
         SelectedDate = today;
         if (todayChanged && before == today)
         {
-            Changed?.Invoke(this, EventArgs.Empty);
+            ValueChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 

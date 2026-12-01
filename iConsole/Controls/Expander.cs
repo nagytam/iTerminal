@@ -53,7 +53,8 @@ public class Expander : Control
         }
     }
 
-    public event EventHandler<bool>? ExpandedChanged;
+    /// <summary>Raised with the new state each time <see cref="IsExpanded"/> changes.</summary>
+    public event EventHandler<bool>? ValueChanged;
 
     public IControl? Content
     {
@@ -75,7 +76,7 @@ public class Expander : Control
             {
                 _isExpanded = value;
                 ApplyState();
-                ExpandedChanged?.Invoke(this, _isExpanded);
+                ValueChanged?.Invoke(this, _isExpanded);
             }
         }
     }
