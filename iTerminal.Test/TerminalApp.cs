@@ -485,7 +485,10 @@ public sealed class TerminalApp : IAsyncDisposable
 
         if (FocusedEntryName != name)
         {
-            throw new AssertFailedException($"Could not move the cursor onto '{name}'.{Environment.NewLine}{Screen.Dump()}");
+            var model = FocusedModel;
+            var names = model is null ? "(no focused model)" : string.Join(", ", model.FilteredEntries.Select((e, i) => $"[{i}]{e.Name}"));
+            throw new AssertFailedException(
+                $"Could not move the cursor onto '{name}'. focused url={model?.Url.FullUrl}; cursor={model?.CursorPosition.Y}; focused entry='{FocusedEntryName}'; entries={names}{Environment.NewLine}{Screen.Dump()}{Environment.NewLine}--- app log (tail) ---{Environment.NewLine}{AppLogTail()}");
         }
     }
 
