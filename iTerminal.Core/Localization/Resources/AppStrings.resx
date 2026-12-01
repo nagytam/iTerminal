@@ -6227,8 +6227,29 @@
   <data name="Footer.About" xml:space="preserve">
     <value>About</value>
   </data>
+  <data name="Footer.Analyze" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
+  <data name="Footer.Break" xml:space="preserve">
+    <value>Break</value>
+  </data>
+  <data name="Footer.Build" xml:space="preserve">
+    <value>Build</value>
+  </data>
   <data name="Footer.Calc" xml:space="preserve">
     <value>Calc</value>
+  </data>
+  <data name="Footer.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Footer.Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Footer.Clean" xml:space="preserve">
+    <value>Clean</value>
+  </data>
+  <data name="Footer.Close" xml:space="preserve">
+    <value>Close</value>
   </data>
   <data name="Footer.Commands" xml:space="preserve">
     <value>Commands</value>
@@ -6236,17 +6257,29 @@
   <data name="Footer.Compare" xml:space="preserve">
     <value>Compare</value>
   </data>
+  <data name="Footer.Config" xml:space="preserve">
+    <value>Config</value>
+  </data>
   <data name="Footer.Convert" xml:space="preserve">
     <value>Convert</value>
   </data>
   <data name="Footer.Copy" xml:space="preserve">
     <value>Copy</value>
   </data>
+  <data name="Footer.Coverage" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
   <data name="Footer.Create" xml:space="preserve">
     <value>Create</value>
   </data>
   <data name="Footer.Currency" xml:space="preserve">
     <value>Currency</value>
+  </data>
+  <data name="Footer.Debug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="Footer.Definitions" xml:space="preserve">
+    <value>Definitions</value>
   </data>
   <data name="Footer.Delete" xml:space="preserve">
     <value>Delete</value>
@@ -6257,8 +6290,17 @@
   <data name="Footer.Documents" xml:space="preserve">
     <value>Documents</value>
   </data>
+  <data name="Footer.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
   <data name="Footer.Edit" xml:space="preserve">
     <value>Edit</value>
+  </data>
+  <data name="Footer.Editor" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="Footer.Explorer" xml:space="preserve">
+    <value>Explorer</value>
   </data>
   <data name="Footer.Find" xml:space="preserve">
     <value>Find</value>
@@ -6278,11 +6320,38 @@
   <data name="Footer.History" xml:space="preserve">
     <value>History</value>
   </data>
+  <data name="Footer.Into" xml:space="preserve">
+    <value>Into</value>
+  </data>
   <data name="Footer.Language" xml:space="preserve">
     <value>Language</value>
   </data>
+  <data name="Footer.Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Footer.Main" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="Footer.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
   <data name="Footer.Networks" xml:space="preserve">
     <value>Networks</value>
+  </data>
+  <data name="Footer.New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Footer.NuGet" xml:space="preserve">
+    <value>NuGet</value>
+  </data>
+  <data name="Footer.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Footer.Out" xml:space="preserve">
+    <value>Out</value>
+  </data>
+  <data name="Footer.Output" xml:space="preserve">
+    <value>Output</value>
   </data>
   <data name="Footer.Pack" xml:space="preserve">
     <value>Pack</value>
@@ -6293,23 +6362,59 @@
   <data name="Footer.Preview" xml:space="preserve">
     <value>Preview</value>
   </data>
+  <data name="Footer.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
   <data name="Footer.Quit" xml:space="preserve">
     <value>Quit</value>
   </data>
   <data name="Footer.Recycle" xml:space="preserve">
     <value>Recycle</value>
   </data>
+  <data name="Footer.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Footer.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
   <data name="Footer.Rename" xml:space="preserve">
     <value>Rename</value>
+  </data>
+  <data name="Footer.Run" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="Footer.SBOM" xml:space="preserve">
+    <value>SBOM</value>
+  </data>
+  <data name="Footer.SDK" xml:space="preserve">
+    <value>SDK</value>
+  </data>
+  <data name="Footer.SDKs" xml:space="preserve">
+    <value>SDKs</value>
   </data>
   <data name="Footer.Screens" xml:space="preserve">
     <value>Screens</value>
   </data>
+  <data name="Footer.Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
   <data name="Footer.Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="Footer.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Footer.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Footer.Step" xml:space="preserve">
+    <value>Step</value>
+  </data>
   <data name="Footer.Stocks" xml:space="preserve">
     <value>Stocks</value>
+  </data>
+  <data name="Footer.Stop" xml:space="preserve">
+    <value>Stop</value>
   </data>
   <data name="Footer.Sync" xml:space="preserve">
     <value>Sync</value>
@@ -6320,11 +6425,17 @@
   <data name="Footer.SysSet" xml:space="preserve">
     <value>SysSet</value>
   </data>
+  <data name="Footer.Tabs" xml:space="preserve">
+    <value>Tabs</value>
+  </data>
   <data name="Footer.Tasks" xml:space="preserve">
     <value>Tasks</value>
   </data>
   <data name="Footer.Terminal" xml:space="preserve">
     <value>Terminal</value>
+  </data>
+  <data name="Footer.Test" xml:space="preserve">
+    <value>Test</value>
   </data>
   <data name="Footer.Themes" xml:space="preserve">
     <value>Themes</value>

@@ -6082,8 +6082,29 @@
   <data name="Footer.About" xml:space="preserve">
     <value>Névjegy</value>
   </data>
+  <data name="Footer.Analyze" xml:space="preserve">
+    <value>Elemzés</value>
+  </data>
+  <data name="Footer.Break" xml:space="preserve">
+    <value>Töréspont</value>
+  </data>
+  <data name="Footer.Build" xml:space="preserve">
+    <value>Fordítás</value>
+  </data>
   <data name="Footer.Calc" xml:space="preserve">
     <value>Számológép</value>
+  </data>
+  <data name="Footer.Cancel" xml:space="preserve">
+    <value>Megszak.</value>
+  </data>
+  <data name="Footer.Chat" xml:space="preserve">
+    <value>Csevegés</value>
+  </data>
+  <data name="Footer.Clean" xml:space="preserve">
+    <value>Tisztítás</value>
+  </data>
+  <data name="Footer.Close" xml:space="preserve">
+    <value>Bezárás</value>
   </data>
   <data name="Footer.Commands" xml:space="preserve">
     <value>Parancsok</value>
@@ -6091,17 +6112,29 @@
   <data name="Footer.Compare" xml:space="preserve">
     <value>Összeh.</value>
   </data>
+  <data name="Footer.Config" xml:space="preserve">
+    <value>Konfig.</value>
+  </data>
   <data name="Footer.Convert" xml:space="preserve">
     <value>Átvált</value>
   </data>
   <data name="Footer.Copy" xml:space="preserve">
     <value>Másol</value>
   </data>
+  <data name="Footer.Coverage" xml:space="preserve">
+    <value>Lefedettség</value>
+  </data>
   <data name="Footer.Create" xml:space="preserve">
     <value>Új</value>
   </data>
   <data name="Footer.Currency" xml:space="preserve">
     <value>Pénznem</value>
+  </data>
+  <data name="Footer.Debug" xml:space="preserve">
+    <value>Hibakeresés</value>
+  </data>
+  <data name="Footer.Definitions" xml:space="preserve">
+    <value>Definíciók</value>
   </data>
   <data name="Footer.Delete" xml:space="preserve">
     <value>Töröl</value>
@@ -6112,8 +6145,17 @@
   <data name="Footer.Documents" xml:space="preserve">
     <value>Dokumentumok</value>
   </data>
+  <data name="Footer.Done" xml:space="preserve">
+    <value>Kész</value>
+  </data>
   <data name="Footer.Edit" xml:space="preserve">
     <value>Szerk.</value>
+  </data>
+  <data name="Footer.Editor" xml:space="preserve">
+    <value>Szerkesztő</value>
+  </data>
+  <data name="Footer.Explorer" xml:space="preserve">
+    <value>Feltáró</value>
   </data>
   <data name="Footer.Find" xml:space="preserve">
     <value>Keres</value>
@@ -6133,11 +6175,38 @@
   <data name="Footer.History" xml:space="preserve">
     <value>Előzmény</value>
   </data>
+  <data name="Footer.Into" xml:space="preserve">
+    <value>Belépés</value>
+  </data>
   <data name="Footer.Language" xml:space="preserve">
     <value>Nyelv</value>
   </data>
+  <data name="Footer.Layout" xml:space="preserve">
+    <value>Elrendezés</value>
+  </data>
+  <data name="Footer.Main" xml:space="preserve">
+    <value>Fő</value>
+  </data>
+  <data name="Footer.Menu" xml:space="preserve">
+    <value>Menü</value>
+  </data>
   <data name="Footer.Networks" xml:space="preserve">
     <value>Hálózatok</value>
+  </data>
+  <data name="Footer.New" xml:space="preserve">
+    <value>Új</value>
+  </data>
+  <data name="Footer.NuGet" xml:space="preserve">
+    <value>NuGet</value>
+  </data>
+  <data name="Footer.Open" xml:space="preserve">
+    <value>Megnyitás</value>
+  </data>
+  <data name="Footer.Out" xml:space="preserve">
+    <value>Kilépés</value>
+  </data>
+  <data name="Footer.Output" xml:space="preserve">
+    <value>Kimenet</value>
   </data>
   <data name="Footer.Pack" xml:space="preserve">
     <value>Tömörít</value>
@@ -6148,23 +6217,59 @@
   <data name="Footer.Preview" xml:space="preserve">
     <value>Előnézet</value>
   </data>
+  <data name="Footer.Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
   <data name="Footer.Quit" xml:space="preserve">
     <value>Kilép</value>
   </data>
   <data name="Footer.Recycle" xml:space="preserve">
     <value>Lomtár</value>
   </data>
+  <data name="Footer.Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="Footer.Remove" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
   <data name="Footer.Rename" xml:space="preserve">
     <value>Átnevez</value>
+  </data>
+  <data name="Footer.Run" xml:space="preserve">
+    <value>Futtatás</value>
+  </data>
+  <data name="Footer.SBOM" xml:space="preserve">
+    <value>SBOM</value>
+  </data>
+  <data name="Footer.SDK" xml:space="preserve">
+    <value>SDK</value>
+  </data>
+  <data name="Footer.SDKs" xml:space="preserve">
+    <value>SDK-k</value>
   </data>
   <data name="Footer.Screens" xml:space="preserve">
     <value>Képernyők</value>
   </data>
+  <data name="Footer.Send" xml:space="preserve">
+    <value>Küldés</value>
+  </data>
   <data name="Footer.Settings" xml:space="preserve">
     <value>Beáll.</value>
   </data>
+  <data name="Footer.Source" xml:space="preserve">
+    <value>Forrás</value>
+  </data>
+  <data name="Footer.Start" xml:space="preserve">
+    <value>Indítás</value>
+  </data>
+  <data name="Footer.Step" xml:space="preserve">
+    <value>Lépés</value>
+  </data>
   <data name="Footer.Stocks" xml:space="preserve">
     <value>Részvények</value>
+  </data>
+  <data name="Footer.Stop" xml:space="preserve">
+    <value>Leállítás</value>
   </data>
   <data name="Footer.Sync" xml:space="preserve">
     <value>Szink.</value>
@@ -6175,11 +6280,17 @@
   <data name="Footer.SysSet" xml:space="preserve">
     <value>Rdsz.beáll.</value>
   </data>
+  <data name="Footer.Tabs" xml:space="preserve">
+    <value>Lapok</value>
+  </data>
   <data name="Footer.Tasks" xml:space="preserve">
     <value>Feladatok</value>
   </data>
   <data name="Footer.Terminal" xml:space="preserve">
     <value>Terminál</value>
+  </data>
+  <data name="Footer.Test" xml:space="preserve">
+    <value>Teszt</value>
   </data>
   <data name="Footer.Themes" xml:space="preserve">
     <value>Témák</value>

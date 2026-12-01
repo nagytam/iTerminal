@@ -629,8 +629,16 @@ public class HotKeys : StatusBarItem
     /// hard as the long ones — "[F1-Hel][F2-Termi][F3-Vie][F4-Edi]" at 100 columns — and, on a narrow
     /// screen, the keys themselves.</para>
     /// </summary>
-    internal static List<int> FitTitlesToBudget(IReadOnlyList<string> titles, IReadOnlyList<int> naturals, int budget)
+    public static List<int> FitTitlesToBudget(
+        IReadOnlyList<string> titles,
+        IReadOnlyList<int> naturals,
+        int budget,
+        IReadOnlyList<string>? expendableFirst = null,
+        IReadOnlyList<string>? keptLast = null)
     {
+        expendableFirst ??= ExpendableFirst;
+        keptLast ??= KeptLast;
+
         var parts = titles
             .Select(title =>
             {
@@ -653,7 +661,7 @@ public class HotKeys : StatusBarItem
         if (Widths(longestWord).Sum() > budget)
         {
             var dropped = new List<int>();
-            foreach (var index in DropOrder(titles).Where(i => included[i] && IsExpendable(titles[i])))
+            foreach (var index in DropOrder(titles, expendableFirst, keptLast).Where(i => included[i] && IsExpendable(titles[i], expendableFirst)))
             {
                 included[index] = false;
                 dropped.Add(index);
@@ -681,7 +689,7 @@ public class HotKeys : StatusBarItem
         // 2. Leave buttons out, the expendable ones first, keeping at least two. Below a readable word length a button goes
         // before its word is cut further: at 60 columns seven keys with two-letter words ("[F5-Co][F6-Re][F7-Fi]") read as
         // nothing, where four with whole words do.
-        foreach (var index in DropOrder(titles))
+        foreach (var index in DropOrder(titles, expendableFirst, keptLast))
         {
             if (included.Count(i => i) <= 2)
             {
@@ -705,7 +713,7 @@ public class HotKeys : StatusBarItem
 
         // 4. Not even a letter each for the half that is left: keep leaving buttons out, the expendable first and never
         // the last two, rather than scale them all down until the keys themselves are cut ("[F][F][F]" at 40 columns).
-        foreach (var index in DropOrder(titles))
+        foreach (var index in DropOrder(titles, expendableFirst, keptLast))
         {
             if (!included[index])
             {
@@ -727,19 +735,19 @@ public class HotKeys : StatusBarItem
         return FitWidthsToBudget(naturals, budget);
     }
 
-    private static bool IsExpendable(string title) =>
-        ExpendableFirst.Any(prefix => title.StartsWith(prefix, StringComparison.Ordinal));
+    private static bool IsExpendable(string title, IReadOnlyList<string> expendableFirst) =>
+        expendableFirst.Any(prefix => title.StartsWith(prefix, StringComparison.Ordinal));
 
-    private static List<int> DropOrder(IReadOnlyList<string> titles)
+    private static List<int> DropOrder(IReadOnlyList<string> titles, IReadOnlyList<string> expendableFirst, IReadOnlyList<string> keptLast)
     {
         bool Starts(int i, string prefix) => titles[i].StartsWith(prefix, StringComparison.Ordinal);
         var order = new List<int>();
-        foreach (var prefix in ExpendableFirst)
+        foreach (var prefix in expendableFirst)
         {
             order.AddRange(Enumerable.Range(0, titles.Count).Where(i => !order.Contains(i) && Starts(i, prefix)));
         }
         order.AddRange(Enumerable.Range(0, titles.Count).Reverse()
-            .Where(i => !order.Contains(i) && !KeptLast.Any(prefix => Starts(i, prefix))));
+            .Where(i => !order.Contains(i) && !keptLast.Any(prefix => Starts(i, prefix))));
         order.AddRange(Enumerable.Range(0, titles.Count).Reverse().Where(i => !order.Contains(i)));
         return order;
     }
