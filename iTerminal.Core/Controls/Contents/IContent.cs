@@ -6,6 +6,7 @@ public interface IContent
     void ShowFullTerminal();
     void ShowTerminalBar();
     void ShowAiBar();
+    void ShowShellBar();
     void FocusLeftPanel();
     void FocusRightPanel();
     void FocusAiBar();

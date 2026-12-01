@@ -1,8 +1,11 @@
 using iConsole.Data;
 using iConsole.Interfaces;
+using iConsole.Pty;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.AI;
+using iTerminal.Core.Commands;
+using iTerminal.Core.Services.Shell;
 using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Extensions;
@@ -267,5 +270,109 @@ public class ContentBehaviourTest
 
         Assert.AreEqual(40, (int)s.Left.ViewSize.Width);
         Assert.AreEqual(20 - BarHeight, (int)s.Left.ViewSize.Height);
+    }
+    /// <summary>The content with a shell pane in its bottom slot, as the application builds it, over a fake pseudo-terminal.</summary>
+    private static (Content Content, FilePanel Left, AiPromptBar AiBar, TerminalPanel Terminal, EmbeddedTerminalPane Shell) CreateWithShell(int width = 120, int height = 40)
+    {
+        var theme = TestTheme();
+        var taskManager = new Mock<TaskManager>(MockBehavior.Loose).Object;
+        var contentModelService = new Mock<IContentModelService>();
+        var terminalModel = new TerminalModel(taskManager, contentModelService.Object);
+        var settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
+        var factory = new FilePanelFactory(
+            taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
+
+        var aiModel = new AiChatModel();
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Core.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
+        var bottomBar = new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight }));
+
+        var pseudoTerminals = new Mock<IPseudoTerminalService>();
+        pseudoTerminals.Setup(p => p.IsSupported).Returns(true);
+        pseudoTerminals.Setup(p => p.Start(It.IsAny<PseudoTerminalStartInfo>(), It.IsAny<Action<byte[]>>(), It.IsAny<Action>()))
+            .Returns(() => Mock.Of<IPseudoTerminal>(t => t.IsRunning == true));
+        var shell = new EmbeddedTerminalPane(
+            pseudoTerminals.Object,
+            new InteractiveShellCommand(Mock.Of<IContentModelService>(), Mock.Of<IInteractiveShellService>()),
+            theme);
+
+        var content = new Content(factory, terminal, contentModelService.Object, theme, bottomBar, embeddedTerminal: shell)
+        {
+            ViewSize = new Size(width, height),
+        };
+        content.OnInitializeLayout();
+
+        var left = content.Controls.AsSnapshot().OfType<FilePanel>().First();
+        return (content, left, aiBar, terminal, shell);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void CyclingVisitsTheAiPromptTheCommandLineAndTheShellInTurn()
+    {
+        var s = CreateWithShell();
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Terminal.IsVisible && s.Terminal.IsFocused);
+        Assert.IsFalse(s.Shell.IsVisible);
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused, "the shell takes the bottom slot and the focus");
+        Assert.IsFalse(s.Terminal.IsVisible);
+        Assert.IsFalse(s.AiBar.IsVisible);
+        Assert.IsTrue(s.Shell.IsSessionRunning, "the shell starts when it is first shown");
+        Assert.AreEqual(40 * 2 / 5, (int)s.Shell.ViewSize.Height, "two fifths of the screen");
+        Assert.AreEqual(40 - 40 * 2 / 5, (int)s.Shell.Position.Y, "the panels keep the rest, above it");
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.AiBar.IsVisible && s.AiBar.IsFocused, "the shell cycles back to the AI prompt");
+        Assert.IsFalse(s.Shell.IsVisible);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheShellKeepsItsSessionAcrossASwitchAway()
+    {
+        var s = CreateWithShell();
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Shell.IsSessionRunning);
+
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+
+        Assert.IsTrue(s.Shell.IsSessionRunning, "switching away hides the shell; it does not end it");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void CtrlShiftPLeavesTheShellForTheBarItCameFromAndBack()
+    {
+        var s = CreateWithShell();
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Terminal.IsVisible);
+
+        s.Content.ToggleEmbeddedTerminal();
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused);
+
+        s.Content.ToggleEmbeddedTerminal();
+        Assert.IsFalse(s.Shell.IsVisible);
+        Assert.IsTrue(s.Terminal.IsVisible, "back to the command line it came from, not the AI prompt");
+        Assert.IsFalse(s.AiBar.IsVisible);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheShellIsNotShownOverTheFullScreenCommandLogAndComesBackAfter()
+    {
+        var s = CreateWithShell();
+        s.Content.ToggleEmbeddedTerminal();
+
+        s.Content.ToggleTerminalPanel();
+        Assert.IsFalse(s.Shell.IsVisible);
+
+        s.Content.ToggleTerminalPanel();
+        Assert.IsTrue(s.Shell.IsVisible, "the shell is still the bottom slot's mode");
     }
 }

@@ -31,11 +31,11 @@ public class Content : Window, IContent
     /// <summary>What had focus when the full-screen terminal was opened, so closing it goes back there.</summary>
     private iConsole.Controls.IControl? _focusBeforeTerminal;
 
-    /// <summary>Whether the embedded terminal is meant to be shown; it is hidden while the full-screen command log is.</summary>
-    private bool _embeddedWanted;
-
-    /// <summary>What had focus when the embedded terminal was opened, so hiding it goes back there.</summary>
+    /// <summary>What had focus when the shell was opened from the bottom slot, so Ctrl+Shift+P goes back there.</summary>
     private iConsole.Controls.IControl? _focusBeforeEmbedded;
+
+    /// <summary>The bottom-slot mode that Ctrl+Shift+P returns to when it leaves the shell.</summary>
+    private BottomBarMode _modeBeforeShell = BottomBarMode.Ai;
 
     public Content(
         FilePanelFactory filePanelFactory,
@@ -115,8 +115,30 @@ public class Content : Window, IContent
         get
         {
             if (_showTerminalPanel) return iTerminal.Core.Model.Workspaces.WorkspaceBar.FullTerminal;
-            return _bottomBarMode == BottomBarMode.Terminal ? iTerminal.Core.Model.Workspaces.WorkspaceBar.Terminal : iTerminal.Core.Model.Workspaces.WorkspaceBar.Ai;
+            return _bottomBarMode switch
+            {
+                BottomBarMode.Terminal => iTerminal.Core.Model.Workspaces.WorkspaceBar.Terminal,
+                BottomBarMode.Shell => iTerminal.Core.Model.Workspaces.WorkspaceBar.Shell,
+                _ => iTerminal.Core.Model.Workspaces.WorkspaceBar.Ai,
+            };
         }
+    }
+
+    /// <summary>The bottom-slot modes that exist here: the shell is only one when its pane was given.</summary>
+    private bool HasShell => _embeddedPane is not null;
+
+    /// <summary>
+    /// Ctrl+B's next mode: AI prompt, command line, then the shell when there is one, and back to the AI prompt. A mode the
+    /// content lacks is skipped.
+    /// </summary>
+    private BottomBarMode NextBottomBarMode(BottomBarMode mode)
+    {
+        return mode switch
+        {
+            BottomBarMode.Ai => BottomBarMode.Terminal,
+            BottomBarMode.Terminal => HasShell ? BottomBarMode.Shell : BottomBarMode.Ai,
+            _ => BottomBarMode.Ai,
+        };
     }
 
     public void ToggleTerminalPanel()
@@ -146,18 +168,35 @@ public class Content : Window, IContent
         StateHasChanged();
     }
 
+    /// <summary>
+    /// Ctrl+B: moves the bottom slot to its next mode (AI prompt, command line, shell) and gives that mode the focus. Ignored
+    /// while the command log is full screen.
+    /// </summary>
     public void CycleBottomBarMode()
     {
         if (_showTerminalPanel) return;
-        _bottomBarMode = _bottomBarMode == BottomBarMode.Ai
-            ? BottomBarMode.Terminal
-            : BottomBarMode.Ai;
+        ShowBottomBarMode(NextBottomBarMode(_bottomBarMode));
+    }
+
+    /// <summary>Puts <paramref name="mode"/> in the bottom slot and focuses it. The shell starts when it is first shown.</summary>
+    private void ShowBottomBarMode(BottomBarMode mode)
+    {
+        _bottomBarMode = mode;
         ApplyVisibility();
 
-        if (_bottomBarMode == BottomBarMode.Terminal)
-            _terminalPanel?.SetFocus();
-        else
-            _aiPromptBar?.SetFocus();
+        switch (mode)
+        {
+            case BottomBarMode.Terminal:
+                _terminalPanel?.SetFocus();
+                break;
+            case BottomBarMode.Shell:
+                _embeddedPane?.EnsureStarted();
+                _embeddedPane?.SetFocus();
+                break;
+            default:
+                _aiPromptBar?.SetFocus();
+                break;
+        }
 
         OnInitializeLayout();
         StateHasChanged();
@@ -185,21 +224,21 @@ public class Content : Window, IContent
     public void ShowTerminalBar()
     {
         _showTerminalPanel = false;
-        _bottomBarMode = BottomBarMode.Terminal;
-        ApplyVisibility();
-        _terminalPanel?.SetFocus();
-        OnInitializeLayout();
-        StateHasChanged();
+        ShowBottomBarMode(BottomBarMode.Terminal);
     }
 
     public void ShowAiBar()
     {
         _showTerminalPanel = false;
-        _bottomBarMode = BottomBarMode.Ai;
-        ApplyVisibility();
-        _aiPromptBar?.SetFocus();
-        OnInitializeLayout();
-        StateHasChanged();
+        ShowBottomBarMode(BottomBarMode.Ai);
+    }
+
+    /// <summary>Shows the shell in the bottom slot and focuses it; a workspace that saved the shell puts it back this way.</summary>
+    public void ShowShellBar()
+    {
+        if (!HasShell) return;
+        _showTerminalPanel = false;
+        ShowBottomBarMode(BottomBarMode.Shell);
     }
 
     /// <summary>Whether the command line is on screen: the terminal bar, or the full-screen terminal.</summary>
@@ -257,44 +296,41 @@ public class Content : Window, IContent
     }
 
     /// <summary>
-    /// Shows the embedded terminal under the file panels and focuses it. With it focused, hides it and returns the focus; with it
-    /// shown but not focused, focuses it. It is not shown over the full-screen command log.
+    /// Ctrl+Shift+P: opens the shell in the bottom slot and focuses it. With the shell focused, it leaves the shell for the mode
+    /// it came from and returns the focus to where it was; with the shell shown but not focused, it focuses it. It is not
+    /// shown over the full-screen command log.
     /// </summary>
     public void ToggleEmbeddedTerminal()
     {
-        if (_embeddedPane is null || _showTerminalPanel) return;
+        if (!HasShell || _showTerminalPanel) return;
 
-        if (!_embeddedPane.IsVisible)
+        if (_bottomBarMode != BottomBarMode.Shell)
         {
             iConsole.Controls.IControl?[] candidates = [_leftPanel, _rightPanel, _aiPromptBar, _terminalPanel];
             _focusBeforeEmbedded = candidates.FirstOrDefault(c => c is { IsFocused: true });
-            _embeddedWanted = true;
-            _embeddedPane.IsVisible = true;
-            _embeddedPane.EnsureStarted();
-            _embeddedPane.SetFocus();
+            _modeBeforeShell = _bottomBarMode;
+            ShowBottomBarMode(BottomBarMode.Shell);
         }
-        else if (_embeddedPane.IsFocused)
+        else if (_embeddedPane!.IsFocused)
         {
-            _embeddedWanted = false;
-            _embeddedPane.IsVisible = false;
+            _bottomBarMode = _modeBeforeShell;
+            ApplyVisibility();
             var previous = _focusBeforeEmbedded is { IsVisible: true } ? _focusBeforeEmbedded : _leftPanel;
             previous?.SetFocus();
+            OnInitializeLayout();
+            StateHasChanged();
         }
         else
         {
-            _embeddedPane.SetFocus();
+            _embeddedPane!.SetFocus();
         }
-
-        OnInitializeLayout();
-        StateHasChanged();
     }
 
-    /// <summary>The height of the embedded terminal's row under the panels, or none when it is hidden.</summary>
-    private int EmbeddedPaneHeight
+    /// <summary>The height of the bottom slot while the shell is in it: two fifths of the screen, at least four rows.</summary>
+    private int ShellPaneHeight
     {
         get
         {
-            if (_embeddedPane is not { IsVisible: true } || _showTerminalPanel) return 0;
             var height = (int)ViewSize.Height;
             return Math.Min(height, Math.Max(4, height * 2 / 5));
         }
@@ -317,11 +353,12 @@ public class Content : Window, IContent
         }
         else
         {
-            if (_embeddedPane is not null) _embeddedPane.IsVisible = _embeddedWanted;
             if (_leftPanel is not null) _leftPanel.IsVisible = !_panelZoomed || _zoomedPanel == _leftPanel;
             if (_rightPanel is not null) _rightPanel.IsVisible = !_panelZoomed || _zoomedPanel == _rightPanel;
+            // Exactly one bottom-slot mode is on screen. The shell keeps its session while it is hidden.
             if (_aiPromptBar is not null) _aiPromptBar.IsVisible = _bottomBarMode == BottomBarMode.Ai;
             if (_terminalPanel is not null) _terminalPanel.IsVisible = _bottomBarMode == BottomBarMode.Terminal;
+            if (_embeddedPane is not null) _embeddedPane.IsVisible = _bottomBarMode == BottomBarMode.Shell;
         }
     }
 
@@ -346,9 +383,10 @@ public class Content : Window, IContent
         }
         else
         {
-            var barHeight = BarHeight;
-            var paneHeight = EmbeddedPaneHeight;
-            var panelHeight = Math.Max(0, ViewSize.Height - barHeight - paneHeight);
+            // The bottom slot is one of: the AI bar, the command line, or the shell pane (which takes two fifths).
+            var shellShown = _bottomBarMode == BottomBarMode.Shell && _embeddedPane is not null;
+            var slotHeight = shellShown ? ShellPaneHeight : BarHeight;
+            var panelHeight = Math.Max(0, ViewSize.Height - slotHeight);
             if (_leftPanel is not null)
                 _leftPanel.ViewSize = new Size(ViewSize.Width / 2, panelHeight);
             // The remainder, not another half: at an odd width two halves left the last column to
@@ -358,23 +396,23 @@ public class Content : Window, IContent
             if (_panelZoomed && _zoomedPanel is not null)
                 _zoomedPanel.ViewSize = new Size(ViewSize.Width, panelHeight);
 
-            var barPosition = new Position(0, panelHeight + paneHeight);
-            if (_embeddedPane is { IsVisible: true })
+            var slotPosition = new Position(0, panelHeight);
+            var slotSize = new Size(ViewSize.Width, slotHeight);
+            if (_embeddedPane is not null && shellShown)
             {
-                _embeddedPane.ViewSize = new Size(ViewSize.Width, paneHeight);
-                _embeddedPane.Position = new Position(0, panelHeight);
+                _embeddedPane.ViewSize = slotSize;
+                _embeddedPane.Position = slotPosition;
             }
-            var barSize = new Size(ViewSize.Width, barHeight);
 
             if (_aiPromptBar is not null)
             {
-                _aiPromptBar.ViewSize = barSize;
-                _aiPromptBar.Position = barPosition;
+                _aiPromptBar.ViewSize = new Size(ViewSize.Width, BarHeight);
+                _aiPromptBar.Position = slotPosition;
             }
             if (_terminalPanel is not null && _bottomBarMode == BottomBarMode.Terminal)
             {
-                _terminalPanel.ViewSize = barSize;
-                _terminalPanel.Position = barPosition;
+                _terminalPanel.ViewSize = slotSize;
+                _terminalPanel.Position = slotPosition;
             }
             if (_panelZoomed && _zoomedPanel is not null)
                 Layout.StackHorizontal([_zoomedPanel]);

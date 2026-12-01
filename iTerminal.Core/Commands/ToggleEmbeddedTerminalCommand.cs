@@ -10,8 +10,8 @@ namespace iTerminal.Core.Commands;
 /// </summary>
 public class ToggleEmbeddedTerminalCommand(Content? content) : Command
 {
-    public override string Title => "Embedded terminal";
-    public override string Description => "Show or hide a shell under the file panels. It keeps running while hidden; with the pane focused, this key hides it.";
+    public override string Title => "Shell";
+    public override string Description => "Open the shell in the bottom slot under the panels, or with it focused, leave it for the bar it came from. The shell keeps running while it is not shown.";
 
     // Ctrl+Shift+P: no other binding uses it, and the pane passes it on rather than sending it to the shell.
     public override Key? Key { get; init; } = new Key(ConsoleKey.P, true, false, true);

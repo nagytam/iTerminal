@@ -712,6 +712,7 @@ public class WorkspaceManagerDialog : Dialog
     {
         WorkspaceBar.Terminal => "command line",
         WorkspaceBar.FullTerminal => "full-screen terminal",
+        WorkspaceBar.Shell => "shell",
         _ => "AI bar",
     };
 
