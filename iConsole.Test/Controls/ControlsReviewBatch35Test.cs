@@ -136,7 +136,7 @@ public class ControlsReviewBatch35Test
     {
         CalendarState state = new();
         int raised = 0;
-        state.Changed += (_, _) => raised++;
+        state.ValueChanged += (_, _) => raised++;
         DateOnly other = state.SelectedDate.AddDays(3);
 
         state.Select(state.SelectedDate);

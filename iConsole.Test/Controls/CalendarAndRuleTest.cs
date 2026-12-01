@@ -184,15 +184,15 @@ public class CalendarAndRuleTest
 
         public DateOnly SelectedDate { get; private set; } = new(2026, 10, 1);
 
-        public event EventHandler? Changed;
+        public event EventHandler? ValueChanged;
 
         public void Select(DateOnly date)
         {
             SelectedDate = date;
-            Changed?.Invoke(this, EventArgs.Empty);
+            ValueChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+        public void Raise() => ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     [Timeout(60_000)]

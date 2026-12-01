@@ -143,7 +143,7 @@ public class CalendarModelTest
     {
         var model = new CalendarModel(new DateOnly(2026, 10, 14));
         var raised = 0;
-        model.Changed += (_, _) => raised++;
+        model.ValueChanged += (_, _) => raised++;
 
         model.MoveDays(1);
         model.MoveMonths(1);
@@ -159,7 +159,7 @@ public class CalendarModelTest
     {
         var model = new CalendarModel(new DateOnly(2026, 10, 14));
         var raised = 0;
-        model.Changed += (_, _) => raised++;
+        model.ValueChanged += (_, _) => raised++;
 
         model.Select(new DateOnly(2026, 10, 14));
         model.MoveDays(0);
@@ -173,7 +173,7 @@ public class CalendarModelTest
     {
         var model = new CalendarModel(new DateOnly(2026, 10, 14));
         var raised = 0;
-        model.Changed += (_, _) => raised++;
+        model.ValueChanged += (_, _) => raised++;
 
         model.Reset(new DateOnly(2026, 10, 15));
 

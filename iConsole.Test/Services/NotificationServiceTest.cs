@@ -154,7 +154,7 @@ public class NotificationServiceTest
     {
         var service = new NotificationService { MaxVisible = 1 };
         var changes = 0;
-        service.Changed += (_, _) => changes++;
+        service.ValueChanged += (_, _) => changes++;
 
         var shown = service.Notify("1", duration: TimeSpan.FromSeconds(1));
         Assert.AreEqual(1, changes);
@@ -178,7 +178,7 @@ public class NotificationServiceTest
     public void Notify_ASubscriberThatThrows_DoesNotFailThePoster()
     {
         var service = new NotificationService();
-        service.Changed += (_, _) => throw new InvalidOperationException();
+        service.ValueChanged += (_, _) => throw new InvalidOperationException();
 
         service.Notify("a");
 

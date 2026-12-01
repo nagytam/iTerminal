@@ -576,11 +576,11 @@ public class ControlInteractionTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void Expander_ExpandedChanged_FiresOncePerChange()
+    public void Expander_ValueChanged_FiresOncePerChange()
     {
         Expander expander = NewExpander();
         List<bool> seen = [];
-        expander.ExpandedChanged += (_, e) => seen.Add(e);
+        expander.ValueChanged += (_, e) => seen.Add(e);
         expander.IsExpanded = true;
         expander.IsExpanded = true;
         expander.IsExpanded = false;

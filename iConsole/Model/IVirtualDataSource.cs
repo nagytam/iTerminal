@@ -7,7 +7,7 @@ namespace iConsole.Model;
 /// <remarks>
 /// <see cref="TryGet"/> is called from <c>Draw</c>, so it must return at once and never wait for I/O: a row that is not
 /// there yet returns false, and the control draws a placeholder. <see cref="Prefetch"/> is how the control says which rows
-/// it is about to need; a source that loads in the background starts that work there and raises <see cref="Changed"/> when
+/// it is about to need; a source that loads in the background starts that work there and raises <see cref="ValueChanged"/> when
 /// rows arrive, from whatever thread it likes. Both are safe to call from any thread.
 /// </remarks>
 public interface IVirtualDataSource<T>
@@ -25,5 +25,5 @@ public interface IVirtualDataSource<T>
     void Prefetch(int start, int count);
 
     /// <summary>Raised when the rows or their count changed, so a control should repaint. May be raised on any thread.</summary>
-    event EventHandler? Changed;
+    event EventHandler? ValueChanged;
 }

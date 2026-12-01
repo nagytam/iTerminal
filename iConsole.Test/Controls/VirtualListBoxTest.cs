@@ -18,7 +18,7 @@ public class VirtualListBoxTest
         public List<(int Start, int Count)> Prefetched { get; } = [];
         public Func<int, bool> IsMissing { get; set; } = static _ => false;
 
-        public event EventHandler? Changed;
+        public event EventHandler? ValueChanged;
 
         public bool TryGet(int index, out string? item)
         {
@@ -35,7 +35,7 @@ public class VirtualListBoxTest
 
         public void Prefetch(int start, int count) => Prefetched.Add((start, count));
 
-        public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+        public void RaiseChanged() => ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private VirtualListBox<string> Create(IVirtualDataSource<string> source, int width = 20, int height = 5)
