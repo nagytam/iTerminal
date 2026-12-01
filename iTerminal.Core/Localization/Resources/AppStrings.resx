@@ -4079,6 +4079,9 @@
   <data name="DialogHint.GoToToday" xml:space="preserve">
     <value>Go to today</value>
   </data>
+  <data name="DialogHint.HideEmbeddedTerminal" xml:space="preserve">
+    <value>Hide the embedded terminal</value>
+  </data>
   <data name="DialogHint.HoldOrResumeJob" xml:space="preserve">
     <value>Hold or resume the job</value>
   </data>
@@ -4591,6 +4594,9 @@
   </data>
   <data name="DialogHint.ScrollHelp" xml:space="preserve">
     <value>Scroll the help</value>
+  </data>
+  <data name="DialogHint.ScrollHistory" xml:space="preserve">
+    <value>Scroll the history</value>
   </data>
   <data name="DialogHint.ScrollInformation" xml:space="preserve">
     <value>Scroll the information</value>
@@ -5248,6 +5254,18 @@
   </data>
   <data name="Elevation.NotRestarted" xml:space="preserve">
     <value>Not restarted as administrator</value>
+  </data>
+  <data name="EmbeddedTerminal.CouldNotStart" xml:space="preserve">
+    <value>The shell could not be started: {0}</value>
+  </data>
+  <data name="EmbeddedTerminal.Ended" xml:space="preserve">
+    <value>[The shell has ended. Press Enter to start a new one.]</value>
+  </data>
+  <data name="EmbeddedTerminal.Exited" xml:space="preserve">
+    <value>[The shell exited with code {0}. Press Enter to start a new one.]</value>
+  </data>
+  <data name="EmbeddedTerminal.NotAvailable" xml:space="preserve">
+    <value>An embedded terminal is not available on this platform yet.</value>
   </data>
   <data name="Empty.BluetoothDevices" xml:space="preserve">
     <value>No Bluetooth devices known. Press S to scan for nearby ones.</value>

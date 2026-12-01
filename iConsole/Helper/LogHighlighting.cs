@@ -216,62 +216,33 @@ public static class AnsiText
         return (plain.ToString(), spans);
     }
 
+    /// <summary>Applies the SGR parameters to the style, through the parser the terminal emulator also uses.</summary>
     private static void Apply(string parameters, Style style)
     {
-        #pragma warning disable S3220 // The overload matches the characters given on purpose.
-        int[] codes = parameters.Length == 0 ? [0] : [.. parameters.Split(';', ':').Select(p => int.TryParse(p, out int value) ? value : 0)];
-        #pragma warning restore S3220
-        int i = 0;
-        while (i < codes.Length)
+        foreach (var change in AnsiSgr.Parse(parameters))
         {
-            int code = codes[i];
-            switch (code)
+            switch (change.Kind)
             {
-                case 0:
+                case SgrKind.Reset:
                     style.Foreground = null;
                     style.Background = null;
                     style.Bold = style.Italic = style.Underline = false;
                     break;
-                case 1: style.Bold = true; break;
-                case 3: style.Italic = true; break;
-                case 4: style.Underline = true; break;
-                case 22: style.Bold = false; break;
-                case 23: style.Italic = false; break;
-                case 24: style.Underline = false; break;
-                case 39: style.Foreground = null; break;
-                case 49: style.Background = null; break;
-                case >= 30 and <= 37: style.Foreground = Standard[code - 30]; break;
-                case >= 90 and <= 97: style.Foreground = Bright[code - 90]; break;
-                case >= 40 and <= 47: style.Background = Standard[code - 40]; break;
-                case >= 100 and <= 107: style.Background = Bright[code - 100]; break;
-                case 38 or 48:
-                    Color? color = null;
-                    if (i + 2 < codes.Length && codes[i + 1] == 5)
+                case SgrKind.Attribute:
+                    switch (change.Flag)
                     {
-                        color = FromIndex(codes[i + 2]);
-                        i += 2;
+                        case SgrAttribute.Bold: style.Bold = change.On; break;
+                        case SgrAttribute.Italic: style.Italic = change.On; break;
+                        case SgrAttribute.Underline: style.Underline = change.On; break;
                     }
-                    else if (i + 4 < codes.Length && codes[i + 1] == 2)
-                    {
-                        color = Nearest(codes[i + 2], codes[i + 3], codes[i + 4]);
-                        i += 4;
-                    }
-
-                    if (color is not null)
-                    {
-                        if (code == 38)
-                        {
-                            style.Foreground = color;
-                        }
-                        else
-                        {
-                            style.Background = color;
-                        }
-                    }
-
                     break;
+                case SgrKind.ForegroundDefault: style.Foreground = null; break;
+                case SgrKind.BackgroundDefault: style.Background = null; break;
+                case SgrKind.ForegroundPalette: style.Foreground = FromIndex(change.Index); break;
+                case SgrKind.BackgroundPalette: style.Background = FromIndex(change.Index); break;
+                case SgrKind.ForegroundRgb: style.Foreground = Nearest(change.Red, change.Green, change.Blue); break;
+                case SgrKind.BackgroundRgb: style.Background = Nearest(change.Red, change.Green, change.Blue); break;
             }
-            i++;
         }
     }
 

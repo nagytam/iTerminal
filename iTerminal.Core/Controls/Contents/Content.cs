@@ -21,6 +21,7 @@ public class Content : Window, IContent
     private readonly FilePanel? _rightPanel;
     private readonly IBottomBar? _aiPromptBar;
     private readonly TerminalPanel? _terminalPanel;
+    private readonly EmbeddedTerminalPane? _embeddedPane;
     private readonly int _barHeight;
     private bool _showTerminalPanel = false;
     private bool _panelZoomed;
@@ -30,6 +31,12 @@ public class Content : Window, IContent
     /// <summary>What had focus when the full-screen terminal was opened, so closing it goes back there.</summary>
     private iConsole.Controls.IControl? _focusBeforeTerminal;
 
+    /// <summary>Whether the embedded terminal is meant to be shown; it is hidden while the full-screen command log is.</summary>
+    private bool _embeddedWanted;
+
+    /// <summary>What had focus when the embedded terminal was opened, so hiding it goes back there.</summary>
+    private iConsole.Controls.IControl? _focusBeforeEmbedded;
+
     public Content(
         FilePanelFactory filePanelFactory,
         TerminalPanel terminalPanel,
@@ -38,7 +45,8 @@ public class Content : Window, IContent
         IBottomBarContribution? bottomBar = null,
         InteractiveShellCommand? shellCommand = null,
         ISettingsService? settingsService = null,
-        INotificationService? notificationService = null)
+        INotificationService? notificationService = null,
+        EmbeddedTerminalPane? embeddedTerminal = null)
         : base(themeService)
     {
         Name = nameof(Content);
@@ -46,6 +54,7 @@ public class Content : Window, IContent
         _rightPanel = filePanelFactory?.Create(Right);
         _aiPromptBar = bottomBar?.Bar;
         _terminalPanel = terminalPanel;
+        _embeddedPane = embeddedTerminal;
         _barHeight = bottomBar?.BarHeight ?? 5;
 
         if (_leftPanel is not null) AddControl(_leftPanel);
@@ -56,6 +65,11 @@ public class Content : Window, IContent
             _aiPromptBar.PreferredHeightChanged += OnBarHeightChanged;
         }
         if (terminalPanel is not null) AddControl(terminalPanel);
+        if (_embeddedPane is not null)
+        {
+            AddControl(_embeddedPane);
+            _embeddedPane.IsVisible = false;
+        }
 
         AddCommand(new SwitchPanelsCommand(contentModelService));
         AddCommand(new SameFolderInOtherPanelCommand(contentModelService));
@@ -68,6 +82,7 @@ public class Content : Window, IContent
             AddCommand(new ReverseSortCommand(contentModelService, settingsService));
         }
         AddCommand(new ToggleTerminalCommand(this));
+        AddCommand(new ToggleEmbeddedTerminalCommand(this));
         AddCommand(new TogglePanelZoomCommand(this));
         if (shellCommand is not null)
         {
@@ -241,6 +256,50 @@ public class Content : Window, IContent
         StateHasChanged();
     }
 
+    /// <summary>
+    /// Shows the embedded terminal under the file panels and focuses it. With it focused, hides it and returns the focus; with it
+    /// shown but not focused, focuses it. It is not shown over the full-screen command log.
+    /// </summary>
+    public void ToggleEmbeddedTerminal()
+    {
+        if (_embeddedPane is null || _showTerminalPanel) return;
+
+        if (!_embeddedPane.IsVisible)
+        {
+            iConsole.Controls.IControl?[] candidates = [_leftPanel, _rightPanel, _aiPromptBar, _terminalPanel];
+            _focusBeforeEmbedded = candidates.FirstOrDefault(c => c is { IsFocused: true });
+            _embeddedWanted = true;
+            _embeddedPane.IsVisible = true;
+            _embeddedPane.EnsureStarted();
+            _embeddedPane.SetFocus();
+        }
+        else if (_embeddedPane.IsFocused)
+        {
+            _embeddedWanted = false;
+            _embeddedPane.IsVisible = false;
+            var previous = _focusBeforeEmbedded is { IsVisible: true } ? _focusBeforeEmbedded : _leftPanel;
+            previous?.SetFocus();
+        }
+        else
+        {
+            _embeddedPane.SetFocus();
+        }
+
+        OnInitializeLayout();
+        StateHasChanged();
+    }
+
+    /// <summary>The height of the embedded terminal's row under the panels, or none when it is hidden.</summary>
+    private int EmbeddedPaneHeight
+    {
+        get
+        {
+            if (_embeddedPane is not { IsVisible: true } || _showTerminalPanel) return 0;
+            var height = (int)ViewSize.Height;
+            return Math.Min(height, Math.Max(4, height * 2 / 5));
+        }
+    }
+
     public void FocusLeftPanel() => _leftPanel?.SetFocus();
     public void FocusRightPanel() => _rightPanel?.SetFocus();
     public void FocusAiBar() => _aiPromptBar?.SetFocus();
@@ -254,9 +313,11 @@ public class Content : Window, IContent
             if (_rightPanel is not null) _rightPanel.IsVisible = false;
             if (_aiPromptBar is not null) _aiPromptBar.IsVisible = false;
             if (_terminalPanel is not null) _terminalPanel.IsVisible = true;
+            if (_embeddedPane is not null) _embeddedPane.IsVisible = false;
         }
         else
         {
+            if (_embeddedPane is not null) _embeddedPane.IsVisible = _embeddedWanted;
             if (_leftPanel is not null) _leftPanel.IsVisible = !_panelZoomed || _zoomedPanel == _leftPanel;
             if (_rightPanel is not null) _rightPanel.IsVisible = !_panelZoomed || _zoomedPanel == _rightPanel;
             if (_aiPromptBar is not null) _aiPromptBar.IsVisible = _bottomBarMode == BottomBarMode.Ai;
@@ -286,7 +347,8 @@ public class Content : Window, IContent
         else
         {
             var barHeight = BarHeight;
-            var panelHeight = Math.Max(0, ViewSize.Height - barHeight);
+            var paneHeight = EmbeddedPaneHeight;
+            var panelHeight = Math.Max(0, ViewSize.Height - barHeight - paneHeight);
             if (_leftPanel is not null)
                 _leftPanel.ViewSize = new Size(ViewSize.Width / 2, panelHeight);
             // The remainder, not another half: at an odd width two halves left the last column to
@@ -296,7 +358,12 @@ public class Content : Window, IContent
             if (_panelZoomed && _zoomedPanel is not null)
                 _zoomedPanel.ViewSize = new Size(ViewSize.Width, panelHeight);
 
-            var barPosition = new Position(0, panelHeight);
+            var barPosition = new Position(0, panelHeight + paneHeight);
+            if (_embeddedPane is { IsVisible: true })
+            {
+                _embeddedPane.ViewSize = new Size(ViewSize.Width, paneHeight);
+                _embeddedPane.Position = new Position(0, panelHeight);
+            }
             var barSize = new Size(ViewSize.Width, barHeight);
 
             if (_aiPromptBar is not null)

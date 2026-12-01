@@ -8,7 +8,7 @@ namespace iTerminal.Core.Commands;
 /// <summary>
 /// Opens <see cref="MultiRenameDialog"/> over the marked entries, or the one under the cursor. Reached
 /// from the Edit menu only: a chord would collide with another command on legacy Linux terminals
-/// (Ctrl+Shift+Y sends the same byte as Ctrl+Y), so none is bound.
+/// (Ctrl+Shift+P sends the same byte as Ctrl+Y), so none is bound.
 /// </summary>
 public class MultiRenameDialogCommand(
     MultiRenameDialog dialog,

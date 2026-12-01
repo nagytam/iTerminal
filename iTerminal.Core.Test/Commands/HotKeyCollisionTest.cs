@@ -119,7 +119,7 @@ public class HotKeyCollisionTest
     }
 
     /// <summary>
-    /// Copy Path is Ctrl+Shift+Insert: Ctrl+Shift+P is the terminal host's command palette, and Ctrl+Shift+Y sends the same
+    /// Copy Path is Ctrl+Shift+Insert: Ctrl+Shift+P is the terminal host's command palette, and Ctrl+Shift+P sends the same
     /// byte as Ctrl+Y (ToDo list). Ctrl+Insert and Shift+Insert are Copy and Paste, so this chord stays clear of both.
     /// </summary>
     [Timeout(60_000)]
