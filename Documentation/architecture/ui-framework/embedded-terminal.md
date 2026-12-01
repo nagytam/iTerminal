@@ -12,7 +12,7 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 | Pseudo-terminal | `iConsole/Pty/`, `iConsole/Interop/LibcPseudoTerminal.cs` | Starts a program on a pty and moves bytes. `IPseudoTerminalService` is the seam the pane uses. |
 | Pane | `iTerminal.Core/Controls/Terminals/EmbeddedTerminalPane.cs` | Owns one session, draws the screen, forwards keys. |
 | Key encoder | `iTerminal.Core/Controls/Terminals/TerminalKeyEncoder.cs` | Pure: a `KeyEvent` to the bytes a program reads. |
-| Toggle | `iTerminal.Core/Commands/ToggleEmbeddedTerminalCommand.cs`, `Content.ToggleEmbeddedTerminal` | Ctrl+Shift+P. |
+| Toggle | `iTerminal.Core/Commands/ToggleEmbeddedTerminalCommand.cs`, `Content.ToggleEmbeddedTerminal` | Ctrl+Shift+P: opens the shell in the bottom slot, or leaves it. |
 
 ## Linux back end
 
@@ -58,8 +58,12 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 - **Answers.** The emulator's replies to the program's questions (cursor position, device attributes, device status) are
   written back to the program's input. They are written by the reader thread under the screen lock, and only queue bytes.
   A question asked before the terminal is assigned is answered right after the start, so it is not lost.
-- **Size.** The pane takes two fifths of the height (at least four rows) above the bottom bar. A layout change resizes the
-  emulator and the program's window.
+- **Where it sits.** The pane is one of the three modes of the bottom slot, with the AI prompt and the command line
+  (`BottomBarMode.Shell`, `Content`). Ctrl+B cycles AI prompt, command line, shell and back (`Content.CycleBottomBarMode`). Only
+  one is on screen. Ctrl+Shift+P opens the shell from either bar, and with the shell focused returns to the bar it came from.
+  Ctrl+B is not taken from the shell, which needs it for the readline key; leave the shell with Ctrl+Shift+P first.
+  A workspace saves the shell as `WorkspaceBar.Shell`. The shell is two fifths of the height (at least four rows). A layout
+  change resizes the emulator and the program's window.
 - **Not in the pane.** Focus cannot move from the pane to a file panel without hiding the pane, because Tab goes to the
   shell. Tab cycling does not include the pane. The mouse and bracketed paste are not supported, as the emulator spec says.
 
@@ -71,3 +75,5 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   dispose, and a cursor position answer that reaches the program). They are Linux-only and inconclusive elsewhere.
 - `iTerminal.Core.Test/Controls/Terminals/EmbeddedTerminalPaneTest.cs` and `TerminalKeyEncoderTest.cs`: the pane with a fake
   pseudo-terminal service, so no process starts.
+- `iTerminal.Core.Test/Controls/Contents/ContentBehaviourTest.cs` (the `CreateWithShell` tests): Ctrl+B visits the three modes in
+  turn, the shell keeps its session while hidden, Ctrl+Shift+P returns to the bar it came from, and the full-screen log hides it.

@@ -11,6 +11,9 @@ public enum WorkspaceBar
 
     /// <summary>The full-screen terminal, which hides both panels.</summary>
     FullTerminal,
+
+    /// <summary>The shell pane in the bottom slot.</summary>
+    Shell,
 }
 
 /// <summary>

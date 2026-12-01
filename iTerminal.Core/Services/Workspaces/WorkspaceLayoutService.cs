@@ -51,6 +51,9 @@ public sealed class WorkspaceLayoutService(
             case WorkspaceBar.Terminal:
                 content.ShowTerminalBar();
                 break;
+            case WorkspaceBar.Shell:
+                content.ShowShellBar();
+                break;
             default:
                 content.ShowAiBar();
                 break;
