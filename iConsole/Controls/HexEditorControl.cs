@@ -23,7 +23,7 @@ public class HexEditorControl : HexViewer
     }
 
     /// <summary>Raised when a byte changes value. Retyping the same value is not an edit.</summary>
-    public event Action? Edited;
+    public event EventHandler? Edited;
 
     /// <summary>
     /// Asked before each change: when it answers true the bytes are shown but not typed over. The editor passes the text
@@ -194,7 +194,7 @@ public class HexEditorControl : HexViewer
         if (updated != current)
         {
             Bytes[index] = updated;
-            Edited?.Invoke();
+            Edited?.Invoke(this, EventArgs.Empty);
         }
 
         if (_lowNibble)

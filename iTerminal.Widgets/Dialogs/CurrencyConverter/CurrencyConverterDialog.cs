@@ -107,6 +107,7 @@ public class CurrencyConverterDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _settings.Set(AmountKey, _amount.Text);
         if (_from.SelectedItem is { } from)
         {

@@ -84,6 +84,7 @@ public abstract class GamesDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         CancelThinking();
         _confirmingNewGame = false;
         Current.Pause();

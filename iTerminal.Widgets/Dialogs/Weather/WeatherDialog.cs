@@ -99,6 +99,7 @@ public class WeatherDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _forecasts.Changed -= OnPlacesChanged;
         _confirmAction = null;
         base.Close();

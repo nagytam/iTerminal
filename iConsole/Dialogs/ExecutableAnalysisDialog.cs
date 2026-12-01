@@ -433,6 +433,7 @@ public class ExecutableAnalysisDialog : Dialog
     /// <summary>Cancels what is running and drops its result, so nothing lands on a dialog that is gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _pendingGeneration = ++_generation;
         Retire(_cancellation, _task);
         _cancellation = null;

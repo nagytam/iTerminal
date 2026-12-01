@@ -477,6 +477,7 @@ public class SecureWipeDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Stops after the file under way; what was wiped stays wiped.
         _cancellation?.Cancel();
         base.Close();

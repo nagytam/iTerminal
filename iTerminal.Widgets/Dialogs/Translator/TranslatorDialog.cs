@@ -187,6 +187,7 @@ public class TranslatorDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _settings.Set(SourceKey, _from.SelectedItem?.Code ?? DetectChoice.Code);
         _settings.Set(TargetKey, _to.SelectedItem?.Code ?? "en");
         _settings.Set(EngineKey, SelectedEngine.ToString());

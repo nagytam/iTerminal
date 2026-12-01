@@ -206,6 +206,7 @@ public class NuGetManagerDialog : SplitPaneDialog
     /// <summary>Closing cancels a command in progress: the dialog is gone, so nothing would show its outcome.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _lifetime.Cancel();
         _operation?.Cancel();
         base.Close();

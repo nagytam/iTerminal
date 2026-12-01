@@ -215,6 +215,7 @@ public class StockBrowserDialog : SplitPaneDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _stockService.Changed -= OnStocksChanged;
         _watch?.Dispose();
         _watch = null;

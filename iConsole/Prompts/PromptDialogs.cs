@@ -34,6 +34,7 @@ public abstract class PromptDialog<TResult> : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _result.TrySetResult(default);
         base.Close();
     }

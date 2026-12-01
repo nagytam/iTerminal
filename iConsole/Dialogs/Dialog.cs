@@ -113,6 +113,7 @@ public class Dialog : PopUpWindow
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         base.Close();
 
         Parent?.RemoveControl(this);

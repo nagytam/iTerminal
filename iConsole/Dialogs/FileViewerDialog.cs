@@ -675,6 +675,7 @@ public class FileViewerDialog : Dialog
     /// <summary>Cancels a disassembly that is being replaced or dropped, so nothing lands on a dialog that is gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         CancelDisassembly();
         CancelPdfSignatures();
         base.Close();

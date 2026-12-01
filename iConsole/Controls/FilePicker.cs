@@ -42,10 +42,10 @@ public class FilePicker : Control
     }
 
     /// <summary>Raised with the full path when the user chooses a file (or a folder when <see cref="PickFolders"/> is set).</summary>
-    public event Action<string>? PathChosen;
+    public event EventHandler<string>? PathChosen;
 
     /// <summary>Raised when a listing has been shown or has failed; tests and callers wait on it.</summary>
-    public event Action? Loaded;
+    public event EventHandler? Loaded;
 
     /// <summary>The folder being shown.</summary>
     public string FolderPath
@@ -180,7 +180,7 @@ public class FilePicker : Control
             StateHasChanged();
         }
 
-        Loaded?.Invoke();
+        Loaded?.Invoke(this, EventArgs.Empty);
     }
 
     public override async Task OnInitializeAsync()
@@ -310,7 +310,7 @@ public class FilePicker : Control
         {
             if (_pickFolders && entry.Name != ParentName)
             {
-                PathChosen?.Invoke(path);
+                PathChosen?.Invoke(this, path);
                 return;
             }
 
@@ -318,7 +318,7 @@ public class FilePicker : Control
         }
         else
         {
-            PathChosen?.Invoke(path);
+            PathChosen?.Invoke(this, path);
         }
     }
 

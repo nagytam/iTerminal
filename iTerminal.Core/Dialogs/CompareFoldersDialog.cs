@@ -378,6 +378,7 @@ public class CompareFoldersDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         Interlocked.Exchange(ref _cancellation, null)?.Cancel();
         base.Close();
     }

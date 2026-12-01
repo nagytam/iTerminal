@@ -376,6 +376,7 @@ public class SqliteViewerDialog : Dialog
     /// <summary>Cancels the running query and drops its result, so nothing lands on a dialog that is gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _drafter.Cancel();
         _gridCancellation?.Cancel();
         _gridGeneration++;

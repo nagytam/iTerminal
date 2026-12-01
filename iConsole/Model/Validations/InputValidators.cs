@@ -192,7 +192,7 @@ public sealed class ValidatorPipeline(Func<string> textSource) : IValidationMode
     public long Version => Interlocked.Read(ref _version);
 
     /// <summary>Raised on a worker thread when an asynchronous answer has landed.</summary>
-    public event Action? Completed;
+    public event EventHandler? Completed;
 
     public ValidatorPipeline Add(IInputValidator validator)
     {
@@ -387,7 +387,7 @@ public sealed class ValidatorPipeline(Func<string> textSource) : IValidationMode
             }
 
             Interlocked.Increment(ref _version);
-            Completed?.Invoke();
+            Completed?.Invoke(this, EventArgs.Empty);
         }, CancellationToken.None);
     }
 }

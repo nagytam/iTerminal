@@ -27,8 +27,8 @@ public class TerminalFocusAndShapesTest
         var service = new TerminalFocusService();
         var changes = new List<bool>();
         int regained = 0;
-        service.FocusChanged += changes.Add;
-        service.FocusRegained += () => regained++;
+        service.FocusChanged += (_, focus) => changes.Add(focus);
+        service.FocusRegained += (_, _) => regained++;
 
         Assert.IsTrue(service.HasFocus);
         Assert.IsFalse(service.IsReporting);
@@ -106,7 +106,7 @@ public class TerminalFocusAndShapesTest
         var decoder = new TerminalInputUtf8Decoder();
         var reports = new List<bool>();
         var keys = new List<KeyEvent>();
-        decoder.FocusReported += reports.Add;
+        decoder.FocusReported += (_, focused) => reports.Add(focused);
 
         decoder.Append(Encoding.UTF8.GetBytes("a\u001b[Ob\u001b[Ic"));
         decoder.Drain(keys.Add, _ => { });
@@ -121,7 +121,7 @@ public class TerminalFocusAndShapesTest
     {
         var decoder = new TerminalInputUtf8Decoder();
         var reports = new List<bool>();
-        decoder.FocusReported += reports.Add;
+        decoder.FocusReported += (_, focused) => reports.Add(focused);
 
         decoder.Append("\u001b["u8);
         decoder.Drain(_ => { }, _ => { });
@@ -139,7 +139,7 @@ public class TerminalFocusAndShapesTest
         var decoder = new TerminalInputUtf8Decoder();
         var reports = new List<bool>();
         var keys = new List<KeyEvent>();
-        decoder.FocusReported += reports.Add;
+        decoder.FocusReported += (_, focused) => reports.Add(focused);
 
         decoder.Append(Encoding.UTF8.GetBytes("\u001b[A\u001bOP\u001b[H"));
         decoder.Drain(keys.Add, _ => { });

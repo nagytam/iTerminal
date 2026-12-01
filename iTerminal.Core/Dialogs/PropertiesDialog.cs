@@ -716,6 +716,7 @@ public class PropertiesDialog : FormDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Nobody is left to read the total, and the walk can be of a whole disk.
         _cancellation?.Cancel();
         _originCancellation?.Cancel();

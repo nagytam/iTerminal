@@ -130,8 +130,8 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
 
             Console.Out.Write(TerminalMouseAnsi.EnablePreferredMouseReporting);
             EnableFocusReporting();
-            _decoder.FocusReported += TerminalFocus.Current.Report;
-            _decoder.CellSizeReported += (width, height) => TerminalGraphics.Current.SetCellSize(width, height);
+            _decoder.FocusReported += (_, hasFocus) => TerminalFocus.Current.Report(hasFocus);
+            _decoder.CellSizeReported += (_, size) => TerminalGraphics.Current.SetCellSize(size.Width, size.Height);
             QueryCellSize();
             if (KittyKeyboardProtocol.IsEnabledByEnvironment)
             {

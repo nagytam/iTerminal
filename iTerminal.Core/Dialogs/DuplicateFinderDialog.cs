@@ -598,6 +598,7 @@ public class DuplicateFinderDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _scan?.Cancel();
         base.Close();
     }

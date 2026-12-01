@@ -21,6 +21,9 @@ public partial class TextBox : Control, IReadOnly
     /// <summary>Raised after the text changes, whether the user typed, pasted or the program set it. Not raised when the text is set to what it already is.</summary>
     public event EventHandler? ValueChanged;
 
+    /// <summary>Raised with the text when Enter is pressed in the focused, enabled box. Enter is left to the parent when nothing subscribes.</summary>
+    public event EventHandler<string>? Submitted;
+
     public string Text 
     {
         get
@@ -553,6 +556,11 @@ public partial class TextBox : Control, IReadOnly
         }
 
         var isHandled = await base.HandleKeyEventAsync(keyEvent);
+        if (!isHandled && IsFocused && IsEnabled && keyEvent.ConsoleKey == ConsoleKey.Enter && Submitted is not null)
+        {
+            Submitted.Invoke(this, Text);
+            return true;
+        }
         if (!isHandled && IsEnabled && !IsReadOnly &&
             ConsoleKeyHelper.IsTypingKey(keyEvent) &&
             IsAllowedCharacter(keyEvent.KeyChar))

@@ -191,9 +191,9 @@ internal sealed class FakeFocus : ITerminalFocusService
 
     public bool IsReporting => true;
 
-    public event Action<bool>? FocusChanged;
+    public event EventHandler<bool>? FocusChanged;
 
-    public event Action? FocusRegained;
+    public event EventHandler? FocusRegained;
 
     public void SetFocus(bool hasFocus)
     {
@@ -209,8 +209,8 @@ internal sealed class FakeFocus : ITerminalFocusService
         }
 
         regained?.TrySetResult();
-        FocusChanged?.Invoke(hasFocus);
-        if (hasFocus) FocusRegained?.Invoke();
+        FocusChanged?.Invoke(this, hasFocus);
+        if (hasFocus) FocusRegained?.Invoke(this, EventArgs.Empty);
     }
 
     public void Report(bool hasFocus) => SetFocus(hasFocus);

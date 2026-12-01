@@ -133,7 +133,7 @@ public class FilePickerTest
     {
         (FilePicker picker, _) = await CreateAsync();
         string? chosen = null;
-        picker.PathChosen += path => chosen = path;
+        picker.PathChosen += (_, path) => chosen = path;
         picker.SetFocus();
 
         await picker.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
@@ -149,7 +149,7 @@ public class FilePickerTest
         (FilePicker picker, _) = await CreateAsync();
         picker.PickFolders = true;
         var chosen = new List<string>();
-        picker.PathChosen += chosen.Add;
+        picker.PathChosen += (_, path) => chosen.Add(path);
 
         await picker.ActivateAsync();
         await picker.NavigateToAsync("/docs");
@@ -277,7 +277,7 @@ public class FilePickerTest
     {
         (FilePicker picker, _) = await CreateAsync();
         string? chosen = null;
-        picker.PathChosen += path => chosen = path;
+        picker.PathChosen += (_, path) => chosen = path;
 
         var click = new MouseEvent { Position = new Position(2, 2), LeftClicked = true };
         await picker.HandleMouseEventAsync(click);

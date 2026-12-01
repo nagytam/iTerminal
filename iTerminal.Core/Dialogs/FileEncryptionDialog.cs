@@ -534,6 +534,7 @@ public class FileEncryptionDialog : FormDialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // Stops after the chunk under way; the half-written output is deleted, finished files stay.
         _cancellation?.Cancel();
         Passphrase = string.Empty;

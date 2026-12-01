@@ -787,6 +787,7 @@ public class ChecksumDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         // The read is of no use to anyone once the dialog is gone, and over ssh it is a transfer.
         _cancellation?.Cancel();
         CancelLookup();

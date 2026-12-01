@@ -558,6 +558,7 @@ public class HdfViewerDialog : Dialog
     /// <summary>Cancels what is running and drops its result, so nothing lands on a dialog that is gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         _queryRun.Cancel();
         _drafter.Cancel();
         _pendingGeneration = ++_generation;

@@ -345,6 +345,7 @@ public class ParquetViewerDialog : Dialog
     /// <summary>Cancels a read that is still running, so nothing lands on a dialog that is gone.</summary>
     public override void Close()
     {
+        if (!BeginClose()) return;
         Retire(_cancellation, _read);
         _cancellation = null;
         _read = null;

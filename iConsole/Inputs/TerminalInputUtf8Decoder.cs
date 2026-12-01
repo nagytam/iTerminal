@@ -106,7 +106,7 @@ public sealed class TerminalInputUtf8Decoder
             // "ESC [ I" and "ESC [ O": the window got or lost the keyboard focus (mode 1004).
             if (csi.Length == 3 && csi[2] is (byte)'I' or (byte)'O')
             {
-                FocusReported?.Invoke(csi[2] == (byte)'I');
+                FocusReported?.Invoke(this, csi[2] == (byte)'I');
                 RemovePrefix(fullLen);
                 return true;
             }
@@ -219,10 +219,10 @@ public sealed class TerminalInputUtf8Decoder
     }
 
     /// <summary>Raised with true for a focus-in report and false for a focus-out report.</summary>
-    public event Action<bool>? FocusReported;
+    public event EventHandler<bool>? FocusReported;
 
     /// <summary>Raised with the width and height in pixels of one cell, when the terminal answers <c>ESC [ 16 t</c>.</summary>
-    public event Action<int, int>? CellSizeReported;
+    public event EventHandler<(int Width, int Height)>? CellSizeReported;
 
     // "ESC [ 6 ; height ; width t" — the answer to the cell size query.
     private bool TryParseCellSizeReply(ReadOnlySpan<byte> csi)
@@ -238,7 +238,7 @@ public sealed class TerminalInputUtf8Decoder
             return false;
         }
 
-        CellSizeReported?.Invoke(width, height);
+        CellSizeReported?.Invoke(this, (width, height));
         return true;
     }
 

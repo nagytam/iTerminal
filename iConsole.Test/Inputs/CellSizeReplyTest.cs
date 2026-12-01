@@ -12,7 +12,7 @@ public class CellSizeReplyTest
     {
         var decoder = new TerminalInputUtf8Decoder();
         (int Width, int Height)? size = null;
-        decoder.CellSizeReported += (w, h) => size = (w, h);
+        decoder.CellSizeReported += (_, s) => size = s;
         int keys = 0;
 
         // The reply is "ESC [ 6 ; height ; width t".

@@ -16,10 +16,10 @@ public interface ITerminalFocusService
     bool IsReporting { get; }
 
     /// <summary>Raised with the new state whenever it changes, on the thread that read the report.</summary>
-    event Action<bool>? FocusChanged;
+    event EventHandler<bool>? FocusChanged;
 
     /// <summary>Raised when focus comes back after being lost.</summary>
-    event Action? FocusRegained;
+    event EventHandler? FocusRegained;
 
     /// <summary>Tells the service what the terminal reported. Reporting the state it is already in raises nothing.</summary>
     void Report(bool hasFocus);
@@ -47,9 +47,9 @@ public sealed class TerminalFocusService : ITerminalFocusService
         get { lock (_gate) { return _isReporting; } }
     }
 
-    public event Action<bool>? FocusChanged;
+    public event EventHandler<bool>? FocusChanged;
 
-    public event Action? FocusRegained;
+    public event EventHandler? FocusRegained;
 
     public void Report(bool hasFocus)
     {
@@ -71,10 +71,10 @@ public sealed class TerminalFocusService : ITerminalFocusService
         }
 
         toComplete?.TrySetResult();
-        FocusChanged?.Invoke(hasFocus);
+        FocusChanged?.Invoke(this, hasFocus);
         if (hasFocus)
         {
-            FocusRegained?.Invoke();
+            FocusRegained?.Invoke(this, EventArgs.Empty);
         }
     }
 

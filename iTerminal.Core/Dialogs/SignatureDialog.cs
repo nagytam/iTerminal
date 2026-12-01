@@ -384,6 +384,7 @@ public class SignatureDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         _cancellation?.Cancel();
         base.Close();
     }

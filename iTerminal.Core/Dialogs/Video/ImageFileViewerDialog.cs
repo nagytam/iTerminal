@@ -251,6 +251,7 @@ public class ImageFileViewerDialog : Dialog
 
     public override void Close()
     {
+        if (!BeginClose()) return;
         Interlocked.Increment(ref _generation);
         _sixelOverlay?.Hide(this);
         base.Close();

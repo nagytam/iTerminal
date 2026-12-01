@@ -330,7 +330,14 @@ public class TextFileEditorDialog : Dialog
     {
         if (_closeConfirmed || !TextEditorControl.IsDirty || TextEditorControl.IsReadOnly)
         {
-            // Closed with nothing unsaved (or the changes discarded): the backup has nothing left to keep.
+            // Closed with nothing unsaved (or the changes discarded): the backup has nothing left to keep. A handler of
+            // Closing can keep the file open, and then the backup and the answer stay as they are. The question below
+            // is asked before the close starts, so Closing is raised only once the answer has come.
+            if (!BeginClose())
+            {
+                return;
+            }
+
             _closeConfirmed = false;
             DeleteBackup();
             base.Close();
@@ -510,7 +517,7 @@ public class TextFileEditorDialog : Dialog
     }
 
     /// <summary>A hex edit makes the file changed. The text is read again from these bytes when the hex view is left.</summary>
-    private void OnHexEdited()
+    private void OnHexEdited(object? sender, EventArgs e)
     {
         TextEditorControl.IsDirty = true;
         _hexChanged = true;
