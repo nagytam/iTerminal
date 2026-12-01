@@ -1423,7 +1423,7 @@ public class DevelopmentStudioDialogTest
     private static FakeProcessRunner ListingTestsRunner() => new()
     {
         OutputFor = command => command.Arguments.Contains("--list-tests")
-            ? ["The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
+            ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
             : [],
     };
 
@@ -1463,7 +1463,7 @@ public class DevelopmentStudioDialogTest
         var runner = new FakeProcessRunner
         {
             OutputFor = command => command.Arguments.Contains("--list-tests")
-                ? ["The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
+                ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
                 : [],
         };
         var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
@@ -1537,7 +1537,7 @@ public class DevelopmentStudioDialogTest
         var runner = new FakeProcessRunner
         {
             OutputFor = command => command.Arguments.Contains("--list-tests")
-                ? ["The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
+                ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts"]
                 : command.Arguments.Contains("test")
                     ? ["  Passed App.Test.SumTests.Adds [1 ms]", "  Failed App.Test.SumTests.Subtracts [2 ms]"]
                     : [],

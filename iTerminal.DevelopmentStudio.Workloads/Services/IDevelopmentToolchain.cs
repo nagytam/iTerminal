@@ -20,11 +20,23 @@ public interface IDevelopmentToolchain
     /// <summary>Builds the item (a syntax check for scripts).</summary>
     ProcessCommand? Build(DevelopmentProject project);
 
+    /// <summary>
+    /// Builds the item after its restore has already run (the background build). Defaults to <see cref="Build"/>, which restores
+    /// again; a language whose build restores implicitly overrides it to skip that second restore.
+    /// </summary>
+    ProcessCommand? BuildAfterRestore(DevelopmentProject project) => Build(project);
+
     /// <summary>Runs the item without a debugger.</summary>
     ProcessCommand? Run(DevelopmentProject project);
 
     /// <summary>Runs the item's tests.</summary>
     ProcessCommand? Test(DevelopmentProject project);
+
+    /// <summary>
+    /// Runs the item's tests after its build has already run (the background test). Defaults to <see cref="Test"/>, which builds
+    /// again; a language whose test command builds implicitly overrides it to reuse the build.
+    /// </summary>
+    ProcessCommand? TestAfterBuild(DevelopmentProject project) => Test(project);
 
     /// <summary>
     /// Lists the item's tests without running them, after a build (see <see cref="TestDiscoveryParser"/>). Null when the language

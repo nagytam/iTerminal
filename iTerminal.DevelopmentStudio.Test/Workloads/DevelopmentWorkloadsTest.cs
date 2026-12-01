@@ -58,6 +58,17 @@ public class DevelopmentWorkloadsTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void TheBackgroundBuildAndTestReuseTheRestoreAndTheBuild()
+    {
+        var solution = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.Solution, "/src/App.slnx");
+        var toolchain = Registry.ToolchainFor(solution);
+
+        CollectionAssert.AreEqual(new[] { "build", "/src/App.slnx", "--no-restore", "-c", "Debug" }, toolchain.BuildAfterRestore(solution)!.Arguments.ToArray());
+        CollectionAssert.AreEqual(new[] { "test", "/src/App.slnx", "--no-build", "--no-restore", "--logger", "console;verbosity=normal", "-c", "Debug" }, toolchain.TestAfterBuild(solution)!.Arguments.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void ASolutionCannotBeRun()
     {
         var solution = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.Solution, "/src/App.slnx");

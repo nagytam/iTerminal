@@ -28,6 +28,9 @@ public sealed class DotNetToolchain : IDevelopmentToolchain
 
     public ProcessCommand Build(DevelopmentProject project) => Dotnet(project, "build", project.Path);
 
+    /// <summary>The build after the background restore: <c>--no-restore</c>, so the solution is not restored a second time.</summary>
+    public ProcessCommand BuildAfterRestore(DevelopmentProject project) => Dotnet(project, "build", project.Path, "--no-restore");
+
     public ProcessCommand? Run(DevelopmentProject project) =>
         project.Kind == DevelopmentProjectKind.DotNetProject ? Dotnet(project, "run", "--project", project.Path) : null;
 
@@ -39,6 +42,10 @@ public sealed class DotNetToolchain : IDevelopmentToolchain
 
     /// <summary>The VSTest names of the tests, from the build the background run has just made (<c>--no-build</c>).</summary>
     public ProcessCommand ListTests(DevelopmentProject project) => Dotnet(project, "test", project.Path, "--no-build", "--list-tests");
+
+    /// <summary>The tests after the background build: <c>--no-build --no-restore</c>, so the solution is neither rebuilt nor restored again.</summary>
+    public ProcessCommand TestAfterBuild(DevelopmentProject project) =>
+        Dotnet(project, "test", project.Path, "--no-build", "--no-restore", "--logger", "console;verbosity=normal");
 
     public ProcessCommand Clean(DevelopmentProject project) => Dotnet(project, "clean", project.Path);
 

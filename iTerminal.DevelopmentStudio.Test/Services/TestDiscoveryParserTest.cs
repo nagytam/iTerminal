@@ -59,4 +59,35 @@ public class TestDiscoveryParserTest
 
         CollectionAssert.AreEqual(new[] { "parse::reads_numbers", "parse::rejects_text" }, names.ToArray());
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void SplitsASolutionListingIntoItsTestRuns()
+    {
+        var runs = TestDiscoveryParser.ParseRuns(DevelopmentLanguage.DotNet,
+        [
+            @"Test run for C:\src\A.Test\bin\Debug\net11.0\A Tests.dll (.NETCoreApp,Version=v11.0)",
+            "The following Tests are available:",
+            "    A.One.Test",
+            "Test run for /src/B.Test/bin/Debug/net11.0/B.Test.dll (.NETCoreApp,Version=v11.0)",
+            "The following Tests are available:",
+            "    B.Two.Test",
+            "    B.Three.Test",
+            "",
+            "Total tests: 3",
+        ]);
+
+        Assert.AreEqual(2, runs.Count);
+        Assert.AreEqual(@"C:\src\A.Test\bin\Debug\net11.0\A Tests.dll", runs[0].Assembly, "a path with a space keeps the whole path");
+        CollectionAssert.AreEqual(new[] { "A.One.Test" }, runs[0].Names.ToArray());
+        Assert.AreEqual("/src/B.Test/bin/Debug/net11.0/B.Test.dll", runs[1].Assembly);
+        CollectionAssert.AreEqual(new[] { "B.Two.Test", "B.Three.Test" }, runs[1].Names.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void AnotherLanguageHasNoRuns()
+    {
+        Assert.AreEqual(0, TestDiscoveryParser.ParseRuns(DevelopmentLanguage.Rust, ["parse::reads_numbers: test"]).Count);
+    }
 }
