@@ -284,6 +284,88 @@ public static class SyntaxHighlighter
     ];
 
     /// <summary>
+    /// Modula-2 reserved words. Modula-2 is case-sensitive and its keywords are upper case; the predefined types and
+    /// constants are upper case too.
+    /// </summary>
+    private static readonly string[] ModulaKeywords =
+    [
+        "AND", "ARRAY", "BEGIN", "BY", "CASE", "CONST", "DEFINITION", "DIV", "DO", "ELSE", "ELSIF", "END", "EXCEPT", "EXIT",
+        "EXPORT", "FOR", "FROM", "IF", "IMPLEMENTATION", "IMPORT", "IN", "LOOP", "MOD", "MODULE", "NOT", "OF", "OR",
+        "POINTER", "PROCEDURE", "QUALIFIED", "RECORD", "REPEAT", "RETRY", "RETURN", "SET", "THEN", "TO", "TYPE", "UNTIL",
+        "VAR", "WHILE", "WITH", "TRUE", "FALSE", "NIL", "INTEGER", "CARDINAL", "REAL", "CHAR", "BOOLEAN", "BITSET", "PROC",
+    ];
+
+    /// <summary>
+    /// Ada reserved words, and the predefined types and attributes people write most. Ada is case-insensitive.
+    /// </summary>
+    private static readonly string[] AdaKeywords =
+    [
+        "abort", "abs", "abstract", "accept", "access", "aliased", "all", "and", "array", "at", "begin", "body", "case",
+        "constant", "declare", "delay", "delta", "digits", "do", "else", "elsif", "end", "entry", "exception", "exit", "for",
+        "function", "generic", "goto", "if", "in", "interface", "is", "limited", "loop", "mod", "new", "not", "null", "of",
+        "or", "others", "out", "overriding", "package", "pragma", "private", "procedure", "protected", "raise", "range",
+        "record", "rem", "renames", "requeue", "return", "reverse", "select", "separate", "some", "subtype", "synchronized",
+        "tagged", "task", "terminate", "then", "type", "until", "use", "when", "while", "with", "xor", "boolean", "character",
+        "float", "integer", "natural", "positive", "string", "duration", "true", "false",
+    ];
+
+    /// <summary>
+    /// Classic BASIC (GW-BASIC, QBasic and the like): the statements, the flow words, the file and I/O words and the
+    /// functions. Matched without regard to case; a name ending in <c>$</c> or <c>%</c> is not a keyword.
+    /// </summary>
+    private static readonly string[] BasicKeywords =
+    [
+        "AND", "APPEND", "AS", "BEEP", "CALL", "CASE", "CLEAR", "CLOSE", "CLS", "COLOR", "CONST", "DATA", "DECLARE", "DEF",
+        "DEFDBL", "DEFINT", "DEFSNG", "DEFSTR", "DIM", "DO", "DOUBLE", "ELSE", "ELSEIF", "END", "ENVIRON", "EOF", "EQV",
+        "ERASE", "ERR", "ERROR", "EXIT", "FIELD", "FOR", "FUNCTION", "GET", "GOSUB", "GOTO", "IF", "IMP", "INPUT", "INTEGER",
+        "KILL", "LET", "LINE", "LOCATE", "LONG", "LOOP", "LPRINT", "MOD", "NEXT", "NOT", "ON", "OPEN", "OPTION", "OR", "OUT",
+        "PAINT", "POKE", "PRESET", "PRINT", "PSET", "PUT", "RANDOMIZE", "READ", "REDIM", "REM", "RESTORE", "RESUME", "RETURN",
+        "RUN", "SCREEN", "SELECT", "SHARED", "SINGLE", "SLEEP", "SOUND", "STATIC", "STEP", "STOP", "STRING", "SUB", "SWAP",
+        "SYSTEM", "THEN", "TIMER", "TO", "TROFF", "TRON", "UNTIL", "USING", "VIEW", "WAIT", "WEND", "WHILE", "WIDTH", "WRITE",
+        "XOR", "ABS", "ASC", "ATN", "CDBL", "CHR", "CINT", "COS", "CSNG", "CVI", "EXP", "FIX", "HEX", "INKEY", "INP", "INSTR",
+        "INT", "LCASE", "LEFT", "LEN", "LOG", "LTRIM", "MID", "MKI", "OCT", "RIGHT", "RND", "RTRIM", "SGN", "SIN", "SPACE",
+        "SPC", "SQR", "STR", "TAB", "TAN", "UCASE", "VAL", "VARPTR",
+    ];
+
+    /// <summary>
+    /// Lisp keywords shared by Common Lisp, Emacs Lisp and Scheme: the definition forms, the binding and control forms,
+    /// the condition system and the common list functions. Matched without regard to case, as Common Lisp reads them.
+    /// </summary>
+    private static readonly string[] LispKeywords =
+    [
+        "defun", "defmacro", "defvar", "defparameter", "defconstant", "defcustom", "defalias", "defclass", "defmethod",
+        "defgeneric", "defstruct", "defpackage", "defsetf", "deftype", "define-condition", "define-syntax", "define",
+        "define-record-type", "in-package", "lambda", "let", "let*", "letrec", "let-values", "flet", "labels", "macrolet",
+        "symbol-macrolet", "progn", "prog1", "prog2", "begin", "if", "when", "unless", "cond", "else", "case", "ecase",
+        "typecase", "etypecase", "and", "or", "not", "nil", "t", "quote", "function", "setq", "setf", "set!", "psetf",
+        "incf", "decf", "push", "pop", "loop", "do", "do*", "dolist", "dotimes", "return", "return-from", "block",
+        "tagbody", "go", "multiple-value-bind", "values", "handler-case", "handler-bind", "restart-case", "unwind-protect",
+        "catch", "throw", "error", "signal", "warn", "funcall", "apply", "declare", "declaim", "the", "eval-when",
+        "with-open-file", "with-output-to-string", "with-slots", "make-instance", "slot-value", "ignore", "format", "print",
+        "display", "newline", "eq", "eql", "equal", "typep", "cons", "car", "cdr", "list", "append", "mapcar", "mapc",
+        "reduce", "remove-if", "member", "assoc", "length", "nth", "vector", "aref", "gensym", "intern", "call/cc",
+    ];
+
+    /// <summary>
+    /// Prolog: the control and database predicates, the built-in arithmetic and type tests, and the list and text library.
+    /// Prolog is case-sensitive; a name that starts with a capital letter or an underscore is a variable and never a keyword.
+    /// </summary>
+    private static readonly string[] PrologKeywords =
+    [
+        "is", "mod", "rem", "div", "not", "true", "fail", "false", "call", "once", "ignore", "catch", "throw", "halt",
+        "findall", "bagof", "setof", "forall", "aggregate_all", "assert", "asserta", "assertz", "retract", "retractall",
+        "abolish", "clause", "dynamic", "discontiguous", "initialization", "module", "use_module", "ensure_loaded", "consult",
+        "include", "op", "table", "write", "writeln", "writeq", "print", "write_canonical", "nl", "tab", "format", "read",
+        "read_term", "open", "close", "current_op", "current_predicate", "listing", "atom", "atomic", "atom_length",
+        "atom_codes", "atom_chars", "atom_string", "atom_number", "atom_concat", "sub_atom", "number_codes", "number_chars",
+        "number_string", "string", "string_concat", "string_chars", "string_codes", "string_length", "split_string",
+        "sub_string", "char_code", "var", "nonvar", "number", "integer", "float", "compound", "callable", "is_list",
+        "ground", "functor", "arg", "copy_term", "length", "append", "member", "memberchk", "reverse", "nth0", "nth1",
+        "msort", "sort", "predsort", "between", "succ", "plus", "maplist", "foldl", "exclude", "last",
+        "sum_list", "max_list", "min_list", "select", "permutation", "phrase",
+    ];
+
+    /// <summary>
     /// Assembly mnemonics and directives for x86 and x86-64 in NASM, MASM and GNU as syntax, the common registers, and the
     /// data and section directives. Assembly is written in either case, so the list is matched without regard to case.
     /// </summary>
@@ -601,6 +683,34 @@ public static class SyntaxHighlighter
     private static readonly SyntaxLanguage Fortran = new(
         "FORTRAN", FortranKeywords, ["!"], null, "\"'", ignoreCase: true, stringEscape: '\0', doubledQuotes: true);
 
+    // Modula-2 is case-sensitive, with upper-case keywords. Its comment is '(* *)', which nests in the language but is
+    // not nested here: the first '*)' closes it. Strings are single- or double-quoted with no backslash escapes.
+    private static readonly SyntaxLanguage Modula = new(
+        "Modula-2", ModulaKeywords, [], ("(*", "*)"), "\"'", stringEscape: '\0');
+
+    // Ada is case-insensitive. '--' starts a comment. A doubled quote is a quote inside a string; the single quote is also
+    // the attribute mark (Integer'Last) and the character literal ('a'), so only double-quoted strings are coloured.
+    private static readonly SyntaxLanguage Ada = new(
+        "Ada", AdaKeywords, ["--"], null, "\"", ignoreCase: true, stringEscape: '\0', doubledQuotes: true);
+
+    // Classic BASIC: "REM" (at the start of a statement) and "'" start comments; strings are double-quoted with no escapes,
+    // and a line number at the start of a line is a number span. Case-insensitive.
+    private static readonly SyntaxLanguage Basic = new(
+        "BASIC", BasicKeywords, ["'", "rem "], null, "\"", ignoreCase: true, stringEscape: '\0');
+
+    // Lisp: ';' starts a line comment and '#| |#' a block comment (Common Lisp). Hyphenated names such as make-instance
+    // are one word, and the reader ignores case. Only double-quoted strings take backslash escapes;
+    // a quote before a form ('x) is not a string. A character literal of a comment or quote character (#\; or #\")
+    // is not recognised and starts a comment or a string.
+    private static readonly SyntaxLanguage Lisp = new(
+        "LISP", LispKeywords, [";"], ("#|", "|#"), "\"", ignoreCase: true, hyphenatedWords: true);
+
+    // Prolog: '%' starts a line comment and '/* */' a block comment. Single-quoted atoms and double-quoted strings are both
+    // coloured as strings, and a doubled quote is one quote inside them. Variables are not coloured, so a capital-letter
+    // name is never mistaken for a keyword.
+    private static readonly SyntaxLanguage Prolog = new(
+        "Prolog", PrologKeywords, ["%"], ("/*", "*/"), "\"'", doubledQuotes: true);
+
     // Visual Basic (VB.NET): case-insensitive, a quote starts a comment, and "" is a quote inside a literal.
     private static readonly SyntaxLanguage VisualBasic = new(
         "Visual Basic",
@@ -681,6 +791,9 @@ public static class SyntaxHighlighter
         [".java"] = Java, [".js"] = JavaScript, [".jsx"] = JavaScript, [".mjs"] = JavaScript,
         [".ts"] = TypeScript, [".tsx"] = TypeScript, [".go"] = Go, [".rs"] = Rust, [".kt"] = CLike, [".swift"] = Swift, [".php"] = Php,
         [".cob"] = Cobol, [".cbl"] = Cobol, [".cobol"] = Cobol, [".cpy"] = Cobol,
+        [".lisp"] = Lisp, [".lsp"] = Lisp, [".cl"] = Lisp, [".asd"] = Lisp, [".el"] = Lisp, [".scm"] = Lisp,
+        [".pro"] = Prolog, [".prolog"] = Prolog, [".bas"] = Basic, [".bi"] = Basic,
+        [".m2"] = Modula, [".def"] = Modula, [".mi"] = Modula, [".adb"] = Ada, [".ads"] = Ada, [".ada"] = Ada,
         [".asm"] = Assembly, [".s"] = Assembly, [".nasm"] = Assembly,
         [".pas"] = Pascal, [".pp"] = Pascal, [".lpr"] = Pascal, [".dpr"] = Delphi, [".dpk"] = Delphi,
         [".f"] = Fortran, [".for"] = Fortran, [".f77"] = Fortran, [".f90"] = Fortran, [".f95"] = Fortran, [".f03"] = Fortran, [".f08"] = Fortran, [".ftn"] = Fortran,
@@ -699,7 +812,7 @@ public static class SyntaxHighlighter
 
     /// <summary>Every language built in, for <see cref="iConsole.Services.ISyntaxHighlightingService"/> to list and look up by name.</summary>
     internal static IReadOnlyList<SyntaxLanguage> BuiltInLanguages { get; } =
-        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
+        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
 
     /// <summary>The language for a file name or path, or null when there is none to colour it with.</summary>
     public static SyntaxLanguage? ForFile(string? fileName)

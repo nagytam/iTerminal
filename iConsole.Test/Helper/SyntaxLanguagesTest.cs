@@ -14,7 +14,7 @@ public class SyntaxLanguagesTest
         "x.kt", "x.ts", "x.cs", "x.java", "x.c", "x.cpp", "x.go", "x.rs", "x.js", "x.ps1", "x.py", "x.sh", "x.yml", "x.toml",
         "x.ini", "x.env", "x.properties", "x.sql", "x.html", "x.json", ".gitignore", "x.bat", "x.lua", "x.r", "x.pl",
         "x.php", "x.vb", "x.fs", "x.rb", "Dockerfile", "x.log", "x.cob", "x.f90", "x.asm", "x.m", "x.swift", "x.dart", "x.pas",
-        "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql",
+        "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql", "x.lisp", "x.pro", "x.bas", "x.m2", "x.adb",
     ];
 
     /// <summary>The colour test helper: every span of <paramref name="line"/>, as (text, kind).</summary>
@@ -72,6 +72,12 @@ public class SyntaxLanguagesTest
     [DataRow("x.php", "<?php echo \"s\"; // c", "echo", "\"s\"", "// c", "PHP")]
     [DataRow("x.cob", "       MOVE \"s\" TO WS-NAME. *> c", "MOVE", "\"s\"", "*> c", "COBOL")]
     [DataRow("x.f90", "x = 'it''s' ! c", null, "'it''s'", "! c", "FORTRAN")]
+    [DataRow("x.lisp", "(defun f (x) \"s\") ; c", "defun", "\"s\"", "; c", "LISP")]
+    [DataRow("x.pro", "p(X) :- is(X, 1), write('s'). % c", "is", "'s'", "% c", "Prolog")]
+    [DataRow("x.bas", "PRINT \"s\" ' c", "PRINT", "\"s\"", "' c", "BASIC")]
+    [DataRow("x.bas", "rem c", null, null, "rem c", "BASIC")]
+    [DataRow("x.m2", "x := 1 (* c *) END", "END", null, "(* c *)", "Modula-2")]
+    [DataRow("x.adb", "procedure P is begin null; end P; -- c", "procedure", null, "-- c", "Ada")]
     [DataRow("x.asm", "mov rax, 1 ; c", "mov", null, "; c", "Assembly")]
     [DataRow("x.s", "    ldr x0, [sp] // c", "ldr", null, "// c", "Assembly")]
     [DataRow("x.vb", "Dim x As String = \"s\" ' c", "Dim", "\"s\"", "' c", "Visual Basic")]
@@ -211,6 +217,62 @@ public class SyntaxLanguagesTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void Lisp_IsCaseInsensitive_HyphenatedNamesAreOneWord_AndBlockCommentsSpanLines()
+    {
+        CollectionAssert.Contains(Spans("x.lisp", "(DEFUN make-instance () (LET ((x 1)))"), ("DEFUN", SyntaxKind.Keyword));
+        CollectionAssert.Contains(Spans("x.lisp", "(DEFUN make-instance () (LET ((x 1)))"), ("LET", SyntaxKind.Keyword));
+        CollectionAssert.DoesNotContain(Spans("x.lisp", "(defun make-let ())"), ("let", SyntaxKind.Keyword));
+        CollectionAssert.Contains(Spans("x.lisp", "(list 1.5d0)"), ("1.5d0", SyntaxKind.Number));
+
+        // A block comment that starts on one line is still open on the next, and its close ends the comment mid-line.
+        SyntaxLanguage lisp = SyntaxHighlighter.ForFile("x.lisp")!;
+        var first = new List<SyntaxSpan>();
+        Assert.IsTrue(SyntaxHighlighter.Tokenize(lisp, "#| start", false, first));
+
+        var second = new List<SyntaxSpan>();
+        Assert.IsFalse(SyntaxHighlighter.Tokenize(lisp, "defun inside |# defun", true, second));
+        var coloured = second.Select(s => ("defun inside |# defun".Substring(s.Start, s.Length), s.Kind)).ToList();
+        CollectionAssert.Contains(coloured, ("defun inside |#", SyntaxKind.Comment));
+        CollectionAssert.Contains(coloured, ("defun", SyntaxKind.Keyword));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Prolog_VariablesAreNeverKeywords_AndDoubledQuotesStayInsideAtoms()
+    {
+        CollectionAssert.Contains(Spans("x.pro", "append(X, Y, Z)"), ("append", SyntaxKind.Keyword));
+        CollectionAssert.DoesNotContain(Spans("x.pro", "p(Is, Write)"), ("Is", SyntaxKind.Keyword));
+        CollectionAssert.DoesNotContain(Spans("x.pro", "p(Write)"), ("Write", SyntaxKind.Keyword));
+        CollectionAssert.Contains(Spans("x.pro", "writeln('it''s')"), ("'it''s'", SyntaxKind.String));
+        CollectionAssert.Contains(Spans("x.pro", "p :- true. /* c */ q"), ("/* c */", SyntaxKind.Comment));
+        CollectionAssert.Contains(Spans("x.pro", "X = 1.5e3"), ("1.5e3", SyntaxKind.Number));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("x.lisp", "LISP")]
+    [DataRow("x.LSP", "LISP")]
+    [DataRow("x.cl", "LISP")]
+    [DataRow("x.asd", "LISP")]
+    [DataRow("x.el", "LISP")]
+    [DataRow("x.scm", "LISP")]
+    [DataRow("x.pro", "Prolog")]
+    [DataRow("x.prolog", "Prolog")]
+    [DataRow("x.bas", "BASIC")]
+    [DataRow("x.BI", "BASIC")]
+    [DataRow("x.vb", "Visual Basic")]
+    [DataRow("x.m2", "Modula-2")]
+    [DataRow("x.MI", "Modula-2")]
+    [DataRow("x.adb", "Ada")]
+    [DataRow("x.ads", "Ada")]
+    [DataRow("x.ada", "Ada")]
+    public void LispPrologAndBasic_HaveTheirOwnExtensions(string file, string expected)
+    {
+        Assert.AreEqual(expected, SyntaxHighlighter.ForFile(file)!.Name);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     [DataRow("x.cob", "COBOL")]
     [DataRow("x.CBL", "COBOL")]
     [DataRow("x.cpy", "COBOL")]
@@ -230,6 +292,12 @@ public class SyntaxLanguagesTest
     [TestMethod]
     [DataRow("example.cob", "COBOL", "IDENTIFICATION", "PERFORM")]
     [DataRow("example.f90", "FORTRAN", "program", "implicit")]
+    [DataRow("example.lisp", "LISP", "defun", "let")]
+    [DataRow("example.pro", "Prolog", "findall", "format")]
+    [DataRow("example.bas", "BASIC", "PRINT", "GOSUB")]
+    [DataRow("example.s", "Assembly", "ldr", "bl")]
+    [DataRow("example.m2", "Modula-2", "MODULE", "PROCEDURE")]
+    [DataRow("example.adb", "Ada", "procedure", "begin")]
     [DataRow("example.py", "Python", "import", "def")]
     [DataRow("example.php", "PHP", "class", "function")]
     [DataRow("example.asm", "Assembly", "section", "syscall")]

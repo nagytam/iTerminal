@@ -63,6 +63,20 @@ public class SyntaxHighlightingServiceTest
     [DataRow("assembly", "Assembly")]
     [DataRow("nasm", "Assembly")]
     [DataRow("FORTRAN", "FORTRAN")]
+    [DataRow("lisp", "LISP")]
+    [DataRow("common lisp", "LISP")]
+    [DataRow("elisp", "LISP")]
+    [DataRow("scheme", "LISP")]
+    [DataRow("prolog", "Prolog")]
+    [DataRow("swipl", "Prolog")]
+    [DataRow("basic", "BASIC")]
+    [DataRow("qbasic", "BASIC")]
+    [DataRow("vb.net", "Visual Basic")]
+    [DataRow("vbnet", "Visual Basic")]
+    [DataRow("modula-2", "Modula-2")]
+    [DataRow("m2", "Modula-2")]
+    [DataRow("ada", "Ada")]
+    [DataRow("ada2012", "Ada")]
     public void FindByName_UnderstandsFenceNames(string name, string expected)
     {
         Assert.AreEqual(expected, new SyntaxHighlightingService().FindByName(name)?.Name);
