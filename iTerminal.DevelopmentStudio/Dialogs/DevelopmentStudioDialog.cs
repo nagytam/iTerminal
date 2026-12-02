@@ -1047,7 +1047,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             ExplorerMode.Specs => ExplorerMode.Worktrees,
             _ => ExplorerMode.Solution,
         };
-        _settings.Set(StudioSettings.ExplorerModeKey, _explorerMode.ToString());
+        // F6 changes the view for this session only: the start-up Explorer is the setting, Solution by default.
         RebuildExplorer();
         if (_explorerMode == ExplorerMode.Worktrees)
         {

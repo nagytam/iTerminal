@@ -781,6 +781,34 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task TheStudioOpensOnTheSolutionExplorerEvenAfterF6ChangedTheViewLastTime()
+    {
+        var settings = new FakeSettingsService();
+        var first = await OpenAsync([Solution, App], settings: settings);
+        await first.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        Assert.IsFalse(first.Dialog.ExplorerRows.Any(row => row.Contains("Solution", StringComparison.Ordinal)), "F6 moved the view to the Test Explorer");
+        Assert.IsNull(settings.Get(StudioSettings.ExplorerModeKey), "F6 does not save the view as the start-up one");
+
+        var second = await OpenAsync([Solution, App], settings: settings);
+
+        Assert.IsTrue(second.Dialog.ExplorerRows[0].Contains("Solution", StringComparison.Ordinal), "the studio opens on the Solution Explorer");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F6AfterTheSolutionExplorerOpensTheTestAndFileExplorersInTurn()
+    {
+        var harness = await OpenAsync([Solution, App]);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        Assert.IsTrue(harness.Dialog.Status.StartsWith("Test Explorer:", StringComparison.Ordinal), "the first F6 shows the Test Explorer");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        Assert.IsTrue(harness.Dialog.Status.StartsWith("File Explorer:", StringComparison.Ordinal), "the second F6 shows the File Explorer");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheLayoutSbomFormatAndOutputTabAreKeptForTheNextOpening()
     {
         var settings = new FakeSettingsService();
