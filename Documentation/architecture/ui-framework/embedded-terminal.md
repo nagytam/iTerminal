@@ -43,8 +43,15 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 
 ## The pane
 
-- **Session.** The shell comes from `InteractiveShellCommand.ChooseLaunch()`, so it runs where the focused panel is: a local
-  folder, a Docker container or an SSH host. One session runs at a time. Hiding the pane keeps it running.
+- **Sessions.** The pane holds several shells, each an `EmbeddedShellSession` (its pseudo-terminal, its emulator, its scroll
+  position and how it ended). The first comes from `InteractiveShellCommand.ChooseLaunch()`, so it runs where the focused panel
+  is: a local folder, a Docker container or an SSH host. Another one (`NewSession`) is the same place run by a program the user
+  picked from `ShellLaunch.InstalledLocalShells()`, and only in a local folder (`ShellLaunch.WithShell` is null for a container or
+  a host). The shells keep running while another is shown or the pane is hidden. A shell that has ended is started again with
+  its own program and place.
+- **Tabs.** The top border of the pane lists the shells (`1 bash`, `2 pwsh (ended)`), the shown one in reverse. A tab that does
+  not fit is left out of the border; the switcher still lists it. A title repeats with a number (`bash 2`), and the number is the
+  first one not in use, so closing a shell does not hand a title out twice.
 - **Threads.** Output arrives on the reader thread. It is decoded (a character may span two reads) and fed to the emulator
   under `_screenLock`. The pane never touches the control tree there: it sets a flag, and `OnIdle` calls `StateHasChanged`.
   `Draw` copies the visible rows under the same lock, so the render thread never reads a grid that `Feed` is changing.
@@ -52,20 +59,32 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   24-bit colours through `AnsiText.Nearest`. Reverse video and the cursor swap the two colours; bold, italic, underline and
   strikethrough pass through.
 - **Keys.** Every key goes to the program except the toggle (Ctrl+Shift+P, which returns `false` so the content handles it),
-  and Shift+PageUp and Shift+PageDown, which scroll the scrollback. Any key sent to the program returns to the live screen.
-  After the program exits the last row says so, and Enter starts a new shell. The arrows, Home and End follow the program's
+  Ctrl+Shift+PageUp and Ctrl+Shift+PageDown (previous and next shell, wrapping round), and Shift+PageUp and Shift+PageDown, which
+  scroll the scrollback. Ctrl+Shift+W closes the shell shown, and only once it has ended: a running shell is never closed by a key
+  (the program is sent the key instead), and the user ends it with `exit`. Any key sent to the program returns that shell to the
+  live screen. After the program exits the last row says so, and Enter starts it again. A pane with no shell says so and Enter
+  starts one. The arrows, Home and End follow the program's
   application cursor mode (DECCKM): SS3 when it is on, CSI when it is off, and CSI with a parameter when a modifier is held.
 - **Answers.** The emulator's replies to the program's questions (cursor position, device attributes, device status) are
   written back to the program's input. They are written by the reader thread under the screen lock, and only queue bytes.
   A question asked before the terminal is assigned is answered right after the start, so it is not lost.
 - **Where it sits.** The pane is one of the three modes of the bottom slot, with the AI prompt and the command line
   (`BottomBarMode.Shell`, `Content`). Ctrl+B cycles AI prompt, command line, shell and back (`Content.CycleBottomBarMode`). Only
-  one is on screen. Ctrl+Shift+P opens the shell from either bar, and with the shell focused returns to the bar it came from.
+  one is on screen. Ctrl+Shift+Y (`SwitchBottomBarCommand`) opens a menu of all of them: the AI bar, the command line, each shell
+  (with its ended ones), a new shell (one entry for each program in `InstalledLocalShells()` when the focused place is local, or
+  one for the place's own shell), closing an ended shell, and the full-screen command log. The bar shown is marked with a bullet.
+  Choosing an entry shows it and gives it the focus; `Content.ShowShellSession`, `NewShellSession` and `CloseEndedShellSession`
+  do the work, and `BuildItems` is the menu's content, so a test can read it without a popup. Ctrl+Shift+P opens the shell from
+  either bar, and with the shell focused returns to the bar it came from.
+- **Shells found on this machine.** Windows: PowerShell 7 (`pwsh.exe`), Windows PowerShell (`powershell.exe`), `ComSpec` (cmd),
+  and `wsl.exe`. Elsewhere: `$SHELL`, then bash, zsh, fish, sh and PowerShell 7 found on `PATH`. Each is listed once, by its full
+  path. PowerShell starts with `-NoLogo`. Only a program that exists is listed.
   Ctrl+B is not taken from the shell, which needs it for the readline key; leave the shell with Ctrl+Shift+P first.
   A workspace saves the shell as `WorkspaceBar.Shell`. The shell is two fifths of the height (at least four rows). A layout
   change resizes the emulator and the program's window.
 - **Not in the pane.** Focus cannot move from the pane to a file panel without hiding the pane, because Tab goes to the
-  shell. Tab cycling does not include the pane. The mouse and bracketed paste are not supported, as the emulator spec says.
+  shell. Tab cycling does not include the pane. The mouse and bracketed paste are not supported, as the emulator spec says, so
+  the tabs on the border are not clickable: the switcher (Ctrl+Shift+Y) and the chords are the way between shells.
 
 ## Tests
 

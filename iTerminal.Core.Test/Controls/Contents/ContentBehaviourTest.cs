@@ -375,4 +375,57 @@ public class ContentBehaviourTest
         s.Content.ToggleTerminalPanel();
         Assert.IsTrue(s.Shell.IsVisible, "the shell is still the bottom slot's mode");
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheSwitcher_ListsEveryBarAndMarksTheOneShown()
+    {
+        var s = CreateWithShell();
+
+        var items = SwitchBottomBarCommand.BuildItems(s.Content);
+
+        var texts = items.Where(i => !i.IsSeparator).Select(i => i.Text.Trim('•', ' ')).ToList();
+        CollectionAssert.Contains(texts, "AI bar");
+        CollectionAssert.Contains(texts, "Command line");
+        CollectionAssert.Contains(texts, "Full-screen command log");
+        StringAssert.Contains(items.Single(i => i.Text.Contains("AI bar")).Title, "•", "the bar shown is marked");
+        Assert.IsFalse(items.Single(i => i.Text.Contains("Command line")).Title.Contains('•'));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheSwitcher_ChoosingAShellShowsItAndFocusesIt()
+    {
+        var s = CreateWithShell();
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.AiBar.IsVisible, "back at the AI bar after three presses");
+
+        var items = SwitchBottomBarCommand.BuildItems(s.Content);
+        items.Single(i => i.Text.Contains("Shell 1:")).Execute!().Wait();
+
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused, "the shell is shown and focused");
+        Assert.IsFalse(s.AiBar.IsVisible);
+
+        items = SwitchBottomBarCommand.BuildItems(s.Content);
+        items.Single(i => i.Text.Contains("New shell")).Execute!().Wait();
+
+        Assert.AreEqual(2, s.Content.ShellSessions.Count, "New shell adds a second shell and shows it");
+        Assert.IsTrue(s.Shell.IsFocused);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheSwitcher_CloseOffersOnlyEndedShells()
+    {
+        var s = CreateWithShell();
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+
+        var items = SwitchBottomBarCommand.BuildItems(s.Content);
+
+        Assert.IsFalse(items.Any(i => i.Text.StartsWith("Close shell")), "a running shell is not offered for closing");
+    }
 }

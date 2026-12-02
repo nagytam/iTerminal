@@ -511,6 +511,27 @@
   <data name="Bluetooth.Column.State" xml:space="preserve">
     <value>State</value>
   </data>
+  <data name="BottomBar.AiBar" xml:space="preserve">
+    <value>AI bar</value>
+  </data>
+  <data name="BottomBar.CloseShell" xml:space="preserve">
+    <value>Close shell {0}: {1}</value>
+  </data>
+  <data name="BottomBar.CommandLine" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="BottomBar.FullScreenLog" xml:space="preserve">
+    <value>Full-screen command log</value>
+  </data>
+  <data name="BottomBar.NewShell" xml:space="preserve">
+    <value>New shell</value>
+  </data>
+  <data name="BottomBar.NewShellWith" xml:space="preserve">
+    <value>New {0}</value>
+  </data>
+  <data name="BottomBar.Shell" xml:space="preserve">
+    <value>Shell {0}: {1}</value>
+  </data>
   <data name="Button.AddToFavourites" xml:space="preserve">
     <value>Add to favourites</value>
   </data>
@@ -1157,6 +1178,10 @@
   <data name="CmdDesc.94cb2b96" xml:space="preserve">
     <value>Show or hide hidden files and folders in both panels.</value>
   </data>
+  <data name="CmdDesc.94d98e0c" xml:space="preserve">
+    <value>Choose what fills the bottom slot under the panels: the AI bar, the command line, a shell or a new one, or the full-screen command log.</value>
+    <comment>Choose what fills the bottom slot under the panels: the AI bar, the command line, a shell or a new one, or the full-screen command log.</comment>
+  </data>
   <data name="CmdDesc.94ee3b92" xml:space="preserve">
     <value>Show where the space went under this folder: every level by size, with bars.</value>
     <comment>Show where the space went under this folder: every level by size, with bars.</comment>
@@ -1472,6 +1497,9 @@
   </data>
   <data name="CmdTitle.0c1f9f7d" xml:space="preserve">
     <value>Evidence notebook</value>
+  </data>
+  <data name="CmdTitle.0d777d52" xml:space="preserve">
+    <value>Switch terminal</value>
   </data>
   <data name="CmdTitle.0e916101" xml:space="preserve">
     <value>Refresh</value>
@@ -3824,6 +3852,9 @@
   <data name="DialogHint.CloseAskLater" xml:space="preserve">
     <value>Close and ask again later</value>
   </data>
+  <data name="DialogHint.CloseEndedShell" xml:space="preserve">
+    <value>Close the ended shell</value>
+  </data>
   <data name="DialogHint.CloseReport" xml:space="preserve">
     <value>Close the report</value>
   </data>
@@ -4784,6 +4815,9 @@
   <data name="DialogHint.SwitchSection" xml:space="preserve">
     <value>Switch section</value>
   </data>
+  <data name="DialogHint.SwitchShell" xml:space="preserve">
+    <value>Switch between the shells</value>
+  </data>
   <data name="DialogHint.SwitchToWorkspace" xml:space="preserve">
     <value>Switch to the chosen workspace</value>
   </data>
@@ -5264,8 +5298,14 @@
   <data name="EmbeddedTerminal.Exited" xml:space="preserve">
     <value>[The shell exited with code {0}. Press Enter to start a new one.]</value>
   </data>
+  <data name="EmbeddedTerminal.NoShell" xml:space="preserve">
+    <value>[No shell is open. Press Enter to start one.]</value>
+  </data>
   <data name="EmbeddedTerminal.NotAvailable" xml:space="preserve">
     <value>An embedded terminal is not available on this platform yet.</value>
+  </data>
+  <data name="EmbeddedTerminal.TabEnded" xml:space="preserve">
+    <value>(ended)</value>
   </data>
   <data name="Empty.BluetoothDevices" xml:space="preserve">
     <value>No Bluetooth devices known. Press S to scan for nearby ones.</value>

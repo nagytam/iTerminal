@@ -39,6 +39,10 @@ public class EmbeddedTerminalPaneTest
         public Action<byte[]>? Output { get; private set; }
         public Action? Exit { get; private set; }
 
+        /// <summary>Every program's output and exit callbacks, in the order the programs were started.</summary>
+        public List<Action<byte[]>> Outputs { get; } = [];
+        public List<Action> Exits { get; } = [];
+
         /// <summary>Runs inside <see cref="Start"/>, before it returns, as a program that talks at once would.</summary>
         public Action? OnStart { get; set; }
 
@@ -47,6 +51,8 @@ public class EmbeddedTerminalPaneTest
             Starts.Add(info);
             Output = onOutput;
             Exit = onExit;
+            Outputs.Add(onOutput);
+            Exits.Add(onExit);
             var terminal = new FakeTerminal();
             Terminals.Add(terminal);
             OnStart?.Invoke();
@@ -251,5 +257,133 @@ public class EmbeddedTerminalPaneTest
         await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.UpArrow, false, false, false));
 
         Assert.AreEqual("\u001bOA", service.Terminals[0].Written.Single());
+    }
+
+    private static ShellChoice Choice(string name, string path = "/bin/") => new(name, path + name, []);
+
+    [TestMethod]
+    public void NewSession_StartsAnotherShellAndShowsIt()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+
+        pane.NewSession(Choice("fake-zsh", "/usr/bin/"));
+
+        Assert.AreEqual(2, service.Starts.Count);
+        Assert.AreEqual("/usr/bin/fake-zsh", service.Starts[1].FileName);
+        Assert.AreEqual(2, pane.Sessions.Count);
+        Assert.AreEqual("fake-zsh", pane.Sessions[1].Title);
+        Assert.IsTrue(pane.Sessions[1].IsActive);
+        Assert.IsTrue(pane.IsSessionRunning);
+    }
+
+    [TestMethod]
+    public async Task NextAndPreviousSession_ShowEachShellsOwnScreen()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        service.Outputs[0]("first"u8.ToArray());
+        pane.NewSession(Choice("second"));
+        service.Outputs[1]("second"u8.ToArray());
+        pane.OnIdle();
+
+        Assert.AreEqual("second", Row(Render(pane), 0), "the new shell is shown");
+
+        pane.PreviousSession();
+        Assert.AreEqual("first", Row(Render(pane), 0), "the previous shell keeps its own screen");
+
+        var handled = await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.PageDown, true, false, true));
+        Assert.IsTrue(handled, "Ctrl+Shift+PageDown switches the shell");
+        Assert.AreEqual("second", Row(Render(pane), 0));
+        Assert.AreEqual(0, service.Terminals[0].Written.Count, "switching is not sent to a program");
+    }
+
+    [TestMethod]
+    public void TitlesAreNumberedWhenAShellRepeats()
+    {
+        var (pane, _) = Create();
+        pane.EnsureStarted();
+        pane.NewSession(Choice("alpha"));
+        pane.NewSession(Choice("alpha"));
+
+        var titles = pane.Sessions.Select(s => s.Title).ToArray();
+        Assert.AreEqual("alpha", titles[^2], "the first shell of a program is named by the program");
+        Assert.AreEqual("alpha 2", titles[^1], "the next one of it is numbered");
+    }
+
+    [TestMethod]
+    public void TheTabStrip_NamesEachShellOnTheTopBorder()
+    {
+        var (pane, _) = Create(40, 6);
+        pane.EnsureStarted();
+        pane.NewSession(Choice("alpha"));
+
+        string border = Render(pane).Line(0);
+        StringAssert.Contains(border, " 1 ");
+        StringAssert.Contains(border, " 2 alpha ");
+    }
+
+    [TestMethod]
+    public async Task CtrlShiftW_ClosesOnlyAnEndedShell()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        pane.NewSession(Choice("alpha"));
+
+        await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.W, true, false, true));
+        Assert.AreEqual(2, pane.Sessions.Count, "a running shell is not closed by the key");
+
+        service.Terminals[1].IsRunning = false;
+        service.Exits[1]();
+        pane.OnIdle();
+        var handled = await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.W, true, false, true));
+
+        Assert.IsTrue(handled);
+        Assert.AreEqual(1, pane.Sessions.Count);
+        Assert.IsTrue(service.Terminals[1].Disposed);
+    }
+
+    [TestMethod]
+    public void CloseEndedSession_OfTheLastShell_LeavesAPaneThatStartsOneOnEnter()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        service.Terminals[0].IsRunning = false;
+        service.Exits[0]();
+
+        Assert.IsTrue(pane.CloseEndedSession(0));
+        Assert.AreEqual(0, pane.Sessions.Count);
+        StringAssert.Contains(Row(Render(pane), 0), "No shell is open");
+
+        pane.EnsureStarted();
+        Assert.AreEqual(2, service.Starts.Count, "a pane with no shell starts one");
+    }
+
+    [TestMethod]
+    public void ANewShell_IsNumberedAfterAClosedOne_WithoutRepeatingATitle()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        pane.NewSession(Choice("alpha"));
+        pane.NewSession(Choice("alpha"));
+        service.Terminals[0].IsRunning = false;
+        service.Exits[0]();
+        Assert.IsTrue(pane.CloseEndedSession(0));
+
+        pane.NewSession(Choice("alpha"));
+
+        CollectionAssert.AreEqual(new[] { "alpha", "alpha 2", "alpha 3" }, pane.Sessions.Select(s => s.Title).ToArray());
+    }
+
+    [TestMethod]
+    public void Dispose_EndsEveryShell()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+        pane.NewSession(Choice("bash"));
+
+        pane.Dispose();
+
+        Assert.IsTrue(service.Terminals.All(t => t.Disposed));
     }
 }

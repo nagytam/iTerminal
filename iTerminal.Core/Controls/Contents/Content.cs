@@ -4,6 +4,7 @@ using iConsole.Layouts;
 using iConsole.Services;
 using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Services;
+using iTerminal.Core.Services.Shell;
 using iTerminal.Core.Factories;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Extensions;
@@ -37,6 +38,9 @@ public class Content : Window, IContent
     /// <summary>The bottom-slot mode that Ctrl+Shift+P returns to when it leaves the shell.</summary>
     private BottomBarMode _modeBeforeShell = BottomBarMode.Ai;
 
+    /// <summary>Where a new shell and the shell's own place come from; null when there is no shell.</summary>
+    private readonly InteractiveShellCommand? _shellCommand;
+
     public Content(
         FilePanelFactory filePanelFactory,
         TerminalPanel terminalPanel,
@@ -46,7 +50,8 @@ public class Content : Window, IContent
         InteractiveShellCommand? shellCommand = null,
         ISettingsService? settingsService = null,
         INotificationService? notificationService = null,
-        EmbeddedTerminalPane? embeddedTerminal = null)
+        EmbeddedTerminalPane? embeddedTerminal = null,
+        IPopoverService? popoverService = null)
         : base(themeService)
     {
         Name = nameof(Content);
@@ -55,6 +60,7 @@ public class Content : Window, IContent
         _aiPromptBar = bottomBar?.Bar;
         _terminalPanel = terminalPanel;
         _embeddedPane = embeddedTerminal;
+        _shellCommand = shellCommand;
         _barHeight = bottomBar?.BarHeight ?? 5;
 
         if (_leftPanel is not null) AddControl(_leftPanel);
@@ -89,6 +95,10 @@ public class Content : Window, IContent
             AddCommand(shellCommand);
         }
         AddCommand(new CycleBottomBarModeCommand(this));
+        if (popoverService is not null)
+        {
+            AddCommand(new SwitchBottomBarCommand(this, popoverService, themeService));
+        }
 
         _leftPanel?.SetFocus();
         if (_terminalPanel is not null) _terminalPanel.IsVisible = false;
@@ -306,9 +316,7 @@ public class Content : Window, IContent
 
         if (_bottomBarMode != BottomBarMode.Shell)
         {
-            iConsole.Controls.IControl?[] candidates = [_leftPanel, _rightPanel, _aiPromptBar, _terminalPanel];
-            _focusBeforeEmbedded = candidates.FirstOrDefault(c => c is { IsFocused: true });
-            _modeBeforeShell = _bottomBarMode;
+            RememberBeforeShell();
             ShowBottomBarMode(BottomBarMode.Shell);
         }
         else if (_embeddedPane!.IsFocused)
@@ -325,6 +333,52 @@ public class Content : Window, IContent
             _embeddedPane!.SetFocus();
         }
     }
+
+    /// <summary>Notes the focus and the bar before the shell is shown, so Ctrl+Shift+P returns to them.</summary>
+    private void RememberBeforeShell()
+    {
+        iConsole.Controls.IControl?[] candidates = [_leftPanel, _rightPanel, _aiPromptBar, _terminalPanel];
+        _focusBeforeEmbedded = candidates.FirstOrDefault(c => c is { IsFocused: true });
+        _modeBeforeShell = _bottomBarMode;
+    }
+
+    /// <summary>Whether the pane holds a shell at all: the switcher lists shells only then.</summary>
+    public bool HasShellPane => HasShell;
+
+    /// <summary>The shells in the pane, in tab order, for the switcher.</summary>
+    public IReadOnlyList<EmbeddedShellInfo> ShellSessions => _embeddedPane?.Sessions ?? [];
+
+    /// <summary>
+    /// The programs the switcher offers to start in the focused panel's folder: the ones installed here, or none when that
+    /// place runs its shell elsewhere (a container, a remote host), since the shell is then that place's own.
+    /// </summary>
+    public IReadOnlyList<ShellChoice> ShellChoicesHere() =>
+        _shellCommand?.ChooseLaunch().WorkingDirectory is not null ? ShellLaunch.InstalledLocalShells() : [];
+
+    /// <summary>Shows the shell at <paramref name="index"/> in the bottom slot and focuses it. A shell that has ended starts again.</summary>
+    public void ShowShellSession(int index)
+    {
+        if (!HasShell || index < 0 || index >= ShellSessions.Count) return;
+
+        if (_bottomBarMode != BottomBarMode.Shell && !_showTerminalPanel) RememberBeforeShell();
+        _showTerminalPanel = false;
+        _embeddedPane!.ActivateSession(index);
+        ShowBottomBarMode(BottomBarMode.Shell);
+    }
+
+    /// <summary>Starts another shell (<paramref name="choice"/>, or the place's own when null) and shows it in the bottom slot.</summary>
+    public void NewShellSession(ShellChoice? choice)
+    {
+        if (!HasShell) return;
+
+        if (_bottomBarMode != BottomBarMode.Shell && !_showTerminalPanel) RememberBeforeShell();
+        _showTerminalPanel = false;
+        _embeddedPane!.NewSession(choice);
+        ShowBottomBarMode(BottomBarMode.Shell);
+    }
+
+    /// <summary>Removes the ended shell at <paramref name="index"/>; a running one is left alone.</summary>
+    public bool CloseEndedShellSession(int index) => HasShell && _embeddedPane!.CloseEndedSession(index);
 
     /// <summary>The height of the bottom slot while the shell is in it: two fifths of the screen, at least four rows.</summary>
     private int ShellPaneHeight

@@ -1,4 +1,3 @@
-using System.Text;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Data;
@@ -7,42 +6,35 @@ using iConsole.Emulation;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Localization;
-using iConsole.Services;
 using iConsole.Pty;
+using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Services.Shell;
 
 namespace iTerminal.Core.Controls.Terminals;
 
+/// <summary>What the switcher and the tab strip need to know about one shell in the pane.</summary>
+public sealed record EmbeddedShellInfo(string Title, bool IsRunning, bool HasEnded, bool IsActive);
+
 /// <summary>
-/// A shell in a pane under the file panels, on a pseudo-terminal. The program's output is fed into a
-/// <see cref="TerminalEmulator"/> on the reader thread; the pane draws the emulator's screen from <see cref="OnIdle"/>, never from
-/// the reader thread. Keys go to the program through <see cref="TerminalKeyEncoder"/>, and each write is queued, so a key handler
-/// never waits on the program.
+/// The shells in a pane under the file panels, each on a pseudo-terminal. The pane shows the active one as a screen, with a tab per
+/// shell on its top border. The output of every shell is fed into its own <see cref="TerminalEmulator"/> (see
+/// <see cref="EmbeddedShellSession"/>); the pane draws from <see cref="OnIdle"/>, never from a reader thread.
 /// </summary>
 /// <remarks>
-/// The shell keeps running while the pane is hidden. Shift+PageUp and Shift+PageDown scroll the scrollback; any key sent to the program
-/// returns to the live screen. The toggle key (<see cref="ToggleEmbeddedTerminalCommand"/>) is the one key the pane does not take.
+/// Shells keep running while the pane is hidden or another shell is shown. Shift+PageUp and Shift+PageDown scroll the scrollback;
+/// Ctrl+Shift+PageUp and Ctrl+Shift+PageDown show the previous or next shell; Ctrl+Shift+W closes the shell shown once it has ended.
+/// Any other key sent to a program returns that shell to its live screen. The toggle key (<see cref="ToggleEmbeddedTerminalCommand"/>)
+/// is the one key the pane does not take.
 /// </remarks>
 public sealed class EmbeddedTerminalPane : Window, IDisposable
 {
-    private const int DefaultColumns = 80;
-    private const int DefaultRows = 24;
-
     private readonly IPseudoTerminalService _service;
     private readonly InteractiveShellCommand _shell;
-    private readonly object _screenLock = new();
-    private readonly Decoder _decoder = Encoding.UTF8.GetDecoder();
-
-    private TerminalEmulator _emulator = new(DefaultColumns, DefaultRows);
-    private volatile IPseudoTerminal? _terminal;
-    private volatile int _sessionId;
+    private readonly List<EmbeddedShellSession> _sessions = [];
     private volatile bool _dirty;
-    private volatile bool _exited;
-    private bool _exitShown;
+    private int _active;
     private bool _disposed;
-    private int _scrollOffset;
-    private string? _message;
 
     public EmbeddedTerminalPane(IPseudoTerminalService service, InteractiveShellCommand shell, IThemeService themeService)
         : base(themeService)
@@ -52,101 +44,130 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         CanFocus = true;
     }
 
-    /// <summary>True while a shell is running on the pseudo-terminal.</summary>
-    public bool IsSessionRunning => _terminal is { IsRunning: true };
+    /// <summary>The shell shown, or null when none is open.</summary>
+    private EmbeddedShellSession? Current => _sessions.Count > 0 ? _sessions[_active] : null;
+
+    /// <summary>True while the shell shown is running on its pseudo-terminal.</summary>
+    public bool IsSessionRunning => Current is { IsRunning: true };
+
+    /// <summary>The shells in tab order, for the tab strip and the switcher.</summary>
+    public IReadOnlyList<EmbeddedShellInfo> Sessions =>
+        _sessions.Select((session, index) => new EmbeddedShellInfo(session.Title, session.IsRunning, session.HasEnded, index == _active)).ToList();
 
     protected override bool HighlightFocusedBorder => true;
 
-    /// <summary>Starts a shell when none is running. Called when the pane is shown, and by Enter after the shell has exited.</summary>
+    /// <summary>
+    /// Starts the shell shown when it is not running: a new one when the pane has none, and the same program again after it ended.
+    /// Called when the pane is shown, and by Enter.
+    /// </summary>
     public void EnsureStarted()
     {
-        if (_disposed || IsSessionRunning) return;
+        if (_disposed) return;
 
-        if (!_service.IsSupported)
+        if (Current is null)
         {
-            _message = UiText.Get("EmbeddedTerminal.NotAvailable", "An embedded terminal is not available on this platform yet.");
-            StateHasChanged();
+            AddSession(_shell.ChooseLaunch());
             return;
         }
 
-        var (columns, rows) = InnerSize();
-        var launch = _shell.ChooseLaunch();
-        var session = unchecked(_sessionId + 1);
-        lock (_screenLock)
+        if (!Current.IsRunning)
         {
-            _emulator = new TerminalEmulator(columns, rows);
-            _decoder.Reset();
-            _sessionId = session;
+            var (columns, rows) = InnerSize();
+            Current.Start(columns, rows);
+            StateHasChanged();
         }
-
-        _exited = false;
-        _exitShown = false;
-        _scrollOffset = 0;
-        _message = null;
-        try
-        {
-            _terminal = _service.Start(
-                new PseudoTerminalStartInfo(launch.FileName, launch.Arguments, launch.WorkingDirectory, columns, rows),
-                bytes => OnOutput(session, bytes),
-                () => OnExit(session));
-            // The shell may ask a question (cursor position, device attributes) before the terminal was assigned above.
-            lock (_screenLock) FlushReplies();
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            _terminal = null;
-            _exited = true;
-            _message = string.Format(UiText.Get("EmbeddedTerminal.CouldNotStart", "The shell could not be started: {0}"), exception.Message);
-        }
-
-        StateHasChanged();
-    }
-
-    /// <summary>Runs on the reader thread: decodes the bytes (a character may span two reads) and feeds the emulator.</summary>
-    private void OnOutput(int session, byte[] bytes)
-    {
-        lock (_screenLock)
-        {
-            if (session != _sessionId) return;
-            var characters = new char[_decoder.GetCharCount(bytes, 0, bytes.Length, flush: false)];
-            var count = _decoder.GetChars(bytes, 0, bytes.Length, characters, 0, flush: false);
-            _emulator.Feed(new string(characters, 0, count));
-            FlushReplies();
-        }
-        _dirty = true;
     }
 
     /// <summary>
-    /// Writes the answers the program is waiting for (cursor position, device attributes). Called under <see cref="_screenLock"/>.
-    /// The write only queues the bytes. With no terminal yet, the answers stay in the emulator until <see cref="EnsureStarted"/>.
+    /// Starts another shell and shows it. With <paramref name="choice"/> the program is that one, in the place the focused panel
+    /// names when that place is a local folder; otherwise (a container, a remote host, or no choice) the place's own shell.
     /// </summary>
-    private void FlushReplies()
+    public void NewSession(ShellChoice? choice)
     {
-        var terminal = _terminal;
-        if (terminal is null) return;
-        var answers = _emulator.TakeResponses();
-        if (answers.Length > 0) terminal.Write(Encoding.UTF8.GetBytes(answers));
+        if (_disposed) return;
+
+        var launch = _shell.ChooseLaunch();
+        if (choice is not null)
+        {
+            launch = launch.WithShell(choice) ?? launch;
+        }
+
+        AddSession(launch);
     }
 
-    private void OnExit(int session)
+    /// <summary>Shows the shell at <paramref name="index"/>, starting it again when it has ended.</summary>
+    public void ActivateSession(int index)
     {
-        if (session != _sessionId) return;
-        _exited = true;
-        _dirty = true;
+        if (_disposed || index < 0 || index >= _sessions.Count) return;
+
+        _active = index;
+        EnsureStarted();
+        StateHasChanged();
+    }
+
+    /// <summary>Shows the next shell, wrapping round to the first.</summary>
+    public void NextSession()
+    {
+        if (_sessions.Count > 1) ActivateSession((_active + 1) % _sessions.Count);
+    }
+
+    /// <summary>Shows the previous shell, wrapping round to the last.</summary>
+    public void PreviousSession()
+    {
+        if (_sessions.Count > 1) ActivateSession((_active + _sessions.Count - 1) % _sessions.Count);
+    }
+
+    /// <summary>
+    /// Removes the shell at <paramref name="index"/> when it has ended: a running shell is never closed by this, the user ends it
+    /// with <c>exit</c>. Returns whether the shell was removed.
+    /// </summary>
+    public bool CloseEndedSession(int index)
+    {
+        if (_disposed || index < 0 || index >= _sessions.Count) return false;
+
+        var session = _sessions[index];
+        if (session.IsRunning) return false;
+
+        session.Dispose();
+        _sessions.RemoveAt(index);
+        _active = Math.Clamp(_active > index ? _active - 1 : _active, 0, Math.Max(0, _sessions.Count - 1));
+        StateHasChanged();
+        return true;
+    }
+
+    private void AddSession(ShellLaunch launch)
+    {
+        var session = new EmbeddedShellSession(_service, launch, TitleFor(launch), () => _dirty = true);
+        _sessions.Add(session);
+        _active = _sessions.Count - 1;
+
+        var (columns, rows) = InnerSize();
+        session.Start(columns, rows);
+        StateHasChanged();
+    }
+
+    /// <summary>The program's name, numbered from 2 when another shell of the pane already has it ("bash", "bash 2").</summary>
+    private string TitleFor(ShellLaunch launch)
+    {
+        var name = Path.GetFileNameWithoutExtension(launch.FileName);
+        if (string.IsNullOrEmpty(name)) name = "shell";
+        var titles = _sessions.Select(session => session.Title).ToHashSet(StringComparer.Ordinal);
+        if (!titles.Contains(name)) return name;
+
+        var number = 2;
+        while (titles.Contains($"{name} {number}")) number++;
+        return $"{name} {number}";
     }
 
     public override void OnInitializeLayout()
     {
         base.OnInitializeLayout();
         var (columns, rows) = InnerSize();
-        lock (_screenLock)
+        Current?.Resize(columns, rows);
+        foreach (var session in _sessions)
         {
-            if (columns != _emulator.Columns || rows != _emulator.Rows)
-            {
-                _emulator.Resize(columns, rows);
-            }
+            if (!ReferenceEquals(session, Current)) session.Resize(columns, rows);
         }
-        _terminal?.Resize(columns, rows);
     }
 
     /// <summary>The cells inside the frame; a pane too small for one keeps a single cell so the emulator stays valid.</summary>
@@ -169,6 +190,21 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
             return false;
         }
 
+        if (keyEvent.Control && keyEvent.Shift && !keyEvent.Alt)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.PageDown:
+                    NextSession();
+                    return true;
+                case ConsoleKey.PageUp:
+                    PreviousSession();
+                    return true;
+                case ConsoleKey.W when Current is { HasEnded: true }:
+                    return CloseEndedSession(_active);
+            }
+        }
+
         if (keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey is ConsoleKey.PageUp or ConsoleKey.PageDown)
         {
             ScrollBy(keyEvent.ConsoleKey == ConsoleKey.PageUp ? PageRows() : -PageRows());
@@ -177,7 +213,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
 
         if (!IsSessionRunning)
         {
-            if (keyEvent.ConsoleKey == ConsoleKey.Enter && _exited)
+            if (keyEvent.ConsoleKey == ConsoleKey.Enter)
             {
                 EnsureStarted();
                 return true;
@@ -185,12 +221,11 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
             return false;
         }
 
-        byte[]? bytes;
-        lock (_screenLock) bytes = TerminalKeyEncoder.Encode(keyEvent, _emulator.ApplicationCursorKeys);
+        var session = Current!;
+        var bytes = session.EncodeKey(keyEvent);
         if (bytes is null) return false;
 
-        _scrollOffset = 0;
-        _terminal!.Write(bytes);
+        session.Send(bytes);
         StateHasChanged();
         return true;
     }
@@ -198,26 +233,28 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
         yield return ("Ctrl+Shift+P", UiText.Get("DialogHint.HideEmbeddedTerminal", "Hide the embedded terminal"));
+        yield return ("Ctrl+Shift+PageUp/PageDown", UiText.Get("DialogHint.SwitchShell", "Switch between the shells"));
         yield return ("Shift+PageUp/PageDown", UiText.Get("DialogHint.ScrollHistory", "Scroll the history"));
+        if (Current is { HasEnded: true })
+        {
+            yield return ("Ctrl+Shift+W", UiText.Get("DialogHint.CloseEndedShell", "Close the ended shell"));
+        }
     }
 
     private int PageRows() => Math.Max(1, InnerSize().Rows - 1);
 
     private void ScrollBy(int lines)
     {
-        int history;
-        lock (_screenLock) history = _emulator.Scrollback.Count;
-        _scrollOffset = Math.Clamp(_scrollOffset + lines, 0, history);
+        Current?.ScrollBy(lines);
         StateHasChanged();
     }
 
     public override void OnIdle()
     {
         base.OnIdle();
-        if (_dirty || (_exited && !_exitShown))
+        if (_dirty)
         {
             _dirty = false;
-            _exitShown = _exitShown || _exited;
             StateHasChanged();
         }
     }
@@ -230,15 +267,27 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         var originX = (uint)(AbsolutePosition.X + (uint)inset);
         var originY = (uint)(AbsolutePosition.Y + (uint)inset);
         var (columns, rows) = InnerSize();
+        DrawTabs(buffer);
 
-        var lines = Snapshot(rows, out var cursor);
+        var session = Current;
+        if (session is null)
+        {
+            if (rows > 0)
+            {
+                var text = TextWidth.Fit(UiText.Get("EmbeddedTerminal.NoShell", "[No shell is open. Press Enter to start one.]"), columns);
+                buffer.Write(ZOrder, new Position(originX, originY), new Size(columns, 1), new ConxelString(text, Color.Yellow, Color.Black));
+            }
+            return;
+        }
+
+        var lines = session.Snapshot(rows, IsFocused, out var cursor);
         for (var y = 0; y < rows; y++)
         {
             var line = y < lines.Count ? lines[y] : null;
             DrawRow(buffer, originX, originY + (uint)y, columns, line, y == cursor.Row && cursor.Visible ? cursor.Column : -1);
         }
 
-        var status = StatusLine();
+        var status = session.StatusLine();
         if (status is not null && rows > 0)
         {
             var text = TextWidth.Fit(status, columns);
@@ -247,26 +296,28 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         }
     }
 
-    /// <summary>The visible rows, copied under the lock: the scrollback above the live screen, shown as the scroll offset says.</summary>
-    private List<EmulatorCell[]> Snapshot(int rows, out (int Row, int Column, bool Visible) cursor)
+    /// <summary>
+    /// One tab per shell along the top border, from the second column: the shown one in reverse, the others dim, and an ended one
+    /// marked. A tab that would run past the border is left out, the switcher still lists it.
+    /// </summary>
+    private void DrawTabs(IBuffer buffer)
     {
-        lock (_screenLock)
+        if (FrameInset < 1 || _sessions.Count == 0) return;
+
+        var x = (int)AbsolutePosition.X + 2;
+        var limit = (int)AbsolutePosition.X + (int)ViewSize.Width - 2;
+        var ended = UiText.Get("EmbeddedTerminal.TabEnded", "(ended)");
+        for (var index = 0; index < _sessions.Count; index++)
         {
-            var history = _emulator.Scrollback;
-            var screen = _emulator.Screen;
-            var total = history.Count + screen.Count;
-            var first = Math.Max(0, total - rows - _scrollOffset);
+            var session = _sessions[index];
+            var label = $" {index + 1} {session.Title}" + (session.HasEnded ? " " + ended : string.Empty) + " ";
+            if (x + label.Length > limit) break;
 
-            var lines = new List<EmulatorCell[]>(rows);
-            for (var index = first; index < first + rows && index < total; index++)
-            {
-                var cells = index < history.Count ? history[index].Cells : screen[index - history.Count];
-                lines.Add((EmulatorCell[])cells.Clone());
-            }
-
-            var showCursor = _scrollOffset == 0 && IsFocused && _emulator.IsCursorVisible;
-            cursor = (_emulator.CursorRow + history.Count - first, _emulator.CursorColumn, showCursor);
-            return lines;
+            var style = index == _active
+                ? new ConxelString(label, Color.Black, Color.Gray)
+                : new ConxelString(label, Color.Gray, Color.Black);
+            buffer.Write(ZOrder, new Position((uint)x, (uint)AbsolutePosition.Y), new Size(label.Length, 1), style);
+            x += label.Length + 1;
         }
     }
 
@@ -275,7 +326,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     {
         var runStart = 0;
         ConxelStyle? runStyle = null;
-        var run = new StringBuilder();
+        var run = new System.Text.StringBuilder();
         for (var column = 0; column <= columns; column++)
         {
             ConxelStyle? style = null;
@@ -343,24 +394,15 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         _ => fallback,
     };
 
-    /// <summary>What the last row says when there is no running shell; null while one runs.</summary>
-    private string? StatusLine()
-    {
-        if (_message is not null) return _message;
-        if (!_exited) return null;
-        var code = _terminal?.ExitCode;
-        return code is { } value
-            ? string.Format(UiText.Get("EmbeddedTerminal.Exited", "[The shell exited with code {0}. Press Enter to start a new one.]"), value)
-            : UiText.Get("EmbeddedTerminal.Ended", "[The shell has ended. Press Enter to start a new one.]");
-    }
-
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
-        _sessionId = unchecked(_sessionId + 1);
-        _terminal?.Dispose();
-        _terminal = null;
+        foreach (var session in _sessions)
+        {
+            session.Dispose();
+        }
+        _sessions.Clear();
     }
 
     private readonly record struct ConxelStyle(
