@@ -70,7 +70,7 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   A question asked before the terminal is assigned is answered right after the start, so it is not lost.
 - **Where it sits.** The pane is one of the three modes of the bottom slot, with the AI prompt and the command line
   (`BottomBarMode.Shell`, `Content`). Ctrl+B cycles AI prompt, command line, shell and back (`Content.CycleBottomBarMode`). Only
-  one is on screen. Ctrl+Shift+Y (`SwitchBottomBarCommand`) opens a menu of all of them: the AI bar, the command line, each shell
+  one is on screen. Ctrl+Shift+F (`SwitchBottomBarCommand`) opens a menu of all of them: the AI bar, the command line, each shell
   (with its ended ones), a new shell (one entry for each program in `InstalledLocalShells()` when the focused place is local, or
   one for the place's own shell), closing an ended shell, and the full-screen command log. The bar shown is marked with a bullet.
   Choosing an entry shows it and gives it the focus; `Content.ShowShellSession`, `NewShellSession` and `CloseEndedShellSession`
@@ -84,7 +84,7 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   change resizes the emulator and the program's window.
 - **Not in the pane.** Focus cannot move from the pane to a file panel without hiding the pane, because Tab goes to the
   shell. Tab cycling does not include the pane. The mouse and bracketed paste are not supported, as the emulator spec says, so
-  the tabs on the border are not clickable: the switcher (Ctrl+Shift+Y) and the chords are the way between shells.
+  the tabs on the border are not clickable: the switcher (Ctrl+Shift+F) and the chords are the way between shells.
 
 ## Tests
 
