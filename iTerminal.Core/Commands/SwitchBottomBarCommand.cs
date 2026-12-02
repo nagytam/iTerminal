@@ -11,7 +11,7 @@ using iTerminal.Core.Services.Shell;
 namespace iTerminal.Core.Commands;
 
 /// <summary>
-/// Ctrl+Shift+Y: a menu of everything the bottom slot can show, so any one of them is a choice away rather than some presses of
+/// Ctrl+Shift+F: a menu of everything the bottom slot can show, so any one of them is a choice away rather than some presses of
 /// Ctrl+B: the AI bar, the command line, each shell of the pane, a new shell (one for each program installed here), an ended shell
 /// to close, and the full-screen command log. The entry for what is shown now is marked with a bullet. Choosing an entry shows it
 /// and gives it the focus.
@@ -21,8 +21,9 @@ public class SwitchBottomBarCommand(Content? content, IPopoverService? popovers,
     public override string Title => "Switch terminal";
     public override string Description => "Choose what fills the bottom slot under the panels: the AI bar, the command line, a shell or a new one, or the full-screen command log.";
 
-    // Ctrl+Shift+Y: no other binding uses it, and the shell pane does not take it.
-    public override Key? Key { get; init; } = new Key(ConsoleKey.Y, true, false, true);
+    // Ctrl+Shift+F. Ctrl+Shift+Y is the online radio's (OnlineRadioDialogCommand), and the command was bound to it too, so the
+    // radio never opened. The shell pane does not take this chord.
+    public override Key? Key { get; init; } = new Key(ConsoleKey.F, true, false, true);
 
     public override bool CanExecute() => content is not null && popovers is not null && themeService is not null;
 
