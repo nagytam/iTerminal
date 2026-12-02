@@ -98,7 +98,7 @@ public abstract class ContentModelBase : ScrollableModel, IContentModel, IMarkab
     }
 
     #region Sort
-    private PanelSort _sort = PanelSort.AsListed;
+    private PanelSort _sort = PanelSort.Default;
 
     public virtual bool CanSort => true;
 
@@ -262,7 +262,8 @@ public abstract class ContentModelBase : ScrollableModel, IContentModel, IMarkab
         {
             footer += $"{EntryFilterDescription} ";
         }
-        if (!Sort.IsAsListed)
+        // Not shown for the default order: every panel has one, and it would crowd the footer of a half-width panel.
+        if (!Sort.IsAsListed && Sort != PanelSort.Default)
         {
             footer += string.Format(UiText.Get("Panel.Sort", "Sort: {0}"), Sort.Describe()) + " ";
         }

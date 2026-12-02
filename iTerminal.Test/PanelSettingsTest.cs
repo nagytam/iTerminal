@@ -59,7 +59,7 @@ public class PanelSettingsTest
         var page = await OpenPanelsPageAsync();
 
         Assert.AreEqual(new PanelSort(PanelSortMode.Size, true), page.LeftSort);
-        Assert.AreEqual(PanelSort.AsListed, page.RightSort);
+        Assert.AreEqual(PanelSort.Default, page.RightSort);
         Assert.AreEqual(PanelViewOptions.Default, page.ViewOptions);
         var screen = _app.Screen;
         Assert.IsTrue(screen.Contains("Show hidden files and folders"), screen.Dump());
@@ -98,8 +98,8 @@ public class PanelSettingsTest
         await StartAsync();
         var page = await OpenPanelsPageAsync();
 
-        // The order box has the cursor: Up from "As listed" walks the list — Date, then Size.
-        await _app.PressSequenceAsync("Up", "Up");
+        // The order box opens on the default, "Name": Down from there walks the list — Extension, then Size.
+        await _app.PressSequenceAsync("Down", "Down");
         Assert.AreEqual(new PanelSort(PanelSortMode.Size), page.LeftSort);
         await _app.PressAsync("Esc");
         await _app.WaitForNoDialogAsync();
@@ -108,7 +108,7 @@ public class PanelSettingsTest
         await _app.WaitUntilAsync(s => RowOfLeft("file10.txt", s) < RowOfLeft("file2.txt", s) && RowOfLeft("file10.txt", s) > 0, "the left panel by size");
         await _app.WaitForTextAsync("Sort: size ↑");
         var models = _app.ContentModels.ContentModels.AsSnapshot();
-        Assert.AreEqual(PanelSort.AsListed, ((ISortableContentModel)models.Single(m => m.Name == ContentModelService.Right)).Sort);
+        Assert.AreEqual(PanelSort.Default, ((ISortableContentModel)models.Single(m => m.Name == ContentModelService.Right)).Sort);
         await _app.WaitForNoStrayFramesAsync();
     }
 

@@ -186,9 +186,10 @@ public class PanelSortTest
         }
 
         Assert.AreEqual("Size,desc", new PanelSort(PanelSortMode.Size, true).Serialize());
-        Assert.AreEqual(PanelSort.AsListed, PanelSort.Parse(null));
-        Assert.AreEqual(PanelSort.AsListed, PanelSort.Parse("Colour"));
-        Assert.AreEqual(PanelSort.AsListed, PanelSort.Parse("42"));
+        Assert.AreEqual(PanelSort.Default, PanelSort.Parse(null));
+        Assert.AreEqual(PanelSort.Default, PanelSort.Parse("Colour"));
+        Assert.AreEqual(PanelSort.Default, PanelSort.Parse("42"));
+        Assert.AreEqual(new PanelSort(PanelSortMode.Name), PanelSort.Default);
         Assert.AreEqual(new PanelSort(PanelSortMode.Date), PanelSort.Parse(" date "));
     }
 

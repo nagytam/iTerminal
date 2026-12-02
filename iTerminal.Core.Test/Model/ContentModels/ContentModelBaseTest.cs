@@ -70,6 +70,7 @@ public class ContentModelBaseTest
     public void TheEntryCountIsFramedBySpaces()
     {
         var model = CreateModel();
+        model.SetSort(iTerminal.Core.Model.PanelSort.AsListed);
         model.Entries.Add(new TestEntry("alpha", "file:///alpha"));
         model.Entries.Add(new TestEntry("beta", "file:///beta"));
 
@@ -81,6 +82,7 @@ public class ContentModelBaseTest
     public void OneEntryIsSingular()
     {
         var model = CreateModel();
+        model.SetSort(iTerminal.Core.Model.PanelSort.AsListed);
         model.Entries.Add(new TestEntry("alpha", "file:///alpha"));
 
         Assert.AreEqual(" 1 entry ", model.EntryCountFooterForTest());
@@ -91,6 +93,7 @@ public class ContentModelBaseTest
     public void TheFilterFollowsTheCount()
     {
         var model = CreateModel();
+        model.SetSort(iTerminal.Core.Model.PanelSort.AsListed);
         model.Entries.Add(new TestEntry("alpha", "file:///alpha"));
         model.Entries.Add(new TestEntry("beta", "file:///beta"));
         model.Filter = "al";
@@ -109,6 +112,7 @@ public class ContentModelBaseTest
             ViewSize = new Size(10, 3),
             ScrollableSize = new Size(10, 3),
         };
+        model.SetSort(iTerminal.Core.Model.PanelSort.AsListed);
         TestEntry alpha = new("alpha", "file:///alpha");
         TestEntry beta = new("beta", "file:///beta");
         TestEntry gamma = new("gamma", "file:///gamma");
