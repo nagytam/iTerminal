@@ -699,6 +699,56 @@ public partial class TextViewerControl : Control
         KeepCursorInText();
     }
 
+    /// <summary>
+    /// Ctrl+Left and Ctrl+Right in an editor: move by a word (see <see cref="WordMotion"/>), and with Shift select by a word.
+    /// At the start or the end of a line they go to the neighbouring line, as the plain keys do.
+    /// </summary>
+    private bool HandleWordMove(KeyEvent keyEvent)
+    {
+        var from = ClampedCursor();
+        var to = keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? WordBackward(from) : WordForward(from);
+        if (keyEvent.Shift)
+        {
+            _selectionAnchor ??= from;
+        }
+        else
+        {
+            ClearSelection();
+        }
+
+        ScrollableModel.CursorPosition.Y = to.Row;
+        ScrollableModel.CursorPosition.X = to.Column;
+        if (keyEvent.Shift)
+        {
+            UpdateSelectionModel();
+        }
+
+        KeepCursorInText();
+        StateHasChanged();
+        return true;
+    }
+
+    private (long Row, long Column) WordBackward((long Row, long Column) at)
+    {
+        if (at.Column == 0 && at.Row > 0)
+        {
+            return (at.Row - 1, TextModel.Lines[(int)at.Row - 1].Length);
+        }
+
+        return (at.Row, WordMotion.PreviousWordStart(TextModel.Lines[(int)at.Row], (int)at.Column));
+    }
+
+    private (long Row, long Column) WordForward((long Row, long Column) at)
+    {
+        var line = TextModel.Lines[(int)at.Row];
+        if (at.Column >= line.Length && at.Row + 1 < TextModel.Lines.Count)
+        {
+            return (at.Row + 1, 0);
+        }
+
+        return (at.Row, WordMotion.NextWordStart(line, (int)at.Column));
+    }
+
     private static bool IsSelectionMovementKey(ConsoleKey key) => key is ConsoleKey.LeftArrow or ConsoleKey.RightArrow
         or ConsoleKey.UpArrow or ConsoleKey.DownArrow or ConsoleKey.Home or ConsoleKey.End
         or ConsoleKey.PageUp or ConsoleKey.PageDown;
@@ -744,6 +794,11 @@ public partial class TextViewerControl : Control
         yield return ("Up/Down", UiText.Get("Hint.ScrollLine", "Scroll a line"));
         yield return ("PageUp/PageDown", UiText.Get("Hint.ScrollPage", "Scroll a page"));
         yield return ("Left/Right", UiText.Get("Hint.ScrollSideways", "Scroll sideways"));
+        if (_isCursorEnabled)
+        {
+            yield return ("Ctrl+Left/Right", UiText.Get("Hint.MoveByWord", "Move by a word"));
+        }
+
         yield return ("Ctrl+Home/Ctrl+End", UiText.Get("Hint.GoToFileStartOrEnd", "Go to the start or the end of the file"));
         if (_enableFolding)
         {
@@ -757,6 +812,13 @@ public partial class TextViewerControl : Control
         if (HandleFoldKey(keyEvent))
         {
             return true;
+        }
+
+        // Ctrl+Left and Ctrl+Right go by a word in an editor, ahead of the token-scrolling commands they would reach otherwise.
+        if (_isCursorEnabled && IsEnabled && TextModel.Lines.Count > 0 && keyEvent.Control && !keyEvent.Alt
+            && keyEvent.ConsoleKey is ConsoleKey.LeftArrow or ConsoleKey.RightArrow)
+        {
+            return HandleWordMove(keyEvent);
         }
 
         // No IsFocused test: the editor never takes the focus itself (its dialog hands it the keys), and its own
