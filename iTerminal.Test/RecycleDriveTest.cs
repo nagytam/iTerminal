@@ -39,6 +39,15 @@ public class RecycleDriveTest
         return drive;
     }
 
+    /// <summary>Shift+F11 on the focused panel, "a": the drive's own order.</summary>
+    private async Task SortAsListedAsync()
+    {
+        await _app.PressAsync("Shift+F11");
+        await _app.Driver.WaitForModalAsync<SortDialog>();
+        await _app.PressAsync("a");
+        await _app.WaitForNoDialogAsync();
+    }
+
     [Timeout(120_000)]
     [TestMethod]
     public async Task CtrlF8_ListsWhatWasDeleted_NewestFirst_AndPressedAgainGoesBack()
@@ -46,6 +55,9 @@ public class RecycleDriveTest
         await StartWithABinAsync();
 
         await OpenBinAsync();
+
+        // The bin's own order is newest first, which a panel shows only once "As listed" is chosen: the default is by name.
+        await SortAsListedAsync();
 
         var screen = await _app.WaitForTextAsync("old report.txt");
         Assert.IsTrue(screen.Contains("Recycle bin"), screen.Dump());

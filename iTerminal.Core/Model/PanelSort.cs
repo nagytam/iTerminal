@@ -21,6 +21,9 @@ public readonly record struct PanelSort(PanelSortMode Mode, bool Descending = fa
 {
     public static PanelSort AsListed { get; } = new(PanelSortMode.AsListed);
 
+    /// <summary>What a panel starts in when nothing is saved for it: by name, ascending.</summary>
+    public static PanelSort Default { get; } = new(PanelSortMode.Name);
+
     public bool IsAsListed => Mode == PanelSortMode.AsListed;
 
     public static string DisplayName(PanelSortMode mode) => mode switch
@@ -39,13 +42,13 @@ public readonly record struct PanelSort(PanelSortMode Mode, bool Descending = fa
     /// <summary>The form kept in the settings: <c>Size,desc</c>.</summary>
     public string Serialize() => $"{Mode}{(Descending ? ",desc" : string.Empty)}";
 
-    /// <summary>Reads <see cref="Serialize"/>'s form; anything else is the drive's own order.</summary>
+    /// <summary>Reads <see cref="Serialize"/>'s form; nothing saved, or anything else, is <see cref="Default"/>.</summary>
     public static PanelSort Parse(string? text)
     {
         var parts = (text ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0 || !Enum.TryParse<PanelSortMode>(parts[0], ignoreCase: true, out var mode) || !Enum.IsDefined(mode))
         {
-            return AsListed;
+            return Default;
         }
 
         return new PanelSort(mode, parts.Length > 1 && parts[1].Equals("desc", StringComparison.OrdinalIgnoreCase));

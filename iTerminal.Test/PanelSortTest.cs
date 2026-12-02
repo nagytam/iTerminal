@@ -70,7 +70,7 @@ public class PanelSortTest
 
         await SortAsync("a");
         await WaitForOrderAsync("notes.md", "readme.txt", "zeta.bin");
-        await _app.WaitForTextGoneAsync("Sort:");
+        await _app.WaitUntilAsync(s => !_app.LeftPanel(s).Any(row => row.Contains("Sort:")), "the left panel's footer to lose its sort");
         await _app.WaitForNoStrayFramesAsync();
     }
 
@@ -99,7 +99,7 @@ public class PanelSortTest
 
         Assert.AreEqual("readme.txt", _app.FocusedEntryName, "the cursor followed the file, not the row number");
         var right = _app.ContentModels.ContentModels.AsSnapshot().First(m => !ReferenceEquals(m, _app.FocusedModel));
-        Assert.AreEqual(PanelSort.AsListed, ((ISortableContentModel)right).Sort);
+        Assert.AreEqual(PanelSort.Default, ((ISortableContentModel)right).Sort);
     }
 
     [Timeout(120_000)]
@@ -149,6 +149,7 @@ public class PanelSortTest
     public async Task CtrlShiftUStartsANameSortAndThenFlipsIt()
     {
         await StartAsync();
+        await SortAsync("a");
         await WaitForOrderAsync("notes.md", "readme.txt", "zeta.bin");
 
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+U"));
