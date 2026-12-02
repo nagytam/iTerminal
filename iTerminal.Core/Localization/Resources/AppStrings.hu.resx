@@ -511,6 +511,27 @@
   <data name="Bluetooth.Column.State" xml:space="preserve">
     <value>Állapot</value>
   </data>
+  <data name="BottomBar.AiBar" xml:space="preserve">
+    <value>AI-sáv</value>
+  </data>
+  <data name="BottomBar.CloseShell" xml:space="preserve">
+    <value>Shell {0} bezárása: {1}</value>
+  </data>
+  <data name="BottomBar.CommandLine" xml:space="preserve">
+    <value>Parancssor</value>
+  </data>
+  <data name="BottomBar.FullScreenLog" xml:space="preserve">
+    <value>Parancsnapló teljes képernyőn</value>
+  </data>
+  <data name="BottomBar.NewShell" xml:space="preserve">
+    <value>Új shell</value>
+  </data>
+  <data name="BottomBar.NewShellWith" xml:space="preserve">
+    <value>Új: {0}</value>
+  </data>
+  <data name="BottomBar.Shell" xml:space="preserve">
+    <value>Shell {0}: {1}</value>
+  </data>
   <data name="Button.AddToFavourites" xml:space="preserve">
     <value>Hozzáadás a kedvencekhez</value>
   </data>
@@ -1067,6 +1088,9 @@
   <data name="CmdDesc.94cb2b96" xml:space="preserve">
     <value>A rejtett fájlokat és mappákat megjeleníti vagy elrejti mindkét panelben.</value>
   </data>
+  <data name="CmdDesc.94d98e0c" xml:space="preserve">
+    <value>Válaszd ki, mi töltse ki a paneleken alatti alsó sávot: az AI-sáv, a parancssor, egy shell vagy új shell, vagy a parancsnapló teljes képernyőn.</value>
+  </data>
   <data name="CmdDesc.94ee3b92" xml:space="preserve">
     <value>Megmutatja, hová ment a hely e mappa alatt: minden szint méret szerint, oszlopokkal.</value>
   </data>
@@ -1329,6 +1353,9 @@
   </data>
   <data name="CmdTitle.0c1f9f7d" xml:space="preserve">
     <value>Bizonyítéknapló</value>
+  </data>
+  <data name="CmdTitle.0d777d52" xml:space="preserve">
+    <value>Terminál váltása</value>
   </data>
   <data name="CmdTitle.0e916101" xml:space="preserve">
     <value>Frissítés</value>
@@ -3679,6 +3706,9 @@
   <data name="DialogHint.CloseAskLater" xml:space="preserve">
     <value>Bezárás, később újra rákérdez</value>
   </data>
+  <data name="DialogHint.CloseEndedShell" xml:space="preserve">
+    <value>A leállt shell bezárása</value>
+  </data>
   <data name="DialogHint.CloseReport" xml:space="preserve">
     <value>A jelentés bezárása</value>
   </data>
@@ -4639,6 +4669,9 @@
   <data name="DialogHint.SwitchSection" xml:space="preserve">
     <value>Szakasz váltása</value>
   </data>
+  <data name="DialogHint.SwitchShell" xml:space="preserve">
+    <value>Váltás a shellek között</value>
+  </data>
   <data name="DialogHint.SwitchToWorkspace" xml:space="preserve">
     <value>Váltás a kiválasztott munkaterületre</value>
   </data>
@@ -5119,8 +5152,14 @@
   <data name="EmbeddedTerminal.Exited" xml:space="preserve">
     <value>[A parancssori héj a(z) {0} kóddal lépett ki. Új indításhoz nyomja meg az Entert.]</value>
   </data>
+  <data name="EmbeddedTerminal.NoShell" xml:space="preserve">
+    <value>[Nincs megnyitott shell. Enter: új indítása.]</value>
+  </data>
   <data name="EmbeddedTerminal.NotAvailable" xml:space="preserve">
     <value>A beágyazott terminál ezen a platformon még nem érhető el.</value>
+  </data>
+  <data name="EmbeddedTerminal.TabEnded" xml:space="preserve">
+    <value>(leállt)</value>
   </data>
   <data name="Empty.BluetoothDevices" xml:space="preserve">
     <value>Nincs ismert Bluetooth-eszköz. A közeli eszközök kereséséhez nyomja meg az S billentyűt.</value>

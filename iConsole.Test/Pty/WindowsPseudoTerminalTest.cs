@@ -92,4 +92,13 @@ public class WindowsPseudoTerminalTest
         Assert.AreEqual("cmd.exe /c echo hi", WindowsPseudoTerminal.CommandLine("cmd.exe", ["/c", "echo", "hi"]));
         Assert.AreEqual("\"C:\\Program Files\\x.exe\" \"a b\" \"say \\\"x\\\"\"", WindowsPseudoTerminal.CommandLine("C:\\Program Files\\x.exe", ["a b", "say \"x\""]));
     }
+
+    [TestMethod]
+    public void CommandLine_KeepsTheClosingQuoteAfterATrailingBackslash()
+    {
+        // "my dir\" must read back as one argument "my dir\": the backslash before the closing quote is doubled.
+        Assert.AreEqual("x.exe \"my dir\\\\\"", WindowsPseudoTerminal.CommandLine("x.exe", ["my dir\\"]));
+        // A backslash before a quote inside the argument doubles too, and the quote itself is escaped.
+        Assert.AreEqual("x.exe \"a\\\\\\\"b c\"", WindowsPseudoTerminal.CommandLine("x.exe", ["a\\\"b c"]));
+    }
 }

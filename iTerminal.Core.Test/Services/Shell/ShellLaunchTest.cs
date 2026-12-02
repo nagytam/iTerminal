@@ -154,4 +154,47 @@ public class ShellLaunchTest
         models.Setup(m => m.GetFocusedModel()).Returns(model);
         return new InteractiveShellCommand(models.Object, Mock.Of<IInteractiveShellService>(), new SettingsService());
     }
+
+    [TestMethod]
+    public void WithShell_RunsThatProgramInTheSameLocalFolder()
+    {
+        var launch = ShellLaunch.Local("/srv/data");
+
+        var switched = launch.WithShell(new ShellChoice("PowerShell", "/opt/pwsh", ["-NoLogo"]));
+
+        Assert.IsNotNull(switched);
+        Assert.AreEqual("/opt/pwsh", switched.FileName);
+        CollectionAssert.AreEqual(new[] { "-NoLogo" }, switched.Arguments.ToArray());
+        Assert.AreEqual("/srv/data", switched.WorkingDirectory);
+        Assert.AreEqual(launch.Location, switched.Location);
+    }
+
+    [TestMethod]
+    public void WithShell_IsNullForAPlaceThatHasItsOwnShell()
+    {
+        var container = ShellLaunch.Docker("web", "/etc");
+        var host = ShellLaunch.Ssh(null, "example.test", "/home");
+
+        Assert.IsNull(container.WithShell(new ShellChoice("sh", "/bin/sh", [])));
+        Assert.IsNull(host.WithShell(new ShellChoice("sh", "/bin/sh", [])));
+    }
+
+    [TestMethod]
+    public void InstalledLocalShells_ListsEachExistingProgramOnce()
+    {
+        var shells = ShellLaunch.InstalledLocalShells();
+
+        CollectionAssert.AllItemsAreUnique(shells.Select(s => s.FileName).ToList());
+        Assert.IsTrue(shells.All(s => File.Exists(s.FileName)), "every listed shell is a file that exists");
+        Assert.IsTrue(shells.All(s => !string.IsNullOrWhiteSpace(s.Name)));
+    }
+
+    [TestMethod]
+    public void DisplayName_SpellsPowerShellAndWslAsPeopleWriteThem()
+    {
+        Assert.AreEqual("PowerShell", ShellLaunch.DisplayNameOf(@"C:\Program Files\PowerShell\7\pwsh.exe"));
+        Assert.AreEqual("Windows PowerShell", ShellLaunch.DisplayNameOf(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"));
+        Assert.AreEqual("WSL", ShellLaunch.DisplayNameOf(@"C:\Windows\System32\wsl.exe"));
+        Assert.AreEqual("bash", ShellLaunch.DisplayNameOf("/usr/bin/bash"));
+    }
 }

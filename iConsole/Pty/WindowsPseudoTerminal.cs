@@ -285,13 +285,39 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
         return builder.ToString();
     }
 
+    /// <summary>
+    /// Quotes an argument the way the C runtime reads it back: a run of backslashes is doubled when it comes before a quote or the
+    /// closing quote, so a path ending in a backslash ("C:\my dir\") keeps its closing quote.
+    /// </summary>
     private static string Quote(string argument)
     {
         if (argument.Length > 0 && argument.IndexOfAny([' ', '\t', '"']) < 0)
         {
             return argument;
         }
-        return "\"" + argument.Replace("\"", "\\\"") + "\"";
+
+        var quoted = new StringBuilder("\"");
+        var backslashes = 0;
+        foreach (var character in argument)
+        {
+            if (character == '\\')
+            {
+                backslashes++;
+                continue;
+            }
+
+            if (character == '"')
+            {
+                quoted.Append('\\', backslashes * 2 + 1).Append('"');
+            }
+            else
+            {
+                quoted.Append('\\', backslashes).Append(character);
+            }
+            backslashes = 0;
+        }
+
+        return quoted.Append('\\', backslashes * 2).Append('"').ToString();
     }
 
     /// <summary>The inherited environment with the changes applied, as the sorted block Windows expects; null when nothing changes.</summary>

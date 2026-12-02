@@ -59,6 +59,76 @@ public sealed record ShellLaunch(string FileName, IReadOnlyList<string> Argument
     }
 
     /// <summary>
+    /// The same local place run by another program: <paramref name="choice"/>'s, in this launch's folder. Null for a launch that
+    /// runs somewhere else (a container, a remote host), because its shell is the one the place has.
+    /// </summary>
+    public ShellLaunch? WithShell(ShellChoice choice)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        return WorkingDirectory is null
+            ? null
+            : this with { FileName = choice.FileName, Arguments = choice.Arguments, Banner = null };
+    }
+
+    /// <summary>
+    /// The shells installed on this machine that a pane can start, each once and in a fixed order: on Windows PowerShell 7,
+    /// Windows PowerShell, cmd and WSL; elsewhere the user's <c>$SHELL</c>, then bash, zsh, fish, sh and PowerShell 7.
+    /// </summary>
+    public static IReadOnlyList<ShellChoice> InstalledLocalShells()
+    {
+        var choices = new List<ShellChoice>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void Add(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+            var full = Path.GetFullPath(path);
+            if (!seen.Add(full)) return;
+            choices.Add(new ShellChoice(DisplayNameOf(full), full, ArgumentsFor(full)));
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            Add(FindOnPath("pwsh.exe"));
+            Add(FindOnPath("powershell.exe"));
+            Add(Environment.GetEnvironmentVariable("ComSpec") ?? FindOnPath("cmd.exe"));
+            Add(FindOnPath("wsl.exe"));
+        }
+        else
+        {
+            Add(Environment.GetEnvironmentVariable("SHELL"));
+            foreach (var name in new[] { "bash", "zsh", "fish", "sh", "pwsh" })
+            {
+                Add(FindOnPath(name));
+            }
+        }
+
+        return choices;
+    }
+
+    /// <summary>The name a shell is listed under: the program's own, with PowerShell and WSL spelt as people write them.</summary>
+    internal static string DisplayNameOf(string path) =>
+        ProgramName(path) switch
+        {
+            "pwsh" => "PowerShell",
+            "powershell" => "Windows PowerShell",
+            "cmd" => "cmd",
+            "wsl" => "WSL",
+            var other => other,
+        };
+
+    /// <summary>PowerShell starts quietly with <c>-NoLogo</c>; every other shell starts with none.</summary>
+    private static IReadOnlyList<string> ArgumentsFor(string path) =>
+        ProgramName(path) is "pwsh" or "powershell" ? ["-NoLogo"] : [];
+
+    /// <summary>The program's file name without its folder or extension, in lower case, for a Windows or a Unix path alike.</summary>
+    private static string ProgramName(string path)
+    {
+        var file = path[(path.LastIndexOfAny(['\\', '/']) + 1)..];
+        return Path.GetFileNameWithoutExtension(file).ToLowerInvariant();
+    }
+
+    /// <summary>
     /// A shell inside a running container, in <paramref name="path"/>: bash when the image has it,
     /// sh when it does not (Alpine and distroless-ish images have only BusyBox). <c>-it</c> is what
     /// gives the shell a terminal and its prompt; the drive's own commands run without it.
@@ -105,6 +175,9 @@ public sealed record ShellLaunch(string FileName, IReadOnlyList<string> Argument
         return null;
     }
 }
+
+/// <summary>A shell a pane can start on this machine: its name in the list, the program and its arguments.</summary>
+public sealed record ShellChoice(string Name, string FileName, IReadOnlyList<string> Arguments);
 
 /// <summary>
 /// A panel that knows where Ctrl+O's shell belongs when it is the focused one: its folder on the
