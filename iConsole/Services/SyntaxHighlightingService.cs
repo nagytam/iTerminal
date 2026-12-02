@@ -71,6 +71,10 @@ public sealed class SyntaxHighlightingService : ISyntaxHighlightingService
         ["freepascal"] = ".pas", ["object pascal"] = ".dpr", ["objectpascal"] = ".dpr",
         ["tsql"] = ".tsql", ["mssql"] = ".tsql", ["pl/sql"] = ".plsql", ["plsql"] = ".plsql", ["oracle"] = ".plsql",
         ["postgres"] = ".pgsql", ["postgresql"] = ".pgsql", ["pgsql"] = ".pgsql", ["mariadb"] = ".mysql",
+        ["common lisp"] = ".lisp", ["commonlisp"] = ".lisp", ["elisp"] = ".el", ["emacs lisp"] = ".el", ["emacs-lisp"] = ".el",
+        ["scheme"] = ".scm", ["swi-prolog"] = ".pro", ["swipl"] = ".pro", ["gnu prolog"] = ".pro",
+        ["qbasic"] = ".bas", ["gw-basic"] = ".bas", ["gwbasic"] = ".bas", ["freebasic"] = ".bas",
+        ["modula-2"] = ".m2", ["modula2"] = ".m2", ["modula"] = ".m2", ["m2"] = ".m2", ["ada95"] = ".adb", ["ada2012"] = ".adb",
     };
 
     private readonly Lock _gate = new();
