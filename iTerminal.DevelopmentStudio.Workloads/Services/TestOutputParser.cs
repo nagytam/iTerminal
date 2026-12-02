@@ -12,6 +12,9 @@ public sealed record TestTotals(int Passed, int Failed, int Skipped)
     public int Total => Passed + Failed + Skipped;
 }
 
+/// <summary>The outcome of one test a run printed a line for: passed, failed, or ignored (skipped).</summary>
+public enum TestCaseOutcome { Passed, Failed, Ignored }
+
 /// <summary>
 /// Reads the summary of a test run from its output: VSTest (<c>dotnet test</c>), pytest, Pester and cargo (<c>cargo test</c>).
 /// Only summary lines are matched, so a test's own printed text does not count.
@@ -22,8 +25,8 @@ public static partial class TestOutputParser
     [GeneratedRegex(@"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored")]
     private static partial Regex CargoSummary();
 
-    // cargo test prints one line per test that ran: "test module::name ... ok" or "... FAILED". An ignored test prints "... ignored", which is no case.
-    [GeneratedRegex(@"^test (.+?) \.\.\. (ok|FAILED)$")]
+    // cargo test prints one line per test that ran: "test module::name ... ok", "... FAILED" or "... ignored".
+    [GeneratedRegex(@"^test (.+?) \.\.\. (ok|FAILED|ignored)$")]
     private static partial Regex CargoCase();
 
     // VSTest: "Passed!  - Failed: 0, Passed: 42, Skipped: 0, Total: 42, Duration: 1 s - Foo.dll"
@@ -41,9 +44,9 @@ public static partial class TestOutputParser
     [GeneratedRegex(@"(\d+) (passed|failed|skipped|error|errors|xfailed|xpassed)")]
     private static partial Regex PytestCount();
 
-    // VSTest's normal verbosity prints one line per test: "  Passed Name [5 ms]" or "  Failed Name [12 ms]" (the duration is optional).
+    // VSTest's normal verbosity prints one line per test: "  Passed Name [5 ms]", "  Failed Name [12 ms]" or "  Skipped Name" (the duration is optional).
     // The summary line starts with "Passed!" or "Failed!", so the space after the word keeps it out.
-    [GeneratedRegex(@"^(Passed|Failed) (.+?)\s*(?:\[[^\]]*\])?$")]
+    [GeneratedRegex(@"^(Passed|Failed|Skipped) (.+?)\s*(?:\[[^\]]*\])?$")]
     private static partial Regex VsTestCase();
 
     /// <summary>
@@ -52,24 +55,52 @@ public static partial class TestOutputParser
     public static bool IsVsTestSummary(string line) => VsTestSummary().IsMatch(line.Trim());
 
     /// <summary>
-    /// The outcome of each test a run printed a line for (VSTest or cargo): <c>true</c> when it passed, <c>false</c> when it failed.
-    /// A skipped test has no line here, so it is not in the result. Only lines printed at normal verbosity carry the names.
+    /// The outcome of each test a run printed a line for (VSTest or cargo): passed, failed, or ignored (a skipped test). Only lines
+    /// printed at normal verbosity carry the names.
     /// </summary>
-    public static IReadOnlyDictionary<string, bool> ParseCases(IEnumerable<string> output)
+    public static IReadOnlyDictionary<string, TestCaseOutcome> ParseOutcomes(IEnumerable<string> output)
     {
-        var cases = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var cases = new Dictionary<string, TestCaseOutcome>(StringComparer.Ordinal);
         foreach (string line in output)
         {
             string trimmed = line.Trim();
             var match = VsTestCase().Match(trimmed);
             if (match.Success)
             {
-                cases[match.Groups[2].Value] = match.Groups[1].Value == "Passed";
+                cases[match.Groups[2].Value] = match.Groups[1].Value switch
+                {
+                    "Passed" => TestCaseOutcome.Passed,
+                    "Failed" => TestCaseOutcome.Failed,
+                    _ => TestCaseOutcome.Ignored,
+                };
                 continue;
             }
 
             var cargo = CargoCase().Match(trimmed);
-            if (cargo.Success) cases[cargo.Groups[1].Value] = cargo.Groups[2].Value == "ok";
+            if (cargo.Success)
+            {
+                cases[cargo.Groups[1].Value] = cargo.Groups[2].Value switch
+                {
+                    "ok" => TestCaseOutcome.Passed,
+                    "FAILED" => TestCaseOutcome.Failed,
+                    _ => TestCaseOutcome.Ignored,
+                };
+            }
+        }
+
+        return cases;
+    }
+
+    /// <summary>
+    /// The outcome of each test a run printed a line for, passed or failed only: an ignored test is left out. See
+    /// <see cref="ParseOutcomes"/> for all of them.
+    /// </summary>
+    public static IReadOnlyDictionary<string, bool> ParseCases(IEnumerable<string> output)
+    {
+        var cases = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var (name, outcome) in ParseOutcomes(output))
+        {
+            if (outcome != TestCaseOutcome.Ignored) cases[name] = outcome == TestCaseOutcome.Passed;
         }
 
         return cases;

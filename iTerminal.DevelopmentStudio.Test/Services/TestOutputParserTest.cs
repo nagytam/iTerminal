@@ -102,6 +102,23 @@ public class TestOutputParserTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void ReadsTheIgnoredTestsAsIgnoredOutcomes()
+    {
+        var outcomes = TestOutputParser.ParseOutcomes([
+            "  Passed Login.WorksWithAValidPassword [5 ms]",
+            "  Failed Login.RejectsAnEmptyName [< 1 ms]",
+            "  Skipped Login.Pending",
+            "test parse::slow ... ignored",
+        ]);
+
+        Assert.AreEqual(TestCaseOutcome.Passed, outcomes["Login.WorksWithAValidPassword"]);
+        Assert.AreEqual(TestCaseOutcome.Failed, outcomes["Login.RejectsAnEmptyName"]);
+        Assert.AreEqual(TestCaseOutcome.Ignored, outcomes["Login.Pending"], "a VSTest skipped line is an ignored test");
+        Assert.AreEqual(TestCaseOutcome.Ignored, outcomes["parse::slow"], "a cargo ignored line is an ignored test");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void ASummaryLineMarksOneFinishedVsTestProject()
     {
         Assert.IsTrue(TestOutputParser.IsVsTestSummary("Passed!  - Failed: 0, Passed: 2, Skipped: 0, Total: 2, Duration: 1 s - App.Test.dll"));

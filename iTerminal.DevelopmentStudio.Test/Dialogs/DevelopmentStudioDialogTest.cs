@@ -1526,8 +1526,19 @@ public class DevelopmentStudioDialogTest
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
 
-        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Adds", "the discovered tests are listed in the Test Explorer once the project is expanded");
-        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Subtracts");
+        // The names form a tree: the namespace is listed first, and each level opens on its own.
+        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        ▸ App", "the namespace is listed under the project once it is expanded");
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("Adds", StringComparison.Ordinal)), "the tests stay under their collapsed namespace");
+
+        await DownAndExpandAsync(harness.Dialog);
+        await DownAndExpandAsync(harness.Dialog);
+        await DownAndExpandAsync(harness.Dialog);
+
+        var rows = harness.Dialog.ExplorerRows.ToList();
+        CollectionAssert.Contains(rows, "          ▾ Test", "the namespace's next segment is nested under it, and open");
+        CollectionAssert.Contains(rows, "            ▾ SumTests", "the class is nested under its namespace");
+        CollectionAssert.Contains(rows, "                Adds", "the tests are listed under their class");
+        CollectionAssert.Contains(rows, "                Subtracts");
     }
 
     [Timeout(60_000)]
@@ -1540,11 +1551,11 @@ public class DevelopmentStudioDialogTest
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
         Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▸') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "a test project the background run has listed starts collapsed");
-        Assert.IsFalse(harness.Dialog.ExplorerRows.Contains("        App.Test.SumTests.Adds"), "the background run does not expand the project");
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("Adds", StringComparison.Ordinal)), "the background run does not expand the project");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.LeftArrow));
-        Assert.IsFalse(harness.Dialog.ExplorerRows.Contains("        App.Test.SumTests.Adds"), "Left collapses the project again");
+        Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("Adds", StringComparison.Ordinal)), "Left collapses the project again");
     }
 
     [Timeout(60_000)]
@@ -1557,7 +1568,7 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
-        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        App.Test.SumTests.Adds", "the saved expansion is read, and the run keeps it");
+        CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        ▸ App", "the saved expansion is read, and the run keeps it");
         Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▾') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "the project is drawn expanded after the run");
     }
 
@@ -1578,7 +1589,7 @@ public class DevelopmentStudioDialogTest
         await WaitIdleAsync(harness.Dialog);
 
         Assert.AreEqual(DevelopmentStudioDialog.BackgroundPhase.Testing, harness.Dialog.Background, "the run has not ended");
-        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.First(), "5/5", "the test project's step is counted as it finishes");
+        StringAssert.Contains(harness.Dialog.ExplorerHeaderLines.First(), "5/5", "the test project's step is counted as it finishes");
         AssertScreenContains(Render(harness.Dialog), "2 passed, 0 failed", "the Tests indicator counts the passes while the run goes");
     }
 
@@ -1599,11 +1610,59 @@ public class DevelopmentStudioDialogTest
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
+        await DownAndExpandAsync(harness.Dialog);
+        await DownAndExpandAsync(harness.Dialog);
+        await DownAndExpandAsync(harness.Dialog);
 
         var rows = harness.Dialog.ExplorerRows.ToList();
         var tints = harness.Dialog.ExplorerTints.ToList();
-        Assert.AreEqual(Color.Green, tints[rows.IndexOf("        App.Test.SumTests.Adds")], "a passing test is green");
-        Assert.AreEqual(Color.Red, tints[rows.IndexOf("        App.Test.SumTests.Subtracts")], "a failing test is red");
+        Assert.AreEqual(Color.Green, tints[rows.IndexOf("                Adds")], "a passing test is green");
+        Assert.AreEqual(Color.Red, tints[rows.IndexOf("                Subtracts")], "a failing test is red");
+        Assert.AreEqual(Color.Red, tints[rows.IndexOf("            ▾ SumTests")], "a class with a failing test is red");
+    }
+
+    /// <summary>Moves the cursor down one row and expands the row it lands on, as the user does to open a level of the test tree.</summary>
+    private static async Task DownAndExpandAsync(DevelopmentStudioDialog dialog)
+    {
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ASolutionRowCountsItsPassedAndIgnoredTestsOutOfAllListed()
+    {
+        // Three tests are listed: one passes, one is ignored (a skipped line), one fails. X/Y is (passed + ignored) / listed.
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--list-tests")
+                ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts", "    App.Test.SumTests.Divides"]
+                : command.Arguments.Contains("test")
+                    ? ["  Passed App.Test.SumTests.Adds [1 ms]", "  Failed App.Test.SumTests.Subtracts [2 ms]", "  Skipped App.Test.SumTests.Divides", "Failed!  - Failed: 1, Passed: 1, Skipped: 1, Total: 3, Duration: 1 s - App.Test.dll"]
+                    : [],
+        };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains("Solution  App  tests 2/3", StringComparison.Ordinal)), "the solution row says how many of its tests passed or were ignored");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheProgressBarSitsUnderTheExplorersBandNotBelowItsList()
+    {
+        var runner = new FakeProcessRunner { HoldUntilCancelled = true };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => runner.Commands.Count == 1, "the background restore to start");
+        await WaitIdleAsync(harness.Dialog);
+
+        var screen = Render(harness.Dialog);
+        int band = Locate(screen, "Solution Explorer").Row;
+        int bar = Locate(screen, "░").Row;
+        int solution = Locate(screen, "Solution  App").Row;
+        Assert.AreEqual(band + 1, bar, "the progress bar is the first line under the Explorer's band");
+        Assert.IsTrue(bar < solution, "the progress bar is above the list of the Explorer");
     }
 
     [Timeout(60_000)]
@@ -1614,7 +1673,7 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
         await WaitIdleAsync(harness.Dialog);
 
-        var footer = harness.Dialog.ExplorerFooterLines.ToList();
+        var footer = harness.Dialog.ExplorerHeaderLines.ToList();
         Assert.AreEqual(1, footer.Count, "the finished run leaves its outcome on one line");
         StringAssert.Contains(footer[0], "Background tests:", "the outcome names the run");
         Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains('█') || row.Contains('░')), "the progress is not one of the rows that scroll");
@@ -1630,7 +1689,7 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 1, "the background restore to fail");
         await WaitIdleAsync(harness.Dialog);
 
-        StringAssert.Contains(harness.Dialog.ExplorerFooterLines.Single(), "Background restore failed", "the failure is said where the progress was");
+        StringAssert.Contains(harness.Dialog.ExplorerHeaderLines.Single(), "Background restore failed", "the failure is said where the progress was");
         AssertScreenContains(Render(harness.Dialog), "✗ Restore", "the failed step is marked in the header");
     }
 
@@ -1711,7 +1770,7 @@ public class DevelopmentStudioDialogTest
 
         // The test rows carry no "[    ]" or "[pass]" marker; a result shows as the row's glyph and colour.
         Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("[    ]") || row.Contains("[pass]") || row.Contains("[fail]")), "no test row carries a bracketed result marker");
-        Assert.IsFalse(harness.Dialog.ExplorerFooterLines.Any(line => line.Contains('[') || line.Contains(']')), "the progress bar has no brackets");
+        Assert.IsFalse(harness.Dialog.ExplorerHeaderLines.Any(line => line.Contains('[') || line.Contains(']')), "the progress bar has no brackets");
     }
 
     [Timeout(60_000)]

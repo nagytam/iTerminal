@@ -3013,6 +3013,9 @@
   <data name="DevelopmentStudio.SolutionExplorerHeading" xml:space="preserve">
     <value>Esplora soluzioni</value>
   </data>
+  <data name="DevelopmentStudio.SolutionTests" xml:space="preserve">
+    <value>tesztek {0}/{1}</value>
+  </data>
   <data name="DevelopmentStudio.SourceHeading" xml:space="preserve">
     <value>Sorgente</value>
   </data>
