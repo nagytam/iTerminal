@@ -97,6 +97,21 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The result of the last test run of one test item.</summary>
     private sealed record TestOutcome(bool Passed, TestTotals Totals);
 
+    /// <summary>
+    /// A node of a test project's tree in the Test Explorer: a namespace or class segment of the test names, or a test. <see cref="Path"/>
+    /// is the dotted path down to the node, which keys its expansion; <see cref="Test"/> is the full name when the node is a test.
+    /// </summary>
+    private sealed class TestNode(string segment, string path)
+    {
+        public string Segment { get; } = segment;
+
+        public string Path { get; } = path;
+
+        public string? Test { get; set; }
+
+        public SortedDictionary<string, TestNode> Children { get; } = new(StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>What a running step does to an explorer item: its build, its test discovery, or its test run.</summary>
     private enum ItemState { Building, Discovering, Testing }
 
@@ -260,12 +275,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private readonly Dictionary<string, ItemState> _itemStates = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The result of each test of a test project's last run, keyed by the project's path and then by the test's name: true when it
-    /// passed. A test with no result yet is shown as discovered. Guarded by <see cref="_stateLock"/>.
+    /// The result of each test of a test project's last run, keyed by the project's path and then by the test's name: passed,
+    /// failed or ignored. A test with no result yet is shown as discovered. Guarded by <see cref="_stateLock"/>.
     /// </summary>
-    private readonly Dictionary<string, Dictionary<string, bool>> _specOutcomes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Dictionary<string, TestCaseOutcome>> _specOutcomes = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The cells of the progress bar in the Explorer's footer.</summary>
+    /// <summary>The cells of the progress bar in the Explorer's header.</summary>
     private const int ProgressCells = 10;
 
     /// <summary>The steps done of the running build or test, out of its total (0 when none runs), and what the last step was. Guarded by <see cref="_stateLock"/>.</summary>
@@ -453,7 +468,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _panels[StudioPanelKind.Editor] = new StudioPanel(StudioPanelKind.Editor, SourceBody(), SourceHeading, themeService);
         _panels[StudioPanelKind.Explorer] = new StudioPanel(StudioPanelKind.Explorer, _explorerListBox, ExplorerHeading, themeService, _explorerListBox.ScrollableModel)
         {
-            Footer = ExplorerFooter,
+            Header = ExplorerHeader,
         };
         _panels[StudioPanelKind.Output] = new StudioPanel(StudioPanelKind.Output, _outputListBox, () => string.Empty, themeService)
         {
@@ -481,8 +496,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>The colour of each explorer row, in the same order as <see cref="ExplorerRows"/>; null for the plain colour.</summary>
     public IReadOnlyList<Color?> ExplorerTints => _explorerItems.Select(row => row.Tint).ToList();
 
-    /// <summary>The lines under the Explorer's list as they are drawn: the progress of a running build or test, or how the last run ended.</summary>
-    public IReadOnlyList<string> ExplorerFooterLines => ExplorerFooter().Select(line => line.Text).ToList();
+    /// <summary>The lines under the Explorer's band, above its list, as they are drawn: the progress of a running build or test, or how the last run ended.</summary>
+    public IReadOnlyList<string> ExplorerHeaderLines => ExplorerHeader().Select(line => line.Text).ToList();
 
     /// <summary>The lines of the editor as they are drawn, in order (the gutter included).</summary>
     public IReadOnlyList<string> EditorLines => [.. _editor.TextModel.Lines.AsSnapshot()];
@@ -1238,12 +1253,8 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     Mark: status.Mark, ExpandKey: expandable ? key : null));
                 if (!expanded) continue;
 
-                // The names are under their item; a row with no item is not selectable.
-                foreach (string name in names)
-                {
-                    ItemStatus nameStatus = SpecStatus(item, name);
-                    rows.Add(new ExplorerRow("        " + name, null, nameStatus.Tint, Mark: nameStatus.Mark));
-                }
+                // The names are under their item, as a tree of namespaces and classes; a row with no item is not selectable.
+                AddTestNodes(rows, item, BuildTestTree(names), 1);
             }
         }
 
@@ -1252,7 +1263,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             rows.Add(new ExplorerRow(UiText.Get("DevelopmentStudio.EmptyExplorer", "(nothing here)"), null, null));
         }
 
-        // The progress of a running build or test is pinned under the list (the panel's footer), not listed among the rows.
+        // The progress of a running build or test is pinned above the list (the panel's header), not listed among the rows.
         _explorerItems.ReplaceAll(rows);
         _explorerListBox.UpdateModel();
         ApplyPendingSelection();
@@ -1439,6 +1450,79 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
+    /// Adds the nodes of one level of a test project's tree in the Test Explorer: a namespace or a class expands to the nodes under
+    /// it, and a test is a row of its own. Each node's state is the state of the tests under it.
+    /// </summary>
+    private void AddTestNodes(List<ExplorerRow> rows, DevelopmentProject item, IEnumerable<TestNode> nodes, int depth)
+    {
+        string indent = new(' ', 6 + depth * 2);
+        foreach (var node in nodes)
+        {
+            bool expandable = node.Children.Count > 0;
+            string key = TestNodeExpandKey(item, node);
+            bool expanded = expandable && _expandedFolders.Contains(key);
+            var tests = new List<string>();
+            CollectTests(node, tests);
+            ItemStatus status = TestsStatus(item, tests);
+            rows.Add(new ExplorerRow($"{indent}{ExpandMarker(expandable, expanded)}{node.Segment}", null, status.Tint, Mark: status.Mark,
+                ExpandKey: expandable ? key : null));
+            if (expanded) AddTestNodes(rows, item, node.Children.Values, depth + 1);
+        }
+    }
+
+    /// <summary>The key of a test-tree node's expansion, which is the project's expansion key with the node's dotted path after it.</summary>
+    private static string TestNodeExpandKey(DevelopmentProject item, TestNode node) => TestsExpandKey(item) + "|" + node.Path;
+
+    /// <summary>Every test name under a tree node, the node's own name included.</summary>
+    private static void CollectTests(TestNode node, List<string> into)
+    {
+        if (node.Test is { } test) into.Add(test);
+        foreach (var child in node.Children.Values) CollectTests(child, into);
+    }
+
+    /// <summary>
+    /// The segments of a test's name: its namespace and class, then the test's own name. The names are dotted (VSTest) or joined
+    /// by <c>::</c> (cargo); a parameter list, such as a theory's arguments, stays on the test's own segment.
+    /// </summary>
+    private static IReadOnlyList<string> TestSegments(string name)
+    {
+        int parameters = name.IndexOf('(');
+        string head = parameters < 0 ? name : name[..parameters];
+        string tail = parameters < 0 ? string.Empty : name[parameters..];
+        var segments = head.Split(['.', ':'], StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (segments.Count == 0) return [name];
+        segments[^1] += tail;
+        return segments;
+    }
+
+    /// <summary>The test names as a tree of namespaces and classes, in alphabetical order at each level.</summary>
+    private static List<TestNode> BuildTestTree(IEnumerable<string> names)
+    {
+        var roots = new SortedDictionary<string, TestNode>(StringComparer.OrdinalIgnoreCase);
+        foreach (string name in names)
+        {
+            var level = roots;
+            TestNode? node = null;
+            string path = string.Empty;
+            foreach (string segment in TestSegments(name))
+            {
+                path = path.Length == 0 ? segment : path + "." + segment;
+                if (!level.TryGetValue(segment, out node))
+                {
+                    node = new TestNode(segment, path);
+                    level[segment] = node;
+                }
+
+                level = node.Children;
+            }
+
+            if (node is not null) node.Test = name;
+        }
+
+        return [.. roots.Values];
+    }
+
+    /// <summary>
     /// The key of a test project's expansion in the Test Explorer. It has its own prefix, so expanding a project here does not
     /// expand the same project in the Solution Explorer, which keys its rows by the project's path.
     /// </summary>
@@ -1485,14 +1569,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         OpenSource(row.FilePath, row.Line);
     }
 
-    /// <summary>The name of an item's row: its language, and the tags for a test and for the Main program.</summary>
+    /// <summary>The name of an item's row: its language, and the tags for a test and for the Main program. A solution's row also carries its test summary.</summary>
     private string ItemRowName(DevelopmentProject item)
     {
         string test = item.IsTest ? "  [test]" : string.Empty;
         string main = IsMain(item) ? $"  [{UiText.Get("DevelopmentStudio.MainTag", "main")}]" : string.Empty;
         return item.Kind switch
         {
-            DevelopmentProjectKind.Solution => $"Solution  {item.Name}",
+            DevelopmentProjectKind.Solution => $"Solution  {item.Name}{TestSummaryText(item)}",
             DevelopmentProjectKind.DotNetProject => $"{LanguageLabel(item.Language)}  {item.Name}{test}{main}",
             _ => $"{LanguageLabel(item.Language)}  {item.Name}{test}{main}",
         };
@@ -1567,20 +1651,64 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     /// <summary>
     /// The state of a test name under a test project: yellow while the project's tests run, green or red by its last result, and
-    /// dark gray while the name is only discovered and has not run yet (so it does not look like a warning).
+    /// dark gray while the name is only discovered and has not run yet, or was ignored (so it does not look like a warning).
     /// </summary>
-    private ItemStatus SpecStatus(DevelopmentProject item, string name)
+    private ItemStatus SpecStatus(DevelopmentProject item, string name) => TestsStatus(item, [name]);
+
+    /// <summary>
+    /// The state of a group of tests under one tree node: yellow while the project's tests run, red when one failed, green when
+    /// every test ran and none failed (an ignored test does not count against it) and at least one passed, and dark gray otherwise.
+    /// </summary>
+    private ItemStatus TestsStatus(DevelopmentProject item, IReadOnlyList<string> names)
     {
         lock (_stateLock)
         {
             if (_itemStates.TryGetValue(item.Path, out var state) && state == ItemState.Testing) return RunningStatus;
-            if (_specOutcomes.TryGetValue(item.Path, out var outcomes) && outcomes.TryGetValue(name, out bool passed))
+            _specOutcomes.TryGetValue(item.Path, out var outcomes);
+            bool anyPassed = false;
+            bool allRan = names.Count > 0;
+            foreach (string name in names)
             {
-                return passed ? PassedStatus : FailedStatus;
+                if (outcomes is not null && outcomes.TryGetValue(name, out var outcome))
+                {
+                    if (outcome == TestCaseOutcome.Failed) return FailedStatus;
+                    if (outcome == TestCaseOutcome.Passed) anyPassed = true;
+                }
+                else
+                {
+                    allRan = false;
+                }
             }
+
+            if (anyPassed && allRan) return PassedStatus;
         }
 
         return new ItemStatus(Color.DarkGray, string.Empty);
+    }
+
+    /// <summary>
+    /// The test summary of a solution, shown on its row as X/Y: X is the tests that passed or were ignored in the last run, and Y is
+    /// the tests the discovery listed for the solution's test projects. Empty when no test is listed.
+    /// </summary>
+    private string TestSummaryText(DevelopmentProject solution)
+    {
+        int passedOrIgnored = 0;
+        int total = 0;
+        lock (_stateLock)
+        {
+            foreach (var project in TestProjectsOf([solution]))
+            {
+                if (!_discoveredTests.TryGetValue(project.Path, out var names)) continue;
+                _specOutcomes.TryGetValue(project.Path, out var outcomes);
+                total += names.Count;
+                foreach (string name in names)
+                {
+                    if (outcomes is not null && outcomes.TryGetValue(name, out var outcome) && outcome != TestCaseOutcome.Failed) passedOrIgnored++;
+                }
+            }
+        }
+
+        return total == 0 ? string.Empty : "  " + string.Format(UiText.Get("DevelopmentStudio.SolutionTests", "tests {0}/{1}"), passedOrIgnored, total);
     }
 
     /// <summary>The items a build of <paramref name="target"/> covers: the target, and for a solution the .NET projects it lists.</summary>
@@ -1623,17 +1751,17 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// </summary>
     private void RecordSpecOutcomes(IEnumerable<DevelopmentProject> testProjects, IEnumerable<string> output)
     {
-        var cases = TestOutputParser.ParseCases(output);
+        var cases = TestOutputParser.ParseOutcomes(output);
         lock (_stateLock)
         {
             foreach (var project in testProjects)
             {
-                var outcomes = new Dictionary<string, bool>(StringComparer.Ordinal);
+                var outcomes = new Dictionary<string, TestCaseOutcome>(StringComparer.Ordinal);
                 if (_discoveredTests.TryGetValue(project.Path, out var names))
                 {
                     foreach (string name in names)
                     {
-                        if (cases.TryGetValue(name, out bool passed)) outcomes[name] = passed;
+                        if (cases.TryGetValue(name, out var outcome)) outcomes[name] = outcome;
                     }
                 }
 
@@ -1645,11 +1773,11 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// The Explorer's footer. While a build or test runs: a bar of the steps done, the count, the elapsed time, and the step under
+    /// The Explorer's header, under its band. While a build or test runs: a bar of the steps done, the count, the elapsed time, and the step under
     /// way on the line below. After a background run: its outcome, in green or red, until the next run starts. Otherwise none.
-    /// The footer is read on every draw, so the elapsed time moves with the dialog's redraw.
+    /// The header is read on every draw, so the elapsed time moves with the dialog's redraw.
     /// </summary>
-    private IReadOnlyList<(string Text, Color? Color)> ExplorerFooter()
+    private IReadOnlyList<(string Text, Color? Color)> ExplorerHeader()
     {
         int done;
         int total;
