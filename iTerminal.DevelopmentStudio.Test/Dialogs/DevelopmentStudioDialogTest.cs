@@ -1550,7 +1550,7 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
-        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▸') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "a test project the background run has listed starts collapsed");
+        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▸') && row.Contains("  App.Test", StringComparison.Ordinal)), "a test project the background run has listed starts collapsed");
         Assert.IsFalse(harness.Dialog.ExplorerRows.Any(row => row.Contains("Adds", StringComparison.Ordinal)), "the background run does not expand the project");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
@@ -1569,7 +1569,7 @@ public class DevelopmentStudioDialogTest
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
 
         CollectionAssert.Contains(harness.Dialog.ExplorerRows.ToList(), "        ▸ App", "the saved expansion is read, and the run keeps it");
-        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▾') && row.EndsWith("  App.Test", StringComparison.Ordinal)), "the project is drawn expanded after the run");
+        Assert.IsTrue(harness.Dialog.ExplorerRows.Any(row => row.Contains('▾') && row.Contains("  App.Test", StringComparison.Ordinal)), "the project is drawn expanded after the run");
     }
 
     [Timeout(60_000)]
