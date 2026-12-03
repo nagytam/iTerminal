@@ -79,14 +79,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private sealed record ItemStatus(Color? Tint, string Mark);
 
     /// <summary>
-    /// The colours and glyphs of the explorer states. Magenta is a build in progress, yellow a discovery or a test run, green and
-    /// red are the results, and no two states share a colour (the header's indicators follow the same palette).
+    /// The colours and glyphs of the explorer states: yellow is anything in progress (a build, a test discovery or a test run),
+    /// green is passed, red is failed, and gray is not built yet. The header's indicators follow the same palette.
     /// </summary>
-    private static readonly ItemStatus BuildingStatus = new(Color.Magenta, "▶ ");
     private static readonly ItemStatus RunningStatus = new(Color.Yellow, "▶ ");
     private static readonly ItemStatus PassedStatus = new(Color.Green, "✓ ");
     private static readonly ItemStatus FailedStatus = new(Color.Red, "✗ ");
-    private static readonly ItemStatus PlainStatus = new(null, string.Empty);
+    private static readonly ItemStatus NotBuiltStatus = new(Color.DarkGray, "○ ");
 
     /// <summary>The width of the glyph column in front of each explorer row. A row with no state keeps it as blanks.</summary>
     private const string EmptyMark = "  ";
@@ -267,6 +266,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
     /// <summary>The test names each item's background discovery listed, keyed by the item's path. Guarded by <see cref="_stateLock"/>.</summary>
     private readonly Dictionary<string, IReadOnlyList<string>> _discoveredTests = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The pass, fail and skip counts of each test project's last run, keyed by the project's path. Guarded by <see cref="_stateLock"/>.</summary>
+    private readonly Dictionary<string, TestTotals> _projectTotals = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Whether each item's last build passed, keyed by the item's path. Guarded by <see cref="_stateLock"/>.</summary>
     private readonly Dictionary<string, bool> _buildOutcomes = new(StringComparer.OrdinalIgnoreCase);
@@ -545,6 +547,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         lock (_stateLock)
         {
             _discoveredTests.Clear();
+            _projectTotals.Clear();
             _buildOutcomes.Clear();
             _itemStates.Clear();
             _specOutcomes.Clear();
@@ -1249,7 +1252,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
                 // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
                 ItemStatus status = StatusOf(item);
-                rows.Add(new ExplorerRow($" {ExpandMarker(expandable, expanded)}{LanguageLabel(item.Language)}  {item.Name}", item, status.Tint,
+                rows.Add(new ExplorerRow($" {ExpandMarker(expandable, expanded)}{LanguageLabel(item.Language)}  {item.Name}{TestCountSuffix(item)}", item, status.Tint,
                     Mark: status.Mark, ExpandKey: expandable ? key : null));
                 if (!expanded) continue;
 
@@ -1312,7 +1315,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         bool expanded = container && _expandedFolders.Contains(item.Path);
         string marker = container ? (expanded ? "▾ " : "▸ ") : "  ";
         ItemStatus status = StatusOf(item);
-        rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + ItemRowName(item), item, status.Tint, Mark: status.Mark));
+        rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + ItemRowName(item) + TestCountSuffix(item), item, status.Tint, Mark: status.Mark));
         if (!expanded) return;
 
         if (item.Kind == DevelopmentProjectKind.Solution)
@@ -1627,26 +1630,51 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// The state of an item's row: magenta while it builds (main's colour, since blue is the explorer's own background), yellow
-    /// while its tests are discovered or run, red when its last build failed, otherwise its test result (green or red), green
-    /// when its build passed. A solution with no result yet keeps its cyan, the colour that names it; any other item is plain.
+    /// The state of an item's row: yellow while it is being built, discovered or tested, red when its last build failed, otherwise its
+    /// forced test result (green or red), green when its build passed, and gray when it has not been built yet.
     /// </summary>
     private ItemStatus StatusOf(DevelopmentProject item)
     {
         bool? built = null;
-        ItemState? state = null;
+        bool running = false;
         lock (_stateLock)
         {
             if (_buildOutcomes.TryGetValue(item.Path, out bool value)) built = value;
-            if (_itemStates.TryGetValue(item.Path, out var running)) state = running;
+            running = _itemStates.ContainsKey(item.Path);
         }
 
-        if (state == ItemState.Building) return BuildingStatus;
-        if (state is not null) return RunningStatus;
+        if (running) return RunningStatus;
         if (built == false) return FailedStatus;
         if (_testOutcomes.TryGetValue(item.Path, out var outcome)) return outcome.Passed ? PassedStatus : FailedStatus;
         if (built == true) return PassedStatus;
-        return item.Kind == DevelopmentProjectKind.Solution ? new ItemStatus(Color.Cyan, string.Empty) : PlainStatus;
+        return NotBuiltStatus;
+    }
+
+    /// <summary>
+    /// Records whether each item a build of <paramref name="target"/> covered passed. The target passes when its exit code is 0. Each
+    /// .NET project passes when no error named a file in its folder and either the build exited 0 or the build reported the project
+    /// built. A forced build that reports nothing passes its projects on its exit code alone.
+    /// </summary>
+    private void RecordBuildOutcomes(DevelopmentProject target, int exitCode, IReadOnlyList<string> builtProjects, IReadOnlyList<string> errorFiles)
+    {
+        var outcomes = new List<(string Path, bool Passed)>();
+        foreach (var item in BuildScope(target))
+        {
+            bool passed = exitCode == 0;
+            if (item.Kind == DevelopmentProjectKind.DotNetProject)
+            {
+                string folder = item.Directory.Replace('\\', '/').TrimEnd('/') + "/";
+                bool errored = errorFiles.Any(file => file.Replace('\\', '/').StartsWith(folder, StringComparison.OrdinalIgnoreCase));
+                passed = !errored && (exitCode == 0 || builtProjects.Contains(item.Name, StringComparer.OrdinalIgnoreCase));
+            }
+
+            outcomes.Add((item.Path, passed));
+        }
+
+        lock (_stateLock)
+        {
+            foreach (var (path, passed) in outcomes) _buildOutcomes[path] = passed;
+        }
     }
 
     /// <summary>
@@ -1733,13 +1761,64 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 if (state is { } value)
                 {
                     _itemStates[item.Path] = value;
-                    if (value == ItemState.Testing) _specOutcomes.Remove(item.Path);
+                    if (value == ItemState.Testing)
+                    {
+                        _specOutcomes.Remove(item.Path);
+                        _projectTotals.Remove(item.Path);
+                    }
                 }
                 else
                 {
                     _itemStates.Remove(item.Path);
                 }
             }
+        }
+
+        _progressStale = true;
+    }
+
+    /// <summary>
+    /// The count a test project's row shows after its name: "(n)" for the tests the discovery found, and once its run has counted
+    /// them "(passed + skipped / total)", which moves as each test project's summary arrives. Empty for any other item.
+    /// </summary>
+    private string TestCountSuffix(DevelopmentProject item)
+    {
+        if (!item.IsTest || item.Kind != DevelopmentProjectKind.DotNetProject) return string.Empty;
+        lock (_stateLock)
+        {
+            if (_projectTotals.TryGetValue(item.Path, out TestTotals totals) && totals.Total > 0)
+            {
+                return string.Format(CultureInfo.InvariantCulture, " ({0}/{1})", totals.Passed + totals.Skipped, totals.Total);
+            }
+
+            if (_discoveredTests.TryGetValue(item.Path, out var names) && names.Count > 0)
+            {
+                return string.Format(CultureInfo.InvariantCulture, " ({0})", names.Count);
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Keeps the pass, fail and skip counts of each test project a run covered, from the summary each project's run prints. The
+    /// summary names its assembly, which is the project's name with <c>.dll</c>, so each summary goes to the project it belongs to.
+    /// </summary>
+    private void RecordProjectTotals(IReadOnlyList<DevelopmentProject> testProjects, IEnumerable<string> output)
+    {
+        var totals = new Dictionary<string, TestTotals>(StringComparer.OrdinalIgnoreCase);
+        foreach (string line in output)
+        {
+            if (!TestOutputParser.IsVsTestSummary(line)) continue;
+            if (testProjects.FirstOrDefault(project => line.Trim().EndsWith(" - " + project.Name + ".dll", StringComparison.OrdinalIgnoreCase)) is not { } owner) continue;
+
+            TestTotals counted = TestOutputParser.Parse([line]);
+            totals[owner.Path] = totals.TryGetValue(owner.Path, out TestTotals known) ? known.Add(counted) : counted;
+        }
+
+        lock (_stateLock)
+        {
+            foreach (var (path, value) in totals) _projectTotals[path] = value;
         }
 
         _progressStale = true;
@@ -2917,10 +2996,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     int exitCode = await _runner.RunAsync(command, AppendOutput, cts.Token);
                     if (exitCode != 0 && firstFailure == 0) firstFailure = exitCode;
                     if (runningState is not null) MarkRunning(runningItems, null);
-                    if (verb == "build")
-                    {
-                        lock (_stateLock) _buildOutcomes[item.Path] = exitCode == 0;
-                    }
+                    if (verb == "build") RecordBuildOutcomes(item, exitCode, [], []);
 
                     StepProgress(string.Format(UiText.Get("DevelopmentStudio.Running", "Running {0} {1}..."), verb, item.Name));
 
@@ -2930,6 +3006,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                         lock (_stateLock) segment = _output.Skip(start).ToList();
                         var totals = TestOutputParser.Parse(segment);
                         RecordSpecOutcomes(TestProjectsOf([item]), segment);
+                        RecordProjectTotals(TestProjectsOf([item]), segment);
                         _testOutcomes[item.Path] = new TestOutcome(exitCode == 0 && totals.Failed == 0, totals);
                         runTotals = runTotals.Add(totals);
                         RebuildExplorer();
