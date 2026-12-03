@@ -409,3 +409,75 @@ Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of
 - Item 8 (attach to a running process): unchanged. `DebugSession.Attach` takes an adapter process that is already running; it is not an attach to a debuggee, and `"attach"` is not sent as a DAP request.
 - Items 1 to 3, 9, 10, 14, 16, 17, 22, 44, 46, 47, 48, 50, 52: unchanged; `hitCondition`, `logMessage`, `frameId` from the top frame only, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `ensurepip`, `requirements.txt`, `RedirectStandardInput` (in the process runner) still find nothing relevant.
 - Survey 1's "Already at or ahead" list says four languages; the studio now has Rust too (`iTerminal.DevelopmentStudio.Workloads.Rust`: cargo, rustc, clippy, llvm-cov, lldb-dap). `CLAUDE.md` already names Rust; the "Already at or ahead" section above is not edited.
+
+#### Survey 6: Visual Studio, Visual Studio Code, Eclipse and PyCharm: variable inspection, Hot Reload, profiling, containers and remote hosts, key bindings
+
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (ms.date shown per row); Visual Studio Code from code.visualstudio.com (pages show 12/2/2026, no product version); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-02 on commit `4af5bc13` of the branch `docs/architecture-review-whole-repository` (the request named `main`; the branch checked out was not `main`, so no new branch was cut and nothing is committed). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects), with `iTerminal.Core/` and `iConsole/` where a term is general, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated. Item numbers continue after item 77.
+
+Sources (rows marked unverified come from a search result only):
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| VS | Watch windows: expressions, search, pinned members, refresh of stale values, side-effect marking, Object IDs, QuickWatch | Debugging | https://learn.microsoft.com/en-us/visualstudio/debugger/watch-and-quickwatch-windows | ms.date 2026-03-11 | Several watch windows with expression evaluation and object tracking after a variable leaves scope. |
+| VS Code | Watch and Variables views, variable filter, hover value, Set Value | Debugging | https://code.visualstudio.com/docs/debugtest/debugging | 12/2/2026 | Watches are evaluated at every pause; the Variables view shows the selected frame's variables. |
+| Eclipse | Variables view: expandable objects, detail pane, logical structure, Change Value | Debugging | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/views/variables/ref-variables_view.htm | no date shown | Fields of an object open as a tree, with a text detail pane. |
+| Eclipse | Expressions view: add, edit, enable, disable and re-evaluate a watch, convert an inspect to a watch | Debugging | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/views/expressions/ref-expressions_view.htm | no date shown | A watch is a managed list entry, not only a line of text. |
+| PyCharm | Variables pane: Set Value, copy value and name, view array or DataFrame, add to watches, Jump to Source | Debugging | https://www.jetbrains.com/help/pycharm/debug-tool-window-variables.html | 2026.3, 17 August 2026 | Per-variable actions, including copying a whole subtree with its indentation. |
+| VS | Hot Reload (Alt+F10): apply edits to a running app without a restart, Debug configuration only, a dialog when an edit needs a rebuild | Debugging | https://learn.microsoft.com/en-us/visualstudio/debugger/hot-reload | ms.date 2026-04-13 | Code edits reach the running .NET process; not available for F#, trimmed or ReadyToRun profiles, or Attach to Process. |
+| VS | Performance Profiler and Diagnostic Tools: CPU usage, memory snapshots with diff, .NET counters, allocation, async, database, PerfTips, dotnet-trace traces | Diagnostics | https://learn.microsoft.com/en-us/visualstudio/profiling/profiling-feature-tour | ms.date 2026-03-13 | Profiling inside the IDE for Release builds and while debugging. |
+| VS Code | Dev Containers: `devcontainer.json`, Open Folder in Container, extensions and terminals run inside | Layout and settings | https://code.visualstudio.com/docs/devcontainers/containers | 12/2/2026 | The whole development environment is a container described by a file in the project. |
+| VS Code | Remote - SSH: connect to a host, open a remote folder, commands, terminals and extensions run there, port forwarding | Layout and settings | https://code.visualstudio.com/docs/remote/ssh | 12/2/2026 | A small server on the remote host does the work; the local client only shows it. |
+| PyCharm | Services tool window: run configurations, database sessions, Docker (containers, images, networks, volumes, Compose), Kubernetes, Dev Containers | Layout and settings | https://www.jetbrains.com/help/pycharm/services-tool-window.html | 2026.3, 11 November 2026 | One list of long-running services started from the IDE. |
+| VS Code | Keyboard Shortcuts editor, `keybindings.json`, `when` clauses, same-key conflict search, keymap migration | Layout and settings | https://code.visualstudio.com/docs/configure/keybindings | 12/2/2026 | Every command can be rebound, per context. |
+
+Features considered and skipped: Object IDs and `ac` format specifiers in the Watch window (VS; need the .NET debugger's own evaluator, netcoredbg support not documented in the pages read), Dynamic View (VS; dynamic objects of the CLR), View as DataFrame and image (PyCharm; needs a Data View and a Plots window, no equivalent in a console), the Memory Usage snapshot diff (VS; no `dotnet-gcdump` command is in the studio, covered by item 83 only for CPU and counters), GPU usage, XAML Application Timeline and UWP UI analysis (VS; GUI and Windows runtimes), Hot Reload for Blazor, XAML and CSS (VS; browser and GUI frameworks), Visual Studio Copilot watch suggestions (out of scope, see `Documentation/research/ai-features-overview.md`), Kubernetes and database tool windows (PyCharm; no page read for them beyond the Services overview, a database client is outside a development studio), the Eclipse "All Instances" and "All References" (depend on JVM support the page names as optional), the publish profile page for VS (HTTP 404 when fetched; not verified).
+
+**Debugging**
+
+78. **Expand the children of a variable.** Seen in VS Code (Variables view), Eclipse (expandable objects), PyCharm (Variables pane), VS (Watch window); all verified. Partly present: `DebugVariable.Reference` is documented as "non-zero when the value has children to expand", and `DebugSession.VariablesAsync(reference)` can read them. Missing: `DevelopmentStudioDialog.RefreshStopAsync` is the only caller and reads the top-level variables of the scope whose name contains "Local" and never calls `VariablesAsync` with a variable's own reference, so a list, an object or a dictionary shows one line and its fields cannot be seen. Other scopes (Globals, Arguments) are also never read. Not found: `Expand` on a variable row, `variablesReference` use beyond the scopes, `Globals` display. This is a finding from the source, not run time verified. **Fit: high**; the DAP request is already implemented.
+79. **Edit, disable and keep watches.** Seen in Eclipse (Edit Watch Expression, Enable, Disable, Reevaluate; verified), VS Code (the Watch view keeps expressions across pauses; verified), VS (several named Watch windows; verified). Partly present: `_watchExpressions` is a list of strings in `DevelopmentStudioDialog`, added from the word under the cursor and removed (menu items `MenuWatch` and `MenuRemoveWatch`), and is evaluated at every stop in the top frame. Not found: `EditWatch`, `DisableWatch`, a watch key in `StudioSettings`; the list is held in memory only. Related: item 25 (breakpoints between sessions), item 9 (watches evaluate in the top frame only).
+80. **Copy a variable's value or name.** Seen in PyCharm (Copy Value, Copy Name; verified). Not found in the Debug view: `Copy`, `Clipboard` (the editor has its own clipboard keys, `StudioSourceEditor`). A long value or a stack trace string cannot be taken out of the studio. **Fit: medium**; iTerminal has a clipboard service in `iTerminal.Core`.
+81. **Hot Reload for a running .NET program.** Seen in VS (Alt+F10, verified). Not found: `hot reload`, `HotReload`, `dotnet watch`, `MetadataUpdate`, `EditAndContinue`. The VS page links `dotnet watch` only; whether `dotnet watch` gives the same result from a console was not read, **unverified**. Debug configuration only (the studio has `BuildConfiguration.Debug`), and not available for Attach to Process, which the studio also lacks (item 8). **Fit: low to medium**; it needs an agreed edit-save cycle in a read-only source view (see item 26).
+
+**Diagnostics**
+
+82. **Profile a .NET project.** Seen in VS (CPU usage, .NET counters, allocation, async, database; verified; `dotnet-trace` traces can be opened, verified). Partly present: `IDevelopmentToolchain.Profile` is implemented for Python (`PythonWorkload.Profile`, `PythonProfileParser`) and Java (`JavaToolchain.Profile`, `JfrProfileParser`); the default returns null, so the .NET solution, the studio's main case, has no Profile tab. Not found: `dotnet-trace`, `dotnet-counters`, `nettrace`, `speedscope`. **Fit: high** in value, medium in effort: the tools are separate downloads like the other SDK helpers (`SdkManagerDialog`).
+83. **PerfTips: time spent between debugger steps.** Seen in VS (the time from the previous step to the current one, shown beside the line; verified). Not found: `PerfTip`, `PerfTips`; the debugger keeps no clock between a step and its stop (the only clock is the command clock of the studio). **Fit: low**; a small status line text would carry it.
+84. **Memory snapshots and a diff of two snapshots.** Seen in VS (verified). Not found: `gcdump`, `snapshot`, `dotnet-gcdump`. Not recommended now; see the skipped list.
+
+**Layout and settings**
+
+85. **Open a solution on a remote host over SSH.** Seen in VS Code (Remote - SSH, verified). Not found in the studio: `ssh`, `Sftp`, `Remote`; the process runner (`DevelopmentProcessRunner`) always starts a local process in a local folder. `iTerminal.Core` has SSH and SFTP drives and `TrustedHostStore`, so a remote folder can be browsed but not built from the studio. Related: item 67 (workspace trust). **Fit: low**; commands would have to run on the host.
+86. **Dev containers.** Seen in VS Code (`devcontainer.json`, verified), PyCharm (Dev Containers in the Services window, verified). Not found: `devcontainer`, `.devcontainer`, `Dockerfile`, `docker-compose`. The Docker drive in `iTerminal.Core` (`Container.DOCKER`, `ContentModelAsyncDrive`) browses containers but the studio never runs a command inside one. **Fit: low**; build and test inside a container would use `docker exec` on the process runner.
+87. **A list of long-running services.** Seen in PyCharm (Services tool window; verified). Not found: `Services` panel in the studio; the nearest is the output tabs of the running command. Not recommended now: one running program at a time is what the studio supports.
+
+**Improvement opportunities**
+
+88. **Studio keys can not be rebound.** Existing: `DevelopmentStudioDialog.HandleKeyEventAsync` (a fixed dispatch of keys) and `StudioHotKeys` (buttons); the user key map in `iTerminal.Core` (`KeyMapFile`, `KeyMapStartupHostedService`, `keymap.json`, see `Documentation/architecture/key-patterns.md`) rebinds commands by type. VS Code lets every shortcut be changed, with conflict search (verified). **Proposal, unverified**: the studio actions are not `Command` types (the one `Command` subclass, `StudioActionCommand`, backs settings buttons), so the key map seems not to reach them; whether it does at run time was not tested. Benefit: someone who uses F5 for something else in the main window, or a different terminal host that swallows a key, can move the studio's key.
+89. **The locals list on a long run of stops.** Existing: `RefreshStopAsync` re-reads the stack, the locals and every watch after each stop in sequence. VS Code and Eclipse refresh the visible views only. **Proposal, unverified**: with many watches over a slow adapter the stop is slow; no measurement was taken. Benefit: a stop shows its location first and the values as they arrive.
+
+**Suggested order** (new items only, by value to iTerminal)
+
+1. Item 78: expand the children of a variable (the request exists; one more loop and a tree in the Debug view).
+2. Item 82: a profile for .NET projects (the Profile tab exists for two other languages).
+3. Item 79, then 80: keep and edit watches, copy a value.
+4. Item 88: studio keys in the key map.
+5. Item 83: PerfTips as a status line.
+6. Items 81, 86, 85: Hot Reload, dev containers, remote hosts (each needs a new runner or the CLI behaviour confirmed).
+
+**Candidates already covered**
+
+- Watches evaluated at each stop, locals of the top frame: present (`DevelopmentStudioDialog.RefreshStopAsync`, `DebugSession.EvaluateAsync`).
+- Edit a variable's value (Set Value): item 6. Choose a frame: item 9. Debug console: item 10.
+- Run configuration or task start from the IDE: items 11, 12, 28.
+- Docker containers in a panel: present in `iTerminal.Core` (Docker drive), not the studio.
+- Python profiling and a Java flight recorder profile: present (`PythonProfileParser`, `JfrProfileParser`).
+- Build configurations: item 27, now built (see below).
+
+#### Status after the pull of 2026-12-02
+
+Re-checked at branch `docs/architecture-review-whole-repository`, commit `4af5bc13`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+
+- Item 27 (build configurations): **partly built**. `BuildConfiguration` (Debug, Release), `StudioConfigurationSettingsTabPage` and `StudioSettings.BuildConfigurationKey` exist, and `DotNetWorkload` reads it. Only the two named configurations exist (no custom one); item 29 (batch build) is not found (`BatchBuild`).
+- Items 15 and 16 (per-test discovery, test filter): **partly built**. `DevelopmentStudioDialog.BuildTestTree` and `TestNode` build a test tree from the discovered names (commit 3eaad5bf). Still not found: `TestFilter`, `RerunFailed`, `.trx`; `TestResult` appears only as a folder name to skip in `DevelopmentWorkspaceScanner`.
+- Items 1 to 3, 6, 9, 10, 14, 22, 61, 62, 66, 67, 70, 73, 75: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `RepeatLast`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `DocumentSymbol`, `RunToCursor`, `"threads"`, `stepInTargets` still find nothing in the studio.

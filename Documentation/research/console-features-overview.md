@@ -892,3 +892,67 @@ Searched again on branch `docs/review-agents-refresh` at commit `eb72e733`. No s
 - Item 161 (console code page): still missing; no `SetConsoleOutputCP`, `GetConsoleOutputCP` or `SetConsoleCP`. `OutputEncoding` appears only inside PowerShell scripts run in a child process (`WindowsUserGroupService.cs:165`, `WindowsBluetoothParser.cs:22`, `HyperVVirtualMachineService.cs:102`) and as the `StandardOutputEncoding` of child processes. The `CodePage` matches are the DBF reader and text encoding helpers.
 - Item 162 (ASCII fallback for glyphs): still missing; no `AsciiBorder`, `UseAscii`, `AsciiOnly`, `LineDrawing`, `AcsChar`, `BoxDrawing` or `ITERMINAL_ASCII`.
 - Item 163 (terminfo lookup): still missing; no `terminfo`, `TERMINFO`, `tigetstr`, `infocmp` or `setupterm`.
+
+#### Survey 11: LFE (xrepl/term) and Simula (VISTA)
+
+Survey 11, dated 2026-12-02: xrepl/term (LFE, Lisp Flavoured Erlang) and VISTA (Simula, a package for the DECsystem-10). The brief named no libraries, so the scope was the languages no survey covers. Sixteen searches and five page reads covered Unicon, Squirrel, Luau, Arturo, Component Pascal, x86 assembly (NASM and 8086), BQN, Uiua, Elvish, Nushell, B4J, Hare, Algol 68, SNOBOL, PL/I and LFE. Most returned no terminal UI library in their own language, and the candidates that were read are listed under "Considered and skipped (Survey 11)". Only two libraries had a feature list that could be checked, so this survey is short, as Surveys 9 and 10 are, and it does not reach the six to ten the brief asks for. The basis is the docs and README of each library, read with the fetch tool on 2026-12-02. That tool returns a summary of each page, so the feature lists below are summaries and not the page text, and they are not run-time behaviour. The last release of xrepl/term is older than a year, and VISTA's manual dates from 1976 and 1977; each is the only option found in its language, so both are kept. "Not found" means a grep of `iConsole/` and `iTerminal.Core/` (`--include=*.cs`) on branch `docs/architecture-review-whole-repository` at commit `4af5bc13`. The highest item is now 164.
+
+| Library | Language | Licence | Date checked | Release (as found) | Survey | Links |
+| --- | --- | --- | --- | --- | --- | --- |
+| xrepl/term | LFE (on Erlang) | Apache-2.0 | 2026-12-02 | 0.1.0, last updated 18 October 2025 on Hex; the GitHub Releases section is empty; no stars or forks | 11 | [GitHub](https://github.com/xrepl/term), [Hex](https://hex.pm/packages/xrepl_term) |
+| VISTA | Simula (DECsystem-10) | Not stated on the manual | 2026-12-02 | Manual dated March 1976, last update 23 November 1977; it names the DECsystem-10 as its only system | 11 | [manual](https://pdp-10.trailing-edge.com/decuslib20-04/01/decus/20-0135/vista.man.html) |
+
+Features of xrepl/term, from its repository page (the one source for this library): ANSI colours and styles through a composable style language, inline images over the iTerm2, Kitty and Sixel protocols, clickable hyperlinks, desktop notifications, tables, progress bars and tree views, automatic detection of the terminal's capabilities, and no dependencies beyond Erlang and LFE. The page states nothing about input handling, menus, the alternate screen, colour depth or how detection works.
+
+Features of VISTA, from its manual (the one source for this library): cursor movement to a row and column; writing text and numbers at the cursor; an internal copy of the screen that can be read back, with single cells restored; clearing the screen, a line or a span; several screen images switched with cancel and resume; blinking; single-key input that recognizes the arrows and Home; line input for integers, reals, words and yes/no answers; a forms subpackage whose typed fields are validated as the user types, with help on `?` and user-written field types; and a terminal-type menu with custom cursor and erase codes. The manual does not describe windows, lists, the mouse, colours beyond blinking, or scrolling regions. The fetch summary covered about 100,000 of 108,000 characters, so the last appendices were not read.
+
+**Framework**
+
+164. **Manual full-repaint key.** *Partly.* After a lend the console buffer marks every cell unknown and the next pass redraws the whole screen (`ConsoleBufferRendererJob.OnConsoleReacquired`), and `ForceRedraw` clears the last frame once a second (`ConsoleBufferRendererJob.cs:187`), so stray output on the terminal is repainted within a second. No key or palette command asks for an immediate full repaint. Ctrl+L is the editor's show-whitespace key (`TextEditorControl.cs:1116`), so a global key needs a palette entry or another key. **Seen in:** VISTA (a form-feed or escape key restores the whole screen; from the fetched manual summary). Search terms that found nothing in `iConsole/` and `iTerminal.Core/`: `RefreshScreen`, `FullRepaint`, `Redraw` as a command name, and `Ctrl+L` as a redraw key. Fits: `Desktop`, and a command in `iTerminal.Core/Commands/`. Priority: low.
+
+#### Suggested order for Survey 11
+
+1. Item 164 (manual repaint): low. A palette entry comes first, because the editor takes Ctrl+L.
+
+#### Already covered (Survey 11 candidates)
+
+- Composable ANSI colour and style (xrepl/term): built as `Conxel` and `ConxelString`. A markup string for labels is item 47.
+- Inline images over iTerm2, Kitty and Sixel (xrepl/term): item 7. Sixel is built for the image viewer (`Graphics.SixelOverlay`, `ITERMINAL_SIXEL`). The iTerm2 protocol was not found (the `1337` and `iTerm2` matches are comments only), and Kitty graphics was not re-checked here.
+- Clickable hyperlinks (xrepl/term): built (OSC 8, `Hyperlinks`, `LinkLabel`).
+- Desktop notifications (xrepl/term): built, item 8 (`ITerminalNotificationService`).
+- Tables, progress bars and tree views (xrepl/term): built (`Table<T>`, `ProgressGroup`, `TreeView`).
+- Automatic detection of terminal capabilities (xrepl/term): partly built. `KittyKeyboardProtocol` and `TerminalFocusReporting` query the terminal; the rest is decided from the `TERM` name. Items 35 and 163.
+- Cursor movement, writing at a position, clearing, and read-back of the screen (VISTA): built (`Buffer`, `ConxelString`, the console drivers).
+- Several screen images with cancel and resume (VISTA): built as `Screen` and `IScreen` (`iConsole/Screens/`) and `ScreenManagerDialog`.
+- Blinking (VISTA): built (`Conxel.IsBlink`).
+- Single-key input with the arrows and Home (VISTA): built.
+- Typed line input for integers, reals, words and yes/no (VISTA): built as the prompt kinds (item 94) and `NumericUpDown`.
+- Validated typed fields in a form (VISTA forms): built as `FormPanel` with `InputMask` and the validator pipeline (item 23).
+- Full-screen restore on a key (VISTA): item 164.
+- Help text on a key for the focused field (VISTA forms, `?`): not found as a field help. The terms `FieldHelp`, `HelpText` and `PropertyHelp` match nothing in `FormPanel.cs`. It is the help line of item 124 applied to a form field, so it is a reference, not a new item.
+- Terminal-type menu and custom cursor and erase codes (VISTA): item 35, with item 163 for the name-based lookup.
+- Echo switch and output to other terminals (VISTA): not applicable. The application draws its own screen, so the terminal never echoes what is typed.
+
+#### Considered and skipped (Survey 11)
+
+- Busha TUI Framework (8086 assembly, MIT, [repository](https://github.com/Bushra-KB/Busha-TUI-Framework)): read from its page. It drives VGA text mode for DOS, names no widgets, windows, menus or input, and shows no commit or release date. Skipped: no feature list to check.
+- cell (NASM x86-64, GPL-3.0, [repository](https://github.com/arungeorgesaji/cell)): read from its page. The page lists no features and no release. The only description that calls it a TUI library is an archived copy of its README in a search result, so that claim is **unverified**. Skipped.
+- chasm (x86-64 assembly, [repository](https://github.com/isene/chasm)): a set of Linux tools in a search result, not read. Skipped.
+- terminal.lua ([documentation](https://lunarmodules.github.io/terminal.lua/topics/01-introduction.md.html)) and LTUI ([repository](https://github.com/tboox/ltui)): Lua is covered by the older comparison. Not counted.
+- Luau: the search returned only Lua results. Lua is covered.
+- The Elvish widget packages ([Go documentation](https://pkg.go.dev/github.com/elves/elvish)): the packages are Go and Go is covered; Elvish is a shell. Read from package documentation in a search result only.
+- bqed ([repository](https://github.com/detegr/bqed)): an editor program written in BQN, not a library, seen in a search snippet only.
+- Uiua, Unicon, Squirrel, Arturo, Hare, Algol 68, SNOBOL and PL/I: the searches found no terminal UI library in these languages. Component Pascal gave only Free Vision ([wiki](https://wiki.lazarus.freepascal.org/FVISION)) and Pascal bindings for ncurses, both in covered Pascal.
+- Nushell: the `nu-table` crate is an internal table viewer that is not meant for plugins, and the Nushell book points to the Rust `tui` crate, which is covered.
+- B4J (Basic4 family, [forum page](https://www.b4x.com/android/forum/threads/jcolorlogger-colorful-console-and-console-input.56003)): jColorLogger adds coloured logging and console input, and is not a UI layer; known from a search snippet. BASIC is covered by QB64 and Yabasic.
+
+#### Status after the pull of 2026-12-02
+
+No built status changed. Searching on the terms of older items found two results that the earlier notes did not show:
+
+- **Item 146 (alternate screen):** the embedded pane's emulator handles `?1049` for the child shell (`iConsole/Emulation/TerminalEmulator.Sequences.cs:254`). The application's own drivers still write no `1049` sequence, so item 146 stays missing for the application's screen. The Survey 9 note of no `1049` match is correct for the drivers only.
+- **Items 3 and 34 (colour depth):** `AnsiSgr` parses `38;5` and `38;2` (`iConsole/Helper/AnsiSgr.cs`), and the emulator keeps 24-bit colour (`EmulatorColor.FromRgb`), both for the child output in the pane. The application's `Color` is still the 16 ANSI colours, and no `NO_COLOR`, `COLORTERM` or colour down-sampling was found, so both items stay missing. The earlier re-checks that found no `38;2` or `38;5` term are out of date for the parser.
+
+Re-checked and still missing: item 2 (`2004h`, `BracketedPaste`, `PasteEvent`), item 124 (`PropertyGrid`, `PropertySheet`, `KeyValueEditor`), item 131 (`HitZone`, `HitRegion`, `class Zone`), item 141 (`UndoStack`; `undo` in `TextBox` only in comments), item 156 (`Tag` or `UserData` on `Control`), item 161 (`SetConsoleOutputCP`, `SetConsoleCP`; `OutputEncoding` only in PowerShell scripts for child processes), item 162 (`ITERMINAL_ASCII`, `AsciiBorder`, `UseAscii`) and item 163 (`terminfo`, `TERMINFO`). Item 130 is confirmed built (`iConsole/Controls/PasswordBox.cs`).
+
+Item 100 (page stack) is not changed, but a note: `Tab` shows one of several pages and `Screen` holds screens, so the item may be partly met. Whether a page can be reached by key and whether the other pages stay attached was not read.
