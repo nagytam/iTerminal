@@ -1708,6 +1708,27 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ATestProjectShowsItsPassedAndSkippedCountOutOfItsTotalAfterItsName()
+    {
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--list-tests")
+                ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts", "    App.Test.SumTests.Skips"]
+                : command.Arguments.Contains("test")
+                    ? ["  Passed App.Test.SumTests.Adds [1 ms]", "  Failed App.Test.SumTests.Subtracts [2 ms]", "  Skipped App.Test.SumTests.Skips", "Failed!  - Failed: 1, Passed: 1, Skipped: 1, Total: 3, Duration: 1 s - App.Test.dll"]
+                    : [],
+        };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        var rows = harness.Dialog.ExplorerRows.ToList();
+        int row = rows.FindIndex(text => text.Contains("App.Test", StringComparison.Ordinal));
+        StringAssert.EndsWith(rows[row], " (2/3)", "the passed and skipped tests out of the total, after the project's name");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AForcedBuildPausesTheBackgroundAndItStartsAgainAfterIt()
     {
         var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true));

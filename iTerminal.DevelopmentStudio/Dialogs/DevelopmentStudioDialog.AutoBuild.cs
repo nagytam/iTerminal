@@ -221,24 +221,33 @@ public partial class DevelopmentStudioDialog
                 lock (_stateLock) stepsBefore = _progressDone;
                 int projects = BuiltProjectsOf(item);
                 int built = 0;
+                var builtProjects = new List<string>();
+                var errorFiles = new List<string>();
                 SetProgress(stepsBefore, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
                 MarkRunning(BuildScope(item), ItemState.Building);
                 var build = ToolchainFor(item).BuildAfterRestore(item);
                 if (build is not null)
                 {
                     // The output is read as it streams in: each error and warning reaches the Errors list at once, and each
-                    // project that finishes moves the bar.
+                    // project that finishes moves the bar and is recorded as built, for its colour in the Explorer.
                     int exitCode = await _runner.RunAsync(build, line =>
                     {
-                        RecordBackgroundDiagnostic(line);
-                        if (BuildDiagnosticParser.ProjectBuilt(line) is not { } project || built >= projects) return;
+                        if (RecordBackgroundDiagnostic(line) is { IsError: true } error) lock (errorFiles) errorFiles.Add(error.File);
+                        if (BuildDiagnosticParser.ProjectBuilt(line) is not { } project) return;
+
+                        lock (builtProjects) builtProjects.Add(project);
+                        if (built >= projects) return;
 
                         built++;
                         _backgroundTarget = project;
                         SetProgress(stepsBefore + built, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), project));
                     }, token);
                     if (exitCode != 0) buildFailures++;
-                    lock (_stateLock) _buildOutcomes[item.Path] = exitCode == 0;
+                    IReadOnlyList<string> reported;
+                    IReadOnlyList<string> failedFiles;
+                    lock (builtProjects) reported = [.. builtProjects];
+                    lock (errorFiles) failedFiles = [.. errorFiles];
+                    RecordBuildOutcomes(item, exitCode, reported, failedFiles);
                 }
 
                 SetProgress(stepsBefore + projects, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
@@ -300,6 +309,7 @@ public partial class DevelopmentStudioDialog
                         if (!TestOutputParser.IsVsTestSummary(line)) return;
 
                         finished = Math.Min(finished + 1, projects);
+                        RecordProjectTotals(TestProjectsOf([item]), [line]);
                         SetProgress(stepsBefore + finished, testing);
                         SetActivities(activities => activities with { Totals = activities.Totals.Add(TestOutputParser.Parse([line])) });
                     }, token);
@@ -309,6 +319,7 @@ public partial class DevelopmentStudioDialog
                 // A run whose summaries did not all come (no test host, or a project without tests) still moves the bar to its end.
                 SetProgress(stepsBefore + projects, testing);
                 RecordSpecOutcomes(TestProjectsOf([item]), targetLines);
+                RecordProjectTotals(TestProjectsOf([item]), targetLines);
                 MarkRunning(TestScope(item), null);
             }
 
@@ -374,20 +385,22 @@ public partial class DevelopmentStudioDialog
 
     /// <summary>
     /// Records one line of the background build's output when it is an error or a warning, once. The first one of a run asks for
-    /// the Errors tab. Runs on the worker thread, so it only records; the idle pass redraws the panel.
+    /// the Errors tab. Runs on the worker thread, so it only records; the idle pass redraws the panel. Returns the diagnostic the
+    /// line holds, whether or not it was recorded again, or null when the line is not one.
     /// </summary>
-    private void RecordBackgroundDiagnostic(string line)
+    private BuildDiagnostic? RecordBackgroundDiagnostic(string line)
     {
-        if (BuildDiagnosticParser.Parse(line) is not { } diagnostic) return;
+        if (BuildDiagnosticParser.Parse(line) is not { } diagnostic) return null;
 
         lock (_stateLock)
         {
-            if (_diagnostics.Count >= MaxOutputLines || !_diagnosticTexts.Add(diagnostic.Text)) return;
+            if (_diagnostics.Count >= MaxOutputLines || !_diagnosticTexts.Add(diagnostic.Text)) return diagnostic;
             if (_diagnostics.Count == 0) _showErrorsPending = true;
             _diagnostics.Add(diagnostic);
         }
 
         _errorsStale = true;
+        return diagnostic;
     }
 
     /// <summary>
