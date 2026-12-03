@@ -1046,3 +1046,132 @@ These are the new items only, ranked by value to iTerminal.
 - DMARC RFC 7489: superseded by RFC 9990, so RFC 9990 is the source of item 72.
 
 Totals after this survey: 73 items. Partly: 16. Built: 2 (items 20 and 22). Missing: 55, of which items 66 to 73 are the new ones.
+
+### Survey 11: a post-quantum key encapsulation for file recipients, the age header, PKCS #10 requests, the Linux trust store, mail transport policy, DANE records, password rules, paste guarding and CVE JSON 5 records
+
+Surveyed on 2026-12-02 on branch `docs/architecture-review-whole-repository` at commit `4af5bc13` (the same commit as `main`). Topics: ML-KEM (FIPS 203) and its .NET class, the age file header, the PKCS #10 certification request, the p11-kit trust listing, MTA-STS and SMTP TLS reporting, the DANE TLSA record, the password rules of NIST SP 800-63B-4, bracketed paste in xterm and the CVE JSON 5 record format. The basis is official documentation (the NIST publication page, the Microsoft Learn reference, the C2SP specification, the IETF RFC Editor pages, the p11-kit manual, the xterm control sequences document and the CVE schema release record), not run-time behaviour. "Not found" means a case-insensitive grep of `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.Security/` (`*.cs`) at that commit, and a hit that is only a different word (such as `IsCrypted`) is not counted.
+
+**Encryption**
+
+74. **ML-KEM key encapsulation for file recipients (FIPS 203).**
+    - Missing: `.enc` files are passphrase-only, so there is no way to wrap a file key for a recipient's public key. Terms: `mlkem`, `ml-kem`, `kyber`, `encapsulat` (not found).
+    - Fits: a recipient mode in `FileEncryptionService`, with the decapsulation key kept in the password manager (`PasswordManager`) and never in `Settings`, a URL or a log line. The .NET 11 `MLKem` class is the platform API, and its `IsSupported` depends on the platform, so a fallback or a hybrid is the maintainer's choice. The format needs a version change and the same bounds as item 2.
+    - Seen in: NIST FIPS 203, final, dated 13 August 2024, which specifies ML-KEM-512, ML-KEM-768 and ML-KEM-1024 for key generation, encapsulation and decapsulation, and nothing else ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)). The Microsoft Learn `MLKem` class reference, updated 1 July 2026, which says the algorithm is specified by FIPS-203, has derived classes for the CNG and OpenSSL libraries, and says that `IsSupported` reports platform support ([MLKem](https://learn.microsoft.com/dotnet/api/system.security.cryptography.mlkem)). The age specification in item 75 names a hybrid recipient type that uses ML-KEM-768 with X25519.
+    - Size: not estimated in the survey. Effort note: a new recipient mode and key storage, after the format decision.
+    - Not found: `mlkem`, `ml-kem`, `kyber`, `encapsulat`.
+    - Unverified: the correction that the FIPS 203 page says a planning note of 17 November 2025 flags for a later revision (the note's text was not read); whether `IsSupported` is true on each platform the app targets (not run). Item 3 covers the signature algorithm, ML-DSA, and is a different primitive.
+
+75. **age file header reader.**
+    - Missing: nothing reads the text header of an `.age` file, so its recipient types are not shown. Terms: `age-encryption`, `X25519`, `scrypt` (not found; the one `X25519` hit is a name in the OpenPGP reader, `OpenPgpSignatureReader.cs`, for a public-key algorithm).
+    - Fits: a pure parser in `iConsole` for the version line, the recipient stanzas and the closing MAC line, with an F3 view for `.age` files. The parser lists the type of each stanza and does not decrypt. A stanza of a type it does not know is listed as unknown, because the specification says clients ignore those. Decryption stays with an external `age` program under the runtime-dependency pattern in security-tools 3.4.
+    - Seen in: the C2SP age specification, which describes a text header that begins with a version line, has one or more recipient stanzas that start with an arrow, and ends with a MAC line, followed by the binary payload ([C2SP age](https://github.com/C2SP/C2SP/blob/main/age.md)). The same page names five native recipient types (X25519, scrypt, p256tag, MLKEM768-X25519 and mlkem768p256tag) and says that a client ignores a stanza it does not recognise. The page shows no date or revision number.
+    - Size: not estimated in the survey. Effort note: a pure parser, with test files made by the reference tool.
+    - Not found: `age-encryption`, `X25519` (only in the OpenPGP reader), `scrypt`.
+    - Unverified: the exact stanza encoding and payload layout, which were taken from a summary of the page and not from its grammar; the specification's revision date.
+
+**Certificates**
+
+76. **PKCS #10 certification request reader.**
+    - Missing: a certificate request file (PEM or DER) is not read, because the certificate reader covers certificates only. Terms: `certificate request`, `CERTIFICATE REQUEST`, `PKCS#10`, `CertificationRequest`, `csr` (not found).
+    - Fits: a pure parser beside `CertificateReader` in `iConsole.Formats/Certificates/`, with a view in the F3 certificate dialog. It lists the subject, the public key type and size, and the attributes, and it checks the request's own signature as a fact about the file. Security-tools 3.4 proposes generating requests, which is a different job. The parser needs a small DER reader, which the ASN.1 item in security-tools 3.5 would supply.
+    - Seen in: RFC 2986, PKCS #10 version 1.7, Informational, November 2000, updated by RFC 5967, which says a request has three parts: the request information (the subject, the public key and optional attributes), the signature algorithm and the signature ([RFC 2986](https://www.rfc-editor.org/rfc/rfc2986)). RFC 9908, a Standards Track document of January 2026, clarifies the CSR attributes of the EST protocol, and does not update or obsolete RFC 2986 ([RFC 9908](https://www.rfc-editor.org/rfc/rfc9908.html)).
+    - Size: not estimated in the survey. Effort note: a pure parser once a DER reader exists.
+    - Not found: `certificate request`, `CERTIFICATE REQUEST`, `PKCS#10`, `CertificationRequest`, `csr`.
+    - Unverified: the content of RFC 5967 (not read). A search for RFC 9909 returned nothing, so no item cites it.
+
+77. **Linux system trust store listing (p11-kit).**
+    - Missing: item 58 lists the Windows root store only, and nothing lists the anchors or the blocklist of the Linux trust policy. Terms: `p11-kit`, `ca-anchors`, `ca-certificates`, `/etc/ssl/certs` (not found).
+    - Fits: a read-only listing in `iTerminal.Core/Services/Certificates/`, run as `trust list` with a fixed filter through `IExternalProcessRunner` on a background task, and shown beside item 58's listing. The program comes from the system's package, and "not installed" is shown as a fact. The item does not propose `trust anchor` or `trust extract`, because they change the system's trust store or write files, and would need root and a y/n in the footer.
+    - Seen in: the p11-kit `trust` manual, which lists the subcommands `list`, `extract`, `anchor`, `extract-compat`, `dump` and `check-format`, and the filters `ca-anchors`, `trust-policy`, `blocklist`, `certificates` and PKCS #11 URIs. It says `list` defaults to `trust-policy` and `extract` to `ca-anchors`, and that `extract` will not overwrite a destination without `--overwrite` ([trust](https://p11-glue.github.io/p11-glue/p11-kit/manual/trust.html)). A search summary of the Arch Linux copy of the page says that `anchor` may need root to change the system store ([trust, Arch Linux](https://man.archlinux.org/man/trust.1.en)).
+    - Size: not estimated in the survey. Effort note: a read-only process call with a fixed argument list.
+    - Not found: `p11-kit`, `ca-anchors`, `ca-certificates`, `/etc/ssl/certs`.
+    - Unverified: the p11-kit version (the manual page gives none); the distribution paths of the bundles, which the page says differ by distribution.
+
+**Mail and DNS**
+
+78. **MTA-STS policy and SMTP TLS reporting record check.**
+    - Missing: the email-domain audit in security-tools 3.3 reads SPF, DMARC and DKIM, and nothing reads the `_mta-sts` or `_smtp._tls` TXT records or the policy file. Terms: `mta-sts`, `tls-rpt`, `tlsrpt`, `STSv1`, `_smtp` (not found). The DNS tool in `iTerminal.Core/Services/NetworkTools/` has no TXT query (`TXT` not found there).
+    - Fits: the DNS tool gains a TXT query, and a service in `iTerminal.Core/Services/NetworkTools/` reads the two records and fetches the policy over HTTPS on a background task. Both are network calls, so the check runs only when the user names the domain, and the dialog says that only the domain name is sent. The verdict gives the policy's mode and says that it is the domain's own statement.
+    - Seen in: RFC 8461, MTA-STS, Standards Track, September 2018: a `_mta-sts` TXT record begins with `v=STSv1` and carries an `id`, and the policy is served at the well-known HTTPS path of `mta-sts.<domain>`. The policy fields are the version, the mode (`enforce`, `testing` or `none`), the allowed MX hosts and `max_age` ([RFC 8461](https://www.rfc-editor.org/rfc/rfc8461.html)). RFC 8460, SMTP TLS Reporting, Standards Track, September 2018: a `_smtp._tls` TXT record begins with `v=TLSRPTv1` and names the report destinations in `rua`, and the reports are JSON ([RFC 8460](https://www.rfc-editor.org/rfc/rfc8460.html)).
+    - Size: not estimated in the survey. Effort note: a TXT query and one HTTPS fetch, after the DNS tool gains TXT.
+    - Not found: `mta-sts`, `tls-rpt`, `tlsrpt`, `STSv1`, `_smtp`, `TXT`.
+    - Unverified: the meaning of `max_age` and the `id` change rule, which were summarised and not read in full.
+
+79. **DANE TLSA record reader.**
+    - Missing: nothing queries or decodes a TLSA record, and the DNS tool reads A and PTR only (security-tools 3.3). Terms: `TLSA`, `DANE` (not found).
+    - Fits: a pure decoder in `iConsole` for the four TLSA fields, fed by a DNS query through the DNS tool, and a comparison with the certificate that the TLS endpoint inspector (security-tools 3.3) reads. A TLSA answer is shown only with its DNSSEC status, which item 37 would supply, because DANE depends on DNSSEC.
+    - Seen in: RFC 6698, DANE TLSA, Standards Track, August 2012, which defines the TLSA record and says DANE relies on DNSSEC. Its four fields are the certificate usage (0 to 3), the selector (0 or 1), the matching type (0, 1 or 2) and the certificate association data ([RFC 6698](https://www.rfc-editor.org/rfc/rfc6698.html)). A search result says RFC 7671 updates it with operational guidance ([RFC 7671](https://rfc-editor.org/rfc/rfc7671.html)), which was not fetched.
+    - Size: not estimated in the survey. Effort note: a decoder and a DNS query, and the DNSSEC status must come first.
+    - Not found: `TLSA`, `DANE`, `DNSSEC` (item 37 is a proposal, not code).
+    - Unverified: the RFC 7671 update (search result only); the current values of the usage and selector fields, because the IANA registry was not read.
+
+**Passwords and input**
+
+80. **Password rules check against NIST SP 800-63B-4.**
+    - Partly: `StrengthMeter.Rate` (`iConsole/Controls/StrengthMeter.cs`) rates a password from its length and its character classes, with a short built-in list of common words, and `PasswordManagerDialog` shows the rating beside the password fields. The rating never blocks a password.
+    - Missing: no check against a blocklist of compromised or common values that blocks a password, no minimum of 15 characters for a single-factor secret, and no rule that keeps paste allowed. The rating adds points for mixed character classes, and NIST says a verifier must not require composition rules, so the rating should not be read as NIST guidance. Terms: `zxcvbn`, `blocklist`, `pwned`, `breach` (none in code, except a block list of Azure storage, which is unrelated).
+    - Fits: a pure rule function in `iConsole` beside `StrengthMeter`, with its result shown in `PasswordManagerDialog`. A blocklist file in the data folder is the maintainer's choice, and the entries are never sent to a service. Paste stays allowed (item 81).
+    - Seen in: NIST SP 800-63B-4, section 3.1.1 on passwords: a single-factor password of 15 characters at least, 8 when it is one factor of a multi-factor sign-in, a maximum of at least 64 characters, a blocklist that verifiers SHALL check, no composition rules, and paste allowed ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b/authenticators)). A search summary dates the final revision July 2025 ([NIST SP 800-63B-4](https://csrc.nist.gov/pubs/sp/800/63/B/4/final)), which the CSRC page did not confirm.
+    - Size: not estimated in the survey. Effort note: a pure function beside an existing rating.
+    - Not found: `zxcvbn`, `blocklist` (the only hit is the Azure block list), `pwned`, `breach`.
+    - Unverified: the July 2025 date (search summary); the current size of the common-words list.
+
+81. **Paste guard for text that reaches a shell.**
+    - Partly: `TextBox.InsertText` turns line breaks into spaces and keeps only the characters it allows (`iConsole/Controls/TextBox.cs`, near line 413). `TextEditorControl` keeps line feeds and tabs and drops other control characters (`iConsole/Controls/Editors/TextEditorControl.cs`, line 95). Several dialogs collapse a paste to one line with `PasteHelper.SingleLine` (`iTerminal.Core/Helper/PasteHelper.cs`).
+    - Missing: text that the app writes to a shell, or a paste that the child shell receives while the terminal is lent (Ctrl+O), is not checked for line breaks or control characters, and no code turns on bracketed paste mode. Terms: `bracketed`, `2004`, `paste guard` (not found in the code as a paste mode; the `bracketed` hits are comments and a label).
+    - Fits: a pure guard beside `ClipboardKeys.NormalizeLineBreaks` in `iConsole/Helper/`, used on the app's own sends to a shell, after the send path is confirmed. A multi-line paste asks first with a y/n in the footer, as the other confirmations do. For a shell the app does not write to, the host terminal decides, and the item says so.
+    - Seen in: the xterm control sequences document, which defines bracketed paste mode (private mode 2004): `CSI ? 2004 h` turns it on, `CSI ? 2004 l` turns it off, and pasted text is wrapped in `ESC [ 200 ~` and `ESC [ 201 ~` ([ctlseqs](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html)). The page was updated for XTerm Patch 413, dated 1 December 2026 on the page.
+    - Size: not estimated in the survey. Effort note: a pure guard and a footer confirmation.
+    - Not found: `bracketed`, `2004`, `paste guard`.
+    - Unverified: whether a terminal removes control characters inside a paste, because the xterm page does not say so; the year bracketed paste first appeared, which search results gave as 2002 and 2005.
+
+**Vulnerability records**
+
+82. **CVE JSON 5 record reader.**
+    - Missing: nothing reads a CVE record file, so a CVE ID in a finding (items 64 and 68) has no local description. Terms: `cve-` with a number, `CveRecord`, `cvelist`, `cve record` (not found).
+    - Fits: a pure JSON reader in `iConsole` for the CVE JSON 5 fields (the description, the affected products and the metrics), shown in the F3 viewer for `CVE-*.json` files, and a lookup of a downloaded data pack by ID, under the runtime-dependency pattern. The text is the publisher's statement and is shown as such.
+    - Seen in: the cve-schema repository, which holds the CVE JSON 5 record format as a JSON Schema and says its main branch is the production version used by CVE Services ([cve-schema](https://github.com/CVEProject/cve-schema)). Its latest release is v5.2.0, published 29 October 2025 on the release record, which names no licence ([release record](https://api.github.com/repos/CVEProject/cve-schema/releases/latest)).
+    - Size: not estimated in the survey. Effort note: a pure reader and a data pack.
+    - Not found: `cve-` with a number, `CveRecord`, `cvelist`, `cve record`.
+    - Unverified: the licence of the schema (none on the release record); a conflict between the release record (5.2.0) and a search summary of the CVE Services page, which gives 5.1.1 as current ([CVE Services](https://cve.org/allresources/CveServices)). The release record is taken as the later source.
+
+### Suggested order (survey 11)
+
+These are the new items only, ranked by value to iTerminal.
+
+1. Paste guard for text that reaches a shell (81): a small pure guard, and it closes a gap that is already partly built.
+2. CVE JSON 5 record reader (82): a pure reader that gives the CVE IDs of items 64 and 68 a local description.
+3. Password rules check (80): a pure function beside the existing rating.
+4. MTA-STS and SMTP TLS reporting check (78): a DNS TXT query and one opt-in HTTPS fetch.
+5. Linux trust store listing (77): read-only, and the pair of item 58.
+6. age header reader (75): a pure parser for files that age users already hold.
+7. PKCS #10 request reader (76): a pure parser, once a DER reader exists.
+8. DANE TLSA reader (79): wait for the DNSSEC status of item 37.
+9. ML-KEM recipient mode (74): the largest decision, because it changes the file format and key storage.
+
+### Already covered, or considered and not added (survey 11)
+
+- ML-DSA signatures: item 3. ML-KEM was deferred from surveys 1 and 8 to 10, and is item 74 here.
+- Generating certificate requests and key pairs: security-tools 3.4. Item 76 is the reader only.
+- Age interop: security-tools 3.4. Item 75 is the header reader.
+- Windows root certificate store: item 58. Item 77 is the Linux side.
+- DNS and e-mail authentication records (SPF, DKIM, DMARC): security-tools 3.3 and item 13. Item 78 adds the transport-policy records, which are not in the prior record.
+- DNSSEC authenticated-data flag: item 37. Item 79 depends on it.
+- Password generation and strength: security-tools 3.4. Item 80 is the rules check, a different job.
+- Breached-password check: security-tools 3.4 (k-anonymity). Item 80 is a local rule, not a lookup.
+- Terminal escape neutralisation: item 47. Item 81 is about pasted text, which item 47 does not cover.
+- Mark of the Web on Linux and macOS: present (survey 6, `FileOriginService`).
+- LUKS and FileVault status: survey 5, not added.
+- Known-exploited flag and EPSS: items 64 and 68. Item 82 is the record reader for the same IDs.
+- SARIF: item 25.
+- Not researched in this survey, and left for a later one: PII detection with the Luhn and IBAN checks, Hayabusa and Chainsaw (item 8 covers the rule format), and OpenSSF Scorecard (item 65 notes its network consent).
+
+### Status after the pull of 2026-12-02
+
+- Item 11 (PDF signature inspector): still Partly. The reader is now `iConsole.Formats/Pdf/PdfSignatureReader.cs` (the earlier path `iConsole/Pdf/` no longer exists), and its `NoCheck` setting is at line 298 of that file.
+- Item 18 (certificate revocation): still Partly. The certificate reader is now `iConsole.Formats/Certificates/CertificateReader.cs` (the earlier path `iConsole/Certificates/CertificateReader.cs` no longer exists). `X509RevocationMode` is still not used in `iConsole/` or `iTerminal.Core/`.
+- Item 30 (constant-time comparison): still Partly, but its "Not found" line is out of date. `CryptographicOperations.FixedTimeEquals` is now used once, for the file-share token check in `iTerminal.Core/Services/Sharing/FileShareRequestHandler.cs` (line 143). The helper beside a TOTP check is still missing.
+- Item 4 (CycloneDX): the term matches three files in `iTerminal.Core/` (the SBOM writer and its model), and no reader was found, so the status is unchanged.
+- Items 14, 21, 3, 8 and 24 were re-checked by a term search and still match: `trivy` and `grype` (not found), `landlock`, `no_new_privs` and `prctl` (not found), `MLDsa` (not found), `sigma` (not found), `FS_IOC` and `fs-verity` (not found).
+
+Totals after this survey: 82 items. Partly: 18 (16 from survey 10, plus items 80 and 81). Built: 2 (items 20 and 22). Missing: 62, of which items 74 to 79 and 82 are new.

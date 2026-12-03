@@ -5,7 +5,7 @@ Design and usability work for iTerminal, in one document. It has two parts that 
 - **Review**: findings on the iConsole controls and the iTerminal dialogs and panels, one section per scope, every finding numbered once across the document. A finding that is fixed is removed from its section and from the table below, and its number stays retired. Earlier references (for example "R2 finding 5") map to the numbers used now in the table under "Earlier finding numbers".
 - **Surveys**: how other terminal file managers, terminal applications and design guidelines handle layout, navigation, feedback, accessibility and usability, checked against iTerminal. Survey items continue after the highest finding number and are never reused.
 
-Numbers are never reused. Each run leaves this one document in place: it adds a survey, or replaces the section of a review scope reviewed before. Every scope below was re-reviewed on 2026-11-30 at commit 4066eee1 on branch `fix/filesystem-async-and-music-player`, by reading the source only (no build, no tests, no run).
+Numbers are never reused. Each run leaves this one document in place: it adds a survey, or replaces the section of a review scope reviewed before. Every scope below was re-reviewed on 2026-11-30 at commit 4066eee1 on branch `fix/filesystem-async-and-music-player`, by reading the source only (no build, no tests, no run). The Settings dialog scope and Survey 3 were added on 2026-12-02 at commit 4af5bc13 on branch `docs/design-settings-dialog`, also by reading only; the older scopes were not re-read in that run, and their line numbers are those of 2026-11-30.
 
 ## Scopes
 
@@ -21,8 +21,9 @@ Numbers are never reused. Each run leaves this one document in place: it adds a 
 | [F3 viewer log history](#f3-viewer-log-history) | 84, 85 |
 | [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 98 |
 | [Monitoring dialogs: Task Manager, Disk usage and Process manager](#monitoring-dialogs-task-manager-disk-usage-and-process-manager) | 110 to 120 |
+| [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 139 to 146 |
 
-Totals: 89 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 35, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 98 and 109 to 120). 21 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67 and 73. Numbers 99 to 108 and 121 to 138 are survey items.
+Totals: 97 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 35, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 98, 109 to 120 and 139 to 146). 21 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67 and 73. Numbers 99 to 108, 121 to 138 and 147 to 154 are survey items.
 
 ## Earlier finding numbers
 
@@ -992,9 +993,98 @@ Scope: the three dialogs that show something changing while the user watches: `T
 2. Medium: finding 110 (readable Task Manager rows), finding 113 (chart colours and swatches), finding 112 (mounts and size model), then the rest of finding 111 (re-measure one folder, Delete with y/n).
 3. Then finding 115 (ended tasks) and finding 116 (end process), which are new features more than repairs.
 
+## Settings dialog: the eight pages, their text fields and their small-terminal layout
+
+Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Global, Network, Indicators (`SettingsQuotesTabPage`), Music, Documents, Panels, Background and Screen saver. Taken as one area because every page is a short form built from the same few controls (`CheckBox`, `ComboBox`, `TextBox`, `NumericUpDown`, `Slider`, `Label`) inside the vertical `Tab`, so a layout or text rule that fails on one page usually fails on its neighbours, and because Survey 3 (items 147 to 154) bears on it (small-terminal reflow, settings that apply at once, grouping by topic). Reviewed on 2026-12-02 at commit 4af5bc13 on branch `docs/design-settings-dialog` (cut from `main`). Read: `CLAUDE.md`, `ui-framework.md`, `key-patterns.md`, `dialogs.md` (screen saver and language sections), `mc-parity.md` (the settings lines), the research overviews (only `tui-library-comparison.md` items 3, 26, 60 and 124 and the console overview's item 144 touch this scope), the source of `SettingsDialog`, the eight pages, `Tab` (vertical layout, hot keys, key hints), `Label`, `SettingsService`, `MusicLibraryService.ResolveMusicFolder`, `DocumentLibraryService.ResolveDocumentsFolder`, `BackgroundServices`, and the names of the tests in `iTerminal.Core.Test/Dialogs/Settings*`. Not done: no app launch, no render dump, no tests run. Widths at 80 columns are worked out from the layout code (dialog = 0.8 of the screen, tab strip = longest page name + 6), not drawn, so the findings that depend on them are marked **unverified**.
+
+### Summary
+
+- The pages follow the project's rules well: each change is saved as it is made, the Panels page drops its spacer rows on a short terminal, the Global page wraps its text, and the screen saver and background pages say when a change takes effect.
+- Biggest problem: on Linux the default music folder is a developer's home path written into the source, so the hint on the Music page tells every user that "the system Music folder" is `/home/tamas/nata/music` (finding 139).
+- The folder boxes on the Music and Documents pages save and test the disk on every keystroke, on the key handler (finding 140).
+- At 80 columns the page area is about 42 cells wide. The Background page then gives its drop-downs one cell, and most hint lines on the other pages are cut at the edge (findings 141 and 142, **unverified** until drawn).
+- Wins: nothing is lost by Esc, there is no OK or Apply to find, and the Panels page is the model of how a page should shrink.
+
+### Findings
+
+139. **The default music folder on Linux is one developer's home path** - Severity: **Medium**. Kind: usability (consistency).
+    - Where: [iTerminal.Core/Services/Music/MusicLibraryService.cs:131](../../iTerminal.Core/Services/Music/MusicLibraryService.cs) (`return "/home/tamas/nata/music"` for `OperatingSystem.IsLinux()`), shown by [SettingsMusicTabPage.cs:121](../../iTerminal.Core/Dialogs/SettingsMusicTabPage.cs) ("Empty uses the system Music folder: {0}"). The same path has been there since the first public commit. `ResolveDocumentsFolder` ([DocumentLibraryService.cs:212](../../iTerminal.Core/Services/Documents/DocumentLibraryService.cs)) does it properly with `Environment.GetFolderPath`.
+    - Problem: on any Linux machine but the author's, an empty box means a folder that does not exist, and the page says it is the system Music folder. The library indexes nothing and the music catalog stays empty until the user finds the setting and types a path. Heuristic: Consistency (the Documents page resolves its default), Error recovery (the page's own hint promises a working default).
+    - Improvement: delete the Linux branch so `Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)` is used on every platform (.NET returns the XDG music folder on Linux); if it comes back empty, fall back to `Path.Combine(UserProfile, "Music")`. Add a test next to `SettingsMusicTabPageTest` that an empty setting resolves to a path containing no `tamas`, and one that mirrors the Documents resolver's test.
+    - Effort: S.
+
+140. **The folder boxes save on every keystroke and call `Directory.Exists` on the key handler** - Severity: **Medium**. Kind: performance, usability (error prevention).
+    - Where: [SettingsMusicTabPage.cs:46](../../iTerminal.Core/Dialogs/SettingsMusicTabPage.cs) and `:91` to `:116` (`TextBox.PropertyChanged` -> `Set` -> `UpdateHint` -> `Directory.Exists` at `:122`), [SettingsDocumentsTabPage.cs:47](../../iTerminal.Core/Dialogs/SettingsDocumentsTabPage.cs), `:81` to `:93` and `:114`. `TextBox` has a `Submitted` event on Enter ([TextBox.cs:25](../../iConsole/Controls/TextBox.cs)). Survey item 151.
+    - Problem: each character typed or pasted runs a disk probe inside the key handler, which on a mapped drive or a UNC path that is asleep can stall past the 200 ms budget, once per keystroke. The same keystroke writes the half-typed path into the setting, and the page's own comment says the indexing job polls that setting: `/` or `C:\` is a real folder, so a path typed from the root can point the indexer at a whole drive for a moment. Heuristic: Performance (blocking I/O in a handler), Error prevention. The GNOME guidance the survey read says to validate a text field when focus leaves it, not while it is typed in.
+    - Improvement: write the setting on Enter (`Submitted`) and when the box loses focus, not on each change; keep the typed text as it is until then. Run the `Directory.Exists` check on a background task and park the result for `OnIdle`, with an "Checking…" text meanwhile (the pattern of `EnvironmentVariablesDialog`'s `Outcome`). Esc should still leave the saved value alone.
+    - Effort: M. **Unverified**: how often and how soon the indexer reads the setting was not traced; a `ConsoleAppDriver` test that types a path and counts reads would show it.
+
+141. **The Background page gives its drop-downs one cell on an 80-column screen** - Severity: **Medium**. Kind: usability (resilience to size).
+    - Where: [SettingsBackgroundTabPage.cs:21](../../iTerminal.Core/Dialogs/SettingsBackgroundTabPage.cs) (`LabelWidth = 46`) and `:91` to `:94` (`mode.ViewSize = Math.Max(1, ViewSize.Width - LabelWidth)`), [SettingsDialog.cs:53](../../iTerminal.Core/Dialogs/SettingsDialog.cs) (dialog is 0.8 of the screen), [Tab.cs:146](../../iConsole/Controls/Tabs/Tab.cs) and `:151` (strip width = longest page name + 6; page = the rest). The English label "Runtime dependency check (Runtime dependencies)" is 47 characters, longer than the 46 reserved. Survey item 147.
+    - Problem: on 80 columns the dialog is 64 wide, the tab is 62, the strip is 20 (`8-Screen saver`), so the page is 42 cells. The labels take 46, the mode box gets `Math.Max(1, -4)` = 1 cell, and the choice (Immediately, Delayed, On demand) cannot be read on the page where the choice is the whole point. German and Hungarian labels are longer. No test draws the page at a small size. Heuristic: Resilience to size, Accessibility (reflow at the smallest supported size).
+    - Improvement: size the label as `Math.Min(46, ViewSize.Width / 2)` and cut it with `TextWidth.Fit`, or put the drop-down on the row under its label below a width threshold, as the Panels page does with its spacer rows. Add a `ScreenBuffer` test at 80x24 that the page shows "On demand" for every row.
+    - Effort: S to M. **Unverified**: computed from the layout code, not drawn; `ITERMINAL_RENDER_DUMPS=1` at 80x24 would confirm the widths.
+
+142. **Hint and label text on seven of the eight pages is cut at the page edge; only the Global page wraps** - Severity: **Medium**. Kind: usability (resilience to size), localization.
+    - Where: [Label.cs:39](../../iConsole/Controls/Label.cs) (pads to the width and writes; no wrapping), cut lines at [SettingsBackgroundTabPage.cs:49](../../iTerminal.Core/Dialogs/SettingsBackgroundTabPage.cs) (about 105 characters), [SettingsScreenSaverTabPage.cs:55](../../iTerminal.Core/Dialogs/SettingsScreenSaverTabPage.cs) (about 85), [SettingsMusicTabPage.cs:121](../../iTerminal.Core/Dialogs/SettingsMusicTabPage.cs) to `:123` and [SettingsDocumentsTabPage.cs:113](../../iTerminal.Core/Dialogs/SettingsDocumentsTabPage.cs) to `:119` (the hint holds a full path), [SettingsPanelsTabPage.cs:57](../../iTerminal.Core/Dialogs/SettingsPanelsTabPage.cs) (the natural-order check box label is 53 characters). The Global page's own comment records the same cut on 80 columns ("…remote hosts: Folde") and fixes it with `WrapWords` ([SettingsGlobalTabPage.cs:93](../../iTerminal.Core/Dialogs/SettingsGlobalTabPage.cs), [StringHelper.cs:49](../../iConsole/Helper/StringHelper.cs)). Survey item 147.
+    - Problem: the sentence that says when a change takes effect ("Applies the next time iTerminal starts…") is the one that must be read, and on a 42-cell page it ends in the middle of a word. The Music hint with a long default path loses the path. Heuristic: Resilience to size, Feedback (the note is the feedback).
+    - Improvement: add one `WrappedLabel` to `iConsole` (a `Label` that wraps with `WrapWords` and sets its own height at layout, the way the Global page does by hand) and use it for the hints and the long check box labels; or let each page lay out its hint under a rule at `ViewSize.Height`. Test each page at 80x24 with `ScreenBuffer` for the last word of its hint.
+    - Effort: M. **Unverified**: not drawn; widths worked out as in finding 141.
+
+143. **The folder boxes have no completion and no browse key** - Severity: **Low**. Kind: usability (efficiency).
+    - Where: [SettingsMusicTabPage.cs:43](../../iTerminal.Core/Dialogs/SettingsMusicTabPage.cs) to `:47`, [SettingsDocumentsTabPage.cs:43](../../iTerminal.Core/Dialogs/SettingsDocumentsTabPage.cs) to `:48` (a bare `TextBox`). `FolderPathCompletionModel` and `AutoCompletion` already serve the folder selector's path page ([FolderSelectorPathTabPage.cs:63](../../iTerminal.Core/Dialogs/FolderSelectorPathTabPage.cs)).
+    - Problem: a path of forty characters has to be typed in full; the hint tells only whether it exists afterwards. Heuristic: Efficiency, Consistency with the folder selector.
+    - Improvement: attach the same completion with `WithAutoCompletion`, and let Ctrl+F1 or a "Browse" key choose a folder through the folder selector. Do it after finding 140, since both change the same handler.
+    - Effort: S to M.
+
+144. **"Immediately" is not translated, and the pages read their text once at construction** - Severity: **Low**. Kind: localization.
+    - Where: [SettingsBackgroundTabPage.cs:56](../../iTerminal.Core/Dialogs/SettingsBackgroundTabPage.cs) (`"Immediately"` is a literal; the other two modes use `UiText.Get`; no `Immediately` key exists in any `AppStrings*.resx`), and every page builds its labels and tab names in its constructor with `UiText.Get`. `SettingsDialog` is registered transient ([iTerminalApplicationBuilderExtension.cs:340](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)); the language notice (`LanguageChanged`) is read only by the menu bar, the footer and `SystemInfoDialog`.
+    - Problem: in Hungarian, one of three choices on a page is English, and a person who changes the language with Ctrl+Shift+F3 may still see the old language on the pages until the dialog is built again. Heuristic: Consistency.
+    - Improvement: add `SettingsPage.Immediately` to all six `.resx` files at its sorted place and use it; re-read the page texts on `LanguageChanged` in `OnIdle` as `HotKeys` does, or build the dialog on each open.
+    - Effort: S for the string, M for the re-read. **Unverified**: whether the command keeps one dialog instance across opens was not traced; a test that switches language and reads the page title would show it.
+
+145. **Two of eight pages only point elsewhere, and the pointers cannot be used** - Severity: **Low**. Kind: usability (discoverability, efficiency).
+    - Where: [SettingsGlobalTabPage.cs:20](../../iTerminal.Core/Dialogs/SettingsGlobalTabPage.cs) to `:22`, [SettingsNetworkTabPage.cs:16](../../iTerminal.Core/Dialogs/SettingsNetworkTabPage.cs) to `:17` (plain `Label` lines such as "Colour theme: Theme manager (Alt+F6)."), the page names `1-Global ` and `2-Network`. The Network page is two lines with no setting on it. `LinkLabel` exists in `iConsole`. Survey items 148 and 152; library comparison item 124.
+    - Problem: the first page the dialog opens on is a list of places where settings are, with one check box; the user must close the dialog and press the key shown. "Global" tells nothing, and the second pointer line ("Network manager.") gives no key although the command has one (Ctrl+F5, [NetworkManagerDialogCommand.cs:12](../../iTerminal.Core/Commands/NetworkManagerDialogCommand.cs)). Heuristic: Discoverability, Efficiency, Consistency (the other six pages edit what they name).
+    - Improvement: make each pointer line a `LinkLabel`-style row whose Enter closes the dialog and runs the named command through its `Command.RunAsync`; add the missing key text; rename page 1 for what it holds (for example "Display and themes") and fold page 2 into it, which also frees a number. Keep the numbers stable for anyone who learned them, or accept the shift and update `Settings.Hint` and the documentation.
+    - Effort: M.
+
+146. **The key hint does not mention the page numbers** - Severity: **Low**. Kind: usability (discoverability).
+    - Where: [SettingsDialog.cs:29](../../iTerminal.Core/Dialogs/SettingsDialog.cs) ("Ctrl+Up/Down:page  Tab:next field  Esc:close"), [Tab.cs:637](../../iConsole/Controls/Tabs/Tab.cs) to `:648` (the F1 hint lists "Ctrl+<number>"), `Tab` draws the digit in the page name with `HighlightHotKey` ([Tab.cs:330](../../iConsole/Controls/Tabs/Tab.cs)).
+    - Problem: the numbers are in the page names but the line meant to say how to move between eight pages leaves out the quickest way; F1 has it. Heuristic: Discoverability, Consistency (hint and F1 disagree).
+    - Improvement: "Ctrl+1..8:page  Ctrl+Up/Down:page  Tab:field  Esc:close", in all six `.resx` files (`Settings.Hint`); build the digit range from the page count so a ninth page needs no edit.
+    - Effort: S.
+
+### What works well
+
+- Every page applies a change as it is made and says so in its class comment; Esc cannot lose anything, and no page needs an OK or Apply ([SettingsPanelsTabPage.cs](../../iTerminal.Core/Dialogs/SettingsPanelsTabPage.cs), `_loading` flag so filling the controls is not read as a change).
+- The Panels page is the model of how to shrink: spacer rows drop below `RoomyHeight`, and a control with no row gets no height instead of painting over the frame.
+- The Global page wraps its text to the width and ends with an ellipsis when it does not fit; its comment records the bug that led to it.
+- Pages that need a restart or a later event say so in the page (`Settings.BgHint`, the OCR hint "Applies to images indexed from now on", `ScreenSaver.Hint`), so the cause of "nothing happened" is on screen.
+- Choosing an unchanged value does not rewrite the setting (`OnModeChanged`, `OnEffectChanged`); the combo boxes keep their mode order as the stored value.
+- The Music and Documents hints name the folder an empty box falls back to, so an empty box never reads as "nothing is indexed" (the Linux value of finding 139 aside).
+- Tab pages carry a digit hot key, shown highlighted in the page name, and `Tab.GetKeyHints` documents it in F1.
+
+### Research cross-reference
+
+- **Library comparison item 124 (property grid for settings):** confirmed as the larger fix. Findings 141, 142 and 143 repeat across pages because each page lays out its rows by hand; a grid with a label column that shrinks and a wrapped hint row would remove the cause. Not a finding of its own, since it needs a layout decision first (one column or label above field below a width).
+- **Console overview item 144 (editable list):** unaffected; no page here edits a list.
+- **Library comparison items 3 and 26 (colour depth, plain mode) and 60 (colour-scheme notice):** the Settings dialog has no colour-depth, plain-mode or follow-the-terminal choice; Survey 3 item 153 and Survey 1 item 107 would add one. They need the Global page to become a real page first (finding 145).
+- **Survey 2 item 125 (a filter box in the settings):** with eight pages and about two dozen controls it stays Low; finding 145's idea of a page of links is a smaller step. Survey 3 item 148 (settings as palette entries) is the cheaper way to reach the same goal.
+- **Finding 109 (cursor colours):** unrelated to the dialog, but the check boxes and combo boxes here inherit the same pairs.
+- **AI, security and development overviews:** no item changes this dialog; the studio and AI settings live in their own dialogs (`dialogs.md`, "Settings. Ctrl+," in the studio).
+
+### Suggested order
+
+1. Quick wins (S): finding 139 (the Linux path), finding 146 (the hint), the string part of finding 144.
+2. Medium: finding 140 (commit on Enter or blur, background check), then findings 141 and 142 together (one wrapped label and one width rule, with an 80x24 `ScreenBuffer` test per page).
+3. Then finding 143 (completion), finding 145 (actionable pointers) and the re-read of finding 144.
+
+Nothing in this review is High: no finding loses data or blocks a task that has no other route, and the 200 ms risk in finding 140 depends on a slow drive.
+
 ## Surveys
 
-Survey items continue after the highest finding number; the numbers are shared with the review findings and never reused. Item numbers 99 to 108 are Survey 1 and finding 109 was written in the same run; item numbers 121 to 138 are Survey 2 and findings 110 to 120 were written in the same run.
+Survey items continue after the highest finding number; the numbers are shared with the review findings and never reused. Item numbers 99 to 108 are Survey 1 and finding 109 was written in the same run; item numbers 121 to 138 are Survey 2 and findings 110 to 120 were written in the same run; item numbers 147 to 154 are Survey 3 and findings 139 to 146 were written in the same run.
 
 ### Survey 1: lazygit, yazi, nnn, k9s, Far Manager, NO_COLOR, WCAG 2.2 and Nielsen's heuristics
 
@@ -1055,6 +1145,10 @@ Sources considered and skipped: Double Commander, ranger, lf, ncdu and btop (not
 - Per-warning confirmation switches (lazygit `skip*Warning`, `confirmOnQuit`): not adopted; `CLAUDE.md` makes a destructive key ask first, and Nielsen heuristic 5 (error prevention) agrees.
 - Command mode with aliases (k9s `:`): the command palette (Shift+F1, `CommandCatalog`); user aliases were not searched.
 - Nielsen heuristics 1, 3 and 9 (status, user control, error recovery): findings 79 and 83 apply them to the menus; the rest of the review sections name the heuristic in each finding.
+
+#### Status after the pull of 2026-12-02
+
+- Item 99: the "kitty keyboard protocol" option is partly built. `KittyKeyboardProtocol` ([KittyKeyboardProtocol.cs](../../iConsole/Inputs/KittyKeyboardProtocol.cs), registered in [TerminalProtocols.cs:32](../../iConsole/Services/TerminalProtocols.cs)) asks for flag 1 (disambiguate escape codes) and can be switched off with `ITERMINAL_KITTY_KEYBOARD=0`, but a lone Shift, Ctrl or Alt is still not reported, so `HotKeys` still learns the modifier state only on Windows ([HotKeys.cs:820](../../iTerminal.Core/Controls/StatusBar/HotKeys.cs)). See Survey 3 item 149. Items 100 to 108 were searched again (`PortraitMode`, `PrefersDark`, `OsTheme`, `TabAccent`, `RegexFilter`) and none changed.
 
 ### Survey 2: Double Commander, ranger, lf, ncdu, btop, the Command Line Interface Guidelines and the WAI-ARIA keyboard guidance
 
@@ -1121,3 +1215,63 @@ Sources considered and skipped: Midnight Commander and Total Commander (covered 
 - Multi-rename with a preview (Double Commander, ranger): `MultiRenameDialog`, reviewed in the file-operation scope.
 - Do not echo passwords, no secrets in environment variables (the guidelines): `PasswordBox`; the environment editor still shows secrets in clear (finding 98).
 - The status of Survey 1 items 99 to 108 was re-checked by search on this branch and none changed: `PortraitMode`, `PrefersDark`, `NO_COLOR` and `TabAccent` still find nothing, the F1 help has no filter box, and `ColorScheme` still has the dark green on dark yellow cursor pair of finding 109.
+
+### Survey 3: broot, superfile, vifm, the Kitty keyboard protocol, colour-scheme notifications, GNOME's configuration guidance, WCAG reflow and the Windows Terminal command palette
+
+Surveyed on 2026-12-02 from each source's documentation, README or guideline page, not from run-time behaviour. Eight sources were chosen and seven were read: three terminal file managers, two terminal protocol specifications, one terminal application's palette documentation and two guidelines. "Not found" means a case-insensitive grep of `iConsole/`, `iTerminal.Core/` and `iTerminal/` (`*.cs`, build output left out) on branch `docs/design-settings-dialog` at commit 4af5bc13 returned nothing for the terms listed. Where a page gave no version or date, the table says so.
+
+| Source | Kind | Link | Version or date | Design pattern | Source URL |
+| --- | --- | --- | --- | --- | --- |
+| broot | terminal file manager | https://github.com/Canop/broot | not shown on the README page (a search snippet names 1.56.3 on docs.rs: **unverified**) | one box for text search, `/` for a regular expression, `c/` for content, with `&` and `|` between terms; the search is interrupted by any key; a preview panel and a second panel; a staging area to run one command on many files; `:gs` shows only the files `git status` lists; a space-usage mode; hidden and ignored-file toggles | https://raw.githubusercontent.com/Canop/broot/main/README.md |
+| superfile | terminal file manager | https://github.com/yorukot/superfile | v1.6.1 (site) | 23 built-in themes and custom themes as TOML colour files, `?` opens a help menu listing every hotkey, a process panel, a clipboard panel and a metadata panel, the system trash, an icon set that needs a Nerd Font | https://superfile.dev/ |
+| vifm | terminal file manager | https://github.com/vifm/vifm | version 0.15, README updated 2026-06-17 | Vim-like modes, options, registers and commands; colour schemes in a separate repository. The README does not describe views, filters or undo, so none is claimed here | https://raw.githubusercontent.com/vifm/vifm/master/README |
+| Kitty keyboard protocol | terminal specification | https://sw.kovidgoyal.net/kitty/keyboard-protocol/ | no date on the page | five progressive flags (disambiguate, event types, alternate keys, all keys as escape codes, associated text); a lone Shift, Ctrl or Alt is reported only with the "all keys" flag; key release only with the "event types" flag; an application finds support by sending the flags query followed by a device-attributes request | https://sw.kovidgoyal.net/kitty/keyboard-protocol/ |
+| Colour-palette update notifications (mode 2031) | terminal specification | https://github.com/contour-terminal/contour | no date on the page | `CSI ? 996 n` asks for the light or dark mode and the answer is `CSI ? 997 ; 1 n` (dark) or `; 2 n` (light); `CSI ? 2031 h` subscribes to a notice whenever the palette changes, from the OS or from a profile change. A search snippet names Contour, Ghostty, a Windows Terminal pull request and a Konsole request as users: **unverified** | https://raw.githubusercontent.com/contour-terminal/contour/master/docs/vt-extensions/color-palette-update-notifications.md |
+| GNOME HIG, configuration planning page | guideline | https://wiki.gnome.org/Design/HIG/Planning/Configuration | planning page; the page says its patterns may change | preferences take effect at once; an Apply button only for a change that takes about a second or must be made together; do not validate a text field until focus leaves it; good defaults are vital; group by topic, not by skill level, and avoid labels such as "General", "Options" and "Advanced"; most-used options in the first tab; avoid nested tabs | https://wiki.gnome.org/Design/HIG/Planning/Configuration |
+| WCAG 2.2, 1.4.10 Reflow | guideline | https://www.w3.org/WAI/WCAG22/ | Understanding page, WCAG 2.2, level AA | content works at 320 CSS pixels wide without scrolling in two directions and with no loss of information or function; exceptions include maps, diagrams, video, games and data tables; headings, search fields and pagination are not excepted | https://www.w3.org/WAI/WCAG22/Understanding/reflow.html |
+| Windows Terminal command palette | terminal application | https://learn.microsoft.com/en-us/windows/terminal/command-palette | page dated 2025-11-10 | Ctrl+Shift+P opens a palette whose box starts with `>`; deleting the `>` turns it into a command-line box; commands can be nested under one entry; one command can be generated for each profile and each colour scheme; a command can be hidden from the palette | https://learn.microsoft.com/en-us/windows/terminal/command-palette |
+
+Sources considered and skipped: vifm's features beyond the README (its wiki and manual were not read; it returned a rate-limit error on the project's own site, and the README names none of the usability patterns, so no item rests on it), Midnight Commander and Total Commander (covered by `Documentation/mc-parity.md`), and every tool of Surveys 1 and 2. A GNOME page for the current HIG (`developer.gnome.org/hig/...preferences`) returned "not found", so the older planning page was read instead and its age is noted in the table; the 2001 to 2009 mailing list threads that the search returned were not used.
+
+**Layout**
+
+147. **A smallest supported size, and a message below it** - WCAG's reflow criterion asks for the content to stay usable at a narrow width instead of needing a second scroll direction. **Partly present**: some controls shed rows or text by width (the Panels settings page drops its spacer rows below `RoomyHeight`, the Global page wraps with `WrapWords`, `AiPromptBar` hides its microphone button below `MinWidthForMicButton`), but nothing states a smallest terminal size for the app or for a dialog, and no dialog says "enlarge the terminal". Searched: `TooSmall`, `MinimumTerminal`, `MinTerminal`, `MinScreen`, `terminal is too`, `resize your terminal` (only per-control minimums, such as `ThemeManagerDialog.MinimumWidth`). The review of the Settings dialog (findings 141 and 142) shows the cost: pages that do not shed anything. Seen in: WCAG 1.4.10. Heuristic: Resilience to size.
+
+**Navigation and keys**
+
+148. **Settings and nested groups in the command palette** - the Windows Terminal palette generates one entry per colour scheme and per profile, nests related commands under one item and has a command-line mode in the same box. **Partly present**: Shift+F1 opens `CommandPaletteDialog`, which searches every command by name (Survey 1 item 101). Not found: an entry for each settings page or setting, groups, a command-line mode. Searched: `SettingEntries`, `SettingsCommand`, `OpenSettingsPage`, `SettingsSearch`, `CommandLineMode`, `PaletteMode`, `NestedCommand`, `CommandGroup`, `SubCommands`. The cheapest form: one palette entry per settings page ("Settings: Panels"), which opens the dialog on that page; it reaches the goal of Survey 2 item 125 (a filter in the settings) without a filter box. Seen in: Windows Terminal command palette. Heuristic: Efficiency, Discoverability.
+149. **Modifier-only key reports from the terminal** - the Kitty protocol reports a lone Shift, Ctrl or Alt (and a key release) when the "all keys as escape codes" and "event types" flags are on; this is the only way for a Linux or macOS terminal program to know that a modifier is held. **Partly present**: flag 1 is on (`KittyKeyboardProtocol.Push`, [KittyKeyboardProtocol.cs](../../iConsole/Inputs/KittyKeyboardProtocol.cs)), so modified keys arrive as `CSI u`. Not found: flags 2 and 8, a decoder for modifier key codes, and a feed from the decoder into `HotKeys`. Searched: `ReportAllKeys`, `57441`, `ModifierOnly`, `EventTypes`. This is the "kitty keyboard protocol" way of Survey 1 item 99. Care is needed: flag 8 also turns text keys into escape codes, which `TextBox` typing and the Alt+printable type-to-search would then have to read from the "associated text" flag (16), so it is a change to the input decoder, not only to the footer. Seen in: Kitty keyboard protocol. Heuristic: Feedback and visibility of status, Consistency across platforms.
+150. **A listing of only the files a version-control tool reports as changed** - broot's `:gs` shows just the files `git status` lists. **Partly present**: the Git client dialog lists the working tree's status (`GitFileStatus`, [GitFileStatus.cs](../../iTerminal.Core/Model/Git/GitFileStatus.cs)). Not found as a filter of a file panel. Searched: `GitStatusFilter`, `OnlyChanged`, `GitChangedOnly`, `ChangedFiles`, `GitStatus`, `GitBadge` (`GitFileStatus` only). Low value for a twin-panel manager, where the Git client is one key away; useful as a panel filter of the existing type-to-search. Seen in: broot. Heuristic: Efficiency.
+
+**Settings**
+
+151. **A text setting is saved and checked when the field is left** - the GNOME page says to apply a preference at once, but not to validate a text field until focus leaves it, and to keep Apply for a change that takes about a second. **Partly present**: every page of the Settings dialog applies at once and has no OK. Not present for text: the Music and Documents folder boxes save and probe the disk on every keystroke (finding 140). Seen in: GNOME HIG. Heuristic: Error prevention, Performance.
+152. **Group by topic, with plain names** - the GNOME page asks for topic names rather than "General", "Options" or "Advanced", and the most-used options first. **Partly present**: pages 3 to 8 are named for their topic. Page 1 is "Global" and holds one check box and three pointers (finding 145). Seen in: GNOME HIG. Heuristic: Discoverability.
+
+**Colour and themes**
+
+153. **A theme that follows the terminal, by asking it** - mode 2031 gives the program a notice when the terminal's palette changes, and `CSI ? 996 n` asks for the current mode once. **Not found**: no query, no subscription, no handler for the answer. Searched: `?2031`, `?996`, `997;`, `ColorSchemeChanged`, and Survey 1's `PrefersDark`, `OsTheme`. `TerminalProtocols` already lists the sequences the app switches on and off, with one environment switch each ([TerminalProtocols.cs:25](../../iConsole/Services/TerminalProtocols.cs)), so a new entry would follow the Kitty keyboard one. This is the mechanism for Survey 1 item 107 and library comparison item 60. A terminal that does not know the mode ignores the query, so the Default theme stays. Seen in: the Contour specification (the other terminals named in the table row are unverified). Heuristic: Accessibility, Consistency with the terminal.
+154. **Colour schemes the user can supply** - superfile ships 23 themes and reads custom ones from colour files. **Not found**: `ThemeService` builds three schemes in code (`Default`, `Dark`, `Mainframe`; [ThemeService.cs:39](../../iConsole/Services/ThemeService.cs)) selected by a `Theme` enum. Searched: `CustomTheme`, `ThemeFile`, `theme.json`, `LoadTheme`, `ImportTheme`, `UserTheme`, `ThemesFolder`. A theme file would let a person with a low-vision or 16-colour setup repair the pairs of findings 1 and 109 without a release. It would need the `ColorScheme` members listed in a file format and a place for the file next to `keymap.json`. Seen in: superfile (the format is named on the site; the file layout was not read). Heuristic: Accessibility, Flexibility.
+
+**Suggested order**
+
+1. Item 151 (with finding 140) and item 148 (settings pages in the palette): both small, both lift the Settings dialog.
+2. Item 147 (a smallest size, a message below it), with findings 141 and 142: one rule for the dialogs, then one test per page.
+3. Item 153 (ask the terminal for light or dark), then item 154 (theme files), which together close Survey 1 item 107 and make findings 1 and 109 something a user can fix.
+4. Item 149 (modifier reports): the largest change, to the input decoder, and only a Linux and macOS gain; do it after the decoder has a test with the "associated text" flag.
+5. Items 152 and 150: low.
+
+**Candidates already covered**
+
+- A help menu opened by `?` that lists every hotkey (superfile): Survey 1 item 101 (F1 `HelpDialog`, Shift+F1 palette).
+- Search with a regular expression or by content, typed with a prefix in one box (broot `/` and `c/`): Survey 1 item 102; the panel filter's matching mode is still unread (**unverified**).
+- A preview panel and a second panel (broot, superfile): Survey 2 item 121 (Ctrl+F3).
+- A staging area, a command on many files (broot): marking with Insert, Space and Shift+arrows, `file-operations.md`.
+- A space-usage mode (broot `:fs`, whale-spotting): `DiskUsageDialog`, Survey 2 items 129 to 132 and findings 111 and 112.
+- A process panel (superfile): `TaskManagerDialog` and `ProcessManagerDialog`, Survey 1 item 104.
+- A clipboard panel (superfile): not found as a panel (searched `ClipboardHistory`, `ClipboardPanel`, `ClipboardManager`); the file clipboard exists (`file-operations.md`). Low.
+- The system trash (superfile): the Recycle Bin drive and the delete dialog's default (`panels-and-drives.md`).
+- An update-check switch (superfile `auto_check_update`): the Background settings page lists "Update check" with its three start modes.
+- An icon set that needs a Nerd Font (superfile): library comparison item 26 ("no Unicode art" mode), Survey 2 "candidates already covered".
+- Colour reduced to what the terminal can show, `NO_COLOR` and `COLORTERM`: console overview item 3, library comparison items 3 and 26; `NO_COLOR` and `COLORTERM` were searched again with the same result (nothing in `iConsole/`, `iTerminal.Core/` or `iTerminal/`).
+- The status of Survey 2 items 121 to 138 was not re-checked in this run.
