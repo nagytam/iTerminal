@@ -934,6 +934,12 @@ public class Control : INotifyPropertyChanged, IControl
 
         foreach (var control in Controls.AsArray())
         {
+            // A hidden child keeps the position of its last layout, so it must not take a click meant for what is shown there.
+            if (!control.IsVisible)
+            {
+                continue;
+            }
+
             isHandled = await control.HandleMouseEventAsync(mouseEvent);
             if (isHandled)
             {
