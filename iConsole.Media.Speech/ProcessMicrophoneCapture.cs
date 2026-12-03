@@ -30,7 +30,11 @@ internal sealed class ProcessMicrophoneCapture(IReadOnlyList<RecorderCommand> ca
     /// <summary>The id of the recorder while it runs; tests check that it is gone after <see cref="Stop"/>.</summary>
     internal int? ProcessId => _process?.Id;
 
-    internal const string ParecordArguments = "--raw --format=s16le --rate=16000 --channels=1 --latency-msec=100";
+    /// <summary>
+    /// The default source is named explicitly: without <c>--device</c> parecord fails at once with "Stream error: No such
+    /// entity" on PipeWire systems, while <c>@DEFAULT_SOURCE@</c>, the server's own alias for the default microphone, records.
+    /// </summary>
+    internal const string ParecordArguments = "--device=@DEFAULT_SOURCE@ --raw --format=s16le --rate=16000 --channels=1 --latency-msec=100";
 
     internal const string ArecordArguments = "-q -t raw -f S16_LE -r 16000 -c 1";
 
