@@ -21,7 +21,7 @@ public class AiChatService : IAiChatService
 
     private static readonly string SystemPrompt =
         "You are an AI assistant integrated into iTerminal, a TUI file manager. " +
-        "You can navigate file panels, control panel layout, and open dialogs. " +
+        "You can navigate file panels, control panel layout, open dialogs and start a shell (bash, cmd, PowerShell and the others installed here). " +
         "You can also read, mark, sort and filter the two file panels, copy, move, rename, create and delete files, compress and extract archives, and compare or synchronise the two folders through them; " +
         "you can also go to any path (go_to_path), show hidden files, create files, rename many entries (multi_rename, undo_last_rename), and look up folder sizes, properties, checksums (compute_checksum) and files by name or text (find_files); " +
         "panel tools take panel = left, right, focused or other. " +
@@ -246,85 +246,94 @@ public class AiChatService : IAiChatService
         return messages;
     }
 
-    private List<AITool> BuildTools() =>
-    [
-        .. _panelTools.Create(),
+    private List<AITool> BuildTools()
+    {
+        IReadOnlyList<string> dialogNames = _uiService.OpenableDialogNames ?? [];
+        return
+        [
+            .. _panelTools.Create(),
 
-        AIFunctionFactory.Create(
-            // The AI bar holds the focus, so no panel is focused: the panel the user was working in is the last one focused.
-            () => (_contentModelService.GetLastContentModel()?.Url ?? _contentModelService.Url)?.Path ?? "/",
-            "get_current_path",
-            "Get the path currently shown in the focused file panel"),
+            AIFunctionFactory.Create(
+                // The AI bar holds the focus, so no panel is focused: the panel the user was working in is the last one focused.
+                () => (_contentModelService.GetLastContentModel()?.Url ?? _contentModelService.Url)?.Path ?? "/",
+                "get_current_path",
+                "Get the path currently shown in the focused file panel"),
 
-        AIFunctionFactory.Create(
-            async (string path) =>
-            {
-                await _contentModelService.SetUrlAsync(new Url(path));
-                return $"Navigated to: {path}";
-            },
-            "navigate_focused_panel",
-            "Navigate the focused file panel to a folder path"),
+            AIFunctionFactory.Create(
+                async (string path) =>
+                {
+                    await _contentModelService.SetUrlAsync(new Url(path));
+                    return $"Navigated to: {path}";
+                },
+                "navigate_focused_panel",
+                "Navigate the focused file panel to a folder path"),
 
-        AIFunctionFactory.Create(
-            async (string path) =>
-            {
-                await _contentModelService.SetUrlAsync(Content.Left, new Url(path));
-                return $"Left panel navigated to: {path}";
-            },
-            "navigate_left_panel",
-            "Navigate the left file panel to a folder path"),
+            AIFunctionFactory.Create(
+                async (string path) =>
+                {
+                    await _contentModelService.SetUrlAsync(Content.Left, new Url(path));
+                    return $"Left panel navigated to: {path}";
+                },
+                "navigate_left_panel",
+                "Navigate the left file panel to a folder path"),
 
-        AIFunctionFactory.Create(
-            async (string path) =>
-            {
-                await _contentModelService.SetUrlAsync(Content.Right, new Url(path));
-                return $"Right panel navigated to: {path}";
-            },
-            "navigate_right_panel",
-            "Navigate the right file panel to a folder path"),
+            AIFunctionFactory.Create(
+                async (string path) =>
+                {
+                    await _contentModelService.SetUrlAsync(Content.Right, new Url(path));
+                    return $"Right panel navigated to: {path}";
+                },
+                "navigate_right_panel",
+                "Navigate the right file panel to a folder path"),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.ShowFilePanels(); return "Showing file panels."; },
-            "show_file_panels",
-            "Switch to default split view: left and right file panels with the AI bar at the bottom."),
+            AIFunctionFactory.Create(
+                () => { _uiService.ShowFilePanels(); return "Showing file panels."; },
+                "show_file_panels",
+                "Switch to default split view: left and right file panels with the AI bar at the bottom."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.ShowFullTerminal(); return "Showing full-screen terminal."; },
-            "show_full_terminal",
-            "Expand the terminal to fill the entire screen, hiding the file panels."),
+            AIFunctionFactory.Create(
+                () => { _uiService.ShowFullTerminal(); return "Showing full-screen terminal."; },
+                "show_full_terminal",
+                "Expand the terminal to fill the entire screen, hiding the file panels."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.ShowTerminalBar(); return "Showing terminal bar."; },
-            "show_terminal_bar",
-            "Show the terminal in the bottom bar alongside the file panels."),
+            AIFunctionFactory.Create(
+                () => { _uiService.ShowTerminalBar(); return "Showing terminal bar."; },
+                "show_terminal_bar",
+                "Show the terminal in the bottom bar alongside the file panels."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.ShowAiBar(); return "Showing AI bar."; },
-            "show_ai_bar",
-            "Show the AI prompt bar at the bottom alongside the file panels."),
+            AIFunctionFactory.Create(
+                () => { _uiService.ShowAiBar(); return "Showing AI bar."; },
+                "show_ai_bar",
+                "Show the AI prompt bar at the bottom alongside the file panels."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.FocusLeftPanel(); return "Focused left file panel."; },
-            "focus_left_panel",
-            "Move keyboard focus to the left file panel."),
+            AIFunctionFactory.Create(
+                () => { _uiService.FocusLeftPanel(); return "Focused left file panel."; },
+                "focus_left_panel",
+                "Move keyboard focus to the left file panel."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.FocusRightPanel(); return "Focused right file panel."; },
-            "focus_right_panel",
-            "Move keyboard focus to the right file panel."),
+            AIFunctionFactory.Create(
+                () => { _uiService.FocusRightPanel(); return "Focused right file panel."; },
+                "focus_right_panel",
+                "Move keyboard focus to the right file panel."),
 
-        AIFunctionFactory.Create(
-            async (string dialog_name) =>
-            {
-                await _uiService.OpenDialogAsync(dialog_name);
-                return $"Opened {dialog_name}.";
-            },
-            "open_dialog",
-            "Open a dialog by name. Available names: settings, help, about, disk_manager, process_manager, network_manager, system_info, task_manager, theme_manager, screen_manager, ai_model, git (the Git client: changed files, staging area, commit history), translator (translate text and detect its language)."),
+            AIFunctionFactory.Create(
+                async (string dialog_name) =>
+                {
+                    if (await _uiService.OpenDialogAsync(dialog_name)) return $"Opened {dialog_name}.";
+                    return $"No dialog is called '{dialog_name}'. Available names: {string.Join(", ", dialogNames)}.";
+                },
+                "open_dialog",
+                $"Open a dialog by name. Available names: {string.Join(", ", dialogNames)}."),
 
-        AIFunctionFactory.Create(
-            () => { _uiService.Quit(); return "Closing iTerminal. Goodbye!"; },
-            "quit_application",
-            "Close and exit the iTerminal application. Call this whenever the user wants to quit, exit, leave, close, or shut down the program (e.g. \"quit\", \"exit\", \"close the app\", \"I'm done\", \"bye\")."),
-    ];
+            AIFunctionFactory.Create(
+                (string shell) => _uiService.OpenShell(shell),
+                "open_shell",
+                "Start a shell in the bottom terminal slot and show it, in the focused panel's folder. shell is a name such as bash, sh, zsh, fish, cmd, powershell (PowerShell 7), windows_powershell or wsl; default starts this place's own shell. Only the shells installed on this machine are offered for a local folder; a container or a remote host has only its own shell. The result says which shells are installed when the name is not one of them."),
+
+            AIFunctionFactory.Create(
+                () => { _uiService.Quit(); return "Closing iTerminal. Goodbye!"; },
+                "quit_application",
+                "Close and exit the iTerminal application. Call this whenever the user wants to quit, exit, leave, close, or shut down the program (e.g. \"quit\", \"exit\", \"close the app\", \"I'm done\", \"bye\")."),
+        ];
+    }
 }

@@ -3,12 +3,24 @@ using iConsole.Dialogs;
 using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Extensions;
+using iTerminal.Core.Services.Shell;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Core.AI;
 
 public class UiService : IUiService
 {
+    /// <summary>
+    /// The names <see cref="OpenDialogAsync"/> resolves below, one per dialog: the name the assistant is told about. The aliases
+    /// stay in the switch only, so a new dialog adds its name here and its case there.
+    /// </summary>
+    private static readonly string[] BuiltInDialogNames =
+    [
+        "settings", "help", "about", "disk_manager", "process_manager", "network_manager", "system_info", "task_manager",
+        "theme_manager", "screen_manager", "ai_model", "git", "torrent", "benchmark", "contacts", "environment",
+        "tictactoe", "chess", "go", "nine_mens_morris", "snake", "tetris", "jass", "risk",
+    ];
+
     private readonly IServiceProvider _serviceProvider;
 
     // Resolved lazily to avoid circular dependency: Content → IBottomBarContribution (the AI bar) → IAiChatService → IUiService → Content
@@ -27,8 +39,13 @@ public class UiService : IUiService
     public void FocusLeftPanel() => ContentLayout.FocusLeftPanel();
     public void FocusRightPanel() => ContentLayout.FocusRightPanel();
 
-    public async Task OpenDialogAsync(string name)
+    public IReadOnlyList<string> OpenableDialogNames =>
+        [.. BuiltInDialogNames, .. _serviceProvider.GetServices<IOpenableDialogContribution>().SelectMany(contribution => contribution.Names)];
+
+    public async Task<bool> OpenDialogAsync(string name)
     {
+        if (string.IsNullOrWhiteSpace(name)) return false;
+
         Dialog? dialog = name.ToLowerInvariant() switch
         {
             "settings" => _serviceProvider.GetRequiredService<SettingsDialog>(),
@@ -60,8 +77,41 @@ public class UiService : IUiService
 
         dialog ??= ResolveContributedDialog(name);
 
-        if (dialog is not null)
-            await ContentWindow.ShowDialogAsync(dialog);
+        if (dialog is null) return false;
+
+        await ContentWindow.ShowDialogAsync(dialog);
+        return true;
+    }
+
+    public string OpenShell(string name)
+    {
+        string wanted = (name ?? string.Empty).Trim();
+        Content content = ContentWindow;
+        if (!content.HasShellPane)
+        {
+            return "Cannot start a shell: the bottom bar has no shell pane.";
+        }
+
+        if (wanted.Length == 0 || string.Equals(wanted, "default", StringComparison.OrdinalIgnoreCase))
+        {
+            content.NewShellSession(null);
+            return "Started this place's own shell in the bottom bar.";
+        }
+
+        IReadOnlyList<ShellChoice> choices = content.ShellChoicesHere();
+        if (choices.Count == 0)
+        {
+            return $"Cannot start {wanted} here: no local shell is offered for this place, which runs its own shell. Use default.";
+        }
+
+        ShellChoice? choice = ShellChoiceMatcher.Find(choices, wanted);
+        if (choice is null)
+        {
+            return $"No installed shell is called '{wanted}'. Installed here: {string.Join(", ", choices.Select(candidate => candidate.Name))}.";
+        }
+
+        content.NewShellSession(choice);
+        return $"Started {choice.Name} in the bottom bar.";
     }
 
     // Dialogs that features outside iTerminal.Core contribute (the online information widgets) are looked up by name here.
