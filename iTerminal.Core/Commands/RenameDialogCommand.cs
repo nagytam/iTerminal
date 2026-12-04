@@ -29,12 +29,16 @@ public class RenameDialogCommand(
 
     public override bool CanExecute()
     {
-        return FocusedEntry.ActionableUrl(contentModelService.GetLastContentModel(), fromListing: true) is not null;
+        return FocusedEntry.ActionableUrl(SourceModel, fromListing: true) is not null;
     }
+
+    /// <summary>The panel F6 acts on: none while the AI chat or a terminal has the focus, the one the menu was opened over otherwise.</summary>
+    private IContentModel? SourceModel =>
+        contentModelService.FileOperationModel(Control);
 
     protected override void OnBeforeShow(RenameDialog dialog)
     {
-        var model = contentModelService.GetFocusedModel()!;
+        var model = SourceModel!;
         var url = model.GetFocusedEntry()!.Url;
         dialog.BaseUrl = model.Url;
         dialog.SourceUrl = url;
