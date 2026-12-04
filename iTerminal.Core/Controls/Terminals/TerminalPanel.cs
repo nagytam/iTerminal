@@ -11,30 +11,50 @@ using iTerminal.Core.Commands;
 using iTerminal.Core.Helper;
 using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model;
+using iTerminal.Core.Services;
 using System.ComponentModel;
 
 namespace iTerminal.Core.Controls.Terminals;
 
 public class TerminalPanel : Window
 {
+    /// <summary>The candidates a Tab offered for the word at the end of the line.</summary>
+    /// <param name="Line">The line as it stands after the last completion; the list is only current while the line is this.</param>
+    /// <param name="Start">Where the word starts in <paramref name="Line"/>.</param>
+    /// <param name="Matches">The words, relative as typed; a second Tab cycles them.</param>
+    /// <param name="Index">The one a Tab last put in the line, or -1 before the first cycle.</param>
+    private sealed record CompletionState(string Line, int Start, IReadOnlyList<string> Matches, int Index);
+
+    /// <summary>A listing that finished on a background task, waiting for the UI thread to apply it.</summary>
+    private sealed record PendingCompletion(long Request, string Line, int Start, IReadOnlyList<string> Matches);
+
     private readonly TerminalModel _terminalModel;
     private readonly IContentModelService _contentModelService;
+    private readonly IDirectoryLister _directoryLister;
     private int _scrollOffset;
+
+    // The UI thread owns _shownCompletion; a background listing hands its result over under _completionGate.
+    private CompletionState? _shownCompletion;
+    private readonly Lock _completionGate = new();
+    private long _completionRequest;
+    private PendingCompletion? _pendingCompletion;
 
     public TerminalPanel(
         TerminalModel terminalModel,
         IContentModelService contentModelService,
-        IThemeService themeService)
+        IThemeService themeService,
+        IDirectoryLister? directoryLister = null)
         : base(themeService)
     {
         _terminalModel = terminalModel ?? new TerminalModel(new iConsole.Tasks.TaskManager(), null!);
         _contentModelService = contentModelService;
+        _directoryLister = directoryLister ?? new DirectoryLister();
         _terminalModel.PropertyChanged += OnPropertyChanged;
         CanFocus = true;
 
         var executeCommand = new TerminalExecuteCommand(_terminalModel) { ContentModelService = contentModelService };
         AddCommand(executeCommand);
-        AddCommand(new TabForwardCommand());
+        AddCommand(new TerminalCompleteCommand());
         AddCommand(new TabBackwardCommand());
     }
 
@@ -66,6 +86,127 @@ public class TerminalPanel : Window
         focusable[(idx - 1 + focusable.Count) % focusable.Count]?.SetFocus();
     }
 
+    /// <summary>
+    /// Completes the word at the end of the line, or cycles the candidates an earlier Tab left up. Returns false when there
+    /// is nothing to complete, so the caller can move the focus instead. The listing runs on a background task; the result
+    /// is applied in <see cref="OnIdle"/>.
+    /// </summary>
+    internal bool CompleteCommandLine()
+    {
+        if (_terminalModel.IsRunning)
+        {
+            // The line is the running command, which is not edited.
+            return false;
+        }
+
+        var line = _terminalModel.Command.Command ?? string.Empty;
+
+        if (_shownCompletion is { Matches.Count: > 1 } shown && shown.Line == line)
+        {
+            var index = (shown.Index + 1) % shown.Matches.Count;
+            var cycled = ReplaceWord(line, shown.Start, shown.Matches[index]);
+            _terminalModel.Command.Command = cycled;
+            _shownCompletion = shown with { Line = cycled, Index = index };
+            return true;
+        }
+
+        var (start, isFirstWord) = TerminalCompletion.CurrentWord(line);
+        var word = TerminalCompletion.Unquote(line[start..]);
+        if (isFirstWord && word.Length == 0)
+        {
+            return false;
+        }
+
+        var isCommand = isFirstWord && !TerminalCompletion.IsPathWord(word);
+        var folder = LocalFolder();
+        if (!isCommand && folder is null)
+        {
+            // A panel that is not on the local disk has no listing to complete from.
+            return true;
+        }
+
+        var request = Interlocked.Increment(ref _completionRequest);
+        var lister = _directoryLister;
+        _ = Task.Run(() =>
+        {
+            var matches = isCommand
+                ? TerminalCompletion.CommandNames(word, TerminalCompletion.PathDirectories())
+                : TerminalCompletion.PathMatches(word, folder!, lister);
+            lock (_completionGate)
+            {
+                _pendingCompletion = new PendingCompletion(request, line, start, matches);
+            }
+        }, CancellationToken.None);
+        return true;
+    }
+
+    /// <summary>Applies a listing that has finished, if the line is still the one it was made for and no newer Tab has started.</summary>
+    private void ApplyPendingCompletion()
+    {
+        PendingCompletion? pending;
+        lock (_completionGate)
+        {
+            pending = _pendingCompletion;
+            _pendingCompletion = null;
+        }
+
+        if (pending is null
+            || pending.Request != Volatile.Read(ref _completionRequest)
+            || pending.Line != (_terminalModel.Command.Command ?? string.Empty))
+        {
+            return;
+        }
+
+        var line = pending.Line;
+        var start = pending.Start;
+        var matches = pending.Matches;
+        if (matches.Count == 0)
+        {
+            _shownCompletion = null;
+            return;
+        }
+
+        if (matches.Count == 1)
+        {
+            // A folder ends with its separator, so the next name can be typed straight away; anything else gets a blank.
+            var single = ReplaceWord(line, start, matches[0]) + (TerminalCompletion.IsFolderMatch(matches[0]) ? string.Empty : " ");
+            _terminalModel.Command.Command = single;
+            _shownCompletion = null;
+            return;
+        }
+
+        // Several matches: take what they all share, and list them. The next Tab cycles through them.
+        var typed = TerminalCompletion.Unquote(line[start..]);
+        var common = TerminalCompletion.CommonPrefix(matches);
+        var current = line;
+        if (common.Length > typed.Length)
+        {
+            current = ReplaceWord(line, start, common);
+            _terminalModel.Command.Command = current;
+        }
+
+        _shownCompletion = new CompletionState(current, start, matches, -1);
+    }
+
+    /// <summary>The line with the word at <paramref name="start"/> replaced by <paramref name="word"/>, quoted when it holds a blank.</summary>
+    private static string ReplaceWord(string line, int start, string word) =>
+        line[..start] + TerminalModel.QuoteName(word);
+
+    /// <summary>The folder the focused panel shows, when it is on the local disk; null for any other place.</summary>
+    private string? LocalFolder()
+    {
+        var model = _contentModelService?.GetLastContentModel();
+        return model?.Url is { ContainerType: ContainerType.FileSystem } url && !string.IsNullOrEmpty(url.Path)
+            ? url.Path
+            : null;
+    }
+
+    public override void OnIdle()
+    {
+        base.OnIdle();
+        ApplyPendingCompletion();
+    }
+
     public override void OnInitializeLayout()
     {
         if (Parent is not null)
@@ -78,6 +219,12 @@ public class TerminalPanel : Window
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         var isHandled = await base.HandleKeyEventAsync(keyEvent);
+
+        if (keyEvent.ConsoleKey != ConsoleKey.Tab || keyEvent.Shift || keyEvent.Control || keyEvent.Alt)
+        {
+            // Any other key ends the list of candidates: the line it was made for is being changed.
+            _shownCompletion = null;
+        }
 
         if (!isHandled && _terminalModel.IsRunning && keyEvent.ConsoleKey == ConsoleKey.Escape
             && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift
@@ -104,6 +251,7 @@ public class TerminalPanel : Window
                 ? _terminalModel.RecallPrevious()
                 : _terminalModel.RecallNext();
         }
+
 
         if (!isHandled && !_terminalModel.IsRunning && _terminalModel.Command.Command.Length > 0
             && (PasteHelper.IsDeleteWordKey(keyEvent) || PasteHelper.IsClearKey(keyEvent)))
@@ -286,6 +434,20 @@ public class TerminalPanel : Window
 
             var lineStr = new ConxelString(text, fg, bg);
             buffer.Write(ZOrder, new Position(originX, originY + (uint)row), new Size(width, 1), lineStr);
+        }
+
+        // The candidates a Tab listed go on the row above the prompt, for as long as the line is the one they were listed for.
+        if (outputRows > 0 && _shownCompletion is { Matches.Count: > 1 } listed
+            && listed.Line == (_terminalModel.Command.Command ?? string.Empty))
+        {
+            var candidates = string.Join("  ", listed.Matches);
+            if (candidates.Length > width)
+            {
+                candidates = candidates[..(width - 1)] + ">";
+            }
+
+            var listedLine = new ConxelString(candidates.PadRight(width), Color.Yellow, Color.Black);
+            buffer.Write(ZOrder, new Position(originX, originY + (uint)(outputRows - 1)), new Size(width, 1), listedLine);
         }
 
         // Command input line (last row)
