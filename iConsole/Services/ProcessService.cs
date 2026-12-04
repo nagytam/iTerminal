@@ -9,7 +9,8 @@ namespace iConsole.Services;
 /// </summary>
 /// <param name="WorkingSetBytes">The physical memory the process has in use.</param>
 /// <param name="CpuPercent">The share of the whole processor the process used, 0 to 100; null until it has been sampled twice.</param>
-public sealed record ProcessSample(int Id, string Name, long? WorkingSetBytes, double? CpuPercent);
+/// <param name="AffinityMask">The processors the process may run on, one bit per processor; null when the system would not say.</param>
+public sealed record ProcessSample(int Id, string Name, long? WorkingSetBytes, double? CpuPercent, long? AffinityMask = null);
 
 /// <summary>
 /// Lists the running processes with the memory and processor time each one uses. Processor use is measured between two calls to
@@ -21,6 +22,24 @@ public class ProcessService
     private readonly Lock _gate = new();
     private Dictionary<int, (long StartTicks, TimeSpan ProcessorTime)> _previous = [];
     private long _previousTimestamp;
+
+    /// <summary>
+    /// Ends the process with <paramref name="id"/>. Returns false when it has already ended or the system refuses to end it
+    /// (for example, a process that belongs to another user).
+    /// </summary>
+    public bool Kill(int id)
+    {
+        try
+        {
+            using Process process = Process.GetProcessById(id);
+            process.Kill(entireProcessTree: false);
+            return true;
+        }
+        catch (Exception e) when (e is ArgumentException || IsUnreadable(e))
+        {
+            return false;
+        }
+    }
 
     /// <summary>Reads every running process, ordered by id.</summary>
     public IReadOnlyList<ProcessSample> Sample()
@@ -65,6 +84,7 @@ public class ProcessService
         long? workingSet = Read(() => process.WorkingSet64);
         long? startTicks = Read(() => process.StartTime.Ticks);
         TimeSpan? processorTime = Read(() => process.TotalProcessorTime);
+        long? affinity = Read(() => (long)process.ProcessorAffinity);
 
         double? cpuPercent = null;
         if (startTicks is { } start && processorTime is { } time)
@@ -78,7 +98,7 @@ public class ProcessService
             }
         }
 
-        return new ProcessSample(id, name, workingSet, cpuPercent);
+        return new ProcessSample(id, name, workingSet, cpuPercent, affinity);
     }
 
     private static string? Read(Func<string> read)

@@ -1,5 +1,6 @@
 ﻿using iConsole.Localization;
 using iConsole.Controls;
+using iConsole.Commands;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Dialogs;
@@ -11,12 +12,13 @@ using System.Globalization;
 namespace iTerminal.Core.Dialogs;
 
 /// <summary>
-/// Lists the running processes with the memory and processor time each uses, sampled about once a second while the dialog is
-/// shown. The table sorts by a click on a header or from the keyboard, and the filter narrows it by name or id. Sampling runs on a
-/// worker thread and its result is picked up from <see cref="OnIdle"/>, so the control tree is only touched on the UI thread.
-/// The cursor stays on the same process from one sample to the next.
+/// Lists the running processes with the memory, processor time and processor affinity each uses, sampled about once a second
+/// while the dialog is shown. The table sorts by a click on a header or from the keyboard, and the filter narrows it by name or
+/// id. Sampling runs on a worker thread and its result is picked up from <see cref="OnIdle"/>, so the control tree is only
+/// touched on the UI thread. The cursor stays on the same process from one sample to the next.
+/// Delete, or the Kill button, asks on the summary line whether the selected process is ended; only y ends it.
 /// </summary>
-public class ProcessManagerDialog : Dialog
+public class ProcessManagerDialog : Dialog, ITransientOverlayHost
 {
     /// <summary>How often the processes are sampled while the dialog is open.</summary>
     internal static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
@@ -25,11 +27,14 @@ public class ProcessManagerDialog : Dialog
     private const int IdColumn = 1;
     private const int CpuColumn = 2;
     private const int MemoryColumn = 3;
-    private const int ColumnCount = 4;
+    private const int AffinityColumn = 4;
+    private const int ColumnCount = 5;
     private const int IdWidth = 7;
     private const int CpuWidth = 7;
     private const int MemoryWidth = 10;
-    private const int ColumnGaps = 3;
+    private const int AffinityWidth = 16;
+    private const int ColumnGaps = 4;
+    private const int KillButtonWidth = 16;
 
     private readonly ProcessService _processService;
     private readonly ITimeProvider _time;
@@ -37,6 +42,7 @@ public class ProcessManagerDialog : Dialog
     private readonly Table<ProcessSample> _table;
     private readonly Label _summary;
     private readonly TextBox _textbox;
+    private readonly Button _killButton;
     private readonly CloseButton _closeButton;
 
     // Written by the sampling worker under _gate, read on the UI thread.
@@ -51,6 +57,8 @@ public class ProcessManagerDialog : Dialog
     private int _sortColumn = CpuColumn;
     private bool _sortDescending = true;
     private volatile bool _sampling;
+    // The process a Delete is waiting to end, until its y or n. Shown on the summary line while it waits.
+    private ProcessSample? _pendingKill;
 
     public ProcessManagerDialog(
         IBeepService beepService,
@@ -81,6 +89,13 @@ public class ProcessManagerDialog : Dialog
 
         // Subscribed once, here: the filter only marks the view as changed, and the next idle pass rebuilds the rows.
         _textbox.PropertyChanged += (_, _) => _viewChanged = true;
+        string killText = UiText.Get("Button.KillProcess", "Kill process");
+        _killButton = new Button(killText, new BeginKillCommand(this), themeService)
+        {
+            HotKeyChar = HotKeys.VisibleIn(killText, 'k'),
+            IsDestructive = true,
+        };
+        AddControl(_killButton);
         _closeButton = new CloseButton(themeService);
         AddControl(_closeButton);
     }
@@ -90,6 +105,8 @@ public class ProcessManagerDialog : Dialog
     internal IReadOnlyList<ProcessSample> RowsForTest => [.. _rows.AsSnapshot()];
     internal int SortColumnForTest => _sortColumn;
     internal bool SortDescendingForTest => _sortDescending;
+    internal bool IsAskingToKillForTest => _pendingKill is not null;
+    internal Button KillButtonForTest => _killButton;
 
     public override void OnInitializeLayout()
     {
@@ -110,18 +127,22 @@ public class ProcessManagerDialog : Dialog
 
         _summary.Position = new Position(1, ViewSize.Height - 3);
         _summary.ViewSize = new Size(ViewSize.Width - 2, 1);
-        _closeButton.Position = new Position(1, ViewSize.Height - 2);
-        _closeButton.ViewSize = new Size(ViewSize.Width - 2, 1);
+        _killButton.Position = new Position(1, ViewSize.Height - 2);
+        _killButton.ViewSize = new Size(KillButtonWidth, 1);
+        _closeButton.Position = new Position(KillButtonWidth + 2, ViewSize.Height - 2);
+        _closeButton.ViewSize = new Size(ViewSize.Width - KillButtonWidth - 3, 1);
 
         base.OnInitializeLayout();
     }
 
     /// <summary>
     /// The name takes the width that is left. Numbers are right-aligned, so each figure sits under the end of its header.
+    /// The affinity is the list of processors the process may run on, such as "0-3,6", or "all".
     /// </summary>
     private void ConfigureColumns()
     {
-        int nameWidth = Math.Max(4, (int)_table.ViewSize.Width - IdWidth - CpuWidth - MemoryWidth - ColumnGaps);
+        // The table leaves its last column one character short of its width, so the columns must fit in one less.
+        int nameWidth = Math.Max(4, (int)_table.ViewSize.Width - IdWidth - CpuWidth - MemoryWidth - AffinityWidth - ColumnGaps - 1);
         _table.Columns.Clear();
         _table.Columns.Add(new ColumnDefinition<ProcessSample>(UiText.Get("Process.Column.Name", "Name"), nameWidth, p => p.Name));
         _table.Columns.Add(new ColumnDefinition<ProcessSample>(UiText.Get("Process.Column.Pid", "PID"), IdWidth,
@@ -130,6 +151,50 @@ public class ProcessManagerDialog : Dialog
             p => p.CpuPercent is { } cpu ? cpu.ToString("0.0", CultureInfo.InvariantCulture) + "%" : "-", TextAlignment.Right));
         _table.Columns.Add(new ColumnDefinition<ProcessSample>(UiText.Get("Process.Column.Memory", "Memory"), MemoryWidth,
             p => p.WorkingSetBytes is { } bytes ? bytes.ToFileSize().Replace("  ", " ").Trim() : "-", TextAlignment.Right));
+        _table.Columns.Add(new ColumnDefinition<ProcessSample>(UiText.Get("Process.Column.Affinity", "Affinity"), AffinityWidth,
+            p => FormatAffinity(p.AffinityMask, Environment.ProcessorCount)));
+    }
+
+    /// <summary>
+    /// Writes a processor mask as the processor numbers it has, in ranges: "all" when every processor of the machine is
+    /// included, "-" when the system did not say and "none" when the mask holds no processor of the machine.
+    /// </summary>
+    internal static string FormatAffinity(long? mask, int processorCount)
+    {
+        if (mask is not { } bits)
+        {
+            return "-";
+        }
+
+        int count = Math.Min(processorCount, 63);
+        long all = count == 63 ? long.MaxValue : (1L << count) - 1;
+        long allowed = bits & all;
+        if (allowed == all)
+        {
+            return UiText.Get("Process.Affinity.All", "all");
+        }
+        if (allowed == 0)
+        {
+            return UiText.Get("Process.Affinity.None", "none");
+        }
+
+        var ranges = new List<string>();
+        int start = -1;
+        for (int cpu = 0; cpu <= count; cpu++)
+        {
+            bool set = cpu < count && (allowed & (1L << cpu)) != 0;
+            if (set && start < 0)
+            {
+                start = cpu;
+            }
+            else if (!set && start >= 0)
+            {
+                int end = cpu - 1;
+                ranges.Add(start == end ? start.ToString(CultureInfo.InvariantCulture) : $"{start}-{end}");
+                start = -1;
+            }
+        }
+        return string.Join(',', ranges);
     }
 
     public override void OnIdle()
@@ -189,6 +254,7 @@ public class ProcessManagerDialog : Dialog
 
         string filter = _textbox.Text;
         List<ProcessSample> shown = [.. Sorted(latest.Where(p => Matches(p, filter)))];
+        ProcessSample? pendingKill = _pendingKill;
 
         // The cursor stays on the same process while it is listed; otherwise it keeps its row number, clamped.
         int? selectedId = _table.SelectedRow?.Id;
@@ -204,7 +270,11 @@ public class ProcessManagerDialog : Dialog
 
         _table.ScrollableModel.CursorPosition.Y = cursor;
         _table.ScrollableModel.ScrollToVisible();
-        _summary.Text = string.Format(UiText.Get("Process.Shown", "{0} of {1} processes"), shown.Count, latest.Count);
+        // While a kill waits for its answer the question stays on the summary line; the count comes back after the answer.
+        if (pendingKill is null)
+        {
+            _summary.Text = string.Format(UiText.Get("Process.Shown", "{0} of {1} processes"), shown.Count, latest.Count);
+        }
     }
 
     private static bool Matches(ProcessSample process, string filter) =>
@@ -216,6 +286,7 @@ public class ProcessManagerDialog : Dialog
         NameColumn => Order(processes, p => p.Name, StringComparer.CurrentCultureIgnoreCase),
         IdColumn => Order(processes, p => p.Id),
         CpuColumn => Order(processes, p => p.CpuPercent ?? -1),
+        AffinityColumn => Order(processes, p => p.AffinityMask ?? -1),
         _ => Order(processes, p => p.WorkingSetBytes ?? -1),
     };
 
@@ -251,10 +322,88 @@ public class ProcessManagerDialog : Dialog
         yield return ("Ctrl+Home/End", UiText.Get("DialogHint.JumpFirstLastProcess", "Jump to the first or last process"));
         yield return ("Ctrl+Left/Right", UiText.Get("DialogHint.ProcessSortColumn", "Choose the column to sort by (table focused)"));
         yield return ("Ctrl+Down", UiText.Get("DialogHint.ProcessSortDirection", "Reverse the sort order"));
+        yield return ("Delete", UiText.Get("DialogHint.KillProcess", "End the selected process (table focused)"));
+    }
+
+    /// <summary>Esc takes the kill question down and leaves the dialog open.</summary>
+    public bool IsOverlayOpen => _pendingKill is not null;
+
+    public void CloseOverlay() => CancelKill();
+
+    /// <summary>
+    /// Asks, on the summary line, whether the selected process is ended. The process is not ended until the user answers y.
+    /// The dialog's own process is never offered, so the process manager cannot end itself.
+    /// </summary>
+    private void BeginKill()
+    {
+        if (_table.SelectedRow is not { } row || row.Id == Environment.ProcessId)
+        {
+            return;
+        }
+
+        _pendingKill = row;
+        _summary.Text = string.Format(UiText.Get("Process.ConfirmKill", "End {0} (PID {1})?  y:yes  n:no"), row.Name, row.Id);
+    }
+
+    private void CancelKill()
+    {
+        _pendingKill = null;
+        // The next idle pass puts the count back on the summary line.
+        _viewChanged = true;
+    }
+
+    private void AnswerKill(bool yes)
+    {
+        ProcessSample? pending = _pendingKill;
+        CancelKill();
+        if (!yes || pending is null)
+        {
+            return;
+        }
+
+        // Ending a process is a system call, so it runs on a worker and the key handler does not wait for it; the next
+        // sample shows the process gone.
+        int id = pending.Id;
+        _ = Task.Run(() => _processService.Kill(id));
+        _viewChanged = true;
+    }
+
+    private sealed class BeginKillCommand(ProcessManagerDialog dialog) : Command
+    {
+        public override string Title => UiText.Title("Kill a process");
+
+        public override bool CanExecute() => dialog._table.SelectedRow is not null;
+
+        public override Task ExecuteAsync(object? args)
+        {
+            dialog.BeginKill();
+            return Task.CompletedTask;
+        }
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        // Esc is not an answer: it takes the question down through IsOverlayOpen and CloseOverlay, and the dialog stays open.
+        if (_pendingKill is not null && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            // Shift is allowed so that Y answers yes too; Ctrl and Alt combinations are not answers.
+            bool plain = !keyEvent.Control && !keyEvent.Alt;
+            char answer = char.ToLowerInvariant(keyEvent.KeyChar);
+            if (plain && (answer is 'y' or 'n' || (keyEvent.ConsoleKey == ConsoleKey.Enter && !keyEvent.Shift)))
+            {
+                AnswerKill(answer == 'y');
+                return true;
+            }
+            // Any other key drops the question and then does what it does.
+            AnswerKill(false);
+        }
+
+        if (_table.IsFocused && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.Delete)
+        {
+            BeginKill();
+            return true;
+        }
+
         if (_textbox.IsFocused
             && keyEvent.ConsoleKey is ConsoleKey.UpArrow or ConsoleKey.DownArrow or ConsoleKey.PageUp or ConsoleKey.PageDown)
         {
