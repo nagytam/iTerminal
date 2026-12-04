@@ -101,7 +101,13 @@ public static class UpdateCommandLine
             await output.WriteLineAsync(line, CancellationToken.None);
         }
 
-        return started ? Success : Failed;
+        if (started)
+        {
+            await output.WriteLineAsync("The new files are written a few seconds after this command exits. Wait for them before you start iTerminal again.", CancellationToken.None);
+            return Success;
+        }
+
+        return Failed;
     }
 
     /// <summary>

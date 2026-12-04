@@ -113,6 +113,7 @@ public class UpdateCommandLineTest
         updates.Verify(u => u.InstallAsync(It.IsAny<CancellationToken>()), Times.Once);
         StringAssert.Contains(output.ToString(), "Installing iTerminal 1.2.0");
         StringAssert.Contains(output.ToString(), "Starting the update.");
+        StringAssert.Contains(output.ToString(), "a few seconds after this command exits");
     }
 
     [Timeout(60_000)]
