@@ -1,3 +1,4 @@
+using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Interfaces;
 using iTerminal.Core.Controls.Terminals;
@@ -36,6 +37,45 @@ public static class FilePanelFocus
         }
         return false;
     }
+
+    /// <summary>
+    /// The kind of area that has the focus when it is not a file panel: the AI chat, the embedded shell or the terminal
+    /// panel. Null when a file panel, a menu or a dialog has the focus.
+    /// </summary>
+    public static string? NonPanelFocusKind(IControl? from)
+    {
+        if (from is null)
+        {
+            return null;
+        }
+
+        var control = from.GetRootControl().GetFocusedControl();
+        for (; control is not null; control = control.Parent)
+        {
+            switch (control)
+            {
+                case AiPromptBar:
+                    return "AiChat";
+                case EmbeddedTerminalPane:
+                    return "Shell";
+                case TerminalPanel:
+                    return "Terminal";
+                case IBottomBar:
+                    return "AiChat";
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The commands that act on the focused file panel. The hot key bar hides their buttons while the AI chat or a
+    /// terminal has the focus, and the commands would otherwise act on a panel the user is not in.
+    /// </summary>
+    public static bool IsFilePanelCommand(object? command) => command is
+        ViewFileDialogCommand or EditTextFileDialogCommand or CopyDialogCommand or RenameDialogCommand
+        or DeleteDialogCommand or FindFilesDialogCommand or CreateFileDialogCommand or CreateFolderDialogCommand
+        or CompareFoldersDialogCommand or ExtractDialogCommand or CompressDialogCommand or GitSyncCommand
+        or Drives.TogglePreviewCommand or Drives.GitDriveCommand or Drives.DockerDriveCommand or Drives.RecycleDriveCommand;
 
     /// <summary>
     /// The panel a file command acts on, as seen from <paramref name="from"/> (the command's control): null while the

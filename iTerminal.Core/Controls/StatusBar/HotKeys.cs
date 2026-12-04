@@ -1,5 +1,6 @@
 ﻿using iConsole.Buffers;
 using iConsole.Commands;
+using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.StatusBar;
 using iConsole.Data;
@@ -172,6 +173,11 @@ public class HotKeys : StatusBarItem
             passwordManager,
             promptService,
             helpDialog);
+
+        // Names the area that has the focus when it is not a file panel (the AI chat, a shell, the terminal panel), so the
+        // bar says why its file buttons are gone. Laid out first in the row by LayoutHotKeysRow.
+        _focusKindLabel = new Label("", themeService) { IsBold = true, IsVisible = false };
+        AddControl(_focusKindLabel);
 
         var helpDialogButton = new Button("F1-Help", helpDialogCommand, themeService)
         {
@@ -489,7 +495,21 @@ public class HotKeys : StatusBarItem
     }
 
     private readonly ILocalizer? _localizer;
+    private readonly Label _focusKindLabel;
     private volatile bool _languageChanged;
+
+    /// <summary>The bracketed name of the focused non-panel area, "[AI chat]", or the English fallback when no translation exists.</summary>
+    private string FocusKindTitle(string kind)
+    {
+        var (key, english) = kind switch
+        {
+            "AiChat" => ("HotKey.AiChat", "AI chat"),
+            "Shell" => ("Menu.Shell", "Shell"),
+            _ => ("Menu.Terminal", "Terminal"),
+        };
+        var text = _localizer is not null && _localizer.TryGet(key, out string translated) ? translated : english;
+        return "[" + text + "]";
+    }
 
     /// <summary>The English title each button was built with, "F5-Copy": what a missing translation falls back to.</summary>
     private readonly Dictionary<Button, string> _sourceTitles = [];
@@ -549,6 +569,32 @@ public class HotKeys : StatusBarItem
             ? (uint)((int)Parent.ViewSize.Width - (int)reservedTrailing)
             : uint.MaxValue;
 
+        // With the AI chat, a shell or the terminal panel focused, the bar names that area first, and hides the file-panel buttons.
+        var focusKind = FilePanelFocus.NonPanelFocusKind(this);
+        uint indicatorWidth = 0;
+        if (focusKind is not null)
+        {
+            var title = FocusKindTitle(focusKind);
+            indicatorWidth = (uint)title.Length;
+            budget = budget > indicatorWidth ? budget - indicatorWidth : 0;
+            if (_focusKindLabel.Text != title)
+            {
+                _focusKindLabel.Text = title;
+            }
+            if (_focusKindLabel.ViewSize != new Size(indicatorWidth, 1))
+            {
+                _focusKindLabel.ViewSize = new Size(indicatorWidth, 1);
+            }
+            if (_focusKindLabel.Position != new Position(0, 0))
+            {
+                _focusKindLabel.Position = new Position(0, 0);
+            }
+        }
+        if (_focusKindLabel.IsVisible != (focusKind is not null))
+        {
+            _focusKindLabel.IsVisible = focusKind is not null;
+        }
+
         // Each button's visibility is decided first and set once. Setting it twice per layout —
         // shown for its layer, then hidden again when the row is too narrow for it — moved the
         // tree version on every pass, and every move repaints the whole screen from scratch, which
@@ -571,6 +617,9 @@ public class HotKeys : StatusBarItem
                 match = false;
             if (match && shell is not null && command?.ActiveKey is Key takenKey && shell.TakesKey(takenKey))
                 match = false;
+            // The file-panel commands act on no panel while the AI chat or a terminal has the focus: their buttons go.
+            if (match && focusKind is not null && command is not null && FilePanelFocus.IsFilePanelCommand(command))
+                match = false;
             if (match)
                 visible.Add(button);
         }
@@ -581,7 +630,7 @@ public class HotKeys : StatusBarItem
             {
                 button.IsVisible = false;
             }
-            ViewSize = new Size(1, 1);
+            ViewSize = new Size(Math.Max(1, indicatorWidth), 1);
             return;
         }
 
@@ -592,7 +641,7 @@ public class HotKeys : StatusBarItem
             : FitTitlesToBudget(visible.Select(b => b.Title).ToList(), naturals, (int)budget);
 
         var shown = new HashSet<Button>();
-        uint x = 0;
+        uint x = indicatorWidth;
         for (var i = 0; i < visible.Count; i++)
         {
             if (widths[i] <= 0)

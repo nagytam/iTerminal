@@ -104,4 +104,21 @@ public class FilePanelFocusTest
 
         Assert.AreSame(lastPanel, model);
     }
+
+    [TestMethod]
+    public void NonPanelFocusKind_NamesTheBottomBar_AndNullOnAPanel()
+    {
+        var theme = Theme();
+        var root = new Window(theme);
+        var bar = new FakeBottomBar(theme) { CanFocus = true };
+        var panel = Focusable(theme);
+        root.AddControl(bar);
+        root.AddControl(panel);
+
+        bar.SetFocus();
+        Assert.AreEqual("AiChat", FilePanelFocus.NonPanelFocusKind(bar));
+
+        panel.SetFocus();
+        Assert.IsNull(FilePanelFocus.NonPanelFocusKind(panel));
+    }
 }
