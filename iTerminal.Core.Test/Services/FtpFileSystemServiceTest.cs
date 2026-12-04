@@ -214,4 +214,26 @@ public class FtpFileSystemServiceTest
 
         Assert.AreEqual(0, entries.Count);
     }
+
+    [TestMethod]
+    public void ApplyKeepAlive_TurnsOnTheNoopBelowTheServerIdleTimeout()
+    {
+        var config = new FtpClient().Config;
+
+        FtpFileSystemService.ApplyKeepAlive(config);
+
+        Assert.IsTrue(config.Noop);
+        Assert.IsGreaterThan(0, config.NoopInterval);
+        Assert.IsLessThan(300_000, config.NoopInterval, "NOOPs must go out before a common 5-minute idle timeout.");
+    }
+
+    [TestMethod]
+    public void ApplyKeepAlive_StatesTheAutomaticReconnect()
+    {
+        var config = new FtpClient().Config;
+
+        FtpFileSystemService.ApplyKeepAlive(config);
+
+        Assert.AreEqual(FtpSelfConnectMode.OnConnectionLost, config.SelfConnectMode);
+    }
 }
