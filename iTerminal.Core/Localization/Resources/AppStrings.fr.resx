@@ -901,6 +901,9 @@
   <data name="CmdDesc.45aa5ec6" xml:space="preserve">
     <value>Vérifie que chaque entrée du carnet correspond encore à son SHA-256 et à sa taille enregistrés.</value>
   </data>
+  <data name="CmdDesc.46ebf25a" xml:space="preserve">
+    <value>Complète le mot en fin de ligne de commande du terminal, ou parcourt les propositions ; sans mot, déplace le focus.</value>
+  </data>
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Afficher le panneau de fichiers actif sur toute la largeur, ou à nouveau les deux panneaux.</value>
   </data>
@@ -1344,6 +1347,9 @@
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
+  </data>
+  <data name="CmdTitle.075c7d98" xml:space="preserve">
+    <value>Compléter le mot</value>
   </data>
   <data name="CmdTitle.07d1e104" xml:space="preserve">
     <value>Arbre vers le bas</value>

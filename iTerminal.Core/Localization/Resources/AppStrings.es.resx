@@ -901,6 +901,9 @@
   <data name="CmdDesc.45aa5ec6" xml:space="preserve">
     <value>Comprueba que cada entrada del cuaderno sigue coincidiendo con su SHA-256 y tamaño registrados.</value>
   </data>
+  <data name="CmdDesc.46ebf25a" xml:space="preserve">
+    <value>Completa la palabra al final de la línea de comandos del terminal, o recorre las sugerencias; sin palabra, mueve el foco.</value>
+  </data>
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Mostrar el panel de archivos activo a lo ancho completo, o de nuevo ambos paneles.</value>
   </data>
@@ -1344,6 +1347,9 @@
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
+  </data>
+  <data name="CmdTitle.075c7d98" xml:space="preserve">
+    <value>Completar palabra</value>
   </data>
   <data name="CmdTitle.07d1e104" xml:space="preserve">
     <value>Árbol hacia abajo</value>

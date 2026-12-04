@@ -901,6 +901,9 @@
   <data name="CmdDesc.45aa5ec6" xml:space="preserve">
     <value>Ellenőrzi, hogy a bizonyítéknapló minden bejegyzése még megfelel-e a rögzített SHA-256 értékének és méretének.</value>
   </data>
+  <data name="CmdDesc.46ebf25a" xml:space="preserve">
+    <value>Kiegészíti a szót a terminál parancssorának végén, vagy végigjárja a javaslatokat; szó nélkül a fókuszt továbbviszi.</value>
+  </data>
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>A fókuszban lévő fájlpanelt a teljes szélességben mutatja, vagy újra mindkét panelt.</value>
   </data>
@@ -1344,6 +1347,9 @@
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
+  </data>
+  <data name="CmdTitle.075c7d98" xml:space="preserve">
+    <value>Szó kiegészítése</value>
   </data>
   <data name="CmdTitle.07d1e104" xml:space="preserve">
     <value>Fa lefelé</value>

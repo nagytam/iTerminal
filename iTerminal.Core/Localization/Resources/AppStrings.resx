@@ -940,6 +940,9 @@
   <data name="CmdDesc.45aa5ec6" xml:space="preserve">
     <value>Check that every entry in the evidence notebook still matches its recorded SHA-256 and size.</value>
   </data>
+  <data name="CmdDesc.46ebf25a" xml:space="preserve">
+    <value>Complete the word at the end of the terminal command line, or cycle the candidates; with no word, move the focus on.</value>
+  </data>
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Show the focused file panel across the whole width, or both panels again.</value>
   </data>
@@ -1488,6 +1491,9 @@
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
+  </data>
+  <data name="CmdTitle.075c7d98" xml:space="preserve">
+    <value>Complete word</value>
   </data>
   <data name="CmdTitle.07d1e104" xml:space="preserve">
     <value>Tree Scroll Down</value>

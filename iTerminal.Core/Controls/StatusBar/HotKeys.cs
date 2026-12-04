@@ -201,6 +201,14 @@ public class HotKeys : StatusBarItem
             ViewSize = new Size(13, 1)
         };
         AddControl(terminalDialogButton);
+        // Tab completes on the terminal command line; the layout offers it only while that line has the focus.
+        var tabCompleteButton = new Button("Tab-Complete", new TerminalCompleteCommand(), themeService)
+        {
+            Position = new Position(0, 0),
+            ViewSize = new Size(13, 1),
+            IsVisible = false,
+        };
+        AddControl(tabCompleteButton);
         var viewTextFileButton = new Button("F3-View", viewTextFileCommand, themeService)
         {
             Position = new Position(22, 0),
@@ -619,6 +627,9 @@ public class HotKeys : StatusBarItem
                 match = false;
             // The file-panel commands act on no panel while the AI chat or a terminal has the focus: their buttons go.
             if (match && focusKind is not null && command is not null && FilePanelFocus.IsFilePanelCommand(command))
+                match = false;
+            // Tab completes only on the terminal command line; anywhere else it moves the focus, and the bar does not offer that.
+            if (match && command is TerminalCompleteCommand && focusKind != "Terminal")
                 match = false;
             if (match)
                 visible.Add(button);

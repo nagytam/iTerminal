@@ -901,6 +901,9 @@
   <data name="CmdDesc.45aa5ec6" xml:space="preserve">
     <value>Verifica che ogni voce del taccuino corrisponda ancora al SHA-256 e alla dimensione registrati.</value>
   </data>
+  <data name="CmdDesc.46ebf25a" xml:space="preserve">
+    <value>Completa la parola alla fine della riga di comando del terminale, o scorre i suggerimenti; senza parola, sposta il focus.</value>
+  </data>
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Mostra il pannello file attivo su tutta la larghezza, o di nuovo entrambi i pannelli.</value>
   </data>
@@ -1344,6 +1347,9 @@
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risiko</value>
+  </data>
+  <data name="CmdTitle.075c7d98" xml:space="preserve">
+    <value>Completa la parola</value>
   </data>
   <data name="CmdTitle.07d1e104" xml:space="preserve">
     <value>Albero giù</value>
