@@ -255,7 +255,7 @@ public class DialogsTest
         await _app.WaitForTextAsync("sandbox-user");
         SandboxServices.SystemSettings.UsersAndGroups sandbox = _app.Driver.GetRequiredService<SandboxServices.SystemSettings.UsersAndGroups>();
 
-        await _app.PressAsync("Tab");
+        await _app.PressAsync("Right");
         await _app.PressAsync("n");
         await _app.WaitForTextAsync("Group name");
         await _app.TypeAsync("e2e-group");
@@ -271,17 +271,17 @@ public class DialogsTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("e2e-group was renamed to e2e-renamed-group.");
 
-        await _app.PressAsync("Tab");
+        await _app.PressAsync("Left");
         await _app.PressAsync("n");
         await _app.WaitForTextAsync("User name");
         await _app.TypeAsync("e2e-user");
         await _app.WaitForTextAsync("e2e-user");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Full name");
+        await _app.WaitForTextAsync("║ Full name");
         await _app.TypeAsync("End-to-end User");
         await _app.WaitForTextAsync("End-to-end User");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Password");
+        await _app.WaitForTextAsync("║ Password");
         const string password = "E2E-Secret-123";
         await _app.TypeAsync(password);
         await _app.WaitForTextAsync("●");
@@ -291,6 +291,7 @@ public class DialogsTest
         await _app.WaitForTextAsync("e2e-user was created.");
         await _app.WaitForTextAsync("e2e-user");
 
+        await _app.PressAsync("Home");
         await _app.PressAsync("a");
         await _app.WaitForTextAsync("Group name");
         await _app.TypeAsync("e2e-renamed-group");
@@ -304,7 +305,7 @@ public class DialogsTest
         await _app.WaitUntilAsync(() => !sandbox.HasUser("e2e-user"), "the sandbox user to be deleted");
         await _app.WaitForTextAsync("e2e-user was deleted.");
 
-        await _app.PressAsync("Tab");
+        await _app.PressAsync("Right");
         await _app.PressAsync("d");
         await _app.WaitForTextAsync("Delete group \"e2e-renamed-group\"?");
         await _app.PressAsync("y");

@@ -37,6 +37,25 @@ public class TableTest
         return table;
     }
 
+    /// <summary>A grid draws its rule between the columns, in the header and in every row, and a click finds the column past the rule.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ColumnSeparator_IsDrawnBetweenTheColumnsAndCountsInTheHitTest()
+    {
+        var table = CreateTable([Alice]);
+        table.ColumnSeparator = " │ ";
+        var buffer = new MockBuffer(new Size(40, 5));
+        table.Draw(buffer);
+
+        var lines = buffer.ContentAsString.Split(Environment.NewLine);
+        Assert.IsTrue(lines[0].Contains("Name       │ Age  │ City", StringComparison.Ordinal));
+        Assert.IsTrue(lines[1].Contains("Alice      │ 30   │ New York", StringComparison.Ordinal));
+        Assert.AreEqual(0, table.ColumnAt(0));
+        Assert.AreEqual(-1, table.ColumnAt(11));
+        Assert.AreEqual(1, table.ColumnAt(13));
+        Assert.AreEqual(2, table.ColumnAt(20));
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public void KeyHints_ListThePagingAndJumpKeys()

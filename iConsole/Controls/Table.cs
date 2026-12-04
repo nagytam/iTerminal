@@ -48,6 +48,12 @@ public class Table<T> : Control
 
     public List<ColumnDefinition<T>> Columns { get; } = [];
 
+    /// <summary>
+    /// The text between two columns, in the header and in every row. A space by default; a grid draws a rule such as
+    /// <c>" │ "</c>, which takes its width from the columns as well.
+    /// </summary>
+    public string ColumnSeparator { get; set; } = " ";
+
     public ScrollableModel ScrollableModel { get; }
 
     /// <summary>Zero-based index of the highlighted row in <see cref="_rows"/>.</summary>
@@ -92,7 +98,7 @@ public class Table<T> : Control
                 return i;
             }
 
-            start += Columns[i].Width + 1;
+            start += Columns[i].Width + ColumnSeparator.Length;
         }
 
         return -1;
@@ -305,7 +311,7 @@ public class Table<T> : Control
     private string BuildRow(IEnumerable<string> values)
     {
         var parts = values.Select((v, i) => Fit(v, Columns[i].Width, Columns[i].Alignment));
-        var row = string.Join(" ", parts);
+        var row = string.Join(ColumnSeparator, parts);
         return row.PadRight((int)ViewSize.Width);
     }
 

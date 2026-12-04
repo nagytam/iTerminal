@@ -12192,8 +12192,32 @@
   <data name="Update.WinGetManaged" xml:space="preserve">
     <value>Instalado con WinGet, que lo actualiza. Ejecute: winget upgrade TamasNagy.iTerminal</value>
   </data>
-  <data name="UserGroup.Busy" xml:space="preserve">
-    <value>Espere...</value>
+  <data name="UserGroup.ButtonAddToGroup" xml:space="preserve">
+    <value>Añadir al grupo</value>
+  </data>
+  <data name="UserGroup.ButtonDelete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="UserGroup.ButtonEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="UserGroup.ButtonNew" xml:space="preserve">
+    <value>Nuevo</value>
+  </data>
+  <data name="UserGroup.ButtonPassword" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="UserGroup.ButtonRemoveFromGroup" xml:space="preserve">
+    <value>Quitar del grupo</value>
+  </data>
+  <data name="UserGroup.ColumnFullName" xml:space="preserve">
+    <value>Nombre completo</value>
+  </data>
+  <data name="UserGroup.ColumnGroup" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="UserGroup.ColumnName" xml:space="preserve">
+    <value>Nombre</value>
   </data>
   <data name="UserGroup.DeleteConfirm" xml:space="preserve">
     <value>¿Eliminar {0} "{1}"?</value>
@@ -12204,20 +12228,17 @@
   <data name="UserGroup.Filter" xml:space="preserve">
     <value>Filtro</value>
   </data>
+  <data name="UserGroup.FilterPlaceholder" xml:space="preserve">
+    <value>nombre o nombre completo</value>
+  </data>
   <data name="UserGroup.FullName" xml:space="preserve">
     <value>Nombre completo</value>
   </data>
   <data name="UserGroup.GroupName" xml:space="preserve">
     <value>Nombre del grupo</value>
   </data>
-  <data name="UserGroup.GroupsTitle" xml:space="preserve">
-    <value>Grupos locales  [Tab: usuarios]</value>
-  </data>
   <data name="UserGroup.HintAdd" xml:space="preserve">
     <value>Añadir un usuario o grupo</value>
-  </data>
-  <data name="UserGroup.HintClearFilter" xml:space="preserve">
-    <value>Borrar el filtro</value>
   </data>
   <data name="UserGroup.HintDelete" xml:space="preserve">
     <value>Eliminar la cuenta o grupo seleccionado</value>
@@ -12227,12 +12248,6 @@
   </data>
   <data name="UserGroup.HintFilter" xml:space="preserve">
     <value>Filtrar la lista</value>
-  </data>
-  <data name="UserGroup.HintKeepFilter" xml:space="preserve">
-    <value>Conservar el filtro</value>
-  </data>
-  <data name="UserGroup.HintLine" xml:space="preserve">
-    <value>N: añadir  E: editar usuario  D: eliminar  P: contraseña  A/R: grupo  /: filtrar</value>
   </data>
   <data name="UserGroup.HintMembership" xml:space="preserve">
     <value>Añadir o quitar pertenencia a un grupo</value>
@@ -12267,11 +12282,17 @@
   <data name="UserGroup.RenameGroup" xml:space="preserve">
     <value>Nuevo nombre de {0}</value>
   </data>
+  <data name="UserGroup.Shown" xml:space="preserve">
+    <value>{0} de {1} mostrados</value>
+  </data>
+  <data name="UserGroup.TabGroups" xml:space="preserve">
+    <value>Grupos</value>
+  </data>
+  <data name="UserGroup.TabUsers" xml:space="preserve">
+    <value>Usuarios</value>
+  </data>
   <data name="UserGroup.UserName" xml:space="preserve">
     <value>Nombre de usuario</value>
-  </data>
-  <data name="UserGroup.UsersTitle" xml:space="preserve">
-    <value>Usuarios locales  [Tab: grupos]</value>
   </data>
   <data name="UserGroup.Working" xml:space="preserve">
     <value>Aplicando el cambio de cuenta...</value>

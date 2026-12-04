@@ -12192,8 +12192,32 @@
   <data name="Update.WinGetManaged" xml:space="preserve">
     <value>Installato con WinGet, che lo aggiorna. Eseguire: winget upgrade TamasNagy.iTerminal</value>
   </data>
-  <data name="UserGroup.Busy" xml:space="preserve">
-    <value>Attendere...</value>
+  <data name="UserGroup.ButtonAddToGroup" xml:space="preserve">
+    <value>Hozzáadás csoporthoz</value>
+  </data>
+  <data name="UserGroup.ButtonDelete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="UserGroup.ButtonEdit" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="UserGroup.ButtonNew" xml:space="preserve">
+    <value>Új</value>
+  </data>
+  <data name="UserGroup.ButtonPassword" xml:space="preserve">
+    <value>Jelszó</value>
+  </data>
+  <data name="UserGroup.ButtonRemoveFromGroup" xml:space="preserve">
+    <value>Eltávolítás a csoportból</value>
+  </data>
+  <data name="UserGroup.ColumnFullName" xml:space="preserve">
+    <value>Teljes név</value>
+  </data>
+  <data name="UserGroup.ColumnGroup" xml:space="preserve">
+    <value>Csoport</value>
+  </data>
+  <data name="UserGroup.ColumnName" xml:space="preserve">
+    <value>Név</value>
   </data>
   <data name="UserGroup.DeleteConfirm" xml:space="preserve">
     <value>Eliminare {0} "{1}"?</value>
@@ -12204,20 +12228,17 @@
   <data name="UserGroup.Filter" xml:space="preserve">
     <value>Filtro</value>
   </data>
+  <data name="UserGroup.FilterPlaceholder" xml:space="preserve">
+    <value>név vagy teljes név</value>
+  </data>
   <data name="UserGroup.FullName" xml:space="preserve">
     <value>Nome completo</value>
   </data>
   <data name="UserGroup.GroupName" xml:space="preserve">
     <value>Nome del gruppo</value>
   </data>
-  <data name="UserGroup.GroupsTitle" xml:space="preserve">
-    <value>Gruppi locali  [Tab: utenti]</value>
-  </data>
   <data name="UserGroup.HintAdd" xml:space="preserve">
     <value>Aggiungi un utente o un gruppo</value>
-  </data>
-  <data name="UserGroup.HintClearFilter" xml:space="preserve">
-    <value>Cancella il filtro</value>
   </data>
   <data name="UserGroup.HintDelete" xml:space="preserve">
     <value>Elimina l'account o il gruppo selezionato</value>
@@ -12227,12 +12248,6 @@
   </data>
   <data name="UserGroup.HintFilter" xml:space="preserve">
     <value>Filtra l'elenco</value>
-  </data>
-  <data name="UserGroup.HintKeepFilter" xml:space="preserve">
-    <value>Mantieni il filtro</value>
-  </data>
-  <data name="UserGroup.HintLine" xml:space="preserve">
-    <value>N: aggiungi  E: modifica utente  D: elimina  P: password  A/R: gruppo  /: filtra</value>
   </data>
   <data name="UserGroup.HintMembership" xml:space="preserve">
     <value>Aggiungi o rimuovi l'appartenenza a un gruppo</value>
@@ -12267,11 +12282,17 @@
   <data name="UserGroup.RenameGroup" xml:space="preserve">
     <value>Nuovo nome per {0}</value>
   </data>
+  <data name="UserGroup.Shown" xml:space="preserve">
+    <value>{0} / {1} megjelenítve</value>
+  </data>
+  <data name="UserGroup.TabGroups" xml:space="preserve">
+    <value>Csoportok</value>
+  </data>
+  <data name="UserGroup.TabUsers" xml:space="preserve">
+    <value>Felhasználók</value>
+  </data>
   <data name="UserGroup.UserName" xml:space="preserve">
     <value>Nome utente</value>
-  </data>
-  <data name="UserGroup.UsersTitle" xml:space="preserve">
-    <value>Utenti locali  [Tab: gruppi]</value>
   </data>
   <data name="UserGroup.Working" xml:space="preserve">
     <value>Applicazione della modifica all'account...</value>
