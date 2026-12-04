@@ -85,7 +85,7 @@ public class AiPromptBar : Window, IBottomBar
             _speech.Changed += (_, _) => StateHasChanged();
             // Only for a bar that can take a question and has the focus; the key is offered to every control otherwise.
             // Alt+F1 only: Ctrl+F7 is the music player's chord, and with the bar focused this command would take it first.
-            AddCommand(new VoiceInputCommand(() => _model.IsAvailable && IsFocused, () => _speech.Toggle()));
+            AddCommand(new VoiceInputCommand(() => _model.IsAvailable && IsFocused && _speech.IsAvailable, () => _speech.Toggle()));
         }
 
         AddCommand(new TabForwardCommand());
@@ -127,6 +127,9 @@ public class AiPromptBar : Window, IBottomBar
         _historyIndex = -1;
     }
 
+    /// <summary>True when the voice input exists and has not failed for good (an unsupported platform hides its controls).</summary>
+    private bool VoiceAvailable => _speech is { IsAvailable: true };
+
     /// <summary>The model label's text: the model, or what the voice input is doing.</summary>
     private string ModelBracket() => _speech?.State switch
     {
@@ -153,7 +156,7 @@ public class AiPromptBar : Window, IBottomBar
     public override async Task<bool> HandleMouseEventAsync(MouseEvent mouseEvent)
     {
         var isHandled = await base.HandleMouseEventAsync(mouseEvent);
-        if (!isHandled && _speech is not null && _model.IsAvailable && _micWidth > 0
+        if (!isHandled && VoiceAvailable && _model.IsAvailable && _micWidth > 0
             && mouseEvent.LeftClicked && mouseEvent.WheelDelta == 0
             && mouseEvent.Position.Y == ContentOrigin.Y
             && mouseEvent.Position.X >= _micLeft && mouseEvent.Position.X < _micLeft + _micWidth)
@@ -253,7 +256,7 @@ public class AiPromptBar : Window, IBottomBar
         yield return ("Esc", UiText.Get("DialogHint.ClearQuestionCancelAnswer", "Clear the question, or cancel the answer"));
         yield return ("Up/Down", UiText.Get("DialogHint.RecallQuestions", "Recall the questions already sent"));
         yield return ("PageUp/PageDown", UiText.Get("DialogHint.ScrollAnswer", "Scroll the answer"));
-        if (_speech is not null)
+        if (VoiceAvailable)
         {
             yield return ("Alt+F1", UiText.Get("DialogHint.VoiceInput", "Speak the question (start and stop)"));
         }
@@ -495,7 +498,7 @@ public class AiPromptBar : Window, IBottomBar
         // Prompt label: whatever the user has typed so far, filling the rest of the row — its *end*
         // kept in view once it no longer fits, since that is where the typing is.
         var promptColumn = ModelLabelColumn + modelWidth;
-        var micText = _speech is not null && width >= MinWidthForMicButton ? MicButtonText() : string.Empty;
+        var micText = VoiceAvailable && width >= MinWidthForMicButton ? MicButtonText() : string.Empty;
         var promptWidth = Math.Max(0, width - promptColumn - micText.Length);
         _promptLabel.Text = PromptLine.Format(" ", _model.Input, promptWidth);
         _promptLabel.ForegroundColor = inputFg;

@@ -8,6 +8,12 @@ public interface ISpeechToTextService : IDisposable
 {
     SpeechState State { get; }
 
+    /// <summary>
+    /// False once voice input has failed because this system cannot do it (an unsupported platform, no recorder, an
+    /// engine that will not run here). It stays false for the rest of the run, and the owner hides its voice controls.
+    /// </summary>
+    bool IsAvailable { get; }
+
     /// <summary>Raised from a background thread whenever <see cref="State"/> moves or a result arrives.</summary>
     event EventHandler? Changed;
 

@@ -26,6 +26,7 @@ public sealed class SpeechToTextService : ISpeechToTextService
     private Task _task = Task.CompletedTask;
     private string? _result;
     private bool _disposed;
+    private bool _unsupported;
 
     public SpeechToTextService(
         IMicrophoneCaptureFactory captures,
@@ -63,11 +64,22 @@ public sealed class SpeechToTextService : ISpeechToTextService
         }
     }
 
+    public bool IsAvailable
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return !_unsupported;
+            }
+        }
+    }
+
     public void Toggle()
     {
         lock (_gate)
         {
-            if (_disposed)
+            if (_disposed || _unsupported)
             {
                 return;
             }
@@ -214,12 +226,12 @@ public sealed class SpeechToTextService : ISpeechToTextService
         }
         catch (SpeechException exception)
         {
-            Fail(generation, exception.Message);
+            Fail(generation, exception.Message, exception.Unsupported);
         }
         catch (Exception exception)
         {
             _logger?.Warning(exception, "Voice input failed");
-            Fail(generation, exception.Message);
+            Fail(generation, exception.Message, IsUnsupported(exception));
         }
         finally
         {
@@ -260,22 +272,43 @@ public sealed class SpeechToTextService : ISpeechToTextService
         RaiseChanged();
     }
 
-    private void Fail(int generation, string message)
+    private void Fail(int generation, string message, bool unsupported)
     {
+        bool current;
         lock (_gate)
         {
-            if (generation != _generation)
+            // A system that cannot record or recognise stays that way: the flag is kept even when the session was cancelled.
+            _unsupported |= unsupported;
+            current = generation == _generation;
+            if (current)
             {
-                return;
+                _state = SpeechState.Idle;
+                _result = null;
+            }
+        }
+
+        if (!current)
+        {
+            if (unsupported)
+            {
+                RaiseChanged();
             }
 
-            _state = SpeechState.Idle;
-            _result = null;
+            return;
         }
 
         Tell(message);
         RaiseChanged();
     }
+
+    /// <summary>The exceptions that mean the platform or its runtime cannot do voice input, not a passing condition.</summary>
+    private static bool IsUnsupported(Exception exception) =>
+        exception is SpeechException { Unsupported: true }
+            or PlatformNotSupportedException
+            or NotSupportedException
+            or DllNotFoundException
+            or EntryPointNotFoundException
+            or BadImageFormatException;
 
     private void Tell(string message) =>
         _notifications?.Notify(UiText.Get("Voice.Title", "Voice input"), message, NotificationSeverity.Warning);

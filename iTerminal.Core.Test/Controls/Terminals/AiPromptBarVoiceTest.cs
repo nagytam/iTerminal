@@ -19,6 +19,7 @@ public class AiPromptBarVoiceTest
     private sealed class FakeSpeech : ISpeechToTextService
     {
         public SpeechState State { get; set; }
+        public bool IsAvailable { get; set; } = true;
         public int Toggles;
         public int Cancels;
         public string? Result;
@@ -298,6 +299,19 @@ public class AiPromptBarVoiceTest
 
         Assert.IsTrue(await bar.HandleMouseEventAsync(new MouseEvent { Position = new Position(mic + 1 + 2, 1), LeftClicked = true }));
         Assert.AreEqual(1, speech.Toggles);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFailedVoiceInput_HidesTheMicButton_TheKeyAndTheHint()
+    {
+        var (bar, _, speech, _) = Create();
+        speech.IsAvailable = false;
+
+        StringAssert.DoesNotMatch(Row(Render(bar), 0), new Regex("Mic|Alt\\+F1"));
+        Assert.IsFalse(await bar.HandleKeyEventAsync(AltF1()));
+        Assert.IsFalse(bar.GetKeyHints().Any(h => h.Key == "Alt+F1"));
+        Assert.AreEqual(0, speech.Toggles);
     }
 
     [Timeout(60_000)]

@@ -38,6 +38,11 @@ public class SpeechToTextServiceTest
         public IMicrophoneCapture Create() => capture;
     }
 
+    private sealed class ThrowingFactory(Exception failure) : IMicrophoneCaptureFactory
+    {
+        public IMicrophoneCapture Create() => throw failure;
+    }
+
     private sealed class FakeRecognizer : ISpeechRecognizer
     {
         public bool Installed = true;
@@ -256,6 +261,48 @@ public class SpeechToTextServiceTest
         await WaitUntilAsync(() => service.State == SpeechState.Idle, "the failure to be handled");
         VerifyNotified(notifications, "No microphone", Times.Once());
         Assert.IsTrue(capture.Disposed);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnUnsupportedPlatform_DisablesVoiceInput_ForTheRestOfTheRun()
+    {
+        var (service, _, _, notifications) = Create(startFails: new SpeechException("No recorder.", unsupported: true));
+        Assert.IsTrue(service.IsAvailable);
+
+        service.Toggle();
+
+        await WaitUntilAsync(() => !service.IsAvailable, "the failure to disable voice input");
+        VerifyNotified(notifications, "No recorder", Times.Once());
+
+        service.Toggle();
+
+        Assert.AreEqual(SpeechState.Idle, service.State);
+        VerifyNotified(notifications, "No recorder", Times.Once());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task APlatformNotSupportedException_DisablesVoiceInput()
+    {
+        var service = new SpeechToTextService(new ThrowingFactory(new PlatformNotSupportedException("no audio here")), new FakeRecognizer(), null, null, TimeSpan.FromSeconds(30));
+
+        service.Toggle();
+
+        await WaitUntilAsync(() => !service.IsAvailable, "the platform failure to disable voice input");
+        Assert.AreEqual(SpeechState.Idle, service.State);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task APassingFailure_KeepsVoiceInputAvailable()
+    {
+        var (service, _, _, _) = Create(startFails: new SpeechException("No microphone was found."));
+
+        service.Toggle();
+
+        await WaitUntilAsync(() => service.State == SpeechState.Idle, "the failure to be handled");
+        Assert.IsTrue(service.IsAvailable);
     }
 
     [Timeout(60_000)]
