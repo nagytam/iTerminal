@@ -556,6 +556,9 @@
   <data name="Button.InstallUpdates" xml:space="preserve">
     <value>Install updates</value>
   </data>
+  <data name="Button.KillProcess" xml:space="preserve">
+    <value>Kill process</value>
+  </data>
   <data name="Button.Mount" xml:space="preserve">
     <value>Mount</value>
   </data>
@@ -4223,6 +4226,9 @@
   </data>
   <data name="DialogHint.KeepTorrent" xml:space="preserve">
     <value>Keep the torrent</value>
+  </data>
+  <data name="DialogHint.KillProcess" xml:space="preserve">
+    <value>End the selected process (table focused)</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Look up an address</value>
@@ -9746,6 +9752,15 @@
   <data name="Print.Status.Sending" xml:space="preserve">
     <value>Sending {0} to {1}…</value>
   </data>
+  <data name="Process.Affinity.All" xml:space="preserve">
+    <value>all</value>
+  </data>
+  <data name="Process.Affinity.None" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Process.Column.Affinity" xml:space="preserve">
+    <value>Affinity</value>
+  </data>
   <data name="Process.Column.Cpu" xml:space="preserve">
     <value>CPU</value>
   </data>
@@ -9757,6 +9772,9 @@
   </data>
   <data name="Process.Column.Pid" xml:space="preserve">
     <value>PID</value>
+  </data>
+  <data name="Process.ConfirmKill" xml:space="preserve">
+    <value>End {0} (PID {1})?  y:yes  n:no</value>
   </data>
   <data name="Process.Shown" xml:space="preserve">
     <value>{0} of {1} processes</value>

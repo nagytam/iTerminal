@@ -13,6 +13,7 @@ public class ProcessManagerDialogTest
 {
     private const int CpuColumn = 2;
     private const int MemoryColumn = 3;
+    private const int AffinityColumn = 4;
 
     private static ProcessManagerDialog Create() =>
         new(Mock.Of<IBeepService>(), new ProcessService(), new DateTimeProviderService(), TestTheme(), new SystemTimeProvider());
@@ -130,7 +131,9 @@ public class ProcessManagerDialogTest
         Assert.IsTrue(await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.DownArrow, false, false, true)));
         Assert.IsFalse(dialog.SortDescendingForTest);
 
-        // Right wraps around from the last column to the first.
+        // Right moves on to Affinity, then wraps around from the last column to the first.
+        Assert.IsTrue(await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.RightArrow, false, false, true)));
+        Assert.AreEqual(AffinityColumn, dialog.SortColumnForTest);
         Assert.IsTrue(await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.RightArrow, false, false, true)));
         Assert.AreEqual(0, dialog.SortColumnForTest);
     }
@@ -224,5 +227,133 @@ public class ProcessManagerDialogTest
         await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.End, false, false, false));
 
         Assert.AreEqual(0, (int)dialog.TableForTest.ScrollableModel.CursorPosition.Y);
+    }
+
+    [TestMethod]
+    public void FormatAffinityWritesTheProcessorsInRanges()
+    {
+        Assert.AreEqual("all", ProcessManagerDialog.FormatAffinity(0xFF, 8));
+        Assert.AreEqual("0-1,3,6", ProcessManagerDialog.FormatAffinity(0b0100_1011, 8));
+        Assert.AreEqual("none", ProcessManagerDialog.FormatAffinity(0, 8));
+        Assert.AreEqual("none", ProcessManagerDialog.FormatAffinity(0x1_0000_0000, 8), "processors the machine does not have are ignored");
+        Assert.AreEqual("-", ProcessManagerDialog.FormatAffinity(null, 8));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShowsTheProcessorAffinityOfEachProcess()
+    {
+        var dialog = Create();
+        await ShowAsync(dialog);
+        await WaitForListAsync(dialog);
+
+        Assert.IsTrue(dialog.RowsForTest.Any(p => p.AffinityMask is not null), "the samples carry the affinity");
+        AssertScreenContains(Render(dialog), "Affinity");
+    }
+
+    private static Process StartSleeper() =>
+        Process.Start(new ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep", OperatingSystem.IsWindows() ? "-n 120 127.0.0.1" : "120")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })!;
+
+    /// <summary>Moves the cursor onto the row of the process with <paramref name="id"/> and gives the table the focus.</summary>
+    private static void SelectProcess(ProcessManagerDialog dialog, int id)
+    {
+        int index = dialog.RowsForTest.ToList().FindIndex(p => p.Id == id);
+        Assert.IsTrue(index >= 0, $"expected process {id} in the list.");
+        dialog.TableForTest.ScrollableModel.CursorPosition.Y = index;
+        dialog.TableForTest.SetFocus();
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task DeleteAsksBeforeEndingTheSelectedProcessAndYEndsIt()
+    {
+        using Process sleeper = StartSleeper();
+        try
+        {
+            var dialog = Create();
+            await ShowAsync(dialog);
+            await WaitForDialogAsync(dialog, () => dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "the started process to be listed");
+            SelectProcess(dialog, sleeper.Id);
+
+            Assert.IsTrue(await dialog.HandleKeyEventAsync(Key(ConsoleKey.Delete)));
+            Assert.IsTrue(dialog.IsAskingToKillForTest, "Delete asks first");
+            Assert.IsFalse(sleeper.HasExited, "nothing ends before the answer");
+
+            Assert.IsTrue(await dialog.HandleKeyEventAsync(new KeyEvent('y', ConsoleKey.Y, false, false, false)));
+            Assert.IsFalse(dialog.IsAskingToKillForTest);
+            await WaitUntilAsync(() => sleeper.HasExited, "the process to end after y", 10_000);
+        }
+        finally
+        {
+            if (!sleeper.HasExited)
+            {
+                sleeper.Kill();
+            }
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnyAnswerOtherThanYLeavesTheProcessRunning()
+    {
+        using Process sleeper = StartSleeper();
+        try
+        {
+            var dialog = Create();
+            await ShowAsync(dialog);
+            await WaitForDialogAsync(dialog, () => dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "the started process to be listed");
+            SelectProcess(dialog, sleeper.Id);
+
+            await dialog.HandleKeyEventAsync(Key(ConsoleKey.Delete));
+            await dialog.HandleKeyEventAsync(new KeyEvent('n', ConsoleKey.N, false, false, false));
+
+            Assert.IsFalse(dialog.IsAskingToKillForTest);
+            Assert.IsFalse(sleeper.HasExited, "n keeps the process");
+        }
+        finally
+        {
+            if (!sleeper.HasExited)
+            {
+                sleeper.Kill();
+            }
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheProcessManagerDoesNotOfferToEndItself()
+    {
+        var dialog = Create();
+        await ShowAsync(dialog);
+        await WaitForDialogAsync(dialog, () => dialog.RowsForTest.Any(p => p.Id == Environment.ProcessId), "the own process to be listed");
+        SelectProcess(dialog, Environment.ProcessId);
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Delete));
+
+        Assert.IsFalse(dialog.IsAskingToKillForTest);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EscTakesTheKillQuestionDownAndKeepsTheDialogOpen()
+    {
+        var dialog = Create();
+        var root = await ShowAsync(dialog);
+        await WaitForListAsync(dialog);
+
+        // Ask about another process, so the question is up when Esc arrives; the own process is never offered.
+        var other = dialog.RowsForTest.First(p => p.Id != Environment.ProcessId);
+        SelectProcess(dialog, other.Id);
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Delete));
+        Assert.IsTrue(dialog.IsAskingToKillForTest);
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Escape));
+
+        Assert.IsFalse(dialog.IsAskingToKillForTest);
+        Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog), "the first Esc leaves the dialog open");
     }
 }
