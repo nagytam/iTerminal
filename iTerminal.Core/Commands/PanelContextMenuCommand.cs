@@ -29,7 +29,7 @@ public class PanelContextMenuCommand(IContentModelService contentModelService, C
     {
         get
         {
-            if (browser is null) return contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+            if (browser is null) return contentModelService.FileOperationModel(Control);
             return ReferenceEquals(contentModelService.GetFocusedModel(), browser.ContentModel) ? browser.ContentModel : null;
         }
     }

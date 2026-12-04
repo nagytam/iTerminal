@@ -23,7 +23,7 @@ public class MountDiskImageDialogCommand(
         new Key(ConsoleKey.F11, true, false, true);
 
     private IContentModel? SourceModel =>
-        contentModelService?.GetFocusedModel() ?? contentModelService?.GetLastContentModel();
+        contentModelService?.FileOperationModel(Control);
 
     private string? ImagePath =>
         FocusedEntry.ActionableUrl(SourceModel) is { ContainerType: ContainerType.FileSystem, PathType: PathType.File } url

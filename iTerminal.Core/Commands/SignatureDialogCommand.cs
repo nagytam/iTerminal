@@ -21,7 +21,7 @@ public class SignatureDialogCommand(
         new Key(ConsoleKey.F7, true, false, true);
 
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     private Url? SourceUrl =>
         FocusedEntry.ActionableUrl(SourceModel) is { PathType: PathType.File, ContainerType: ContainerType.FileSystem } url ? url : null;

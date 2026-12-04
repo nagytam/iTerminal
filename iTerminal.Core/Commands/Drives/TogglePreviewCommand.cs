@@ -29,7 +29,7 @@ public class TogglePreviewCommand(IContentModelService contentModelService) : Co
         }
 
         // The last-focused panel when none has focus — run from the File menu, the menu has it.
-        var focused = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        var focused = contentModelService.FileOperationModel(Control);
         var other = focused is null ? null : models.FirstOrDefault(m => m.Name != focused.Name);
         if (other is null)
         {

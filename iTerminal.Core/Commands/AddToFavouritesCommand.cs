@@ -13,7 +13,7 @@ public class AddToFavouritesCommand(
 
     public override bool CanExecute()
     {
-        var contentModel = contentModelService.GetLastContentModel();
+        var contentModel = contentModelService.FileOperationModel(Control);
         if (contentModel is not null)
         {
             var url = contentModel.Url;
@@ -27,7 +27,7 @@ public class AddToFavouritesCommand(
 
     public override Task ExecuteAsync(object? args)
     {
-        var contentModel = contentModelService.GetLastContentModel();
+        var contentModel = contentModelService.FileOperationModel(Control);
         if (contentModel is not null)
         {
             var url = contentModel.Url;

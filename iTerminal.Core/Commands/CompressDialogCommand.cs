@@ -21,7 +21,7 @@ public class CompressDialogCommand(
 
     /// <summary>The panel Alt+F5 acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     public override bool CanExecute() => FocusedEntry.ActionableUrls(SourceModel).Count > 0;
 

@@ -25,7 +25,7 @@ public class CopyPathCommand(IContentModelService contentModelService, INotifica
         url.ContainerType == ContainerType.FileSystem ? url.Path : url.FullUrl;
 
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     private Url? SourceUrl => FocusedEntry.ActionableUrl(SourceModel);
 

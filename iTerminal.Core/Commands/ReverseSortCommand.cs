@@ -19,7 +19,7 @@ public class ReverseSortCommand(IContentModelService contentModelService, ISetti
 
     public override Key? Key { get; init; } = new Key(ConsoleKey.U, true, false, true);
 
-    private IContentModel? Source => contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+    private IContentModel? Source => contentModelService.FileOperationModel(Control);
 
     public override bool CanExecute() => Source is ISortableContentModel { CanSort: true };
 

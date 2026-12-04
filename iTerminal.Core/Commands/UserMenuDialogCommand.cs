@@ -24,7 +24,7 @@ public class UserMenuDialogCommand(
         new Key(ConsoleKey.F10, true, false, false);
 
     private IContentModel? SourceModel =>
-        contentModelService?.GetFocusedModel() ?? contentModelService?.GetLastContentModel();
+        contentModelService?.FileOperationModel(Control);
 
     private static bool IsLocalFolder(IContentModel? model) =>
         model?.Url is { ContainerType: ContainerType.FileSystem } url && Directory.Exists(url.Path);

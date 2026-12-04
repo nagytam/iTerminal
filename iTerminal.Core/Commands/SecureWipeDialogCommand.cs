@@ -23,7 +23,7 @@ public class SecureWipeDialogCommand(
 
     /// <summary>The panel the key acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     /// <summary>Every local file or folder the key acts on; anything on another drive makes the whole selection refused rather than half wiped.</summary>
     private IReadOnlyList<Url> Targets

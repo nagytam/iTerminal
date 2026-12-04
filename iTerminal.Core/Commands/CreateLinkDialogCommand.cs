@@ -22,7 +22,7 @@ public class CreateLinkDialogCommand(
 
     /// <summary>The panel the key acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService?.GetFocusedModel() ?? contentModelService?.GetLastContentModel();
+        contentModelService?.FileOperationModel(Control);
 
     private Url? SourceUrl =>
         FocusedEntry.ActionableUrl(SourceModel) is { ContainerType: ContainerType.FileSystem } url ? url : null;

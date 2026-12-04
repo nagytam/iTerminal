@@ -28,7 +28,7 @@ public abstract class OpenDriveCommand(IContentModelService contentModelService)
     {
         // The last-focused panel when none has focus: a menu that is open holds the keyboard, and
         // these commands are on the Navigate menu too.
-        var panel = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        var panel = contentModelService.FileOperationModel(Control);
         if (panel is null)
         {
             return;

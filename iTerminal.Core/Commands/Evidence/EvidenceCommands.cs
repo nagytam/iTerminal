@@ -121,7 +121,7 @@ public class OpenEvidenceNotebookCommand(
     /// </remarks>
     public override Task ExecuteAsync(object? args)
     {
-        var panel = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        var panel = contentModelService.FileOperationModel(Control);
         if (panel is null)
         {
             return Task.CompletedTask;
@@ -270,7 +270,7 @@ public class AddEvidenceCommand(
     /// <summary>The panel files are taken from: the focused one, unless that is the notebook; otherwise the other one.</summary>
     internal IContentModel? SourceModel()
     {
-        var focused = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        var focused = contentModelService.FileOperationModel(Control);
         if (focused is not null && focused.Url.ContainerType != ContainerType.EvidenceNotebook)
         {
             return focused;

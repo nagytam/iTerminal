@@ -20,7 +20,7 @@ public class StreamsDialogCommand(
 
     /// <summary>The panel the command acts on: the one the menu was opened over, when it runs from the menu or a dialog.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     /// <summary>The local file or folder under the cursor; never the <c>..</c> row, a container row or another drive.</summary>
     private Url? Target =>

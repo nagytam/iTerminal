@@ -16,7 +16,7 @@ public class LabelFilterDialogCommand(
 
     /// <summary>The panel the command acts on: the one focused, or the one the menu was opened over.</summary>
     private ContentModelBase? SourceModel =>
-        (contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel()) as ContentModelBase;
+        (contentModelService.FileOperationModel(Control)) as ContentModelBase;
 
     public override bool CanExecute() => SourceModel?.Url.ContainerType == ContainerType.FileSystem;
 

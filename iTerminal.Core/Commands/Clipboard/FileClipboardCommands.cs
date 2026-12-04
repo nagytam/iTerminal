@@ -28,7 +28,7 @@ public abstract class FileClipboardCommand(
                 return ReferenceEquals(focused, ownModel) ? focused : null;
             }
 
-            return focused ?? contentModelService.GetLastContentModel();
+            return contentModelService.FileOperationModel(Control);
         }
     }
 }

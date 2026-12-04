@@ -20,7 +20,7 @@ public class MultiRenameDialogCommand(
 
     /// <summary>The panel the dialog acts on: the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     public override bool CanExecute()
     {

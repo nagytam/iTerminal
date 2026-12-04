@@ -44,7 +44,7 @@ public class CalculateFolderSizeCommand(
                 return ReferenceEquals(focused, ownModel) ? ownModel : null;
             }
 
-            return focused ?? contentModelService.GetLastContentModel();
+            return contentModelService.FileOperationModel(Control);
         }
     }
 
