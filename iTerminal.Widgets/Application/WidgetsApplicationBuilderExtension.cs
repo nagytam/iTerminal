@@ -126,6 +126,10 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Encyclopedia.EncyclopediaDialog>("encyclopedia", "wikipedia", "wiki", "britannica", "dictionary"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Radio.OnlineRadioDialog>("radio", "online_radio", "internet_radio", "radio_stations"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Translator.TranslatorDialog>("translator", "translate", "translation"));
+        services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<WeatherDialog>("weather", "forecast"));
+        services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Stocks.StockBrowserDialog>("stocks", "stock"));
+        services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Map.MapDialog>("map", "maps"));
+        services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.YouTube.YouTubeDialog>("youtube", "videos"));
 
         services.AddSingleton<IMenuBarIndicator, QuoteMenuBarIndicator>();
         services.AddSingleton<IMenuBarIndicator, WeatherMenuBarIndicator>();
