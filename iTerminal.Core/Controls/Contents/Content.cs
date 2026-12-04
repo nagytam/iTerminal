@@ -128,7 +128,7 @@ public class Content : Window, IContent
             return _bottomBarMode switch
             {
                 BottomBarMode.Terminal => iTerminal.Core.Model.Workspaces.WorkspaceBar.Terminal,
-                BottomBarMode.Shell => iTerminal.Core.Model.Workspaces.WorkspaceBar.Shell,
+                BottomBarMode.Shell or BottomBarMode.PowerShell => iTerminal.Core.Model.Workspaces.WorkspaceBar.Shell,
                 _ => iTerminal.Core.Model.Workspaces.WorkspaceBar.Ai,
             };
         }
@@ -138,18 +138,30 @@ public class Content : Window, IContent
     private bool HasShell => _embeddedPane is not null;
 
     /// <summary>
-    /// Ctrl+B's next mode: AI prompt, command line, then the shell when there is one, and back to the AI prompt. A mode the
-    /// content lacks is skipped.
+    /// Ctrl+B's next mode: AI prompt, command line, the shell when there is one, the PowerShell session when one is open and
+    /// the shell is not already showing it, and back to the AI prompt. A mode the content lacks is skipped.
     /// </summary>
     private BottomBarMode NextBottomBarMode(BottomBarMode mode)
     {
+        var afterShell = PowerShellStopAvailable ? BottomBarMode.PowerShell : BottomBarMode.Ai;
         return mode switch
         {
             BottomBarMode.Ai => BottomBarMode.Terminal,
-            BottomBarMode.Terminal => HasShell ? BottomBarMode.Shell : BottomBarMode.Ai,
+            BottomBarMode.Terminal => HasShell ? BottomBarMode.Shell : afterShell,
+            BottomBarMode.Shell => afterShell,
             _ => BottomBarMode.Ai,
         };
     }
+
+    /// <summary>
+    /// The PowerShell stop is offered only while a PowerShell session is open in the pane, and the shell is not already on it:
+    /// the stop is for the session the user opened (Ctrl+Shift+F, New, PowerShell), not for every installed copy of pwsh.
+    /// </summary>
+    private bool PowerShellStopAvailable =>
+        HasShell && _embeddedPane!.IndexOfSession(ShellLaunch.IsPowerShell) >= 0 && !_embeddedPane.ActiveSessionMatches(ShellLaunch.IsPowerShell);
+
+    /// <summary>True for the modes that show the shell pane: the shell itself and the PowerShell session.</summary>
+    private static bool IsShellMode(BottomBarMode mode) => mode is BottomBarMode.Shell or BottomBarMode.PowerShell;
 
     public void ToggleTerminalPanel()
     {
@@ -202,6 +214,14 @@ public class Content : Window, IContent
             case BottomBarMode.Shell:
                 _embeddedPane?.EnsureStarted();
                 _embeddedPane?.SetFocus();
+                break;
+            case BottomBarMode.PowerShell:
+                if (_embeddedPane is not null)
+                {
+                    var index = _embeddedPane.IndexOfSession(ShellLaunch.IsPowerShell);
+                    if (index >= 0) _embeddedPane.ActivateSession(index);
+                    _embeddedPane.SetFocus();
+                }
                 break;
             default:
                 _aiPromptBar?.SetFocus();
@@ -314,7 +334,7 @@ public class Content : Window, IContent
     {
         if (!HasShell || _showTerminalPanel) return;
 
-        if (_bottomBarMode != BottomBarMode.Shell)
+        if (!IsShellMode(_bottomBarMode))
         {
             RememberBeforeShell();
             ShowBottomBarMode(BottomBarMode.Shell);
@@ -360,7 +380,7 @@ public class Content : Window, IContent
     {
         if (!HasShell || index < 0 || index >= ShellSessions.Count) return;
 
-        if (_bottomBarMode != BottomBarMode.Shell && !_showTerminalPanel) RememberBeforeShell();
+        if (!IsShellMode(_bottomBarMode) && !_showTerminalPanel) RememberBeforeShell();
         _showTerminalPanel = false;
         _embeddedPane!.ActivateSession(index);
         ShowBottomBarMode(BottomBarMode.Shell);
@@ -371,7 +391,7 @@ public class Content : Window, IContent
     {
         if (!HasShell) return;
 
-        if (_bottomBarMode != BottomBarMode.Shell && !_showTerminalPanel) RememberBeforeShell();
+        if (!IsShellMode(_bottomBarMode) && !_showTerminalPanel) RememberBeforeShell();
         _showTerminalPanel = false;
         _embeddedPane!.NewSession(choice);
         ShowBottomBarMode(BottomBarMode.Shell);
@@ -412,7 +432,7 @@ public class Content : Window, IContent
             // Exactly one bottom-slot mode is on screen. The shell keeps its session while it is hidden.
             if (_aiPromptBar is not null) _aiPromptBar.IsVisible = _bottomBarMode == BottomBarMode.Ai;
             if (_terminalPanel is not null) _terminalPanel.IsVisible = _bottomBarMode == BottomBarMode.Terminal;
-            if (_embeddedPane is not null) _embeddedPane.IsVisible = _bottomBarMode == BottomBarMode.Shell;
+            if (_embeddedPane is not null) _embeddedPane.IsVisible = IsShellMode(_bottomBarMode);
         }
     }
 
@@ -438,7 +458,7 @@ public class Content : Window, IContent
         else
         {
             // The bottom slot is one of: the AI bar, the command line, or the shell pane (which takes two fifths).
-            var shellShown = _bottomBarMode == BottomBarMode.Shell && _embeddedPane is not null;
+            var shellShown = IsShellMode(_bottomBarMode) && _embeddedPane is not null;
             var slotHeight = shellShown ? ShellPaneHeight : BarHeight;
             var panelHeight = Math.Max(0, ViewSize.Height - slotHeight);
             if (_leftPanel is not null)

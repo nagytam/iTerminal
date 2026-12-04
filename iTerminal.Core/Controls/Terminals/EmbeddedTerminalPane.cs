@@ -86,6 +86,20 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     public IReadOnlyList<EmbeddedShellInfo> Sessions =>
         _sessions.Select((session, index) => new EmbeddedShellInfo(session.Title, session.IsRunning, session.HasEnded, index == _active)).ToList();
 
+    /// <summary>The index of the first shell whose program <paramref name="match"/> accepts, or -1 when none does.</summary>
+    public int IndexOfSession(Func<ShellLaunch, bool> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        return _sessions.FindIndex(session => match(session.Launch));
+    }
+
+    /// <summary>True when the shown shell's program <paramref name="match"/> accepts.</summary>
+    public bool ActiveSessionMatches(Func<ShellLaunch, bool> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        return Current is not null && match(Current.Launch);
+    }
+
     protected override bool HighlightFocusedBorder => true;
 
     /// <summary>

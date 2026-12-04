@@ -7,7 +7,7 @@ namespace iTerminal.Core.Commands;
 public class CycleBottomBarModeCommand(Content? content) : Command
 {
     public override string Title => "AI bar / terminal bar / shell";
-    public override string Description => "Move the bar under the panels through the AI prompt, the terminal command line and the shell pane, in turn.";
+    public override string Description => "Move the bar under the panels through the AI prompt, the terminal command line, the shell pane and an open PowerShell session, in turn.";
 
     // Ctrl+B. The shell pane passes it on rather than sending it to the program (see IsCycleKey), so it reaches this command
     // from the AI bar, the command line and the shell alike.
