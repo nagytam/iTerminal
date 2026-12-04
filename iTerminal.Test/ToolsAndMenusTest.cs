@@ -161,6 +161,21 @@ public class ToolsAndMenusTest
         await _app.WaitForTextAsync("Create Folder");
     }
 
+    /// <summary>
+    /// Alt+F10 opens the menu bar where the Ctrl+letter mnemonics cannot reach it: the embedded shell takes every key while it runs.
+    /// The shell itself has no fake in the end-to-end sandbox, so this checks the chord from the file panel; the screen routes it
+    /// ahead of the focused pane either way.
+    /// </summary>
+    [Timeout(120_000)]
+    [TestMethod]
+    public async Task AltF10OpensTheFileMenu()
+    {
+        await _app.PressAsync("Alt+F10");
+
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the menu to take the keyboard");
+        await _app.WaitForTextAsync("Create Folder");
+    }
+
     [Timeout(120_000)]
     [TestMethod]
     public async Task RightFromTheFileMenuReachesTheEditMenu()

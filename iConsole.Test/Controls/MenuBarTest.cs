@@ -42,5 +42,40 @@ public class MenuBarTest
 
         Assert.IsTrue(buffer.ContentAsString.Contains("X"));
     }
-}
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void OpenFirstMenu_OpensTheFirstMenuAndTakesTheKeyboard()
+    {
+        var mockTheme = new Mock<IThemeService>();
+        mockTheme.SetupGet(t => t.CurrentColorScheme).Returns(new iConsole.Display.ColorScheme());
+
+        var first = new MenuItem("File", null, [new MenuItem("Open", null, [], mockTheme.Object)], mockTheme.Object);
+        var second = new MenuItem("Edit", null, [new MenuItem("Copy", null, [], mockTheme.Object)], mockTheme.Object);
+        var menu = new MenuBar([first, second], mockTheme.Object);
+
+        menu.OpenFirstMenu();
+
+        Assert.IsTrue(first.IsOpened, "the first menu should open");
+        Assert.IsFalse(second.IsOpened, "only the first menu should open");
+        Assert.IsTrue(menu.IsModal, "an open menu takes the keyboard");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void OpenFirstMenu_WhileAMenuIsOpen_KeepsTheOpenOne()
+    {
+        var mockTheme = new Mock<IThemeService>();
+        mockTheme.SetupGet(t => t.CurrentColorScheme).Returns(new iConsole.Display.ColorScheme());
+
+        var first = new MenuItem("File", null, [new MenuItem("Open", null, [], mockTheme.Object)], mockTheme.Object);
+        var second = new MenuItem("Edit", null, [new MenuItem("Copy", null, [], mockTheme.Object)], mockTheme.Object);
+        var menu = new MenuBar([first, second], mockTheme.Object);
+        second.OpenMenu();
+
+        menu.OpenFirstMenu();
+
+        Assert.IsTrue(second.IsOpened, "an open menu should stay open");
+        Assert.IsFalse(first.IsOpened, "the first menu should not replace it");
+    }
+}
