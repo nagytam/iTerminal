@@ -6,6 +6,7 @@ using Renci.SshNet;
 using Renci.SshNet.Common;
 using Serilog;
 using System.Globalization;
+using System.Net.Sockets;
 using System.Text.RegularExpressions;
 
 namespace iTerminal.Core.Services;
@@ -16,6 +17,12 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
     private static partial Regex RegexLs();
     [GeneratedRegex("(.*)  (.*)  (.*)  (?<free>.*)  (.*) \\/")]
     private static partial Regex RegexDf();
+
+    /// <summary>
+    /// How often a keep-alive request goes out on an idle session. A dead peer or a dropped network path then
+    /// fails the session within about one interval, and the next command reconnects it (see <see cref="EnsureConnected"/>).
+    /// </summary>
+    public static readonly TimeSpan KeepAliveInterval = TimeSpan.FromSeconds(30);
 
     private ILogger _logger { get; set; }
     public bool IsReadOnly => false;
@@ -42,7 +49,10 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         _authMethods = BuildAuthenticationMethods(username, password, privateKeyFilePath);
         if (_client is null)
         {
-            _client = new SshClient(new ConnectionInfo(host, username, _authMethods));
+            _client = new SshClient(new ConnectionInfo(host, username, _authMethods))
+            {
+                KeepAliveInterval = KeepAliveInterval,
+            };
             _client.HostKeyReceived += OnHostKeyReceived;
         }
         if (!_client.IsConnected)
@@ -73,6 +83,40 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
             default:
                 e.CanTrust = true;
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Re-opens the session when it was lost (a keep-alive failure or a dropped network path), before a command is sent.
+    /// A command already sent is never retried here, so a copy or a delete cannot run twice.
+    /// </summary>
+    private void EnsureConnected()
+    {
+        if (_client is not null && !_client.IsConnected)
+        {
+            _logger.Information("SSH session to {Host} was lost; reconnecting", _host);
+            ConnectVerified(_client.Connect);
+        }
+    }
+
+    /// <summary>
+    /// Runs a read-only command. When the session was lost under it (SSH.NET only notices a dead connection when a
+    /// command fails), it reconnects and runs the command once more. Read-only only: a copy, move or delete that was
+    /// sent before the loss may already have happened, so those reconnect at the next command instead.
+    /// </summary>
+    private T Read<T>(Func<SshClient, T> command)
+    {
+        EnsureConnected();
+        try
+        {
+            return command(_client!);
+        }
+        catch (Exception exception) when (exception is SshConnectionException or SocketException or IOException)
+        {
+            _logger.Information(exception, "SSH session to {Host} was lost during a read; reconnecting", _host);
+            _client!.Disconnect();
+            ConnectVerified(_client.Connect);
+            return command(_client);
         }
     }
 
@@ -110,7 +154,10 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
 
     public ScpClient ScpConnect()
     {
-        var scpClient = new ScpClient(new ConnectionInfo(_host, _username, _authMethods), RemotePathTransformation.ShellQuote);
+        var scpClient = new ScpClient(new ConnectionInfo(_host, _username, _authMethods), RemotePathTransformation.ShellQuote)
+        {
+            KeepAliveInterval = KeepAliveInterval,
+        };
         scpClient.HostKeyReceived += OnHostKeyReceived;
         if (!scpClient.IsConnected)
         {
@@ -121,6 +168,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
 
     public Task CopyAsync(Url sourceUrl, Url targetUrl, bool overwrite)
     {
+        EnsureConnected();
         if (_client is not null)
         {
             using SshCommand cmd = _client.RunCommand(SshCommands.Copy(sourceUrl.Path, targetUrl.Path, !overwrite));
@@ -134,6 +182,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
 
     public bool DeleteFile(Url url, bool moveToRecycleBin)
     {
+        EnsureConnected();
         if (_client is not null)
         {
             using SshCommand cmd = _client.RunCommand(SshCommands.RemoveFile(url.Path));
@@ -144,6 +193,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
 
     public bool DeleteFolder(Url url, bool recursive, bool moveToRecycleBin)
     {
+        EnsureConnected();
         if (_client is not null)
         {
             using SshCommand cmd = _client.RunCommand(recursive
@@ -175,7 +225,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         {
             try
             {
-                using SshCommand cmd = _client.RunCommand("df -h");
+                using SshCommand cmd = Read(c => c.RunCommand("df -h"));
                 var diskSpace = cmd.Result.Split("\n").First(l => l.EndsWith('/'));
                 var regex = RegexDf();
                 var match = regex.Match(diskSpace);
@@ -200,7 +250,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         {
             try
             {
-                using SshCommand cmd = _client.RunCommand(SshCommands.List(url.Path));
+                using SshCommand cmd = Read(c => c.RunCommand(SshCommands.List(url.Path)));
                 var listEntries = cmd.Result.Split("\n");
                 var regex = RegexLs();
                 foreach (var listEntry in listEntries)
@@ -261,6 +311,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
 
     public Task MoveAsync(Url sourceUrl, Url targetUrl, bool overwrite)
     {
+        EnsureConnected();
         if (_client is not null)
         {
             using SshCommand cmd = _client.RunCommand(SshCommands.Move(sourceUrl.Path, targetUrl.Path, !overwrite));
@@ -294,7 +345,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         {
             return false;
         }
-        using SshCommand cmd = _client.RunCommand(SshCommands.TestFile(url.Path));
+        using SshCommand cmd = Read(c => c.RunCommand(SshCommands.TestFile(url.Path)));
         return cmd.Result.Trim() == "1";
     }
 
@@ -304,13 +355,13 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         {
             return false;
         }
-        using SshCommand cmd = _client.RunCommand(SshCommands.TestFolder(url.Path));
+        using SshCommand cmd = Read(c => c.RunCommand(SshCommands.TestFolder(url.Path)));
         return cmd.Result.Trim() == "1";
     }
 
     public async Task CreateFolderAsync(Url url)
     {
-
+        EnsureConnected();
         using SshCommand command = _client!.CreateCommand(SshCommands.MakeFolder(url.Path));
         await command.ExecuteAsync(CancellationToken.None);
     }
@@ -357,6 +408,7 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
     {
         if (_client is not null)
         {
+            EnsureConnected();
             using SshCommand cmdEnv = _client.RunCommand($"env");
             command.EnvironmentVariables = cmdEnv.Result.Replace("\n", Environment.NewLine);
 

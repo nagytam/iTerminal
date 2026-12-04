@@ -26,6 +26,13 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
     /// <summary>The setting that lets a login with a password fall back to unencrypted FTP when the server offers no TLS.</summary>
     public const string AllowPlainSetting = "Ftp.AllowPlain";
 
+    /// <summary>
+    /// How long the control connection may sit idle before a NOOP keeps it open. FluentFTP sends no NOOP by default,
+    /// so a connection that a firewall or NAT drops while idle is found only by the next listing. Set below the
+    /// 5-minute idle timeout that many servers and gateways use.
+    /// </summary>
+    public static readonly TimeSpan KeepAliveInterval = TimeSpan.FromSeconds(60);
+
     /// <summary>Opens a client for the host, port, user and password, encrypted (explicit FTPS) or plain; replaced by a fake in tests.</summary>
     private readonly Func<string, int, string, string, bool, IFtpClient> _clientFactory;
     private readonly Func<bool> _allowPlain;
@@ -58,6 +65,7 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
         (host, port, user, password, secure) =>
         {
             var client = new FtpClient(host, user, password, port);
+            ApplyKeepAlive(client.Config);
             if (secure)
             {
                 client.Config.EncryptionMode = FtpEncryptionMode.Explicit;
@@ -88,6 +96,18 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
 
             return client;
         };
+
+    /// <summary>
+    /// Turns on the NOOP keep-alive and states the automatic reconnect that FluentFTP already does when the control
+    /// connection is lost (<see cref="FtpSelfConnectMode.OnConnectionLost"/>), so a dropped session is re-opened by
+    /// the next command instead of failing it. Set explicitly, so a library default change cannot switch them off.
+    /// </summary>
+    internal static void ApplyKeepAlive(FtpConfig config)
+    {
+        config.Noop = true;
+        config.NoopInterval = (int)KeepAliveInterval.TotalMilliseconds;
+        config.SelfConnectMode = FtpSelfConnectMode.OnConnectionLost;
+    }
 
     public bool IsReadOnly => false;
 
