@@ -36,6 +36,20 @@ public class MenuBar : MenuItem
     }
 
     /// <summary>
+    /// Opens the first top-level menu, for a key that reaches the bar from a control which takes every other key (the
+    /// embedded shell). Does nothing while a menu is already open. <see cref="MenuItem.OpenMenu"/> makes the bar modal.
+    /// </summary>
+    public void OpenFirstMenu()
+    {
+        if (MenuItems.Any(m => m.IsOpened))
+        {
+            return;
+        }
+
+        MenuItems.FirstOrDefault()?.OpenMenu();
+    }
+
+    /// <summary>
     /// Makes the bar usable with the mouse. A click on a title opens its drop-down (or closes it when it is
     /// already open, or switches from the one that is), a click on an entry of an open drop-down runs it, and
     /// a click anywhere else closes the menu — and is swallowed, so it does not also act on what is beneath.

@@ -132,6 +132,16 @@ public class TerminalScreen : iConsole.Screens.Screen
             return true;
         }
 
+        // Alt+F10 opens the menu bar from the embedded shell, the same reasoning again. A running shell takes every key, Ctrl+F
+        // and Ctrl+E included (they are its readline keys), so the menu hot keys never reach the bar from there.
+        if (_menuBar is not null
+            && keyEvent.ConsoleKey == ConsoleKey.F10
+            && keyEvent.Alt && !keyEvent.Shift && !keyEvent.Control)
+        {
+            _menuBar.OpenFirstMenu();
+            return true;
+        }
+
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
