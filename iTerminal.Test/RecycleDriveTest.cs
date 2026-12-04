@@ -59,7 +59,10 @@ public class RecycleDriveTest
         // The bin's own order is newest first, which a panel shows only once "As listed" is chosen: the default is by name.
         await SortAsListedAsync();
 
-        var screen = await _app.WaitForTextAsync("old report.txt");
+        // The sort is applied when the listing is rebuilt after the dialog closes, which can land after the names are first drawn.
+        var screen = await _app.WaitUntilAsync(
+            s => s.RowOf("newer.md") >= 0 && s.RowOf("photos") > s.RowOf("newer.md") && s.RowOf("old report.txt") > s.RowOf("photos"),
+            "the bin listed newest first");
         Assert.IsTrue(screen.Contains("Recycle bin"), screen.Dump());
         Assert.IsTrue(screen.Contains("Enter:restore"), screen.Dump());
         Assert.IsTrue(screen.RowOf("newer.md") < screen.RowOf("photos"), screen.Dump());
