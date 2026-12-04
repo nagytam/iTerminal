@@ -142,6 +142,16 @@ public class TerminalScreen : iConsole.Screens.Screen
             return true;
         }
 
+        // Alt+E, Alt+N and Alt+H open the Edit, Navigate and Help menus from the shell. Readline binds Alt+F, Alt+B and
+        // Alt+T (word movement and transpose), so those are not taken: File stays on Alt+F10, and Tools is one arrow away.
+        if (_menuBar is not null
+            && keyEvent.Alt && !keyEvent.Shift && !keyEvent.Control
+            && keyEvent.ConsoleKey is ConsoleKey.E or ConsoleKey.N or ConsoleKey.H
+            && _menuBar.OpenMenuWithHotKey((char)keyEvent.ConsoleKey))
+        {
+            return true;
+        }
+
         return await base.HandleKeyEventAsync(keyEvent);
     }
 

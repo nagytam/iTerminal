@@ -50,6 +50,29 @@ public class MenuBar : MenuItem
     }
 
     /// <summary>
+    /// Opens the top-level menu whose hot key is <paramref name="letter"/>, for a key that reaches the bar from a
+    /// control which takes every other key (the embedded shell). Does nothing while a menu is already open, and
+    /// returns false when no top-level menu has that letter.
+    /// </summary>
+    public bool OpenMenuWithHotKey(char letter)
+    {
+        if (MenuItems.Any(m => m.IsOpened))
+        {
+            return false;
+        }
+
+        var menu = MenuItems.FirstOrDefault(m => m.HotKeyChar is not null
+            && char.ToUpperInvariant(m.HotKeyChar.Value) == char.ToUpperInvariant(letter));
+        if (menu is null)
+        {
+            return false;
+        }
+
+        menu.OpenMenu();
+        return true;
+    }
+
+    /// <summary>
     /// Makes the bar usable with the mouse. A click on a title opens its drop-down (or closes it when it is
     /// already open, or switches from the one that is), a click on an entry of an open drop-down runs it, and
     /// a click anywhere else closes the menu — and is swallowed, so it does not also act on what is beneath.
