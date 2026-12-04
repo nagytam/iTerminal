@@ -399,4 +399,27 @@ public class EmbeddedTerminalPaneTest
 
         Assert.IsTrue(service.Terminals.All(t => t.Disposed));
     }
+
+    [TestMethod]
+    public void TakesKey_ARunningShell_TakesEveryKeyButTheToggleAndTheBarCycle()
+    {
+        var (pane, _) = Create();
+        pane.EnsureStarted();
+
+        Assert.IsTrue(pane.TakesKey(new Key(ConsoleKey.F5, false, false, false)));
+        Assert.IsTrue(pane.TakesKey(new Key(ConsoleKey.PageDown, true, false, true)), "Ctrl+Shift+PageDown switches shells");
+        Assert.IsTrue(pane.TakesKey(new Key(ConsoleKey.PageUp, true, false, false)), "Shift+PageUp scrolls");
+        Assert.IsFalse(pane.TakesKey(new Key(ConsoleKey.P, true, false, true)), "Ctrl+Shift+P hides the pane");
+        Assert.IsFalse(pane.TakesKey(new Key(ConsoleKey.B, false, false, true)), "Ctrl+B cycles the bottom bar");
+    }
+
+    [TestMethod]
+    public void TakesKey_WithoutAShell_TakesOnlyEnter()
+    {
+        var (pane, _) = Create();
+
+        Assert.IsFalse(pane.TakesKey(new Key(ConsoleKey.F5, false, false, false)));
+        Assert.IsFalse(pane.TakesKey(new Key(ConsoleKey.W, true, false, true)), "Ctrl+Shift+W closes only an ended shell");
+        Assert.IsTrue(pane.TakesKey(new Key(ConsoleKey.Enter, false, false, false)), "Enter starts the shell");
+    }
 }
