@@ -5,6 +5,7 @@ using iConsole.Drivers;
 using iConsole.Layouts;
 using iConsole.Services;
 using iTerminal.Core.Controls.Contents;
+using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Controls.MenuBar;
 using iTerminal.Core.Controls.StatusBar;
 using iTerminal.Core.Dialogs;
@@ -144,7 +145,9 @@ public class TerminalScreen : iConsole.Screens.Screen
 
         // Alt+E, Alt+N and Alt+H open the Edit, Navigate and Help menus from the shell. Readline binds Alt+F, Alt+B and
         // Alt+T (word movement and transpose), so those are not taken: File stays on Alt+F10, and Tools is one arrow away.
+        // Only while the shell has the focus: from a file panel Alt+letter is type-to-search, and must reach the panel.
         if (_menuBar is not null
+            && GetRootControl().GetFocusedControl() is EmbeddedTerminalPane
             && keyEvent.Alt && !keyEvent.Shift && !keyEvent.Control
             && keyEvent.ConsoleKey is ConsoleKey.E or ConsoleKey.N or ConsoleKey.H
             && _menuBar.OpenMenuWithHotKey((char)keyEvent.ConsoleKey))
