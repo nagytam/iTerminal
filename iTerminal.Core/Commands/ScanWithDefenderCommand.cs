@@ -27,7 +27,7 @@ public class ScanWithDefenderCommand(
     {
         get
         {
-            var model = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+            var model = contentModelService.FileOperationModel(Control);
             var urls = FocusedEntry.ActionableUrls(model);
             return urls.Count > 0 && urls.All(url => url.ContainerType == ContainerType.FileSystem)
                 ? [.. urls.Select(url => url.FullName)]

@@ -1,5 +1,6 @@
 using iConsole.Localization;
 using iConsole.Commands;
+using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -24,12 +25,12 @@ public class GitPullRebaseCommand(
     /// <summary>The pull started last. Nothing waits on it; it exists so a test can.</summary>
     public Task PullTask { get; private set; } = Task.CompletedTask;
 
-    private string? Folder => ResolveFolder(contentModelService);
+    private string? Folder => ResolveFolder(contentModelService, Control);
 
     /// <summary>The local folder of the focused (else the last) panel when it is inside a working tree; shared with the sync command.</summary>
-    internal static string? ResolveFolder(IContentModelService contentModelService)
+    internal static string? ResolveFolder(IContentModelService contentModelService, IControl? from)
     {
-        IContentModel? model = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        IContentModel? model = contentModelService.FileOperationModel(from);
         if (model is null || model.Url.ContainerType != ContainerType.FileSystem)
         {
             return null;

@@ -19,7 +19,7 @@ public class SameFolderInOtherPanelCommand(IContentModelService contentModelServ
 
     public override Key? Key { get; init; } = new Key(ConsoleKey.D, true, false, true);
 
-    private IContentModel? Source => contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+    private IContentModel? Source => contentModelService.FileOperationModel(Control);
 
     private IContentModel? Other
     {

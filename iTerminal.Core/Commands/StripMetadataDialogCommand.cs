@@ -18,7 +18,7 @@ public class StripMetadataDialogCommand(
 
     /// <summary>The panel the command acts on: the one focused, or the one the menu was opened over.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     /// <summary>Every local file or folder the command acts on; anything on another drive makes the whole selection refused.</summary>
     private IReadOnlyList<Url> Targets

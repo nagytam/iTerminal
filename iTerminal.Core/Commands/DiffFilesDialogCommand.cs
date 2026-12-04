@@ -30,7 +30,7 @@ public class DiffFilesDialogCommand(
         new Key(ConsoleKey.F10, false, false, true);
 
     private IContentModel? SourceModel =>
-        contentModelService?.GetFocusedModel() ?? contentModelService?.GetLastContentModel();
+        contentModelService?.FileOperationModel(Control);
 
     private IContentModel? OtherModel
     {

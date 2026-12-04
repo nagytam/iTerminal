@@ -1,3 +1,4 @@
+using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Dialogs.Git;
@@ -18,5 +19,5 @@ public class GitSyncCommand(GitSyncDialog gitSyncDialog, IContentModelService co
     public override Key? Key { get; init; } = new Key(ConsoleKey.G, true, false, true);
     public override string Description => "Open the git sync: the branches, the pull and push options, and any conflicts.";
 
-    public override bool CanExecute() => GitPullRebaseCommand.ResolveFolder(contentModelService) is not null;
+    public override bool CanExecute() => GitPullRebaseCommand.ResolveFolder(contentModelService, Control) is not null;
 }

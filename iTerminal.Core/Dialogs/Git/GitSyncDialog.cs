@@ -117,7 +117,7 @@ public class GitSyncDialog : Dialog
     public override async Task OnInitializeAsync()
     {
         await base.OnInitializeAsync();
-        _folder = GitPullRebaseCommand.ResolveFolder(_contentModelService);
+        _folder = GitPullRebaseCommand.ResolveFolder(_contentModelService, this);
         _status = Say("Sync.Status.Enter", "Enter syncs: pull, then push when it is ticked.");
         _statusIsError = false;
         RefreshTask = RefreshAsync();

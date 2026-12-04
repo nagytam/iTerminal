@@ -22,7 +22,7 @@ public abstract class MarkCommand(IContentModelService contentModelService, ICon
         get
         {
             IContentModel? model;
-            if (ownModel is null) model = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+            if (ownModel is null) model = contentModelService.FileOperationModel(Control);
             else model = ReferenceEquals(contentModelService.GetFocusedModel(), ownModel) ? ownModel : null;
             return model is IMarkableContentModel { CanMark: true } ? model : null;
         }

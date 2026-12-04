@@ -22,7 +22,7 @@ public class FileEncryptionDialogCommand(
 
     /// <summary>The panel the key acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     /// <summary>Every local file the key acts on; a selection that reaches another drive is refused whole.</summary>
     private IReadOnlyList<Url> Targets

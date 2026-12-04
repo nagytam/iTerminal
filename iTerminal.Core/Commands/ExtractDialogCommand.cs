@@ -21,7 +21,7 @@ public class ExtractDialogCommand(
 
     /// <summary>The panel Shift+F5 acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     public override bool CanExecute() =>
         ExtractDialog.ArchivesAmong(FocusedEntry.ActionableUrls(SourceModel), Dialog.ExtractionService).Count > 0;

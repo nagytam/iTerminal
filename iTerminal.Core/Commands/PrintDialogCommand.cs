@@ -22,7 +22,7 @@ public class PrintDialogCommand(
         new Key(ConsoleKey.P, false, false, true);
 
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     private Url? SourceUrl =>
         FocusedEntry.ActionableUrl(SourceModel) is { PathType: PathType.File, ContainerType: ContainerType.FileSystem } url ? url : null;

@@ -41,7 +41,7 @@ public class MarkByPatternDialogCommand : ShowDialogCommand<MarkPatternDialog>
         get
         {
             IContentModel? model;
-            if (_ownModel is null) model = _contentModelService.GetFocusedModel() ?? _contentModelService.GetLastContentModel();
+            if (_ownModel is null) model = _contentModelService.FileOperationModel(Control);
             else model = ReferenceEquals(_contentModelService.GetFocusedModel(), _ownModel) ? _ownModel : null;
             return model is IMarkableContentModel { CanMark: true } ? model : null;
         }

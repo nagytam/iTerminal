@@ -83,7 +83,7 @@ public class RunAsAdministratorCommand(
     {
         get
         {
-            var model = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+            var model = contentModelService.FileOperationModel(Control);
             return FocusedEntry.ActionableUrl(model) is { ContainerType: ContainerType.FileSystem, PathType: PathType.File } url
                 && elevationService.CanRunElevated(url.FullName)
                     ? url.FullName

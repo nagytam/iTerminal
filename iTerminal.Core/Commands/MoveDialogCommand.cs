@@ -34,7 +34,7 @@ public class MoveDialogCommand(
 
     /// <summary>The panel Shift+F6 acts on — the one the menu was opened over, when it runs from the menu.</summary>
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     protected override void OnBeforeShow(MoveDialog dialog)
     {

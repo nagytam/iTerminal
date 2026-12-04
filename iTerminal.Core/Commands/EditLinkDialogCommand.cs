@@ -22,7 +22,7 @@ public class EditLinkDialogCommand(
         new Key(ConsoleKey.L, true, false, true);
 
     private IContentModel? SourceModel =>
-        contentModelService?.GetFocusedModel() ?? contentModelService?.GetLastContentModel();
+        contentModelService?.FileOperationModel(Control);
 
     private Url? SourceUrl =>
         FocusedEntry.ActionableUrl(SourceModel) is { ContainerType: ContainerType.FileSystem } url ? url : null;

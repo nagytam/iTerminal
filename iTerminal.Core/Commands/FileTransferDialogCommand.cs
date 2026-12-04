@@ -15,7 +15,7 @@ public class FileTransferDialogCommand(FileTransferDialog fileTransferDialog, IC
     public override string Description => "Share the selected files on this network: a QR code and a link open them in a phone's browser while this dialog is open.";
 
     private IContentModel? SourceModel =>
-        contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
+        contentModelService.FileOperationModel(Control);
 
     public override bool CanExecute() => true;
 

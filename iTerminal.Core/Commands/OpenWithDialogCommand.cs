@@ -48,7 +48,7 @@ public class OpenWithDialogCommand : ShowDialogCommand<OpenWithDialog>
     public override Key? Key { get; init; }
 
     private Url? FocusedUrl =>
-        (_contentModelService?.GetFocusedModel() ?? _contentModelService?.GetLastContentModel())?.GetFocusedEntry()?.Url;
+        (_contentModelService?.FileOperationModel(Control))?.GetFocusedEntry()?.Url;
 
     public override bool CanExecute() => FileAssociationRunner.LocalFilePath(FocusedUrl) is not null;
 
