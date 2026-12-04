@@ -47,7 +47,8 @@ public sealed class WhisperRecognizer(IWhisperModelLocator model) : ISpeechRecog
             or InvalidOperationException or NotSupportedException)
         {
             throw new SpeechException(
-                UiText.Get("Voice.EngineFailed", "The speech engine could not be loaded on this system") + $" ({exception.GetType().Name}).");
+                UiText.Get("Voice.EngineFailed", "The speech engine could not be loaded on this system") + $" ({exception.GetType().Name}).",
+                unsupported: true);
         }
     }
 }

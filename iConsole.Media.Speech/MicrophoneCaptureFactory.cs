@@ -20,7 +20,8 @@ public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath) :
         {
             throw new SpeechException(OperatingSystem.IsMacOS()
                 ? UiText.Get("Voice.NoFfmpeg", "Voice input needs ffmpeg to record. Install it from Tools > Runtime Dependencies.")
-                : UiText.Get("Voice.NoRecorder", "Voice input needs parecord (pulseaudio-utils) or arecord (alsa-utils) to record."));
+                : UiText.Get("Voice.NoRecorder", "Voice input needs parecord (pulseaudio-utils) or arecord (alsa-utils) to record."),
+                unsupported: true);
         }
 
         return new ProcessMicrophoneCapture(commands);
