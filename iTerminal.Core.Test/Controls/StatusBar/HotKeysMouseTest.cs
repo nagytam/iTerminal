@@ -48,10 +48,21 @@ public class HotKeysMouseTest
         return hotKeys;
     }
 
+    /// <summary>Adds a button the way the bar's own are set up: a click runs it without taking the focus.</summary>
     private static void Add(HotKeys hotKeys, string title, Mock<ICommand> command)
     {
-        var button = new Button(title, command.Object, TestTheme()) { Position = new Position(0, 0), ViewSize = new Size(8, 1), IsVisible = false };
-        hotKeys.AddControl(button);
+        var button = new Button(title, command.Object, TestTheme()) { Position = new Position(0, 0), ViewSize = new Size(8, 1), IsVisible = false, FocusesOnClick = false };        hotKeys.AddControl(button);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheBarsOwnButtonsDoNotTakeTheFocusOnAClick()
+    {
+        var hotKeys = new TestHotKeys();
+
+        var buttons = hotKeys.Controls.AsSnapshot().OfType<Button>().ToList();
+        Assert.IsTrue(buttons.Count > 0);
+        Assert.IsTrue(buttons.All(b => !b.FocusesOnClick));
     }
 
     [Timeout(60_000)]
@@ -68,6 +79,28 @@ public class HotKeysMouseTest
 
         Assert.IsTrue(handled);
         f1.Verify(c => c.RunAsync(It.IsAny<object?>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ClickingAHotKeyRunsItsCommandWithoutMovingTheFocusToTheBar()
+    {
+        var parent = new Control(TestTheme()) { ViewSize = new Size(400, 1) };
+        var panel = new Control(TestTheme()) { CanFocus = true, ViewSize = new Size(40, 1) };
+        parent.AddControl(panel);
+        var hotKeys = EmptyBar(parent);
+        var f3 = Command(ConsoleKey.F3, shift: false);
+        Add(hotKeys, "F3-View", f3);
+        hotKeys.LayoutHotKeysRow();
+        panel.SetFocus();
+        var button = hotKeys.Controls.AsSnapshot().OfType<Button>().Single();
+
+        var handled = await parent.HandleMouseEventAsync(new MouseEvent { Position = new Position(button.AbsolutePosition.X + 1, button.AbsolutePosition.Y), LeftClicked = true });
+
+        Assert.IsTrue(handled);
+        f3.Verify(c => c.RunAsync(It.IsAny<object?>()), Times.Once);
+        Assert.IsTrue(panel.IsFocused, "The focused panel keeps the focus after a hot key click.");
+        Assert.IsFalse(button.IsFocused, "The hot key bar does not take the focus on a click.");
     }
 
     [Timeout(60_000)]

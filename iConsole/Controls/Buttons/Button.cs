@@ -140,6 +140,13 @@ public class Button : Control
     public bool IsDestructive { get; set; }
 
     /// <summary>
+    /// True, the default, for a button that takes the focus when it is clicked, as a list or text box does. False for a
+    /// button that only runs its command on a click, such as the hot key bar: the focus stays where it was, so the
+    /// command runs in the panel the user is working in. Tab and the keys still reach the button either way.
+    /// </summary>
+    public bool FocusesOnClick { get; set; } = true;
+
+    /// <summary>
     /// True to end a caption the button is too narrow for on an ellipsis ("Select favou…"); false, the default, cuts it at
     /// the edge. The function-key bar relies on the cut, and so does any button sized in cells on purpose.
     /// </summary>
@@ -293,8 +300,9 @@ public class Button : Control
             if (IsEnabled)
             {
                 // A clicked button takes the focus, as a clicked list or text box does, so Enter
-                // after the click reaches the button the user just pressed.
-                if (!IsFocused)
+                // after the click reaches the button the user just pressed. A button that opts out
+                // (the hot key bar) leaves the focus where it is.
+                if (FocusesOnClick && !IsFocused)
                 {
                     SetFocus();
                 }

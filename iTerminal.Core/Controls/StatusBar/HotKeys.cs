@@ -473,6 +473,12 @@ public class HotKeys : StatusBarItem
             AddControl(button);
         }
 
+        // A click on a hot key runs its command in the focused panel or dialog; it does not move the focus to the bar.
+        foreach (Button button in Controls.AsSnapshot().OfType<Button>())
+        {
+            button.FocusesOnClick = false;
+        }
+
         if (localizer is not null)
         {
             // The language can change on any thread; the idle pass re-reads the labels on the UI thread.
