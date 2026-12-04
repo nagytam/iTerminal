@@ -332,6 +332,24 @@ public class ContentBehaviourTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task CtrlBCyclesTheBarFromTheAiPromptTheCommandLineAndTheFocusedShell()
+    {
+        var s = CreateWithShell();
+
+        Assert.IsTrue(await s.Content.HandleKeyEventAsync(Key(ConsoleKey.B, '\x02', control: true)));
+        Assert.IsTrue(s.Terminal.IsVisible && s.Terminal.IsFocused, "from the AI prompt to the command line");
+
+        Assert.IsTrue(await s.Content.HandleKeyEventAsync(Key(ConsoleKey.B, '\x02', control: true)));
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused, "from the command line to the shell");
+
+        // The shell has the focus and a program running in it: the key must still cycle, not reach the program.
+        Assert.IsTrue(await s.Content.HandleKeyEventAsync(Key(ConsoleKey.B, '\x02', control: true)));
+        Assert.IsTrue(s.AiBar.IsVisible && s.AiBar.IsFocused, "from the focused shell back to the AI prompt");
+        Assert.IsFalse(s.Shell.IsVisible);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void TheShellKeepsItsSessionAcrossASwitchAway()
     {
         var s = CreateWithShell();

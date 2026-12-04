@@ -127,6 +127,19 @@ public class EmbeddedTerminalPaneTest
     }
 
     [TestMethod]
+    public async Task TheBarCycleKey_IsNotSentToTheProgram()
+    {
+        var (pane, service) = Create();
+        pane.EnsureStarted();
+
+        // Ctrl+B used to reach readline (backward-char) and never cycled the bar when the shell had the focus.
+        var handled = await pane.HandleKeyEventAsync(new KeyEvent('\u0002', ConsoleKey.B, false, false, true));
+
+        Assert.IsFalse(handled, "the content cycles the bar on this key");
+        Assert.AreEqual(0, service.Terminals[0].Written.Count);
+    }
+
+    [TestMethod]
     public async Task TheToggleKey_IsNotSentToTheProgram()
     {
         var (pane, service) = Create();
