@@ -1,5 +1,14 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using iConsole.Controls;
+using iConsole.Data;
+using iConsole.Interfaces;
+using iConsole.Services;
 using iTerminal.Core.Commands;
+using iTerminal.Core.Dialogs;
+using iTerminal.Core.Extensions;
+using iTerminal.Core.Model;
+using Moq;
+using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Commands.Test;
 
@@ -27,5 +36,49 @@ public class RenameDialogCommandTest
 
         Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.RenameDialogCommand");
     }
-}
 
+    private sealed class FakeBottomBar(IThemeService themeService) : Window(themeService), IBottomBar
+    {
+        public int PreferredHeight(int configuredHeight) => configuredHeight;
+
+        public event EventHandler? PreferredHeightChanged
+        {
+            add { }
+            remove { }
+        }
+    }
+
+    /// <summary>F6 on the hot key bar is disabled while the AI chat has the focus, as the other file commands are.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public void CanExecute_FollowsTheFilePanelFocus()
+    {
+        var theme = TestTheme();
+        var root = new Window(theme);
+        var bar = new FakeBottomBar(theme) { CanFocus = true };
+        root.AddControl(bar);
+        bar.SetFocus();
+
+        var entry = new Mock<IEntry>();
+        entry.Setup(e => e.Url).Returns(new Url("file:///tmp/report.txt"));
+        var panel = new Mock<IContentModel>(MockBehavior.Loose);
+        panel.Setup(m => m.GetFocusedEntry()).Returns(entry.Object);
+        panel.Setup(m => m.ExistsFile(It.IsAny<Url>())).Returns(true);
+        panel.Setup(m => m.ExistsFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var contentModelService = new Mock<IContentModelService>();
+        contentModelService.Setup(s => s.GetLastContentModel()).Returns(panel.Object);
+
+        var dialog = new RenameDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), contentModelService.Object, theme);
+        var command = new RenameDialogCommand(dialog, contentModelService.Object) { Control = bar };
+
+        Assert.IsFalse(command.CanExecute());
+
+        var panelWindow = new Window(theme) { CanFocus = true };
+        root.AddControl(panelWindow);
+        panelWindow.SetFocus();
+        contentModelService.Setup(s => s.GetFocusedModel()).Returns(panel.Object);
+        command.Control = panelWindow;
+
+        Assert.IsTrue(command.CanExecute());
+    }
+}
