@@ -384,7 +384,8 @@ public class ContentBehaviourTest
     public void CyclingReachesPowerShellAfterTheShellAndReturnsToTheAiPrompt()
     {
         var s = CreateWithShell();
-        s.Shell.EnsureStarted();
+        // Session 0 is named explicitly: the default local shell is PowerShell on a Windows machine that has pwsh on its PATH.
+        s.Shell.NewSession(new ShellChoice("bash", "/bin/bash", []));
         s.Shell.NewSession(new ShellChoice("PowerShell", "/usr/bin/pwsh", ["-NoLogo"]));
         s.Shell.ActivateSession(0);
         Assert.IsFalse(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell));
