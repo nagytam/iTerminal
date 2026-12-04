@@ -50,6 +50,38 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     /// <summary>True while the shell shown is running on its pseudo-terminal.</summary>
     public bool IsSessionRunning => Current is { IsRunning: true };
 
+    /// <summary>
+    /// True when the pane takes <paramref name="key"/> for itself or sends it to the shell, so a command bound to it cannot run while the
+    /// pane has the focus: the hot key bar offers only the keys the pane passes on. Mirrors <see cref="HandleKeyEventAsync"/>.
+    /// </summary>
+    public bool TakesKey(Key key)
+    {
+        if (ToggleEmbeddedTerminalCommand.IsToggleKey(key) || CycleBottomBarModeCommand.IsCycleKey(key))
+        {
+            return false;
+        }
+
+        if (key.Control && key.Shift && !key.Alt)
+        {
+            if (key.ConsoleKey is ConsoleKey.PageDown or ConsoleKey.PageUp)
+            {
+                return true;
+            }
+            if (key.ConsoleKey == ConsoleKey.W)
+            {
+                return Current is { HasEnded: true } || IsSessionRunning;
+            }
+        }
+
+        if (key.Shift && !key.Control && !key.Alt && key.ConsoleKey is ConsoleKey.PageUp or ConsoleKey.PageDown)
+        {
+            return true;
+        }
+
+        // A running shell takes every other key; without one only Enter is taken, to start it.
+        return IsSessionRunning || key.ConsoleKey == ConsoleKey.Enter;
+    }
+
     /// <summary>The shells in tab order, for the tab strip and the switcher.</summary>
     public IReadOnlyList<EmbeddedShellInfo> Sessions =>
         _sessions.Select((session, index) => new EmbeddedShellInfo(session.Title, session.IsRunning, session.HasEnded, index == _active)).ToList();

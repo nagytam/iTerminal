@@ -10,6 +10,7 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Controls.Contents;
+using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Extensions;
 using iTerminal.Core.Dialogs.Git;
@@ -555,6 +556,8 @@ public class HotKeys : StatusBarItem
         // that waits for an idle pass ran at all (dialog lists stayed empty, progress windows open).
         var all = new List<Button>();
         var visible = new List<Button>();
+        // With the embedded shell focused, a key the shell takes never reaches a command: offering it would advertise a key that does nothing.
+        var shell = GetRootControl().GetFocusedControl() as EmbeddedTerminalPane;
         foreach (var control in Controls.AsArray())
         {
             if (control is not Button button)
@@ -565,6 +568,8 @@ public class HotKeys : StatusBarItem
                 && CommandKeyMatchesModifierLayer(k, IsShiftActive, IsControlActive, IsAltActive);
             // The sync has nothing to do outside a working tree, so its key is not offered there.
             if (match && command is GitSyncCommand sync && !sync.CanExecute())
+                match = false;
+            if (match && shell is not null && command?.ActiveKey is Key takenKey && shell.TakesKey(takenKey))
                 match = false;
             if (match)
                 visible.Add(button);
