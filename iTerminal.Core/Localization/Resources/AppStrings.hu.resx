@@ -12186,8 +12186,32 @@
   <data name="Update.WinGetManaged" xml:space="preserve">
     <value>A WinGet telepítette, és ez frissíti. Futtassa: winget upgrade TamasNagy.iTerminal</value>
   </data>
-  <data name="UserGroup.Busy" xml:space="preserve">
-    <value>Kis türelmet...</value>
+  <data name="UserGroup.ButtonAddToGroup" xml:space="preserve">
+    <value>Aggiungi al gruppo</value>
+  </data>
+  <data name="UserGroup.ButtonDelete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="UserGroup.ButtonEdit" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="UserGroup.ButtonNew" xml:space="preserve">
+    <value>Nuovo</value>
+  </data>
+  <data name="UserGroup.ButtonPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="UserGroup.ButtonRemoveFromGroup" xml:space="preserve">
+    <value>Rimuovi dal gruppo</value>
+  </data>
+  <data name="UserGroup.ColumnFullName" xml:space="preserve">
+    <value>Nome completo</value>
+  </data>
+  <data name="UserGroup.ColumnGroup" xml:space="preserve">
+    <value>Gruppo</value>
+  </data>
+  <data name="UserGroup.ColumnName" xml:space="preserve">
+    <value>Nome</value>
   </data>
   <data name="UserGroup.DeleteConfirm" xml:space="preserve">
     <value>Törli ezt: {0} "{1}"?</value>
@@ -12198,20 +12222,17 @@
   <data name="UserGroup.Filter" xml:space="preserve">
     <value>Szűrő</value>
   </data>
+  <data name="UserGroup.FilterPlaceholder" xml:space="preserve">
+    <value>nome o nome completo</value>
+  </data>
   <data name="UserGroup.FullName" xml:space="preserve">
     <value>Teljes név</value>
   </data>
   <data name="UserGroup.GroupName" xml:space="preserve">
     <value>Csoportnév</value>
   </data>
-  <data name="UserGroup.GroupsTitle" xml:space="preserve">
-    <value>Helyi csoportok  [Tab: felhasználók]</value>
-  </data>
   <data name="UserGroup.HintAdd" xml:space="preserve">
     <value>Felhasználó vagy csoport hozzáadása</value>
-  </data>
-  <data name="UserGroup.HintClearFilter" xml:space="preserve">
-    <value>Szűrő törlése</value>
   </data>
   <data name="UserGroup.HintDelete" xml:space="preserve">
     <value>Kijelölt fiók vagy csoport törlése</value>
@@ -12221,12 +12242,6 @@
   </data>
   <data name="UserGroup.HintFilter" xml:space="preserve">
     <value>Lista szűrése</value>
-  </data>
-  <data name="UserGroup.HintKeepFilter" xml:space="preserve">
-    <value>Szűrő megtartása</value>
-  </data>
-  <data name="UserGroup.HintLine" xml:space="preserve">
-    <value>N: hozzáad  E: felhasználó szerkesztése  D: töröl  P: jelszó  A/R: csoport  /: szűr</value>
   </data>
   <data name="UserGroup.HintMembership" xml:space="preserve">
     <value>Csoporttagság hozzáadása vagy eltávolítása</value>
@@ -12261,11 +12276,17 @@
   <data name="UserGroup.RenameGroup" xml:space="preserve">
     <value>A(z) {0} új neve</value>
   </data>
+  <data name="UserGroup.Shown" xml:space="preserve">
+    <value>{0} di {1} mostrati</value>
+  </data>
+  <data name="UserGroup.TabGroups" xml:space="preserve">
+    <value>Gruppi</value>
+  </data>
+  <data name="UserGroup.TabUsers" xml:space="preserve">
+    <value>Utenti</value>
+  </data>
   <data name="UserGroup.UserName" xml:space="preserve">
     <value>Felhasználónév</value>
-  </data>
-  <data name="UserGroup.UsersTitle" xml:space="preserve">
-    <value>Helyi felhasználók  [Tab: csoportok]</value>
   </data>
   <data name="UserGroup.Working" xml:space="preserve">
     <value>Fiókmódosítás végrehajtása...</value>
