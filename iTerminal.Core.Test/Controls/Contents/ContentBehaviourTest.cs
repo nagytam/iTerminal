@@ -365,6 +365,48 @@ public class ContentBehaviourTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void CyclingSkipsThePowerShellStopWhileTheShellIsShowingPowerShell()
+    {
+        var s = CreateWithShell();
+        s.Shell.NewSession(new ShellChoice("PowerShell", "/usr/bin/pwsh", ["-NoLogo"]));
+        Assert.IsTrue(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell));
+
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused, "the shell pane is the second stop");
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.AiBar.IsVisible, "PowerShell is already the shown session, so the next stop is the AI prompt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void CyclingReachesPowerShellAfterTheShellAndReturnsToTheAiPrompt()
+    {
+        var s = CreateWithShell();
+        s.Shell.EnsureStarted();
+        s.Shell.NewSession(new ShellChoice("PowerShell", "/usr/bin/pwsh", ["-NoLogo"]));
+        s.Shell.ActivateSession(0);
+        Assert.IsFalse(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell));
+
+        s.Content.CycleBottomBarMode();
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused);
+        Assert.IsFalse(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell), "the shell stop shows the session that was active");
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.Shell.IsVisible && s.Shell.IsFocused, "the PowerShell stop shows the pane on its session");
+        Assert.IsTrue(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell));
+        Assert.IsFalse(s.Terminal.IsVisible);
+        Assert.IsFalse(s.AiBar.IsVisible);
+
+        s.Content.CycleBottomBarMode();
+        Assert.IsTrue(s.AiBar.IsVisible && s.AiBar.IsFocused);
+        Assert.IsFalse(s.Shell.IsVisible);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void CtrlShiftPLeavesTheShellForTheBarItCameFromAndBack()
     {
         var s = CreateWithShell();

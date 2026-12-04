@@ -106,6 +106,9 @@ public sealed record ShellLaunch(string FileName, IReadOnlyList<string> Argument
         return choices;
     }
 
+    /// <summary>True for PowerShell 7 (<c>pwsh</c>); Windows PowerShell (<c>powershell</c>) is a different program and is not one.</summary>
+    public static bool IsPowerShell(ShellLaunch launch) => ProgramName(launch.FileName) == "pwsh";
+
     /// <summary>The name a shell is listed under: the program's own, with PowerShell and WSL spelt as people write them.</summary>
     internal static string DisplayNameOf(string path) =>
         ProgramName(path) switch
