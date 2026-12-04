@@ -7351,6 +7351,10 @@
   <data name="Hints.WeatherSearch" xml:space="preserve">
     <value>Enter:suchen  ↑↓:wählen  Esc:zurück</value>
   </data>
+  <data name="HotKey.AiChat" xml:space="preserve">
+    <value>KI-Chat</value>
+    <comment>Shown on the hot key bar when the AI chat has the focus, in place of the file-panel buttons.</comment>
+  </data>
   <data name="HotKey.Calendar" xml:space="preserve">
     <value>Kalender</value>
     <comment>Label of the date button in the footer, which opens the calendar.</comment>
