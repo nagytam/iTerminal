@@ -1492,6 +1492,9 @@
   <data name="CmdTitle.3d03a1de" xml:space="preserve">
     <value>Váltás</value>
   </data>
+  <data name="CmdTitle.3d19ab25" xml:space="preserve">
+    <value>Lekérdezés szüneteltetése</value>
+  </data>
   <data name="CmdTitle.3d69cc49" xml:space="preserve">
     <value>Az elem nevének másolása</value>
   </data>
@@ -9569,8 +9572,17 @@
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>Leállítja ezt: {0} (PID {1})?  y:igen  n:nem</value>
   </data>
+  <data name="Process.Pause" xml:space="preserve">
+    <value>Szüneteltetés</value>
+  </data>
+  <data name="Process.Paused" xml:space="preserve">
+    <value>Szüneteltetve</value>
+  </data>
+  <data name="Process.Resume" xml:space="preserve">
+    <value>Folytatás</value>
+  </data>
   <data name="Process.Shown" xml:space="preserve">
-    <value>{0} / {1} folyamat</value>
+    <value>{0} / {1} folyamat · {2} memória · {3} CPU</value>
   </data>
   <data name="Progress.Failed" xml:space="preserve">
     <value>sikertelen — {0}</value>

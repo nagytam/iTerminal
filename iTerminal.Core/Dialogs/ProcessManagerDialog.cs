@@ -16,6 +16,8 @@ namespace iTerminal.Core.Dialogs;
 /// while the dialog is shown. The table sorts by a click on a header or from the keyboard, and the filter narrows it by name or
 /// id. Sampling runs on a worker thread and its result is picked up from <see cref="OnIdle"/>, so the control tree is only
 /// touched on the UI thread. The cursor stays on the same process from one sample to the next.
+/// The summary line totals the processes shown. Pause freezes the list (Pause and Resume toggle it, with the p key), so a row
+/// does not move under the cursor; a kill refreshes it at once even then.
 /// Delete, or the Kill button, asks on the summary line whether the selected process is ended; only y ends it.
 /// </summary>
 public class ProcessManagerDialog : Dialog, ITransientOverlayHost
@@ -35,6 +37,7 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
     private const int AffinityWidth = 16;
     private const int ColumnGaps = 4;
     private const int KillButtonWidth = 16;
+    private const int PauseButtonWidth = 14;
 
     private readonly ProcessService _processService;
     private readonly ITimeProvider _time;
@@ -43,6 +46,7 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
     private readonly Label _summary;
     private readonly TextBox _textbox;
     private readonly Button _killButton;
+    private readonly Button _pauseButton;
     private readonly CloseButton _closeButton;
 
     // Written by the sampling worker under _gate, read on the UI thread.
@@ -57,6 +61,10 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
     private int _sortColumn = CpuColumn;
     private bool _sortDescending = true;
     private volatile bool _sampling;
+    // Set by the kill worker once the process has ended, so the list is sampled again at once, even while paused.
+    private volatile bool _sampleAfterKill;
+    // While paused the list stays as it is; the table is still sorted, filtered and can be used.
+    private bool _paused;
     // The process a Delete is waiting to end, until its y or n. Shown on the summary line while it waits.
     private ProcessSample? _pendingKill;
 
@@ -96,6 +104,11 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
             IsDestructive = true,
         };
         AddControl(_killButton);
+        _pauseButton = new Button(PauseText(), new TogglePauseCommand(this), themeService)
+        {
+            HotKeyChar = HotKeys.VisibleIn(PauseText(), 'p'),
+        };
+        AddControl(_pauseButton);
         _closeButton = new CloseButton(themeService);
         AddControl(_closeButton);
     }
@@ -107,6 +120,8 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
     internal bool SortDescendingForTest => _sortDescending;
     internal bool IsAskingToKillForTest => _pendingKill is not null;
     internal Button KillButtonForTest => _killButton;
+    internal Button PauseButtonForTest => _pauseButton;
+    internal bool IsPausedForTest => _paused;
 
     public override void OnInitializeLayout()
     {
@@ -129,8 +144,11 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         _summary.ViewSize = new Size(ViewSize.Width - 2, 1);
         _killButton.Position = new Position(1, ViewSize.Height - 2);
         _killButton.ViewSize = new Size(KillButtonWidth, 1);
-        _closeButton.Position = new Position(KillButtonWidth + 2, ViewSize.Height - 2);
-        _closeButton.ViewSize = new Size(ViewSize.Width - KillButtonWidth - 3, 1);
+        _pauseButton.Position = new Position(KillButtonWidth + 2, ViewSize.Height - 2);
+        _pauseButton.ViewSize = new Size(PauseButtonWidth, 1);
+        int closeX = KillButtonWidth + PauseButtonWidth + 3;
+        _closeButton.Position = new Position(closeX, ViewSize.Height - 2);
+        _closeButton.ViewSize = new Size(Math.Max(1, ViewSize.Width - closeX - 1), 1);
 
         base.OnInitializeLayout();
     }
@@ -202,8 +220,10 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         base.OnIdle();
 
         long now = _time.MonotonicMilliseconds;
-        if (!_sampling && (_lastSampleStarted < 0 || now - _lastSampleStarted >= RefreshInterval.TotalMilliseconds))
+        bool due = _lastSampleStarted < 0 || now - _lastSampleStarted >= RefreshInterval.TotalMilliseconds;
+        if (!_sampling && (_sampleAfterKill || (!_paused && due)))
         {
+            _sampleAfterKill = false;
             StartSample(now);
         }
 
@@ -273,7 +293,48 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         // While a kill waits for its answer the question stays on the summary line; the count comes back after the answer.
         if (pendingKill is null)
         {
-            _summary.Text = string.Format(UiText.Get("Process.Shown", "{0} of {1} processes"), shown.Count, latest.Count);
+            _summary.Text = Summary(shown, latest.Count);
+        }
+    }
+
+    /// <summary>
+    /// "12 of 230 processes · 4.1 GB memory · 35.2% CPU": the totals are of the processes shown, so a filter narrows them too.
+    /// The processor total is of the whole machine, the same scale as each row's share.
+    /// </summary>
+    private string Summary(IReadOnlyList<ProcessSample> shown, int total)
+    {
+        string memory = shown.Sum(p => p.WorkingSetBytes ?? 0).ToFileSize().Replace("  ", " ").Trim();
+        string cpu = shown.Sum(p => p.CpuPercent ?? 0).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        string summary = string.Format(UiText.Get("Process.Shown", "{0} of {1} processes · {2} memory · {3} CPU"),
+            shown.Count, total, memory, cpu);
+        return _paused ? UiText.Get("Process.Paused", "Paused") + " · " + summary : summary;
+    }
+
+    private string PauseText() => _paused
+        ? UiText.Get("Process.Resume", "Resume")
+        : UiText.Get("Process.Pause", "Pause");
+
+    /// <summary>
+    /// Freezes the list, so a process can be read or chosen while it is busy, and starts it again. The table keeps its filter,
+    /// sort and cursor while paused; a kill still refreshes the list at once.
+    /// </summary>
+    private void TogglePause()
+    {
+        _paused = !_paused;
+        string text = PauseText();
+        _pauseButton.Title = text;
+        _pauseButton.HotKeyChar = HotKeys.VisibleIn(text, 'p');
+        _viewChanged = true;
+    }
+
+    private sealed class TogglePauseCommand(ProcessManagerDialog dialog) : Command
+    {
+        public override string Title => UiText.Title("Pause sampling");
+
+        public override Task ExecuteAsync(object? args)
+        {
+            dialog.TogglePause();
+            return Task.CompletedTask;
         }
     }
 
@@ -364,7 +425,11 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         // Ending a process is a system call, so it runs on a worker and the key handler does not wait for it; the next
         // sample shows the process gone.
         int id = pending.Id;
-        _ = Task.Run(() => _processService.Kill(id));
+        _ = Task.Run(() =>
+        {
+            _processService.Kill(id);
+            _sampleAfterKill = true;
+        });
         _viewChanged = true;
     }
 
