@@ -100,6 +100,27 @@ public class ToolsMenuItemTest
         Assert.IsFalse(topLevel.Any(m => m.Text == "Calculator" + (char)9 + "Ctrl+A"), "the calculator belongs in the Office submenu, not the top level");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void EnvironmentVariablesSitInTheSystemSubmenu()
+    {
+        var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
+        var menu = new ToolsMenuItem(
+            null!, null!, null!, null!, Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), null!, null!, null!, null!, null!, theme,
+            environmentVariablesDialog: new iTerminal.Core.Dialogs.EnvVars.EnvironmentVariablesDialog(
+                Moq.Mock.Of<iTerminal.Core.Services.SystemSettings.ISystemSettingsService>(),
+                Moq.Mock.Of<iTerminal.Core.Services.SystemSettings.ISessionEnvironment>(),
+                theme));
+
+        var topLevel = menu.Controls.AsSnapshot().OfType<MenuItem>().ToList();
+        var system = topLevel.Single(m => m.Text == "System");
+
+        Assert.IsTrue(system.Controls.AsSnapshot().OfType<MenuItem>().Any(m => m.Text.StartsWith("Environment variables" + (char)9, StringComparison.Ordinal)),
+            "Environment variables is listed in the System submenu with its key");
+        Assert.IsFalse(topLevel.Any(m => m.Text.StartsWith("Files", StringComparison.Ordinal) && m.Controls.AsSnapshot().OfType<MenuItem>().Any(e => e.Text.StartsWith("Environment variables", StringComparison.Ordinal))),
+            "the environment variables belong in the System submenu, not Files");
+    }
+
     /// <summary>Every entry of the menu in order, including those inside a submenu; a submenu's own title is not one.</summary>
     private static IEnumerable<MenuItem> Entries(MenuItem menu)
     {

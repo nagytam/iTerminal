@@ -112,7 +112,7 @@ public class ToolsMenuItem : MenuItem
         if (webBrowserDialog is not null) groups["net"].Add(new WebBrowserDialogCommand(webBrowserDialog));
         if (torrentManagerDialog is not null) groups["net"].Add(new TorrentManagerDialogCommand(torrentManagerDialog));
         if (contactManagerDialog is not null) groups["office"].Add(new ContactManagerDialogCommand(contactManagerDialog));
-        if (environmentVariablesDialog is not null) groups["files"].Add(new EnvironmentVariablesDialogCommand(environmentVariablesDialog));
+        if (environmentVariablesDialog is not null) groups["sys"].Add(new EnvironmentVariablesDialogCommand(environmentVariablesDialog));
         if (performanceBenchmarkDialog is not null) groups["sys"].Add(new PerformanceBenchmarkDialogCommand(performanceBenchmarkDialog));
         if (ticTacToeDialog is not null) groups["games"].Add(new TicTacToeDialogCommand(ticTacToeDialog));
         if (chessDialog is not null) groups["games"].Add(new ChessDialogCommand(chessDialog));
