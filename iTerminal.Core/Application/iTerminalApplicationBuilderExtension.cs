@@ -139,6 +139,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IUiService, UiService>();
         services.AddSingleton<IAiActionApprovalService, AiActionApprovalService>();
         services.AddSingleton<AiPanelTools>();
+        services.AddSingleton<AiCommandTools>();
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Core.AI.GridQueryAssistant>();
         services.AddTransient<AiModelDialog>();
