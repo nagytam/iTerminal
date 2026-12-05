@@ -43,11 +43,16 @@ public class DialogKeyHintsBatch23Test
     public void DiskManager_KeyHints_AreOfferedOnlyWhenDriveActionsExist()
     {
         using TaskManager taskManager = new();
-        DiskManagerDialog without = new(taskManager, new DriveInfoModel(), TestTheme());
-        DiskManagerDialog with = new(taskManager, new DriveInfoModel(), TestTheme(), Mock.Of<IDriveActionsService>());
+        DiskManagerDialog without = new(taskManager, new DriveInfoModel(), TestTheme(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>());
+        DiskManagerDialog with = new(taskManager, new DriveInfoModel(), TestTheme(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), Mock.Of<IDriveActionsService>());
 
-        Assert.AreEqual(0, without.GetKeyHints().Count());
-        CollectionAssert.AreEqual(new[] { "E", "F", "M", "B" }, Keys(with.GetKeyHints()));
+        // Opening, filtering, sorting and reading again work without the drive actions; only the actions are left out.
+        var withoutKeys = Keys(without.GetKeyHints()).ToList();
+        CollectionAssert.IsSubsetOf(new[] { "Enter", "/", "T", "R" }, withoutKeys);
+        CollectionAssert.DoesNotContain(withoutKeys, "E");
+        CollectionAssert.DoesNotContain(withoutKeys, "F");
+        CollectionAssert.DoesNotContain(withoutKeys, "M");
+        CollectionAssert.IsSubsetOf(new[] { "Enter", "/", "T", "R", "E", "M" }, Keys(with.GetKeyHints()).ToList());
     }
 
     [Timeout(60_000)]

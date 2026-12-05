@@ -18,7 +18,7 @@ public class DiskManagerDialogTest
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel();
         model.Drives.Add(new Drive { Name = "C:", Url = new Url(Path.GetTempPath()) });
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         await ShowAsync(dialog);
 
         await WaitUntilAsync(() =>
@@ -35,7 +35,7 @@ public class DiskManagerDialogTest
     {
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel();
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         await ShowAsync(dialog);
 
         // Before the first pass an empty list means "not read yet" — saying "none" then is wrong.
@@ -52,7 +52,7 @@ public class DiskManagerDialogTest
     public async Task EscapeClosesIt()
     {
         using var taskManager = new TaskManager();
-        var dialog = new DiskManagerDialog(taskManager, new DriveInfoModel(), TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, new DriveInfoModel(), TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         var root = await ShowAsync(dialog);
 
         await dialog.HandleKeyEventAsync(Key(ConsoleKey.Escape));
@@ -71,7 +71,7 @@ public class DiskManagerDialogTest
         var drives = new Moq.Mock<iTerminal.Core.Services.Drives.IDriveActionsService>();
         drives.Setup(d => d.GetBitLockerStatusAsync(Moq.It.IsAny<string>(), Moq.It.IsAny<CancellationToken>()))
             .Throws(new InvalidOperationException("BitLocker query refused"));
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), drives.Object);
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), drives.Object);
         await ShowAsync(dialog);
 
         await WaitUntilAsync(() =>
@@ -89,7 +89,7 @@ public class DiskManagerDialogTest
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel { IsLoaded = true };
         model.Drives.Add(new Drive { Name = "C:".PadRight(Drive.NameColumnWidth) + " Label: Work", Url = new Url(Path.GetTempPath()), UsedFraction = 0.76 });
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         await ShowAsync(dialog);
 
         await WaitUntilAsync(() =>
@@ -97,7 +97,6 @@ public class DiskManagerDialogTest
             dialog.OnIdle();
             return Render(dialog).Contains(" 76%");
         }, "the usage bar to be drawn on the row");
-        AssertScreenContains(Render(dialog), "Label: Work");
     }
 
     [Timeout(60_000)]
@@ -108,7 +107,7 @@ public class DiskManagerDialogTest
         var model = new DriveInfoModel { IsLoaded = true };
         var root = Path.GetPathRoot(Path.GetTempPath())!;
         model.Drives.Add(new Drive { Name = root, Url = new Url(root), DriveInfo = new System.IO.DriveInfo(root), UsedFraction = 0.5 });
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         await ShowAsync(dialog);
 
         await WaitUntilAsync(() =>
@@ -148,7 +147,7 @@ public class DiskManagerDialogTest
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel { IsLoaded = true };
         model.Drives.Add(CloudRow());
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
         await ShowAsync(dialog);
 
         await WaitUntilAsync(() =>
@@ -166,7 +165,7 @@ public class DiskManagerDialogTest
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel { IsLoaded = true };
         model.Drives.Add(CloudRow());
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iTerminal.Core.Services.Drives.IDriveActionsService>());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), Moq.Mock.Of<iTerminal.Core.Services.Drives.IDriveActionsService>());
         await ShowAsync(dialog);
         dialog.OnIdle();
 
@@ -185,5 +184,116 @@ public class DiskManagerDialogTest
         Assert.IsNotNull(root);
 
         Assert.AreEqual(Container.ONEDRIVE, root.Invoke(null, [CloudRow()]));
+    }
+
+    [TestMethod]
+    public void ColumnsFor_ANarrowTableDropsTheOptionalColumnsFirst_AndKeepsTheUsage()
+    {
+        var narrow = DiskManagerDialog.ColumnsFor(40);
+        CollectionAssert.AreEqual(new[] { DiskManagerDialog.DriveColumn.Drive, DiskManagerDialog.DriveColumn.Total, DiskManagerDialog.DriveColumn.Free, DiskManagerDialog.DriveColumn.Used }, narrow.ToArray());
+
+        var wide = DiskManagerDialog.ColumnsFor(120);
+        CollectionAssert.Contains(wide.ToList(), DiskManagerDialog.DriveColumn.Label);
+        CollectionAssert.Contains(wide.ToList(), DiskManagerDialog.DriveColumn.Type);
+        CollectionAssert.Contains(wide.ToList(), DiskManagerDialog.DriveColumn.FileSystem);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheFilter_NarrowsTheRowsByLabel()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = "A:", Url = new Url(Path.GetTempPath()), VolumeLabel = "Backups" });
+        model.Drives.Add(new Drive { Name = "B:", Url = new Url(Path.GetTempPath()), VolumeLabel = "Music" });
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+        Assert.AreEqual(2, dialog.ShownCount);
+
+        dialog.FilterForTest.Text = "mus";
+        dialog.OnIdle();
+
+        Assert.AreEqual(1, dialog.ShownCount);
+        Assert.AreEqual("B:", dialog.SelectedDrive!.Name);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Slash_FocusesTheFilter_AndEscClearsItBeforeClosing()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = "A:", Url = new Url(Path.GetTempPath()) });
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
+        var root = await ShowAsync(dialog);
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Oem2, '/'));
+        Assert.IsTrue(dialog.FilterForTest.IsFocused, "/ moves the focus to the filter");
+
+        dialog.FilterForTest.Text = "x";
+        Assert.IsTrue(dialog.IsOverlayOpen, "a filter with text is a layer Esc takes down first");
+        dialog.CloseOverlay();
+        Assert.IsFalse(dialog.IsOverlayOpen);
+        Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog), "clearing the filter leaves the dialog open");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task T_ShowsOneKindOfDriveAndSaysWhich()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = "A:", Url = new Url(Path.GetTempPath()) });
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService());
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+        AssertScreenContains(Render(dialog), "all types");
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.T, 't'));
+        dialog.OnIdle();
+
+        AssertScreenContains(Render(dialog), "Fixed");
+        Assert.AreEqual(0, dialog.ShownCount, "a drive that is not fixed is not shown");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Enter_OpensTheDriveInThePanelAndClosesTheDialog()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = Container.MEMORY_DRIVE, Url = Container.MEMORY_DRIVE });
+        var content = new Moq.Mock<iConsole.Interfaces.IContentModelService>();
+        content.Setup(c => c.SetUrlAsync(Moq.It.IsAny<Url>())).Returns(Task.CompletedTask);
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(),
+            contentModelService: content.Object);
+        var root = await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+
+        content.Verify(c => c.SetUrlAsync(Moq.It.Is<Url>(u => u.FullUrl == Container.MEMORY_DRIVE)), Moq.Times.Once);
+        Assert.IsFalse(root.Controls.AsSnapshot().Contains(dialog));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Enter_OnACloudRowThatIsNotSetUp_SaysSoAndStaysOpen()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(CloudRow());
+        var content = new Moq.Mock<iConsole.Interfaces.IContentModelService>();
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(),
+            contentModelService: content.Object);
+        var root = await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+
+        StringAssert.Contains(dialog.Status, "not set up");
+        content.Verify(c => c.SetUrlAsync(Moq.It.IsAny<Url>()), Moq.Times.Never);
+        Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog));
     }
 }

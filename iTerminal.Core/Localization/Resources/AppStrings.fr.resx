@@ -3862,6 +3862,15 @@
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Fermer l'avertissement</value>
   </data>
+  <data name="DialogHint.DriveKindFilter" xml:space="preserve">
+    <value>Afficher un seul type de lecteur, puis tous</value>
+  </data>
+  <data name="DialogHint.DriveSortColumn" xml:space="preserve">
+    <value>Choisir la colonne du tri (tableau actif)</value>
+  </data>
+  <data name="DialogHint.DriveSortDirection" xml:space="preserve">
+    <value>Inverser l'ordre du tri</value>
+  </data>
   <data name="DialogHint.DropStash" xml:space="preserve">
     <value>Abandonner la remise</value>
   </data>
@@ -3945,6 +3954,9 @@
   </data>
   <data name="DialogHint.FilterCommands" xml:space="preserve">
     <value>Filtrer les commandes</value>
+  </data>
+  <data name="DialogHint.FilterDrives" xml:space="preserve">
+    <value>Filtrer les lecteurs (Échap efface le filtre)</value>
   </data>
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Filtrer la liste</value>
@@ -4219,6 +4231,9 @@
   <data name="DialogHint.OpenCloseTab" xml:space="preserve">
     <value>Ouvrir ou fermer un onglet</value>
   </data>
+  <data name="DialogHint.OpenDriveInPanel" xml:space="preserve">
+    <value>Ouvrir le lecteur dans le panneau</value>
+  </data>
   <data name="DialogHint.OpenInBrowser" xml:space="preserve">
     <value>Ouvrir l’article dans le navigateur</value>
   </data>
@@ -4341,6 +4356,9 @@
   </data>
   <data name="DialogHint.Refresh" xml:space="preserve">
     <value>Actualiser</value>
+  </data>
+  <data name="DialogHint.RefreshDrive" xml:space="preserve">
+    <value>Relire le lecteur sous le curseur</value>
   </data>
   <data name="DialogHint.RefreshForecast" xml:space="preserve">
     <value>Actualiser les prévisions</value>
@@ -4804,6 +4822,12 @@
   <data name="Disk.Status.ChooseFormat" xml:space="preserve">
     <value>Choisissez un lecteur à formater.</value>
   </data>
+  <data name="Disk.Status.ChooseOpen" xml:space="preserve">
+    <value>Choisissez un lecteur à ouvrir.</value>
+  </data>
+  <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
+    <value>Choisissez un lecteur à relire.</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>Un lecteur cloud n'a pas de support à éjecter.</value>
   </data>
@@ -4825,6 +4849,12 @@
   <data name="Disk.Status.FormatNotHere" xml:space="preserve">
     <value>Le formatage n'est pas disponible sur ce système.</value>
   </data>
+  <data name="Disk.Status.OpenCloudNotConfigured" xml:space="preserve">
+    <value>{0} n'est pas configuré : sa connexion n'est pas réglée.</value>
+  </data>
+  <data name="Disk.Status.OpenNotHere" xml:space="preserve">
+    <value>Ouvrir un lecteur n'est pas disponible ici.</value>
+  </data>
   <data name="DiskImage.Hint" xml:space="preserve">
     <value>Un fichier .iso, .vhd ou .vhdx.</value>
   </data>
@@ -4840,8 +4870,41 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Image démontée</value>
   </data>
+  <data name="DiskMgr.AllTypes" xml:space="preserve">
+    <value>tous les types</value>
+  </data>
+  <data name="DiskMgr.Button.Eject" xml:space="preserve">
+    <value>Éjecter</value>
+  </data>
+  <data name="DiskMgr.Button.Format" xml:space="preserve">
+    <value>Formater</value>
+  </data>
+  <data name="DiskMgr.Button.Image" xml:space="preserve">
+    <value>Image disque</value>
+  </data>
+  <data name="DiskMgr.Button.Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="DiskMgr.Button.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
   <data name="DiskMgr.CloudDrive" xml:space="preserve">
     <value>Lecteur cloud (sur les serveurs du fournisseur)</value>
+  </data>
+  <data name="DiskMgr.Column.FileSystem" xml:space="preserve">
+    <value>Système de fichiers</value>
+  </data>
+  <data name="DiskMgr.Column.Free" xml:space="preserve">
+    <value>Libre</value>
+  </data>
+  <data name="DiskMgr.Column.Label" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="DiskMgr.Column.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="DiskMgr.Column.Used" xml:space="preserve">
+    <value>Utilisé</value>
   </data>
   <data name="DiskMgr.Drive" xml:space="preserve">
     <value>Lecteur</value>
@@ -4850,10 +4913,16 @@
     <value>{0} libres sur {1}</value>
   </data>
   <data name="DiskMgr.Hints" xml:space="preserve">
-    <value>E:éjecter  M:image disque  B:BitLocker  Échap:fermer</value>
+    <value>Entrée:ouvrir  E:éjecter  M:image disque  R:actualiser  /:filtrer  Échap:fermer</value>
   </data>
   <data name="DiskMgr.HintsFormat" xml:space="preserve">
-    <value>E:éjecter  F:formater  M:image disque  B:BitLocker  Échap:fermer</value>
+    <value>Entrée:ouvrir  E:éjecter  F:formater  M:image disque  R:actualiser  /:filtrer  Échap:fermer</value>
+  </data>
+  <data name="DiskMgr.KindCloud" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="DiskMgr.KindMemory" xml:space="preserve">
+    <value>Mémoire</value>
   </data>
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Lecteur mémoire (vit dans ce programme et est enregistré dans sa base de données)</value>
@@ -4863,6 +4932,9 @@
   </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Non prêt (pas de support, ou verrouillé)</value>
+  </data>
+  <data name="DiskMgr.Shown" xml:space="preserve">
+    <value>{0} lecteurs sur {1}, {2}</value>
   </data>
   <data name="DiskMgr.Space" xml:space="preserve">
     <value>Espace</value>
@@ -5625,6 +5697,9 @@
   </data>
   <data name="Field.DrawPicturesAsSixel" xml:space="preserve">
     <value>Dessiner les images en bitmaps Sixel</value>
+  </data>
+  <data name="Field.DriveFilter" xml:space="preserve">
+    <value>lecteur, nom, type ou système de fichiers</value>
   </data>
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Chaque archive dans son propre dossier</value>

@@ -3862,6 +3862,15 @@
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Descartar la advertencia</value>
   </data>
+  <data name="DialogHint.DriveKindFilter" xml:space="preserve">
+    <value>Mostrar un solo tipo de unidad, luego todas</value>
+  </data>
+  <data name="DialogHint.DriveSortColumn" xml:space="preserve">
+    <value>Elegir la columna para ordenar (tabla enfocada)</value>
+  </data>
+  <data name="DialogHint.DriveSortDirection" xml:space="preserve">
+    <value>Invertir el orden</value>
+  </data>
   <data name="DialogHint.DropStash" xml:space="preserve">
     <value>Descartar el alijo</value>
   </data>
@@ -3945,6 +3954,9 @@
   </data>
   <data name="DialogHint.FilterCommands" xml:space="preserve">
     <value>Filtrar los comandos</value>
+  </data>
+  <data name="DialogHint.FilterDrives" xml:space="preserve">
+    <value>Filtrar las unidades (Esc borra el filtro)</value>
   </data>
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Filtrar la lista</value>
@@ -4219,6 +4231,9 @@
   <data name="DialogHint.OpenCloseTab" xml:space="preserve">
     <value>Abrir o cerrar una pestaña</value>
   </data>
+  <data name="DialogHint.OpenDriveInPanel" xml:space="preserve">
+    <value>Abrir la unidad en el panel</value>
+  </data>
   <data name="DialogHint.OpenInBrowser" xml:space="preserve">
     <value>Abrir el artículo en el navegador</value>
   </data>
@@ -4341,6 +4356,9 @@
   </data>
   <data name="DialogHint.Refresh" xml:space="preserve">
     <value>Actualizar</value>
+  </data>
+  <data name="DialogHint.RefreshDrive" xml:space="preserve">
+    <value>Volver a leer la unidad bajo el cursor</value>
   </data>
   <data name="DialogHint.RefreshForecast" xml:space="preserve">
     <value>Actualizar la previsión</value>
@@ -4804,6 +4822,12 @@
   <data name="Disk.Status.ChooseFormat" xml:space="preserve">
     <value>Elija una unidad para formatear.</value>
   </data>
+  <data name="Disk.Status.ChooseOpen" xml:space="preserve">
+    <value>Elija una unidad para abrir.</value>
+  </data>
+  <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
+    <value>Elija una unidad para volver a leerla.</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>Una unidad en la nube no tiene medio que expulsar.</value>
   </data>
@@ -4825,6 +4849,12 @@
   <data name="Disk.Status.FormatNotHere" xml:space="preserve">
     <value>El formateo no está disponible en este sistema.</value>
   </data>
+  <data name="Disk.Status.OpenCloudNotConfigured" xml:space="preserve">
+    <value>{0} no está configurado: su inicio de sesión no está configurado.</value>
+  </data>
+  <data name="Disk.Status.OpenNotHere" xml:space="preserve">
+    <value>Abrir una unidad no está disponible aquí.</value>
+  </data>
   <data name="DiskImage.Hint" xml:space="preserve">
     <value>Un archivo .iso, .vhd o .vhdx.</value>
   </data>
@@ -4840,8 +4870,41 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Imagen desmontada</value>
   </data>
+  <data name="DiskMgr.AllTypes" xml:space="preserve">
+    <value>todos los tipos</value>
+  </data>
+  <data name="DiskMgr.Button.Eject" xml:space="preserve">
+    <value>Expulsar</value>
+  </data>
+  <data name="DiskMgr.Button.Format" xml:space="preserve">
+    <value>Formatear</value>
+  </data>
+  <data name="DiskMgr.Button.Image" xml:space="preserve">
+    <value>Imagen de disco</value>
+  </data>
+  <data name="DiskMgr.Button.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="DiskMgr.Button.Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
   <data name="DiskMgr.CloudDrive" xml:space="preserve">
     <value>Unidad en la nube (está en los servidores del proveedor)</value>
+  </data>
+  <data name="DiskMgr.Column.FileSystem" xml:space="preserve">
+    <value>Sistema de archivos</value>
+  </data>
+  <data name="DiskMgr.Column.Free" xml:space="preserve">
+    <value>Libre</value>
+  </data>
+  <data name="DiskMgr.Column.Label" xml:space="preserve">
+    <value>Etiqueta</value>
+  </data>
+  <data name="DiskMgr.Column.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="DiskMgr.Column.Used" xml:space="preserve">
+    <value>Usado</value>
   </data>
   <data name="DiskMgr.Drive" xml:space="preserve">
     <value>Unidad</value>
@@ -4850,10 +4913,16 @@
     <value>{0} libres de {1}</value>
   </data>
   <data name="DiskMgr.Hints" xml:space="preserve">
-    <value>E:expulsar  M:imagen de disco  B:BitLocker  Esc:cerrar</value>
+    <value>Intro:abrir  E:expulsar  M:imagen de disco  R:actualizar  /:filtrar  Esc:cerrar</value>
   </data>
   <data name="DiskMgr.HintsFormat" xml:space="preserve">
-    <value>E:expulsar  F:formatear  M:imagen de disco  B:BitLocker  Esc:cerrar</value>
+    <value>Intro:abrir  E:expulsar  F:formatear  M:imagen de disco  R:actualizar  /:filtrar  Esc:cerrar</value>
+  </data>
+  <data name="DiskMgr.KindCloud" xml:space="preserve">
+    <value>Nube</value>
+  </data>
+  <data name="DiskMgr.KindMemory" xml:space="preserve">
+    <value>Memoria</value>
   </data>
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Unidad de memoria (vive en este programa y se guarda en su base de datos)</value>
@@ -4863,6 +4932,9 @@
   </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>No lista (sin medio o bloqueada)</value>
+  </data>
+  <data name="DiskMgr.Shown" xml:space="preserve">
+    <value>{0} de {1} unidades, {2}</value>
   </data>
   <data name="DiskMgr.Space" xml:space="preserve">
     <value>Espacio</value>
@@ -5625,6 +5697,9 @@
   </data>
   <data name="Field.DrawPicturesAsSixel" xml:space="preserve">
     <value>Dibujar imágenes como mapas de bits Sixel</value>
+  </data>
+  <data name="Field.DriveFilter" xml:space="preserve">
+    <value>unidad, etiqueta, tipo o sistema de archivos</value>
   </data>
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Cada archivo en su propia carpeta</value>

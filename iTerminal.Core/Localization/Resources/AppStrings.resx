@@ -4008,6 +4008,15 @@
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Dismiss the warning</value>
   </data>
+  <data name="DialogHint.DriveKindFilter" xml:space="preserve">
+    <value>Show one kind of drive, then all again</value>
+  </data>
+  <data name="DialogHint.DriveSortColumn" xml:space="preserve">
+    <value>Choose the column to sort by (table focused)</value>
+  </data>
+  <data name="DialogHint.DriveSortDirection" xml:space="preserve">
+    <value>Reverse the sort order</value>
+  </data>
   <data name="DialogHint.DropStash" xml:space="preserve">
     <value>Drop the stash</value>
   </data>
@@ -4091,6 +4100,9 @@
   </data>
   <data name="DialogHint.FilterCommands" xml:space="preserve">
     <value>Filter the commands</value>
+  </data>
+  <data name="DialogHint.FilterDrives" xml:space="preserve">
+    <value>Filter the drives (Esc clears the filter)</value>
   </data>
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Filter the list</value>
@@ -4365,6 +4377,9 @@
   <data name="DialogHint.OpenCloseTab" xml:space="preserve">
     <value>Open or close a tab</value>
   </data>
+  <data name="DialogHint.OpenDriveInPanel" xml:space="preserve">
+    <value>Open the drive in the panel</value>
+  </data>
   <data name="DialogHint.OpenInBrowser" xml:space="preserve">
     <value>Open the article in the browser</value>
   </data>
@@ -4487,6 +4502,9 @@
   </data>
   <data name="DialogHint.Refresh" xml:space="preserve">
     <value>Refresh</value>
+  </data>
+  <data name="DialogHint.RefreshDrive" xml:space="preserve">
+    <value>Read the drive under the cursor again</value>
   </data>
   <data name="DialogHint.RefreshForecast" xml:space="preserve">
     <value>Refresh the forecast</value>
@@ -4950,6 +4968,12 @@
   <data name="Disk.Status.ChooseFormat" xml:space="preserve">
     <value>Choose a drive to format.</value>
   </data>
+  <data name="Disk.Status.ChooseOpen" xml:space="preserve">
+    <value>Choose a drive to open.</value>
+  </data>
+  <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
+    <value>Choose a drive to read again.</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>A cloud drive has no media to eject.</value>
   </data>
@@ -4971,6 +4995,12 @@
   <data name="Disk.Status.FormatNotHere" xml:space="preserve">
     <value>Formatting is not available on this system.</value>
   </data>
+  <data name="Disk.Status.OpenCloudNotConfigured" xml:space="preserve">
+    <value>{0} is not set up: its sign-in is not configured.</value>
+  </data>
+  <data name="Disk.Status.OpenNotHere" xml:space="preserve">
+    <value>Opening a drive is not available here.</value>
+  </data>
   <data name="DiskImage.Hint" xml:space="preserve">
     <value>An .iso, .vhd or .vhdx file.</value>
   </data>
@@ -4986,8 +5016,41 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Unmounted</value>
   </data>
+  <data name="DiskMgr.AllTypes" xml:space="preserve">
+    <value>all types</value>
+  </data>
+  <data name="DiskMgr.Button.Eject" xml:space="preserve">
+    <value>Eject</value>
+  </data>
+  <data name="DiskMgr.Button.Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="DiskMgr.Button.Image" xml:space="preserve">
+    <value>Disk image</value>
+  </data>
+  <data name="DiskMgr.Button.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="DiskMgr.Button.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
   <data name="DiskMgr.CloudDrive" xml:space="preserve">
     <value>Cloud drive (lives on the provider's servers)</value>
+  </data>
+  <data name="DiskMgr.Column.FileSystem" xml:space="preserve">
+    <value>File system</value>
+  </data>
+  <data name="DiskMgr.Column.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="DiskMgr.Column.Label" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="DiskMgr.Column.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="DiskMgr.Column.Used" xml:space="preserve">
+    <value>Used</value>
   </data>
   <data name="DiskMgr.Drive" xml:space="preserve">
     <value>Drive</value>
@@ -4996,10 +5059,16 @@
     <value>{0} free of {1}</value>
   </data>
   <data name="DiskMgr.Hints" xml:space="preserve">
-    <value>E:eject  M:disk image  B:BitLocker  Esc:close</value>
+    <value>Enter:open  E:eject  M:disk image  R:refresh  /:filter  Esc:close</value>
   </data>
   <data name="DiskMgr.HintsFormat" xml:space="preserve">
-    <value>E:eject  F:format  M:disk image  B:BitLocker  Esc:close</value>
+    <value>Enter:open  E:eject  F:format  M:disk image  R:refresh  /:filter  Esc:close</value>
+  </data>
+  <data name="DiskMgr.KindCloud" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="DiskMgr.KindMemory" xml:space="preserve">
+    <value>Memory</value>
   </data>
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Memory drive (lives in this program and is saved to its database)</value>
@@ -5009,6 +5078,9 @@
   </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Not ready (no media, or locked)</value>
+  </data>
+  <data name="DiskMgr.Shown" xml:space="preserve">
+    <value>{0} of {1} drives, {2}</value>
   </data>
   <data name="DiskMgr.Space" xml:space="preserve">
     <value>Space</value>
@@ -5771,6 +5843,9 @@
   </data>
   <data name="Field.DrawPicturesAsSixel" xml:space="preserve">
     <value>Draw pictures as Sixel bitmaps</value>
+  </data>
+  <data name="Field.DriveFilter" xml:space="preserve">
+    <value>drive, label, type or file system</value>
   </data>
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Each archive into a folder of its own</value>

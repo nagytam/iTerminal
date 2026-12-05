@@ -22,6 +22,18 @@ public class Drive
     /// </summary>
     public double? UsedFraction { get; set; }
 
+    /// <summary>The volume label, read by the job on the drive's own task; empty when there is none or the drive is not a volume.</summary>
+    public string VolumeLabel { get; set; } = string.Empty;
+
+    /// <summary>The file system name (NTFS, ext4, ...), read by the job; empty when the drive has none or is not a volume.</summary>
+    public string FileSystem { get; set; } = string.Empty;
+
+    /// <summary>Total size in bytes, read by the job; null when the drive is not a volume.</summary>
+    public long? TotalBytes { get; set; }
+
+    /// <summary>Free space in bytes, read by the job; null when the drive is not a volume.</summary>
+    public long? FreeBytes { get; set; }
+
     /// <summary>Used share of a volume, from its total size and its free space; null when there is no size to divide by.</summary>
     public static double? UsedFractionOf(DriveInfo? info)
     {
