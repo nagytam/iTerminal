@@ -13,6 +13,7 @@
     hot keys, menu bar indicators) and this project contributes to them.
   -->
   <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
   </ItemGroup>
 

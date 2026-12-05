@@ -1,4 +1,4 @@
-using iTerminal.Infrastructure.Services.Remote;
+using iTerminal.Application.Services.Remote;
 using iConsole.Helper;
 using iConsole.Localization;
 using iTerminal.Application.Helper;

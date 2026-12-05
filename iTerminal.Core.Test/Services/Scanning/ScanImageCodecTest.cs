@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs.Scanning;
 using iTerminal.Infrastructure.Services.Scanning;
 using iTerminal.Application.Services.Scanning;
 using System.Buffers.Binary;
@@ -67,7 +68,7 @@ public class ScanImageCodecTest
         bitmap.SetPixel(0, 0, SKColors.Black);
         bitmap.SetPixel(1, 0, SKColors.White);
 
-        IReadOnlyList<string> lines = ScanImageCodec.AsciiPreview(bitmap, 2, 1);
+        IReadOnlyList<string> lines = ScanPreview.AsciiPreview(bitmap, 2, 1);
 
         Assert.HasCount(1, lines);
         Assert.AreEqual("@ ", lines[0]);
@@ -77,7 +78,7 @@ public class ScanImageCodecTest
     public void AsciiPreview_OfNothingIsEmpty()
     {
         using var bitmap = new SKBitmap(2, 2);
-        Assert.IsEmpty(ScanImageCodec.AsciiPreview(bitmap, 0, 5));
+        Assert.IsEmpty(ScanPreview.AsciiPreview(bitmap, 0, 5));
     }
 
     [TestMethod]

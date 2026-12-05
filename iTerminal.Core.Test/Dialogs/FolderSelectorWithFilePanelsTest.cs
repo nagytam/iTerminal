@@ -84,7 +84,7 @@ public class FolderSelectorWithFilePanelsTest
             iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyNetworkProfiles(), Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),
             folderHistory, frequentGuard, memoryCacheService, logger,
-            dbContextFactory: null,
+            folderContentsCache: null,
             stopwatchFactory: null);
 
         var terminalModel = new TerminalModel(taskManager, contentModelService);

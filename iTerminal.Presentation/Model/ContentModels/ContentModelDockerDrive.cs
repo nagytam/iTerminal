@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Docker;
 using iConsole.Localization;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -41,7 +40,7 @@ public class ContentModelDockerDrive(
 
     public override IFileSystem FileSystem => dockerDriveService;
 
-    private bool IsContainerList => DockerDriveService.Split(Url).Container.Length == 0;
+    private bool IsContainerList => DockerRules.Split(Url).Container.Length == 0;
 
     /// <summary>The root lists containers; nothing can be created or copied into it.</summary>
     public override bool IsReadOnly => IsContainerList;
@@ -54,7 +53,7 @@ public class ContentModelDockerDrive(
 
     protected override string DescribeLocation()
     {
-        var (container, path) = DockerDriveService.Split(Url);
+        var (container, path) = DockerRules.Split(Url);
         return container.Length == 0 ? UiText.Get("Docker.Drive.Containers", "docker: containers") : $"docker: {container}:/{path}";
     }
 
@@ -192,10 +191,10 @@ public class ContentModelDockerDrive(
     /// </summary>
     private (string Container, string Path)? TerminalTarget(Url? url)
     {
-        var (container, path) = DockerDriveService.Split(url ?? new Url(Container.DOCKER));
+        var (container, path) = DockerRules.Split(url ?? new Url(Container.DOCKER));
         if (container.Length > 0)
         {
-            return (container, DockerDriveService.ContainerPath(path));
+            return (container, DockerRules.ContainerPath(path));
         }
 
         return GetFocusedEntry() is DockerContainerEntry row ? (row.ContainerName, "/") : null;
@@ -233,7 +232,7 @@ public class ContentModelDockerDrive(
         command.ExitTime = DateTime.Now;
         command.ExitCode = result.ExitCode;
         command.Output = result.StandardOutput;
-        command.Error = DockerDriveService.DescribeDockerProblem(result) ?? result.StandardError;
+        command.Error = DockerRules.DescribeDockerProblem(result) ?? result.StandardError;
     }
 
     #endregion

@@ -5,7 +5,7 @@ using iConsole.Display;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Domain.Model.Watch;
-using iTerminal.Infrastructure.Services.Watch;
+using iTerminal.Application.Services.Watch;
 
 namespace iTerminal.Presentation.Dialogs.Watch;
 

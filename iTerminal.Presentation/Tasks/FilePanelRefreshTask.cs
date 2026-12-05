@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+using iTerminal.Application.Services.Cache;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -9,7 +9,6 @@ using iTerminal.Domain.Model.ContentModels;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using System.Text.Json;
-using iTerminal.Infrastructure.Data;
 
 namespace iTerminal.Presentation.Tasks;
 
@@ -24,7 +23,7 @@ public class FilePanelRefreshTask : BackgroundTask
 
     private readonly IMemoryCacheService _memoryCacheService;
     private readonly Serilog.ILogger _logger;
-    private readonly IDbContextFactory<iTerminalDbContext>? _dbContextFactory;
+    private readonly IFolderContentsCache? _folderContentsCache;
     private readonly ContentModelFileSystem? _contentModel;
     private readonly IStopwatchFactory? _stopwatchFactory;
 
@@ -49,7 +48,7 @@ public class FilePanelRefreshTask : BackgroundTask
         ContentModelFileSystem contentModel,
         IMemoryCacheService memoryCacheService,
         Serilog.ILogger logger,
-        IDbContextFactory<iTerminalDbContext>? dbContextFactory = null,
+        IFolderContentsCache? folderContentsCache = null,
         IStopwatchFactory? stopwatchFactory = null)
     {
         _contentModel = contentModel ?? throw new ArgumentNullException(nameof(contentModel));
@@ -57,7 +56,7 @@ public class FilePanelRefreshTask : BackgroundTask
         ContentModelName = contentModel.Name;
         _memoryCacheService = memoryCacheService;
         _logger = logger;
-        _dbContextFactory = dbContextFactory;
+        _folderContentsCache = folderContentsCache;
         _stopwatchFactory = stopwatchFactory;
     }
 
@@ -69,14 +68,14 @@ public class FilePanelRefreshTask : BackgroundTask
         string contentModelName,
         IMemoryCacheService memoryCacheService,
         Serilog.ILogger logger,
-        IDbContextFactory<iTerminalDbContext>? dbContextFactory = null,
+        IFolderContentsCache? folderContentsCache = null,
         IStopwatchFactory? stopwatchFactory = null)
     {
         Url = url ?? throw new ArgumentNullException(nameof(url));
         ContentModelName = contentModelName ?? string.Empty;
         _memoryCacheService = memoryCacheService;
         _logger = logger;
-        _dbContextFactory = dbContextFactory;
+        _folderContentsCache = folderContentsCache;
         _stopwatchFactory = stopwatchFactory;
     }
 
@@ -103,12 +102,11 @@ public class FilePanelRefreshTask : BackgroundTask
                         ReplaceEntriesAndRestoreFocus(cached, isComplete: true, isFromCache: true);
                     }
                 }
-                else if (_dbContextFactory is not null)
+                else if (_folderContentsCache is not null)
                 {
                     try
                     {
-                        using var ctx = _dbContextFactory.CreateDbContext();
-                        var entity = await ctx.FolderContentsCacheEntries.FindAsync(Url.Path);
+                        var entity = await _folderContentsCache.FindAsync(Url.Path, CancellationToken);
                         if (entity is not null)
                         {
                             var age = DateTimeOffset.UtcNow - entity.SavedAtUtc;
@@ -174,22 +172,13 @@ public class FilePanelRefreshTask : BackgroundTask
             }
 
             // Persist warm cache to DB
-            if (_dbContextFactory is not null)
+            if (_folderContentsCache is not null)
             {
                 try
                 {
-                    using var ctx = _dbContextFactory.CreateDbContext();
-                    await ctx.Database.EnsureCreatedAsync();
                     var dtos = entries.Select(e => new CachedEntryDto(e is FileSystemEntry f ? f.Url.DisplayName : e.Url.DisplayName, e.Url.FullUrl)).ToList();
                     var json = JsonSerializer.Serialize(dtos);
-                    var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                    await ctx.Database.ExecuteSqlAsync($@"
-INSERT INTO FolderContentsCache(Path, SavedAtUtc, ContentJson)
-VALUES ({Url.Path}, {nowMs}, {json})
-ON CONFLICT(Path) DO UPDATE SET
-  SavedAtUtc = excluded.SavedAtUtc,
-  ContentJson = excluded.ContentJson;
-                    ");
+                    await _folderContentsCache.SaveAsync(Url.Path, json, DateTimeOffset.UtcNow, CancellationToken);
                 }
                 catch
                 {

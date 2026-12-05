@@ -300,7 +300,7 @@ public sealed class TerminalApp : IAsyncDisposable
                         "https://content.dropboxapi.com"));
                 services.AddSingleton<iTerminal.Application.Services.Cloud.IAzureBlobFileSystemService>(
                     new iTerminal.Infrastructure.Services.Cloud.AzureBlobFileSystemService(
-                        account => new iTerminal.Infrastructure.Services.Cloud.AzureBlobCredentials(account, null, null),
+                        account => new iTerminal.Application.Services.Cloud.AzureBlobCredentials(account, null, null),
                         new SandboxServices.RefusedNetwork()));
 
                 // No test reaches an NFS server: nfs:// is there, and every mount is refused.

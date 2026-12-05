@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Torrents;
 using iConsole.Controls;
 using iConsole.Helper;
 using iConsole.Localization;
@@ -444,8 +443,8 @@ public class TorrentManagerDialog : Dialog
 
     private void SubmitAdd()
     {
-        string source = TorrentSource.Clean(_source);
-        if (TorrentSource.Classify(source) == TorrentSourceKind.Invalid)
+        string source = TorrentSourceText.Clean(_source);
+        if (_torrents.Classify(source) == TorrentSourceKind.Invalid)
         {
             SetStatus(Say("Torrent.Status.NotATorrent", "That is not a magnet link, a .torrent file or a URL."), true);
             _field = 0;

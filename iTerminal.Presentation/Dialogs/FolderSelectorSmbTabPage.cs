@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services;
 using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Controls;
@@ -776,7 +775,7 @@ internal static class SmbBrowserRows
             }
             var saved = savedProfiles.Any(p => string.Equals(p.Host, address, StringComparison.OrdinalIgnoreCase));
             var login = LoginFor(address, loginList);
-            var thisMachine = NetworkDiscoveryService.IsLocalAddress(ipAddress)
+            var thisMachine = LocalAddresses.IsLocal(ipAddress)
                 ? ", " + UiText.Get("FolderSelector.Smb.ThisMachine", "this machine")
                 : string.Empty;
             string label;

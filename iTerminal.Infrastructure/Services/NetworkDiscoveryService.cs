@@ -138,24 +138,8 @@ public class NetworkDiscoveryService(ISmbFileSystemService smbFileSystemService)
         return [.. addresses.Distinct()];
     }
 
-    /// <summary>True when <paramref name="address"/> belongs to this machine.</summary>
-    public static bool IsLocalAddress(IPAddress address)
-    {
-        if (IPAddress.IsLoopback(address))
-        {
-            return true;
-        }
-        try
-        {
-            return NetworkInterface.GetAllNetworkInterfaces()
-                .SelectMany(nic => nic.GetIPProperties().UnicastAddresses)
-                .Any(unicast => unicast.Address.Equals(address));
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    /// <summary>Forwards to <see cref="LocalAddresses"/>.</summary>
+    public static bool IsLocalAddress(IPAddress address) => LocalAddresses.IsLocal(address);
 
     /// <summary>Enumerates the /24 range anchored at <paramref name="address"/>'s own subnet
     /// (its first three octets), regardless of the interface's actual (possibly much larger)

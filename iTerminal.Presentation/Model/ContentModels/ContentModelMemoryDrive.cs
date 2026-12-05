@@ -6,7 +6,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
-using Org.BouncyCastle.Utilities.Zlib;
 using System;
 
 namespace iTerminal.Presentation.Model.ContentModels;

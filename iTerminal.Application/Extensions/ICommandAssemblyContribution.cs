@@ -3,8 +3,8 @@ using System.Reflection;
 namespace iTerminal.Application.Extensions;
 
 /// <summary>
-/// An assembly outside iTerminal.Presentation whose commands the key map may bind by name (keymap.json). Core scans its own
-/// assemblies; a feature project registers its assembly here.
+/// An assembly whose commands the key map may bind by name (keymap.json), beyond iConsole and iTerminal.Application, which the
+/// key map always scans. The Presentation assembly and each feature project register theirs here.
 /// </summary>
 public interface ICommandAssemblyContribution
 {

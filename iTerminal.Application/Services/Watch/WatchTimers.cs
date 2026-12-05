@@ -1,6 +1,6 @@
 using iTerminal.Domain.Model.Watch;
 
-namespace iTerminal.Infrastructure.Services.Watch;
+namespace iTerminal.Application.Services.Watch;
 
 /// <summary>What the Timers tab shows for one timer at one moment.</summary>
 public readonly record struct WatchTimerRow(string Uid, string Label, TimeSpan Remaining, WatchTimerState State);

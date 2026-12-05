@@ -2,7 +2,7 @@ using System.Text.Json;
 using iTerminal.Application.Services;
 using iTerminal.Domain.Model.Watch;
 
-namespace iTerminal.Infrastructure.Services.Watch;
+namespace iTerminal.Application.Services.Watch;
 
 /// <summary>
 /// The alarms and the world-clock zones the person keeps, each as a JSON list in the settings table. Not a database

@@ -1,7 +1,7 @@
 using iConsole.Services;
 using iTerminal.Application.Services.ToDo;
 
-namespace iTerminal.Infrastructure.Services.ToDo;
+namespace iTerminal.Application.Services.ToDo;
 
 /// <summary>
 /// Posts a notification for every open task whose reminder time has come. The notification stays on screen until it

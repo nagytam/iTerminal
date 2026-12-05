@@ -2,7 +2,7 @@ using iConsole.Services;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Cloud;
 
-namespace iTerminal.Infrastructure.Services.Cloud;
+namespace iTerminal.Application.Services.Cloud;
 
 /// <summary>What a request to one storage account is signed with, and where it is sent.</summary>
 /// <param name="Account">The storage account's name.</param>

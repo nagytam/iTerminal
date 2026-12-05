@@ -30,8 +30,8 @@ public static class TorrentSource
         return TorrentSourceKind.File;
     }
 
-    /// <summary>Trims the spaces and the quotes a file manager puts around a dragged or copied path.</summary>
-    public static string Clean(string? text) => (text ?? string.Empty).Trim().Trim('"');
+    /// <summary>Forwards to <see cref="TorrentSourceText"/>.</summary>
+    public static string Clean(string? text) => TorrentSourceText.Clean(text);
 }
 
 /// <summary>
@@ -42,6 +42,8 @@ public static class TorrentSource
 /// </summary>
 public sealed class TorrentService : ITorrentService, IAsyncDisposable, IDisposable
 {
+    public TorrentSourceKind Classify(string? text) => TorrentSource.Classify(text);
+
     public const string ItemsKey = "BitTorrent.Items";
     public const string DownloadFolderKey = "BitTorrent.DownloadFolder";
     private const int MaxTorrentFileBytes = 10 * 1024 * 1024;

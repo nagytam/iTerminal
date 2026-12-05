@@ -39,53 +39,29 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
 {
     private readonly UnrarArchiveReader _unrar = new(runner, locateUnrar);
 
-    // Comic-book archives are the same containers under other names: .cbz is ZIP, .cbt is TAR, .cbr and .cb7 are RAR and 7z.
-    // JAR, APK, NUPKG, VSIX, WAR, MSIX, APPX and EPUB are ZIP files with their own names: a Java archive, an Android package,
-    // a NuGet package, a Visual Studio extension, a Java web application, a Windows app package and an e-book.
-    private static readonly string[] ZipEndings = [".zip", ".cbz", ".jar", ".apk", ".nupkg", ".vsix", ".war", ".msix", ".appx", ".epub"];
-    private static readonly string[] TarEndings = [".tar.gz", ".tar.bz2", ".tar.zst", ".tgz", ".tbz2", ".tbz", ".tzst", ".tar", ".cbt"];
 
-    // A lone .bz2 or .zst holds one file, named after the archive.
-    private static readonly string[] SingleFileEndings = [".bz2", ".gz", ".zst"];
 
-    // Debian and RPM packages are 7-Zip's ar and rpm handlers, CHM is a Windows help file, ARJ an old DOS archive and LZMA a single compressed file.
-    // A lone .xz holds one file, named after the archive (see ReadSevenZipIndexAsync). A .tar.xz would match this too, so it is excluded by IsTarXz.
-    private static readonly string[] SevenZipEndings = [".7z", ".rar", ".iso", ".cab", ".img", ".vmdk", ".wim", ".dmg", ".cbr", ".cb7", ".deb", ".rpm", ".chm", ".arj", ".lzma", ".xz"];
 
     private readonly Lazy<string?> _sevenZip = new(locateSevenZip ?? SevenZipArchiveWriter.FindExecutable);
     private readonly ConcurrentDictionary<string, (long Size, DateTime Time, IReadOnlyList<ArchiveIndexEntry> Index)> _indexes = new(StringComparer.OrdinalIgnoreCase);
 
     public bool IsReadOnly => true;
 
-    private static string? EndingOf(string fileName, IEnumerable<string> endings) =>
-        endings.FirstOrDefault(e => fileName.EndsWith(e, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>
-    /// Whether the name is one this drive opens, 7-Zip's formats included whether or not it is
-    /// installed — Enter on a .7z without it opens the drive, and its footer says what is missing,
-    /// which tells the user more than a key that silently does nothing.
-    /// </summary>
-    public static bool LooksBrowsable(string fileName) =>
-        EndingOf(fileName, ZipEndings) is not null
-        || EndingOf(fileName, TarEndings) is not null
-        || EndingOf(fileName, SingleFileEndings) is not null
-        || IsSevenZipBrowsable(fileName);
+    /// <summary>Forwards to <see cref="ArchiveBrowsing"/>.</summary>
+    public static bool LooksBrowsable(string fileName) => ArchiveBrowsing.LooksBrowsable(fileName);
 
     public bool CanBrowse(string fileName) =>
-        EndingOf(fileName, ZipEndings) is not null
-        || EndingOf(fileName, TarEndings) is not null
-        || EndingOf(fileName, SingleFileEndings) is not null
-        || (IsSevenZipBrowsable(fileName) && (_sevenZip.Value is not null || (IsRar(fileName) && _unrar.IsAvailable)));
+        ArchiveBrowsing.EndingOf(fileName, ArchiveBrowsing.ZipEndings) is not null
+        || ArchiveBrowsing.EndingOf(fileName, ArchiveBrowsing.TarEndings) is not null
+        || ArchiveBrowsing.EndingOf(fileName, ArchiveBrowsing.SingleFileEndings) is not null
+        || (ArchiveBrowsing.IsSevenZipBrowsable(fileName) && (_sevenZip.Value is not null || (IsRar(fileName) && _unrar.IsAvailable)));
 
-    /// <summary>A TAR.XZ is two layers, and listing it would show one file, its tar. It is not browsed (it is unpacked with Shift+F5).</summary>
-    internal static bool IsTarXz(string fileName) => fileName.EndsWith(".tar.xz", StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsSevenZipBrowsable(string fileName) =>
-        EndingOf(fileName, SevenZipEndings) is not null && !IsTarXz(fileName);
 
     /// <summary>A lone <c>.xz</c>: one compressed file, listed and read through 7-Zip.</summary>
     private static bool IsLoneXz(string archivePath) =>
-        archivePath.EndsWith(".xz", StringComparison.OrdinalIgnoreCase) && !IsTarXz(archivePath);
+        archivePath.EndsWith(".xz", StringComparison.OrdinalIgnoreCase) && !ArchiveBrowsing.IsTarXz(archivePath);
 
     /// <summary>RAR is read by 7-Zip when it is installed, else by unrar.</summary>
     private static bool IsRar(string fileName) => ArchiveFormat.IsRarName(fileName);
@@ -141,7 +117,7 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
             throw new FileNotFoundException($"{Path.GetFileName(archivePath)} is gone.", archivePath);
         }
 
-        if (IsTarXz(archivePath))
+        if (ArchiveBrowsing.IsTarXz(archivePath))
         {
             throw new InvalidOperationException($"{Path.GetFileName(archivePath)} is not browsed: unpack it with Shift+F5.");
         }
@@ -152,9 +128,9 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
         }
 
         List<ArchiveIndexEntry> entries;
-        if (EndingOf(archivePath, ZipEndings) is not null) entries = await Task.Run(() => ReadZipIndex(archivePath), cancellationToken);
-        else if (EndingOf(archivePath, TarEndings) is { } ending) entries = await Task.Run(() => ReadTarIndex(archivePath, ending, cancellationToken), cancellationToken);
-        else if (EndingOf(archivePath, SingleFileEndings) is { } singleEnding) entries = await Task.Run(() => ReadSingleFileIndex(archivePath, singleEnding, cancellationToken), cancellationToken);
+        if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.ZipEndings) is not null) entries = await Task.Run(() => ReadZipIndex(archivePath), cancellationToken);
+        else if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.TarEndings) is { } ending) entries = await Task.Run(() => ReadTarIndex(archivePath, ending, cancellationToken), cancellationToken);
+        else if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.SingleFileEndings) is { } singleEnding) entries = await Task.Run(() => ReadSingleFileIndex(archivePath, singleEnding, cancellationToken), cancellationToken);
         else if (IsRar(archivePath) && _sevenZip.Value is null) entries = (await _unrar.ListAsync(archivePath, cancellationToken)).ToList();
         else entries = await ReadSevenZipIndexAsync(archivePath, cancellationToken);
         var index = WithImpliedFolders(entries);
@@ -363,7 +339,7 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
             ?? throw new FileNotFoundException($"{innerPath} is not in {Path.GetFileName(archivePath)}.");
         var target = new ProgressStream(destination, progress);
 
-        if (EndingOf(archivePath, ZipEndings) is not null)
+        if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.ZipEndings) is not null)
         {
             using var zip = new ZipFile(archivePath);
             var zipEntry = zip.GetEntry(entry.RawPath) ?? throw new FileNotFoundException(innerPath);
@@ -377,7 +353,7 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
             return;
         }
 
-        if (EndingOf(archivePath, TarEndings) is { } ending)
+        if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.TarEndings) is { } ending)
         {
             await Task.Run(() =>
             {
@@ -398,7 +374,7 @@ public sealed class ArchiveDriveService(IExternalProcessRunner runner, Func<stri
             return;
         }
 
-        if (EndingOf(archivePath, SingleFileEndings) is { } singleEnding)
+        if (ArchiveBrowsing.EndingOf(archivePath, ArchiveBrowsing.SingleFileEndings) is { } singleEnding)
         {
             await Task.Run(() =>
             {

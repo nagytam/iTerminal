@@ -1,3 +1,4 @@
+using iTerminal.Application.Extensions;
 using iTerminal.Infrastructure.Logger;
 using iTerminal.Infrastructure.Hosting;
 using iTerminal.Application.Hosting;
@@ -26,6 +27,7 @@ using iTerminal.Domain.Model;
 using iTerminal.Presentation.Services;
 using iTerminal.Infrastructure.Services;
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.Cache;
 using iTerminal.Application.Services.Documents;
 using iTerminal.Infrastructure.Services.Documents;
 using iTerminal.Application.Services.Labels;
@@ -158,6 +160,11 @@ public static class iTerminalApplicationBuilderExtension
 
         // The first instance uses the database file; a second one finds it locked and gets an in-memory database.
         services.AddSingleton(provider => new DatabaseLocation(databasePath, provider.GetRequiredService<StartupWarningService>()));
+        services.AddSingleton<IDatabaseLocation>(provider => provider.GetRequiredService<DatabaseLocation>());
+        services.AddSingleton<IFolderIndexCache, FolderIndexCache>();
+        // The key map binds commands by name, so the Presentation assembly must be scanned (it was part of iTerminal.Core).
+        services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Services.ContentModelService).Assembly));
+        services.AddSingleton<IFolderContentsCache, FolderContentsCache>();
         services.AddDbContextFactory<iTerminalDbContext>((provider, options) =>
             options.UseSqlite(provider.GetRequiredService<DatabaseLocation>().ConnectionString));
         services.AddScoped<ICacheService, CacheService>();
@@ -182,12 +189,12 @@ public static class iTerminalApplicationBuilderExtension
         services.AddTransient<iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog>();
         services.AddSingleton<iTerminal.Presentation.Model.Calendar.MeetingStore>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Calendar.CalendarDialog>();
-        services.AddSingleton<iTerminal.Infrastructure.Services.Watch.WatchStore>();
-        services.AddSingleton<iTerminal.Infrastructure.Services.Watch.WatchTimers>();
+        services.AddSingleton<iTerminal.Application.Services.Watch.WatchStore>();
+        services.AddSingleton<iTerminal.Application.Services.Watch.WatchTimers>();
         services.AddSingleton<iTerminal.Domain.Model.Watch.WatchStopwatch>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Watch.WatchDialog>();
         services.AddSingleton<iTerminal.Application.Services.ToDo.ToDoStore>();
-        services.AddSingleton<iTerminal.Infrastructure.Services.ToDo.ToDoReminderService>();
+        services.AddSingleton<iTerminal.Application.Services.ToDo.ToDoReminderService>();
         services.AddTransient<iTerminal.Presentation.Dialogs.ToDo.ToDoListDialog>();
         services.AddSingleton<iTerminal.Presentation.Model.Contacts.ContactStore>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Contacts.ContactManagerDialog>();
@@ -379,7 +386,7 @@ public static class iTerminalApplicationBuilderExtension
 
         // Ctrl+Shift+Q: the evidence notebook as a drive. One instance holds the open notebook folder for the run.
         services.AddSingleton<iTerminal.Application.Services.Timestamps.ITimestampAuthority, iTerminal.Application.Services.Timestamps.Rfc3161TimestampAuthority>();
-        services.AddSingleton<iTerminal.Application.Services.Evidence.IEvidenceNotebookService, iTerminal.Infrastructure.Services.Evidence.EvidenceNotebookService>();
+        services.AddSingleton<iTerminal.Application.Services.Evidence.IEvidenceNotebookService, iTerminal.Application.Services.Evidence.EvidenceNotebookService>();
         // Ctrl+Shift+B: the performance benchmark. Its probes are registered in the order a run measures them; each one only reads or computes.
         services.AddSingleton<iTerminal.Application.Services.Benchmark.IBenchmarkProbe, iTerminal.Application.Services.Benchmark.CpuSingleThreadProbe>();
         services.AddSingleton<iTerminal.Application.Services.Benchmark.IBenchmarkProbe, iTerminal.Application.Services.Benchmark.CpuMultiThreadProbe>();
@@ -631,7 +638,7 @@ public static class iTerminalApplicationBuilderExtension
             var options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<iTerminal.Application.Services.Cloud.CloudOptions>>().Value;
             var passwords = provider.GetService<IPasswordManager>();
             return new iTerminal.Infrastructure.Services.Cloud.AzureBlobFileSystemService(
-                account => iTerminal.Infrastructure.Services.Cloud.AzureBlobCredentialResolver.Resolve(account, passwords, options.AzureBlob),
+                account => iTerminal.Application.Services.Cloud.AzureBlobCredentialResolver.Resolve(account, passwords, options.AzureBlob),
                 provider.GetService<Serilog.ILogger>());
         });
         // Bluetooth file transfer (obex://): BlueZ's obexd on Linux. Windows and macOS say so in the drive's footer.
@@ -685,6 +692,7 @@ public static class iTerminalApplicationBuilderExtension
         if (ai.Provider == AiProvider.Ollama)
         {
             services.AddSingleton(_ => new OllamaServer(new Uri(ai.ApiBaseUrl)));
+            services.AddSingleton<IOllamaServer>(sp => sp.GetRequiredService<OllamaServer>());
             services.AddSingleton<IRuntimeDependency>(sp => new OllamaRuntimeDependency(
                 Path.Combine(runtimesDirectory, "ollama"),
                 ai.ModelId,

@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Documents;
 using iConsole.Localization;
 using iConsole.Controls;
 using iConsole.Controls.Tabs;
@@ -110,7 +109,7 @@ public class SettingsDocumentsTabPage : TabPage
 
     private void UpdateHint()
     {
-        string effective = DocumentLibraryService.ResolveDocumentsFolder(_settingsService);
+        string effective = DocumentLibraryPaths.ResolveDocumentsFolder(_settingsService);
 
         if (string.IsNullOrWhiteSpace(_documentsFolderTextBox.Text)) _hintLabel.Text = string.Format(iConsole.Localization.UiText.Get("SettingsPage.DocumentsDefault", "Empty uses the default folder: {0}"), effective);
         else if (Directory.Exists(effective)) _hintLabel.Text = iConsole.Localization.UiText.Get("SettingsPage.FolderFound", "Folder found — it is indexed in the background.");

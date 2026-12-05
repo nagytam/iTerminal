@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
-    <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
     <ProjectReference Include="..\iConsole.Formats\iConsole.Formats.csproj" />

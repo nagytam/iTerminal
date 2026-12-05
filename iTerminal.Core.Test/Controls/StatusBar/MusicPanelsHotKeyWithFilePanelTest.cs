@@ -80,11 +80,12 @@ public class MusicPanelsHotKeyWithFilePanelTest
             Mock.Of<INetworkProfileService>(), Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),
             folderHistory, frequentGuard, memoryCacheService, logger,
-            dbContextFactory: null,
+            folderContentsCache: null,
             stopwatchFactory: null,
             musicPlayerService: player,
             musicLibraryService: library,
-            audioDeviceService: deviceService);
+            audioDeviceService: deviceService,
+            musicSessionRestoreService: Mock.Of<iTerminal.Application.Services.Music.IMusicSessionRestoreService>());
 
         var terminalModel = new TerminalModel(taskManager, contentModelService);
         var factory = new FilePanelFactory(

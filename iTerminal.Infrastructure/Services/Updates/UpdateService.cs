@@ -23,7 +23,7 @@ public sealed class UpdateService : IUpdateService
     public const string SkippedSetting = "Updates.Skipped";
 
     /// <summary>The empty file an unzipped portable copy carries beside iTerminal.exe. Only the portable archive contains it.</summary>
-    public const string PortableMarker = "iTerminal.portable";
+    public const string PortableMarker = iTerminal.Application.Services.Updates.PortableInstall.Marker;
 
     /// <summary>The end of the portable archive's name, as in <c>iTerminal-1.2.3-x64-portable.zip</c>.</summary>
     public const string PortableArchiveSuffix = "-x64-portable.zip";
@@ -210,8 +210,8 @@ public sealed class UpdateService : IUpdateService
         };
     }
 
-    /// <summary>Whether the copy in <paramref name="baseDirectory"/> is an unzipped portable one (on any system).</summary>
-    public static bool IsPortable(string baseDirectory) => File.Exists(Path.Combine(baseDirectory, PortableMarker));
+    /// <summary>Forwards to <see cref="iTerminal.Application.Services.Updates.PortableInstall"/>.</summary>
+    public static bool IsPortable(string baseDirectory) => iTerminal.Application.Services.Updates.PortableInstall.IsPortable(baseDirectory);
 
     public async Task<UpdateInfo?> CheckAsync(CancellationToken cancellationToken)
     {

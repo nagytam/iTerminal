@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Updates;
 using iConsole.Localization;
 using iTerminal.Application.Services.BackgroundStart;
 using iTerminal.Application.Services.Updates;
@@ -74,7 +73,7 @@ public class AboutDialog : Dialog
     /// "Portable" for an unzipped copy (it carries the portable marker that only the portable archive has), "Package" for
     /// one installed from the package: the Windows MSI, or a Linux package.
     /// </summary>
-    internal static string ReleaseType => UpdateService.IsPortable(AppContext.BaseDirectory)
+    internal static string ReleaseType => PortableInstall.IsPortable(AppContext.BaseDirectory)
         ? UiText.Get("About.ReleasePortable", "Portable")
         : UiText.Get("About.ReleasePackage", "Package");
 

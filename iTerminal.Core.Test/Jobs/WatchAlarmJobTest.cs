@@ -1,6 +1,6 @@
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Jobs;
-using iTerminal.Infrastructure.Services.Watch;
+using iTerminal.Application.Services.Watch;
 using iConsole.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;

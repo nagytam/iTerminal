@@ -25,7 +25,7 @@ public sealed class ContentModelService(
     IFrequentExecutionGuardService frequentExecutionGuardService,
     IMemoryCacheService memoryCacheService,
     Serilog.ILogger logger,
-    Microsoft.EntityFrameworkCore.IDbContextFactory<iTerminal.Infrastructure.Data.iTerminalDbContext>? dbContextFactory = null,
+    iTerminal.Application.Services.Cache.IFolderContentsCache? folderContentsCache = null,
     IStopwatchFactory? stopwatchFactory = null,
     iTerminal.Application.Services.Music.IMusicPlayerService? musicPlayerService = null,
     iTerminal.Application.Services.Music.IMusicLibraryService? musicLibraryService = null,
@@ -60,27 +60,24 @@ public sealed class ContentModelService(
         iTerminal.Application.Services.Music.IMusicSessionRestoreService SessionRestore,
         iTerminal.Application.Services.Music.IPlaylistService? Playlists);
 
+    /// <summary>The service the container supplies. A missing one is a composition error, so it is not built here.</summary>
+    private static T Required<T>(T? service, string name) where T : class =>
+        service ?? throw new InvalidOperationException($"{name} is not registered with the container.");
+
     /// <summary>
-    /// Resolved lazily and only substituted when the container did not supply them: building a
+    /// Resolved lazily, so building a
     /// player eagerly would start its pump thread in every test that happens to construct a
     /// <see cref="ContentModelService"/>, and almost none of them ever open a music panel.
     /// </summary>
     private readonly Lazy<MusicServices> _musicServices = new(() =>
     {
-        var devices = audioDeviceService ?? new iTerminal.Infrastructure.Services.Music.AudioDeviceService([]);
-        var player = musicPlayerService ?? new iTerminal.Infrastructure.Services.Music.MusicPlayerService(devices, logger);
+        var devices = Required(audioDeviceService, nameof(audioDeviceService));
+        var player = Required(musicPlayerService, nameof(musicPlayerService));
         return new MusicServices(
             devices,
             player,
-            musicLibraryService ?? new iTerminal.Infrastructure.Services.Music.MusicLibraryService(dbContextFactory, settingsService, logger),
-            // The substitute reads the queue table and nothing else: importing the pre-database
-            // queue file is the app's start-up path, and a fallback built here — in a test, or in a
-            // run with no database — has no business reaching into the user's playlists folder.
-            musicSessionRestoreService ?? new iTerminal.Application.Services.Music.MusicSessionRestoreService(
-                player,
-                new iTerminal.Infrastructure.Services.Music.MusicPlaylistStore(dbContextFactory, logger),
-                playlistService: null,
-                settingsService),
+            Required(musicLibraryService, nameof(musicLibraryService)),
+            Required(musicSessionRestoreService, nameof(musicSessionRestoreService)),
             // Not substituted: a saved playlist lives in the user's folder, so without the service the
             // playlists folder stays empty rather than being pointed at a default location.
             musicPlaylistService);
@@ -91,16 +88,16 @@ public sealed class ContentModelService(
         gitDriveService ?? new iTerminal.Application.Services.Git.GitDriveService(new iTerminal.Application.Services.Processes.ExternalProcessRunner(), settingsService));
 
     private readonly Lazy<iTerminal.Application.Services.Docker.IDockerDriveService> _dockerDriveService = new(() =>
-        dockerDriveService ?? new iTerminal.Infrastructure.Services.Docker.DockerDriveService(new iTerminal.Application.Services.Processes.ExternalProcessRunner()));
+        Required(dockerDriveService, nameof(dockerDriveService)));
 
     private readonly Lazy<iTerminal.Application.Services.Recycle.IRecycleBinService> _recycleBinService = new(() =>
         recycleBinService ?? new iTerminal.Application.Services.Recycle.RecycleBinService(iTerminal.Application.Services.Recycle.RecycleBinService.CreateStore()));
 
     private readonly Lazy<iTerminal.Application.Services.Evidence.IEvidenceNotebookService> _evidenceNotebook = new(() =>
-        evidenceNotebookService ?? new iTerminal.Infrastructure.Services.Evidence.EvidenceNotebookService());
+        evidenceNotebookService ?? new iTerminal.Application.Services.Evidence.EvidenceNotebookService());
 
     private readonly Lazy<iTerminal.Application.Services.Archives.IArchiveDriveService> _archiveDriveService = new(() =>
-        archiveDriveService ?? new iTerminal.Infrastructure.Services.Archives.ArchiveDriveService(new iTerminal.Application.Services.Processes.ExternalProcessRunner()));
+        Required(archiveDriveService, nameof(archiveDriveService)));
 
     private readonly Lazy<iTerminal.Application.Services.Search.IFileSearchService> _fileSearchService = new(() =>
         fileSearchService ?? new iTerminal.Application.Services.Search.FileSearchService(logger));
@@ -162,7 +159,7 @@ public sealed class ContentModelService(
                     frequentExecutionGuardService,
                     memoryCacheService,
                     logger,
-                    dbContextFactory,
+                    folderContentsCache,
                     stopwatchFactory);
                     break;
                 }

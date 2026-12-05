@@ -1,6 +1,6 @@
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Cloud;
-namespace iTerminal.Infrastructure.Services.Cloud;
+namespace iTerminal.Application.Services.Cloud;
 
 /// <summary>What an S3 request is signed with and sent to.</summary>
 public sealed record S3Credentials(string? AccessKeyId, string? SecretAccessKey, string? SessionToken, string? Region, string? Endpoint);

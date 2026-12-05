@@ -24,6 +24,7 @@ public class TorrentManagerDialogTest
         public List<string> Calls { get; } = [];
         public string DefaultDownloadDirectory => "/downloads";
         public IReadOnlyList<TorrentItem> Snapshot() => [.. Items];
+        public TorrentSourceKind Classify(string? text) => iTerminal.Infrastructure.Services.Torrents.TorrentSource.Classify(text);
 
         public Task<string> AddAsync(string source, string? saveDirectory = null, CancellationToken cancellationToken = default)
         {

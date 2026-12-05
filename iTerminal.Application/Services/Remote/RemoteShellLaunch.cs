@@ -1,7 +1,7 @@
 using iTerminal.Domain.Model.Remote;
 using iTerminal.Application.Services.Shell;
 
-namespace iTerminal.Infrastructure.Services.Remote;
+namespace iTerminal.Application.Services.Remote;
 
 /// <summary>
 /// Turns a saved <see cref="RemoteConnection"/> into the program the terminal is lent to

@@ -1,5 +1,5 @@
 using iTerminal.Presentation.Controls.Terminals;
-using iTerminal.Infrastructure.Services.Remote;
+using iTerminal.Application.Services.Remote;
 using iTerminal.Infrastructure.Services.Documents;
 using iTerminal.Application.Services.UserMenu;
 using iTerminal.Core.Controls.Terminals;

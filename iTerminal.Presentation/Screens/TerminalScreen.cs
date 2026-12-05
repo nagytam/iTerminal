@@ -17,7 +17,6 @@ using iTerminal.Presentation.Hosting;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using System.Collections.Generic;
-using iTerminal.Infrastructure.Hosting;
 
 namespace iTerminal.Presentation.Screens;
 
@@ -28,7 +27,7 @@ public class TerminalScreen : iConsole.Screens.Screen
     private readonly Content? _content;
     private readonly TerminalStatusBar? _statusBar;
     private readonly StartupWarningService _startupWarningService;
-    private readonly DatabaseLocation? _databaseLocation;
+    private readonly IDatabaseLocation? _databaseLocation;
     private readonly GitClientDialog? _gitClientDialog;
     private readonly NetworkBrowserDialog? _networkBrowserDialog;
     private readonly ISettingsService _settingsService;
@@ -49,7 +48,7 @@ public class TerminalScreen : iConsole.Screens.Screen
         RuntimeDependencyDialog? runtimeDependencyDialog = null,
         ToolTipHost? toolTipHost = null,
         iConsole.Graphics.SixelOverlay? sixelOverlay = null,
-        DatabaseLocation? databaseLocation = null,
+        IDatabaseLocation? databaseLocation = null,
         ScreenSavers.ScreenSaverOverlay? screenSaverOverlay = null)
         : base(consoleDriver, themeService)
     {

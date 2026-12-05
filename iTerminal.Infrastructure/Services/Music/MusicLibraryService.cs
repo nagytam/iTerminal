@@ -117,25 +117,8 @@ public sealed class MusicLibraryService : IMusicLibraryService
 
     public string MusicFolder => ResolveMusicFolder(_settingsService);
 
-    /// <summary>
-    /// The folder the indexer walks: the <c>MusicFolder</c> setting when it is set, otherwise the
-    /// platform's own Music folder. Shared with the settings page so both show the same default.
-    /// </summary>
-    public static string ResolveMusicFolder(ISettingsService? settingsService)
-    {
-        string? configured = settingsService?.Get(Settings.MusicFolder);
-        if (!string.IsNullOrWhiteSpace(configured))
-        {
-            return configured.Trim();
-        }
-
-        if (OperatingSystem.IsLinux())
-        {
-            return "/home/tamas/nata/music";
-        }
-
-        return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
-    }
+    /// <summary>Forwards to <see cref="MusicLibraryPaths"/>.</summary>
+    public static string ResolveMusicFolder(ISettingsService? settingsService) => MusicLibraryPaths.ResolveMusicFolder(settingsService);
 
     public int TrackCount
     {

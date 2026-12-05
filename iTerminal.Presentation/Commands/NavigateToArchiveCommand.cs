@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Archives;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -30,7 +29,7 @@ public class NavigateToArchiveCommand(
         return entry is not null
                && entry.Url.ContainerType == ContainerType.FileSystem
                && entry.Url.PathType == PathType.File
-               && ArchiveDriveService.LooksBrowsable(entry.Url.FullName)
+               && ArchiveBrowsing.LooksBrowsable(entry.Url.FullName)
             ? entry.Url
             : null;
     }

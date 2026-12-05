@@ -1,6 +1,6 @@
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Dialogs.Watch;
-using iTerminal.Infrastructure.Services.Watch;
+using iTerminal.Application.Services.Watch;
 using iTerminal.Domain.Model.Watch;
 using iConsole.Services;
 using iTerminal.Core.Services;

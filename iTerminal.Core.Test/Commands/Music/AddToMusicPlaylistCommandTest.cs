@@ -51,8 +51,9 @@ public class AddToMusicPlaylistCommandTest
             Mock.Of<IArchiveFileSystemService>(),
             new FolderHistoryService(settingsService),
             ImmediateGuard(), new MemoryCacheService(), Serilog.Core.Logger.None,
-            dbContextFactory: null, stopwatchFactory: null,
-            musicPlayerService: player, musicLibraryService: library, audioDeviceService: devices);
+            folderContentsCache: null, stopwatchFactory: null,
+            musicPlayerService: player, musicLibraryService: library, audioDeviceService: devices,
+            musicSessionRestoreService: Mock.Of<iTerminal.Application.Services.Music.IMusicSessionRestoreService>());
 
         var catalog = (ContentModelMusicCatalog)contentModelService
             .AddContentModel(ContentModelService.Left, new Url(Container.MUSIC_CATALOG))!;

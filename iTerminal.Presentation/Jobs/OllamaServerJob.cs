@@ -1,10 +1,8 @@
-using iTerminal.Infrastructure.Services.RuntimeDependencies;
 using iTerminal.Application.Services.BackgroundStart;
 using iConsole.Jobs;
 using iTerminal.Application.AI;
 using iTerminal.Presentation.AI;
 using iTerminal.Application.Services.RuntimeDependencies;
-using iTerminal.Infrastructure.AI;
 
 namespace iTerminal.Presentation.Jobs;
 
@@ -16,7 +14,7 @@ namespace iTerminal.Presentation.Jobs;
 /// comes up later would otherwise leave it saying "unreachable" for the rest of the session.
 /// </summary>
 public class OllamaServerJob(
-    OllamaServer server,
+    IOllamaServer server,
     IEnumerable<IRuntimeDependency> runtimeDependencies,
     IAiChatService chatService,
     AiChatModel model,
@@ -28,7 +26,7 @@ public class OllamaServerJob(
 
     protected override async Task RunAsync(CancellationToken cancellationToken)
     {
-        OllamaRuntimeDependency? dependency = runtimeDependencies.OfType<OllamaRuntimeDependency>().FirstOrDefault();
+        IOllamaRuntimeDependency? dependency = runtimeDependencies.OfType<IOllamaRuntimeDependency>().FirstOrDefault();
         if (dependency is null || !server.IsLocal)
         {
             return;

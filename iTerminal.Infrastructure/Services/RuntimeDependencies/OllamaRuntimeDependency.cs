@@ -21,7 +21,7 @@ namespace iTerminal.Infrastructure.Services.RuntimeDependencies;
 /// <item><c>model.installed</c>: the name of the model that was downloaded last; written once that download finished.</item>
 /// </list>
 /// </remarks>
-public sealed class OllamaRuntimeDependency : IRuntimeDependency
+public sealed class OllamaRuntimeDependency : IRuntimeDependency, IOllamaRuntimeDependency
 {
     public const string DependencyId = "ollama";
 

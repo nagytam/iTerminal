@@ -9,7 +9,7 @@ using iTerminal.Application.Services.Timestamps;
 using Serilog;
 using iTerminal.Application.Services.Evidence;
 
-namespace iTerminal.Infrastructure.Services.Evidence;
+namespace iTerminal.Application.Services.Evidence;
 
 /// <summary>
 /// The notebook on disk. Layout of the notebook folder:

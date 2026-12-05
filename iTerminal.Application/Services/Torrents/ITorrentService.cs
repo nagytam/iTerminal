@@ -27,4 +27,7 @@ public interface ITorrentService
 
     /// <summary>Stops everything and closes the listening sockets.</summary>
     Task ShutdownAsync();
+
+    /// <summary>What the text names: a magnet link, a web address, a torrent file, or nothing usable.</summary>
+    TorrentSourceKind Classify(string? text);
 }

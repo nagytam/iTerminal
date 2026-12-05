@@ -1,5 +1,5 @@
 
-using iTerminal.Infrastructure.Services.Remote;
+using iTerminal.Application.Services.Remote;
 using iTerminal.Domain.Model.Remote;
 
 namespace iTerminal.Core.Test.Services.Remote;

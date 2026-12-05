@@ -20,7 +20,7 @@ public sealed class ContentModelFileSystem(
     IFrequentExecutionGuardService frequentExecutionGuardService,
     IMemoryCacheService memoryCacheService,
     Serilog.ILogger logger,
-    Microsoft.EntityFrameworkCore.IDbContextFactory<iTerminal.Infrastructure.Data.iTerminalDbContext>? dbContextFactory = null,
+    iTerminal.Application.Services.Cache.IFolderContentsCache? folderContentsCache = null,
     IStopwatchFactory? stopwatchFactory = null
     )
     : ContentModelBase(name, frequentExecutionGuardService), IContentModel, IDisposable, iTerminal.Application.Services.Shell.IShellLaunchSource
@@ -92,7 +92,7 @@ public sealed class ContentModelFileSystem(
     // the new navigation's cancellation sweep has already run.
     private CancellationTokenSource? _prefetchScheduleCts;
     private static readonly TimeSpan FileWatcherRefreshDelay = TimeSpan.FromMilliseconds(150);
-    private readonly Microsoft.EntityFrameworkCore.IDbContextFactory<iTerminal.Infrastructure.Data.iTerminalDbContext>? _dbContextFactory = dbContextFactory;
+    private readonly iTerminal.Application.Services.Cache.IFolderContentsCache? _folderContentsCache = folderContentsCache;
     private readonly IStopwatchFactory? _stopwatchFactory = stopwatchFactory;
 
     /// <summary>
@@ -231,7 +231,7 @@ public sealed class ContentModelFileSystem(
             logger.Information("Refresh task is started for {Url}", Url.FullUrl);
             // Add refresh task for the current folder (updates UI). This is the high-priority,
             // visible work and is enqueued synchronously so navigation reflects immediately.
-            var refreshTask = new FilePanelRefreshTask(this, memoryCacheService, logger, _dbContextFactory, _stopwatchFactory);
+            var refreshTask = new FilePanelRefreshTask(this, memoryCacheService, logger, _folderContentsCache, _stopwatchFactory);
             LastRefreshTask = refreshTask;
             _taskManager.Add(refreshTask);
 
@@ -274,7 +274,7 @@ public sealed class ContentModelFileSystem(
                 var parent = folderUrl.ParentUrl;
                 if (!cancellationToken.IsCancellationRequested && queued.Add(parent.FullUrl))
                 {
-                    _taskManager.Add(new FilePanelRefreshTask(parent, Name, memoryCacheService, logger, _dbContextFactory));
+                    _taskManager.Add(new FilePanelRefreshTask(parent, Name, memoryCacheService, logger, _folderContentsCache));
                 }
             }
 
@@ -291,7 +291,7 @@ public sealed class ContentModelFileSystem(
                     var childUrl = new Url(sub);
                     if (queued.Add(childUrl.FullUrl))
                     {
-                        _taskManager.Add(new FilePanelRefreshTask(childUrl, Name, memoryCacheService, logger, _dbContextFactory));
+                        _taskManager.Add(new FilePanelRefreshTask(childUrl, Name, memoryCacheService, logger, _folderContentsCache));
                         scheduled++;
                     }
                 }

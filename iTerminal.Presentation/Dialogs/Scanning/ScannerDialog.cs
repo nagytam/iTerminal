@@ -1,4 +1,3 @@
-using iTerminal.Infrastructure.Services.Scanning;
 using iConsole.Buffers;
 using iConsole.Controls.Progress;
 using iConsole.Data;
@@ -420,7 +419,7 @@ public class ScannerDialog : Dialog
             decode = [.. _pages];
         }
 
-        var decoded = decode.Select(ScanImageCodec.Decode).ToList();
+        var decoded = decode.Select(ScanPreview.Decode).ToList();
         lock (_sync)
         {
             if (generation != _generation)
@@ -683,7 +682,7 @@ public class ScannerDialog : Dialog
         SKBitmap? bitmap = _pageIndex < _bitmaps.Count ? _bitmaps[_pageIndex] : null;
         if (bitmap is not null)
         {
-            IReadOnlyList<string> lines = ScanImageCodec.AsciiPreview(bitmap, columns, rows);
+            IReadOnlyList<string> lines = ScanPreview.AsciiPreview(bitmap, columns, rows);
             for (int i = 0; i < lines.Count && i < rows; i++)
             {
                 Put(buffer, 1, top + i, columns, lines[i], colors.Foreground, colors.Background);

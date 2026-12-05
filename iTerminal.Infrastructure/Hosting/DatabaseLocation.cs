@@ -10,7 +10,7 @@ namespace iTerminal.Infrastructure.Hosting;
 /// in-memory database instead: two processes writing the same settings and caches would overwrite
 /// each other, and a session that cannot save is better than one that corrupts the saved state.
 /// </summary>
-public sealed class DatabaseLocation(string databasePath, StartupWarningService warnings) : IDisposable
+public sealed class DatabaseLocation(string databasePath, StartupWarningService warnings) : IDisposable, iTerminal.Application.Hosting.IDatabaseLocation
 {
     private readonly Lock _gate = new();
     private SqliteConnection? _keepAlive;

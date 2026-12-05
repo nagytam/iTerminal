@@ -10,7 +10,7 @@ namespace iTerminal.Infrastructure.AI;
 /// does, downloading a model into it, and stopping the one this object started. A server that was already
 /// running (a system service, or another iTerminal) is used as it is and never stopped.
 /// </summary>
-public sealed class OllamaServer
+public sealed class OllamaServer : iTerminal.Application.AI.IOllamaServer
 {
     internal static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(3);
     internal static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(60);

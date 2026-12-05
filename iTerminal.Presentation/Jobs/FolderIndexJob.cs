@@ -1,5 +1,5 @@
 ﻿using iTerminal.Application.Services.BackgroundStart;
-using Microsoft.EntityFrameworkCore;
+using iTerminal.Application.Services.Cache;
 using iConsole.Data;
 using iConsole.Jobs;
 using iConsole.Model;
@@ -8,14 +8,13 @@ using iTerminal.Presentation.Model;
 using iTerminal.Domain.Model;
 using System.Collections.Concurrent;
 using System.Collections.Specialized;
-using iTerminal.Infrastructure.Data;
 
 namespace iTerminal.Presentation.Jobs;
 
 public class FolderIndexJob : Job
 {
     private readonly FolderIndexModel _folderIndexModel;
-    private readonly IDbContextFactory<iTerminalDbContext> _dbContextFactory;
+    private readonly IFolderIndexCache? _cache;
     private readonly ConcurrentQueue<IHierarchicalItemModel> _queue = [];
     private readonly Dictionary<string, FolderIndexCacheEntry> _cacheEntries = new(StringComparer.OrdinalIgnoreCase);
     private readonly IBackgroundStartService _backgroundStart;
@@ -25,12 +24,12 @@ public class FolderIndexJob : Job
     public FolderIndexJob(
         FolderIndexModel folderIndexModel,
         DriveInfoModel driveInfoModel,
-        IDbContextFactory<iTerminalDbContext> dbContextFactory,
+        IFolderIndexCache? cache,
         IBackgroundStartService backgroundStart)
     {
         _folderIndexModel = folderIndexModel ?? new FolderIndexModel();
         driveInfoModel ??= new DriveInfoModel();
-        _dbContextFactory = dbContextFactory ?? new TemporaryDbContextFactory();
+        _cache = cache;
         _backgroundStart = backgroundStart;
 
         driveInfoModel.Drives.CollectionChanged += OnDriveCollectionChanged;
@@ -50,9 +49,12 @@ public class FolderIndexJob : Job
 
     private void LoadCacheEntries()
     {
-        using iTerminalDbContext context = _dbContextFactory.CreateDbContext();
-        context.Database.EnsureCreated();
-        foreach (FolderIndexCacheEntry cacheEntry in context.FolderIndexCacheEntries.AsNoTracking())
+        if (_cache is null)
+        {
+            return;
+        }
+
+        foreach (FolderIndexCacheEntry cacheEntry in _cache.LoadAll())
         {
             _cacheEntries[cacheEntry.Path] = new FolderIndexCacheEntry
             {
@@ -176,50 +178,13 @@ public class FolderIndexJob : Job
             ModifiedUtc = modifiedUtc,
         };
 
-        using iTerminalDbContext context = _dbContextFactory.CreateDbContext();
-        context.Database.EnsureCreated();
-
-        FolderIndexCacheEntry? existingEntity = context.FolderIndexCacheEntries.Find(folderPath);
-        if (existingEntity is null)
+        _cache?.Save(new FolderIndexCacheEntry
         {
-            context.FolderIndexCacheEntries.Add(new FolderIndexCacheEntry
-            {
-                Path = folderPath,
-                Size = size,
-                ModifiedUtc = modifiedUtc,
-            });
-        }
-        else
-        {
-            existingEntity.Size = size;
-            existingEntity.ModifiedUtc = modifiedUtc;
-        }
-
-        context.SaveChanges();
+            Path = folderPath,
+            Size = size,
+            ModifiedUtc = modifiedUtc,
+        });
     }
 
     public override JobPriority Priority => JobPriority.Background;
-
-    private sealed class TemporaryDbContextFactory : IDbContextFactory<iTerminalDbContext>
-    {
-        private readonly DbContextOptions<iTerminalDbContext> _options;
-
-        public TemporaryDbContextFactory()
-        {
-            string databasePath = Path.Combine(Path.GetTempPath(), $"iTerminal.FolderIndex.{Guid.NewGuid():N}.sqlite");
-            DbContextOptionsBuilder<iTerminalDbContext> builder = new();
-            builder.UseSqlite($"Data Source={databasePath}");
-            _options = builder.Options;
-        }
-
-        public iTerminalDbContext CreateDbContext()
-        {
-            return new iTerminalDbContext(_options);
-        }
-
-        public Task<iTerminalDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(CreateDbContext());
-        }
-    }
 }
