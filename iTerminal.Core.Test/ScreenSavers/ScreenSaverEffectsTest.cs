@@ -1,5 +1,5 @@
+using iTerminal.Presentation.ScreenSavers;
 using iConsole.Display;
-using iTerminal.Core.ScreenSavers;
 
 namespace iTerminal.Core.Test.ScreenSavers;
 

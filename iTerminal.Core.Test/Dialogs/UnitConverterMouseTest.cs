@@ -1,6 +1,6 @@
+using iTerminal.Presentation.Dialogs.UnitConverter;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.UnitConverter;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

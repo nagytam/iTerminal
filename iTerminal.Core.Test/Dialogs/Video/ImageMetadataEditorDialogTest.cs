@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Dialogs.Video;
+using iTerminal.Application.Services.Images;
 using System.Buffers.Binary;
 using System.Text;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
-using iTerminal.Core.Services.Images;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

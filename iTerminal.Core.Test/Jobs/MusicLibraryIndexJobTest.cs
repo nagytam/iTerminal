@@ -1,10 +1,14 @@
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Music;
 using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
 using iConsole.Jobs;
 using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iConsole.Test.Core.Audio;
 
 namespace iTerminal.Core.Test.Jobs;

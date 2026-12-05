@@ -13,7 +13,7 @@ public class CommandDescriptionLanguageTest
     public void Reset() => _language?.Dispose();
 
     private static IEnumerable<Type> CommandTypes() =>
-        new[] { typeof(iTerminal.Core.Dialogs.SortDialog).Assembly, typeof(Command).Assembly }
+        new[] { typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly, typeof(Command).Assembly }
             .SelectMany(a => a.GetTypes())
             .Where(t => typeof(Command).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal);
@@ -30,7 +30,7 @@ public class CommandDescriptionLanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new System.Resources.ResourceManager("iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly)),
-            new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Dialogs.SortDialog).Assembly)),
+            new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(language));
         _language?.Dispose();

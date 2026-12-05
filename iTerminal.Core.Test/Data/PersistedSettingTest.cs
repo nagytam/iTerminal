@@ -1,3 +1,4 @@
+using iTerminal.Domain.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iTerminal.Core.Data;
 

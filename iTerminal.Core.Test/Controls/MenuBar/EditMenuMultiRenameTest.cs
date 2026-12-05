@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Controls.MenuBar;
 using iConsole.Controls;
 using iConsole.Interfaces;
 using iConsole.Tasks;

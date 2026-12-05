@@ -66,7 +66,7 @@ public class DialogHintsWholeTest
     {
         List<string> faulty = [];
         int checkedDialogs = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
@@ -102,7 +102,7 @@ public class DialogHintsWholeTest
     {
         List<string> stays = [];
         int checkedDialogs = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
@@ -138,7 +138,7 @@ public class DialogHintsWholeTest
 
     /// <summary>Every dialog class the application has, one case each, so that the sweep below runs them side by side.</summary>
     public static IEnumerable<object[]> DialogTypes() =>
-        typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .Select(t => new object[] { t });
@@ -215,7 +215,7 @@ public class DialogHintsWholeTest
     {
         List<string> clashes = [];
         int checkedDialogs = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
@@ -260,7 +260,7 @@ public class DialogHintsWholeTest
     {
         List<string> unreachable = [];
         int checkedDialogs = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
@@ -312,7 +312,7 @@ public class DialogHintsWholeTest
     {
         List<string> problems = [];
         int checkedDialogs = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
@@ -375,7 +375,7 @@ public class DialogHintsWholeTest
     {
         List<string> silent = [];
         int footers = 0;
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract))
         {
             // A footer is a constant, or a static property that looks the text up so it follows the chosen language.

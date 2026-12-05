@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Dialogs.Video;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Graphics;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
 using iConsole.Test.Core.Video;
 using iConsole.Media.Video;
 using Moq;

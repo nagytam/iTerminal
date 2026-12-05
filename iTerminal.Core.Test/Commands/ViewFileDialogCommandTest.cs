@@ -1,3 +1,8 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Certificates;
 using iConsole.Controls;
 using iConsole.Data;
@@ -9,8 +14,6 @@ using iConsole.Json;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -125,14 +128,14 @@ public class ViewFileDialogCommandTest
             contentModelService.Setup(s => s.FocusedFileUrl).Returns(fileUrl);
             contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
 
-            var store = new iTerminal.Core.Services.Web.WebBrowserStore(new Mock<ISettingsService>().Object);
-            var webBrowser = new iTerminal.Core.Dialogs.Web.WebBrowserDialog(
+            var store = new iTerminal.Application.Services.Web.WebBrowserStore(new Mock<ISettingsService>().Object);
+            var webBrowser = new iTerminal.Presentation.Dialogs.Web.WebBrowserDialog(
                 new iTerminal.Core.Test.Model.Web.FakeWebFetcher(), store, iTerminal.Core.Test.Helper.UiTestHelper.TestTheme());
             var command = new ViewFileDialogCommand(CreateDialog(themeService), contentModelService.Object, webBrowserDialog: webBrowser);
 
             await command.ExecuteAsync(null);
 
-            Assert.AreEqual(iTerminal.Core.Model.Web.WebAddress.FileUrl(path), webBrowser.StartAddress);
+            Assert.AreEqual(iTerminal.Presentation.Model.Web.WebAddress.FileUrl(path), webBrowser.StartAddress);
         }
         finally
         {
@@ -454,12 +457,12 @@ public class ViewFileDialogCommandTest
 
     // ── Music files ──────────────────────────────────────────────────────────
 
-    private static iTerminal.Core.Dialogs.Music.MusicFileViewerDialog CreateMusicDialog(IThemeService themeService)
+    private static iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog CreateMusicDialog(IThemeService themeService)
     {
-        return new iTerminal.Core.Dialogs.Music.MusicFileViewerDialog(
-            player: Mock.Of<iTerminal.Core.Services.Music.IMusicPlayerService>(),
-            deviceService: Mock.Of<iTerminal.Core.Services.Music.IAudioDeviceService>(),
-            metadataService: new iTerminal.Core.Services.Music.MusicMetadataService(),
+        return new iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog(
+            player: Mock.Of<iTerminal.Application.Services.Music.IMusicPlayerService>(),
+            deviceService: Mock.Of<iTerminal.Application.Services.Music.IAudioDeviceService>(),
+            metadataService: new iTerminal.Infrastructure.Services.Music.MusicMetadataService(),
             beepService: Mock.Of<iConsole.Services.IBeepService>(),
             dateTimeProviderService: Mock.Of<iConsole.Services.IDateTimeProviderService>(),
             themeService: themeService);

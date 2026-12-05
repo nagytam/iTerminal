@@ -1,5 +1,6 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Model;
+
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model;
 
 namespace iTerminal.Test;
 

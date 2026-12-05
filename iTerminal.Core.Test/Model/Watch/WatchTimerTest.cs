@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.Watch;
+
+using iTerminal.Domain.Model.Watch;
 
 namespace iTerminal.Core.Test.Model.Watch;
 

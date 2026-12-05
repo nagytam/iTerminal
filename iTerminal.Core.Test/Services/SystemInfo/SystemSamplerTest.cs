@@ -1,3 +1,4 @@
+using iTerminal.Application.Services.SystemInfo;
 using System.Diagnostics;
 using iConsole.Services;
 using iTerminal.Core.Services.SystemInfo;

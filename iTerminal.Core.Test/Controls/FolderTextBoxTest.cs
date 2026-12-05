@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Model.Validations;
+using iTerminal.Presentation.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Services;
 using iTerminal.Core.Controls;

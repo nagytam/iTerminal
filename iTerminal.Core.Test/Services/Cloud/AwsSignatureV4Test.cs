@@ -1,3 +1,4 @@
+using iTerminal.Infrastructure.Services.Cloud;
 using iTerminal.Core.Services.Cloud;
 
 namespace iTerminal.Core.Test.Services.Cloud;

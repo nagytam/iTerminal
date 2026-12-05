@@ -1,8 +1,8 @@
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services;
+using iTerminal.Application.Extensions;
 using iTerminal.Widgets.Services;
 using iConsole.Services;
-using iTerminal.Core.Data;
-using iTerminal.Core.Extensions;
-using iTerminal.Core.Services;
 using iTerminal.Widgets.Services.Weather;
 
 namespace iTerminal.Widgets.Controls.MenuBar;

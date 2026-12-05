@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Scanning;
-using iTerminal.Core.Services.Scanning.Twain;
+using iTerminal.Infrastructure.Services.Scanning.Twain;
+using iTerminal.Application.Services.Scanning;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace iTerminal.Core.Test.Services.Scanning.Twain;

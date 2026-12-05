@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Infrastructure.Services.Remote;
+using iTerminal.Infrastructure.Services.Documents;
+using iTerminal.Application.Services.UserMenu;
 using iTerminal.Core.Controls.Terminals;
-using iTerminal.Core.Services.Documents;
-using iTerminal.Core.Services.Remote;
-using iTerminal.Core.Services.UserMenu;
 
 namespace iTerminal.Core.Test.Model.Batch28;
 

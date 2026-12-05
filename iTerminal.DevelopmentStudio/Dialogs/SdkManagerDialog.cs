@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Controls;
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services.Sdk;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.ScrollBar;
@@ -8,9 +11,6 @@ using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iTerminal.Core.Controls;
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Sdk;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

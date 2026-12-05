@@ -1,7 +1,10 @@
+using iTerminal.Domain.Data.Music;
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
-using iTerminal.Core.Data.Music;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iConsole.Test.Core.Audio;
 using Microsoft.EntityFrameworkCore;
 

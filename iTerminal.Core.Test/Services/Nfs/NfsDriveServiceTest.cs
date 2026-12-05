@@ -1,6 +1,8 @@
+using iTerminal.Infrastructure.Services.Nfs;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Nfs;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Nfs;
 
 namespace iTerminal.Core.Test.Services.Nfs;
 

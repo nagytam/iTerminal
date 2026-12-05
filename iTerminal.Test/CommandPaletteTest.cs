@@ -15,7 +15,7 @@ public class CommandPaletteTest
     private async Task OpenAsync()
     {
         await _app.PressAsync("Shift+F1");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.CommandPaletteDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CommandPaletteDialog>();
         await _app.WaitForTextAsync("Enter:run");
     }
 
@@ -41,7 +41,7 @@ public class CommandPaletteTest
 
         await _app.PressAsync("Enter");
 
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.Calculator.CalculatorDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog>();
     }
 
     [Timeout(120_000)]
@@ -80,12 +80,12 @@ public class CommandPaletteTest
         await OpenAsync();
         await _app.TypeAsync("unit");
         await _app.PressAsync("Enter");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.UnitConverter.UnitConverterDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog>();
         await _app.PressAsync("Esc");
         await _app.WaitForNoDialogAsync();
 
         await OpenAsync();
-        var palette = (Core.Dialogs.CommandPaletteDialog)_app.Driver.FocusedModal!;
+        var palette = (iTerminal.Presentation.Dialogs.CommandPaletteDialog)_app.Driver.FocusedModal!;
         Assert.AreEqual("Unit Converter", palette.Matches[0].Title, "the command run last leads the empty list");
 
         await _app.PressAsync("Esc");

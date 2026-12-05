@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Dialogs.Benchmark;
+using iTerminal.Application.Services.Benchmark;
 using iConsole.Data;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Benchmark;
-using iTerminal.Core.Services.Benchmark;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs;

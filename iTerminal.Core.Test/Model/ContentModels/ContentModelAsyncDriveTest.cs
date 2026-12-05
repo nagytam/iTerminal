@@ -1,9 +1,12 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Git;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Git;
 using Moq;
 
 namespace iTerminal.Core.Test.Model.ContentModels;

@@ -1,5 +1,6 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.AccessControl;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.AccessControl;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

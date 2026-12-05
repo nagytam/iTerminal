@@ -1,6 +1,7 @@
-using iTerminal.Core.Model.Remote;
 
+using iTerminal.Domain.Model.Remote;
 namespace iTerminal.Core.Test.Model.Remote;
+
 
 [TestClass]
 public class RemoteConnectionTest

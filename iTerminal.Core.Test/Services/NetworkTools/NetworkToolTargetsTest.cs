@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.NetworkTools;
 using System.Net;
-using iTerminal.Core.Services.NetworkTools;
 
 namespace iTerminal.Core.Test.Services.NetworkTools;
 

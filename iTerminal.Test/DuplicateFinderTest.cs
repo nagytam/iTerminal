@@ -25,7 +25,7 @@ public class DuplicateFinderTest
     public async Task CtrlShiftF7ListsTheCopiesAndAMarksAllButTheOldest()
     {
         await _app.PressAsync("Ctrl+Shift+F6");
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.DuplicateFinderDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.DuplicateFinderDialog>();
         await dialog.Scan!.Completion;
 
         var screen = await _app.WaitForTextAsync("wasted");

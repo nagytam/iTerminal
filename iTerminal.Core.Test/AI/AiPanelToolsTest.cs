@@ -1,13 +1,16 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.AI;
+using iTerminal.Domain.Model;
+using iTerminal.Application.Services.Preview;
+using iTerminal.Application.Services;
+using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Localization;
-using iTerminal.Core.AI;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Preview;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

@@ -1,8 +1,10 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Infrastructure.Services.Nfs;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Nfs;
 using Moq;
 using iTerminal.Core.Test.Services.Nfs;
 

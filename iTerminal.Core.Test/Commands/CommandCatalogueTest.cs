@@ -64,7 +64,7 @@ public class CommandCatalogueTest
     private static List<(Type Type, ICommand Command)> Build()
     {
         List<(Type, ICommand)> commands = [];
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Command).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {

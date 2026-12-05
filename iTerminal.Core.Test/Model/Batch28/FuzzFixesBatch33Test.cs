@@ -1,9 +1,11 @@
-using iTerminal.Core.Documents.Extractors;
-using iTerminal.Core.Helper;
-using iTerminal.Core.Model.Mail;
-using iTerminal.Core.Model.Web;
-using iTerminal.Core.Services.Documents;
-using iTerminal.Core.Services.Mail;
+
+using iTerminal.Presentation.Model.Web;
+using iTerminal.Presentation.Helper;
+using iTerminal.Infrastructure.Services.Documents;
+using iTerminal.Infrastructure.Documents.Extractors;
+using iTerminal.Domain.Model.Mail;
+using iTerminal.Application.Services.Mail;
+using iTerminal.Application.Helper;
 
 namespace iTerminal.Core.Test.Model.Batch28;
 

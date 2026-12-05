@@ -105,7 +105,7 @@ public class CompressTest
         await _app.SelectEntryAsync("notes.md");
 
         Assert.IsFalse(await _app.PressAsync("Shift+F5"), "notes.md is not an archive");
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 
     [Timeout(120_000)]

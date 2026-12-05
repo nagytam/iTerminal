@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.AI;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using iTerminal.Core.AI;
 using iTerminal.Core.Dialogs;
 using Microsoft.Extensions.Options;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

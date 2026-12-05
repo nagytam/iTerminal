@@ -1,4 +1,4 @@
-using iTerminal.Core.Services;
+using iTerminal.Application.Services;
 using System.Text.Json;
 using Serilog;
 

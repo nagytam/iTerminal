@@ -1,7 +1,7 @@
+using iTerminal.Presentation.Model.Calculator;
+using iTerminal.Presentation.Dialogs.Calculator;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
-using iTerminal.Core.Dialogs.Calculator;
-using iTerminal.Core.Model.Calculator;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs.Calculator;

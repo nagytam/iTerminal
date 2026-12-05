@@ -13,7 +13,7 @@ public class AboutDialogCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.AboutDialogCommand);
+        var type = typeof(iTerminal.Presentation.Commands.AboutDialogCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class AboutDialogCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.AboutDialogCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.AboutDialogCommand");
     }
 }
 

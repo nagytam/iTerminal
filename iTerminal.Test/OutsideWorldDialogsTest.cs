@@ -29,7 +29,7 @@ public class OutsideWorldDialogsTest
     {
         Assert.IsTrue(await _app.PressAsync("Alt+Shift+F8"));
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.NetworkBrowserDialog, "the network browser");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.NetworkBrowserDialog, "the network browser");
         await _app.WaitForTextAsync(SandboxServices.HostAddress.ToString());
         await _app.WaitForTextAsync("photos");
         await CloseAndCheckAsync();
@@ -41,7 +41,7 @@ public class OutsideWorldDialogsTest
     {
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+J"));
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.Bluetooth.BluetoothDeviceManagerDialog, "the Bluetooth device manager");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Bluetooth.BluetoothDeviceManagerDialog, "the Bluetooth device manager");
         await _app.WaitForTextAsync("Sandbox Headphones");
         await _app.WaitForTextAsync("Sandbox Keyboard");
         await CloseAndCheckAsync();

@@ -92,7 +92,7 @@ public class FileOperationsTest
         await _app.PressAsync("Enter");
 
         await _app.Driver.WaitForIdleAsync();
-        Assert.IsInstanceOfType<Core.Dialogs.CreateFolderDialog>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Dialogs.CreateFolderDialog>(_app.Driver.FocusedModal);
         Assert.AreEqual(2, Directory.GetDirectories(_app.LeftRoot).Length, "still only alpha and beta");
     }
 
@@ -109,7 +109,7 @@ public class FileOperationsTest
         var screen = await _app.WaitForTextAsync("already exists");
         Assert.IsFalse(screen.Contains("Error: Error"), screen.Dump());
         await _app.PressAsync("Enter");
-        Assert.IsInstanceOfType<Core.Dialogs.CreateFolderDialog>(_app.Driver.FocusedModal, "a taken name is not created over");
+        Assert.IsInstanceOfType<iTerminal.Presentation.Dialogs.CreateFolderDialog>(_app.Driver.FocusedModal, "a taken name is not created over");
     }
 
     [Timeout(120_000)]
@@ -180,19 +180,19 @@ public class FileOperationsTest
     [TestMethod]
     public async Task F5CopiesAFileToTheMemoryDrive()
     {
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("readme.txt");
 
         await _app.PressAsync("F5");
         await _app.WaitForTextAsync("Copy");
         await _app.PressAsync("Enter");
 
-        var memory = _app.Driver.GetRequiredService<Core.Services.IMemoryDriveService>();
+        var memory = _app.Driver.GetRequiredService<iTerminal.Application.Services.IMemoryDriveService>();
         await _app.WaitUntilAsync(() => memory.ExistsFile(new iConsole.Data.Url("memdrive://readme.txt")), "the file to land on the memory drive");
         await _app.WaitUntilAsync(s => _app.RightPanelLists("readme.txt", s), "the memory panel to list the copy");
     }
 
-    private Core.Services.IMemoryDriveService Memory => _app.Driver.GetRequiredService<Core.Services.IMemoryDriveService>();
+    private iTerminal.Application.Services.IMemoryDriveService Memory => _app.Driver.GetRequiredService<iTerminal.Application.Services.IMemoryDriveService>();
 
     private async Task PutInMemoryAsync(string url, string text) =>
         await Memory.WriteFileAsync(new iConsole.Data.Url(url), new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)));
@@ -209,7 +209,7 @@ public class FileOperationsTest
     public async Task F5CopiesAFileFromTheMemoryDriveToTheDisk()
     {
         await PutInMemoryAsync("memdrive://note.txt", "from memory");
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("note.txt");
 
         await CopyFocusedEntryAsync();
@@ -226,7 +226,7 @@ public class FileOperationsTest
         await PutInMemoryAsync("memdrive://box/one.txt", "one");
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://box/inner/"));
         await PutInMemoryAsync("memdrive://box/inner/two.txt", "two");
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("box");
 
         await CopyFocusedEntryAsync();
@@ -243,8 +243,8 @@ public class FileOperationsTest
     {
         await PutInMemoryAsync("memdrive://note.txt", "from memory");
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://docs/"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://docs/"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://docs/"));
         await _app.SelectEntryAsync("note.txt");
 
         await CopyFocusedEntryAsync();
@@ -260,8 +260,8 @@ public class FileOperationsTest
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://box/"));
         await PutInMemoryAsync("memdrive://box/one.txt", "one");
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://docs/"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://docs/"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://docs/"));
         await _app.SelectEntryAsync("box");
 
         await CopyFocusedEntryAsync();
@@ -277,8 +277,8 @@ public class FileOperationsTest
         var big = new byte[40 * 1024 * 1024];
         new Random(1).NextBytes(big);
         File.WriteAllBytes(Path.Combine(_app.LeftRoot, "big.bin"), big);
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url(_app.LeftRoot));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url(_app.LeftRoot));
         await _app.SelectEntryAsync("big.bin");
 
         await CopyFocusedEntryAsync();
@@ -300,7 +300,7 @@ public class FileOperationsTest
             File.WriteAllText(Path.Combine(memory, "kept.txt"), "kept");
         });
 
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
 
         await _app.WaitUntilAsync(s => _app.RightPanelLists("kept.txt", s), "the memory panel to list the mirrored file");
     }
@@ -319,8 +319,8 @@ public class FileOperationsTest
                 File.WriteAllBytes(Path.Combine(folder, $"doc {i:000} (copy).pdf"), new byte[(i + 1) * 20_000]);
             }
         }
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url(_app.LeftRoot));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url(_app.LeftRoot));
         await _app.SelectEntryAsync("2025");
 
         await CopyFocusedEntryAsync();
@@ -333,14 +333,14 @@ public class FileOperationsTest
     [TestMethod]
     public async Task F5CopiesAFolderToTheMemoryDrive()
     {
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("alpha");
 
         await _app.PressAsync("F5");
         await _app.WaitForTextAsync("Copy");
         await _app.PressAsync("Enter");
 
-        var memory = _app.Driver.GetRequiredService<Core.Services.IMemoryDriveService>();
+        var memory = _app.Driver.GetRequiredService<iTerminal.Application.Services.IMemoryDriveService>();
         await _app.WaitUntilAsync(() => memory.ExistsFile(new iConsole.Data.Url("memdrive://alpha/inside_alpha.txt")), "the folder's file to land on the memory drive");
         await _app.WaitUntilAsync(s => _app.RightPanelLists("alpha", s), "the memory panel to list the folder");
     }
@@ -481,7 +481,7 @@ public class FileOperationsTest
         await PutInMemoryAsync("memdrive://box/one.txt", "one");
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://box/inner/"));
         await PutInMemoryAsync("memdrive://box/inner/two.txt", "two");
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("box");
 
         await _app.PressAsync("F8");
@@ -497,7 +497,7 @@ public class FileOperationsTest
     public async Task F8DeletesAnEmptyFolderOnTheMemoryDrive()
     {
         await Memory.CreateFolderAsync(new iConsole.Data.Url("memdrive://empty/"));
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Left, new iConsole.Data.Url("memdrive://"));
         await _app.SelectEntryAsync("empty");
 
         await _app.PressAsync("F8");
@@ -551,6 +551,6 @@ public class FileOperationsTest
 
         Assert.IsFalse(await _app.PressAsync("F8"), "nothing to delete on ..");
         Assert.IsFalse(await _app.PressAsync("F5"), "nothing to copy on ..");
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 }

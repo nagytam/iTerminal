@@ -13,7 +13,7 @@ public class ScreenManagerDialogCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.ScreenManagerDialogCommand);
+        var type = typeof(iTerminal.Presentation.Commands.ScreenManagerDialogCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class ScreenManagerDialogCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.ScreenManagerDialogCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.ScreenManagerDialogCommand");
     }
 }
 

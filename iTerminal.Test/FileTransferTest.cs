@@ -23,7 +23,7 @@ public class FileTransferTest
 
         await _app.Driver.ClickAsync("Tools");
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar,
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar,
             "the Tools menu to take the keyboard");
         await _app.OpenSubmenuAsync("Network");
         for (int attempt = 0; attempt < 100
@@ -41,7 +41,7 @@ public class FileTransferTest
         await _app.WaitForTextAsync("File transfer");
         await _app.Driver.ClickAsync("File transfer");
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is Core.Dialogs.FileTransfer.FileTransferDialog,
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog,
             "the file transfer dialog to open from Tools");
         await _app.WaitForTextAsync(SandboxServices.FileShareStub.Address);
 

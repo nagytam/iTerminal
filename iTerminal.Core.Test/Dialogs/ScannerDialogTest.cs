@@ -1,6 +1,6 @@
+using iTerminal.Presentation.Dialogs.Scanning;
+using iTerminal.Application.Services.Scanning;
 using iConsole.Interfaces;
-using iTerminal.Core.Dialogs.Scanning;
-using iTerminal.Core.Services.Scanning;
 using iTerminal.Core.Test.Helper;
 using Moq;
 using SkiaSharp;

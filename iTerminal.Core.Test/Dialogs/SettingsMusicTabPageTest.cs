@@ -1,3 +1,7 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services;
 using iConsole.Display;
 using iConsole.Services;
 using iTerminal.Core.Data;
@@ -65,7 +69,7 @@ public class SettingsMusicTabPageTest
         Assert.AreEqual(string.Empty, settings.Get(Settings.MusicFolder));
         Assert.AreEqual(
             ExpectedSystemDefaultMusicFolder(),
-            iTerminal.Core.Services.Music.MusicLibraryService.ResolveMusicFolder(settings));
+            iTerminal.Infrastructure.Services.Music.MusicLibraryService.ResolveMusicFolder(settings));
     }
 
     [Timeout(60_000)]

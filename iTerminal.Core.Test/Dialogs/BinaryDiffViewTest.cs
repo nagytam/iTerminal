@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Services.Compare;
+using iTerminal.Presentation.Dialogs;
 using System.Reflection;
 using iConsole.Data;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Compare;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs;

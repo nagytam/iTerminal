@@ -1,5 +1,6 @@
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Application.Services;
 using Moq;
-using iTerminal.Core.Model.Calendar;
 using iTerminal.Core.Services;
 
 namespace iTerminal.Core.Test.Model.Calendar;
@@ -15,7 +16,7 @@ public class MeetingTest
     public void TheHintForMissingPartsFollowsTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(Meeting).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

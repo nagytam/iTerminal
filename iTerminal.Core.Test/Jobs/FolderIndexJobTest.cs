@@ -1,5 +1,10 @@
-﻿using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
+﻿using iTerminal.Presentation.Model;
+using iTerminal.Domain.Model;
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Core.Test.Services.BackgroundStart;
 using iConsole.Data;
 using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;

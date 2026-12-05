@@ -1,3 +1,5 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.ContentModels;
 using System.IO.Compression;
 using iConsole.Data;
 using iConsole.Services;
@@ -89,7 +91,7 @@ public class ContentModelFileSystemArchiveTest
         var parent = model.Entries.First();
 
         Assert.AreEqual("..", parent.DisplayName);
-        Assert.IsTrue(iTerminal.Core.Commands.FocusedEntry.IsParentEntry(parent));
+        Assert.IsTrue(iTerminal.Presentation.Commands.FocusedEntry.IsParentEntry(parent));
     }
 
     [Timeout(60_000)]

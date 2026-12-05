@@ -1,5 +1,5 @@
+using iTerminal.Presentation.Helper;
 using iConsole.Localization;
-using iTerminal.Core.Helper;
 using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Dialogs;
@@ -8,7 +8,6 @@ using iConsole.Helper;
 using iConsole.Services;
 using iTerminal.Widgets.Model.Map;
 using iTerminal.Widgets.Services.Map;
-using iTerminal.Core.Services.Web;
 
 namespace iTerminal.Widgets.Dialogs.Map;
 

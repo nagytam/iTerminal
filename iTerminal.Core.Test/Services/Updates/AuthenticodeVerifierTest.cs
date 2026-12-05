@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Updates;
+
+using iTerminal.Application.Services.Updates;
 
 namespace iTerminal.Core.Test.Services.Updates;
 

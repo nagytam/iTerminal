@@ -13,7 +13,7 @@ public class AddToFavouritesCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.AddToFavouritesCommand);
+        var type = typeof(iTerminal.Presentation.Commands.AddToFavouritesCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class AddToFavouritesCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.AddToFavouritesCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.AddToFavouritesCommand");
     }
 }
 

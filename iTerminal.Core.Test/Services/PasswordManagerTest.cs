@@ -1,5 +1,8 @@
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Application.Services;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;

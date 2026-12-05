@@ -1,5 +1,5 @@
+using iTerminal.Presentation.Commands;
 using iTerminal.DevelopmentStudio.Dialogs;
-using iTerminal.Core.Commands;
 
 namespace iTerminal.DevelopmentStudio.Commands;
 

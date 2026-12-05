@@ -1,7 +1,7 @@
-using iTerminal.Core.Dialogs.Workspaces;
+using iTerminal.Domain.Model.Workspaces;
+using iTerminal.Presentation.Dialogs.Workspaces;
+using iTerminal.Infrastructure.Services.Workspaces;
 using iTerminal.Core.Test.Helper;
-using iTerminal.Core.Model.Workspaces;
-using iTerminal.Core.Services.Workspaces;
 using iTerminal.Core.Test.Services.Workspaces;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
@@ -327,7 +327,7 @@ public class WorkspaceManagerDialogTest
         await dialog.HandleKeyEventAsync(Key(ConsoleKey.V, 'v', control: true));
         await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
 
-        Assert.AreEqual(iTerminal.Core.Services.Workspaces.IWorkspaceService.MaxNameLength, service.GetAll().Single().Name.Length);
+        Assert.AreEqual(iTerminal.Application.Services.Workspaces.IWorkspaceService.MaxNameLength, service.GetAll().Single().Name.Length);
     }
 
     // The list starts after the border, the heading and the column header: three rows down, two columns in.

@@ -1,10 +1,14 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Commands.Drives;
+using iTerminal.Application.Services.Preview;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services;
+using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Commands.Drives;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Preview;
 using iTerminal.Core.Test.Helper;
 using Moq;
 
@@ -151,7 +155,7 @@ public class ContentModelPreviewTest
         var preview = new ContentModelPreview("RightPanel", new SettingsService(), Mock.Of<IContentModelService>(), new FilePreviewService(), ImmediateGuard());
         preview.Entries.Add(new PreviewLineEntry("text"));
 
-        Assert.IsNull(iTerminal.Core.Commands.FocusedEntry.ActionableUrl(preview));
+        Assert.IsNull(iTerminal.Presentation.Commands.FocusedEntry.ActionableUrl(preview));
         Assert.IsTrue(preview.IsReadOnly);
     }
 

@@ -1,7 +1,8 @@
+using iTerminal.Infrastructure.Services.Watch;
+using iTerminal.Domain.Model.Watch;
+using iTerminal.Application.Services;
 using System.Text.Json;
-using iTerminal.Core.Model.Watch;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Watch;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Watch;

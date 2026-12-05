@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Dialogs.Git;
+using iTerminal.Domain.Model.Git;
+using iTerminal.Application.Services.Git;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
@@ -5,8 +8,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs.Git;
-using iTerminal.Core.Model.Git;
-using iTerminal.Core.Services.Git;
 using Moq;
 
 namespace iTerminal.Core.Test.Dialogs.Git;
@@ -717,7 +718,7 @@ public class GitClientDialogTest
     public async Task TheActionMessagesFollowTheChosenLanguage(char character, ConsoleKey consoleKey, string expected)
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(GitClientDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var gitService = new RecordingGitService { Status = StatusWith(unstaged: [Modified("src/Foo.cs")]) };
@@ -734,7 +735,7 @@ public class GitClientDialogTest
     public async Task TheSectionHeadingsAndTheCommitPromptFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(GitClientDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var gitService = new RecordingGitService { Status = StatusWith(unstaged: [Modified("src/Foo.cs")], staged: [Modified("src/Bar.cs")]) };
@@ -753,7 +754,7 @@ public class GitClientDialogTest
     public async Task TheFooterHintsAndTheHelpFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(GitClientDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var gitService = new RecordingGitService { Status = StatusWith(unstaged: [Modified("a.cs")]) };

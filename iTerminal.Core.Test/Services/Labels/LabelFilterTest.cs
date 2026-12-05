@@ -1,5 +1,6 @@
+using iTerminal.Presentation.Services.Labels;
+using iTerminal.Application.Services.Labels;
 using iConsole.Data;
-using iTerminal.Core.Services.Labels;
 using iTerminal.Core.Test.Helper;
 using Moq;
 

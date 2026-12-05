@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Encryption;
 using System.Buffers.Binary;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Encryption;
 
 namespace iTerminal.Core.Test.Services.Encryption;
 

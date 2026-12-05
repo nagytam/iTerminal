@@ -1,7 +1,10 @@
-using iTerminal.Core.AI;
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.AI;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Application.AI;
 using iTerminal.Core.Jobs;
-using iTerminal.Core.Services.BackgroundStart;
-using iTerminal.Core.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Services.BackgroundStart;
 using Moq;
 using System.Net;

@@ -1,7 +1,9 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Test.Core;
-using iTerminal.Core.AI;
 using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Dialogs;
 using Microsoft.Extensions.Options;
@@ -311,7 +313,7 @@ public class AiPromptBarTest
     [TestMethod]
     public void ModelInfoIsCtrlF2NotAnAltLetterThePanelWouldTake()
     {
-        var command = new iTerminal.Core.Commands.AiModelDialogCommand(null!);
+        var command = new iTerminal.Presentation.Commands.AiModelDialogCommand(null!);
 
         Assert.AreEqual(ConsoleKey.F2, command.Key!.ConsoleKey);
         Assert.IsTrue(command.Key.Control);

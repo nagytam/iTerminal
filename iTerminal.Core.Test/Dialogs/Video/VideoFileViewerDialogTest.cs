@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Dialogs.Video;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
 using iConsole.Test.Core.Video;
 using iConsole.Media.Video;
 using Moq;
@@ -96,7 +96,7 @@ public class VideoFileViewerDialogTest
     public async Task TheTransportButtonsFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(VideoFileViewerDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var dialog = CreateDialog();
@@ -125,7 +125,7 @@ public class VideoFileViewerDialogTest
         foreach (string code in new[] { "de", "fr", "es", "it", "hu" })
         {
             iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-                new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(VideoFileViewerDialog).Assembly))]);
+                new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
             Assert.IsTrue(localizer.SetLanguage(code));
             using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

@@ -1,11 +1,13 @@
+using iTerminal.Presentation.Hosting;
+using iTerminal.Presentation.AI;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Extensions;
+using iTerminal.Application.AI;
+using iTerminal.Presentation.Factories;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using iTerminal.Core.AI;
-using iTerminal.Core.Application;
 using iTerminal.Core.Data;
-using iTerminal.Core.Extensions;
-using iTerminal.Core.Factories;
-using iTerminal.Core.Services.RuntimeDependencies;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 

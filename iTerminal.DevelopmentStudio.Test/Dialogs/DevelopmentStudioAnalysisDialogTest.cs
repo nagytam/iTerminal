@@ -1,5 +1,3 @@
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Dotnet;
 using iTerminal.DevelopmentStudio.Workloads;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Dialogs;

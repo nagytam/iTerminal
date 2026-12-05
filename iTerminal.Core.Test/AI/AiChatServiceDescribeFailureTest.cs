@@ -1,4 +1,4 @@
-using iTerminal.Core.AI;
+using iTerminal.Presentation.AI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace iTerminal.Core.Test.AI;

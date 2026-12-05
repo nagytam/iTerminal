@@ -81,7 +81,7 @@ public class StartupTest
     [TestMethod]
     public void TheLeftPanelHasTheKeyboard()
     {
-        Assert.AreEqual(Core.Services.ContentModelService.Left, _app.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Left, _app.ContentModels.FocusedPanel);
         Assert.AreEqual("..", _app.FocusedModel!.FilteredEntries[0].DisplayName.Trim());
     }
 

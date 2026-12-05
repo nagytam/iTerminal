@@ -1,3 +1,8 @@
+using iTerminal.Presentation.Services.Compare;
+using iTerminal.Presentation.Services;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Helper;
@@ -5,7 +10,6 @@ using iConsole.Interfaces;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Compare;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;

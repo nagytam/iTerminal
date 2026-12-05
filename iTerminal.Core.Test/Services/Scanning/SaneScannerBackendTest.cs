@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Scanning;
-using iTerminal.Core.Services.Scanning.Sane;
+using iTerminal.Infrastructure.Services.Scanning.Sane;
+using iTerminal.Application.Services.Scanning;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Test.Services.Scanning;

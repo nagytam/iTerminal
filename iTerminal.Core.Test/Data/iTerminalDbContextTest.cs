@@ -1,3 +1,5 @@
+using iTerminal.Infrastructure.Data;
+using iTerminal.Domain.Data;
 using iTerminal.Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

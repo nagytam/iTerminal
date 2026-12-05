@@ -1,3 +1,4 @@
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

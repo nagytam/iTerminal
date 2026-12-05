@@ -1,9 +1,12 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Links;
 using iConsole.Data;
 using iConsole.Helper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Links;
 using iTerminal.Core.Tasks;
 using System.Diagnostics;
 
@@ -179,9 +182,9 @@ public class LinkServiceTest
     {
         var target = PathOf("left", "report.pdf");
 
-        Assert.AreEqual(PathOf("right", "report.pdf"), iTerminal.Core.Dialogs.CreateLinkDialog.DefaultLinkPath(target, PathOf("right") + Path.DirectorySeparatorChar));
-        Assert.AreEqual(PathOf("left", "report - link.pdf"), iTerminal.Core.Dialogs.CreateLinkDialog.DefaultLinkPath(target, PathOf("left")));
-        Assert.AreEqual(PathOf("left", "report - link.pdf"), iTerminal.Core.Dialogs.CreateLinkDialog.DefaultLinkPath(target, null));
+        Assert.AreEqual(PathOf("right", "report.pdf"), iTerminal.Presentation.Dialogs.CreateLinkDialog.DefaultLinkPath(target, PathOf("right") + Path.DirectorySeparatorChar));
+        Assert.AreEqual(PathOf("left", "report - link.pdf"), iTerminal.Presentation.Dialogs.CreateLinkDialog.DefaultLinkPath(target, PathOf("left")));
+        Assert.AreEqual(PathOf("left", "report - link.pdf"), iTerminal.Presentation.Dialogs.CreateLinkDialog.DefaultLinkPath(target, null));
     }
     #endregion
 

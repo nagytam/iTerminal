@@ -1,7 +1,11 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Presentation.Services;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Archives;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Archives;
 using iTerminal.Core.Tasks;
 using iTerminal.Core.Test.Helper;
 

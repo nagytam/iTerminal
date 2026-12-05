@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Test;

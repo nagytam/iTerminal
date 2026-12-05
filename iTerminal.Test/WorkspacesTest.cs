@@ -15,7 +15,7 @@ public class WorkspacesTest
     private async Task OpenManagerAsync()
     {
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+F2"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.Workspaces.WorkspaceManagerDialog, "the workspace manager to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Workspaces.WorkspaceManagerDialog, "the workspace manager to open");
     }
 
     [Timeout(120_000)]

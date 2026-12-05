@@ -20,7 +20,7 @@ public class WeatherDialogTest
     {
         await _app.Driver.ClickAsync("Tools");
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar,
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar,
             "the Tools menu to take the keyboard");
         await _app.OpenSubmenuAsync("Office");
         // The entry is in the Office submenu, below the menu bar row; the bar's own weather indicator is on row 0 and does not count.

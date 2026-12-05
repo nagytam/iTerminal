@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Commands;
 using iTerminal.Core.Services;
 using iConsole.Data;
 using iTerminal.Core.Commands;
@@ -59,7 +60,7 @@ public class HotKeyCollisionTest
     {
         Assert.IsFalse(IsMenuHotKey(new UnitConverterDialogCommand(null!).Key), "Ctrl+E is the Edit menu's");
         Assert.IsFalse(IsMenuHotKey(new NetworkBrowserDialogCommand(null!).Key), "Ctrl+N is the Navigate menu's");
-        Assert.IsFalse(IsMenuHotKey(new iTerminal.Core.Commands.Listing.ToggleListingModeCommand(Mock.Of<iConsole.Interfaces.IContentModelService>(), null!).Key),
+        Assert.IsFalse(IsMenuHotKey(new iTerminal.Presentation.Commands.Listing.ToggleListingModeCommand(Mock.Of<iConsole.Interfaces.IContentModelService>(), null!).Key),
             "Ctrl+T is the Tools menu's");
     }
 
@@ -71,7 +72,7 @@ public class HotKeyCollisionTest
     public void GitSyncAndTheCalendarHaveDifferentChords()
     {
         var sync = new GitSyncCommand(
-            new iTerminal.Core.Dialogs.Git.GitSyncDialog(Mock.Of<iTerminal.Core.Services.Git.IGitService>(), Mock.Of<iConsole.Interfaces.IContentModelService>(), Mock.Of<iConsole.Services.IThemeService>()),
+            new iTerminal.Presentation.Dialogs.Git.GitSyncDialog(Mock.Of<iTerminal.Application.Services.Git.IGitService>(), Mock.Of<iConsole.Interfaces.IContentModelService>(), Mock.Of<iConsole.Services.IThemeService>()),
             Mock.Of<iConsole.Interfaces.IContentModelService>());
         var calendar = new CalendarDialogCommand(null!);
 
@@ -104,11 +105,11 @@ public class HotKeyCollisionTest
     public void AddEvidenceAndThePasswordManagerHaveDifferentChords()
     {
         var passwords = new PasswordManagerDialogCommand(null!);
-        var addEvidence = new iTerminal.Core.Commands.Evidence.AddEvidenceCommand(
+        var addEvidence = new iTerminal.Presentation.Commands.Evidence.AddEvidenceCommand(
             Mock.Of<iConsole.Interfaces.IContentModelService>(),
-            Mock.Of<iTerminal.Core.Services.Evidence.IEvidenceNotebookService>(),
+            Mock.Of<iTerminal.Application.Services.Evidence.IEvidenceNotebookService>(),
             Mock.Of<iConsole.Services.IPromptService>(),
-            Mock.Of<iTerminal.Core.Services.ISettingsService>(),
+            Mock.Of<iTerminal.Application.Services.ISettingsService>(),
             Mock.Of<iConsole.Services.ITextClipboardService>(),
             Mock.Of<iConsole.Media.Speech.IMicrophoneCaptureFactory>(),
             null!);

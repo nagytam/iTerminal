@@ -1,3 +1,5 @@
+using iTerminal.Application.Services.Shell;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services.Shell;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

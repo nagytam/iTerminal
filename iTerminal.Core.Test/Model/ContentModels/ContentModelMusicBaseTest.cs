@@ -1,9 +1,10 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Services.Music;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

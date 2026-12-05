@@ -1,3 +1,9 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Commands.Music;
+using iTerminal.Infrastructure.Services.Music;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -5,7 +11,6 @@ using iConsole.Tasks;
 using iTerminal.Core.Commands.Music;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iTerminal.Core.Test.Services.Music;
 using Moq;
 

@@ -1,5 +1,6 @@
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Data;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model.ContentModels;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

@@ -1,10 +1,11 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.FileAssociations;
 using System.Resources;
 using iConsole.Controls;
 using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.FileAssociations;
 using Moq;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -58,8 +59,8 @@ public class FileAssociationDialogTest
     public async Task PlaceholderHintIsLocalized_AndKeepsCommandTokens()
     {
         Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager(
-            "iTerminal.Core.Localization.Resources.AppStrings",
-            typeof(FileAssociationDialog).Assembly))]);
+            "iTerminal.Application.Localization.Resources.AppStrings",
+            typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         (string Code, string Hint)[] translations =
         [
             ("en", "%f file  %d folder  %n name — without %f the file goes last"),

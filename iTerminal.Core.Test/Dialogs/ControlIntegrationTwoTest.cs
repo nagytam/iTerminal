@@ -1,9 +1,11 @@
+using iTerminal.Presentation.Dialogs.PasswordManager;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Music;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.PasswordManager;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -34,7 +36,7 @@ public class ControlIntegrationTwoTest
     [TestMethod]
     public async Task PasswordManager_EditFormRatesThePasswordBeingTyped()
     {
-        var manager = new iTerminal.Core.Services.PasswordManager(NewDirectory() + ".sqlite", NewDirectory());
+        var manager = new iTerminal.Infrastructure.Services.PasswordManager(NewDirectory() + ".sqlite", NewDirectory());
         manager.Unlock();
         var dialog = new PasswordManagerDialog(manager, TestTheme());
         await ShowAsync(dialog);

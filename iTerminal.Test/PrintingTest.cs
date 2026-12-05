@@ -1,5 +1,6 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Printing;
+
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Printing;
 
 namespace iTerminal.Test;
 

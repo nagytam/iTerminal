@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.SystemInfo;
 using System.Resources;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
@@ -226,7 +228,7 @@ public class SystemInfoDialogTest
         var localizer = new iConsole.Localization.Localizer(
         [
             new ResourceLocalizationSource(new ResourceManager("iConsole.Localization.Resources.Strings", typeof(iConsole.Localization.Localizer).Assembly)),
-            new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(SystemInfoDialog).Assembly)),
+            new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(code), code);
         return localizer;

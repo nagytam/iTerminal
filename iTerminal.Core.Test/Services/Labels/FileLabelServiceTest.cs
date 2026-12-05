@@ -1,5 +1,7 @@
+using iTerminal.Infrastructure.Services.Labels;
+using iTerminal.Application.Services.Labels;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
-using iTerminal.Core.Services.Labels;
 using Microsoft.EntityFrameworkCore;
 
 namespace iTerminal.Core.Test.Services.Labels;

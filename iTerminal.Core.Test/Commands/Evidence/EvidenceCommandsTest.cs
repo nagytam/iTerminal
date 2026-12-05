@@ -1,10 +1,11 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Commands.Evidence;
+using iTerminal.Application.Services.Evidence;
 using iConsole.Media.Speech;
 using iConsole.Prompts;
 using iConsole.Services;
-using iTerminal.Core.Commands.Evidence;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Evidence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

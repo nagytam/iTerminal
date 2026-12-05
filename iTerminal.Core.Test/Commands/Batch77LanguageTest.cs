@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.RuntimeDependencies;
 using System.Resources;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Commands;
 
@@ -32,7 +33,7 @@ public class Batch77LanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(DeleteDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);

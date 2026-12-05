@@ -1,4 +1,5 @@
-﻿using iTerminal.Core.Services;
+﻿using iTerminal.Infrastructure.Services;
+using iTerminal.Core.Services;
 using Moq;
 using Serilog;
 

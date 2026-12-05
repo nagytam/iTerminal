@@ -1,6 +1,6 @@
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services;
 using iConsole.Localization;
-using iTerminal.Core.Data;
-using iTerminal.Core.Services;
 
 namespace iTerminal.Test;
 
@@ -19,7 +19,7 @@ public class LanguageTest
     private async Task OpenSelectorAsync()
     {
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.LanguageDialog, "the language dialog to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.LanguageDialog, "the language dialog to open");
     }
 
     [Timeout(120_000)]

@@ -1,4 +1,3 @@
-using iTerminal.Core.Services;
 namespace iTerminal.Test;
 
 /// <summary>Moving around the file panels with the keyboard, through the real key routing.</summary>
@@ -107,7 +106,7 @@ public class PanelNavigationTest
     {
         await _app.PressAsync("Tab");
 
-        Assert.AreEqual(Core.Services.ContentModelService.Right, _app.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Right, _app.ContentModels.FocusedPanel);
         await _app.SelectEntryAsync("right_only.txt");
         Assert.AreEqual("right_only.txt", _app.FocusedEntryName, "the arrows now move the right panel's cursor");
     }
@@ -123,7 +122,7 @@ public class PanelNavigationTest
         for (var presses = 1; presses <= 6; presses++)
         {
             await _app.PressAsync("Tab");
-            if (presses > 1 && _app.ContentModels.FocusedPanel == Core.Services.ContentModelService.Left)
+            if (presses > 1 && _app.ContentModels.FocusedPanel == iTerminal.Presentation.Services.ContentModelService.Left)
             {
                 return;
             }
@@ -137,11 +136,11 @@ public class PanelNavigationTest
     public async Task ShiftTabGoesBackToThePanelBefore()
     {
         await _app.PressAsync("Tab");
-        Assert.AreEqual(Core.Services.ContentModelService.Right, _app.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Right, _app.ContentModels.FocusedPanel);
 
         await _app.PressAsync("Shift+Tab");
 
-        Assert.AreEqual(Core.Services.ContentModelService.Left, _app.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Left, _app.ContentModels.FocusedPanel);
     }
 
     [Timeout(120_000)]
@@ -229,10 +228,10 @@ public class PanelNavigationTest
     public async Task CtrlShiftSShowsAndHidesHiddenFilesInBothPanels()
     {
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+S"));
-        await _app.WaitUntilAsync(() => !_app.Driver.GetRequiredService<Core.Services.ISettingsService>().GetAsBool("Panels.ShowHidden", true).GetValueOrDefault(true),
+        await _app.WaitUntilAsync(() => !_app.Driver.GetRequiredService<iTerminal.Application.Services.ISettingsService>().GetAsBool("Panels.ShowHidden", true).GetValueOrDefault(true),
             "hidden files to be hidden");
         Assert.IsTrue(await _app.PressAsync("Ctrl+Shift+S"));
-        await _app.WaitUntilAsync(() => _app.Driver.GetRequiredService<Core.Services.ISettingsService>().GetAsBool("Panels.ShowHidden", true).GetValueOrDefault(true),
+        await _app.WaitUntilAsync(() => _app.Driver.GetRequiredService<iTerminal.Application.Services.ISettingsService>().GetAsBool("Panels.ShowHidden", true).GetValueOrDefault(true),
             "hidden files to be shown again");
     }
 }

@@ -1,11 +1,13 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Application.Speech;
+using iTerminal.Application.AI;
 using System.Text.RegularExpressions;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Test.Core;
-using iTerminal.Core.AI;
 using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Speech;
 using Microsoft.Extensions.Options;
 using Moq;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
@@ -251,7 +253,7 @@ public class AiPromptBarVoiceTest
         Assert.IsNotNull(root, "the repository root was not found");
         var chord = new Regex(@"ConsoleKey\.F1\s*,\s*false\s*,\s*true\s*,\s*false\s*\)");
         List<string> binders = [];
-        foreach (string folder in new[] { "iTerminal.Core", "iConsole" })
+        foreach (string folder in new[] { "iTerminal.Application", "iTerminal.Domain", "iTerminal.Infrastructure", "iTerminal.Presentation", "iTerminal.Composition", "iConsole" })
         {
             foreach (string file in Directory.EnumerateFiles(Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories))
             {

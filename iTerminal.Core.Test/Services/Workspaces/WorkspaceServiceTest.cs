@@ -1,7 +1,9 @@
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services.Workspaces;
+using iTerminal.Domain.Model.Workspaces;
+using iTerminal.Application.Services.Workspaces;
 using iTerminal.Core.Data;
 using iTerminal.Core.Test.Helper;
-using iTerminal.Core.Model.Workspaces;
-using iTerminal.Core.Services.Workspaces;
 
 namespace iTerminal.Core.Test.Services.Workspaces;
 

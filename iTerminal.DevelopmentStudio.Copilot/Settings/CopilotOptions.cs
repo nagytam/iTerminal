@@ -1,4 +1,4 @@
-using iTerminal.Core.Services;
+using iTerminal.Application.Services;
 using iTerminal.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.DevelopmentStudio.Services;
 

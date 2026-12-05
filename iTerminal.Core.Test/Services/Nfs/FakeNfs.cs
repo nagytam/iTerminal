@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Nfs;
 
+using iTerminal.Application.Services.Nfs;
 namespace iTerminal.Core.Test.Services.Nfs;
+
 
 /// <summary>An in-memory NFS export: folders, files and what was asked of them. Nothing here reaches a server.</summary>
 internal sealed class FakeNfsMount : INfsMount

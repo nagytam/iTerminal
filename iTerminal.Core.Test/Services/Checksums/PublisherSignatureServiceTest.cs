@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Checksums;
-using iTerminal.Core.Services.Processes;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Checksums;
 using iTerminal.Core.Test.Helper;
 using Moq;
 using System.Security.Cryptography;

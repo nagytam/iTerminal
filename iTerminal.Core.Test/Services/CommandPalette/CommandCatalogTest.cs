@@ -1,7 +1,7 @@
-﻿using iConsole.Commands;
+﻿using iTerminal.Application.Services.CommandPalette;
+using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Data;
-using iTerminal.Core.Services.CommandPalette;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Services.CommandPalette;

@@ -1,5 +1,6 @@
+using iTerminal.Infrastructure.Services.Scanning;
+using iTerminal.Application.Services.Scanning;
 using System.Buffers.Binary;
-using iTerminal.Core.Services.Scanning;
 using SkiaSharp;
 
 namespace iTerminal.Core.Test.Services.Scanning;

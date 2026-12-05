@@ -1,7 +1,7 @@
+using iTerminal.Presentation.Helper;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Tasks;
-using iTerminal.Core.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

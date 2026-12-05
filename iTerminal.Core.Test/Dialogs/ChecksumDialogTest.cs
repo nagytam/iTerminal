@@ -1,10 +1,11 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Checksums;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Checksums;
 using Moq;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -58,7 +59,7 @@ public class ChecksumDialogTest
             service.Setup(s => s.ComputeAsync(It.IsAny<Url>(), It.IsAny<IFileSystem>(), It.IsAny<IProgress<long>?>(), It.IsAny<CancellationToken>())).ReturnsAsync(result!);
         }
 
-        ChecksumDialog dialog = new(service.Object, Mock.Of<iTerminal.Core.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Core.Services.IPasswordManager>(), Mock.Of<iTerminal.Core.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme(), signatures);
+        ChecksumDialog dialog = new(service.Object, Mock.Of<iTerminal.Application.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Application.Services.IPasswordManager>(), Mock.Of<iTerminal.Application.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme(), signatures);
         dialog.Load(new Url(path), Mock.Of<IFileSystem>());
         Control root = await ShowAsync(dialog, screen);
         await dialog.ComputeTask;
@@ -170,7 +171,7 @@ public class ChecksumDialogTest
         service.Setup(s => s.ComputeAsync(It.IsAny<Url>(), It.IsAny<IFileSystem>(), It.IsAny<IProgress<long>?>(), It.IsAny<CancellationToken>())).Returns(never.Task);
         string path = Path.Combine(_folder, "slow.bin");
         File.WriteAllText(path, "x");
-        ChecksumDialog dialog = new(service.Object, Mock.Of<iTerminal.Core.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Core.Services.IPasswordManager>(), Mock.Of<iTerminal.Core.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme());
+        ChecksumDialog dialog = new(service.Object, Mock.Of<iTerminal.Application.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Application.Services.IPasswordManager>(), Mock.Of<iTerminal.Application.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme());
         dialog.Load(new Url(path), Mock.Of<IFileSystem>());
         Control root = await ShowAsync(dialog);
 

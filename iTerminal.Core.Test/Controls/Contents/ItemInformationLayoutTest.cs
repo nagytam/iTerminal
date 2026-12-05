@@ -1,8 +1,10 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Tasks;
 using iConsole.Test.Core;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
 using Moq;

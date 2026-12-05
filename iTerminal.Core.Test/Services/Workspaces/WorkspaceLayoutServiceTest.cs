@@ -1,10 +1,13 @@
+using iTerminal.Presentation.Services;
+using iTerminal.Domain.Model.Workspaces;
+using iTerminal.Domain.Model;
+using iTerminal.Presentation.Services.Workspaces;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Model;
-using iTerminal.Core.Model.Workspaces;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Workspaces;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Workspaces;

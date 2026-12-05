@@ -1,12 +1,17 @@
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Inputs;
 using iConsole.Screens;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
@@ -78,11 +83,11 @@ public class DriveSelectorHotKeyRoutingTest
         var driveInfoModel = new DriveInfoModel();
         var folderIndexModel = new FolderIndexModel();
 
-        var hotKeys = new iTerminal.Core.Controls.StatusBar.HotKeys(
+        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(
             null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             contentModelService, folderHistory, driveInfoModel, folderIndexModel, Mock.Of<IBeepService>(), new DateTimeProviderService(),
             settingsService, frequentGuard.Object, themeService, Mock.Of<INetworkDiscoveryService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyNetworkProfiles(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), EmptyPasswordSafe());
-        var statusBar = new iTerminal.Core.Controls.StatusBar.TerminalStatusBar(
+        var statusBar = new iTerminal.Presentation.Controls.StatusBar.TerminalStatusBar(
             new iConsole.Controls.PopUpWindows.DatePopUpWindow(themeService), hotKeys, themeService);
 
         var screen = new Screen(NullConsoleDriver.Instance, themeService) { ViewSize = new Size(120, 40) };
@@ -152,7 +157,7 @@ public class DriveSelectorHotKeyRoutingTest
     private static IPasswordManager EmptyPasswordSafe()
     {
         var passwords = new Mock<IPasswordManager>();
-        passwords.Setup(p => p.List()).Returns(new List<iTerminal.Core.Model.Passwords.PasswordEntry>());
+        passwords.Setup(p => p.List()).Returns(new List<iTerminal.Domain.Model.Passwords.PasswordEntry>());
         return passwords.Object;
     }
 }

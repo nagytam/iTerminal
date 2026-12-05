@@ -1,4 +1,4 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Test;
@@ -18,8 +18,8 @@ public class ClipboardAndDriveActionsTest
     [TestCleanup]
     public async Task StopAsync() => await (_app?.DisposeAsync() ?? ValueTask.CompletedTask);
 
-    private Core.Services.Clipboard.IFileClipboardService Clipboard =>
-        _app.Driver.GetRequiredService<Core.Services.Clipboard.IFileClipboardService>();
+    private iTerminal.Application.Services.Clipboard.IFileClipboardService Clipboard =>
+        _app.Driver.GetRequiredService<iTerminal.Application.Services.Clipboard.IFileClipboardService>();
 
     private SandboxServices.DriveActions Drives => _app.Driver.GetRequiredService<SandboxServices.DriveActions>();
 

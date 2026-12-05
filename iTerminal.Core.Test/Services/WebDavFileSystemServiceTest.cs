@@ -1,3 +1,4 @@
+using iTerminal.Infrastructure.Services;
 using System.Net;
 using System.Text;
 using iConsole.Data;

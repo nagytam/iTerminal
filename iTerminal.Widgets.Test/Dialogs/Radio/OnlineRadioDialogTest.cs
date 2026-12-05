@@ -1,8 +1,9 @@
-using iTerminal.Core.Data.Music;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
+using iTerminal.Application.Services;
 using iTerminal.Widgets.Dialogs.Radio;
 using iTerminal.Widgets.Model.Radio;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

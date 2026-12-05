@@ -1,3 +1,4 @@
+using iTerminal.Domain.Model.Network;
 using iTerminal.Core.Model.Network;
 
 namespace iTerminal.Core.Model.Network.Test;

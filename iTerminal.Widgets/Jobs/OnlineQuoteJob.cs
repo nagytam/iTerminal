@@ -1,9 +1,10 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Widgets.Services;
-using iTerminal.Core.Jobs;
 ﻿using iConsole.Jobs;
-using iTerminal.Core.Data;
-using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
 using Microsoft.Playwright;
 using System.Globalization;
 #pragma warning disable S1075 // iTerminal's own URLs (not file-system paths) use '/' on every platform.

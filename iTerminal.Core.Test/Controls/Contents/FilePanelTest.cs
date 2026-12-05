@@ -1,9 +1,15 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Presentation.Commands;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
 using iTerminal.Core.Tasks;
@@ -28,7 +34,7 @@ public class FilePanelTest
     private sealed class TestContentBrowser(IThemeService themeService) : ContentBrowser(
         name: "TestBrowser",
         contentModelService: Mock.Of<IContentModelService>(),
-        terminalModel: new Mock<iTerminal.Core.Model.TerminalModel>(
+        terminalModel: new Mock<iTerminal.Presentation.Model.TerminalModel>(
             MockBehavior.Loose,
             Mock.Of<iConsole.Tasks.TaskManager>(),
             Mock.Of<IContentModelService>(), null).Object,
@@ -411,7 +417,7 @@ public class FilePanelTest
                 .Callback<string, Url>((_, url) => navigatedUrl = url)
                 .Returns(Task.CompletedTask);
 
-            var terminalModel = new Mock<iTerminal.Core.Model.TerminalModel>(
+            var terminalModel = new Mock<iTerminal.Presentation.Model.TerminalModel>(
                 MockBehavior.Loose,
                 Mock.Of<iConsole.Tasks.TaskManager>(),
                 Mock.Of<IContentModelService>(), null).Object;

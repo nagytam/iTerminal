@@ -1,10 +1,12 @@
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model.Network;
 using System.Net;
 using iConsole.Data;
 using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Network;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
 using Moq;
 

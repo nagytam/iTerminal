@@ -1,8 +1,8 @@
+using iTerminal.Application.Services.Dotnet;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using iConsole.Localization;
-using iTerminal.Core.Services.Dotnet;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;

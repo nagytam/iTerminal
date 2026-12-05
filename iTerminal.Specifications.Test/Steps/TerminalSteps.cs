@@ -57,13 +57,13 @@ public sealed class TerminalSteps
     [When("I move the cursor to {string} in the right panel")]
     public async Task WhenIMoveTheCursorToInTheRightPanel(string name)
     {
-        Assert.AreEqual(Core.Services.ContentModelService.Right, App.ContentModels.FocusedPanel, "the right panel has the keyboard");
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Right, App.ContentModels.FocusedPanel, "the right panel has the keyboard");
         await App.SelectEntryAsync(name);
     }
 
     [Then("the right panel has the keyboard")]
     public void ThenTheRightPanelHasTheKeyboard() =>
-        Assert.AreEqual(Core.Services.ContentModelService.Right, App.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Right, App.ContentModels.FocusedPanel);
 
     [Then("the screen shows {string}")]
     public async Task ThenTheScreenShows(string text) =>
@@ -139,7 +139,7 @@ public sealed class TerminalSteps
 
     [Then("the left panel has the keyboard")]
     public void ThenTheLeftPanelHasTheKeyboard() =>
-        Assert.AreEqual(Core.Services.ContentModelService.Left, App.ContentModels.FocusedPanel);
+        Assert.AreEqual(iTerminal.Presentation.Services.ContentModelService.Left, App.ContentModels.FocusedPanel);
 
     [Then("the cursor is on {string}")]
     public async Task ThenTheCursorIsOn(string name)

@@ -1,4 +1,4 @@
-using iTerminal.Core.Services.Wipe;
+using iTerminal.Application.Services.Wipe;
 using System.Diagnostics;
 
 namespace iTerminal.Core.Test.Services.Wipe;

@@ -1,12 +1,13 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Presentation.Dialogs.Torrents;
+using iTerminal.Application.Services.Torrents;
 using System.Resources;
 using System.Text.RegularExpressions;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Torrents;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Torrents;
 using iTerminal.Core.Tasks;
 using Moq;
 
@@ -43,7 +44,7 @@ public class TransferAndTorrentLanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new ResourceManager("iConsole.Localization.Resources.Strings", typeof(iConsole.Localization.Localizer).Assembly)),
-            new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(TorrentManagerDialog).Assembly)),
+            new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(code), code);
         return localizer;

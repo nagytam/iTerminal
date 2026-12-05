@@ -1,7 +1,7 @@
+using iTerminal.Presentation.Dialogs.Recipes;
+using iTerminal.Domain.Model.Recipes;
+using iTerminal.Application.Services.Recipes;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Recipes;
-using iTerminal.Core.Model.Recipes;
-using iTerminal.Core.Services.Recipes;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

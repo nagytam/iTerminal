@@ -1,5 +1,5 @@
-using iTerminal.Core.Dialogs;
-﻿using iConsole.Localization;
+﻿using iTerminal.Presentation.Dialogs;
+using iConsole.Localization;
 using System.Globalization;
 using iConsole.Buffers;
 using iConsole.Controls.Charts;

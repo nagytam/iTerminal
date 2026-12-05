@@ -1,3 +1,5 @@
+using iTerminal.Infrastructure.Services.Shell;
+using iTerminal.Application.Services.Shell;
 using iTerminal.Core.Services.Shell;
 using Microsoft.Mxc.Sdk.V1;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

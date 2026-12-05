@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Data;
@@ -6,7 +7,6 @@ using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Prompts;
 using iConsole.Services;
-using iTerminal.Core.Dialogs;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;

@@ -13,7 +13,7 @@ public class ConnectRemoteShellCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.ConnectRemoteShellCommand);
+        var type = typeof(iTerminal.Presentation.Commands.ConnectRemoteShellCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class ConnectRemoteShellCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.ConnectRemoteShellCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.ConnectRemoteShellCommand");
     }
 }
 

@@ -1,9 +1,10 @@
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Updates;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.RuntimeDependencies;
-using iTerminal.Core.Services.Updates;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 

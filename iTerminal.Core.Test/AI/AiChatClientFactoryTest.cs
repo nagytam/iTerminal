@@ -1,9 +1,10 @@
+using iTerminal.Presentation.AI;
+using iTerminal.Infrastructure.AI;
+using iTerminal.Application.AI;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using iTerminal.Core.AI;
 using iConsole.Interfaces;
-using iTerminal.Core.Controls.Contents;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -102,7 +103,7 @@ public class AiChatClientFactoryTest
         Assert.AreEqual("AI is off (AI:Provider)", model.ModelInfo);
 
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(AiChatService).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

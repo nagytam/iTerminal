@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iTerminal.Core.Dialogs;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

@@ -1,3 +1,6 @@
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Obex;
+using iTerminal.Application.Services.Bluetooth;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services.Bluetooth;

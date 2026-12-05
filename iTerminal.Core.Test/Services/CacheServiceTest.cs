@@ -1,3 +1,6 @@
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
 using iTerminal.Core.Services;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +99,7 @@ public class CacheServiceTest
     {
         var cache = Cache();
 
-        await cache.SetCachedWeatherAsync(new iTerminal.Core.Data.WeatherInfo { LocationName = "Oslo", TemperatureC = -3 });
+        await cache.SetCachedWeatherAsync(new iTerminal.Domain.Data.WeatherInfo { LocationName = "Oslo", TemperatureC = -3 });
 
         var reading = await cache.GetCachedWeatherAsync();
         Assert.AreEqual("Oslo", reading!.LocationName);

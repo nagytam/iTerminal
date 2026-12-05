@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.Calculator;
+
+using iTerminal.Presentation.Model.Calculator;
 
 namespace iTerminal.Core.Test.Model.Calculator;
 

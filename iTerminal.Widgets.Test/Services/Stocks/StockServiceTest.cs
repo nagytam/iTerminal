@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using iTerminal.Core.Test.Helper;
 using iTerminal.Core.Services;
 using iTerminal.Widgets.Services.Stocks;

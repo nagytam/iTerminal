@@ -1,5 +1,6 @@
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Data;
 using System.Data.Common;
-using iTerminal.Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 

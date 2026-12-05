@@ -1,8 +1,9 @@
+using iTerminal.Infrastructure.Services.Sdk;
+using iTerminal.Application.Services.Sdk;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using iTerminal.Core.Services.Sdk;
 
 namespace iTerminal.Core.Test.Services.Sdk;
 

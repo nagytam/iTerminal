@@ -477,11 +477,11 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("readme.txt");
         await _app.PressAsync("Ctrl+F12");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.PropertiesDialog, "the properties");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.PropertiesDialog, "the properties");
 
         await _app.PressAsync("Ctrl+P");
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.AccessControlDialog, "the permissions");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.AccessControlDialog, "the permissions");
         await _app.WaitForTextAsync("SANDBOX\\Owner");
         await _app.WaitForTextAsync("Inheriting entries from the parent folder");
 
@@ -492,7 +492,7 @@ public class EditorViewerAndPermissionsTest
         await _app.WaitForTextAsync("Guests");
         await _app.WaitForTextAsync("Guests: Read.");
         await _app.PressAsync("Esc");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.PropertiesDialog, "back in the properties");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.PropertiesDialog, "back in the properties");
     }
 
     [Timeout(120_000)]

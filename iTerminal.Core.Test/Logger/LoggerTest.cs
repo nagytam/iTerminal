@@ -1,4 +1,4 @@
-using iTerminal.Core.Logger;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
 using Moq;
 using Serilog;
@@ -17,7 +17,7 @@ public class LoggerTest
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
 
-        var logger = new iTerminal.Core.Logger.Logger(settings.Object);
+        var logger = new iTerminal.Infrastructure.Logger.Logger(settings.Object);
         Assert.IsNotNull(logger);
     }
 
@@ -29,7 +29,7 @@ public class LoggerTest
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns(customLog);
 
-        var logger = new iTerminal.Core.Logger.Logger(settings.Object);
+        var logger = new iTerminal.Infrastructure.Logger.Logger(settings.Object);
         Assert.IsNotNull(logger);
         // Note: log file is held open by Serilog; we only verify the logger was constructed
     }
@@ -41,7 +41,7 @@ public class LoggerTest
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
 
-        _ = new iTerminal.Core.Logger.Logger(settings.Object);
+        _ = new iTerminal.Infrastructure.Logger.Logger(settings.Object);
 
         settings.Verify(s => s.Set(It.IsAny<string>(), It.IsAny<string>()), Times.AtLeastOnce);
     }
@@ -52,7 +52,7 @@ public class LoggerTest
     {
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
-        var logger = new iTerminal.Core.Logger.Logger(settings.Object);
+        var logger = new iTerminal.Infrastructure.Logger.Logger(settings.Object);
 
         var template = new MessageTemplateParser().Parse("Test message");
         var logEvent = new LogEvent(
@@ -73,7 +73,7 @@ public class LoggerTest
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
 
-        ILogger logger = new iTerminal.Core.Logger.Logger(settings.Object);
+        ILogger logger = new iTerminal.Infrastructure.Logger.Logger(settings.Object);
         Assert.IsInstanceOfType(logger, typeof(ILogger));
     }
 }

@@ -1,6 +1,3 @@
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Dotnet;
-using iTerminal.Core.Services.Sdk;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 

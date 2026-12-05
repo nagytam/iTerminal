@@ -1,8 +1,8 @@
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;

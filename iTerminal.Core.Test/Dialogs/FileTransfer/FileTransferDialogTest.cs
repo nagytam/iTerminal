@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Dialogs.FileTransfer;
+using iTerminal.Application.Services.Sharing;
 using System.Text;
 using iConsole.Data;
 using iConsole.Qr;
-using iTerminal.Core.Dialogs.FileTransfer;
-using iTerminal.Core.Services.Sharing;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

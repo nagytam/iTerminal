@@ -1,5 +1,6 @@
-using iTerminal.Core.Model.Git;
-using iTerminal.Core.Services.Git;
+
+using iTerminal.Infrastructure.Services.Git;
+using iTerminal.Domain.Model.Git;
 
 namespace iTerminal.Core.Test.Services.Git;
 

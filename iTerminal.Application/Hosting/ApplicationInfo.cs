@@ -1,0 +1,38 @@
+using System.Reflection;
+
+namespace iTerminal.Application.Hosting;
+
+/// <summary>The name and version the app shows: "iTerminal BETA 0.0.0.42".</summary>
+public static class ApplicationInfo
+{
+    public static string Version { get; } = ReadVersion();
+
+    public const string Name = "iTerminal BETA";
+
+    /// <summary>
+    /// The folder the app's own data folder goes under: <c>%APPDATA%</c> on Windows,
+    /// <c>$XDG_CONFIG_HOME</c> or <c>~/.config</c> elsewhere — created if it is not there. Asked for
+    /// without that, .NET answers with an <em>empty string</em> on a Linux account that has no
+    /// <c>~/.config</c> yet, and "iTerminal" under an empty string is a folder in whatever
+    /// directory the app was started from: the database, the vault keys and the playlists landed
+    /// in the user's working directory, a new set in every folder the app was run in.
+    /// </summary>
+    public static string UserDataRoot() =>
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+
+    public static string Title => $"{Name} {Version}";
+
+    private static string ReadVersion()
+    {
+        Assembly assembly = Assembly.GetEntryAssembly() ?? typeof(ApplicationInfo).Assembly;
+        string? informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(informational))
+        {
+            // The SDK appends "+<commit hash>" to the informational version.
+            int plus = informational.IndexOf('+');
+            return plus >= 0 ? informational[..plus] : informational;
+        }
+
+        return assembly.GetName().Version?.ToString() ?? "0.0.0.0";
+    }
+}

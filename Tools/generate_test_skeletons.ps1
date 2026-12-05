@@ -6,7 +6,10 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $solutionRoot = Resolve-Path "$root\..\"
 
 $projects = @{
-    'iTerminal.Core' = 'iTerminal.Core.Test'
+    'iTerminal.Domain' = 'iTerminal.Core.Test'
+    'iTerminal.Application' = 'iTerminal.Core.Test'
+    'iTerminal.Infrastructure' = 'iTerminal.Core.Test'
+    'iTerminal.Presentation' = 'iTerminal.Core.Test'
     'iConsole' = 'iConsole.Test'
     'iConsole.Inputs' = 'iConsole.Test.Core'
 }

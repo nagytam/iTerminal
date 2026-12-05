@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -150,12 +152,12 @@ public class TransferDialogTest
     public async Task VerifyAfterCopy_IsReadFromTheSettingEachTimeTheDialogOpens()
     {
         var settings = new Mock<ISettingsService>();
-        settings.Setup(s => s.GetAsBool(iTerminal.Core.Data.Settings.TransferVerifyAfterCopy, It.IsAny<bool?>())).Returns(true);
+        settings.Setup(s => s.GetAsBool(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, It.IsAny<bool?>())).Returns(true);
         var dialog = CopyWith(settings);
         await ShowAsync(dialog);
         Assert.IsTrue(dialog.VerifyAfterCopy);
 
-        settings.Setup(s => s.GetAsBool(iTerminal.Core.Data.Settings.TransferVerifyAfterCopy, It.IsAny<bool?>())).Returns(false);
+        settings.Setup(s => s.GetAsBool(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, It.IsAny<bool?>())).Returns(false);
         await dialog.OnInitializeAsync();
         Assert.IsFalse(dialog.VerifyAfterCopy, "the dialog is created once; the setting is read when it opens");
     }
@@ -171,8 +173,8 @@ public class TransferDialogTest
         dialog.VerifyAfterCopy = true;
         dialog.RememberVerifyChoice();
 
-        settings.Verify(s => s.Set(iTerminal.Core.Data.Settings.TransferVerifyAfterCopy, "True"), Times.Once);
-        Assert.IsFalse(iTerminal.Core.Data.Settings.TransferVerifyAfterCopy.StartsWith("__"));
+        settings.Verify(s => s.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, "True"), Times.Once);
+        Assert.IsFalse(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy.StartsWith("__"));
     }
 
     [Timeout(60_000)]

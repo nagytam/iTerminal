@@ -1,3 +1,4 @@
+using iTerminal.Domain.Model.ContentModels;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Test.Helper;

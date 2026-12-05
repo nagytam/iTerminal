@@ -1,13 +1,17 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.Remote;
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Presentation.Model;
+using iTerminal.Domain.Model.Network;
+using iTerminal.Application.Services.Remote;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.Network;
-using iTerminal.Core.Model.Remote;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Remote;
 using Moq;
 
 namespace iTerminal.Core.Test.Dialogs;

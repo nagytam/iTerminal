@@ -1,5 +1,6 @@
+using iTerminal.Application.Speech;
+using iTerminal.Infrastructure.Speech;
 using iConsole.Services;
-using iTerminal.Core.Speech;
 using iConsole.Media.Speech;
 using Moq;
 

@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.DiskUsage;
+
+using iTerminal.Application.Services.DiskUsage;
 
 namespace iTerminal.Core.Test.Services.DiskUsage;
 

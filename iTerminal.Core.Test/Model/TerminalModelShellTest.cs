@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Application.Services.Shell;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Tasks;

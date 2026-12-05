@@ -1,10 +1,13 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Data.Music;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iConsole.Test.Core.Audio;
 using iTerminal.Core.Test.Services.Music;
 using Moq;
@@ -53,7 +56,7 @@ public class ContentModelMusicPlaylistTest
     public void TheRowsHeaderAndFooterFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ContentModelMusicPlaylist).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var (model, player, _) = Create();

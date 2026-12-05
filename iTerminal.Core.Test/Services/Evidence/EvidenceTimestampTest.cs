@@ -1,11 +1,13 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Infrastructure.Services.Evidence;
+using iTerminal.Application.Services.Timestamps;
+using iTerminal.Application.Services.Evidence;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Evidence;
-using iTerminal.Core.Services.Timestamps;
 using iTerminal.Core.Test.Services.Timestamps;
 using Moq;
 

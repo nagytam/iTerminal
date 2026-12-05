@@ -1,3 +1,5 @@
+using iTerminal.Application.Services.Shell;
+using iTerminal.Application.Services.Elevation;
 using System.Runtime.Versioning;
 using iTerminal.Core.Services.Shell;
 using iTerminal.Core.Services.Elevation;

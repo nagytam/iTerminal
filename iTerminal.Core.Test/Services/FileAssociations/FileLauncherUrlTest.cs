@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.FileAssociations;
+using iTerminal.Application.Services.Shell;
+using iTerminal.Application.Services.FileAssociations;
 using iTerminal.Core.Services.Shell;
 using Moq;
 

@@ -423,12 +423,12 @@ public class SmallScreenDialogsTest
         await app.SelectEntryAsync("readme.txt");
 
         await app.PressAsync("Ctrl+Shift+H");
-        await app.WaitUntilAsync(() => app.Driver.FocusedModal is Core.Dialogs.EnvVars.EnvironmentVariablesDialog, "the environment editor to open");
+        await app.WaitUntilAsync(() => app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.EnvVars.EnvironmentVariablesDialog, "the environment editor to open");
         await app.PressAsync("Esc");
         await app.WaitForNoDialogAsync();
 
         await app.PressAsync("Ctrl+Shift+E");
-        await app.WaitUntilAsync(() => app.Driver.FocusedModal is Core.Dialogs.FileEncryptionDialog, "the encryption dialog to open");
+        await app.WaitUntilAsync(() => app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.FileEncryptionDialog, "the encryption dialog to open");
     }
 
     [Timeout(120_000)]

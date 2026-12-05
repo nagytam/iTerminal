@@ -1,4 +1,5 @@
 #pragma warning disable MSTEST0032 // These tests pin a constant's value on purpose.
+using iTerminal.Domain.Data;
 using iTerminal.Core.Data;
 
 namespace iTerminal.Core.Test.Data;

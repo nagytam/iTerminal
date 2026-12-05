@@ -1,7 +1,9 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model.Remote;
+using iTerminal.Domain.Model.Network;
 using iConsole.Data;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Network;
-using iTerminal.Core.Model.Remote;
 using Moq;
 
 namespace iTerminal.Core.Test.Dialogs;

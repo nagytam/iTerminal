@@ -17,7 +17,7 @@
     The studio dialog shows it; the component has no dialog of its own.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\iTerminal.Core\iTerminal.Core.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads\iTerminal.DevelopmentStudio.Workloads.csproj" />
   </ItemGroup>
 

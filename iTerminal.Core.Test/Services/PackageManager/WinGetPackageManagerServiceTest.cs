@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.PackageManager;
+
+using iTerminal.Infrastructure.Services.PackageManager;
 
 namespace iTerminal.Core.Test.Services.PackageManager;
 

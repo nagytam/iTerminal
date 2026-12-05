@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Model.Validations;
+using iTerminal.Presentation.Dialogs.ToDo;
+using iTerminal.Presentation.Dialogs;
 using System.Resources;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.ToDo;
-using iTerminal.Core.Dialogs.Video;
 using iTerminal.Core.Model.Validations;
 using iConsole.Media.Video;
 
@@ -36,7 +37,7 @@ public class Batch78LanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ToDoListDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);

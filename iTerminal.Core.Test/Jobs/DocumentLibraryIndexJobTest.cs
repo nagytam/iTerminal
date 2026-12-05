@@ -1,6 +1,7 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Application.Services.Documents;
 using iTerminal.Core.Jobs;
-using iTerminal.Core.Services.BackgroundStart;
-using iTerminal.Core.Services.Documents;
 using iTerminal.Core.Test.Services.BackgroundStart;
 using Moq;
 

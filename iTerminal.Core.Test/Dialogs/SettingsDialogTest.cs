@@ -1,3 +1,5 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Dialogs;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls.Tabs;
 using iConsole.Services;

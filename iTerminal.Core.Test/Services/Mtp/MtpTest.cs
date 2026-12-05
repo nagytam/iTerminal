@@ -1,7 +1,9 @@
+using iTerminal.Infrastructure.Services.Mtp;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Mtp;
 using System.Text;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Mtp;
 using iTerminal.Core.Test.Helper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 
@@ -280,7 +282,7 @@ public class MtpTest
     [TestMethod]
     public void Gio_ExplainsTheCommonFailures()
     {
-        var notMounted = new iTerminal.Core.Services.Processes.ProcessOutput(2, string.Empty, "gio: mtp://x/: Location is not mounted");
+        var notMounted = new iTerminal.Application.Services.Processes.ProcessOutput(2, string.Empty, "gio: mtp://x/: Location is not mounted");
 
         StringAssert.Contains(GioMtpBackend.Describe(notMounted), "not mounted");
     }

@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using iConsole.Controls;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
@@ -24,7 +25,7 @@ public class DialogFieldLabelsLanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(SortDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);
@@ -57,10 +58,10 @@ public class DialogFieldLabelsLanguageTest
     {
         _language?.Dispose();
         _language = UiText.Scope(null);
-        Assert.AreEqual("Containing", Label(typeof(iTerminal.Core.Dialogs.Search.FindFilesDialog), "_textBox"));
+        Assert.AreEqual("Containing", Label(typeof(iTerminal.Presentation.Dialogs.Search.FindFilesDialog), "_textBox"));
 
         Speak("de");
-        Assert.AreEqual("Enthaltend", Label(typeof(iTerminal.Core.Dialogs.Search.FindFilesDialog), "_textBox"));
+        Assert.AreEqual("Enthaltend", Label(typeof(iTerminal.Presentation.Dialogs.Search.FindFilesDialog), "_textBox"));
     }
 
     private static string Label(Type type, string field)

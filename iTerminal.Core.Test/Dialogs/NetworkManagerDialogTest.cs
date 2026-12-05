@@ -1,4 +1,7 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using iTerminal.Domain.Data;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Dialogs;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Net.NetworkInformation;
 using iConsole.Data;
 using iConsole.Services;

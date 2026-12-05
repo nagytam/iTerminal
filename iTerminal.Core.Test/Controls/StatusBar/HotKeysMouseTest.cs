@@ -1,4 +1,6 @@
-﻿using iConsole.Controls;
+﻿using iTerminal.Application.Services;
+using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
+using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Commands;

@@ -1,11 +1,15 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Commands.Drives;
+using iTerminal.Infrastructure.Services.Docker;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Git;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Commands.Drives;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Docker;
-using iTerminal.Core.Services.Git;
 using iTerminal.Core.Test.Helper;
 using Moq;
 

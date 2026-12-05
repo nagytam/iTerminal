@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Printing;
-using iTerminal.Core.Services.Processes;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Printing;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Test.Services.Printing;
@@ -150,7 +150,7 @@ public class PrintServiceTest
     public async Task TheJobOutcomesAndRefusalsFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(PrintService).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         var service = Cups(new FakeProcessRunner().Answer("lp", string.Empty).Answer("cancel", string.Empty));

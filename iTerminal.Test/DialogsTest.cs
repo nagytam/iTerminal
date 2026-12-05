@@ -115,10 +115,10 @@ public class DialogsTest
     public async Task SwissJassOpensFromTheCommandPaletteAndPlaysAHandAgainstTheComputer()
     {
         await _app.PressAsync("Shift+F1");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.CommandPaletteDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CommandPaletteDialog>();
         await _app.TypeAsync("Swiss Jass");
         await _app.PressAsync("Enter");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.Games.JassDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.Games.JassDialog>();
 
         await _app.WaitForTextAsync("Player 1's hand");
         await _app.WaitForTextAsync("choose trump");
@@ -138,7 +138,7 @@ public class DialogsTest
     [TestMethod]
     public async Task TheVirtualMachineManagerOpensWhereAHypervisorBackendExists()
     {
-        if (Core.Commands.VirtualMachineManagerDialogCommand.IsSupported)
+        if (iTerminal.Presentation.Commands.VirtualMachineManagerDialogCommand.IsSupported)
         {
             await OpenAndCloseAsync("Shift+Alt+F9", "VirtualMachineManagerDialog");
             return;
@@ -146,7 +146,7 @@ public class DialogsTest
 
         await _app.PressAsync("Shift+Alt+F9");
         await _app.WaitForNoDialogAsync();
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 
     /// <summary>The Web Browser through the whole app: opens on its home page, takes an address, follows a link and closes.</summary>
@@ -201,7 +201,7 @@ public class DialogsTest
     public async Task TheEnvironmentVariablesEditorAddsShowsAndDeletesAVariable()
     {
         await _app.PressAsync("Ctrl+Shift+H");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.EnvVars.EnvironmentVariablesDialog, "the environment editor to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.EnvVars.EnvironmentVariablesDialog, "the environment editor to open");
         await _app.WaitForTextAsync("SANDBOX_USER");
 
         await _app.TypeAsync("n");
@@ -233,7 +233,7 @@ public class DialogsTest
     {
         await _app.Driver.ClickAsync("Tools");
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar,
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar,
             "the Tools menu to take the keyboard");
         await _app.OpenSubmenuAsync("System");
         for (int attempt = 0; attempt < 100
@@ -250,7 +250,7 @@ public class DialogsTest
         await _app.WaitForTextAsync("User and group manager");
         await _app.Driver.ClickAsync("User and group manager");
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is Core.Dialogs.UsersAndGroups.UserGroupManagerDialog,
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.UsersAndGroups.UserGroupManagerDialog,
             "the user and group manager to open from Tools");
         await _app.WaitForTextAsync("sandbox-user");
         SandboxServices.SystemSettings.UsersAndGroups sandbox = _app.Driver.GetRequiredService<SandboxServices.SystemSettings.UsersAndGroups>();
@@ -353,7 +353,7 @@ public class DialogsTest
     public async Task ThePerformanceBenchmarkRunsAndShowsItsScores()
     {
         await _app.PressAsync("Ctrl+Shift+B");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.Benchmark.PerformanceBenchmarkDialog, "the benchmark to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Benchmark.PerformanceBenchmarkDialog, "the benchmark to open");
 
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Finished. Enter runs it again.");

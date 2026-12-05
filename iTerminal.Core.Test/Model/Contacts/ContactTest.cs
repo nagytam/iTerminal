@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.Contacts;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.Contacts;
 using iTerminal.Core.Services;
 using Moq;
 

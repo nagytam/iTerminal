@@ -1,6 +1,7 @@
-using iTerminal.Core.ScreenSavers;
 
+using iTerminal.Presentation.ScreenSavers;
 namespace iTerminal.Core.Test.ScreenSavers;
+
 
 [TestClass]
 public class ScreenSaverSettingsTest

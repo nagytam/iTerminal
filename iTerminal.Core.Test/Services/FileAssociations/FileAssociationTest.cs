@@ -1,8 +1,9 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.FileAssociations;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.FileAssociations;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.FileAssociations;
@@ -299,7 +300,7 @@ public class FileAssociationTest
     [TestMethod]
     public async Task Launcher_StartsARealProgram_AndSaysWhyItCouldNotStartAMissingOne()
     {
-        var launcher = new FileLauncher(Mock.Of<iTerminal.Core.Services.Shell.IInteractiveShellService>());
+        var launcher = new FileLauncher(Mock.Of<iTerminal.Application.Services.Shell.IInteractiveShellService>());
         var harmless = OperatingSystem.IsWindows() ? "cmd /c rem %f" : "true";
 
         var started = await launcher.LaunchAsync(Create("Harmless", "*", command: harmless), FilePath);
@@ -314,11 +315,11 @@ public class FileAssociationTest
     [TestMethod]
     public async Task Launcher_ATerminalProgram_IsLentTheTerminal_WithoutTheShellsBanner()
     {
-        iTerminal.Core.Services.Shell.ShellLaunch? launch = null;
-        var shell = new Mock<iTerminal.Core.Services.Shell.IInteractiveShellService>();
-        shell.Setup(s => s.RunAsync(It.IsAny<iTerminal.Core.Services.Shell.ShellLaunch>(), It.IsAny<CancellationToken>()))
-            .Callback<iTerminal.Core.Services.Shell.ShellLaunch, CancellationToken>((l, _) => launch = l)
-            .ReturnsAsync(new iTerminal.Core.Services.Shell.ShellOutcome(0, null));
+        iTerminal.Application.Services.Shell.ShellLaunch? launch = null;
+        var shell = new Mock<iTerminal.Application.Services.Shell.IInteractiveShellService>();
+        shell.Setup(s => s.RunAsync(It.IsAny<iTerminal.Application.Services.Shell.ShellLaunch>(), It.IsAny<CancellationToken>()))
+            .Callback<iTerminal.Application.Services.Shell.ShellLaunch, CancellationToken>((l, _) => launch = l)
+            .ReturnsAsync(new iTerminal.Application.Services.Shell.ShellOutcome(0, null));
         var program = OperatingSystem.IsWindows() ? "cmd" : "sh";
 
         var outcome = await new FileLauncher(shell.Object).LaunchAsync(Create("Editor", "*", FileAssociationKind.Edit, program + " -x", inTerminal: true), FilePath);

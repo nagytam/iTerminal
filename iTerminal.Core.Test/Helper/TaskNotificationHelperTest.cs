@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Helper;
+using iTerminal.Presentation.Factories;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Factories;
-using iTerminal.Core.Helper;
 
 namespace iTerminal.Core.Test.Helper;
 

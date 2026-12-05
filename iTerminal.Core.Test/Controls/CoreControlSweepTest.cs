@@ -68,7 +68,7 @@ public class CoreControlSweepTest
     /// <summary>A mock cannot stand in for a class such as Url: the rig, not the control.</summary>
     private static bool IsRigNoise(Exception exception) => exception.Message.Contains("proxy", StringComparison.Ordinal) || exception.InnerException?.Message.Contains("proxy", StringComparison.Ordinal) == true;
 
-    private static IEnumerable<Type> CoreControls() => typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+    private static IEnumerable<Type> CoreControls() => typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
         .Where(t => typeof(Control).IsAssignableFrom(t) && !typeof(Window).IsAssignableFrom(t) && !typeof(MenuItem).IsAssignableFrom(t)
             && !t.IsAbstract && !t.IsGenericTypeDefinition)
         .OrderBy(t => t.FullName, StringComparer.Ordinal);

@@ -1,3 +1,4 @@
+using iTerminal.Application.Services.SystemInfo;
 using iTerminal.Core.Services.SystemInfo;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

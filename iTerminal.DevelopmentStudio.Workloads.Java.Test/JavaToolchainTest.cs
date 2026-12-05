@@ -1,6 +1,5 @@
 using iTerminal.DevelopmentStudio.Workloads;
 using iTerminal.DevelopmentStudio.Workloads.Java;
-using iTerminal.DevelopmentStudio.Workloads.Java;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using iTerminal.DevelopmentStudio.Workloads.Testing;

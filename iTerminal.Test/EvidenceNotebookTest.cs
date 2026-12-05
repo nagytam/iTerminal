@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.ContentModels;
+
+using iTerminal.Presentation.Model.ContentModels;
 
 namespace iTerminal.Test;
 

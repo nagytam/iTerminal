@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Recycle;
 
+using iTerminal.Application.Services.Recycle;
 namespace iTerminal.Core.Test.Helper;
+
 
 /// <summary>
 /// A Trash that moves what it is given into a folder of the test's own and records each call, so a

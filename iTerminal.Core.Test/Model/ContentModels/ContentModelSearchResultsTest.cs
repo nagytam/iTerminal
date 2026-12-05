@@ -1,10 +1,15 @@
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Commands;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Application.Services.Search;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Search;
 using Moq;
 
 namespace iTerminal.Core.Test.Model.ContentModels;

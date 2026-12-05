@@ -44,7 +44,7 @@ public class ContextMenuAndDiffTest
 
         await _app.Driver.ClickAsync("Properties");
 
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.PropertiesDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.PropertiesDialog>();
         Assert.IsNotNull(dialog);
         await _app.WaitForTextAsync("readme.txt");
     }
@@ -68,7 +68,7 @@ public class ContextMenuAndDiffTest
         await _app.PressAsync("End");
         await _app.PressAsync("Enter");
 
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.PropertiesDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.PropertiesDialog>();
         Assert.IsNotNull(dialog);
     }
 
@@ -122,7 +122,7 @@ public class ContextMenuAndDiffTest
 
         await _app.PressAsync("Ctrl+F10");
 
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.FileDiffDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.FileDiffDialog>();
         await dialog.LoadTask;
         Assert.IsNotNull(dialog.Result, dialog.Status);
         Assert.AreEqual(1, dialog.Result.HunkStarts.Count);
@@ -143,14 +143,14 @@ public class ContextMenuAndDiffTest
         await _app.Driver.PressAsync("Ctrl+R");
         await _app.SelectEntryAsync("readme.txt");
         await _app.PressAsync("Tab");
-        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == Core.Services.ContentModelService.Right, "the right panel to have focus");
+        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == iTerminal.Presentation.Services.ContentModelService.Right, "the right panel to have focus");
         await _app.SelectEntryAsync("right_only.txt");
         await _app.PressAsync("Shift+Tab");
-        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == Core.Services.ContentModelService.Left, "the left panel to have focus");
+        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == iTerminal.Presentation.Services.ContentModelService.Left, "the left panel to have focus");
 
         await _app.PressAsync("Ctrl+F10");
 
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.FileDiffDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.FileDiffDialog>();
         await dialog.LoadTask;
         Assert.AreEqual(1, dialog.Result!.HunkStarts.Count);
         await _app.WaitForTextAsync("gamma");

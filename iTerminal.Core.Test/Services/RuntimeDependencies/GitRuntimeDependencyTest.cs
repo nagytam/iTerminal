@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.RuntimeDependencies;
 
+using iTerminal.Application.Services.RuntimeDependencies;
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
+
 
 [TestClass]
 public class GitRuntimeDependencyTest

@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Properties;
+
+using iTerminal.Application.Services.Properties;
 
 namespace iTerminal.Core.Test.Services.Properties;
 
@@ -65,7 +66,7 @@ public class FilePropertiesServiceTest
     public void TheByteCountFollowsTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(FilePropertiesService).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

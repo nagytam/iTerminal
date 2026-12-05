@@ -1,5 +1,6 @@
-using iTerminal.Core.AI;
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.AI;
+using iTerminal.Application.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.AI;
 

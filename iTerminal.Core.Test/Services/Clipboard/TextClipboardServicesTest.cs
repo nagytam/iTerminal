@@ -1,7 +1,7 @@
+using iTerminal.Infrastructure.Services.Clipboard;
 using System.Runtime.Versioning;
 using System.Text;
 using iConsole.Services;
-using iTerminal.Core.Services.Clipboard;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Test.Services.Clipboard;

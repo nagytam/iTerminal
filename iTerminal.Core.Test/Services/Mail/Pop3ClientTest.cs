@@ -1,7 +1,7 @@
+using iTerminal.Application.Services.Mail;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using iTerminal.Core.Services.Mail;
 
 namespace iTerminal.Core.Test.Services.Mail;
 

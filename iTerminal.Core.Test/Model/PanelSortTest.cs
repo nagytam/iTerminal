@@ -1,3 +1,6 @@
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Panels;
+using iTerminal.Domain.Model;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model;
@@ -119,9 +122,9 @@ public class PanelSortTest
     [TestMethod]
     public void NaturalOrder_AndFoldersFirst_AreOptions()
     {
-        CollectionAssert.AreEqual(new[] { "zoo", "file2.txt", "file10.txt" }, Numbered(PanelViewOptions.Default));
-        CollectionAssert.AreEqual(new[] { "zoo", "file10.txt", "file2.txt" }, Numbered(PanelViewOptions.Default with { NaturalOrder = false }));
-        CollectionAssert.AreEqual(new[] { "file2.txt", "file10.txt", "zoo" }, Numbered(PanelViewOptions.Default with { FoldersFirst = false }));
+        CollectionAssert.AreEqual(new[] { "zoo", "file2.txt", "file10.txt" }, Numbered(PanelViewOptionsSettings.Default));
+        CollectionAssert.AreEqual(new[] { "zoo", "file10.txt", "file2.txt" }, Numbered(PanelViewOptionsSettings.Default with { NaturalOrder = false }));
+        CollectionAssert.AreEqual(new[] { "file2.txt", "file10.txt", "zoo" }, Numbered(PanelViewOptionsSettings.Default with { FoldersFirst = false }));
     }
 
     [Timeout(60_000)]
@@ -142,9 +145,9 @@ public class PanelSortTest
             List<IEntry> listing = [new FileSystemEntry("..", "file://" + inside + Path.DirectorySeparatorChar)];
             listing.AddRange(new DirectoryInfo(inside).EnumerateFileSystemInfos().Select(info => (IEntry)new FileSystemEntry(info)));
             Assert.IsTrue(listing[0].Url.IsHidden, "the parent row's folder is hidden");
-            var hideHidden = PanelViewOptions.Default with { ShowHidden = false };
+            var hideHidden = PanelViewOptionsSettings.Default with { ShowHidden = false };
 
-            CollectionAssert.AreEquivalent(new[] { "..", "seen.txt", ".secret" }, PanelSort.AsListed.Apply(listing, PanelViewOptions.Default).Select(e => e.DisplayName).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "..", "seen.txt", ".secret" }, PanelSort.AsListed.Apply(listing, PanelViewOptionsSettings.Default).Select(e => e.DisplayName).ToArray());
             CollectionAssert.AreEqual(new[] { "..", "seen.txt" }, PanelSort.AsListed.Apply(listing, hideHidden).Select(e => e.DisplayName).ToArray());
             CollectionAssert.AreEqual(new[] { "..", "seen.txt" }, new PanelSort(PanelSortMode.Size, true).Apply(listing, hideHidden).Select(e => e.DisplayName).ToArray());
         }
@@ -162,13 +165,13 @@ public class PanelSortTest
     [TestMethod]
     public void ViewOptions_AreKeptInTheSettings_AndDefaultToWhatThePanelsAlwaysDid()
     {
-        var settings = new iTerminal.Core.Services.SettingsService();
-        Assert.AreEqual(new PanelViewOptions(true, true, true), PanelViewOptions.Load(settings));
-        Assert.AreEqual(PanelViewOptions.Default, PanelViewOptions.Load(null));
+        var settings = new iTerminal.Infrastructure.Services.SettingsService();
+        Assert.AreEqual(new PanelViewOptions(true, true, true), PanelViewOptionsSettings.Load(settings));
+        Assert.AreEqual(PanelViewOptionsSettings.Default, PanelViewOptionsSettings.Load(null));
 
         new PanelViewOptions(ShowHidden: false, FoldersFirst: true, NaturalOrder: false).Save(settings);
 
-        Assert.AreEqual(new PanelViewOptions(false, true, false), PanelViewOptions.Load(settings));
+        Assert.AreEqual(new PanelViewOptions(false, true, false), PanelViewOptionsSettings.Load(settings));
     }
     #endregion
 

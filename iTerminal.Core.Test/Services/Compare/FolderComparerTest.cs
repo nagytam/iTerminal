@@ -1,9 +1,12 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.Archives;
+using iTerminal.Presentation.Services.Compare;
+using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Compare;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Test.Services.Compare;

@@ -1,6 +1,6 @@
+using iTerminal.Infrastructure.Services.Diagnostics;
 using iConsole.Diagnostics;
 using iConsole.Services;
-using iTerminal.Core.Services.Diagnostics;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;

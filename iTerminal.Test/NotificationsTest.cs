@@ -59,7 +59,7 @@ public class NotificationsTest
 
         // A dialog opened afterwards is drawn on a higher layer than the panels: the toast moves above it.
         await _app.PressAsync("Ctrl+G");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.Git.GitClientDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.Git.GitClientDialog>();
         await _app.Driver.WaitForIdleAsync();
         var screen = await _app.WaitForTextAsync("Index rebuilt");
         Assert.IsTrue(screen.Contains("1,234 documents"), screen.Dump());

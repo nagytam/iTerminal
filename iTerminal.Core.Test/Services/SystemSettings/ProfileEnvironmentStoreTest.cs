@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Processes;
-using iTerminal.Core.Services.SystemSettings;
+using iTerminal.Application.Services.SystemSettings;
+using iTerminal.Application.Services.Processes;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.SystemSettings;

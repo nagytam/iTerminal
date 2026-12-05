@@ -1,4 +1,6 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs.Video;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.FileAssociations;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Controls.Viewers;
@@ -8,9 +10,6 @@ using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
-using iTerminal.Core.Services;
-using iTerminal.Core.Services.FileAssociations;
 using iTerminal.Widgets.Services.YouTube;
 
 namespace iTerminal.Widgets.Dialogs.YouTube;

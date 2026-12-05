@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.Mail;
+
+using iTerminal.Domain.Model.Mail;
 
 namespace iTerminal.Core.Test.Model.Mail;
 

@@ -1,9 +1,12 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iConsole.Test.Core;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Test.Helper;

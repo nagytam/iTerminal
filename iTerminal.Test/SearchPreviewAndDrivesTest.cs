@@ -1,5 +1,5 @@
+using iTerminal.Presentation.Model.ContentModels;
 using iConsole.Data;
-using iTerminal.Core.Model.ContentModels;
 
 namespace iTerminal.Test;
 
@@ -156,7 +156,7 @@ public class SearchPreviewAndDrivesTest
         // delete the container's whole file system, "Recursively delete folder" ticked.
         Assert.IsFalse(await _app.PressAsync("F8"), "F8 is not taken on a container row");
         await Task.Delay(300);
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal, "no delete dialog opened");
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal, "no delete dialog opened");
     }
 
     [Timeout(120_000)]
@@ -297,7 +297,7 @@ public class SearchPreviewAndDrivesTest
         });
 
         await _app.PressAsync("Ctrl+G");
-        await _app.Driver.WaitForModalAsync<iTerminal.Core.Dialogs.Git.GitClientDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.Git.GitClientDialog>();
         var screen = await _app.WaitForTextAsync("Working tree: history.txt");
 
         Assert.IsFalse(screen.Contains("Not a git repository"), screen.Dump());

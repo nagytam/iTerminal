@@ -1,5 +1,7 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
 

@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.Clipboard;
 using iConsole.Services;
-using iTerminal.Core.Services.Clipboard;
 
 namespace iTerminal.Core.Test.Services.Clipboard;
 

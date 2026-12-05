@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Commands.Music;
+using iTerminal.Presentation.Model.ContentModels;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Commands.Music;

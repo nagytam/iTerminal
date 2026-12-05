@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Model.Calculator;
+using iTerminal.Presentation.Dialogs.Calculator;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Calculator;
-using iTerminal.Core.Model.Calculator;
 using Moq;
 
 namespace iTerminal.Core.Test.Dialogs.Calculator;

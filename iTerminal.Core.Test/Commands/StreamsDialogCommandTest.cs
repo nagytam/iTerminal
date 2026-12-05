@@ -1,8 +1,10 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Streams;
+using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Streams;
 using iTerminal.Core.Test.Helper;
 using Moq;
 
@@ -19,7 +21,7 @@ public class StreamsDialogCommandTest
             Mock<IEntry> entry = new();
             if (driveObject)
             {
-                entry.As<iTerminal.Core.Model.ContentModels.IDriveObjectEntry>();
+                entry.As<iTerminal.Domain.Model.ContentModels.IDriveObjectEntry>();
             }
 
             entry.SetupGet(e => e.DisplayName).Returns(displayName ?? Path.GetFileName(path));

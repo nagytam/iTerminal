@@ -1,3 +1,4 @@
+using iTerminal.Application.Services.Bluetooth;
 using iTerminal.Core.Services.Bluetooth;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services.Checksums;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -5,7 +9,6 @@ using iConsole.Test.Core;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Checksums;
 using Moq;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -200,7 +203,7 @@ public class HashManifestDialogTest
         TaskCompletionSource started = new();
         Mock<IEntryListingFileSystem> drive = new();
         drive.Setup(d => d.ListAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((IReadOnlyList<IEntry>)[new iTerminal.Core.Model.ContentModels.VirtualDriveEntry(file) { Size = 10 }]);
+            .ReturnsAsync((IReadOnlyList<IEntry>)[new iTerminal.Domain.Model.ContentModels.VirtualDriveEntry(file) { Size = 10 }]);
         drive.Setup(d => d.StreamToAsync(It.IsAny<Url>(), It.IsAny<Stream>(), It.IsAny<IProgress<long>?>(), It.IsAny<CancellationToken>()))
             .Returns(async (Url _, Stream _, IProgress<long>? _, CancellationToken token) =>
             {

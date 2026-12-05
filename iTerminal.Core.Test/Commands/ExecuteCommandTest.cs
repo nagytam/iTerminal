@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Commands;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -18,7 +20,7 @@ public class ExecuteCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.ExecuteCommand);
+        var type = typeof(iTerminal.Presentation.Commands.ExecuteCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -30,7 +32,7 @@ public class ExecuteCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.ExecuteCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.ExecuteCommand");
     }
 
     /// <summary>A panel with one entry under the cursor.</summary>

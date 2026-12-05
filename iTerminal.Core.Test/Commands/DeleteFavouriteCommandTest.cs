@@ -13,7 +13,7 @@ public class DeleteFavouriteCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.DeleteFavouriteCommand);
+        var type = typeof(iTerminal.Presentation.Commands.DeleteFavouriteCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class DeleteFavouriteCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.DeleteFavouriteCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.DeleteFavouriteCommand");
     }
 }
 

@@ -13,7 +13,7 @@ public class RenameCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.RenameCommand);
+        var type = typeof(iTerminal.Presentation.Commands.RenameCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class RenameCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.RenameCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.RenameCommand");
     }
 }
 

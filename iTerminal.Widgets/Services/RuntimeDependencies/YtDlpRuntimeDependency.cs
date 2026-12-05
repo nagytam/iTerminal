@@ -1,6 +1,6 @@
-using iTerminal.Core.Services.RuntimeDependencies;
+using iTerminal.Application.Services.PackageManager;
+using iTerminal.Application.Services.RuntimeDependencies;
 using System.Diagnostics;
-using iTerminal.Core.Services.PackageManager;
 using iTerminal.Widgets.Services.YouTube;
 
 namespace iTerminal.Widgets.Services.RuntimeDependencies;

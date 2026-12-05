@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Printing;
 using System.Resources;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Printing;
 
 namespace iTerminal.Core.Test.Localization;
 
@@ -41,7 +42,7 @@ public class PrintLanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new ResourceManager("iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly)),
-            new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(PrintDialog).Assembly)),
+            new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(code), code);
         return localizer;

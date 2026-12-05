@@ -1,5 +1,5 @@
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Services.Music;
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Domain.Data.Music;
 using iConsole.Test.Core.Audio;
 
 namespace iTerminal.Core.Test.Services.Music;

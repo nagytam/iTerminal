@@ -1,8 +1,11 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Model;
-using iTerminal.Core.Services;
 
+using iTerminal.Application.Panels;
+using iTerminal.Presentation.Services;
+using iTerminal.Domain.Model;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
 namespace iTerminal.Test;
+
 
 /// <summary>
 /// The Panels page of the settings dialog (Shift+F8, Ctrl+6), end to end: a change on the page is
@@ -60,7 +63,7 @@ public class PanelSettingsTest
 
         Assert.AreEqual(new PanelSort(PanelSortMode.Size, true), page.LeftSort);
         Assert.AreEqual(PanelSort.Default, page.RightSort);
-        Assert.AreEqual(PanelViewOptions.Default, page.ViewOptions);
+        Assert.AreEqual(PanelViewOptionsSettings.Default, page.ViewOptions);
         var screen = _app.Screen;
         Assert.IsTrue(screen.Contains("Show hidden files and folders"), screen.Dump());
         Assert.IsTrue(screen.Contains("file2 before file10"), screen.Dump());
@@ -77,7 +80,7 @@ public class PanelSettingsTest
         await _app.PressSequenceAsync("Tab", "Tab", "Tab", "Tab");
         await _app.PressAsync("Space");
 
-        Assert.IsFalse(PanelViewOptions.Load(_app.Driver.GetRequiredService<ISettingsService>()).ShowHidden);
+        Assert.IsFalse(PanelViewOptionsSettings.Load(_app.Driver.GetRequiredService<ISettingsService>()).ShowHidden);
         await _app.PressAsync("Esc");
         await _app.WaitForNoDialogAsync();
         await _app.WaitUntilAsync(

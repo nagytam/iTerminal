@@ -5,7 +5,6 @@ using iConsole.Controls;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iTerminal.Core.Services;
 
 namespace iTerminal.Widgets.Controls.MenuBar;
 

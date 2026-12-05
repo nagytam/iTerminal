@@ -1,3 +1,6 @@
+using iTerminal.Application.Services.Cloud;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Jobs;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services.Cloud;

@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using System.Collections.Concurrent;
 using iConsole.Controls;
 using iConsole.Data;
@@ -7,7 +8,6 @@ using iTerminal.DevelopmentStudio.Copilot.Catalog;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
-using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

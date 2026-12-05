@@ -1,4 +1,4 @@
-using iTerminal.Core.AI;
+using iTerminal.Application.AI;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
 

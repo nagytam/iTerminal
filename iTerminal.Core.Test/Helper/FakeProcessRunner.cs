@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Processes;
 
+using iTerminal.Application.Services.Processes;
 namespace iTerminal.Core.Test.Helper;
+
 
 /// <summary>
 /// An <see cref="IExternalProcessRunner"/> that answers from a table instead of running anything.

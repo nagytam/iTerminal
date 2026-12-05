@@ -20,7 +20,7 @@ public class LongAndInfoListingTest
     private async Task RunPaletteCommandAsync(string name)
     {
         await _app.PressAsync("Shift+F1");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.CommandPaletteDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CommandPaletteDialog>();
         await _app.WaitForTextAsync("Enter:run");
         await _app.TypeAsync(name);
         await _app.WaitForTextAsync(name);

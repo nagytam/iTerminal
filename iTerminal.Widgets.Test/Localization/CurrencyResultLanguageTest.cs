@@ -25,7 +25,7 @@ public class CurrencyResultLanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new ResourceManager("iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly)),
-            new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Application.iTerminalApplicationBuilderExtension).Assembly)),
+            new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(code), code);
         _language?.Dispose();

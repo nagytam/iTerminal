@@ -1,3 +1,5 @@
+using iTerminal.Domain.Model.Network;
+using iTerminal.Infrastructure.Services;
 using iTerminal.Core.Model.Network;
 using iTerminal.Core.Services;
 

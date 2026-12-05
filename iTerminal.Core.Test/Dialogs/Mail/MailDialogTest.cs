@@ -1,9 +1,10 @@
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Presentation.Dialogs.Mail;
+using iTerminal.Domain.Model.Mail;
+using iTerminal.Application.Services.Mail;
+using iTerminal.Application.Services;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Mail;
-using iTerminal.Core.Model.Mail;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Mail;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

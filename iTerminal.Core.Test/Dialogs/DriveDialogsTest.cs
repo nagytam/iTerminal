@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Drives;
 using System.Resources;
 using iConsole.Controls;
 using iConsole.Data;
@@ -7,7 +9,6 @@ using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Drives;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
@@ -104,8 +105,8 @@ public class DriveDialogsTest
     public async Task Image_HintAndValidationMessagesAreLocalized_AndKeepThePath()
     {
         Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager(
-            "iTerminal.Core.Localization.Resources.AppStrings",
-            typeof(DiskImageDialog).Assembly))]);
+            "iTerminal.Application.Localization.Resources.AppStrings",
+            typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         (string Code, string Hint, string MountTypes, string MissingFile)[] translations =
         [
             ("en", "An .iso, .vhd or .vhdx file.", "Only .iso, .vhd and .vhdx files can be mounted.", "File not found: {0}"),
@@ -160,8 +161,8 @@ public class DriveDialogsTest
     public async Task Image_SuccessNotificationsUseLocalizedTitles()
     {
         Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager(
-            "iTerminal.Core.Localization.Resources.AppStrings",
-            typeof(DiskImageDialog).Assembly))]);
+            "iTerminal.Application.Localization.Resources.AppStrings",
+            typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         (string Code, string MountTitle, string UnmountTitle)[] translations =
         [
             ("en", "Mounted", "Unmounted"),
@@ -410,7 +411,7 @@ public class DriveDialogsTest
     [TestMethod]
     public async Task CreateLink_TheErrorLeavesWhenTheUserTypes()
     {
-        Mock<iTerminal.Core.Services.Links.ILinkService> links = new();
+        Mock<iTerminal.Application.Services.Links.ILinkService> links = new();
         CreateLinkDialog dialog = new(links.Object, Panels(out _), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme());
         dialog.Load(Path.Combine(_folder, "a.txt"), false, string.Empty);
         await ShowAsync(dialog);
@@ -426,7 +427,7 @@ public class DriveDialogsTest
     [TestMethod]
     public async Task Properties_TheErrorLeavesWhenTheUserTypes()
     {
-        Mock<iTerminal.Core.Services.Properties.IFilePropertiesService> service = new();
+        Mock<iTerminal.Application.Services.Properties.IFilePropertiesService> service = new();
         service.Setup(s => s.Read(It.IsAny<string>())).Throws(new IOException("gone"));
         PropertiesDialog dialog = new(service.Object, Panels(out _), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme());
         dialog.Load("x");

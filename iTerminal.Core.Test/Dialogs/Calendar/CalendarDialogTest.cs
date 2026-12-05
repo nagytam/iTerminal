@@ -1,7 +1,8 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Presentation.Dialogs.Calendar;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Calendar;
-using iTerminal.Core.Model.Calendar;
 using iTerminal.Core.Services;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

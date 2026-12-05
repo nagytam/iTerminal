@@ -1,10 +1,10 @@
+using iTerminal.Application.Services;
+using iTerminal.Application.AI;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using GitHub.Copilot;
 using GitHub.Copilot.Rpc;
 using iConsole.Localization;
-using iTerminal.Core.AI;
-using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
 using Microsoft.Extensions.Options;

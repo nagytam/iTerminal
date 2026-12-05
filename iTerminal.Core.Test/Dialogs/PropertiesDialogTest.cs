@@ -1,13 +1,14 @@
-﻿using iConsole.Controls;
+﻿using iTerminal.Application.Services.Labels;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Properties;
+using iTerminal.Application.Services.Origin;
+using iConsole.Controls;
 using iConsole.Helper;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Labels;
-using iTerminal.Core.Services.Origin;
-using iTerminal.Core.Services.Properties;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
@@ -97,7 +98,7 @@ public class PropertiesDialogTest
         iConsole.Localization.Localizer localizer = new(
         [
             new iConsole.Localization.ResourceLocalizationSource(new System.Resources.ResourceManager("iConsole.Localization.Resources.Strings", typeof(iConsole.Localization.Localizer).Assembly)),
-            new iConsole.Localization.ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(PropertiesDialog).Assembly)),
+            new iConsole.Localization.ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
@@ -531,7 +532,7 @@ public class PropertiesDialogTest
     [TestMethod]
     public async Task InGerman_TheRemoveMarkButtonShowsItsWholeCaption()
     {
-        iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(PropertiesDialog).Assembly))]);
+        iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         Size screen = new(80, 30);

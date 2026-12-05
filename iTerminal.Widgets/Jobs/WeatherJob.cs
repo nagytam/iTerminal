@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data;
 using iTerminal.Widgets.Services;
-using iTerminal.Core.Jobs;
 using iConsole.Jobs;
-using iTerminal.Core.Data;
-using iTerminal.Core.Services;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;

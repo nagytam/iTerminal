@@ -1,10 +1,11 @@
+using iTerminal.Application.Services.Images;
+using iTerminal.Presentation.Dialogs;
 using System.Buffers.Binary;
 using System.Text;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Images;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

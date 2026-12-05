@@ -1,14 +1,18 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Infrastructure.Services.Music;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Screens;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iTerminal.Core.Test.Services.Music;
 using Moq;
 using iTerminal.Core.Test.Dialogs;
@@ -31,7 +35,7 @@ public class MusicPanelsHotKeyWithFilePanelTest
         public required Screen Screen;
         public required FilePanel LeftPanel;
         public required FilePanel RightPanel;
-        public required iTerminal.Core.Services.ContentModelService ContentModelService;
+        public required iTerminal.Presentation.Services.ContentModelService ContentModelService;
         public required MusicPlayerService Player;
         public required FakeMusicLibraryService Library;
         public required string TempRoot;
@@ -59,8 +63,8 @@ public class MusicPanelsHotKeyWithFilePanelTest
         var fileSystemService = new FileSystemService();
         var logger = Serilog.Core.Logger.None;
 
-        settingsService.Set(iTerminal.Core.Services.ContentModelService.Left, "file://" + tempRoot);
-        settingsService.Set(iTerminal.Core.Services.ContentModelService.Right, "file://" + tempRoot);
+        settingsService.Set(iTerminal.Presentation.Services.ContentModelService.Left, "file://" + tempRoot);
+        settingsService.Set(iTerminal.Presentation.Services.ContentModelService.Right, "file://" + tempRoot);
 
         var deviceService = new FakeAudioDeviceService();
         var player = new MusicPlayerService(deviceService);
@@ -69,7 +73,7 @@ public class MusicPanelsHotKeyWithFilePanelTest
             .Add("The Beatles", "Abbey Road", "Something")
             .Add("Miles Davis", "Kind of Blue", "So What");
 
-        var contentModelService = new iTerminal.Core.Services.ContentModelService(
+        var contentModelService = new iTerminal.Presentation.Services.ContentModelService(
             taskManager, settingsService, fileSystemService,
             Mock.Of<IMemoryDriveService>(), Mock.Of<ISshFileSystemService>(),
             Mock.Of<ISmbFileSystemService>(), Mock.Of<IIPhoneFileSystemService>(),
@@ -86,19 +90,19 @@ public class MusicPanelsHotKeyWithFilePanelTest
         var factory = new FilePanelFactory(
             taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
 
-        var leftPanel = factory.Create(iTerminal.Core.Services.ContentModelService.Left);
+        var leftPanel = factory.Create(iTerminal.Presentation.Services.ContentModelService.Left);
         leftPanel.ViewSize = new Size(80, 24);
         await leftPanel.OnInitializeAsync();
 
-        var rightPanel = factory.Create(iTerminal.Core.Services.ContentModelService.Right);
+        var rightPanel = factory.Create(iTerminal.Presentation.Services.ContentModelService.Right);
         rightPanel.ViewSize = new Size(80, 24);
         await rightPanel.OnInitializeAsync();
 
-        var hotKeys = new iTerminal.Core.Controls.StatusBar.HotKeys(
+        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(
             null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             contentModelService, folderHistory, null!, null!, null!, null!, settingsService, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!);
-        var statusBar = new iTerminal.Core.Controls.StatusBar.TerminalStatusBar(
+        var statusBar = new iTerminal.Presentation.Controls.StatusBar.TerminalStatusBar(
             new iConsole.Controls.PopUpWindows.DatePopUpWindow(themeService), hotKeys, themeService);
 
         var screen = new Screen(iConsole.Services.NullConsoleDriver.Instance, themeService);
@@ -238,8 +242,8 @@ public class MusicPanelsHotKeyWithFilePanelTest
 
         var playlist = (ContentModelMusicPlaylist)h.ContentModelService.GetModel("RightPanel")!;
         h.Player.Playlist.AddRange([
-            new iTerminal.Core.Data.Music.MusicTrack(@"C:\Music\a.mp3") { Title = "Echoes", Artist = "Pink Floyd" },
-            new iTerminal.Core.Data.Music.MusicTrack(@"C:\Music\b.mp3") { Title = "Glory Box", Artist = "Portishead" }]);
+            new iTerminal.Domain.Data.Music.MusicTrack(@"C:\Music\a.mp3") { Title = "Echoes", Artist = "Pink Floyd" },
+            new iTerminal.Domain.Data.Music.MusicTrack(@"C:\Music\b.mp3") { Title = "Glory Box", Artist = "Portishead" }]);
         playlist.Refresh();
 
         // The right panel has to be the focused one for the keys to reach it, exactly as in the app.

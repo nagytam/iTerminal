@@ -1,6 +1,7 @@
-using iTerminal.Core.Model.Dotnet;
 
+using iTerminal.Domain.Model.Dotnet;
 namespace iTerminal.Core.Test.Model.Dotnet;
+
 
 [TestClass]
 public class DotnetGlobalJsonTest

@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Search;
+
+using iTerminal.Application.Services.Search;
 
 namespace iTerminal.Core.Test.Services.Search;
 

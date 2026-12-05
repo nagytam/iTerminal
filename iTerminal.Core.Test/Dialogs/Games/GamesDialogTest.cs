@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Dialogs.Games;
 using iConsole.Display;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -5,7 +7,6 @@ using iConsole.Data;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Games;
 using iTerminal.Core.Games;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;

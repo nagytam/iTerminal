@@ -1,10 +1,12 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
 using Moq;
 
 namespace iTerminal.Core.Test.Jobs;

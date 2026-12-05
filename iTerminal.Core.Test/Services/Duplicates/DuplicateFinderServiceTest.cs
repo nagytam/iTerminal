@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Duplicates;
 
+using iTerminal.Application.Services.Duplicates;
 namespace iTerminal.Core.Test.Services.Duplicates;
+
 
 /// <summary>The duplicate scan on real folders: same bytes are found, same size or same start are not mistaken for them.</summary>
 [TestClass]

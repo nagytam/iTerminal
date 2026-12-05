@@ -1,8 +1,9 @@
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Helper;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
 

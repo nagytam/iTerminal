@@ -1,7 +1,8 @@
+using iTerminal.Application.Services.Properties;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Wipe;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Properties;
-using iTerminal.Core.Services.Wipe;
 using iTerminal.Core.Test.Helper;
 using Moq;
 

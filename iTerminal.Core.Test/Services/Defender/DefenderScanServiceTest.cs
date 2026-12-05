@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Defender;
+
+using iTerminal.Application.Services.Defender;
 
 namespace iTerminal.Core.Test.Services.Defender;
 

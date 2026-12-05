@@ -14,7 +14,7 @@
     each language's workload are their own projects (iTerminal.DevelopmentStudio.Workloads*), which this one references.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\iTerminal.Core\iTerminal.Core.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads\iTerminal.DevelopmentStudio.Workloads.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.DotNet\iTerminal.DevelopmentStudio.Workloads.DotNet.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio.Workloads.Python\iTerminal.DevelopmentStudio.Workloads.Python.csproj" />
