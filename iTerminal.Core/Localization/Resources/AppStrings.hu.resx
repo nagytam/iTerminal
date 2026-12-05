@@ -3850,6 +3850,15 @@
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>A figyelmeztetés bezárása</value>
   </data>
+  <data name="DialogHint.DriveKindFilter" xml:space="preserve">
+    <value>Csak egy típusú meghajtó, majd minden</value>
+  </data>
+  <data name="DialogHint.DriveSortColumn" xml:space="preserve">
+    <value>Rendezési oszlop kiválasztása (táblázat fókuszban)</value>
+  </data>
+  <data name="DialogHint.DriveSortDirection" xml:space="preserve">
+    <value>Rendezési sorrend megfordítása</value>
+  </data>
   <data name="DialogHint.DropStash" xml:space="preserve">
     <value>A rejtett elvetése</value>
   </data>
@@ -3933,6 +3942,9 @@
   </data>
   <data name="DialogHint.FilterCommands" xml:space="preserve">
     <value>A parancsok szűrése</value>
+  </data>
+  <data name="DialogHint.FilterDrives" xml:space="preserve">
+    <value>Meghajtók szűrése (Esc törli a szűrőt)</value>
   </data>
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>A lista szűrése</value>
@@ -4192,6 +4204,9 @@
   <data name="DialogHint.OpenCloseTab" xml:space="preserve">
     <value>Lap megnyitása vagy bezárása</value>
   </data>
+  <data name="DialogHint.OpenDriveInPanel" xml:space="preserve">
+    <value>Meghajtó megnyitása a panelben</value>
+  </data>
   <data name="DialogHint.OpenInBrowser" xml:space="preserve">
     <value>A cikk megnyitása a böngészőben</value>
   </data>
@@ -4314,6 +4329,9 @@
   </data>
   <data name="DialogHint.Refresh" xml:space="preserve">
     <value>Frissítés</value>
+  </data>
+  <data name="DialogHint.RefreshDrive" xml:space="preserve">
+    <value>A kurzor alatti meghajtó újraolvasása</value>
   </data>
   <data name="DialogHint.RefreshForecast" xml:space="preserve">
     <value>Előrejelzés frissítése</value>
@@ -4777,6 +4795,12 @@
   <data name="Disk.Status.ChooseFormat" xml:space="preserve">
     <value>Válasszon ki egy meghajtót a formázáshoz.</value>
   </data>
+  <data name="Disk.Status.ChooseOpen" xml:space="preserve">
+    <value>Válasszon megnyitandó meghajtót.</value>
+  </data>
+  <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
+    <value>Válasszon meghajtót az újraolvasáshoz.</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>A felhőmeghajtóban nincs kiadható adathordozó.</value>
   </data>
@@ -4798,6 +4822,12 @@
   <data name="Disk.Status.FormatNotHere" xml:space="preserve">
     <value>A formázás ezen a rendszeren nem érhető el.</value>
   </data>
+  <data name="Disk.Status.OpenCloudNotConfigured" xml:space="preserve">
+    <value>A(z) {0} nincs beállítva: a bejelentkezése nincs megadva.</value>
+  </data>
+  <data name="Disk.Status.OpenNotHere" xml:space="preserve">
+    <value>Meghajtó megnyitása itt nem érhető el.</value>
+  </data>
   <data name="DiskImage.Hint" xml:space="preserve">
     <value>Egy .iso, .vhd vagy .vhdx fájl.</value>
   </data>
@@ -4813,8 +4843,41 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Lemezkép leválasztva</value>
   </data>
+  <data name="DiskMgr.AllTypes" xml:space="preserve">
+    <value>minden típus</value>
+  </data>
+  <data name="DiskMgr.Button.Eject" xml:space="preserve">
+    <value>Kiadás</value>
+  </data>
+  <data name="DiskMgr.Button.Format" xml:space="preserve">
+    <value>Formázás</value>
+  </data>
+  <data name="DiskMgr.Button.Image" xml:space="preserve">
+    <value>Lemezkép</value>
+  </data>
+  <data name="DiskMgr.Button.Open" xml:space="preserve">
+    <value>Megnyitás</value>
+  </data>
+  <data name="DiskMgr.Button.Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
   <data name="DiskMgr.CloudDrive" xml:space="preserve">
     <value>Felhőmeghajtó (a szolgáltató szerverein van)</value>
+  </data>
+  <data name="DiskMgr.Column.FileSystem" xml:space="preserve">
+    <value>Fájlrendszer</value>
+  </data>
+  <data name="DiskMgr.Column.Free" xml:space="preserve">
+    <value>Szabad</value>
+  </data>
+  <data name="DiskMgr.Column.Label" xml:space="preserve">
+    <value>Címke</value>
+  </data>
+  <data name="DiskMgr.Column.Total" xml:space="preserve">
+    <value>Összes</value>
+  </data>
+  <data name="DiskMgr.Column.Used" xml:space="preserve">
+    <value>Foglalt</value>
   </data>
   <data name="DiskMgr.Drive" xml:space="preserve">
     <value>Meghajtó</value>
@@ -4823,10 +4886,16 @@
     <value>{0} szabad {1}-ból</value>
   </data>
   <data name="DiskMgr.Hints" xml:space="preserve">
-    <value>E:kiadás  M:lemezkép  B:BitLocker  Esc:bezár</value>
+    <value>Enter:megnyit  E:kiad  M:lemezkép  R:frissít  /:szűr  Esc:bezár</value>
   </data>
   <data name="DiskMgr.HintsFormat" xml:space="preserve">
-    <value>E:kiadás  F:formázás  M:lemezkép  B:BitLocker  Esc:bezár</value>
+    <value>Enter:megnyit  E:kiad  F:formáz  M:lemezkép  R:frissít  /:szűr  Esc:bezár</value>
+  </data>
+  <data name="DiskMgr.KindCloud" xml:space="preserve">
+    <value>Felhő</value>
+  </data>
+  <data name="DiskMgr.KindMemory" xml:space="preserve">
+    <value>Memória</value>
   </data>
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Memóriameghajtó (ebben a programban él, és az adatbázisába mentődik)</value>
@@ -4836,6 +4905,9 @@
   </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Nem kész (nincs adathordozó, vagy zárolt)</value>
+  </data>
+  <data name="DiskMgr.Shown" xml:space="preserve">
+    <value>{0} / {1} meghajtó, {2}</value>
   </data>
   <data name="DiskMgr.Space" xml:space="preserve">
     <value>Hely</value>
@@ -5598,6 +5670,9 @@
   </data>
   <data name="Field.DrawPicturesAsSixel" xml:space="preserve">
     <value>Képek rajzolása Sixel bitképként</value>
+  </data>
+  <data name="Field.DriveFilter" xml:space="preserve">
+    <value>meghajtó, címke, típus vagy fájlrendszer</value>
   </data>
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Minden archívum saját mappába</value>

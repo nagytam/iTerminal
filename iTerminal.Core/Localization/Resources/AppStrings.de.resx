@@ -3850,6 +3850,15 @@
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Die Warnung schließen</value>
   </data>
+  <data name="DialogHint.DriveKindFilter" xml:space="preserve">
+    <value>Nur eine Art Laufwerk zeigen, dann wieder alle</value>
+  </data>
+  <data name="DialogHint.DriveSortColumn" xml:space="preserve">
+    <value>Spalte zum Sortieren wählen (Tabelle fokussiert)</value>
+  </data>
+  <data name="DialogHint.DriveSortDirection" xml:space="preserve">
+    <value>Sortierreihenfolge umkehren</value>
+  </data>
   <data name="DialogHint.DropStash" xml:space="preserve">
     <value>Den Stash verwerfen</value>
   </data>
@@ -3933,6 +3942,9 @@
   </data>
   <data name="DialogHint.FilterCommands" xml:space="preserve">
     <value>Die Befehle filtern</value>
+  </data>
+  <data name="DialogHint.FilterDrives" xml:space="preserve">
+    <value>Laufwerke filtern (Esc leert den Filter)</value>
   </data>
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Die Liste filtern</value>
@@ -4192,6 +4204,9 @@
   <data name="DialogHint.OpenCloseTab" xml:space="preserve">
     <value>Einen Tab öffnen oder schließen</value>
   </data>
+  <data name="DialogHint.OpenDriveInPanel" xml:space="preserve">
+    <value>Laufwerk im Bereich öffnen</value>
+  </data>
   <data name="DialogHint.OpenInBrowser" xml:space="preserve">
     <value>Den Artikel im Browser öffnen</value>
   </data>
@@ -4314,6 +4329,9 @@
   </data>
   <data name="DialogHint.Refresh" xml:space="preserve">
     <value>Aktualisieren</value>
+  </data>
+  <data name="DialogHint.RefreshDrive" xml:space="preserve">
+    <value>Laufwerk unter dem Cursor erneut lesen</value>
   </data>
   <data name="DialogHint.RefreshForecast" xml:space="preserve">
     <value>Vorhersage aktualisieren</value>
@@ -4777,6 +4795,12 @@
   <data name="Disk.Status.ChooseFormat" xml:space="preserve">
     <value>Ein Laufwerk zum Formatieren wählen.</value>
   </data>
+  <data name="Disk.Status.ChooseOpen" xml:space="preserve">
+    <value>Wählen Sie ein Laufwerk zum Öffnen.</value>
+  </data>
+  <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
+    <value>Wählen Sie ein Laufwerk zum erneuten Lesen.</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>Ein Cloud-Laufwerk hat kein Medium zum Auswerfen.</value>
   </data>
@@ -4798,6 +4822,12 @@
   <data name="Disk.Status.FormatNotHere" xml:space="preserve">
     <value>Formatieren ist auf diesem System nicht verfügbar.</value>
   </data>
+  <data name="Disk.Status.OpenCloudNotConfigured" xml:space="preserve">
+    <value>{0} ist nicht eingerichtet: Die Anmeldung ist nicht konfiguriert.</value>
+  </data>
+  <data name="Disk.Status.OpenNotHere" xml:space="preserve">
+    <value>Ein Laufwerk zu öffnen ist hier nicht möglich.</value>
+  </data>
   <data name="DiskImage.Hint" xml:space="preserve">
     <value>Eine .iso-, .vhd- oder .vhdx-Datei.</value>
   </data>
@@ -4813,8 +4843,41 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Ausgehängt</value>
   </data>
+  <data name="DiskMgr.AllTypes" xml:space="preserve">
+    <value>alle Typen</value>
+  </data>
+  <data name="DiskMgr.Button.Eject" xml:space="preserve">
+    <value>Auswerfen</value>
+  </data>
+  <data name="DiskMgr.Button.Format" xml:space="preserve">
+    <value>Formatieren</value>
+  </data>
+  <data name="DiskMgr.Button.Image" xml:space="preserve">
+    <value>Datenträgerabbild</value>
+  </data>
+  <data name="DiskMgr.Button.Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="DiskMgr.Button.Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
   <data name="DiskMgr.CloudDrive" xml:space="preserve">
     <value>Cloud-Laufwerk (liegt auf den Servern des Anbieters)</value>
+  </data>
+  <data name="DiskMgr.Column.FileSystem" xml:space="preserve">
+    <value>Dateisystem</value>
+  </data>
+  <data name="DiskMgr.Column.Free" xml:space="preserve">
+    <value>Frei</value>
+  </data>
+  <data name="DiskMgr.Column.Label" xml:space="preserve">
+    <value>Bezeichnung</value>
+  </data>
+  <data name="DiskMgr.Column.Total" xml:space="preserve">
+    <value>Gesamt</value>
+  </data>
+  <data name="DiskMgr.Column.Used" xml:space="preserve">
+    <value>Belegt</value>
   </data>
   <data name="DiskMgr.Drive" xml:space="preserve">
     <value>Laufwerk</value>
@@ -4823,10 +4886,16 @@
     <value>{0} frei von {1}</value>
   </data>
   <data name="DiskMgr.Hints" xml:space="preserve">
-    <value>E:auswerfen  M:Datenträgerabbild  B:BitLocker  Esc:schließen</value>
+    <value>Enter:öffnen  E:auswerfen  M:Datenträgerabbild  R:aktualisieren  /:filtern  Esc:schließen</value>
   </data>
   <data name="DiskMgr.HintsFormat" xml:space="preserve">
-    <value>E:auswerfen  F:formatieren  M:Datenträgerabbild  B:BitLocker  Esc:schließen</value>
+    <value>Enter:öffnen  E:auswerfen  F:formatieren  M:Datenträgerabbild  R:aktualisieren  /:filtern  Esc:schließen</value>
+  </data>
+  <data name="DiskMgr.KindCloud" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="DiskMgr.KindMemory" xml:space="preserve">
+    <value>Speicher</value>
   </data>
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Speicherlaufwerk (lebt in diesem Programm und wird in dessen Datenbank gespeichert)</value>
@@ -4836,6 +4905,9 @@
   </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Nicht bereit (kein Medium oder gesperrt)</value>
+  </data>
+  <data name="DiskMgr.Shown" xml:space="preserve">
+    <value>{0} von {1} Laufwerken, {2}</value>
   </data>
   <data name="DiskMgr.Space" xml:space="preserve">
     <value>Platz</value>
@@ -5598,6 +5670,9 @@
   </data>
   <data name="Field.DrawPicturesAsSixel" xml:space="preserve">
     <value>Bilder als Sixel-Bitmaps zeichnen</value>
+  </data>
+  <data name="Field.DriveFilter" xml:space="preserve">
+    <value>Laufwerk, Bezeichnung, Typ oder Dateisystem</value>
   </data>
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Jedes Archiv in einen eigenen Ordner</value>

@@ -703,9 +703,10 @@ public class SmallScreenDialogsTest
             app = await app.RestartAsync();
 
             await app.PressAsync("Alt+F9");
-            await app.WaitForTextAsync("Bezeichnung:");
-            await app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("Bezeichnung:") && l.Contains("Fest")), "the type of a fixed drive, in German");
-            Assert.IsFalse(app.Screen.Lines.Any(l => l.Contains("Label:") || l.Contains(" Fixed ")), app.Screen.Dump());
+            // The label and the type are columns now: their headers say Bezeichnung and Typ, and a fixed drive's type reads Fest.
+            await app.WaitForTextAsync("Bezeichnung");
+            await app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("Fest")), "the type of a fixed drive, in German");
+            Assert.IsFalse(app.Screen.Lines.Any(l => l.Contains("Label") || l.Contains(" Fixed ")), app.Screen.Dump());
         }
         finally
         {

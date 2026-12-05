@@ -165,6 +165,14 @@ public class DriveInfoJob(DriveInfoModel driveInfoModel, IOptions<CloudOptions> 
         {
             // Read here, on the drive's own task: the list draws the bar from it and must not touch the volume.
             drive.UsedFraction = Drive.UsedFractionOf(drive.DriveInfo);
+            // The disk manager's columns read these; the list text above is still what the folder selector shows.
+            if (drive.DriveInfo is { IsReady: true } volume)
+            {
+                drive.VolumeLabel = volume.VolumeLabel;
+                drive.FileSystem = volume.DriveFormat;
+                drive.TotalBytes = volume.TotalSize;
+                drive.FreeBytes = volume.TotalFreeSpace;
+            }
             if (drive.IsEnabled)
             {
                 drive.Name += " " + iConsole.Localization.UiText.Get("DriveList.Label", "Label:") + " " + Fit(drive.DriveInfo?.VolumeLabel, LabelWidth);

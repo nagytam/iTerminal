@@ -41,7 +41,7 @@ public class DiskManagerActionsTest
         FormatDriveDialog? format = withFormatDialog
             ? new FormatDriveDialog(drives.Object, Mock.Of<INotificationService>(), Mock.Of<IContentModelService>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme())
             : null;
-        DiskManagerDialog dialog = new(tasks, model, TestTheme(), drives.Object, Mock.Of<IContentModelService>(), Mock.Of<INotificationService>(), format);
+        DiskManagerDialog dialog = new(tasks, model, TestTheme(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), drives.Object, Mock.Of<IContentModelService>(), Mock.Of<INotificationService>(), format);
         await ShowAsync(dialog);
         dialog.OnIdle();
         return new Rig { Dialog = dialog, Drives = drives, Tasks = tasks };
@@ -129,7 +129,7 @@ public class DiskManagerActionsTest
         Mock<IDriveActionsService> drives = new();
         drives.SetupGet(d => d.CanFormat).Returns(true);
         FormatDriveDialog format = new(drives.Object, Mock.Of<INotificationService>(), Mock.Of<IContentModelService>(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), TestTheme());
-        DiskManagerDialog dialog = new(tasks, model, TestTheme(), drives.Object, Mock.Of<IContentModelService>(), Mock.Of<INotificationService>(), format);
+        DiskManagerDialog dialog = new(tasks, model, TestTheme(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), drives.Object, Mock.Of<IContentModelService>(), Mock.Of<INotificationService>(), format);
         await ShowAsync(dialog);
 
         await dialog.FormatAsync();
