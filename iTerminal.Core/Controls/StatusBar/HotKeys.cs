@@ -519,6 +519,21 @@ public class HotKeys : StatusBarItem
         return "[" + text + "]";
     }
 
+    /// <summary>
+    /// The keys the focused non-panel area answers to, shown after its name in place of the file-panel buttons: the command
+    /// line, the shell pane or the AI chat. The English text is what a missing translation falls back to.
+    /// </summary>
+    private string FocusKindHints(string kind)
+    {
+        var (key, english) = kind switch
+        {
+            "AiChat" => ("HotKey.Hints.AiChat", "Enter:send  Up/Down:earlier questions  Esc:cancel  Alt-F1:voice  Ctrl-F2:model  Ctrl-B:next bar  Ctrl-Shift-F:switch"),
+            "Shell" => ("HotKey.Hints.Shell", "Ctrl-Shift-P:back  Ctrl-Shift-PgUp/PgDn:shells  Shift-PgUp/PgDn:scroll  Ctrl-Shift-W:close ended  Ctrl-B:next bar  Ctrl-Shift-F:switch"),
+            _ => ("HotKey.Hints.Terminal", "Enter:run  Tab:complete  Alt-P/Alt-N:history  Esc:clear or stop  Ctrl-W:delete word  Ctrl-B:next bar  Ctrl-Shift-F:switch"),
+        };
+        return _localizer is not null && _localizer.TryGet(key, out string translated) ? translated : english;
+    }
+
     /// <summary>The English title each button was built with, "F5-Copy": what a missing translation falls back to.</summary>
     private readonly Dictionary<Button, string> _sourceTitles = [];
 
@@ -582,7 +597,9 @@ public class HotKeys : StatusBarItem
         uint indicatorWidth = 0;
         if (focusKind is not null)
         {
-            var title = FocusKindTitle(focusKind);
+            // The name, then the keys of that area, cut to the room the row has so the date button stays on the right.
+            var full = FocusKindTitle(focusKind) + "  " + FocusKindHints(focusKind);
+            var title = budget == uint.MaxValue || full.Length <= budget ? full : full[..(int)budget];
             indicatorWidth = (uint)title.Length;
             budget = budget > indicatorWidth ? budget - indicatorWidth : 0;
             if (_focusKindLabel.Text != title)

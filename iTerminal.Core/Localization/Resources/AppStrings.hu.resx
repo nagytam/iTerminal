@@ -7307,6 +7307,18 @@
     <value>Naptár</value>
     <comment>Label of the date button in the footer, which opens the calendar.</comment>
   </data>
+  <data name="HotKey.Hints.Terminal" xml:space="preserve">
+    <value>Enter:futtatás  Tab:kiegészítés  Alt-P/Alt-N:előzmények  Esc:törlés vagy leállítás  Ctrl-W:szó törlése  Ctrl-B:következő sáv  Ctrl-Shift-F:váltás</value>
+    <comment>Shown on the hot key bar when the command line has the focus, after the area name.</comment>
+  </data>
+  <data name="HotKey.Hints.Shell" xml:space="preserve">
+    <value>Ctrl-Shift-P:vissza  Ctrl-Shift-PgUp/PgDn:shellek  Shift-PgUp/PgDn:görgetés  Ctrl-Shift-W:lezárt shell bezárása  Ctrl-B:következő sáv  Ctrl-Shift-F:váltás</value>
+    <comment>Shown on the hot key bar when the shell pane has the focus, after the area name.</comment>
+  </data>
+  <data name="HotKey.Hints.AiChat" xml:space="preserve">
+    <value>Enter:küldés  Fel/Le:korábbi kérdések  Esc:megszakítás  Alt-F1:hang  Ctrl-F2:modell  Ctrl-B:következő sáv  Ctrl-Shift-F:váltás</value>
+    <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Csatlakoztatott eszközök</value>
   </data>

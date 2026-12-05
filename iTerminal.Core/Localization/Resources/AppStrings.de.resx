@@ -7371,6 +7371,18 @@
     <value>Kalender</value>
     <comment>Label of the date button in the footer, which opens the calendar.</comment>
   </data>
+  <data name="HotKey.Hints.Terminal" xml:space="preserve">
+    <value>Enter:ausführen  Tab:ergänzen  Alt-P/Alt-N:Verlauf  Esc:leeren oder stoppen  Ctrl-W:Wort löschen  Ctrl-B:nächste Leiste  Ctrl-Shift-F:wechseln</value>
+    <comment>Shown on the hot key bar when the command line has the focus, after the area name.</comment>
+  </data>
+  <data name="HotKey.Hints.Shell" xml:space="preserve">
+    <value>Ctrl-Shift-P:zurück  Ctrl-Shift-PgUp/PgDn:Shells  Shift-PgUp/PgDn:blättern  Ctrl-Shift-W:beendete schließen  Ctrl-B:nächste Leiste  Ctrl-Shift-F:wechseln</value>
+    <comment>Shown on the hot key bar when the shell pane has the focus, after the area name.</comment>
+  </data>
+  <data name="HotKey.Hints.AiChat" xml:space="preserve">
+    <value>Enter:senden  Auf/Ab:frühere Fragen  Esc:abbrechen  Alt-F1:Sprache  Ctrl-F2:Modell  Ctrl-B:nächste Leiste  Ctrl-Shift-F:wechseln</value>
+    <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Verbundene Geräte</value>
   </data>
