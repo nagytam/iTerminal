@@ -1360,6 +1360,9 @@
   <data name="CmdTitle.07ed6ccf" xml:space="preserve">
     <value>E-Mail</value>
   </data>
+  <data name="CmdTitle.09663f84" xml:space="preserve">
+    <value>Prozess beenden</value>
+  </data>
   <data name="CmdTitle.0c1f9f7d" xml:space="preserve">
     <value>Beweissammlung</value>
   </data>
