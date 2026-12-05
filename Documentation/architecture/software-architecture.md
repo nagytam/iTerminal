@@ -1,0 +1,121 @@
+# Software architecture
+
+This is the overview of how iTerminal is organised: its layers, its projects, the namespaces inside them, how the app is composed at start-up, and the rules that keep the layers apart. The subsystem write-ups linked from the end of this page go into the detail.
+
+## Layers
+
+iTerminal is split into four layers and a composition root. Dependencies point inwards only.
+
+```
+iTerminal                    host: Program.cs, starts the app
+  └─ iTerminal.Composition   DI registration; the only project that sees Infrastructure and Presentation
+       ├─ iTerminal.Presentation     UI: controls, dialogs, commands, jobs, screens, tasks
+       └─ iTerminal.Infrastructure   adapters: EF Core/SQLite, protocols, OS and third-party code
+            │
+       iTerminal.Application         use-case contracts and pure services
+            │
+       iTerminal.Domain              entities, rows and rules that need no I/O
+```
+
+The framework libraries sit beneath all of them and know nothing about iTerminal:
+
+- `iConsole`: the terminal UI framework (controls, commands, jobs, rendering, key routing, services).
+- `iConsole.Formats`: file-format readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …).
+- `iConsole.Media.Audio`, `iConsole.Media.Speech`, `iConsole.Media.Video`: decoders, recorders and output sinks.
+- `iConsole.Inputs.Posix`, `iConsole.Inputs.Windows`: the platform keyboard and mouse input, selected at start-up.
+
+## Projects
+
+| Project | Role | Namespace root | Depends on |
+| --- | --- | --- | --- |
+| `iTerminal.Domain` | Entities, row types, rules that need no I/O | `iTerminal.Domain.*` | iConsole, iTerminal.Security |
+| `iTerminal.Application` | Use-case contracts (`I*Service`), pure services, extension contracts | `iTerminal.Application.*` | Domain, iConsole, Media.*, Security |
+| `iTerminal.Infrastructure` | EF Core and SQLite, protocol and OS adapters, third-party packages | `iTerminal.Infrastructure.*` | Application, Domain, iConsole, Formats, Media.* |
+| `iTerminal.Presentation` | Controls, dialogs, commands, jobs, models, screens, tasks | `iTerminal.Presentation.*` | Application, Domain, iConsole, Formats, Media.Audio, Media.Video, Security, Core.Games |
+| `iTerminal.Composition` | DI registration (`iTerminalApplicationBuilderExtension`) | `iTerminal.Composition` | Application, Domain, Infrastructure, Presentation, iConsole.* |
+| `iTerminal` | Host (`Program.cs`) | `iTerminal` | Composition, Widgets, DevelopmentStudio, iConsole.Inputs.* |
+
+Feature modules sit beside the layers and register themselves through their own extension methods:
+
+| Project | Role | Depends on |
+| --- | --- | --- |
+| `iTerminal.Widgets` | Online information widgets: weather, stocks, currency, encyclopedia, translator, YouTube, radio, map, market terminal | Infrastructure, Presentation |
+| `iTerminal.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
+| `iTerminal.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Infrastructure, Presentation |
+| `iTerminal.DevelopmentStudio.Copilot` | Copilot chat: SDK adapter, sessions, approvals, git worktrees per session | Presentation, Workloads |
+| `iTerminal.Core.Games` | Board and card game engines | iConsole |
+| `iTerminal.Security` | File-disguise detection, name analysis, OpenPGP and signature verdicts | iConsole |
+
+Test projects mirror the source projects, and the end-to-end suite `iTerminal.Test` boots the whole app on a virtual terminal (see [testing.md](testing.md)).
+
+## Namespaces
+
+- The namespace root is the project name, and folders below it become namespace segments: `iTerminal.Application.Services.Music` lives in `iTerminal.Application/Services/Music/`.
+- Folder names are kept as the namespace segments, so a type can be found from its name alone.
+- `Services` holds the service contracts and their pure implementations in Application, and the adapters in Infrastructure under the same segment.
+- `Extensions` (Application) holds the contracts that feature projects implement to plug into the UI: `IToolsMenuContribution`, `IStatusBarHotKey`, `IMenuBarIndicator`, `IOpenableDialogContribution`, `ICommandAssemblyContribution`, `IBottomBarContribution`, `IStartupWarmUpContribution`.
+- `Hosting` holds start-up values (`ApplicationInfo` in Application, `DatabaseLocation` in Infrastructure, `DataDirectory` in Presentation).
+- Localized strings are in `iTerminal.Application/Localization/Resources/AppStrings*.resx`, and the lookups use the Application assembly.
+- Entity namespaces (`iTerminal.Domain.Data`) are part of the database model. Renaming one changes the EF model hash and recreates the database at the next start (see *Persistence* below).
+
+## Composition and start-up
+
+`iTerminal/Program.cs` is the host. It parses the launch options, creates the builder, and registers the layers in order:
+
+1. `AddDefaultConsoleDriver()` and `AddiConsoleCore()` register the terminal and the `iConsole` framework.
+2. `AddLinuxTerminalInput()` or `AddInputWindowsAsync()` register the platform input.
+3. `AddiTerminal()` (in `iTerminal.Composition`) registers Application, Infrastructure and Presentation services, the jobs and the database.
+4. `AddWidgets()` and `AddDevelopmentStudio()` register the feature modules.
+
+Registration happens only in the extension methods, not in `Program.cs`. Presentation reaches Infrastructure only through the Application interfaces that Composition wires up. The `AddWidgets()` call also appears in the end-to-end host, so both start the app the same way.
+
+## Runtime structure
+
+- **UI.** Everything on screen is an `iConsole` control. The main window is a `Desktop` lifecycle with `IJob` singletons running in the background (rendering, input, notifications, folder index, runtime dependencies).
+- **Work off the UI thread.** One-shot async work goes to `TaskManager` with the priorities `Rendering > Input > Background`. Key handlers and `Draw` must return within about 200 ms.
+- **Panels.** `ContentModelService` (Presentation) owns the two file panels. A URL scheme picks the content model (`file://`, `docker://`, `archive://`, `music://`, …), and each content model is backed by an Application service, with the adapter in Infrastructure.
+- **Commands.** Key bindings dispatch `Command` objects through the key router. The key map (`keymap.json`) binds them by name, from the assemblies it scans: iConsole, Application, the Presentation assembly and any `ICommandAssemblyContribution`.
+
+## Persistence
+
+- One SQLite database (`iTerminal.sqlite`) holds the settings, the folder and document indexes, the music library, the playing queue, the folder caches and the vault metadata. `iTerminalDbContext` is in Infrastructure.
+- Presentation never uses the DbContext. It uses `IFolderIndexCache`, `IFolderContentsCache`, and the other Application interfaces.
+- The app has no migrations. `DatabaseInitializationHostedService` compares a hash of the EF model with a stamp in `DatabaseMetadata`, and recreates the cached tables when they differ. The stamp is kept out of the `Settings` table, and `__`-prefixed keys are reserved for that reason.
+- The data folder is `%APPDATA%/iTerminal` (or `~/.config/iTerminal`). The configuration key `DataDirectory` moves it; the tests point it at a temporary folder.
+
+## Rules that keep the layers apart
+
+- Domain references only iConsole and the Security rules. It never references Application or above.
+- Application never references Infrastructure or Presentation. Its contracts are the seams that the other layers implement or consume.
+- Infrastructure references Application and Domain, and never Presentation.
+- Presentation references Application and Domain, and never Infrastructure. This was enforced in the layer split; the project file and the source both show no reference.
+- Only Composition references both Infrastructure and Presentation.
+- Reusable primitives belong in `iConsole*`. App behaviour belongs in the `iTerminal` layers.
+- Logging in the `iTerminal` layers uses `Serilog.ILogger`.
+- Tests may reach any project, but production code may not depend on test code.
+
+## Testing seams
+
+- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Widgets.Test`, `iTerminal.DevelopmentStudio.Test`, `iTerminal.Core.Games.Test`, `iTerminal.Security.Test`.
+- The end-to-end suite replaces anything that would reach outside the sandbox with `SandboxServices` (launchers, recycle bin, network, Docker, MTP, dependencies), so a run never touches the user's machine.
+
+## Known debt
+
+- `iTerminal.Widgets` and `iTerminal.DevelopmentStudio.Workloads` reference `iTerminal.Infrastructure` directly. They used it through Presentation before the split.
+- `iTerminal.Core.Test` and `iTerminal.Core.Games` keep their names from before the split.
+- `ContentModelService` throws when a music, Docker or archive service is not supplied. Production always supplies them through the container.
+- Several subsystem documents still name `iTerminal.Core`; their file paths need updating when they are next touched.
+
+## Where to read next
+
+| Part | Covers |
+| --- | --- |
+| [ui-framework.md](ui-framework.md) | `iConsole` controls, commands, jobs, rendering, notifications |
+| [key-patterns.md](key-patterns.md) | Key handling and hot keys |
+| [panels-and-drives.md](panels-and-drives.md) | Content models, URL schemes, drives |
+| [file-operations.md](file-operations.md) | Marking, copy and move, compare, encryption |
+| [media-and-documents.md](media-and-documents.md) | Audio, music library, document index |
+| [dialogs.md](dialogs.md) | Dialogs and their hot keys |
+| [runtime-dependencies.md](runtime-dependencies.md) | Playwright, Ollama, git, Whisper, installed on demand |
+| [build-and-packaging.md](build-and-packaging.md) | Windows MSI, Linux tar.gz, deb and rpm |
+| [testing.md](testing.md) | Unit tests, the end-to-end suite and `ConsoleAppDriver` |

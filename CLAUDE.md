@@ -52,6 +52,7 @@ The detailed write-ups are in `Documentation/architecture/`. Read the relevant o
 
 | Area | Summary | Detail |
 | --- | --- | --- |
+| Software architecture: layers, projects, namespaces, composition and persistence | The four layers and the composition root, the project and namespace conventions, the rules that keep the layers apart. | [software-architecture.md](Documentation/architecture/software-architecture.md) |
 | `iConsole` UI framework: controls, `Command`, `Job`, `TaskManager`, services, diagnostics | `Window` is the base for panels; commands are dispatched by the key router; jobs are `IJob` singletons on the `Desktop` lifecycle; one-shot async work goes to `TaskManager` (priorities `Rendering > Input > Background`). | [ui-framework.md](Documentation/architecture/ui-framework.md) |
 | Notifications and toasts | `INotificationService.Notify` from any thread; `NotificationJob` advances the clock; `ToastHost` draws. | [ui-framework.md](Documentation/architecture/ui-framework.md) |
 | Rendering pipeline | `ControlRendererJob` → `BufferLayer`s → `Buffer.Merge()` → `ConsoleBufferRendererJob` diffs and writes. `ITERMINAL_RENDER_DUMPS=1` dumps frames for visual bugs. | [ui-framework.md](Documentation/architecture/ui-framework.md) |
