@@ -1,8 +1,11 @@
+using iConsole.Controls;
 using iConsole.Desktops;
 using iConsole.Dialogs;
+using iTerminal.Core.Commands;
 using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Extensions;
+using iTerminal.Core.Services.CommandPalette;
 using iTerminal.Core.Services.Shell;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -122,6 +125,25 @@ public class UiService : IUiService
         if (contribution is not null) return contribution.Resolve(_serviceProvider);
 
         return null;
+    }
+
+    public IReadOnlyList<PaletteEntry> CommandsOffered(string panel)
+    {
+        FocusPanel(panel);
+        var root = ((IControl)ContentWindow).GetRootControl();
+        return root is null ? [] : CommandCatalog.Collect(root, exclude: command => command is CommandPaletteDialogCommand);
+    }
+
+    public async Task<bool> RunCommandAsync(string panel, PaletteEntry entry)
+    {
+        FocusPanel(panel);
+        return await entry.Command.RunAsync(null);
+    }
+
+    private void FocusPanel(string panel)
+    {
+        if (panel == Content.Left) FocusLeftPanel();
+        else if (panel == Content.Right) FocusRightPanel();
     }
 
     // Cancelling the desktop token is the same shutdown path as F10 / QuitCommand: it stops the

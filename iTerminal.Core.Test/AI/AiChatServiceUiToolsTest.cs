@@ -74,4 +74,14 @@ public class AiChatServiceUiToolsTest
 
         StringAssert.Contains(description, "torrent, contacts, encyclopedia");
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void CommandTools_AreOfferedToTheModel()
+    {
+        var service = Service(new Mock<IUiService>());
+
+        Assert.IsNotNull(Tool(service, "list_commands"));
+        Assert.IsNotNull(Tool(service, "run_command"));
+    }
 }
