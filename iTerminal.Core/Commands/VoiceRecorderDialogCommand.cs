@@ -10,6 +10,6 @@ public class VoiceRecorderDialogCommand(VoiceRecorderDialog voiceRecorderDialog)
 
     // No hot key: Ctrl+Shift+X is the password manager's alternate chord, every other Ctrl+Shift letter is bound (Ctrl+Shift+F
     // reaches the File menu's Ctrl+F mnemonic), and the function-key chords are taken or go to Quit (F10 ignores Alt).
-    // Open it from Tools > Office or the command palette.
+    // Open it from Tools > Media or the command palette.
     public override Key? Key { get; init; } = null;
 }
