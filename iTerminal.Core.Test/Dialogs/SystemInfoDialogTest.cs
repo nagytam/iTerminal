@@ -144,6 +144,83 @@ public class SystemInfoDialogTest
         CollectionAssert.Contains(dialog.LinesForTest.ToList(), SystemInfoDialog.CollectingText);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheSummary_IsAtTheTop_WithTheLoadAndTheMemoryInUse()
+    {
+        var sampler = new FakeSampler { Current = Sample() };
+        var dialog = new SystemInfoDialog(TestTheme(), sampler, Localizer("en"));
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        var lines = dialog.LinesForTest;
+        Assert.IsTrue(lines[0].StartsWith("══ Summary", StringComparison.Ordinal), lines[0]);
+        string cpu = lines.First(line => line.StartsWith("  Processor load", StringComparison.Ordinal));
+        string memory = lines.First(line => line.StartsWith("  Memory used", StringComparison.Ordinal));
+        Assert.IsTrue(cpu.Contains('%'), cpu);
+        Assert.IsTrue(memory.Contains("50"), "8 GB of 16 GB is half: " + memory);
+        Assert.IsTrue(memory.Contains("%"), memory);
+        Assert.IsTrue(lines.ToList().IndexOf(memory) < lines.ToList().FindIndex(line => line.Contains("Test OS")), "the summary comes before the detail");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ALongDiskName_IsCutToItsColumn_AndTheRatesStillLineUp()
+    {
+        var disks = new List<NamedProbe<DiskRate>>
+        {
+            new("a-very-long-disk-name-that-overflows", Probed<DiskRate>.Ok(new DiskRate(1024, 2048))),
+            new("sda", Probed<DiskRate>.Ok(new DiskRate(1024, 2048))),
+        };
+        var sampler = new FakeSampler { Current = Sample() with { DiskNames = Probed<IReadOnlyList<string>>.Ok(["a", "sda"]), Disks = disks } };
+        var dialog = new SystemInfoDialog(TestTheme(), sampler, Localizer("en"));
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        var lines = dialog.LinesForTest;
+        string longLine = lines.First(line => line.StartsWith("  a-very-long-dis", StringComparison.Ordinal));
+        string shortLine = lines.First(line => line.StartsWith("  sda", StringComparison.Ordinal));
+        Assert.AreEqual("  a-very-long-dis…", longLine[..18], "the name ends in an ellipsis inside its 16 columns");
+        Assert.AreEqual(longLine.IndexOf("Read", StringComparison.Ordinal), shortLine.IndexOf("Read", StringComparison.Ordinal), "the rates start in the same column");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnInterfaceAddress_LinesUpUnderTheTypeLabel()
+    {
+        var interfaces = new List<InterfaceReading> { new("eth0", "Ethernet", "Up", ["10.0.0.2", "fe80::1"]) };
+        var sampler = new FakeSampler { Current = Sample() with { Interfaces = Probed<IReadOnlyList<InterfaceReading>>.Ok(interfaces) } };
+        var dialog = new SystemInfoDialog(TestTheme(), sampler, Localizer("en"));
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        var lines = dialog.LinesForTest;
+        // The labels are padded to the label column, so the words are found, not "Type:".
+        int type = lines.First(line => line.Contains("eth0", StringComparison.Ordinal)).IndexOf("Type", StringComparison.Ordinal);
+        var addresses = lines.Where(line => line.Contains("Address", StringComparison.Ordinal)).ToList();
+        Assert.AreEqual(2, addresses.Count, "one line per address");
+        foreach (string address in addresses)
+        {
+            Assert.AreEqual(type, address.IndexOf("Address", StringComparison.Ordinal), address);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EnvironmentVariables_AreListedByName()
+    {
+        var variables = new List<KeyValuePair<string, string>> { new("ZED", "1"), new("alpha", "2"), new("MID", "3") };
+        var sampler = new FakeSampler { Current = Sample() with { EnvironmentVariables = Probed<IReadOnlyList<KeyValuePair<string, string>>>.Ok(variables) } };
+        var dialog = new SystemInfoDialog(TestTheme(), sampler, Localizer("en"));
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        var names = dialog.LinesForTest.Where(line => line.Contains(" = ", StringComparison.Ordinal))
+            .Select(line => line.Trim().Split(' ')[0])
+            .ToList();
+        CollectionAssert.AreEqual(new[] { "alpha", "MID", "ZED" }, names);
+    }
+
     private static ILocalizer Localizer(string code)
     {
         var localizer = new iConsole.Localization.Localizer(

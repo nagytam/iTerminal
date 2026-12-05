@@ -11181,6 +11181,9 @@
   <data name="SysInfo.Section.Runtime" xml:space="preserve">
     <value>Exécution</value>
   </data>
+  <data name="SysInfo.Section.Summary" xml:space="preserve">
+    <value>Résumé</value>
+  </data>
   <data name="SysInfo.Stale" xml:space="preserve">
     <value>La dernière mesure a échoué ; les valeurs affichées peuvent être périmées.</value>
   </data>
@@ -11198,6 +11201,12 @@
   </data>
   <data name="SysInfo.State.NotReported" xml:space="preserve">
     <value>non signalé</value>
+  </data>
+  <data name="SysInfo.Summary.CpuLoad" xml:space="preserve">
+    <value>Charge du processeur</value>
+  </data>
+  <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
+    <value>Charge graphique</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>La description a été enregistrée.</value>

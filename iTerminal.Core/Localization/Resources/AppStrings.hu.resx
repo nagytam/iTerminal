@@ -11181,6 +11181,9 @@
   <data name="SysInfo.Section.Runtime" xml:space="preserve">
     <value>Futtatókörnyezet</value>
   </data>
+  <data name="SysInfo.Section.Summary" xml:space="preserve">
+    <value>Összegzés</value>
+  </data>
   <data name="SysInfo.Stale" xml:space="preserve">
     <value>Az utolsó mérés sikertelen volt; a megjelenített értékek elavultak lehetnek.</value>
   </data>
@@ -11198,6 +11201,12 @@
   </data>
   <data name="SysInfo.State.NotReported" xml:space="preserve">
     <value>nincs jelentés</value>
+  </data>
+  <data name="SysInfo.Summary.CpuLoad" xml:space="preserve">
+    <value>Processzorterhelés</value>
+  </data>
+  <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
+    <value>Grafikus terhelés</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>A leírás elmentve.</value>

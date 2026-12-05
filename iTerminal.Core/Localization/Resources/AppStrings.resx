@@ -11391,6 +11391,9 @@
   <data name="SysInfo.Section.Runtime" xml:space="preserve">
     <value>Runtime</value>
   </data>
+  <data name="SysInfo.Section.Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
   <data name="SysInfo.Stale" xml:space="preserve">
     <value>The last sample failed; the values shown may be out of date.</value>
   </data>
@@ -11408,6 +11411,12 @@
   </data>
   <data name="SysInfo.State.NotReported" xml:space="preserve">
     <value>not reported</value>
+  </data>
+  <data name="SysInfo.Summary.CpuLoad" xml:space="preserve">
+    <value>Processor load</value>
+  </data>
+  <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
+    <value>Graphics load</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>The description was saved.</value>
