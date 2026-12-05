@@ -425,7 +425,14 @@ public abstract class ContentModelBase : ScrollableModel, IContentModel, IMarkab
                 return;
             }
 
-            _focusedEntryUrl = GetFocusedEntry()?.Url.FullUrl;
+            // Nothing under the cursor means the cursor is past the end of a streamed batch, which is a
+            // prefix of the folder: the row it stands on is still in the folder, so the row remembered
+            // earlier is kept rather than cleared.
+            var focused = GetFocusedEntry()?.Url.FullUrl;
+            if (focused is not null)
+            {
+                _focusedEntryUrl = focused;
+            }
         }
     }
 
@@ -465,10 +472,21 @@ public abstract class ContentModelBase : ScrollableModel, IContentModel, IMarkab
 
             var position = CursorPosition;
             var cursorBefore = CursorPosition.Y;
+            var scrollBefore = ScrollPosition.Y;
             RememberFocusedEntry();
             Entries.ReplaceAll(entries);
             _listingIncomplete = !isComplete;
             Update();
+
+            if (!isComplete)
+            {
+                // A streamed batch is a prefix of the folder. Update clamps the cursor and the view into
+                // the batch, which is not the folder: the cursor and the view stay where they were, and
+                // the complete listing lands them on the same entries.
+                CursorPosition.Y = cursorBefore;
+                ScrollPosition.Y = scrollBefore;
+                return;
+            }
 
             // A restore asked for (a session, a folder left, a search hit) outranks the row the
             // cursor happens to be on, which while a folder is loading is "..", every time.
