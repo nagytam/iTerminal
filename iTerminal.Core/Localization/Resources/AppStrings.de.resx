@@ -11407,6 +11407,9 @@
   <data name="SysInfo.Section.Runtime" xml:space="preserve">
     <value>Laufzeit</value>
   </data>
+  <data name="SysInfo.Section.Summary" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
   <data name="SysInfo.Stale" xml:space="preserve">
     <value>Die letzte Messung ist fehlgeschlagen; die angezeigten Werte sind möglicherweise veraltet.</value>
   </data>
@@ -11424,6 +11427,12 @@
   </data>
   <data name="SysInfo.State.NotReported" xml:space="preserve">
     <value>nicht gemeldet</value>
+  </data>
+  <data name="SysInfo.Summary.CpuLoad" xml:space="preserve">
+    <value>Prozessorauslastung</value>
+  </data>
+  <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
+    <value>Grafikauslastung</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>Die Beschreibung wurde gespeichert.</value>

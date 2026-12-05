@@ -11343,6 +11343,9 @@
   <data name="SysInfo.Section.Runtime" xml:space="preserve">
     <value>Runtime</value>
   </data>
+  <data name="SysInfo.Section.Summary" xml:space="preserve">
+    <value>Riepilogo</value>
+  </data>
   <data name="SysInfo.Stale" xml:space="preserve">
     <value>L'ultima misurazione non è riuscita; i valori mostrati potrebbero non essere aggiornati.</value>
   </data>
@@ -11360,6 +11363,12 @@
   </data>
   <data name="SysInfo.State.NotReported" xml:space="preserve">
     <value>non segnalato</value>
+  </data>
+  <data name="SysInfo.Summary.CpuLoad" xml:space="preserve">
+    <value>Carico del processore</value>
+  </data>
+  <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
+    <value>Carico grafico</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>La descrizione è stata salvata.</value>

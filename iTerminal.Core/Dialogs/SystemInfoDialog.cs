@@ -210,6 +210,33 @@ public class SystemInfoDialog : Dialog
 
     private static string Gigabytes(double bytes) => (bytes / 1024 / 1024 / 1024).ToString("N2", CultureInfo.CurrentCulture) + " GB";
 
+    private static string Percent(double value) => value.ToString("N0", CultureInfo.CurrentCulture) + " %";
+
+    /// <summary>
+    /// A column entry padded to <paramref name="width"/>, or cut to it with an ellipsis. Padding alone lets a long device or
+    /// interface name push every column after it out of line.
+    /// </summary>
+    private static string Fit(string text, int width) =>
+        text.Length <= width ? text.PadRight(width) : text[..(width - 1)] + "…";
+
+    /// <summary>The memory in use as a percentage and as used and total gigabytes, or the state word when a figure is missing.</summary>
+    private string MemoryUsage(SystemSnapshot s)
+    {
+        if (s.PhysicalMemoryTotal.State != ProbeState.Ok || s.PhysicalMemoryAvailable.State != ProbeState.Ok)
+        {
+            return StateWord(s.PhysicalMemoryTotal.State != ProbeState.Ok ? s.PhysicalMemoryTotal.State : s.PhysicalMemoryAvailable.State);
+        }
+
+        ulong total = s.PhysicalMemoryTotal.Value;
+        if (total == 0)
+        {
+            return StateWord(ProbeState.NotReported);
+        }
+
+        ulong used = total - Math.Min(s.PhysicalMemoryAvailable.Value, total);
+        return $"{Percent(100.0 * used / total)} ({Gigabytes(used)} / {Gigabytes(total)})";
+    }
+
     private static string Rate(double bytesPerSecond) =>
         bytesPerSecond >= 1024 * 1024
             ? (bytesPerSecond / 1024 / 1024).ToString("N2", CultureInfo.CurrentCulture) + " MB/s"
@@ -240,6 +267,13 @@ public class SystemInfoDialog : Dialog
     private string BuildReportRows(SystemSnapshot s, bool failing)
     {
         var sb = new StringBuilder();
+
+        // The figures people open this dialog for, above the detail: the load and the memory in use, without scrolling.
+        sb.AppendLine(Header("SysInfo.Section.Summary", "Summary"));
+        sb.AppendLine($"  {Label("SysInfo.Summary.CpuLoad", "Processor load")}: {Value(s.CpuLoadPercent, Percent)}");
+        sb.AppendLine($"  {Label("SysInfo.Label.MemoryUsed", "Memory used")}: {MemoryUsage(s)}");
+        sb.AppendLine($"  {Label("SysInfo.Summary.GpuLoad", "Graphics load")}: {Value(s.GpuLoadPercent, Percent)}");
+        sb.AppendLine();
 
         sb.AppendLine(Header("SysInfo.Section.OperatingSystem", "Operating System"));
         sb.AppendLine($"  {Label("SysInfo.Label.OsDescription", "OS Description")}: {Value(s.OperatingSystem, v => v)}");
@@ -357,7 +391,7 @@ public class SystemInfoDialog : Dialog
 
         foreach (NamedProbe<DiskRate> disk in s.Disks)
         {
-            sb.AppendLine($"  {disk.Name,-16} {RateLine(disk.Value, d => Format("SysInfo.Io.Read", "Read {0}", Rate(d.ReadBytesPerSecond)), d => Format("SysInfo.Io.Write", "Write {0}", Rate(d.WriteBytesPerSecond)))}");
+            sb.AppendLine($"  {Fit(disk.Name, 16)} {RateLine(disk.Value, d => Format("SysInfo.Io.Read", "Read {0}", Rate(d.ReadBytesPerSecond)), d => Format("SysInfo.Io.Write", "Write {0}", Rate(d.WriteBytesPerSecond)))}");
         }
 
         sb.AppendLine();
@@ -370,7 +404,7 @@ public class SystemInfoDialog : Dialog
 
         foreach (NamedProbe<NetworkRate> network in s.Network)
         {
-            sb.AppendLine($"  {network.Name,-30} {RateLine(network.Value, n => Format("SysInfo.Io.Received", "Received {0}", Rate(n.ReceivedBytesPerSecond)), n => Format("SysInfo.Io.Sent", "Sent {0}", Rate(n.SentBytesPerSecond)))}");
+            sb.AppendLine($"  {Fit(network.Name, 30)} {RateLine(network.Value, n => Format("SysInfo.Io.Received", "Received {0}", Rate(n.ReceivedBytesPerSecond)), n => Format("SysInfo.Io.Sent", "Sent {0}", Rate(n.SentBytesPerSecond)))}");
         }
 
         sb.AppendLine();
@@ -380,10 +414,11 @@ public class SystemInfoDialog : Dialog
         {
             foreach (InterfaceReading nic in interfaces)
             {
-                sb.AppendLine($"  {nic.Name,-30}  {Label("SysInfo.Label.Type", "Type")}: {nic.Type,-18}  {Label("SysInfo.Label.Status", "Status")}: {nic.Status}");
+                sb.AppendLine($"  {Fit(nic.Name, 30)}  {Label("SysInfo.Label.Type", "Type")}: {Fit(nic.Type, 18)}  {Label("SysInfo.Label.Status", "Status")}: {nic.Status}");
                 foreach (string address in nic.Addresses)
                 {
-                    sb.AppendLine($"    {string.Empty,30}  {Label("SysInfo.Label.Address", "Address")}: {address}");
+                    // Under the name column, so the Address label lines up with the Type label above it.
+                    sb.AppendLine($"  {string.Empty,30}  {Label("SysInfo.Label.Address", "Address")}: {address}");
                 }
             }
         }
@@ -408,9 +443,10 @@ public class SystemInfoDialog : Dialog
         sb.AppendLine(Header("SysInfo.Section.Environment", "Environment Variables"));
         if (s.EnvironmentVariables.State == ProbeState.Ok && s.EnvironmentVariables.Value is { } variables)
         {
-            foreach (KeyValuePair<string, string> variable in variables)
+            // Sorted by name, so a variable can be found by eye; the process hands them over in no particular order.
+            foreach (KeyValuePair<string, string> variable in variables.OrderBy(v => v.Key, StringComparer.OrdinalIgnoreCase))
             {
-                sb.AppendLine($"  {variable.Key,-40} = {variable.Value}");
+                sb.AppendLine($"  {Fit(variable.Key, 40)} = {variable.Value}");
             }
         }
         else
