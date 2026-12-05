@@ -541,6 +541,9 @@
   <data name="Button.Connect" xml:space="preserve">
     <value>Csatlakozás</value>
   </data>
+  <data name="Button.CopyAddress" xml:space="preserve">
+    <value>Cím másolása</value>
+  </data>
   <data name="Button.Create" xml:space="preserve">
     <value>Létrehozás</value>
   </data>
@@ -1695,6 +1698,9 @@
   </data>
   <data name="CmdTitle.7b44c7eb" xml:space="preserve">
     <value>MI-modell adatai</value>
+  </data>
+  <data name="CmdTitle.7c4e5224" xml:space="preserve">
+    <value>Cím másolása</value>
   </data>
   <data name="CmdTitle.7c64e68b" xml:space="preserve">
     <value>Nagy fájlok keresése</value>
@@ -3769,6 +3775,9 @@
   <data name="DialogHint.CopyChecksumUnderPointer" xml:space="preserve">
     <value>A mutató alatti ellenőrző összeg másolása</value>
   </data>
+  <data name="DialogHint.CopyNetworkAddress" xml:space="preserve">
+    <value>A kijelölt interfész IPv4-címének másolása</value>
+  </data>
   <data name="DialogHint.CopySha256" xml:space="preserve">
     <value>Az SHA-256 ellenőrző összeg másolása</value>
   </data>
@@ -3940,6 +3949,9 @@
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>A lista szűrése</value>
   </data>
+  <data name="DialogHint.FilterNetworks" xml:space="preserve">
+    <value>Interfészek szűrése név, állapot vagy cím szerint</value>
+  </data>
   <data name="DialogHint.FilterProcesses" xml:space="preserve">
     <value>A folyamatok szűrése</value>
   </data>
@@ -4014,6 +4026,9 @@
   </data>
   <data name="DialogHint.JumpFirstLastMode" xml:space="preserve">
     <value>Ugrás az első vagy utolsó módra</value>
+  </data>
+  <data name="DialogHint.JumpFirstLastNetwork" xml:space="preserve">
+    <value>Ugrás az első vagy az utolsó interfészre</value>
   </data>
   <data name="DialogHint.JumpFirstLastProcess" xml:space="preserve">
     <value>Ugrás az első vagy utolsó folyamatra</value>
@@ -4141,6 +4156,9 @@
   <data name="DialogHint.MoveOverFolders" xml:space="preserve">
     <value>A kurzor mozgatása a mappákon</value>
   </data>
+  <data name="DialogHint.MoveOverNetworks" xml:space="preserve">
+    <value>Mozgás az interfészek között, a szűrőmezőből is</value>
+  </data>
   <data name="DialogHint.MoveOverProcesses" xml:space="preserve">
     <value>Mozgás a folyamatok között, a szűrőmezőből is</value>
   </data>
@@ -4167,6 +4185,12 @@
   </data>
   <data name="DialogHint.MultiRename" xml:space="preserve">
     <value>Az előnézetben látható fájlok átnevezése</value>
+  </data>
+  <data name="DialogHint.NetworkSortColumn" xml:space="preserve">
+    <value>Rendezési oszlop kiválasztása (a táblázat van fókuszban)</value>
+  </data>
+  <data name="DialogHint.NetworkSortDirection" xml:space="preserve">
+    <value>Rendezési sorrend megfordítása</value>
   </data>
   <data name="DialogHint.NewBranch" xml:space="preserve">
     <value>Új ág</value>
@@ -5685,6 +5709,9 @@
   </data>
   <data name="Field.NameOrPattern" xml:space="preserve">
     <value>név vagy minta, pl. *.log</value>
+  </data>
+  <data name="Field.NetworkNameOrAddress" xml:space="preserve">
+    <value>név, állapot vagy cím</value>
   </data>
   <data name="Field.OlderDays" xml:space="preserve">
     <value>Régebbi, nap</value>
@@ -8858,6 +8885,9 @@
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Leírás</value>
   </data>
+  <data name="Network.Column.Ipv4" xml:space="preserve">
+    <value>IPv4</value>
+  </data>
   <data name="Network.Column.Name" xml:space="preserve">
     <value>Név</value>
   </data>
@@ -8867,14 +8897,47 @@
   <data name="Network.ConnectOver" xml:space="preserve">
     <value>Kapcsolódás ide: {0}, {1} használatával</value>
   </data>
+  <data name="Network.Copied" xml:space="preserve">
+    <value>{0} a vágólapra másolva.</value>
+  </data>
+  <data name="Network.CopyFailed" xml:space="preserve">
+    <value>A címet nem sikerült másolni: {0}</value>
+  </data>
+  <data name="Network.Detail.Addresses" xml:space="preserve">
+    <value>IPv4 {0}   IPv6 {1}</value>
+  </data>
+  <data name="Network.Detail.Gateway" xml:space="preserve">
+    <value>Átjáró {0}   DNS {1}</value>
+  </data>
+  <data name="Network.Detail.Link" xml:space="preserve">
+    <value>MAC {0}   Sebesség {1}   MTU {2}</value>
+  </data>
+  <data name="Network.Detail.Traffic" xml:space="preserve">
+    <value>Fogadott {0}   Küldött {1}</value>
+  </data>
   <data name="Network.Heading" xml:space="preserve">
     <value>Hálózati böngésző</value>
+  </data>
+  <data name="Network.NoAddress" xml:space="preserve">
+    <value>Ennek az interfésznek nincs IPv4-címe.</value>
+  </data>
+  <data name="Network.NoMatch" xml:space="preserve">
+    <value> Egyetlen interfész sem felel meg a szűrőnek.</value>
+  </data>
+  <data name="Network.None" xml:space="preserve">
+    <value> Nem található hálózati interfész.</value>
+  </data>
+  <data name="Network.Reading" xml:space="preserve">
+    <value> Hálózati interfészek olvasása…</value>
   </data>
   <data name="Network.SavedSmb" xml:space="preserve">
     <value>(SMB, mentve)</value>
   </data>
   <data name="Network.SavedSsh" xml:space="preserve">
     <value>(SSH, mentve)</value>
+  </data>
+  <data name="Network.Shown" xml:space="preserve">
+    <value>{0} a(z) {1} interfészből, {2} aktív</value>
   </data>
   <data name="NetworkTools.Empty" xml:space="preserve">
     <value>Válasszon eszközt, írjon be egy célt, majd nyomjon Entert.</value>

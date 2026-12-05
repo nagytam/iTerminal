@@ -541,6 +541,9 @@
   <data name="Button.Connect" xml:space="preserve">
     <value>Connect</value>
   </data>
+  <data name="Button.CopyAddress" xml:space="preserve">
+    <value>Copy address</value>
+  </data>
   <data name="Button.Create" xml:space="preserve">
     <value>Create</value>
   </data>
@@ -1839,6 +1842,9 @@
   </data>
   <data name="CmdTitle.7b44c7eb" xml:space="preserve">
     <value>AI model info</value>
+  </data>
+  <data name="CmdTitle.7c4e5224" xml:space="preserve">
+    <value>Copy address</value>
   </data>
   <data name="CmdTitle.7c64e68b" xml:space="preserve">
     <value>Find Large Files</value>
@@ -3915,6 +3921,9 @@
   <data name="DialogHint.CopyChecksumUnderPointer" xml:space="preserve">
     <value>Copy the checksum under the pointer</value>
   </data>
+  <data name="DialogHint.CopyNetworkAddress" xml:space="preserve">
+    <value>Copy the IPv4 address of the selected interface</value>
+  </data>
   <data name="DialogHint.CopySha256" xml:space="preserve">
     <value>Copy the SHA-256 checksum</value>
   </data>
@@ -4086,6 +4095,9 @@
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Filter the list</value>
   </data>
+  <data name="DialogHint.FilterNetworks" xml:space="preserve">
+    <value>Filter the interfaces by name, status or address</value>
+  </data>
   <data name="DialogHint.FilterProcesses" xml:space="preserve">
     <value>Filter the processes</value>
   </data>
@@ -4160,6 +4172,9 @@
   </data>
   <data name="DialogHint.JumpFirstLastMode" xml:space="preserve">
     <value>Jump to the first or last mode</value>
+  </data>
+  <data name="DialogHint.JumpFirstLastNetwork" xml:space="preserve">
+    <value>Jump to the first or last interface</value>
   </data>
   <data name="DialogHint.JumpFirstLastProcess" xml:space="preserve">
     <value>Jump to the first or last process</value>
@@ -4287,6 +4302,9 @@
   <data name="DialogHint.MoveOverFolders" xml:space="preserve">
     <value>Move the cursor over the folders</value>
   </data>
+  <data name="DialogHint.MoveOverNetworks" xml:space="preserve">
+    <value>Move over the interfaces, even from the filter box</value>
+  </data>
   <data name="DialogHint.MoveOverProcesses" xml:space="preserve">
     <value>Move over the processes, even from the filter box</value>
   </data>
@@ -4313,6 +4331,12 @@
   </data>
   <data name="DialogHint.MultiRename" xml:space="preserve">
     <value>Rename the files shown in the preview</value>
+  </data>
+  <data name="DialogHint.NetworkSortColumn" xml:space="preserve">
+    <value>Choose the column to sort by (table focused)</value>
+  </data>
+  <data name="DialogHint.NetworkSortDirection" xml:space="preserve">
+    <value>Reverse the sort order</value>
   </data>
   <data name="DialogHint.NewBranch" xml:space="preserve">
     <value>New branch</value>
@@ -5831,6 +5855,9 @@
   </data>
   <data name="Field.NameOrPattern" xml:space="preserve">
     <value>name or pattern, e.g. *.log</value>
+  </data>
+  <data name="Field.NetworkNameOrAddress" xml:space="preserve">
+    <value>name, status or address</value>
   </data>
   <data name="Field.OlderDays" xml:space="preserve">
     <value>Older days</value>
@@ -9068,6 +9095,9 @@
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Description</value>
   </data>
+  <data name="Network.Column.Ipv4" xml:space="preserve">
+    <value>IPv4</value>
+  </data>
   <data name="Network.Column.Name" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -9077,14 +9107,47 @@
   <data name="Network.ConnectOver" xml:space="preserve">
     <value>Connect to {0} over {1}</value>
   </data>
+  <data name="Network.Copied" xml:space="preserve">
+    <value>Copied {0} to the clipboard.</value>
+  </data>
+  <data name="Network.CopyFailed" xml:space="preserve">
+    <value>Could not copy the address: {0}</value>
+  </data>
+  <data name="Network.Detail.Addresses" xml:space="preserve">
+    <value>IPv4 {0}   IPv6 {1}</value>
+  </data>
+  <data name="Network.Detail.Gateway" xml:space="preserve">
+    <value>Gateway {0}   DNS {1}</value>
+  </data>
+  <data name="Network.Detail.Link" xml:space="preserve">
+    <value>MAC {0}   Speed {1}   MTU {2}</value>
+  </data>
+  <data name="Network.Detail.Traffic" xml:space="preserve">
+    <value>Received {0}   Sent {1}</value>
+  </data>
   <data name="Network.Heading" xml:space="preserve">
     <value>Network Browser</value>
+  </data>
+  <data name="Network.NoAddress" xml:space="preserve">
+    <value>This interface has no IPv4 address.</value>
+  </data>
+  <data name="Network.NoMatch" xml:space="preserve">
+    <value> No interface matches the filter.</value>
+  </data>
+  <data name="Network.None" xml:space="preserve">
+    <value> No network interfaces found.</value>
+  </data>
+  <data name="Network.Reading" xml:space="preserve">
+    <value> Reading the network interfaces…</value>
   </data>
   <data name="Network.SavedSmb" xml:space="preserve">
     <value>(SMB, saved)</value>
   </data>
   <data name="Network.SavedSsh" xml:space="preserve">
     <value>(SSH, saved)</value>
+  </data>
+  <data name="Network.Shown" xml:space="preserve">
+    <value>{0} of {1} interfaces, {2} up</value>
   </data>
   <data name="NetworkTools.Empty" xml:space="preserve">
     <value>Choose a tool, type a target and press Enter.</value>
