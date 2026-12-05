@@ -13,7 +13,7 @@ public class NavigateToArchiveCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.NavigateToArchiveCommand);
+        var type = typeof(iTerminal.Presentation.Commands.NavigateToArchiveCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class NavigateToArchiveCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.NavigateToArchiveCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.NavigateToArchiveCommand");
     }
 }
 

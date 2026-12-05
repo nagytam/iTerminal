@@ -1,3 +1,8 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Rename;
+using iTerminal.Presentation.Tasks;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Dialogs;
 using System.Collections.Specialized;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
@@ -8,7 +13,6 @@ using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Dialogs.Test;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Rename;
 using iTerminal.Core.Tasks;
 using iTerminal.Core.Test.Helper;
 using Moq;

@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services.KeyBindings;
 using System.Text.Json;
 using iConsole.Commands;
 using iConsole.Data;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Services.KeyBindings;
 
 namespace iTerminal.Core.Test.Services.KeyBindings;
 

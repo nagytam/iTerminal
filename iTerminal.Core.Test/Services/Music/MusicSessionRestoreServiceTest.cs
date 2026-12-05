@@ -1,7 +1,10 @@
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
 using iTerminal.Core.Data;
-using iTerminal.Core.Data.Music;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 
 namespace iTerminal.Core.Test.Services.Music;
 

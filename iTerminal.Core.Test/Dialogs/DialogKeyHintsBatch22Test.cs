@@ -1,20 +1,23 @@
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Presentation.Dialogs.Video;
+using iTerminal.Presentation.Dialogs.Music;
+using iTerminal.Presentation.Dialogs.Calendar;
+using iTerminal.Presentation.Dialogs.Calculator;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Signing;
+using iTerminal.Application.Services.Music;
+using iTerminal.Application.Services.AccessControl;
+using iTerminal.Application.Services;
 using System.Resources;
 using iConsole.Interfaces;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.Calculator;
-using iTerminal.Core.Dialogs.Calendar;
 using iTerminal.Widgets.Dialogs.Map;
-using iTerminal.Core.Dialogs.Music;
 using iTerminal.Widgets.Dialogs.Stocks;
-using iTerminal.Core.Dialogs.Video;
-using iTerminal.Core.Model.Calendar;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.AccessControl;
 using iTerminal.Widgets.Services.Map;
-using iTerminal.Core.Services.Music;
-using iTerminal.Core.Services.Signing;
 using iTerminal.Widgets.Services.Stocks;
 using iConsole.Media.Video;
 using Moq;
@@ -33,7 +36,7 @@ public class DialogKeyHintsBatch22Test
     public void Language_KeyHints_NameChooseAndApply()
     {
         Localizer localizer = new(
-            [new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(LanguageDialog).Assembly))],
+            [new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))],
             new SettingsLanguageStore(new SettingsService()));
         LanguageDialog dialog = new(localizer, TestTheme());
 

@@ -1,4 +1,6 @@
-using iTerminal.Core.Application;
+using iTerminal.Infrastructure.Hosting;
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,7 +35,7 @@ public class DatabaseInitializationHostedServiceTest
 
         try
         {
-            DatabaseInitializationHostedService service = new(factory, new iTerminal.Core.Services.StartupWarningService());
+            DatabaseInitializationHostedService service = new(factory, new iTerminal.Application.Services.StartupWarningService());
 
             await service.StartAsync(CancellationToken.None);
 
@@ -69,17 +71,17 @@ public class DatabaseInitializationHostedServiceTest
 
         try
         {
-            DatabaseInitializationHostedService service = new(factory, new iTerminal.Core.Services.StartupWarningService());
+            DatabaseInitializationHostedService service = new(factory, new iTerminal.Application.Services.StartupWarningService());
             await service.StartAsync(CancellationToken.None);
 
             // A session: settings are read at start-up and flushed back by SettingsSynchronizationJob,
             // and something cached — here a music library row — is written in between.
-            iTerminal.Core.Services.SettingsService settings = new(factory);
+            iTerminal.Infrastructure.Services.SettingsService settings = new(factory);
             settings.Set("LeftPanel", "musiccatalog://");
 
             await using (iTerminalDbContext seed = await factory.CreateDbContextAsync())
             {
-                seed.MusicLibraryEntries.Add(new iTerminal.Core.Data.Music.MusicLibraryEntry
+                seed.MusicLibraryEntries.Add(new iTerminal.Domain.Data.Music.MusicLibraryEntry
                 {
                     Path = @"C:\Music\song.mp3",
                     Title = "Song",
@@ -92,7 +94,7 @@ public class DatabaseInitializationHostedServiceTest
             settings.Write();
 
             // The next start-up.
-            DatabaseInitializationHostedService restart = new(factory, new iTerminal.Core.Services.StartupWarningService());
+            DatabaseInitializationHostedService restart = new(factory, new iTerminal.Application.Services.StartupWarningService());
             await restart.StartAsync(CancellationToken.None);
 
             await using iTerminalDbContext context = await factory.CreateDbContextAsync();
@@ -118,11 +120,11 @@ public class DatabaseInitializationHostedServiceTest
             // default 10 s it ran on a Windows runner that paused for that long, and removed the seeded entry before the
             // assertion. The clean-up is queued, not run on the start-up path.
             TimeSpan neverWithinTheTest = TimeSpan.FromMinutes(10);
-            await new DatabaseInitializationHostedService(factory, new iTerminal.Core.Services.StartupWarningService(), neverWithinTheTest)
+            await new DatabaseInitializationHostedService(factory, new iTerminal.Application.Services.StartupWarningService(), neverWithinTheTest)
                 .StartAsync(CancellationToken.None);
             await SeedObsoleteWeatherAsync(factory);
 
-            await new DatabaseInitializationHostedService(factory, new iTerminal.Core.Services.StartupWarningService(), neverWithinTheTest)
+            await new DatabaseInitializationHostedService(factory, new iTerminal.Application.Services.StartupWarningService(), neverWithinTheTest)
                 .StartAsync(CancellationToken.None);
 
             await using iTerminalDbContext context = await factory.CreateDbContextAsync();
@@ -143,12 +145,12 @@ public class DatabaseInitializationHostedServiceTest
 
         try
         {
-            await new DatabaseInitializationHostedService(factory, new iTerminal.Core.Services.StartupWarningService())
+            await new DatabaseInitializationHostedService(factory, new iTerminal.Application.Services.StartupWarningService())
                 .StartAsync(CancellationToken.None);
             await SeedObsoleteWeatherAsync(factory);
 
             await new DatabaseInitializationHostedService(
-                factory, new iTerminal.Core.Services.StartupWarningService(), TimeSpan.FromMilliseconds(10))
+                factory, new iTerminal.Application.Services.StartupWarningService(), TimeSpan.FromMilliseconds(10))
                 .StartAsync(CancellationToken.None);
 
             for (int attempt = 0; attempt < 200; attempt++)
@@ -206,7 +208,7 @@ public class DatabaseInitializationHostedServiceTest
 
         try
         {
-            DatabaseInitializationHostedService service = new(factory, new iTerminal.Core.Services.StartupWarningService());
+            DatabaseInitializationHostedService service = new(factory, new iTerminal.Application.Services.StartupWarningService());
 
             await service.StopAsync(CancellationToken.None);
 

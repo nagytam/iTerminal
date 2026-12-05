@@ -1,5 +1,5 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Checksums;
+using iTerminal.Application.Services.Checksums;
+using iTerminal.Presentation.Dialogs;
 using System.Security.Cryptography;
 
 namespace iTerminal.Test;
@@ -133,8 +133,8 @@ public class ChecksumsAndPropertiesTest
     public async Task F4_LooksTheSha256UpOnRequest_AndSendsNothingBefore()
     {
         _app = await TerminalApp.StartAsync();
-        var passwords = _app.Driver.GetRequiredService<Core.Services.IPasswordManager>();
-        passwords.Save(new Core.Model.Passwords.PasswordEntry { Title = "VirusTotal", Password = "sandbox-key" });
+        var passwords = _app.Driver.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
+        passwords.Save(new iTerminal.Domain.Model.Passwords.PasswordEntry { Title = "VirusTotal", Password = "sandbox-key" });
         await OpenChecksumsAsync("readme.txt");
         await _app.WaitForTextAsync(ReadmeSha256);
         Assert.AreEqual(0, Reputation.Hashes.Count, "opening the dialog asks nobody");
@@ -175,7 +175,7 @@ public class ChecksumsAndPropertiesTest
         await _app.SelectEntryAsync("alpha");
 
         Assert.IsFalse(await _app.PressAsync("Shift+F12"));
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 
     [Timeout(120_000)]
@@ -206,7 +206,7 @@ public class ChecksumsAndPropertiesTest
     {
         _app = await TerminalApp.StartAsync();
         var marks = _app.Driver.GetRequiredService<SandboxServices.FileOrigins>();
-        marks.Mark(ReadmePath, new Core.Services.Origin.FileOrigin(3, "https://example.test/downloads", "https://example.test/readme.txt", null, null));
+        marks.Mark(ReadmePath, new iTerminal.Application.Services.Origin.FileOrigin(3, "https://example.test/downloads", "https://example.test/readme.txt", null, null));
         await _app.SelectEntryAsync("readme.txt");
 
         await _app.PressAsync("Ctrl+F12");
@@ -299,6 +299,6 @@ public class ChecksumsAndPropertiesTest
         await _app.PressAsync("Home");
 
         Assert.IsFalse(await _app.PressAsync("Ctrl+F12"));
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 }

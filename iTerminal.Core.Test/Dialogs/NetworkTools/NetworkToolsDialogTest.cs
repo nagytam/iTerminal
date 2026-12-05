@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Dialogs.NetworkTools;
+using iTerminal.Application.Services.NetworkTools;
 using iConsole.Data;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.NetworkTools;
-using iTerminal.Core.Services.NetworkTools;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Controls.MenuBar;
+using iTerminal.Application.Services.Music;
 using iConsole.Test.Core;
 using iConsole.Data;
 using iConsole.Tasks;
-using iTerminal.Core.Services.Music;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

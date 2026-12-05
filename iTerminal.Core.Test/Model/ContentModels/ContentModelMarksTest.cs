@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Model.ContentModels;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;

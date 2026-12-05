@@ -1,3 +1,8 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model;
+using iTerminal.Domain.Data;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Controls.Buttons;
 using iTerminal.Core.Data;

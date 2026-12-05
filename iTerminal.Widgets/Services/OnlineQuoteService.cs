@@ -1,4 +1,4 @@
-﻿using iTerminal.Core.Data;
+﻿using iTerminal.Domain.Data;
 using System.Collections.Concurrent;
 
 namespace iTerminal.Widgets.Services;

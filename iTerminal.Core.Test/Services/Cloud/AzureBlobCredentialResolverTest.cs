@@ -1,5 +1,8 @@
+using iTerminal.Infrastructure.Services.Cloud;
+using iTerminal.Application.Services.Cloud;
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Application.Services;
 using iConsole.Services;
-using iTerminal.Core.Model.Passwords;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

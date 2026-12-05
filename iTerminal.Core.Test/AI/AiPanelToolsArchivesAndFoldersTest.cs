@@ -1,9 +1,12 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.AI;
+using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Interfaces;
-using iTerminal.Core.AI;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Archives;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

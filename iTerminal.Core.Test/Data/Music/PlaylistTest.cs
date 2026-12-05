@@ -1,6 +1,7 @@
-using iTerminal.Core.Data.Music;
 
+using iTerminal.Domain.Data.Music;
 namespace iTerminal.Core.Test.Data.Music;
+
 
 [TestClass]
 public class PlaylistTest

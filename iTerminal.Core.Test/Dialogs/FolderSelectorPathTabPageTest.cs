@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Model.Validations;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Validations;

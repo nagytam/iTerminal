@@ -1,4 +1,6 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Application.Services;
 using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -8,9 +10,7 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Model;
 using iConsole.Services;
-using iTerminal.Core.Services;
 using iTerminal.Widgets.Services.Encyclopedia;
-using iTerminal.Core.Services.FileAssociations;
 
 namespace iTerminal.Widgets.Dialogs.Encyclopedia;
 

@@ -1,4 +1,4 @@
-using iTerminal.Core.Extensions;
+using iTerminal.Application.Extensions;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.DevelopmentStudio.Copilot.Worktrees;

@@ -1,6 +1,7 @@
-using iTerminal.Core.Model.Web;
 
+using iTerminal.Presentation.Model.Web;
 namespace iTerminal.Core.Test.Model.Web;
+
 
 [TestClass]
 public class HtmlLayoutTest

@@ -1,3 +1,4 @@
+using iTerminal.Application.Services.FileAssociations;
 using iTerminal.Widgets.Commands;
 using iTerminal.Core.Test.Helper;
 using iConsole.Data;
@@ -5,7 +6,6 @@ using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Widgets.Dialogs.Encyclopedia;
 using iTerminal.Widgets.Services.Encyclopedia;
-using iTerminal.Core.Services.FileAssociations;
 using iTerminal.Widgets.Test.Services.Currency;
 using iTerminal.Widgets.Test.Services.Encyclopedia;
 using Moq;

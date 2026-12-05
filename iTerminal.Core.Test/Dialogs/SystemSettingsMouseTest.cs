@@ -1,7 +1,8 @@
+using iTerminal.Application.Services.SystemSettings;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.SystemSettings;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

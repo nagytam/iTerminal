@@ -1,6 +1,6 @@
+using iTerminal.Application.Extensions;
 using iConsole.Commands;
 using iConsole.Dialogs;
-using iTerminal.Core.Extensions;
 using iTerminal.DevelopmentStudio.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 

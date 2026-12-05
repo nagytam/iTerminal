@@ -1,7 +1,7 @@
+using iTerminal.Application.Services.Web;
 using iTerminal.Core.Test.Helper;
 using System.Text;
 using iTerminal.Widgets.Services.Map;
-using iTerminal.Core.Services.Web;
 
 namespace iTerminal.Widgets.Test.Model.Map;
 

@@ -1,3 +1,5 @@
+using iTerminal.Application.Services;
+using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using System.Resources;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
@@ -18,7 +20,7 @@ public class HotKeysLocalizationTest
         NullSettingsService.Instance, null!, TestTheme(), null!, null!, null!, null!, localizer: localizer);
 
     private static Localizer CreateLocalizer() =>
-        new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(HotKeys).Assembly))]);
+        new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
 
     private static List<string> Titles(HotKeys hotKeys) =>
         [.. hotKeys.Controls.AsSnapshot().OfType<Button>().Select(b => b.Title)];

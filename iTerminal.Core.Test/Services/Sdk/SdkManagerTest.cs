@@ -1,10 +1,12 @@
+using iTerminal.Infrastructure.Services.Sdk;
+using iTerminal.Application.Services.Sdk;
+using iTerminal.Application.Services;
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Sdk;
 
 namespace iTerminal.Core.Test.Services.Sdk;
 

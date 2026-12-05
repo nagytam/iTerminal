@@ -1,7 +1,7 @@
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Services;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 

@@ -1,4 +1,5 @@
-using iTerminal.Core.Dialogs.Games;
+
+using iTerminal.Presentation.Dialogs.Games;
 
 namespace iTerminal.Test;
 

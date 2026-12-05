@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Dialogs.Plugins;
+using iTerminal.Application.Services.Plugins;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Plugins;
-using iTerminal.Core.Services.Plugins;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

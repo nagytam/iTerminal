@@ -1,7 +1,7 @@
+using iTerminal.Application.Services.Web;
 using System.Globalization;
 using System.Text.Json;
 using iTerminal.Widgets.Model.Map;
-using iTerminal.Core.Services.Web;
 
 namespace iTerminal.Widgets.Services.Map;
 

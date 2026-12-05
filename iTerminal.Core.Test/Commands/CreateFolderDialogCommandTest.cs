@@ -1,3 +1,8 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
@@ -5,7 +10,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
@@ -194,7 +198,7 @@ public class CreateFolderDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new iTerminal.Core.Factories.FilePanelFactory(
+        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(
             taskManager.Object,
             contentModelService.Object,
             terminalModel,
@@ -222,7 +226,7 @@ public class CreateFolderDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new iTerminal.Core.Factories.FilePanelFactory(
+        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(
             taskManager.Object,
             contentModelService.Object,
             terminalModel,

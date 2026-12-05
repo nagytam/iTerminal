@@ -1,6 +1,8 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Recycle;
 using iConsole.Data;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Recycle;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Tasks.Test;

@@ -17,7 +17,7 @@ public class CommandTitleLanguageTest
         ["BitTorrent", "Git", "Git pull --rebase", "Go", "Risk", "Shell", "Swiss Jass", "Tetris", "Terminal", "Tic-Tac-Toe", "YouTube", "Contacts", "Documents", "Signatures", "Type"];
 
     private static IEnumerable<Type> CommandTypes() =>
-        new[] { typeof(iTerminal.Core.Dialogs.SortDialog).Assembly, typeof(Command).Assembly }
+        new[] { typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly, typeof(Command).Assembly }
             .SelectMany(a => a.GetTypes())
             .Where(t => typeof(Command).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal);
@@ -34,7 +34,7 @@ public class CommandTitleLanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new System.Resources.ResourceManager("iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly)),
-            new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Dialogs.SortDialog).Assembly)),
+            new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(language));
         _language?.Dispose();
@@ -83,19 +83,19 @@ public class CommandTitleLanguageTest
     [TestMethod]
     public void ThePaletteFindsACommandByItsEnglishNameAndByItsGermanOne()
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Dialogs.SortDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = UiText.Scope(localizer);
         Moq.Mock<ICommand> command = new();
-        iTerminal.Core.Services.CommandPalette.PaletteEntry[] entries =
+        iTerminal.Application.Services.CommandPalette.PaletteEntry[] entries =
         [
             new(command.Object, UiText.Title("Compare folders"), string.Empty, string.Empty, "Compare folders"),
             new(command.Object, UiText.Title("Copy"), string.Empty, string.Empty, "Copy"),
         ];
 
         Assert.AreEqual("Ordner vergleichen", entries[0].Title);
-        Assert.AreEqual("Compare folders", iTerminal.Core.Services.CommandPalette.CommandCatalog.Filter(entries, "ordner")[0].Name);
-        Assert.AreEqual("Compare folders", iTerminal.Core.Services.CommandPalette.CommandCatalog.Filter(entries, "compare")[0].Name);
-        Assert.AreEqual(0, iTerminal.Core.Services.CommandPalette.CommandCatalog.Filter(entries, "zzz").Count);
+        Assert.AreEqual("Compare folders", iTerminal.Application.Services.CommandPalette.CommandCatalog.Filter(entries, "ordner")[0].Name);
+        Assert.AreEqual("Compare folders", iTerminal.Application.Services.CommandPalette.CommandCatalog.Filter(entries, "compare")[0].Name);
+        Assert.AreEqual(0, iTerminal.Application.Services.CommandPalette.CommandCatalog.Filter(entries, "zzz").Count);
     }
 }

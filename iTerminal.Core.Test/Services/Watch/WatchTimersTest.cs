@@ -1,5 +1,6 @@
-using iTerminal.Core.Model.Watch;
-using iTerminal.Core.Services.Watch;
+
+using iTerminal.Application.Services.Watch;
+using iTerminal.Domain.Model.Watch;
 
 namespace iTerminal.Core.Test.Services.Watch;
 

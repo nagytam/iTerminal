@@ -1,4 +1,7 @@
-using iTerminal.Core.Model.Passwords;
+using iTerminal.Infrastructure.Services.Cloud;
+using iTerminal.Application.Services.Cloud;
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
 using iTerminal.Core.Services.Cloud;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

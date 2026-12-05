@@ -1,3 +1,5 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -246,7 +248,7 @@ public class ContentModelServiceTest
     [TestMethod]
     public void AFolderWithAndWithoutItsTrailingSeparatorIsTheSameLocation()
     {
-        Assert.IsTrue(iTerminal.Core.Model.ContentModels.ContentModelBase.IsSameLocation("file://C:\\a\\b\\", "file://C:\\a\\b"));
-        Assert.IsFalse(iTerminal.Core.Model.ContentModels.ContentModelBase.IsSameLocation("file://C:\\a\\b", "file://C:\\a\\bc"));
+        Assert.IsTrue(iTerminal.Presentation.Model.ContentModels.ContentModelBase.IsSameLocation("file://C:\\a\\b\\", "file://C:\\a\\b"));
+        Assert.IsFalse(iTerminal.Presentation.Model.ContentModels.ContentModelBase.IsSameLocation("file://C:\\a\\b", "file://C:\\a\\bc"));
     }
 }

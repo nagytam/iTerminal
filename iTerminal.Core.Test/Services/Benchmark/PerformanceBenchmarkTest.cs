@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Benchmark;
 
+using iTerminal.Application.Services.Benchmark;
 namespace iTerminal.Core.Test.Services.Benchmark;
+
 
 [TestClass]
 public class PerformanceBenchmarkTest

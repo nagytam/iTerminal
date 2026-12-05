@@ -1,4 +1,8 @@
-using iTerminal.Core.Application;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Hosting;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services;
 using iTerminal.Core.Data;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;

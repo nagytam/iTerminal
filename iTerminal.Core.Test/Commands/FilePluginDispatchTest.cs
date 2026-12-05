@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Display;

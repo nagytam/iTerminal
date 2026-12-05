@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Origin;
+
+using iTerminal.Application.Services.Origin;
 
 namespace iTerminal.Core.Test.Services.Origin;
 

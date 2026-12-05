@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Data;
 using iConsole.Tasks;
@@ -68,7 +71,7 @@ public class DiskManagerDialogTest
         var model = new DriveInfoModel { IsLoaded = true };
         var root = Path.GetPathRoot(Path.GetTempPath())!;
         model.Drives.Add(new Drive { Name = root, Url = new Url(root), DriveInfo = new System.IO.DriveInfo(root) });
-        var drives = new Moq.Mock<iTerminal.Core.Services.Drives.IDriveActionsService>();
+        var drives = new Moq.Mock<iTerminal.Application.Services.Drives.IDriveActionsService>();
         drives.Setup(d => d.GetBitLockerStatusAsync(Moq.It.IsAny<string>(), Moq.It.IsAny<CancellationToken>()))
             .Throws(new InvalidOperationException("BitLocker query refused"));
         var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), drives.Object);
@@ -165,7 +168,7 @@ public class DiskManagerDialogTest
         using var taskManager = new TaskManager();
         var model = new DriveInfoModel { IsLoaded = true };
         model.Drives.Add(CloudRow());
-        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), Moq.Mock.Of<iTerminal.Core.Services.Drives.IDriveActionsService>());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), Moq.Mock.Of<iTerminal.Application.Services.Drives.IDriveActionsService>());
         await ShowAsync(dialog);
         dialog.OnIdle();
 

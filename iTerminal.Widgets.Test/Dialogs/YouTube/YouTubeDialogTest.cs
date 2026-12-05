@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Dialogs.Video;
+using iTerminal.Application.Services.FileAssociations;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
 using iTerminal.Widgets.Dialogs.YouTube;
-using iTerminal.Core.Services.FileAssociations;
 using iTerminal.Widgets.Services.YouTube;
 using iConsole.Media.Video;
 using Moq;

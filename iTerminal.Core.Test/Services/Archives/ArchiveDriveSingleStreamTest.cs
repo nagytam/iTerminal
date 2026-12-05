@@ -1,8 +1,9 @@
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Archives;
+using iTerminal.Infrastructure.Services.Archives;
 using System.IO.Compression;
 using System.Text;
 using ICSharpCode.SharpZipLib.GZip;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Processes;
 using iConsole.Data;
 using FileIO = System.IO.File;
 using iTerminal.Core.Test.Helper;

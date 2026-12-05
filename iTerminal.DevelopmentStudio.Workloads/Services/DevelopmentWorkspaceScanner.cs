@@ -1,6 +1,6 @@
+using iTerminal.Application.Services.Dotnet;
 using System.Text.RegularExpressions;
 using iTerminal.DevelopmentStudio.Model;
-using iTerminal.Core.Services.Dotnet;
 
 namespace iTerminal.DevelopmentStudio.Services;
 
@@ -119,7 +119,7 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
     /// <summary>The projects a solution lists, as items. A project file that is missing from disk is left out.</summary>
     private IEnumerable<DevelopmentProject> ProjectsOf(string solutionPath)
     {
-        iTerminal.Core.Model.Dotnet.SolutionInfo solution;
+        iTerminal.Domain.Model.Dotnet.SolutionInfo solution;
         try
         {
             solution = dotnetSolutionService.ParseSolution(solutionPath);

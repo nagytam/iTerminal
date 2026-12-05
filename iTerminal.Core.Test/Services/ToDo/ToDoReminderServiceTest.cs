@@ -1,7 +1,9 @@
+using iTerminal.Application.Services.ToDo;
+using iTerminal.Domain.Model.ToDo;
+using iTerminal.Application.Services.ToDo;
+using iTerminal.Application.Services;
 using iConsole.Services;
-using iTerminal.Core.Model.ToDo;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.ToDo;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.ToDo;

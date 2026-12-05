@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Controls.MenuBar;
+using iTerminal.Application.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iTerminal.Core.Controls.MenuBar;
 using iTerminal.Core.Services;

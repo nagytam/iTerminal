@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.Streams;
 using System.Text;
-using iTerminal.Core.Services.Streams;
 
 namespace iTerminal.Core.Test.Services.Streams;
 

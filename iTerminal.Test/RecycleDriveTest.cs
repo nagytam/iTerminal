@@ -1,7 +1,8 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Model.ContentModels;
 
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Model.ContentModels;
 namespace iTerminal.Test;
+
 
 /// <summary>
 /// The recycle drive, end to end, on the sandbox's own bin (<see cref="TerminalApp.RecycleBinFolder"/>)

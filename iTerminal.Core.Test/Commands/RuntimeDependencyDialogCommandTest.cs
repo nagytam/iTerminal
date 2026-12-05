@@ -1,6 +1,8 @@
-﻿using iTerminal.Core.Commands;
+﻿using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.RuntimeDependencies;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

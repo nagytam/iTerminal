@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using System.Resources;
 using iConsole.Dialogs;
 using iConsole.Localization;
@@ -33,7 +34,7 @@ public class FolderSelectorBatch76LanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(FolderSelectorDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);

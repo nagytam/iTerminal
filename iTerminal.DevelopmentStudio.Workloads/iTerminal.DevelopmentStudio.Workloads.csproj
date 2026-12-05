@@ -13,7 +13,8 @@
     (iTerminal.DevelopmentStudio) references them all, so nothing here knows about a particular language.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\iTerminal.Core\iTerminal.Core.csproj" />
+    <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

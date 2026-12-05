@@ -1,4 +1,4 @@
-using iTerminal.Core.Application;
+using iTerminal.Composition;
 using Microsoft.Extensions.Configuration;
 
 namespace iTerminal.Core.Test.Helper;

@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Controls.Lenses;
+using iTerminal.Application.Services.Labels;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
-using iTerminal.Core.Controls.Lenses;
-using iTerminal.Core.Services.Labels;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

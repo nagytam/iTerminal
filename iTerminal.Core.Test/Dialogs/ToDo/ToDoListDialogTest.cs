@@ -1,7 +1,9 @@
+using iTerminal.Domain.Model.ToDo;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs.ToDo;
+using iTerminal.Application.Services.ToDo;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.ToDo;
-using iTerminal.Core.Model.ToDo;
 using iTerminal.Core.Services;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

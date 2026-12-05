@@ -1,4 +1,4 @@
-using iTerminal.Core.Commands;
+using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Localization;
 using iTerminal.Widgets.Dialogs.Weather;

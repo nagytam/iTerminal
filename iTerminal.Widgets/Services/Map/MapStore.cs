@@ -1,4 +1,4 @@
-using iTerminal.Core.Services;
+using iTerminal.Application.Services;
 using System.Globalization;
 using System.Text.Json;
 #pragma warning disable S1075 // iTerminal's own URLs (not file-system paths) use '/' on every platform.

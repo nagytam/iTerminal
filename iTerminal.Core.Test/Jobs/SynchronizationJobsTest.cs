@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
 using Moq;
@@ -66,7 +68,7 @@ public class MemoryDriveSynchronizationJobTest
         var mockSettings = new Mock<ISettingsService>();
         mockSettings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
         var mockMemoryDrive = new Mock<IMemoryDriveService>();
-        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Core.Model.ContentModels.MemoryFolder("/"));
+        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Domain.Model.ContentModels.MemoryFolder("/"));
 
         var job = new MemoryDriveSynchronizationJob(mockSettings.Object, mockMemoryDrive.Object);
         Assert.IsNotNull(job);
@@ -80,7 +82,7 @@ public class MemoryDriveSynchronizationJobTest
         var mockSettings = new Mock<ISettingsService>();
         mockSettings.Setup(s => s.Get(It.Is<string>(k => k.Contains("SyncPath")))).Returns(customPath);
         var mockMemoryDrive = new Mock<IMemoryDriveService>();
-        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Core.Model.ContentModels.MemoryFolder("/"));
+        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Domain.Model.ContentModels.MemoryFolder("/"));
 
         var job = new MemoryDriveSynchronizationJob(mockSettings.Object, mockMemoryDrive.Object);
         Assert.IsNotNull(job);
@@ -93,7 +95,7 @@ public class MemoryDriveSynchronizationJobTest
         var mockSettings = new Mock<ISettingsService>();
         mockSettings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
         var mockMemoryDrive = new Mock<IMemoryDriveService>();
-        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Core.Model.ContentModels.MemoryFolder("/"));
+        mockMemoryDrive.Setup(m => m.Root).Returns(new iTerminal.Domain.Model.ContentModels.MemoryFolder("/"));
 
         var job = new MemoryDriveSynchronizationJob(mockSettings.Object, mockMemoryDrive.Object);
         var cts = new CancellationTokenSource();

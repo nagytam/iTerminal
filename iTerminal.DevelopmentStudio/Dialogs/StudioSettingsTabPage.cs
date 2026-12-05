@@ -1,8 +1,8 @@
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Controls.Tabs;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

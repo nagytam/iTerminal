@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Domain.Data.Music;
 using iTerminal.Core.Data;
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Services.Music;
 using Microsoft.EntityFrameworkCore;
 
 namespace iTerminal.Core.Test.Services.Music;

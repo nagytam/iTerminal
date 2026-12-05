@@ -1,7 +1,7 @@
+using iTerminal.Presentation.Dialogs.PackageManager;
+using iTerminal.Domain.Model.PackageManager;
+using iTerminal.Application.Services.PackageManager;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.PackageManager;
-using iTerminal.Core.Model.PackageManager;
-using iTerminal.Core.Services.PackageManager;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

@@ -1,7 +1,8 @@
+using iTerminal.Presentation.Dialogs.Torrents;
+using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Torrents;
 using iTerminal.Core.Test.Dialogs.Torrents;
 using Moq;
 

@@ -1,10 +1,12 @@
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.Archives;
 using System.Text;
 using ICSharpCode.SharpZipLib.BZip2;
 using ICSharpCode.SharpZipLib.Zip;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Processes;
 using iTerminal.Core.Test.Helper;
 using FileIO = System.IO.File;
 

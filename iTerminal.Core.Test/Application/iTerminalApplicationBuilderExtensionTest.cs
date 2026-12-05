@@ -1,6 +1,11 @@
+using iTerminal.Composition;
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Infrastructure.Hosting;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Application.Services;
 using iConsole.Interfaces;
-using iTerminal.Core.Application;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Data;
 using iTerminal.Core.Services;
 using iTerminal.Core.Test.Helper;

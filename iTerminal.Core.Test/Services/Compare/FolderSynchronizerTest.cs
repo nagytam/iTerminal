@@ -1,7 +1,9 @@
+using iTerminal.Presentation.Tasks;
+using iTerminal.Presentation.Services.Compare;
+using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Compare;
 using iTerminal.Core.Tasks;
 using Moq;
 

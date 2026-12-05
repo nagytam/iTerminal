@@ -1,7 +1,7 @@
+using iTerminal.Application.Services.Taskbar;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Services.Taskbar;
 
 namespace iTerminal.Core.Test.Services.Taskbar;
 

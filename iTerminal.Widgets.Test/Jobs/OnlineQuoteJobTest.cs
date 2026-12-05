@@ -1,9 +1,11 @@
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data;
 using iTerminal.Widgets.Jobs;
 using iTerminal.Widgets.Services;
 using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
 using Moq;
 using Microsoft.Playwright;
 

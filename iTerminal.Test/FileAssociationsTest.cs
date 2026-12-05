@@ -1,7 +1,8 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.FileAssociations;
 
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.FileAssociations;
 namespace iTerminal.Test;
+
 
 /// <summary>
 /// File associations, end to end: Shift+F3 and Ctrl+F4 choose a program for the file under the
@@ -150,7 +151,7 @@ public class FileAssociationsTest
         await WaitForLaunchesAsync(1);
         Assert.AreEqual("vim", Launcher.Launches[0].Association?.Name);
         Assert.AreEqual(FileAssociationKind.Edit, Launcher.Launches[0].Association?.Kind);
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal, "the built-in editor did not open as well");
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal, "the built-in editor did not open as well");
 
         // Enter is a different question, and nothing was chosen for it.
         Assert.IsNull(Associations.GetDefault("readme.txt", FileAssociationKind.Open));
@@ -258,6 +259,6 @@ public class FileAssociationsTest
         await _app.SelectEntryAsync("alpha");
 
         Assert.IsFalse(await _app.PressAsync("Shift+F3"), "a folder is not opened with a program");
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 }

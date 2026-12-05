@@ -13,7 +13,7 @@ public class ProcessManagerDialogCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.ProcessManagerDialogCommand);
+        var type = typeof(iTerminal.Presentation.Commands.ProcessManagerDialogCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class ProcessManagerDialogCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.ProcessManagerDialogCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.ProcessManagerDialogCommand");
     }
 }
 

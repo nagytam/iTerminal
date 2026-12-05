@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using iTerminal.Widgets.Commands;
 using iConsole.Controls;
 using iConsole.Data;

@@ -1,10 +1,13 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Checksums;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Checksums;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

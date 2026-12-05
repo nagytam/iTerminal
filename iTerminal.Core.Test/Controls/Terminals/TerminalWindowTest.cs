@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Controls.Terminals;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;

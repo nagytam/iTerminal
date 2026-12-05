@@ -1,14 +1,16 @@
+using iTerminal.Presentation.Dialogs.Workspaces;
+using iTerminal.Presentation.Dialogs.ToDo;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Workspaces;
+using iTerminal.Application.Services.ToDo;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services.Duplicates;
+using iTerminal.Application.Services.DiskUsage;
+using iTerminal.Application.Services;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.ToDo;
-using iTerminal.Core.Dialogs.Workspaces;
-using iTerminal.Core.Model.ToDo;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.DiskUsage;
-using iTerminal.Core.Services.Duplicates;
-using iTerminal.Core.Services.RuntimeDependencies;
-using iTerminal.Core.Services.Workspaces;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

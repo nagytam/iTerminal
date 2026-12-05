@@ -1,7 +1,8 @@
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Services.Music;
 
+using iTerminal.Application.Services.Music;
 namespace iTerminal.Core.Test.Services.Music;
+
+using iTerminal.Domain.Data.Music;
 
 /// <summary>
 /// An in-memory stand-in for the indexed library. Search and expansion mirror

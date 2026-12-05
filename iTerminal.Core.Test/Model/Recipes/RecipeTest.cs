@@ -1,6 +1,7 @@
-using iTerminal.Core.Model.Recipes;
 
+using iTerminal.Domain.Model.Recipes;
 namespace iTerminal.Core.Test.Model.Recipes;
+
 
 [TestClass]
 public class RecipeTest

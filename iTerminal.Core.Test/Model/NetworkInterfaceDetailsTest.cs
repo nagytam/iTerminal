@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Model;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Net.NetworkInformation;
 using iTerminal.Core.Model;

@@ -1,5 +1,10 @@
-﻿using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
+﻿using iTerminal.Presentation.Model;
+using iTerminal.Domain.Model;
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Core.Test.Services.BackgroundStart;
 using iConsole.Data;
 using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;
@@ -81,7 +86,7 @@ public class FolderIndexJobTest
             BackgroundStartService backgroundStart = TestBackgroundStart.Configured(BackgroundStartMode.OnDemand);
             FolderIndexModel folderIndexModel = new(backgroundStart);
             DriveInfoModel driveInfoModel = new();
-            FolderIndexJob job = new(folderIndexModel, driveInfoModel, new TestDbContextFactory(databasePath), backgroundStart);
+            FolderIndexJob job = new(folderIndexModel, driveInfoModel, new FolderIndexCache(new TestDbContextFactory(databasePath)), backgroundStart);
             using CancellationTokenSource cancellation = new();
             Task execution = job.ExecuteAsync(cancellation.Token);
 
@@ -125,7 +130,7 @@ public class FolderIndexJobTest
         FolderIndexModel folderIndexModel = new();
         DriveInfoModel driveInfoModel = new();
         string databasePath = Path.Combine(Path.GetTempPath(), $"iTerminal.FolderIndex.{Guid.NewGuid():N}.sqlite");
-        _ = new FolderIndexJob(folderIndexModel, driveInfoModel, new TestDbContextFactory(databasePath), TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
+        _ = new FolderIndexJob(folderIndexModel, driveInfoModel, new FolderIndexCache(new TestDbContextFactory(databasePath)), TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
 
         driveInfoModel.Drives.Add(new Drive { Name = iConsole.Data.Container.ONEDRIVE, Url = iConsole.Data.Container.ONEDRIVE, IsCloudConfigured = true });
 
@@ -136,7 +141,7 @@ public class FolderIndexJobTest
     {
         FolderIndexModel folderIndexModel = new();
         DriveInfoModel driveInfoModel = new();
-        return new FolderIndexJob(folderIndexModel, driveInfoModel, dbContextFactory, TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
+        return new FolderIndexJob(folderIndexModel, driveInfoModel, new FolderIndexCache(dbContextFactory), TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
     }
 
     private static void InvokeUpdateCacheIfChanged(FolderIndexJob folderIndexJob, string path, long size, DateTimeOffset modifiedUtc)

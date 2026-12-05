@@ -13,7 +13,7 @@ public class NetworkManagerDialogCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.NetworkManagerDialogCommand);
+        var type = typeof(iTerminal.Presentation.Commands.NetworkManagerDialogCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class NetworkManagerDialogCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.NetworkManagerDialogCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.NetworkManagerDialogCommand");
     }
 }
 

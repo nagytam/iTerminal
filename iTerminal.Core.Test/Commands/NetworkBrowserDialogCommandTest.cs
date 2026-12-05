@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model.Network;
 using iConsole.Controls;
 using iConsole.Display;
 using iConsole.Interfaces;

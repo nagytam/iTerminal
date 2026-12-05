@@ -1,6 +1,7 @@
-using iTerminal.Core.Application;
-using iTerminal.Core.Services.RuntimeDependencies;
-using iTerminal.Core.Services.Updates;
+using iTerminal.Infrastructure.Services.Updates;
+using iTerminal.Infrastructure.Hosting;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services.Updates;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Updates;

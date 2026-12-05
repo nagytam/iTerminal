@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Scanning;
+using iTerminal.Infrastructure.Services.Scanning;
+using iTerminal.Application.Services.Scanning;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Scanning;

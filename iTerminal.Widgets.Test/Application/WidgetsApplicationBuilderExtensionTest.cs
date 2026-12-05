@@ -1,4 +1,4 @@
-using iTerminal.Core.Extensions;
+using iTerminal.Application.Extensions;
 using iTerminal.Widgets.Application;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

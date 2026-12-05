@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.Taskbar;
 using iConsole.Services;
-using iTerminal.Core.Services.Taskbar;
 
 namespace iTerminal.Core.Test.Services.Taskbar;
 

@@ -1,6 +1,7 @@
-using iTerminal.Core.Dialogs;
 
+using iTerminal.Presentation.Dialogs;
 namespace iTerminal.Test;
+
 
 /// <summary>Ctrl+F1, the folder selector, driven the way a user drives it: keys into the running app.</summary>
 [TestClass]

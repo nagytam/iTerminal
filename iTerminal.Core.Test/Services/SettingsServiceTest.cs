@@ -1,3 +1,6 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Data;
 using iTerminal.Core.Services;
 using iTerminal.Core.Data;
 using Microsoft.EntityFrameworkCore;

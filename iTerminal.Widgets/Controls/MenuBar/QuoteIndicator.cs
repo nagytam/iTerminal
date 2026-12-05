@@ -1,11 +1,10 @@
+using iTerminal.Domain.Data;
 using iTerminal.Widgets.Services;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iTerminal.Core.Data;
-using iTerminal.Core.Services;
 
 namespace iTerminal.Widgets.Controls.MenuBar;
 

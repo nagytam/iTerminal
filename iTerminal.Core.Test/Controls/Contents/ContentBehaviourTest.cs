@@ -1,15 +1,20 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services.Shell;
+using iTerminal.Application.Services;
+using iTerminal.Application.Extensions;
+using iTerminal.Application.AI;
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Pty;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.AI;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Services.Shell;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Controls.Terminals;
-using iTerminal.Core.Extensions;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.Extensions.Options;
@@ -42,7 +47,7 @@ public class ContentBehaviourTest
             taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Core.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = withBar ? new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight })) : null;
         var content = new Content(factory, terminal, contentModelService.Object, theme, bottomBar)
@@ -284,7 +289,7 @@ public class ContentBehaviourTest
             taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Core.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight }));
 

@@ -1,7 +1,7 @@
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Helper;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.PackageManager;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
 

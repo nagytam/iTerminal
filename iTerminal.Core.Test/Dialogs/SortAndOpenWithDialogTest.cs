@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model;
+using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -6,7 +10,6 @@ using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.FileAssociations;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

@@ -1,6 +1,6 @@
+using iTerminal.Application.Services.Web;
 using System.Collections.Concurrent;
 using iTerminal.Widgets.Model.Map;
-using iTerminal.Core.Services.Web;
 using Microsoft.Data.Sqlite;
 
 namespace iTerminal.Widgets.Services.Map;

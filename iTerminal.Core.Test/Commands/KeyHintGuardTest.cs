@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Hosting;
 using System.Reflection;
 using iConsole.Controls;
-using iTerminal.Core.Application;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Controls.Contents;
 
 namespace iTerminal.Core.Test.Commands;
 
@@ -24,7 +25,7 @@ public class KeyHintGuardTest
     public void EveryControlThatHandlesKeys_ListsThem_OrIsExempt()
     {
         List<string> silent = [];
-        foreach (Assembly assembly in new[] { typeof(Control).Assembly, typeof(iTerminal.Core.Dialogs.SortDialog).Assembly })
+        foreach (Assembly assembly in new[] { typeof(Control).Assembly, typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly })
         {
             foreach (Type type in assembly.GetExportedTypes().Where(t => typeof(Control).IsAssignableFrom(t) && !t.IsAbstract))
             {

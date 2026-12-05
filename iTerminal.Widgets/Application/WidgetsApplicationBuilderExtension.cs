@@ -1,11 +1,10 @@
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services;
+using iTerminal.Application.Extensions;
 using iTerminal.Widgets.Services;
 using System.Reflection;
 using iConsole.Commands;
-using iTerminal.Core.Application;
-using iTerminal.Core.Extensions;
 using iConsole.Jobs;
-using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
 using iTerminal.Widgets.Jobs;
 using iTerminal.Widgets.Services.RuntimeDependencies;
 using iTerminal.Widgets.Commands;
@@ -28,7 +27,7 @@ public static class WidgetsApplicationBuilderExtension
 {
     public static IServiceCollection AddWidgets(this IServiceCollection services, IConfiguration? configuration = null)
     {
-        string databaseDirectory = iTerminalApplicationBuilderExtension.ResolveDataDirectory(configuration);
+        string databaseDirectory = iTerminal.Presentation.Hosting.DataDirectory.Resolve(configuration);
 
         if (configuration is not null)
         {
@@ -44,7 +43,7 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<iTerminal.Widgets.Services.Map.MapStore>();
         services.AddSingleton<iTerminal.Widgets.Services.Map.IMapSearchService, iTerminal.Widgets.Services.Map.MapSearchService>();
         services.AddSingleton<iTerminal.Widgets.Services.Map.IMapTileService>(provider => new iTerminal.Widgets.Services.Map.MapTileService(
-            provider.GetRequiredService<iTerminal.Core.Services.Web.IWebFetcher>(),
+            provider.GetRequiredService<iTerminal.Application.Services.Web.IWebFetcher>(),
             provider.GetRequiredService<iTerminal.Widgets.Services.Map.MapStore>(),
             Path.Combine(databaseDirectory, "maps")));
         services.AddTransient<iTerminal.Widgets.Dialogs.Map.MapDialog>();

@@ -1,6 +1,6 @@
+using iTerminal.Infrastructure.Documents.Extractors;
 using System.IO.Compression;
 using System.Text;
-using iTerminal.Core.Documents.Extractors;
 
 namespace iTerminal.Core.Test.Documents;
 

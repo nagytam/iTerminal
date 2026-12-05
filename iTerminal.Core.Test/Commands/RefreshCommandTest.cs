@@ -13,7 +13,7 @@ public class RefreshCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.RefreshCommand);
+        var type = typeof(iTerminal.Presentation.Commands.RefreshCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class RefreshCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.RefreshCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.RefreshCommand");
     }
 }
 

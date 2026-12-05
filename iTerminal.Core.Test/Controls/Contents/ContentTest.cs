@@ -1,13 +1,16 @@
 #pragma warning disable MSTEST0032 // These tests pin a constant's value on purpose.
+using iTerminal.Presentation.Model;
+using iTerminal.Application.Services;
+using iTerminal.Application.AI;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.AI;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Controls.Terminals;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.Extensions.Options;
@@ -58,7 +61,7 @@ public class ContentTest
 
         var aiModel = new AiChatModel();
         var aiService = new Mock<IAiChatService>();
-        var aiModelDialog = new iTerminal.Core.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), themeService);
+        var aiModelDialog = new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), themeService);
         var aiPromptBar = new AiPromptBar(aiModel, aiService.Object, aiModelDialog, Mock.Of<IDateTimeProviderService>(), themeService);
         var terminalPanel = new TerminalPanel(terminalModel, mockService.Object, themeService);
         var aiOptions = Options.Create(new AiOptions { BarHeight = barHeight });
@@ -107,7 +110,7 @@ public class ContentTest
     {
         var setup = CreateSetup();
         var commands = setup.Sut.Commands;
-        Assert.IsTrue(commands.Any(c => c is iTerminal.Core.Commands.SwitchPanelsCommand),
+        Assert.IsTrue(commands.Any(c => c is iTerminal.Presentation.Commands.SwitchPanelsCommand),
             "Expected SwitchPanelsCommand to be registered on Content.");
     }
 

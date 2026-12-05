@@ -1,7 +1,9 @@
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.Archives;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Archives;
 using iTerminal.Core.Test.Helper;
 using Moq;
 using iConsole.Services;

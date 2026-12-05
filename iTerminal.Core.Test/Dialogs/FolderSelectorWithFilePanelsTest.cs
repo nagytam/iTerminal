@@ -1,3 +1,11 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -5,9 +13,7 @@ using iConsole.Screens;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Moq;
@@ -78,7 +84,7 @@ public class FolderSelectorWithFilePanelsTest
             iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyNetworkProfiles(), Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),
             folderHistory, frequentGuard, memoryCacheService, logger,
-            dbContextFactory: null,
+            folderContentsCache: null,
             stopwatchFactory: null);
 
         var terminalModel = new TerminalModel(taskManager, contentModelService);
@@ -331,7 +337,7 @@ public class FolderSelectorWithFilePanelsTest
     private static IPasswordManager EmptyPasswordSafe()
     {
         var passwords = new Mock<IPasswordManager>();
-        passwords.Setup(p => p.List()).Returns(new List<iTerminal.Core.Model.Passwords.PasswordEntry>());
+        passwords.Setup(p => p.List()).Returns(new List<iTerminal.Domain.Model.Passwords.PasswordEntry>());
         return passwords.Object;
     }
 }

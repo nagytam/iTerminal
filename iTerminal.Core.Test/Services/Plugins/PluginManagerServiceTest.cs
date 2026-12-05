@@ -1,9 +1,10 @@
+using iTerminal.Application.Services.Plugins;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Viewers;
-using AppSettings = iTerminal.Core.Data.Settings;
+using AppSettings = iTerminal.Domain.Data.Settings;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

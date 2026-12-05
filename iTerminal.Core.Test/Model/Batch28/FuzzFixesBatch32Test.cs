@@ -1,10 +1,11 @@
-using iTerminal.Core.Documents.Extractors;
-using iTerminal.Core.Model.Mail;
-using iTerminal.Core.Model.Web;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Clipboard;
-using iTerminal.Core.Services.Documents;
-using iTerminal.Core.Services.UserMenu;
+
+using iTerminal.Presentation.Model.Web;
+using iTerminal.Infrastructure.Services.Documents;
+using iTerminal.Infrastructure.Services.Clipboard;
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Infrastructure.Documents.Extractors;
+using iTerminal.Domain.Model.Mail;
+using iTerminal.Application.Services.UserMenu;
 
 namespace iTerminal.Core.Test.Model.Batch28;
 

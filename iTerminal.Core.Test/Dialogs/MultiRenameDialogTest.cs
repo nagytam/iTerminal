@@ -1,3 +1,9 @@
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Commands;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Application.Rename;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -5,8 +11,6 @@ using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Factories;
-using iTerminal.Core.Rename;
 using iTerminal.Core.Services;
 using iTerminal.Core.Test.Helper;
 using Moq;

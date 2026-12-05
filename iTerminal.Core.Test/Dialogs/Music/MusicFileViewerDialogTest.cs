@@ -1,10 +1,10 @@
+using iTerminal.Domain.Data.Music;
+using iTerminal.Presentation.Dialogs.Music;
+using iTerminal.Infrastructure.Services.Music;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Dialogs.Music;
-using iTerminal.Core.Services.Music;
 using iConsole.Test.Core.Audio;
 using iTerminal.Core.Test.Services.Music;
 using Moq;

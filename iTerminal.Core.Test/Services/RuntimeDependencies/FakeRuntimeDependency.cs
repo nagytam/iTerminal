@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.RuntimeDependencies;
 
+using iTerminal.Application.Services.RuntimeDependencies;
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
+
 
 /// <summary>A dependency whose disk, network and install are plain fields the test sets.</summary>
 internal sealed class FakeRuntimeDependency(string expectedVersion, string id = "fake") : IRuntimeDependency

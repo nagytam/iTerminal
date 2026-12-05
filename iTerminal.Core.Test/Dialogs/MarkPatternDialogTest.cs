@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Test.Helper;

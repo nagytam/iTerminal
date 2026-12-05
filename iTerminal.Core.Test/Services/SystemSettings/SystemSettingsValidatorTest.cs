@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.SystemSettings;
+
+using iTerminal.Application.Services.SystemSettings;
 
 namespace iTerminal.Core.Test.Services.SystemSettings;
 
@@ -11,7 +12,7 @@ public class SystemSettingsValidatorTest
     public void TheRefusalsFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(SystemSettingsValidator).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

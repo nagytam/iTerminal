@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.Sharing;
 using System.Net;
-using iTerminal.Core.Services.Sharing;
 
 namespace iTerminal.Core.Test.Services.Sharing;
 

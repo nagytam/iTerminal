@@ -1,5 +1,5 @@
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Dotnet;
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services.Dotnet;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
 using Moq;

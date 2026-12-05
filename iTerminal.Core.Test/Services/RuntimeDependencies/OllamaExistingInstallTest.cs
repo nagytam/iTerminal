@@ -1,7 +1,7 @@
+using iTerminal.Infrastructure.AI;
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
 using System.Net;
 using System.Text;
-using iTerminal.Core.AI;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
 

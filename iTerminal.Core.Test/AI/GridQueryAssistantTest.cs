@@ -1,5 +1,6 @@
+using iTerminal.Presentation.AI;
+using iTerminal.Application.AI;
 using iConsole.Tabular;
-using iTerminal.Core.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using Moq;

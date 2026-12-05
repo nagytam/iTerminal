@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Processes;
+using iTerminal.Application.Services.VirtualMachines;
+using iTerminal.Application.Services.Processes;
 using iTerminal.Core.Services.VirtualMachines;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

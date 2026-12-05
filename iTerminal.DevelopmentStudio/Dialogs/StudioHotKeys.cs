@@ -7,7 +7,6 @@ using iConsole.Display;
 using iConsole.Interop;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Controls.StatusBar;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
@@ -120,7 +119,7 @@ internal sealed class StudioHotKeys : Control
         var naturals = titles.Select(title => Math.Max(2, title.Length + 2)).ToList();
         var widths = naturals.Sum() <= budget
             ? naturals
-            : iTerminal.Core.Controls.StatusBar.HotKeys.FitTitlesToBudget(titles, naturals, budget, ExpendableFirst, KeptLast);
+            : iTerminal.Presentation.Controls.StatusBar.HotKeys.FitTitlesToBudget(titles, naturals, budget, ExpendableFirst, KeptLast);
 
         var shown = new HashSet<Button>();
         uint x = 0;

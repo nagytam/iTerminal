@@ -1,4 +1,5 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services;
 using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -8,7 +9,6 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iTerminal.Core.Services;
 using iTerminal.Widgets.Services.Translation;
 using System.Text;
 

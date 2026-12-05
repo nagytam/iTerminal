@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Core.Controls.Terminals;
 
 namespace iTerminal.Core.Test.Controls.Terminals;

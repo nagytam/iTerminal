@@ -1,7 +1,7 @@
+using iTerminal.Application.Services.Terminal;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Services.Terminal;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Terminal;

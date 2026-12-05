@@ -1,9 +1,12 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Git;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Git;
-using iTerminal.Core.Services.Processes;
 using iTerminal.Core.Test.Helper;
 using System.Text;
 

@@ -1,15 +1,19 @@
+using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
+using iTerminal.Domain.Model.Git;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs.Git;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Git;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Controls.StatusBar;
+using iTerminal.Presentation.Controls.StatusBar;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Dialogs.Git;
-using iTerminal.Core.Model.Git;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Git;
 using Moq;
 using iTerminal.Core.Test.Dialogs;
 

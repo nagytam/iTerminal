@@ -1,7 +1,7 @@
+using iTerminal.Infrastructure.AI;
 using iTerminal.Core.Test.Helper;
 using System.Net;
 using System.Text;
-using iTerminal.Core.AI;
 
 namespace iTerminal.Core.Test.AI;
 

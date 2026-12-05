@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Model;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iTerminal.Core.Model;
 

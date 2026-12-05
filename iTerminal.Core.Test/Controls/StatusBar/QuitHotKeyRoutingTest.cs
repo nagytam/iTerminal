@@ -1,11 +1,16 @@
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Desktops;
 using iConsole.Screens;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
@@ -76,10 +81,10 @@ public class QuitHotKeyRoutingTest
         await filePanel.OnInitializeAsync();
 
         // ── Real status bar / hot keys, wired exactly like TerminalStatusBar's fallback ──
-        var hotKeys = new iTerminal.Core.Controls.StatusBar.HotKeys(
+        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(
             null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             contentModelService, folderHistory, null!, null!, null!, null!, settingsService, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!);
-        var statusBar = new iTerminal.Core.Controls.StatusBar.TerminalStatusBar(
+        var statusBar = new iTerminal.Presentation.Controls.StatusBar.TerminalStatusBar(
             new iConsole.Controls.PopUpWindows.DatePopUpWindow(themeService), hotKeys, themeService);
 
         // ── Root screen hosting both, mirroring TerminalScreen's composition ──

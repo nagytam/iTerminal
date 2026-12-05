@@ -1,8 +1,10 @@
+using iTerminal.Presentation.Dialogs.Git;
+using iTerminal.Application.Services.Git;
+using iTerminal.Presentation.Commands;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs.Git;
-using iTerminal.Core.Services.Git;
 using iConsole.Data;
 using iConsole.Display;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

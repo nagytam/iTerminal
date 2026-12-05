@@ -1,3 +1,5 @@
+using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
+using iTerminal.Presentation.Controls.StatusBar;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;

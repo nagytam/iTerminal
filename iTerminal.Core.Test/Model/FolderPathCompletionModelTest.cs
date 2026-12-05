@@ -1,3 +1,6 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Model;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;

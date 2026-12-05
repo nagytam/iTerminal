@@ -1,8 +1,9 @@
+using iTerminal.Composition;
+using iTerminal.Presentation.Dialogs.Recipes;
+using iTerminal.Infrastructure.Services.Recipes;
+using iTerminal.Application.Services.Recipes;
 using iConsole.Application;
 using iConsole.Data;
-using iTerminal.Core.Application;
-using iTerminal.Core.Dialogs.Recipes;
-using iTerminal.Core.Services.Recipes;
 using iTerminal.Core.Test.Helper;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -101,7 +101,7 @@ public class WindowAndSessionTest
         {
             var themeService = (iConsole.Services.ThemeService)app.Driver.GetRequiredService<iConsole.Services.IThemeService>();
             await app.PressAsync("Alt+F6");
-            await app.WaitUntilAsync(() => app.Driver.FocusedModal is Core.Dialogs.ThemeManagerDialog, "the theme manager");
+            await app.WaitUntilAsync(() => app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.ThemeManagerDialog, "the theme manager");
             await app.PressAsync("Down");
             await app.PressAsync("Enter");
             await app.WaitUntilAsync(() => themeService.Theme != iConsole.Data.Theme.Default, "a new theme to be applied");

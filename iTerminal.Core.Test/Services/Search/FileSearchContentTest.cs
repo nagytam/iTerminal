@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.Search;
 using System.Text;
-using iTerminal.Core.Services.Search;
 
 namespace iTerminal.Core.Test.Services.Search;
 

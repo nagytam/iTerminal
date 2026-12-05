@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using iTerminal.Widgets.Services;
 using System;
 using System.Collections;
@@ -272,22 +273,22 @@ public class InstantiateAllTypesTest
         // so constructors that take these as dependencies can still be invoked by TryInstantiate.
         if (type == typeof(iConsole.Dialogs.FileViewerDialog)
             || type == typeof(iConsole.Dialogs.TextFileEditorDialog)
-            || type == typeof(iTerminal.Core.Dialogs.CreateFolderDialog)
-            || type == typeof(iTerminal.Core.Dialogs.CreateFileDialog)
-            || type == typeof(iTerminal.Core.Dialogs.RenameDialog)
-            || type == typeof(iTerminal.Core.Dialogs.CopyDialog)
-            || type == typeof(iTerminal.Core.Dialogs.MoveDialog)
-            || type == typeof(iTerminal.Core.Dialogs.DeleteDialog)
-            || type == typeof(iTerminal.Core.Dialogs.TerminalDialog)
-            || type == typeof(iTerminal.Core.Dialogs.DiskManagerDialog)
-            || type == typeof(iTerminal.Core.Dialogs.NetworkManagerDialog)
-            || type == typeof(iTerminal.Core.Dialogs.ThemeManagerDialog)
-            || type == typeof(iTerminal.Core.Dialogs.SettingsDialog)
-            || type == typeof(iTerminal.Core.Dialogs.TaskManagerDialog)
-            || type == typeof(iTerminal.Core.Dialogs.ProcessManagerDialog)
-            || type == typeof(iTerminal.Core.Dialogs.SystemInfoDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.CreateFolderDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.CreateFileDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.RenameDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.CopyDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.MoveDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.DeleteDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.TerminalDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.DiskManagerDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.NetworkManagerDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.ThemeManagerDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.SettingsDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.TaskManagerDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.ProcessManagerDialog)
+            || type == typeof(iTerminal.Presentation.Dialogs.SystemInfoDialog)
             || type == typeof(iConsole.Dialogs.HelpDialog)
-            || type == typeof(iTerminal.Core.Dialogs.AboutDialog))
+            || type == typeof(iTerminal.Presentation.Dialogs.AboutDialog))
         {
             try
             {
@@ -301,11 +302,11 @@ public class InstantiateAllTypesTest
         }
 
         // Models / services / other concrete types used by TerminalMenuBar
-        if (type == typeof(iTerminal.Core.Services.FolderHistoryService)
-            || type == typeof(iTerminal.Core.Model.DriveInfoModel)
-            || type == typeof(iTerminal.Core.Model.FolderIndexModel)
-            || type == typeof(iTerminal.Core.Controls.Contents.Content)
-            || type == typeof(iTerminal.Core.Model.TerminalModel))
+        if (type == typeof(iTerminal.Application.Services.FolderHistoryService)
+            || type == typeof(iTerminal.Presentation.Model.DriveInfoModel)
+            || type == typeof(iTerminal.Presentation.Model.FolderIndexModel)
+            || type == typeof(iTerminal.Presentation.Controls.Contents.Content)
+            || type == typeof(iTerminal.Presentation.Model.TerminalModel))
         {
             try
             {

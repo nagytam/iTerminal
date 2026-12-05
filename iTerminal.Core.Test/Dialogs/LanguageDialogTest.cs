@@ -1,4 +1,7 @@
-﻿using System.Resources;
+﻿using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using System.Resources;
 using iConsole.Controls;
 using iConsole.Localization;
 using iTerminal.Core.Dialogs;
@@ -13,7 +16,7 @@ public class LanguageDialogTest
 {
     private static Localizer CreateLocalizer(ISettingsService settings) =>
         new(
-            [new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(LanguageDialog).Assembly))],
+            [new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))],
             new SettingsLanguageStore(settings));
 
     [Timeout(60_000)]
@@ -50,7 +53,7 @@ public class LanguageDialogTest
         await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter, '\r'));
 
         Assert.AreEqual("de", localizer.LanguageCode);
-        Assert.AreEqual("de", settings.Get(iTerminal.Core.Data.Settings.Language));
+        Assert.AreEqual("de", settings.Get(iTerminal.Domain.Data.Settings.Language));
         Assert.AreEqual(1, raised);
         Assert.IsFalse(root.Controls.AsSnapshot().Contains(dialog), "the dialog closes");
     }

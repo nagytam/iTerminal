@@ -1,7 +1,9 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services.Watch;
 using iConsole.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Watch;
 using Moq;
 
 namespace iTerminal.Core.Test.Jobs;

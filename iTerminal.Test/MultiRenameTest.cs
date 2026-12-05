@@ -29,7 +29,7 @@ public class MultiRenameTest
         await _app.Driver.ClickAsync("Edit");
         await _app.WaitForTextAsync("Multi-rename");
         await _app.Driver.ClickAsync("Multi-rename");
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.MultiRenameDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.MultiRenameDialog>();
         Assert.IsNotNull(dialog, "the Multi-rename dialog opened");
 
         // The pattern starts as [C] (rename nothing): replace it with [C]_x.

@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Taskbar;
 
+using iTerminal.Application.Services.Taskbar;
 namespace iTerminal.Core.Test.Services.Taskbar;
+
 
 [TestClass]
 public class CompositeTaskbarProgressTest

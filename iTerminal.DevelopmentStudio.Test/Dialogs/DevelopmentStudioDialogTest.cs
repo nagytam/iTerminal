@@ -1,10 +1,9 @@
+using iTerminal.Domain.Model.Dotnet;
 using ScreenBuffer = iConsole.Test.Core.ScreenBuffer;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Dotnet;
 using iTerminal.DevelopmentStudio.Workloads;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.DevelopmentStudio.Dialogs;

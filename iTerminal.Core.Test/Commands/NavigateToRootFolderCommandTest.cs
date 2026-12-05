@@ -13,7 +13,7 @@ public class NavigateToRootFolderCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.NavigateToRootFolderCommand);
+        var type = typeof(iTerminal.Presentation.Commands.NavigateToRootFolderCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class NavigateToRootFolderCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.NavigateToRootFolderCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.NavigateToRootFolderCommand");
     }
 }
 

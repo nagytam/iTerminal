@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Model.Validations;
 using iConsole.Data;
 using iConsole.Model;
 using iConsole.Services;
@@ -26,7 +27,7 @@ public class FolderUrlValidationModelTest
     public void TheMessagesFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(FolderUrlValidationModel).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

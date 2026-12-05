@@ -32,6 +32,6 @@ public class KeyMapTest
         await _app.WaitForNoDialogAsync();
 
         await _app.PressAsync("Alt+Shift+F2");
-        await _app.Driver.WaitForModalAsync<Core.Dialogs.CompareFoldersDialog>();
+        await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CompareFoldersDialog>();
     }
 }

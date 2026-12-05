@@ -1,8 +1,10 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Tasks;
+using iTerminal.Application.Services.Checksums;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Checksums;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Tasks.Test;

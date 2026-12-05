@@ -1,6 +1,7 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Commands.Marks;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Commands.Marks;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Test.Helper;
 using Moq;

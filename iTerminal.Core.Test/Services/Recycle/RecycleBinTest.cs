@@ -1,6 +1,7 @@
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Application.Services.Recycle;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Recycle;
 using System.Text;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 
@@ -334,7 +335,7 @@ public class RecycleBinTest
     public void DescribeRestore_FollowsTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ContentModelRecycleDrive).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         Url[] one = [new("recycle://a.txt")];

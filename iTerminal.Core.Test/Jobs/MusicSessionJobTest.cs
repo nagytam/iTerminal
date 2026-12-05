@@ -1,7 +1,10 @@
-using iTerminal.Core.Data.Music;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Infrastructure.Services.Music;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iTerminal.Core.Test.Services.Music;
 
 namespace iTerminal.Core.Test.Jobs;
@@ -194,7 +197,7 @@ public class MusicSessionJobTest
             player.Playlist.CurrentIndex = 1;
 
             var persisted = await WaitAsync(
-                () => settings.Get(iTerminal.Core.Data.Settings.MusicCurrentIndex) == "1",
+                () => settings.Get(iTerminal.Domain.Data.Settings.MusicCurrentIndex) == "1",
                 "the cued track to be written out");
 
             await cancellation.CancelAsync();
@@ -242,7 +245,7 @@ public class MusicSessionJobTest
         player.IsMuted = true;
 
         var persisted = await WaitAsync(
-            () => settings.Get(iTerminal.Core.Data.Settings.MusicMuted) == "True",
+            () => settings.Get(iTerminal.Domain.Data.Settings.MusicMuted) == "True",
             "the mute to be written out");
 
         await cancellation.CancelAsync();

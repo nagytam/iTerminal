@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Controls.Terminals;
 using System.Text;
 using iConsole.Data;
 using iTerminal.Core.Controls.Terminals;

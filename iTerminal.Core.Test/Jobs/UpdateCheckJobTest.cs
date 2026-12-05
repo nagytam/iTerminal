@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services.BackgroundStart;
+using iTerminal.Application.Services.Updates;
 using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
 using iConsole.Services;
 using iTerminal.Core.Jobs;
-using iTerminal.Core.Services.Updates;
 using Moq;
 
 namespace iTerminal.Core.Test.Jobs;

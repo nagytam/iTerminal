@@ -1,5 +1,5 @@
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Dotnet;
+using iTerminal.Infrastructure.Services.Dotnet;
+using iTerminal.Domain.Model.Dotnet;
 using System.Xml.Linq;
 
 namespace iTerminal.Core.Test.Services.Dotnet;

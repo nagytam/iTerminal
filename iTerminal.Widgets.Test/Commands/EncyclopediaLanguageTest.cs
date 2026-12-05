@@ -17,7 +17,7 @@ public class EncyclopediaLanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Application.iTerminalApplicationBuilderExtension).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);

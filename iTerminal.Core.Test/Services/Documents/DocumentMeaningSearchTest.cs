@@ -1,8 +1,12 @@
+using iTerminal.Domain.Data.Documents;
+using iTerminal.Domain.Data;
+using iTerminal.Infrastructure.Services.Documents;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Application.Services.Documents;
 using System.Text;
 using iTerminal.Core.Data;
-using iTerminal.Core.Data.Documents;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Documents;
 using Microsoft.EntityFrameworkCore;
 
 namespace iTerminal.Core.Test.Services.Documents;

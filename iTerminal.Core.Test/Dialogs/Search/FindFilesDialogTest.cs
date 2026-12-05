@@ -1,8 +1,8 @@
+using iTerminal.Presentation.Dialogs.Search;
+using iTerminal.Application.Services.Search;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Search;
-using iTerminal.Core.Services.Search;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

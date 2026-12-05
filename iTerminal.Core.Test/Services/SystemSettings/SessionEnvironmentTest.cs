@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.SystemSettings;
+
+using iTerminal.Application.Services.SystemSettings;
 
 namespace iTerminal.Core.Test.Services.SystemSettings;
 

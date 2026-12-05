@@ -1,10 +1,14 @@
+using iTerminal.Application.Panels;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Presentation.AI;
+using iTerminal.Domain.Model;
+using iTerminal.Application.Services.Checksums;
+using iTerminal.Application.Services;
+using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Interfaces;
-using iTerminal.Core.AI;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Checksums;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
@@ -136,7 +140,7 @@ public class AiPanelToolsMoreOperationsTest
 
         f.Tools.SetHiddenFilesVisible(false);
 
-        f.Settings.Verify(s => s.Set(PanelViewOptions.ShowHiddenKey, "False"), Times.Once);
+        f.Settings.Verify(s => s.Set(PanelViewOptionsSettings.ShowHiddenKey, "False"), Times.Once);
         f.LeftSort.Verify(s => s.SetViewOptions(It.Is<PanelViewOptions>(o => !o.ShowHidden)), Times.Once);
     }
 

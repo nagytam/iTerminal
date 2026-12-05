@@ -1,6 +1,6 @@
+using iTerminal.Presentation.Factories;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Factories;
 using Moq;
 
 namespace iTerminal.Core.Test.Factories;

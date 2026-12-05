@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Domain.Model.Network;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
@@ -293,7 +296,7 @@ public class NetworkBrowserDialogTest
         await dialog.ConnectPendingAsyncForTest();
 
         profiles.Verify(s => s.Save(It.Is<NetworkConnectionProfile>(p => p.Host == "10.0.0.5" && p.Username == "bob")), Times.Once);
-        vault.Verify(s => s.Save(It.Is<iTerminal.Core.Model.Passwords.PasswordEntry>(e => e.Password == "hunter2" && e.Category == iTerminal.Core.Model.Passwords.PasswordCategory.Network)), Times.Once);
+        vault.Verify(s => s.Save(It.Is<iTerminal.Domain.Model.Passwords.PasswordEntry>(e => e.Password == "hunter2" && e.Category == iTerminal.Domain.Model.Passwords.PasswordCategory.Network)), Times.Once);
     }
 
     [Timeout(60_000)]

@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Dialogs.Documents;
+using iTerminal.Domain.Data.Documents;
+using iTerminal.Application.Services.Documents;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Data.Documents;
-using iTerminal.Core.Dialogs.Documents;
-using iTerminal.Core.Services.Documents;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

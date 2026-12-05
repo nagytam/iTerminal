@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using ScreenBuffer = iConsole.Test.Core.ScreenBuffer;
 using iTerminal.Core.Dialogs;

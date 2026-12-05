@@ -1,6 +1,6 @@
+using iTerminal.Presentation.Dialogs.ToDo;
 using iConsole.Dialogs;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs.ToDo;
 
 namespace iTerminal.Core.Test.Commands;
 
@@ -17,7 +17,7 @@ public class DialogKeyHintsBatch59LanguageTest
 
     private Localizer Speak(string code)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ToDoListDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(code));
         _language?.Dispose();
         _language = UiText.Scope(localizer);

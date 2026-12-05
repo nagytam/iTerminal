@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Diagnostics;
 using iConsole.Data;

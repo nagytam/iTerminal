@@ -1,7 +1,6 @@
+using iTerminal.Presentation.Dialogs.Video;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Video;
-using iTerminal.Core.Services.Images;
 using iConsole.Media.Video;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -61,7 +60,7 @@ public class ImageFileViewerMetadataTest
     public async Task TheGroupAndFieldNamesFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ImageFileViewerDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         string path = Path.Combine(Path.GetTempPath(), "meta-" + Guid.NewGuid().ToString("N") + ".png");
@@ -91,7 +90,7 @@ public class ImageFileViewerMetadataTest
             foreach (string code in new[] { "de", "fr", "es", "it", "hu" })
             {
                 iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-                    new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(ImageFileViewerDialog).Assembly))]);
+                    new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
                 Assert.IsTrue(localizer.SetLanguage(code));
                 using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

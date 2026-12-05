@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Controls.PopUpWindows;
 using iConsole.Tasks;
 using iTerminal.Core.Controls.PopUpWindows;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

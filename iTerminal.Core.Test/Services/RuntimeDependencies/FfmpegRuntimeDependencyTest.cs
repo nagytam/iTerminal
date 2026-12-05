@@ -1,6 +1,8 @@
-using iTerminal.Core.Services.RuntimeDependencies;
 
+using iTerminal.Application.Services.RuntimeDependencies;
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
+
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
 
 [TestClass]
 public class FfmpegRuntimeDependencyTest

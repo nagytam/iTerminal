@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Application.Services;
 using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Data;
@@ -6,8 +10,6 @@ using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

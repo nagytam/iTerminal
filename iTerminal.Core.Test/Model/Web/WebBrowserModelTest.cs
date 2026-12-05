@@ -1,6 +1,7 @@
-using iTerminal.Core.Model.Web;
+using iTerminal.Presentation.Model.Web;
+using iTerminal.Application.Services.Web;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Web;
 using Moq;
 
 namespace iTerminal.Core.Test.Model.Web;

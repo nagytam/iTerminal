@@ -1,3 +1,4 @@
+using iTerminal.Domain.Data;
 using System.Net.NetworkInformation;
 using iTerminal.Core.Data;
 

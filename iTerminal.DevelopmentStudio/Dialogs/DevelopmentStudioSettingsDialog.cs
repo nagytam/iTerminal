@@ -1,12 +1,12 @@
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Controls.Tabs;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Model.Dotnet;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
-using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

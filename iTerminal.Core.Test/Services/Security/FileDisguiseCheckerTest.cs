@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Application.Services.Security;
+using iTerminal.Application.Services;
+using iTerminal.Domain.Model.ContentModels;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
@@ -5,10 +9,8 @@ using iConsole.Model;
 using iTerminal.Security;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Security;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Serilog;

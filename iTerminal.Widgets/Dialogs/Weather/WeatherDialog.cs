@@ -1,4 +1,4 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
 using System.Globalization;
 using iConsole.Buffers;
 using iConsole.Controls;

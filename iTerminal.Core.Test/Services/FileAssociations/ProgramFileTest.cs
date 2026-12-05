@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.FileAssociations;
 using System.Runtime.Versioning;
-using iTerminal.Core.Services.FileAssociations;
 
 namespace iTerminal.Core.Test.Services.FileAssociations;
 

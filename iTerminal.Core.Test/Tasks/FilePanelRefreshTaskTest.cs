@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Tasks;
 using iTerminal.Core.Services;
 using iTerminal.Core.Tasks;
 using iConsole.Data;
@@ -70,18 +71,18 @@ public class FilePanelRefreshTaskTest
 
         try
         {
-            var cache = new iTerminal.Core.Services.MemoryCacheService();
-            var settingsService = new Moq.Mock<iTerminal.Core.Services.ISettingsService>(Moq.MockBehavior.Loose);
-            settingsService.Setup(s => s.Get(iTerminal.Core.Services.SettingsService.FOLDER_HISTORY)).Returns((string?)null);
+            var cache = new iTerminal.Application.Services.MemoryCacheService();
+            var settingsService = new Moq.Mock<iTerminal.Application.Services.ISettingsService>(Moq.MockBehavior.Loose);
+            settingsService.Setup(s => s.Get(iTerminal.Infrastructure.Services.SettingsService.FOLDER_HISTORY)).Returns((string?)null);
             var feg = new Moq.Mock<iConsole.Services.IFrequentExecutionGuardService>();
             feg.Setup(g => g.Execute(Moq.It.IsAny<Action>())).Callback<Action>(a => a());
-            var fs = new Moq.Mock<iTerminal.Core.Services.IFileSystemService>();
+            var fs = new Moq.Mock<iTerminal.Application.Services.IFileSystemService>();
             fs.Setup(s => s.ExistsFolder(Moq.It.IsAny<Url>()))
               .Returns<Url>(u => Directory.Exists(u.Path));
 
-            var model = new iTerminal.Core.Model.ContentModels.ContentModelFileSystem(
+            var model = new iTerminal.Presentation.Model.ContentModels.ContentModelFileSystem(
                 "TestPanel", new iConsole.Tasks.TaskManager(), settingsService.Object,
-                new iTerminal.Core.Services.FolderHistoryService(settingsService.Object),
+                new iTerminal.Application.Services.FolderHistoryService(settingsService.Object),
                 fs.Object, feg.Object, cache, Moq.Mock.Of<Serilog.ILogger>());
             model.ViewSize = new iConsole.Data.Size(80, 20);
             model.SetUrl(new Url(dir));

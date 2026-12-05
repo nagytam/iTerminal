@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Links;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Helper;
@@ -5,7 +7,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Links;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
@@ -142,7 +143,7 @@ public class CreateLinkDialogTest
     public async Task AnEmptyPath_SaysSoInTheChosenLanguage_WithTheErrorPrefixTranslatedToo()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(iTerminal.Core.Dialogs.CreateLinkDialog).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
         Rig rig = await OpenAsync();

@@ -1,3 +1,4 @@
+using iTerminal.Domain.Data;
 using iTerminal.Widgets.Services;
 using iTerminal.Core.Data;
 using iTerminal.Core.Services;

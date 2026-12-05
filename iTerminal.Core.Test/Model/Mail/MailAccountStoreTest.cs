@@ -1,5 +1,7 @@
+using iTerminal.Domain.Model.Mail;
+using iTerminal.Application.Services.Mail;
+using iTerminal.Application.Services;
 using Moq;
-using iTerminal.Core.Model.Mail;
 using iTerminal.Core.Services;
 
 namespace iTerminal.Core.Test.Model.Mail;

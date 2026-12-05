@@ -1,11 +1,13 @@
 #pragma warning disable CA1416 // The drop-block code under test is pure byte layout; it makes no Win32 call.
+using iTerminal.Presentation.Factories;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services.Clipboard;
+using iTerminal.Application.Services.Clipboard;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Clipboard;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Clipboard;

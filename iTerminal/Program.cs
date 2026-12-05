@@ -1,14 +1,17 @@
+using iTerminal.Composition;
+using iTerminal.Presentation.Screens;
+using iTerminal.Infrastructure.Services.Updates;
+using iTerminal.Infrastructure.Hosting;
+using iTerminal.Application.Services.Updates;
+using iTerminal.Application.Services.Elevation;
+using iTerminal.Application.Services;
+using iTerminal.Application.Hosting;
 using iConsole.Application;
 using iConsole.Desktops;
 using iConsole.Inputs.Posix.Extensions;
 using iConsole.Inputs.Windows.Extensions;
-using iTerminal.Core.Application;
 using iTerminal.Widgets.Application;
 using iTerminal.DevelopmentStudio.Application;
-using iTerminal.Core.Services;
-using iTerminal.Core.Services.Elevation;
-using iTerminal.Core.Services.Updates;
-using iTerminal.Core.Screens;
 using Microsoft.Extensions.DependencyInjection;
 
 // A copy restarted with elevated rights is started while the one it replaces is still shutting down.
@@ -40,7 +43,7 @@ if (launch.ParentProcessId is { } parentId)
 
 iConsole.Diagnostics.StartupTrace.Mark("main");
 // Entity Framework's first use takes over a second; it starts now and runs beside the registrations below.
-_ = iTerminal.Core.Data.DatabaseWarmUp.Start();
+_ = iTerminal.Infrastructure.Data.DatabaseWarmUp.Start();
 var builder = iConsoleApplication.CreateBuilder(args);
 
 builder.Services.AddDefaultConsoleDriver();
@@ -98,7 +101,7 @@ if (launch.Update)
 app.Services.GetRequiredService<IPasswordManager>().Unlock();
 
 // After the unlock: a service built before it (the AI client reads its key from the store) would be built without its secret.
-iTerminal.Core.Application.StartupWarmUp.Start(app.Services);
+iTerminal.Presentation.Hosting.StartupWarmUp.Start(app.Services);
 
 var elevation = app.Services.GetRequiredService<IElevationService>();
 if (elevation.IsElevated)

@@ -1,3 +1,9 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Controls.MenuBar;
+using iTerminal.Presentation.Commands;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
 using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Data;
@@ -29,14 +35,14 @@ public class MenuShortcutTest
         var guard = new Mock<IFrequentExecutionGuardService>();
         guard.Setup(g => g.Execute(It.IsAny<Action>())).Callback<Action>(a => a());
 
-        var compression = new iTerminal.Core.Services.Archives.ArchiveCompressionService(
+        var compression = new iTerminal.Infrastructure.Services.Archives.ArchiveCompressionService(
             new iTerminal.Core.Test.Helper.FakeProcessRunner(),
-            new iTerminal.Core.Services.Archives.SevenZipArchiveWriter(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null));
+            new iTerminal.Infrastructure.Services.Archives.SevenZipArchiveWriter(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null));
         yield return new FileMenuItem(contentModelService, null!, null!, null!, null!, null!, theme,
             compressDialog: new CompressDialog(contentModelService, compression, null!, null!, Mock.Of<IBeepService>(),
                 new DateTimeProviderService(), theme, null!, null!, null!, null!),
             extractDialog: new ExtractDialog(contentModelService,
-                new iTerminal.Core.Services.Archives.ArchiveExtractionService(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null),
+                new iTerminal.Infrastructure.Services.Archives.ArchiveExtractionService(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null),
                 null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme, null!, null!, null!, null!),
             openWithDialogFactory: () => new OpenWithDialog(
                 null!,
@@ -45,7 +51,7 @@ public class MenuShortcutTest
             createLinkDialog: new CreateLinkDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
             propertiesDialog: new PropertiesDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
             checksumDialog: new ChecksumDialog(null!, null!, null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            printDialog: new PrintDialog(Mock.Of<iTerminal.Core.Services.Printing.IPrintService>(), Mock.Of<ISettingsService>(), theme));
+            printDialog: new PrintDialog(Mock.Of<iTerminal.Application.Services.Printing.IPrintService>(), Mock.Of<ISettingsService>(), theme));
         yield return new EditMenuItem(contentModelService, null!, null!, null!, null!, theme,
             new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
             new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
@@ -53,7 +59,7 @@ public class MenuShortcutTest
         yield return new NavigateMenuItem(
             contentModelService, null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(),
             new SettingsService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!, theme,
-            shellCommand: new iTerminal.Core.Commands.InteractiveShellCommand(contentModelService, Mock.Of<iTerminal.Core.Services.Shell.IInteractiveShellService>()),
+            shellCommand: new iTerminal.Presentation.Commands.InteractiveShellCommand(contentModelService, Mock.Of<iTerminal.Application.Services.Shell.IInteractiveShellService>()),
             sortDialog: new SortDialog(new SettingsService(), theme));
         yield return new ToolsMenuItem(null!, null!, null!, null!, contentModelService, null!, null!, null!, null!, null!, theme);
         yield return new AboutMenuItem(null!, null!, theme,

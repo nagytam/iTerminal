@@ -1,5 +1,5 @@
+using iTerminal.Domain.Model.Dotnet;
 using iConsole.Services;
-using iTerminal.Core.Model.Dotnet;
 using iTerminal.DevelopmentStudio.Dialogs;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;

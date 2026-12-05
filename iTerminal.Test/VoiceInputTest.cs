@@ -1,6 +1,7 @@
-using iTerminal.Core.AI;
 
+using iTerminal.Application.AI;
 namespace iTerminal.Test;
+
 
 /// <summary>
 /// Voice input end to end: the real key, the real service and the real bar, on a stand-in microphone and a stand-in

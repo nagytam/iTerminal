@@ -1,6 +1,7 @@
-using iTerminal.Core.Services.Compare;
 
+using iTerminal.Presentation.Services.Compare;
 namespace iTerminal.Core.Test.Services.Compare;
+
 
 /// <summary>The line diff behind Ctrl+F10: what is the same, what moved, and how a run of edits is paired.</summary>
 [TestClass]

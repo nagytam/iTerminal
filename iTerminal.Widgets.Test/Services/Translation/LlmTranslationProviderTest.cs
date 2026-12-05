@@ -1,4 +1,4 @@
-using iTerminal.Core.AI;
+using iTerminal.Application.AI;
 using iTerminal.Widgets.Services.Translation;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;

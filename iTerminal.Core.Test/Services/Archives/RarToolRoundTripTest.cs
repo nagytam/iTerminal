@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Archives;
 using iTerminal.Core.Test.Helper;
-using iTerminal.Core.Services.Archives;
-using iTerminal.Core.Services.Processes;
 
 namespace iTerminal.Core.Test.Services.Archives;
 

@@ -1,6 +1,6 @@
+using iTerminal.Presentation.Dialogs.Remote;
 using System.Resources;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs.Remote;
 
 namespace iTerminal.Core.Test.Localization;
 
@@ -21,7 +21,7 @@ public class StatusTextsBatch81LanguageTest
         Localizer localizer = new(
         [
             new ResourceLocalizationSource(new ResourceManager("iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly)),
-            new ResourceLocalizationSource(new ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(RemoteConnectionManagerDialog).Assembly)),
+            new ResourceLocalizationSource(new ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)),
         ]);
         Assert.IsTrue(localizer.SetLanguage(code), code);
         _language?.Dispose();

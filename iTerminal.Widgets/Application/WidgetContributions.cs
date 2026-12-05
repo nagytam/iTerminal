@@ -1,6 +1,6 @@
+using iTerminal.Application.Extensions;
 using System.Reflection;
 using iConsole.Commands;
-using iTerminal.Core.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Widgets.Application;

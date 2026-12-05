@@ -1,7 +1,8 @@
+using iTerminal.Infrastructure.Documents.Extractors;
+using iTerminal.Infrastructure.Documents;
+using iTerminal.Domain.Data.Documents;
+using iTerminal.Application.Documents;
 using System.Text;
-using iTerminal.Core.Data.Documents;
-using iTerminal.Core.Documents;
-using iTerminal.Core.Documents.Extractors;
 
 namespace iTerminal.Core.Test.Documents;
 

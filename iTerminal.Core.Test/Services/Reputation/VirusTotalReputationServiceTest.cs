@@ -1,7 +1,8 @@
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Application.Services;
+using iTerminal.Application.Services.Reputation;
 using System.Net;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Reputation;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Reputation;

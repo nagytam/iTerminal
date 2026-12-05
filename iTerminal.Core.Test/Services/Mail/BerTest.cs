@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Mail;
+
+using iTerminal.Application.Services.Mail;
 
 namespace iTerminal.Core.Test.Services.Mail;
 

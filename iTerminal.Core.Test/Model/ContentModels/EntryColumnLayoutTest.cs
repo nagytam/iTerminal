@@ -1,3 +1,4 @@
+using iTerminal.Domain.Model.ContentModels;
 using iTerminal.Core.Model.ContentModels;
 
 namespace iTerminal.Core.Test.Model.ContentModels;

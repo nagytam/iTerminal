@@ -1,3 +1,6 @@
+using iTerminal.Domain.Model;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;

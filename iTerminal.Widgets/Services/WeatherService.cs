@@ -1,6 +1,7 @@
-using iTerminal.Core.Data;
 
 namespace iTerminal.Widgets.Services;
+
+using iTerminal.Domain.Data;
 
 public class WeatherService
 {

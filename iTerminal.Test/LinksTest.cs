@@ -1,4 +1,4 @@
-using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Dialogs;
 using System.Diagnostics;
 
 namespace iTerminal.Test;
@@ -174,6 +174,6 @@ public class LinksTest
         await _app.PressAsync("Home");
 
         Assert.IsFalse(await _app.PressAsync("Ctrl+L"));
-        Assert.IsInstanceOfType<Core.Screens.TerminalScreen>(_app.Driver.FocusedModal);
+        Assert.IsInstanceOfType<iTerminal.Presentation.Screens.TerminalScreen>(_app.Driver.FocusedModal);
     }
 }

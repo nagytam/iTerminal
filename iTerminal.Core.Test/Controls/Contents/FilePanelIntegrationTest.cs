@@ -1,11 +1,16 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
 using iConsole.Data;
 using iConsole.Diagnostics;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iConsole.Test.Core;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
@@ -23,7 +28,7 @@ namespace iTerminal.Core.Test.Controls.Contents;
 ///
 /// Content-load budgets are measured via a <see cref="RecordingStopwatchFactory"/> injected
 /// into <see cref="ContentModelService"/>, which flows down to each
-/// <see cref="iTerminal.Core.Tasks.FilePanelRefreshTask"/> and populates its
+/// <see cref="iTerminal.Presentation.Tasks.FilePanelRefreshTask"/> and populates its
 /// <c>PhaseDurations</c>. Asserting on those internal phase durations — rather than wrapping
 /// the whole navigate-and-wait sequence in an external Stopwatch — keeps the assertions
 /// immune to TaskManager scheduling jitter under parallel test-class contention (same

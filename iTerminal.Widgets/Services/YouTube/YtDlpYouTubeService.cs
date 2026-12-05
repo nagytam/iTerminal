@@ -1,8 +1,8 @@
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Application.Services.PackageManager;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using iTerminal.Core.Services.PackageManager;
-using iTerminal.Core.Services.RuntimeDependencies;
 using iConsole.Localization;
 
 namespace iTerminal.Widgets.Services.YouTube;

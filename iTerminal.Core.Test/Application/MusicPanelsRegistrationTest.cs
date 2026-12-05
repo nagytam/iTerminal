@@ -1,15 +1,20 @@
+using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
+using iTerminal.Composition;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Presentation.Controls.MenuBar;
+using iTerminal.Presentation.Commands.Music;
+using iTerminal.Application.Services.Music;
 using iConsole.Application;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Jobs;
-using iTerminal.Core.Application;
 using iTerminal.Core.Commands.Music;
 using iTerminal.Core.Controls.MenuBar;
 using iTerminal.Core.Controls.StatusBar;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Music;
 using iTerminal.Core.Test.Helper;
 using Microsoft.Extensions.DependencyInjection;
 

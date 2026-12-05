@@ -1,3 +1,8 @@
+using iTerminal.Presentation.Services.Compare;
+using iTerminal.Presentation.Services;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -5,7 +10,6 @@ using iConsole.Model;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Compare;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

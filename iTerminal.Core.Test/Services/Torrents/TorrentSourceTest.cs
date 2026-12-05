@@ -1,5 +1,7 @@
+using iTerminal.Infrastructure.Services.Torrents;
+using iTerminal.Application.Services.Torrents;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Torrents;
 
 namespace iTerminal.Core.Test.Services.Torrents;
 

@@ -1,5 +1,8 @@
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Domain.Data;
+using iTerminal.Application.Services.BackgroundStart;
 using iTerminal.Core.Test.Services.BackgroundStart;
-using iTerminal.Core.Services.BackgroundStart;
 using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Model;
@@ -185,7 +188,7 @@ public class NetworkInfoJobTest
     [Timeout(60_000)]
     public async Task AfterTheFirstPass_TheListIsMarkedRead()
     {
-        var model = new iTerminal.Core.Model.NetworkInfoModel();
+        var model = new iTerminal.Presentation.Model.NetworkInfoModel();
         var job = new NetworkInfoJob(model, TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
         using var cancellation = new CancellationTokenSource();
         // The job loops synchronously until cancelled, so it runs on a worker and the test polls it.

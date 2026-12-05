@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.UserMenu;
+
+using iTerminal.Application.Services.UserMenu;
 
 namespace iTerminal.Core.Test.Services.UserMenu;
 
@@ -54,7 +55,7 @@ public class UserMenuTest
         {
             var service = new UserMenuService(
                 Path.Combine(folder, UserMenuService.FileName),
-                new Moq.Mock<iTerminal.Core.Services.Shell.IInteractiveShellService>().Object,
+                new Moq.Mock<iTerminal.Application.Services.Shell.IInteractiveShellService>().Object,
                 new Moq.Mock<iConsole.Interfaces.IContentModelService>().Object);
 
             var items = service.GetItems("notes.txt");

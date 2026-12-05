@@ -1,5 +1,5 @@
+using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Widgets.Services.RuntimeDependencies;
-using iTerminal.Core.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Widgets.Test.Services.RuntimeDependencies;

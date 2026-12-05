@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
 using iTerminal.Core.Services;
 using Moq;
 
@@ -14,7 +15,7 @@ public class ContentPanelTest
     private sealed class TestContentBrowser(IThemeService themeService) : ContentBrowser(
         name: "TestBrowser",
         contentModelService: Mock.Of<IContentModelService>(),
-        terminalModel: new Mock<iTerminal.Core.Model.TerminalModel>(
+        terminalModel: new Mock<iTerminal.Presentation.Model.TerminalModel>(
             MockBehavior.Loose,
             Mock.Of<TaskManager>(),
             Mock.Of<IContentModelService>(), null).Object,

@@ -1,8 +1,11 @@
+using iTerminal.Presentation.Services.Checksums;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Checksums;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Checksums;
 using Moq;
 using System.Security.Cryptography;
 using System.Text;

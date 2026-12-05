@@ -1,3 +1,5 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.ContentModels;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -128,7 +130,7 @@ public class ContentModelFileSystemTest
             model.SetUrl(new Url(root));
 
             // The other panel's listing of the same folder, held in the queue so that it is still running when the refresh comes.
-            var others = new Tasks.FilePanelRefreshTask(new Url(root), "Right", Mock.Of<IMemoryCacheService>(), Serilog.Log.Logger);
+            var others = new iTerminal.Presentation.Tasks.FilePanelRefreshTask(new Url(root), "Right", Mock.Of<IMemoryCacheService>(), Serilog.Log.Logger);
             others.PauseGate.Pause();
             tasks.Add(others);
 

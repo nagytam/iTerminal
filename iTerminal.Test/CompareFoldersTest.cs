@@ -17,7 +17,7 @@ public class CompareFoldersTest
     public async Task ShiftF2ListsTheDifferencesAndMarksWhatToCopyAcross()
     {
         await _app.PressAsync("Shift+F2");
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.CompareFoldersDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CompareFoldersDialog>();
         await _app.WaitForTextAsync("Enter:compare");
 
         await _app.PressAsync("Enter");
@@ -48,7 +48,7 @@ public class CompareFoldersTest
     public async Task F5InTheDialogSynchronisesBothWaysAfterAConfirmation()
     {
         await _app.PressAsync("Shift+F2");
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.CompareFoldersDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CompareFoldersDialog>();
         await _app.WaitForTextAsync("F5:synchronise");
 
         // Nothing has been compared yet: F5 says so and changes nothing.
@@ -84,11 +84,11 @@ public class CompareFoldersTest
     {
         // The right panel shown the left panel's folder: everything is the same.
         await _app.PressAsync("Tab");
-        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == Core.Services.ContentModelService.Right, "the right panel to have focus");
-        await _app.ContentModels.SetUrlAsync(Core.Services.ContentModelService.Right, new iConsole.Data.Url(_app.LeftRoot + Path.DirectorySeparatorChar));
+        await _app.Driver.WaitUntilAsync(() => _app.ContentModels.FocusedPanel == iTerminal.Presentation.Services.ContentModelService.Right, "the right panel to have focus");
+        await _app.ContentModels.SetUrlAsync(iTerminal.Presentation.Services.ContentModelService.Right, new iConsole.Data.Url(_app.LeftRoot + Path.DirectorySeparatorChar));
 
         await _app.PressAsync("Shift+F2");
-        var dialog = await _app.Driver.WaitForModalAsync<Core.Dialogs.CompareFoldersDialog>();
+        var dialog = await _app.Driver.WaitForModalAsync<iTerminal.Presentation.Dialogs.CompareFoldersDialog>();
         await _app.PressAsync("Enter");
         await dialog.CompareTask;
 

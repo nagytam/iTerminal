@@ -1,3 +1,9 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.RuntimeDependencies;
+using iTerminal.Infrastructure.Services.Updates;
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iTerminal.Application.Services.Updates;
+using iTerminal.Application.Services;
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
@@ -6,8 +12,6 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.RuntimeDependencies;
-using iTerminal.Core.Services.Updates;
 
 namespace iTerminal.Core.Test.Services.Updates;
 

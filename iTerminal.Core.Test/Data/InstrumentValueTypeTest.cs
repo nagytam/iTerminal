@@ -1,3 +1,4 @@
+using iTerminal.Domain.Data;
 using iTerminal.Core.Data;
 
 namespace iTerminal.Core.Test.Data;

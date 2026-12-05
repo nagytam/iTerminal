@@ -14,14 +14,14 @@ namespace iTerminal.Core.Test.Localization;
 [TestClass]
 public class LocalizationResourcesTest
 {
-    private const string AppResources = "iTerminal.Core.Localization.Resources.AppStrings";
+    private const string AppResources = "iTerminal.Application.Localization.Resources.AppStrings";
 
     private static readonly string[] Codes = [.. Localizer.SupportedLanguages.Select(l => l.Code).Where(c => c != Localizer.NeutralCode)];
 
     public static IEnumerable<object[]> Files =>
     [
         ["iConsole.Localization.Resources.Strings", typeof(Localizer).Assembly],
-        [AppResources, typeof(iTerminal.Core.Data.Settings).Assembly],
+        [AppResources, typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly],
     ];
 
     private static Dictionary<string, string> Strings(string baseName, Assembly assembly, string code)
@@ -92,7 +92,7 @@ public class LocalizationResourcesTest
     [TestMethod]
     public void MenuLabelsMapToTheKeysTheResourcesHold()
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager(AppResources, typeof(iTerminal.Core.Data.Settings).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new ResourceManager(AppResources, typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         string[] labels = ["File", "Edit", "Navigate", "Tools", "Help", "Quit", "Edit With…", "Sort By…", "Copy to Clipboard", "Language…", "iPhone Browser", "Recipes"];
 
         foreach (string label in labels)

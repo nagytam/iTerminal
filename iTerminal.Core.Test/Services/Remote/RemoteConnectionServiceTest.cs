@@ -1,7 +1,10 @@
+using iTerminal.Domain.Model.Network;
+using iTerminal.Application.Services;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Model.Remote;
+using iTerminal.Application.Services.Remote;
 using iTerminal.Core.Model.Network;
-using iTerminal.Core.Model.Remote;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Remote;
 
 namespace iTerminal.Core.Test.Services.Remote;
 
@@ -29,12 +32,12 @@ public class RemoteConnectionServiceTest
         service.Save(entry, "s3cret");
 
         var profile = profiles.Get(entry.Id)!;
-        Assert.AreEqual(iTerminal.Core.Model.Network.NetworkProtocol.Ftp, profile.Protocol);
+        Assert.AreEqual(iTerminal.Domain.Model.Network.NetworkProtocol.Ftp, profile.Protocol);
         Assert.AreEqual("ftp.example.com:2121", profile.Host); // as Url.Host reads it: the port rides along
         Assert.AreEqual("alice", profile.Username);
         Assert.IsTrue(profile.HasSavedCredential);
         Assert.IsTrue(service.Get(entry.Id)!.HasSavedCredential);
-        passwords.Verify(p => p.Save(Moq.It.Is<iTerminal.Core.Model.Passwords.PasswordEntry>(e => e.Id == entry.Id && e.Password == "s3cret")), Moq.Times.Once);
+        passwords.Verify(p => p.Save(Moq.It.Is<iTerminal.Domain.Model.Passwords.PasswordEntry>(e => e.Id == entry.Id && e.Password == "s3cret")), Moq.Times.Once);
     }
 
     [Timeout(60_000)]
@@ -53,7 +56,7 @@ public class RemoteConnectionServiceTest
         service.Save(edited, string.Empty);
 
         Assert.IsTrue(service.Get(entry.Id)!.HasSavedCredential);
-        passwords.Verify(p => p.Save(Moq.It.IsAny<iTerminal.Core.Model.Passwords.PasswordEntry>()), Moq.Times.Once);
+        passwords.Verify(p => p.Save(Moq.It.IsAny<iTerminal.Domain.Model.Passwords.PasswordEntry>()), Moq.Times.Once);
     }
 
     [Timeout(60_000)]
@@ -168,7 +171,7 @@ public class RemoteConnectionServiceTest
         Assert.AreEqual(SshAuthMethod.Password, profile.SshAuthMethod);
         Assert.IsTrue(profile.HasSavedCredential);
         Assert.IsTrue(service.Get(entry.Id)!.HasSavedCredential);
-        passwords.Verify(p => p.Save(Moq.It.Is<iTerminal.Core.Model.Passwords.PasswordEntry>(e => e.Id == entry.Id && e.Password == "s3cret")), Moq.Times.Once);
+        passwords.Verify(p => p.Save(Moq.It.Is<iTerminal.Domain.Model.Passwords.PasswordEntry>(e => e.Id == entry.Id && e.Password == "s3cret")), Moq.Times.Once);
     }
 
     [Timeout(60_000)]

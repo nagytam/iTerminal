@@ -32,7 +32,7 @@ public class ToolsAndMenusTest
     {
         Assert.IsTrue(await _app.PressAsync("Alt+Shift+F5"));
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Dialogs.UnitConverter.UnitConverterDialog,
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog,
             "Alt+Shift+F5 — the key on the converter's own button and in the Tools menu — to open the converter");
     }
 
@@ -57,12 +57,12 @@ public class ToolsAndMenusTest
         {
             Assert.IsTrue(await _app.PressAsync(chord), $"{chord} should be handled");
 
-            await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar,
+            await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar,
                 $"{chord} to open a menu from the file panel");
             await _app.WaitForTextAsync(entry);
 
             await _app.PressAsync("Esc");
-            await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not Core.Controls.MenuBar.TerminalMenuBar,
+            await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar,
                 $"{chord}'s menu to close");
         }
     }
@@ -73,12 +73,12 @@ public class ToolsAndMenusTest
     public async Task TheVirtualMachineManagerIsListedRightAfterCalculator()
     {
         await _app.PressAsync("Ctrl+F");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the menu");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the menu");
         await _app.PressSequenceAsync("Right", "Right", "Right");
         await _app.OpenSubmenuAsync("Office");
         await _app.WaitForTextAsync("Calculator");
 
-        if (Core.Commands.VirtualMachineManagerDialogCommand.IsSupported)
+        if (iTerminal.Presentation.Commands.VirtualMachineManagerDialogCommand.IsSupported)
         {
             await _app.WaitUntilAsync(
                 s => s.Lines.Zip(s.Lines.Skip(1), (row, next) => (row, next))
@@ -100,7 +100,7 @@ public class ToolsAndMenusTest
     {
         await using TerminalApp small = await TerminalApp.StartAsync(width: 80, height: 24);
         await small.PressAsync("Ctrl+F");
-        await small.WaitUntilAsync(() => small.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the menu");
+        await small.WaitUntilAsync(() => small.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the menu");
         await small.PressSequenceAsync("Right", "Right", "Right");
         await small.WaitForTextAsync("Disk Manager");
 
@@ -157,7 +157,7 @@ public class ToolsAndMenusTest
     {
         await _app.PressAsync("Ctrl+F");
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the menu to take the keyboard");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the menu to take the keyboard");
         await _app.WaitForTextAsync("Create Folder");
     }
 
@@ -172,7 +172,7 @@ public class ToolsAndMenusTest
     {
         await _app.PressAsync("Alt+F10");
 
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the menu to take the keyboard");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the menu to take the keyboard");
         await _app.WaitForTextAsync("Create Folder");
     }
 
@@ -181,7 +181,7 @@ public class ToolsAndMenusTest
     public async Task RightFromTheFileMenuReachesTheEditMenu()
     {
         await _app.PressAsync("Ctrl+F");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the File menu");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the File menu");
 
         await _app.PressAsync("Right");
 
@@ -193,7 +193,7 @@ public class ToolsAndMenusTest
     public async Task EscClosesTheMenuAndLeavesNothingBehind()
     {
         await _app.PressAsync("Ctrl+F");
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is Core.Controls.MenuBar.TerminalMenuBar, "the File menu");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the File menu");
 
         await _app.PressAsync("Esc");
 

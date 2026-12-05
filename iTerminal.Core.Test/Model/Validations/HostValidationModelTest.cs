@@ -1,4 +1,5 @@
-﻿using iConsole.Controls;
+﻿using iTerminal.Presentation.Model.Validations;
+using iConsole.Controls;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Core.Model.Validations;

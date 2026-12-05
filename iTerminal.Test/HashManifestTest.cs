@@ -1,4 +1,5 @@
-using iTerminal.Core.Dialogs;
+
+using iTerminal.Presentation.Dialogs;
 
 namespace iTerminal.Test;
 

@@ -1,7 +1,9 @@
+using iTerminal.Application.Services.Duplicates;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Duplicates;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

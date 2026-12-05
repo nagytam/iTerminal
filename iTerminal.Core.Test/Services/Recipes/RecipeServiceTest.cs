@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services.Recipes;
+using iTerminal.Infrastructure.Data;
+using iTerminal.Domain.Model.Recipes;
 using iTerminal.Core.Data;
-using iTerminal.Core.Model.Recipes;
-using iTerminal.Core.Services.Recipes;
 using Microsoft.EntityFrameworkCore;
 
 namespace iTerminal.Core.Test.Services.Recipes;

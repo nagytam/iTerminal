@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls;
 using iConsole.Data;
@@ -5,7 +8,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Extensions;
 using iTerminal.Core.Model;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -22,7 +24,7 @@ public class RenameDialogCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.RenameDialogCommand);
+        var type = typeof(iTerminal.Presentation.Commands.RenameDialogCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -34,7 +36,7 @@ public class RenameDialogCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.RenameDialogCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.RenameDialogCommand");
     }
 
     private sealed class FakeBottomBar(IThemeService themeService) : Window(themeService), IBottomBar

@@ -1,7 +1,9 @@
+using iTerminal.Presentation.Model.Contacts;
+using iTerminal.Presentation.Dialogs.Contacts;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Contacts;
-using iTerminal.Core.Model.Contacts;
 using iTerminal.Core.Services;
 using Moq;
 

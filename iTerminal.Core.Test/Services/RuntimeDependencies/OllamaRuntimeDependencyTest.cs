@@ -1,3 +1,5 @@
+using iTerminal.Infrastructure.AI;
+using iTerminal.Infrastructure.Services.RuntimeDependencies;
 using iTerminal.Core.Test.Helper;
 using System.Formats.Tar;
 using System.IO.Compression;
@@ -5,8 +7,6 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
-using iTerminal.Core.AI;
-using iTerminal.Core.Services.RuntimeDependencies;
 
 namespace iTerminal.Core.Test.Services.RuntimeDependencies;
 

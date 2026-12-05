@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Commands;
 using iTerminal.Core.Commands;
 
 namespace iTerminal.Core.Test.Commands;

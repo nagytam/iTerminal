@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.VirtualMachines;
 using iConsole.Data;
 using iTerminal.Core.Services.VirtualMachines;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

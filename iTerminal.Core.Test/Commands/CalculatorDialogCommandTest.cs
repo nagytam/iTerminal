@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Dialogs.Calculator;
+using iTerminal.Presentation.Commands;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Calculator;
 using Moq;
 
 namespace iTerminal.Core.Test.Commands;

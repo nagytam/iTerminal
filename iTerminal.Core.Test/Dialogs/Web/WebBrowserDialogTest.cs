@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Model.Web;
+using iTerminal.Presentation.Dialogs.Web;
+using iTerminal.Application.Services.Web;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Test.Core;
-using iTerminal.Core.Dialogs.Web;
-using iTerminal.Core.Model.Web;
-using iTerminal.Core.Services.Web;
 using iTerminal.Core.Test.Model.Web;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

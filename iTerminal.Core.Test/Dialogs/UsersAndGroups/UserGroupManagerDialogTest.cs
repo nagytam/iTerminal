@@ -1,9 +1,9 @@
+using iTerminal.Presentation.Dialogs.UsersAndGroups;
+using iTerminal.Application.Services.UsersAndGroups;
 using iConsole.Prompts;
 using iConsole.Test.Core;
 using iConsole.Services;
 using iConsole.Data;
-using iTerminal.Core.Dialogs.UsersAndGroups;
-using iTerminal.Core.Services.UsersAndGroups;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

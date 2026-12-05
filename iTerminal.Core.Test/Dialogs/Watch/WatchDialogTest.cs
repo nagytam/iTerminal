@@ -1,8 +1,9 @@
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Dialogs.Watch;
+using iTerminal.Application.Services.Watch;
+using iTerminal.Domain.Model.Watch;
 using iConsole.Services;
-using iTerminal.Core.Dialogs.Watch;
-using iTerminal.Core.Model.Watch;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Watch;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

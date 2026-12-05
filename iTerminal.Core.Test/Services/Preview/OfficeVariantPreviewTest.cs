@@ -1,9 +1,10 @@
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Preview;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Preview;
 using Moq;
 
 namespace iTerminal.Core.Test.Services.Preview;

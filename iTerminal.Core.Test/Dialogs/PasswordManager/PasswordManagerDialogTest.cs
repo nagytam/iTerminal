@@ -1,7 +1,8 @@
+using iTerminal.Domain.Model.Passwords;
+using iTerminal.Presentation.Dialogs.PasswordManager;
+using iTerminal.Infrastructure.Data;
 using iConsole.Services;
 using iTerminal.Core.Data;
-using iTerminal.Core.Dialogs.PasswordManager;
-using iTerminal.Core.Model.Passwords;
 using iTerminal.Core.Services;
 using Microsoft.EntityFrameworkCore;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
@@ -31,7 +32,7 @@ public class PasswordManagerDialogTest
             Task.FromResult(CreateDbContext());
     }
 
-    private static iTerminal.Core.Services.PasswordManager NewManager() => new(
+    private static iTerminal.Infrastructure.Services.PasswordManager NewManager() => new(
         Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialog.{Guid.NewGuid():N}.sqlite"),
         Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialogKeys.{Guid.NewGuid():N}"));
 
@@ -74,8 +75,8 @@ public class PasswordManagerDialogTest
     public async Task AStoreWhoseKeyIsLostSaysSo()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialog.{Guid.NewGuid():N}.sqlite");
-        new iTerminal.Core.Services.PasswordManager(databasePath, Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialogKeys.{Guid.NewGuid():N}")).Unlock();
-        var other = new iTerminal.Core.Services.PasswordManager(databasePath, Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialogKeys.{Guid.NewGuid():N}"));
+        new iTerminal.Infrastructure.Services.PasswordManager(databasePath, Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialogKeys.{Guid.NewGuid():N}")).Unlock();
+        var other = new iTerminal.Infrastructure.Services.PasswordManager(databasePath, Path.Combine(Path.GetTempPath(), $"iTerminal.PmDialogKeys.{Guid.NewGuid():N}"));
         var dialog = new PasswordManagerDialog(other, TestTheme());
 
         await ShowAsync(dialog);
@@ -218,7 +219,7 @@ public class PasswordManagerDialogTest
         WheelDelta = wheel,
     };
 
-    private static async Task<(PasswordManagerDialog Dialog, iTerminal.Core.Services.PasswordManager Manager)> OpenWithAsync(int count)
+    private static async Task<(PasswordManagerDialog Dialog, iTerminal.Infrastructure.Services.PasswordManager Manager)> OpenWithAsync(int count)
     {
         var manager = NewManager();
         manager.Unlock();

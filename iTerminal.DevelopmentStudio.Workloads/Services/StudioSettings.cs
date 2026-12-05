@@ -1,6 +1,6 @@
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services;
 using System.Text.Json;
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Services;
 

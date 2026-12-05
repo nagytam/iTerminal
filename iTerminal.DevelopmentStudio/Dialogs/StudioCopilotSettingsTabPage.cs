@@ -1,3 +1,4 @@
+using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Localization;
@@ -6,7 +7,6 @@ using iTerminal.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
 using iTerminal.DevelopmentStudio.Services;
-using iTerminal.Core.Services;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 

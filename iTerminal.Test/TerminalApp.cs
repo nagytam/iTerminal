@@ -1,16 +1,16 @@
-﻿using iConsole.Interfaces;
+﻿using iTerminal.Presentation.Screens;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Presentation.Commands;
+using iTerminal.Domain.Data;
+using iTerminal.Composition;
+using iTerminal.Application.Services.KeyBindings;
+using iTerminal.Application.Services;
+using iConsole.Interfaces;
 using iConsole.Jobs;
 using iTerminal.Widgets.Application;
 using iTerminal.DevelopmentStudio.Application;
 using iTerminal.Widgets.Jobs;
 using iConsole.Test.Core.Automation;
-using iTerminal.Core.Application;
-using iTerminal.Core.Commands;
-using iTerminal.Core.Data;
-using iTerminal.Core.Jobs;
-using iTerminal.Core.Screens;
-using iTerminal.Core.Services;
-using iTerminal.Core.Services.KeyBindings;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -101,7 +101,7 @@ public sealed class TerminalApp : IAsyncDisposable
 
         File.WriteAllBytes(
             Path.Combine(binFolder, "$I" + id + extension),
-            Core.Services.Recycle.WindowsRecycleBinStore.BuildRecord(originalPath, content?.Length ?? 0, deleted));
+            iTerminal.Application.Services.Recycle.WindowsRecycleBinStore.BuildRecord(originalPath, content?.Length ?? 0, deleted));
     }
 
     /// <summary>The screen as it is now.</summary>
@@ -223,12 +223,12 @@ public sealed class TerminalApp : IAsyncDisposable
 
                 // Nothing reaches outside the machine: no network scan, no WinGet, no quote server.
                 services.AddSingleton<INetworkDiscoveryService, SandboxServices.NetworkDiscovery>();
-                services.AddSingleton<Core.Services.PackageManager.IPackageManagerService, SandboxServices.PackageManager>();
-                services.AddSingleton<Core.Services.RuntimeDependencies.IRuntimeDependencyService, SandboxServices.Dependencies>();
-                services.AddSingleton<Core.Services.Sdk.ISdkManager, SandboxServices.Sdks>();
+                services.AddSingleton<iTerminal.Application.Services.PackageManager.IPackageManagerService, SandboxServices.PackageManager>();
+                services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService, SandboxServices.Dependencies>();
+                services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, SandboxServices.Sdks>();
                 services.AddSingleton<Widgets.Services.Stocks.IStockQuoteProvider, SandboxServices.StockQuotes>();
                 // Evidence entries are time-stamped by no authority: no request leaves the sandbox.
-                services.AddSingleton<Core.Services.Timestamps.ITimestampAuthority, SandboxServices.TimestampAuthority>();
+                services.AddSingleton<iTerminal.Application.Services.Timestamps.ITimestampAuthority, SandboxServices.TimestampAuthority>();
                 // Voice input records from no microphone and recognises with no model: the real service runs on stand-ins.
                 services.AddSingleton<iConsole.Media.Speech.ISpeechRecognizer, SandboxServices.SpeechRecognizer>();
                 services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory, SandboxServices.Microphone>();
@@ -247,112 +247,112 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddSingleton<Widgets.Services.Weather.IForecastProvider, SandboxServices.WeatherForecasts>();
                 services.AddSingleton<Widgets.Services.Encyclopedia.IEncyclopediaProvider, SandboxServices.Encyclopedia>();
                 // The network tools would ping, resolve and query whois for the typed target: a fixed answer stands in, so no run reaches the network.
-                services.AddSingleton<Core.Services.NetworkTools.INetworkToolService, SandboxServices.NetworkToolRunner>();
+                services.AddSingleton<iTerminal.Application.Services.NetworkTools.INetworkToolService, SandboxServices.NetworkToolRunner>();
                 // The file transfer would bind a port on the LAN and serve the selection: a fixed share stands in, so no run listens on a socket.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
-                    .RemoveAll<Core.Services.Sharing.IFileShareService>(services);
-                services.AddSingleton<Core.Services.Sharing.IFileShareService, SandboxServices.FileShareStub>();
+                    .RemoveAll<iTerminal.Application.Services.Sharing.IFileShareService>(services);
+                services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareService, SandboxServices.FileShareStub>();
                 services.AddSingleton<Widgets.Services.YouTube.IYouTubeService, SandboxServices.YouTube>();
                 // The benchmark's probes read the disk and the network: each one gives a fixed figure, so no run measures this machine.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
-                    .RemoveAll<Core.Services.Benchmark.IBenchmarkProbe>(services);
-                foreach (Core.Services.Benchmark.IBenchmarkProbe probe in SandboxServices.BenchmarkProbes.All)
+                    .RemoveAll<iTerminal.Application.Services.Benchmark.IBenchmarkProbe>(services);
+                foreach (iTerminal.Application.Services.Benchmark.IBenchmarkProbe probe in SandboxServices.BenchmarkProbes.All)
                 {
                     services.AddSingleton(probe);
                 }
                 services.AddSingleton<SandboxServices.Shell>();
                 // The command log's shell session is a fake: no test starts a real sh or bash.
-                services.AddSingleton<Core.Services.Shell.ILocalShellSessionService, SandboxServices.LocalShellSessions>();
-                services.AddSingleton<Core.Services.Shell.IInteractiveShellService>(provider => provider.GetRequiredService<SandboxServices.Shell>());
+                services.AddSingleton<iTerminal.Application.Services.Shell.ILocalShellSessionService, SandboxServices.LocalShellSessions>();
+                services.AddSingleton<iTerminal.Application.Services.Shell.IInteractiveShellService>(provider => provider.GetRequiredService<SandboxServices.Shell>());
                 services.AddSingleton<SandboxServices.Launcher>();
-                services.AddSingleton<Core.Services.FileAssociations.IFileLauncher>(provider => provider.GetRequiredService<SandboxServices.Launcher>());
+                services.AddSingleton<iTerminal.Application.Services.FileAssociations.IFileLauncher>(provider => provider.GetRequiredService<SandboxServices.Launcher>());
                 services.AddSingleton<SandboxServices.DockerCli>();
                 services.AddSingleton<SandboxServices.VirtCli>();
-                services.AddSingleton<Core.Services.VirtualMachines.IVirtualMachineService>(provider =>
+                services.AddSingleton<iTerminal.Application.Services.VirtualMachines.IVirtualMachineService>(provider =>
                 {
                     // Every backend runs on the sandboxed CLI, whichever operating system the suite is on, so no test
                     // reaches a real hypervisor. Only the system libvirt answers; the other two are left out of the list.
                     var cli = provider.GetRequiredService<SandboxServices.VirtCli>();
-                    return new Core.Services.VirtualMachines.CombinedVirtualMachineService(
+                    return new iTerminal.Application.Services.VirtualMachines.CombinedVirtualMachineService(
                     [
-                        new Core.Services.VirtualMachines.LibvirtVirtualMachineService(cli, cli.LaunchViewer),
-                        new Core.Services.VirtualMachines.LibvirtVirtualMachineService(cli, cli.LaunchViewer,
-                            Core.Services.VirtualMachines.LibvirtVirtualMachineService.SessionConnection,
-                            Core.Services.VirtualMachines.LibvirtVirtualMachineService.BoxesLabel),
-                        new Core.Services.VirtualMachines.VirtualBoxVirtualMachineService(cli, cli.LaunchViewer),
+                        new iTerminal.Application.Services.VirtualMachines.LibvirtVirtualMachineService(cli, cli.LaunchViewer),
+                        new iTerminal.Application.Services.VirtualMachines.LibvirtVirtualMachineService(cli, cli.LaunchViewer,
+                            iTerminal.Application.Services.VirtualMachines.LibvirtVirtualMachineService.SessionConnection,
+                            iTerminal.Application.Services.VirtualMachines.LibvirtVirtualMachineService.BoxesLabel),
+                        new iTerminal.Application.Services.VirtualMachines.VirtualBoxVirtualMachineService(cli, cli.LaunchViewer),
                     ]);
                 });
 
                 // No test asks the machine it runs on for its phones: mtp:// is there, and empty-handed.
-                services.AddSingleton<Core.Services.Mtp.IMtpBackend>(
-                    new Core.Services.Mtp.UnavailableMtpBackend("No MTP devices in the test sandbox."));
+                services.AddSingleton<iTerminal.Application.Services.Mtp.IMtpBackend>(
+                    new iTerminal.Application.Services.Mtp.UnavailableMtpBackend("No MTP devices in the test sandbox."));
 
                 // No test browses a phone or a headset over Bluetooth: obex:// is there, and empty-handed.
-                services.AddSingleton<Core.Services.Obex.IObexBackend>(
-                    new Core.Services.Obex.UnavailableObexBackend("No Bluetooth file transfer in the test sandbox."));
+                services.AddSingleton<iTerminal.Application.Services.Obex.IObexBackend>(
+                    new iTerminal.Application.Services.Obex.UnavailableObexBackend("No Bluetooth file transfer in the test sandbox."));
 
                 // No test reaches Dropbox or Azure: their clients are there, and every request they make is refused.
-                services.AddSingleton<Core.Services.Cloud.IDropboxFileSystemService>(
-                    new Core.Services.Cloud.DropboxFileSystemService(
-                        new Core.Services.Cloud.DropboxTokenProvider(new Core.Services.Cloud.OAuthClientOptions()),
+                services.AddSingleton<iTerminal.Application.Services.Cloud.IDropboxFileSystemService>(
+                    new iTerminal.Infrastructure.Services.Cloud.DropboxFileSystemService(
+                        new iTerminal.Infrastructure.Services.Cloud.DropboxTokenProvider(new iTerminal.Application.Services.Cloud.OAuthClientOptions()),
                         new SandboxServices.RefusedNetwork(),
                         "https://api.dropboxapi.com",
                         "https://content.dropboxapi.com"));
-                services.AddSingleton<Core.Services.Cloud.IAzureBlobFileSystemService>(
-                    new Core.Services.Cloud.AzureBlobFileSystemService(
-                        account => new Core.Services.Cloud.AzureBlobCredentials(account, null, null),
+                services.AddSingleton<iTerminal.Application.Services.Cloud.IAzureBlobFileSystemService>(
+                    new iTerminal.Infrastructure.Services.Cloud.AzureBlobFileSystemService(
+                        account => new iTerminal.Application.Services.Cloud.AzureBlobCredentials(account, null, null),
                         new SandboxServices.RefusedNetwork()));
 
                 // No test reaches an NFS server: nfs:// is there, and every mount is refused.
-                services.AddSingleton<Core.Services.Nfs.INfsMountFactory>(
-                    new Core.Services.Nfs.UnavailableNfsMountFactory("No NFS servers in the test sandbox."));
+                services.AddSingleton<iTerminal.Application.Services.Nfs.INfsMountFactory>(
+                    new iTerminal.Application.Services.Nfs.UnavailableNfsMountFactory("No NFS servers in the test sandbox."));
 
                 // The clipboard stays in the process — a run must neither overwrite what the person
                 // running it had copied nor paste what they had — and no test ejects, formats or
                 // mounts anything of the machine it runs on.
-                services.AddSingleton<Core.Services.Clipboard.IFileClipboardService, Core.Services.Clipboard.InProcessFileClipboardService>();
+                services.AddSingleton<iTerminal.Application.Services.Clipboard.IFileClipboardService, iTerminal.Application.Services.Clipboard.InProcessFileClipboardService>();
                 services.AddSingleton<iConsole.Services.ITextClipboardService, iConsole.Services.InProcessTextClipboardService>();
                 services.AddSingleton<SandboxServices.DriveActions>();
-                services.AddSingleton<Core.Services.Drives.IDriveActionsService>(provider => provider.GetRequiredService<SandboxServices.DriveActions>());
-                services.AddSingleton<Core.Services.AccessControl.IAccessControlService, SandboxServices.AccessControl>();
+                services.AddSingleton<iTerminal.Application.Services.Drives.IDriveActionsService>(provider => provider.GetRequiredService<SandboxServices.DriveActions>());
+                services.AddSingleton<iTerminal.Application.Services.AccessControl.IAccessControlService, SandboxServices.AccessControl>();
                 // No test reads or removes the download mark of a file of the machine it runs on.
                 services.AddSingleton<SandboxServices.FileOrigins>();
-                services.AddSingleton<Core.Services.Origin.IFileOriginService>(provider => provider.GetRequiredService<SandboxServices.FileOrigins>());
+                services.AddSingleton<iTerminal.Application.Services.Origin.IFileOriginService>(provider => provider.GetRequiredService<SandboxServices.FileOrigins>());
                 // No test scans for, pairs with or forgets a device of the machine it runs on.
-                services.AddSingleton<Core.Services.Bluetooth.IBluetoothService, SandboxServices.Bluetooth>();
+                services.AddSingleton<iTerminal.Application.Services.Bluetooth.IBluetoothService, SandboxServices.Bluetooth>();
                 // No test prints on, or lists the queue of, a printer of the machine it runs on.
                 services.AddSingleton<SandboxServices.Printing>();
-                services.AddSingleton<Core.Services.Printing.IPrintService>(provider => provider.GetRequiredService<SandboxServices.Printing>());
+                services.AddSingleton<iTerminal.Application.Services.Printing.IPrintService>(provider => provider.GetRequiredService<SandboxServices.Printing>());
                 // No test lists or scans on a scanner of the machine it runs on.
                 services.AddSingleton<SandboxServices.Scanning>();
-                services.AddSingleton<Core.Services.Scanning.IScanService>(provider => provider.GetRequiredService<SandboxServices.Scanning>());
+                services.AddSingleton<iTerminal.Application.Services.Scanning.IScanService>(provider => provider.GetRequiredService<SandboxServices.Scanning>());
                 // No test lists, reads or deletes the alternate data streams or attributes of a real file.
                 services.AddSingleton<SandboxServices.StreamAttributes>();
-                services.AddSingleton<Core.Services.Streams.IStreamAttributeService>(provider => provider.GetRequiredService<SandboxServices.StreamAttributes>());
-                services.AddSingleton<Core.Services.Mail.IMailService, SandboxServices.Mail>();
-                services.AddSingleton<Core.Services.Web.IWebFetcher, SandboxServices.Web>();
+                services.AddSingleton<iTerminal.Application.Services.Streams.IStreamAttributeService>(provider => provider.GetRequiredService<SandboxServices.StreamAttributes>());
+                services.AddSingleton<iTerminal.Application.Services.Mail.IMailService, SandboxServices.Mail>();
+                services.AddSingleton<iTerminal.Application.Services.Web.IWebFetcher, SandboxServices.Web>();
                 // No test asks VirusTotal about anything.
                 services.AddSingleton<SandboxServices.HashReputation>();
-                services.AddSingleton<Core.Services.Reputation.IHashReputationService>(provider => provider.GetRequiredService<SandboxServices.HashReputation>());
+                services.AddSingleton<iTerminal.Application.Services.Reputation.IHashReputationService>(provider => provider.GetRequiredService<SandboxServices.HashReputation>());
                 services.AddSingleton<SandboxServices.SystemSettings>();
-                services.AddSingleton<Core.Services.SystemSettings.ISessionEnvironment, SandboxServices.SessionEnvironment>();
-                services.AddSingleton<Core.Services.SystemSettings.ISystemSettingsService>(provider => provider.GetRequiredService<SandboxServices.SystemSettings>());
+                services.AddSingleton<iTerminal.Application.Services.SystemSettings.ISessionEnvironment, SandboxServices.SessionEnvironment>();
+                services.AddSingleton<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>(provider => provider.GetRequiredService<SandboxServices.SystemSettings>());
                 services.AddSingleton<SandboxServices.SystemSettings.UsersAndGroups>();
-                services.AddSingleton<Core.Services.UsersAndGroups.IUserGroupService>(provider => provider.GetRequiredService<SandboxServices.SystemSettings.UsersAndGroups>());
+                services.AddSingleton<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>(provider => provider.GetRequiredService<SandboxServices.SystemSettings.UsersAndGroups>());
                 services.AddSingleton<SandboxServices.MalwareScanner>();
-                services.AddSingleton<Core.Services.Defender.IMalwareScanService>(provider => provider.GetRequiredService<SandboxServices.MalwareScanner>());
+                services.AddSingleton<iTerminal.Application.Services.Defender.IMalwareScanService>(provider => provider.GetRequiredService<SandboxServices.MalwareScanner>());
 
                 // A recycle bin of the sandbox's own, in the Windows format on every system: the
                 // drive restores and deletes for good, and must never be let near the real one.
-                services.AddSingleton<Core.Services.Recycle.IRecycleBinStore>(
-                    new Core.Services.Recycle.WindowsRecycleBinStore(() => [Path.Combine(root, "bin")]));
+                services.AddSingleton<iTerminal.Application.Services.Recycle.IRecycleBinStore>(
+                    new iTerminal.Application.Services.Recycle.WindowsRecycleBinStore(() => [Path.Combine(root, "bin")]));
 
                 // Where a local delete with the bin ticked goes on Linux: a Trash of the sandbox's own,
                 // and no per-volume ones, so a run never puts anything in the user's real one.
-                services.AddSingleton<Core.Services.Recycle.ITrashService>(
-                    new Core.Services.Recycle.FreedesktopTrash(Path.Combine(root, "trash"), () => [], 0));
-                services.AddSingleton<Core.Services.Docker.IDockerDriveService>(provider =>
-                    new Core.Services.Docker.DockerDriveService(provider.GetRequiredService<SandboxServices.DockerCli>()));
+                services.AddSingleton<iTerminal.Application.Services.Recycle.ITrashService>(
+                    new iTerminal.Application.Services.Recycle.FreedesktopTrash(Path.Combine(root, "trash"), () => [], 0));
+                services.AddSingleton<iTerminal.Application.Services.Docker.IDockerDriveService>(provider =>
+                    new iTerminal.Infrastructure.Services.Docker.DockerDriveService(provider.GetRequiredService<SandboxServices.DockerCli>()));
 
                 // Program.cs unlocks the store before the screen opens; the sandbox builds its own host, so it does the same,
                 // on every launch.
@@ -366,13 +366,13 @@ public sealed class TerminalApp : IAsyncDisposable
                         provider.GetRequiredService<ISettingsService>(),
                         new Dictionary<string, string>
                         {
-                            [Core.Services.ContentModelService.Left] = "file://" + Path.Combine(root, "left"),
-                            [Core.Services.ContentModelService.Right] = "file://" + Path.Combine(root, "right"),
+                            [iTerminal.Presentation.Services.ContentModelService.Left] = "file://" + Path.Combine(root, "left"),
+                            [iTerminal.Presentation.Services.ContentModelService.Right] = "file://" + Path.Combine(root, "right"),
                             [Settings.MusicFolder] = Path.Combine(root, "music"),
                             [Settings.DocumentsFolder] = Path.Combine(root, "documents"),
                             // The memory drive mirrors itself to a folder under the system temp; left at its
                             // default, files copied onto it by one run were loaded by the next.
-                            [nameof(Core.Jobs.MemoryDriveSynchronizationJob) + "SyncPath"] = Path.Combine(root, "memory"),
+                            [nameof(iTerminal.Presentation.Jobs.MemoryDriveSynchronizationJob) + "SyncPath"] = Path.Combine(root, "memory"),
                         }));
                 }
             }, options);
@@ -407,7 +407,7 @@ public sealed class TerminalApp : IAsyncDisposable
     public async Task SwitchToGermanAsync()
     {
         Assert.IsTrue(await PressAsync("Ctrl+Shift+F3"));
-        await WaitUntilAsync(() => Driver.FocusedModal is Core.Dialogs.LanguageDialog, "the language dialog to open");
+        await WaitUntilAsync(() => Driver.FocusedModal is iTerminal.Presentation.Dialogs.LanguageDialog, "the language dialog to open");
         await PressAsync("Down");
         await PressAsync("Enter");
         await WaitForNoDialogAsync();

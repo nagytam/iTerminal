@@ -1,4 +1,5 @@
-using iTerminal.Core.AI;
+
+using iTerminal.Application.AI;
 
 namespace iTerminal.Core.Test.AI;
 

@@ -1,6 +1,8 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Controls.Terminals;
+using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Services;
-using iTerminal.Core.AI;
 using iTerminal.Core.Controls.Terminals;
 using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;

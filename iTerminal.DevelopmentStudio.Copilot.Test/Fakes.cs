@@ -1,4 +1,4 @@
-using iTerminal.Core.Services;
+using iTerminal.Application.Services;
 using iTerminal.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;

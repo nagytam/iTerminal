@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services.Archives;
+using iTerminal.Application.Services.Archives;
 using System.Text;
 using ICSharpCode.SharpZipLib.BZip2;
-using iTerminal.Core.Services.Archives;
 
 namespace iTerminal.Test;
 

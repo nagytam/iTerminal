@@ -1,3 +1,6 @@
+using iTerminal.Domain.Data;
+using iTerminal.Presentation.ScreenSavers;
+using iTerminal.Infrastructure.Services;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Data;
@@ -5,7 +8,6 @@ using iConsole.Display;
 using iConsole.Services;
 using iTerminal.Core.Data;
 using iTerminal.Core.Services;
-using iTerminal.Core.ScreenSavers;
 using Moq;
 
 namespace iTerminal.Core.Test.ScreenSavers;

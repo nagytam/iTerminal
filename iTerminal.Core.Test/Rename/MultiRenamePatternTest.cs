@@ -1,4 +1,5 @@
-using iTerminal.Core.Rename;
+
+using iTerminal.Application.Rename;
 
 namespace iTerminal.Core.Test.Rename;
 

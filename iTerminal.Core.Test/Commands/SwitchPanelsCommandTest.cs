@@ -13,7 +13,7 @@ public class SwitchPanelsCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.SwitchPanelsCommand);
+        var type = typeof(iTerminal.Presentation.Commands.SwitchPanelsCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class SwitchPanelsCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.SwitchPanelsCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.SwitchPanelsCommand");
     }
 }
 

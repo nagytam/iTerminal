@@ -1,5 +1,5 @@
-using iTerminal.Core.Model.Dotnet;
-using iTerminal.Core.Services.Sdk;
+using iTerminal.Domain.Model.Dotnet;
+using iTerminal.Application.Services.Sdk;
 using iTerminal.DevelopmentStudio.Dialogs;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

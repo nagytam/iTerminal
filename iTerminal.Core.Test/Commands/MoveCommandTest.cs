@@ -13,7 +13,7 @@ public class MoveCommandTest
         // Arrange
 
         // Act
-        var type = typeof(iTerminal.Core.Commands.MoveCommand);
+        var type = typeof(iTerminal.Presentation.Commands.MoveCommand);
         object? instance = null;
         try { instance = Activator.CreateInstance(type); }
         catch
@@ -25,7 +25,7 @@ public class MoveCommandTest
             }
         }
 
-        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Core.Commands.MoveCommand");
+        Assert.IsNotNull(instance, "Could not instantiate iTerminal.Presentation.Commands.MoveCommand");
     }
 }
 

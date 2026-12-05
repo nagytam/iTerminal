@@ -22,7 +22,7 @@ public class DialogHintsLanguageTest
         _language = UiText.Scope(localizer);
 
         List<string> english = [];
-        foreach (Type type in typeof(iTerminal.Core.Dialogs.SortDialog).Assembly.GetExportedTypes()
+        foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
             .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {

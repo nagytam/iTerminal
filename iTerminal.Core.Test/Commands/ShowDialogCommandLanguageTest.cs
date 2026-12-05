@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Commands;
 using iConsole.Localization;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
@@ -26,7 +28,7 @@ public class ShowDialogCommandLanguageTest
 
     private static Localizer Localizer(string language)
     {
-        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(AboutDialog).Assembly))]);
+        Localizer localizer = new([new ResourceLocalizationSource(new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage(language));
         return localizer;
     }

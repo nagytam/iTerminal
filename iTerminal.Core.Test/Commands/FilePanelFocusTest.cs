@@ -1,9 +1,10 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Extensions;
 using iConsole.Controls;
 using iConsole.Interfaces;
 using iConsole.Display;
 using iConsole.Services;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 

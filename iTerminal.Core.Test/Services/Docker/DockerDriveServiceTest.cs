@@ -1,7 +1,9 @@
+using iTerminal.Infrastructure.Services.Docker;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Docker;
 using iConsole.Data;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Services.Docker;
-using iTerminal.Core.Services.Processes;
 using iTerminal.Core.Test.Helper;
 using System.Formats.Tar;
 using System.Text;
@@ -369,7 +371,7 @@ public class DockerDriveServiceTest
     public void TheDockerProblemsFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(DockerDriveService).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

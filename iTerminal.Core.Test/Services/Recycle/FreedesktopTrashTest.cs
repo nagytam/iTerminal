@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Recycle;
 using iConsole.Data;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Recycle;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 
 namespace iTerminal.Core.Test.Services.Recycle;

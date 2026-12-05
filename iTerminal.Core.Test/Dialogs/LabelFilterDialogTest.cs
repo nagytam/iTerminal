@@ -1,6 +1,8 @@
+using iTerminal.Presentation.Services.Labels;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Labels;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Labels;
 using iTerminal.Core.Test.Helper;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

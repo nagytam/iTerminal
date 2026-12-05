@@ -1,10 +1,11 @@
+using iTerminal.Presentation.Controls.Lenses;
+using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Domain.Model.Git;
+using iTerminal.Application.Services.Git;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
-using iTerminal.Core.Controls.Lenses;
 using iTerminal.Core.Model.ContentModels;
-using iTerminal.Core.Model.Git;
-using iTerminal.Core.Services.Git;
 using Moq;
 
 namespace iTerminal.Core.Test.Controls.Lenses;

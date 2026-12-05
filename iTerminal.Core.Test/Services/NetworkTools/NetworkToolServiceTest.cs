@@ -1,6 +1,7 @@
+using iTerminal.Infrastructure.Services.NetworkTools;
+using iTerminal.Application.Services.NetworkTools;
 using System.Net;
 using System.Net.Sockets;
-using iTerminal.Core.Services.NetworkTools;
 
 namespace iTerminal.Core.Test.Services.NetworkTools;
 

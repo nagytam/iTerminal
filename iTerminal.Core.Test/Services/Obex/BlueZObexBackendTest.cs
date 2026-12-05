@@ -1,5 +1,6 @@
+using iTerminal.Application.Services.Obex;
+using iTerminal.Application.Services.Processes;
 using iTerminal.Core.Services.Obex;
-using iTerminal.Core.Services.Processes;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

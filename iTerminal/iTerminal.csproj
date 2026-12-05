@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -19,7 +19,7 @@
     <ProjectReference Include="..\iConsole.Inputs.Posix\iConsole.Inputs.Posix.csproj" />
     <ProjectReference Include="..\iConsole.Inputs.Windows\iConsole.Inputs.Windows.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
-    <ProjectReference Include="..\iTerminal.Core\iTerminal.Core.csproj" />
+    <ProjectReference Include="..\iTerminal.Composition\iTerminal.Composition.csproj" />
     <ProjectReference Include="..\iTerminal.Widgets\iTerminal.Widgets.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio\iTerminal.DevelopmentStudio.csproj" />
   </ItemGroup>

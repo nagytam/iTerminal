@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
@@ -215,7 +217,7 @@ public class UndoRenameCommandTest
     [TestMethod]
     public void TheEditMenu_OffersUndoRenameOrMove_BoundToCtrlZ()
     {
-        var edit = new iTerminal.Core.Controls.MenuBar.EditMenuItem(
+        var edit = new iTerminal.Presentation.Controls.MenuBar.EditMenuItem(
             Mock.Of<IContentModelService>(), null!, null!, null!, null!, iTerminal.Core.Test.Helper.UiTestHelper.TestTheme(),
             renameUndoService: new RenameUndoService());
 

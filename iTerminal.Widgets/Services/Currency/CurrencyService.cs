@@ -1,5 +1,6 @@
-using iTerminal.Core.Services;
 namespace iTerminal.Widgets.Services.Currency;
+
+using iTerminal.Application.Services;
 
 public interface ICurrencyService
 {

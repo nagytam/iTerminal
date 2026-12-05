@@ -1,7 +1,6 @@
 using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
-using iTerminal.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.DevelopmentStudio.Test;
 

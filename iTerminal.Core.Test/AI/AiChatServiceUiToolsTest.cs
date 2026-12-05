@@ -1,4 +1,5 @@
-using iTerminal.Core.AI;
+using iTerminal.Application.AI;
+using iTerminal.Presentation.AI;
 using iConsole.Interfaces;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;

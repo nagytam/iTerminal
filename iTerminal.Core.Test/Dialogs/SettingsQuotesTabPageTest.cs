@@ -1,3 +1,6 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Domain.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Data;
 using iTerminal.Core.Data;

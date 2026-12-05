@@ -1,8 +1,11 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Presentation.Factories;
+using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Services;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

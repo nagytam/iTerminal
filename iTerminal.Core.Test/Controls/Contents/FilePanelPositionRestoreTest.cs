@@ -1,8 +1,13 @@
+using iTerminal.Presentation.Services;
+using iTerminal.Presentation.Model;
+using iTerminal.Presentation.Factories;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.ContentModels;
+using iTerminal.Presentation.Controls.Contents;
+using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Controls.Contents;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;

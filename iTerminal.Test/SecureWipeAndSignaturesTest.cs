@@ -1,5 +1,4 @@
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Signing;
+using iTerminal.Presentation.Dialogs;
 using iTerminal.Security.Signing;
 
 namespace iTerminal.Test;

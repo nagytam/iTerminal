@@ -1,6 +1,7 @@
-using iTerminal.Core.Dialogs;
 
+using iTerminal.Presentation.Dialogs;
 namespace iTerminal.Test;
+
 
 /// <summary>Ctrl+Shift+E file encryption, end to end, on the sandbox's own files.</summary>
 [TestClass]
@@ -72,7 +73,7 @@ public class FileEncryptionTest
         File.Delete(ReadmePath);
         await _app.WaitForTextAsync("readme.txt.enc");
         dialog = await OpenAsync("readme.txt.enc");
-        Assert.AreEqual(Core.Services.Encryption.EncryptionMode.Decrypt, dialog.Mode);
+        Assert.AreEqual(iTerminal.Application.Services.Encryption.EncryptionMode.Decrypt, dialog.Mode);
         await TypePassphraseAsync(Passphrase, null);
         await _app.PressAsync("Enter");
         await dialog.RunTask;

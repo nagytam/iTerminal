@@ -1,10 +1,12 @@
-using iTerminal.Core.Model.Calculator;
-using iTerminal.Core.Model.Calendar;
-using iTerminal.Core.Model.Mail;
-using iTerminal.Core.Model.ToDo;
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Infrastructure.Services;
+using iTerminal.Application.Services.Web;
+using iTerminal.Application.Services.ToDo;
+using iTerminal.Application.Services.Remote;
+using iTerminal.Application.Services.Mail;
+using iTerminal.Presentation.Model.Calculator;
+using iTerminal.Application.Services;
 using iTerminal.Core.Services;
-using iTerminal.Core.Services.Remote;
-using iTerminal.Core.Services.Web;
 using Moq;
 
 namespace iTerminal.Core.Test.Model.Batch28;

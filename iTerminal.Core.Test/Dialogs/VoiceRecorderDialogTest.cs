@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Dialogs.Voice;
+using iTerminal.Application.Services.Voice;
 using iConsole.Data;
 using iConsole.Media.Speech;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Voice;
-using iTerminal.Core.Services.Voice;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs;

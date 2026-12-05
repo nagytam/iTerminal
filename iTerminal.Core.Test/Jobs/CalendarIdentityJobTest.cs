@@ -1,5 +1,7 @@
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services;
 using iTerminal.Core.Jobs;
-using iTerminal.Core.Model.Calendar;
 using iTerminal.Core.Services;
 using Moq;
 

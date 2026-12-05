@@ -1,5 +1,6 @@
-using iTerminal.Core.Model.Calendar;
-using iTerminal.Core.Model.ToDo;
+
+using iTerminal.Presentation.Model.Calendar;
+using iTerminal.Domain.Model.ToDo;
 
 namespace iTerminal.Core.Test.Model;
 

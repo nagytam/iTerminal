@@ -1,13 +1,13 @@
+using iTerminal.Presentation.Helper;
+using iTerminal.Domain.Data.Music;
+using iTerminal.Application.Services.Music;
 using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Display;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Data.Music;
-using iTerminal.Core.Helper;
 using iTerminal.Widgets.Model.Radio;
-using iTerminal.Core.Services.Music;
 
 namespace iTerminal.Widgets.Dialogs.Radio;
 

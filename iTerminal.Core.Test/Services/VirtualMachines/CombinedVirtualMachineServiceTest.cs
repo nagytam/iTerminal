@@ -1,3 +1,4 @@
+using iTerminal.Application.Services.VirtualMachines;
 using iTerminal.Core.Services.VirtualMachines;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

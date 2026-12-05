@@ -1,11 +1,12 @@
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Application.Services.Wipe;
+using iTerminal.Application.Services.UserMenu;
+using iTerminal.Application.Services.Updates;
+using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Application.Services.Checksums;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Services.Checksums;
-using iTerminal.Core.Services.FileAssociations;
-using iTerminal.Core.Services.UserMenu;
-using iTerminal.Core.Services.Updates;
-using iTerminal.Core.Services.Wipe;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
@@ -77,7 +78,7 @@ public class DialogKeyHintsTest
     [TestMethod]
     public void Checksum_KeyHints_NameTheSaveAndCopyKeys()
     {
-        ChecksumDialog dialog = new(Mock.Of<IChecksumService>(), Mock.Of<iTerminal.Core.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Core.Services.IPasswordManager>(), Mock.Of<iTerminal.Core.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), new DateTimeProviderService(), TestTheme());
+        ChecksumDialog dialog = new(Mock.Of<IChecksumService>(), Mock.Of<iTerminal.Application.Services.Reputation.IHashReputationService>(), Mock.Of<iTerminal.Application.Services.IPasswordManager>(), Mock.Of<iTerminal.Application.Services.FileAssociations.IFileLauncher>(), Mock.Of<IBeepService>(), new DateTimeProviderService(), TestTheme());
 
         CollectionAssert.IsSubsetOf(new[] { "F2", "F3", "F4", "F5", "Enter" }, Keys(dialog.GetKeyHints()));
     }

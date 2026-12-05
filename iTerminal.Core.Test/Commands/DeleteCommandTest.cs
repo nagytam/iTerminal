@@ -1,3 +1,7 @@
+using iTerminal.Presentation.Factories;
+using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Commands;
+using iTerminal.Application.Services;
 using iConsole.Controls.Buttons;
 using iConsole.Model;
 using iConsole.Display;
@@ -7,7 +11,6 @@ using iConsole.Data;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Dialogs;
-using iTerminal.Core.Factories;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

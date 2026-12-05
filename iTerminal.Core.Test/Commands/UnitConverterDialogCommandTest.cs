@@ -1,8 +1,9 @@
+using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Dialogs.UnitConverter;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.UnitConverter;
 using Moq;
 
 namespace iTerminal.Core.Test.Commands;

@@ -1,3 +1,5 @@
+using iTerminal.Presentation.Jobs;
+using iTerminal.Application.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

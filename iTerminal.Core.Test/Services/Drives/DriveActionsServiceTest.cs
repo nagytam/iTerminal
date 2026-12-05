@@ -1,5 +1,5 @@
-using iTerminal.Core.Services.Drives;
-using iTerminal.Core.Services.Processes;
+using iTerminal.Application.Services.Processes;
+using iTerminal.Application.Services.Drives;
 using iTerminal.Core.Test.Helper;
 
 namespace iTerminal.Core.Test.Services.Drives;
@@ -62,7 +62,7 @@ public class DriveActionsServiceTest
     public void TheBitLockerTextsFollowTheChosenLanguage()
     {
         iConsole.Localization.Localizer localizer = new([new iConsole.Localization.ResourceLocalizationSource(
-            new System.Resources.ResourceManager("iTerminal.Core.Localization.Resources.AppStrings", typeof(DriveActionsService).Assembly))]);
+            new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly))]);
         Assert.IsTrue(localizer.SetLanguage("de"));
         using IDisposable language = iConsole.Localization.UiText.Scope(localizer);
 

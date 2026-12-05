@@ -1,4 +1,5 @@
-using iTerminal.Core.Model.Git;
+
+using iTerminal.Domain.Model.Git;
 
 namespace iTerminal.Core.Test.Model.Git;
 

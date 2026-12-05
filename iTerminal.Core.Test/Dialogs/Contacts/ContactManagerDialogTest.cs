@@ -1,5 +1,6 @@
-using iTerminal.Core.Dialogs.Contacts;
-using iTerminal.Core.Model.Contacts;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Model.Contacts;
+using iTerminal.Presentation.Dialogs.Contacts;
 using iTerminal.Core.Services;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

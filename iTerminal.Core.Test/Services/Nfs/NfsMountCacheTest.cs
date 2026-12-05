@@ -1,4 +1,5 @@
-using iTerminal.Core.Services.Nfs;
+
+using iTerminal.Infrastructure.Services.Nfs;
 
 namespace iTerminal.Core.Test.Services.Nfs;
 

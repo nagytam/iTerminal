@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Controls.MenuBar;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls;
@@ -32,8 +33,8 @@ public class ToolsMenuItemTest
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
         var menu = new ToolsMenuItem(
             null!, null!, null!, null!, Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), null!, null!, null!, null!, null!, theme,
-            calculatorDialog: new iTerminal.Core.Dialogs.Calculator.CalculatorDialog(theme),
-            unitConverterDialog: new iTerminal.Core.Dialogs.UnitConverter.UnitConverterDialog(
+            calculatorDialog: new iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog(theme),
+            unitConverterDialog: new iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog(
                 Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), theme));
 
         var entries = Entries(menu).Select(m => m.Text).ToList();
@@ -49,7 +50,7 @@ public class ToolsMenuItemTest
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
         var translator = new iTerminal.Widgets.Dialogs.Translator.TranslatorDialog(
             Moq.Mock.Of<iTerminal.Widgets.Services.Translation.ITranslationService>(),
-            Moq.Mock.Of<iTerminal.Core.Services.ISettingsService>(),
+            Moq.Mock.Of<iTerminal.Application.Services.ISettingsService>(),
             Microsoft.Extensions.Options.Options.Create(new iTerminal.Widgets.Services.Translation.TranslationOptions()),
             theme);
         var menu = new ToolsMenuItem(
@@ -68,10 +69,10 @@ public class ToolsMenuItemTest
     {
         // Reached from here and the command palette only, so the label carries no key and no tab.
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
-        var service = Moq.Mock.Of<iTerminal.Core.Services.RuntimeDependencies.IRuntimeDependencyService>();
+        var service = Moq.Mock.Of<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>();
         var menu = new ToolsMenuItem(
             null!, null!, null!, null!, Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), null!, null!, null!, null!, null!, theme,
-            runtimeDependencyDialog: new iTerminal.Core.Dialogs.RuntimeDependencyDialog(service, theme));
+            runtimeDependencyDialog: new iTerminal.Presentation.Dialogs.RuntimeDependencyDialog(service, theme));
 
         var entries = Entries(menu).Select(m => m.Text).ToList();
 
@@ -85,9 +86,9 @@ public class ToolsMenuItemTest
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
         var menu = new ToolsMenuItem(
             null!, null!, null!, null!, Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), null!, null!, null!, null!, null!, theme,
-            calculatorDialog: new iTerminal.Core.Dialogs.Calculator.CalculatorDialog(theme),
-            runtimeDependencyDialog: new iTerminal.Core.Dialogs.RuntimeDependencyDialog(
-                Moq.Mock.Of<iTerminal.Core.Services.RuntimeDependencies.IRuntimeDependencyService>(), theme));
+            calculatorDialog: new iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog(theme),
+            runtimeDependencyDialog: new iTerminal.Presentation.Dialogs.RuntimeDependencyDialog(
+                Moq.Mock.Of<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>(), theme));
 
         var topLevel = menu.Controls.AsSnapshot().OfType<MenuItem>().ToList();
         var office = topLevel.Single(m => m.Text == "Office");
@@ -107,9 +108,9 @@ public class ToolsMenuItemTest
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
         var menu = new ToolsMenuItem(
             null!, null!, null!, null!, Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), null!, null!, null!, null!, null!, theme,
-            environmentVariablesDialog: new iTerminal.Core.Dialogs.EnvVars.EnvironmentVariablesDialog(
-                Moq.Mock.Of<iTerminal.Core.Services.SystemSettings.ISystemSettingsService>(),
-                Moq.Mock.Of<iTerminal.Core.Services.SystemSettings.ISessionEnvironment>(),
+            environmentVariablesDialog: new iTerminal.Presentation.Dialogs.EnvVars.EnvironmentVariablesDialog(
+                Moq.Mock.Of<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>(),
+                Moq.Mock.Of<iTerminal.Application.Services.SystemSettings.ISessionEnvironment>(),
                 theme));
 
         var topLevel = menu.Controls.AsSnapshot().OfType<MenuItem>().ToList();
