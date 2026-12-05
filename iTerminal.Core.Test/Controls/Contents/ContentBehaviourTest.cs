@@ -384,7 +384,9 @@ public class ContentBehaviourTest
     public void CyclingReachesPowerShellAfterTheShellAndReturnsToTheAiPrompt()
     {
         var s = CreateWithShell();
-        s.Shell.EnsureStarted();
+        // The first session is named explicitly: the default shell is whatever the machine has, and on a runner with pwsh it is PowerShell.
+        s.Shell.NewSession(new ShellChoice("bash", "/bin/bash", []));
+        Assert.IsFalse(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell), "the first session is the explicit bash, not the machine's default");
         s.Shell.NewSession(new ShellChoice("PowerShell", "/usr/bin/pwsh", ["-NoLogo"]));
         s.Shell.ActivateSession(0);
         Assert.IsFalse(s.Shell.ActiveSessionMatches(ShellLaunch.IsPowerShell));

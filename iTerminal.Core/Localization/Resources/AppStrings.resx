@@ -1504,6 +1504,9 @@
   <data name="CmdTitle.07ed6ccf" xml:space="preserve">
     <value>Mail</value>
   </data>
+  <data name="CmdTitle.09663f84" xml:space="preserve">
+    <value>Kill a process</value>
+  </data>
   <data name="CmdTitle.0c1f9f7d" xml:space="preserve">
     <value>Evidence notebook</value>
   </data>
