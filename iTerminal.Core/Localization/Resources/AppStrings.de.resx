@@ -541,6 +541,9 @@
   <data name="Button.Connect" xml:space="preserve">
     <value>Verbinden</value>
   </data>
+  <data name="Button.CopyAddress" xml:space="preserve">
+    <value>Adresse kopieren</value>
+  </data>
   <data name="Button.Create" xml:space="preserve">
     <value>Erstellen</value>
   </data>
@@ -1695,6 +1698,9 @@
   </data>
   <data name="CmdTitle.7b44c7eb" xml:space="preserve">
     <value>KI-Modellinfo</value>
+  </data>
+  <data name="CmdTitle.7c4e5224" xml:space="preserve">
+    <value>Adresse kopieren</value>
   </data>
   <data name="CmdTitle.7c64e68b" xml:space="preserve">
     <value>Große Dateien suchen</value>
@@ -3769,6 +3775,9 @@
   <data name="DialogHint.CopyChecksumUnderPointer" xml:space="preserve">
     <value>Die Prüfsumme unter dem Zeiger kopieren</value>
   </data>
+  <data name="DialogHint.CopyNetworkAddress" xml:space="preserve">
+    <value>IPv4-Adresse der gewählten Schnittstelle kopieren</value>
+  </data>
   <data name="DialogHint.CopySha256" xml:space="preserve">
     <value>Die SHA-256-Prüfsumme kopieren</value>
   </data>
@@ -3940,6 +3949,9 @@
   <data name="DialogHint.FilterList" xml:space="preserve">
     <value>Die Liste filtern</value>
   </data>
+  <data name="DialogHint.FilterNetworks" xml:space="preserve">
+    <value>Schnittstellen nach Name, Status oder Adresse filtern</value>
+  </data>
   <data name="DialogHint.FilterProcesses" xml:space="preserve">
     <value>Die Prozesse filtern</value>
   </data>
@@ -4014,6 +4026,9 @@
   </data>
   <data name="DialogHint.JumpFirstLastMode" xml:space="preserve">
     <value>Zum ersten oder letzten Modus springen</value>
+  </data>
+  <data name="DialogHint.JumpFirstLastNetwork" xml:space="preserve">
+    <value>Zur ersten oder letzten Schnittstelle springen</value>
   </data>
   <data name="DialogHint.JumpFirstLastProcess" xml:space="preserve">
     <value>Zum ersten oder letzten Prozess springen</value>
@@ -4141,6 +4156,9 @@
   <data name="DialogHint.MoveOverFolders" xml:space="preserve">
     <value>Den Cursor über die Ordner bewegen</value>
   </data>
+  <data name="DialogHint.MoveOverNetworks" xml:space="preserve">
+    <value>Über die Schnittstellen blättern, auch aus dem Filterfeld</value>
+  </data>
   <data name="DialogHint.MoveOverProcesses" xml:space="preserve">
     <value>Über die Prozesse bewegen, auch vom Filterfeld aus</value>
   </data>
@@ -4167,6 +4185,12 @@
   </data>
   <data name="DialogHint.MultiRename" xml:space="preserve">
     <value>Die Dateien in der Vorschau umbenennen</value>
+  </data>
+  <data name="DialogHint.NetworkSortColumn" xml:space="preserve">
+    <value>Spalte zum Sortieren wählen (Tabelle hat den Fokus)</value>
+  </data>
+  <data name="DialogHint.NetworkSortDirection" xml:space="preserve">
+    <value>Sortierreihenfolge umkehren</value>
   </data>
   <data name="DialogHint.NewBranch" xml:space="preserve">
     <value>Neuer Branch</value>
@@ -5685,6 +5709,9 @@
   </data>
   <data name="Field.NameOrPattern" xml:space="preserve">
     <value>Name oder Muster, z. B. *.log</value>
+  </data>
+  <data name="Field.NetworkNameOrAddress" xml:space="preserve">
+    <value>Name, Status oder Adresse</value>
   </data>
   <data name="Field.OlderDays" xml:space="preserve">
     <value>Älter als Tage</value>
@@ -8922,6 +8949,9 @@
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Beschreibung</value>
   </data>
+  <data name="Network.Column.Ipv4" xml:space="preserve">
+    <value>IPv4</value>
+  </data>
   <data name="Network.Column.Name" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -8931,14 +8961,47 @@
   <data name="Network.ConnectOver" xml:space="preserve">
     <value>Mit {0} über {1} verbinden</value>
   </data>
+  <data name="Network.Copied" xml:space="preserve">
+    <value>{0} in die Zwischenablage kopiert.</value>
+  </data>
+  <data name="Network.CopyFailed" xml:space="preserve">
+    <value>Die Adresse konnte nicht kopiert werden: {0}</value>
+  </data>
+  <data name="Network.Detail.Addresses" xml:space="preserve">
+    <value>IPv4 {0}   IPv6 {1}</value>
+  </data>
+  <data name="Network.Detail.Gateway" xml:space="preserve">
+    <value>Gateway {0}   DNS {1}</value>
+  </data>
+  <data name="Network.Detail.Link" xml:space="preserve">
+    <value>MAC {0}   Geschwindigkeit {1}   MTU {2}</value>
+  </data>
+  <data name="Network.Detail.Traffic" xml:space="preserve">
+    <value>Empfangen {0}   Gesendet {1}</value>
+  </data>
   <data name="Network.Heading" xml:space="preserve">
     <value>Netzwerkbrowser</value>
+  </data>
+  <data name="Network.NoAddress" xml:space="preserve">
+    <value>Diese Schnittstelle hat keine IPv4-Adresse.</value>
+  </data>
+  <data name="Network.NoMatch" xml:space="preserve">
+    <value> Keine Schnittstelle passt zum Filter.</value>
+  </data>
+  <data name="Network.None" xml:space="preserve">
+    <value> Keine Netzwerkschnittstellen gefunden.</value>
+  </data>
+  <data name="Network.Reading" xml:space="preserve">
+    <value> Netzwerkschnittstellen werden gelesen…</value>
   </data>
   <data name="Network.SavedSmb" xml:space="preserve">
     <value>(SMB, gespeichert)</value>
   </data>
   <data name="Network.SavedSsh" xml:space="preserve">
     <value>(SSH, gespeichert)</value>
+  </data>
+  <data name="Network.Shown" xml:space="preserve">
+    <value>{0} von {1} Schnittstellen, {2} aktiv</value>
   </data>
   <data name="NetworkTools.Empty" xml:space="preserve">
     <value>Werkzeug wählen, Ziel eingeben und Enter drücken.</value>
