@@ -1495,6 +1495,9 @@
   <data name="CmdTitle.3d03a1de" xml:space="preserve">
     <value>Alternar</value>
   </data>
+  <data name="CmdTitle.3d19ab25" xml:space="preserve">
+    <value>Pausar la lectura</value>
+  </data>
   <data name="CmdTitle.3d69cc49" xml:space="preserve">
     <value>Copiar el nombre de la entrada</value>
   </data>
@@ -9719,8 +9722,17 @@
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>¿Terminar {0} (PID {1})?  y:sí  n:no</value>
   </data>
+  <data name="Process.Pause" xml:space="preserve">
+    <value>Pausar</value>
+  </data>
+  <data name="Process.Paused" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="Process.Resume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
   <data name="Process.Shown" xml:space="preserve">
-    <value>{0} de {1} procesos</value>
+    <value>{0} de {1} procesos · {2} memoria · {3} CPU</value>
   </data>
   <data name="Progress.Failed" xml:space="preserve">
     <value>falló — {0}</value>

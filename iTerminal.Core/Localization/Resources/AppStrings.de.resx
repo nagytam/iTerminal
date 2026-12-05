@@ -1495,6 +1495,9 @@
   <data name="CmdTitle.3d03a1de" xml:space="preserve">
     <value>Umschalten</value>
   </data>
+  <data name="CmdTitle.3d19ab25" xml:space="preserve">
+    <value>Abtastung anhalten</value>
+  </data>
   <data name="CmdTitle.3d69cc49" xml:space="preserve">
     <value>Namen des Eintrags kopieren</value>
   </data>
@@ -9783,8 +9786,17 @@
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>{0} (PID {1}) beenden?  y:ja  n:nein</value>
   </data>
+  <data name="Process.Pause" xml:space="preserve">
+    <value>Anhalten</value>
+  </data>
+  <data name="Process.Paused" xml:space="preserve">
+    <value>Angehalten</value>
+  </data>
+  <data name="Process.Resume" xml:space="preserve">
+    <value>Fortsetzen</value>
+  </data>
   <data name="Process.Shown" xml:space="preserve">
-    <value>{0} von {1} Prozessen</value>
+    <value>{0} von {1} Prozessen · {2} Speicher · {3} CPU</value>
   </data>
   <data name="Progress.Failed" xml:space="preserve">
     <value>fehlgeschlagen — {0}</value>

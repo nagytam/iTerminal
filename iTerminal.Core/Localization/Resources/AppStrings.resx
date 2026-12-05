@@ -1639,6 +1639,9 @@
   <data name="CmdTitle.3d03a1de" xml:space="preserve">
     <value>Toggle</value>
   </data>
+  <data name="CmdTitle.3d19ab25" xml:space="preserve">
+    <value>Pause sampling</value>
+  </data>
   <data name="CmdTitle.3d69cc49" xml:space="preserve">
     <value>Copy the name of the entry</value>
   </data>
@@ -9929,8 +9932,17 @@
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>End {0} (PID {1})?  y:yes  n:no</value>
   </data>
+  <data name="Process.Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Process.Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Process.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
   <data name="Process.Shown" xml:space="preserve">
-    <value>{0} of {1} processes</value>
+    <value>{0} of {1} processes · {2} memory · {3} CPU</value>
   </data>
   <data name="Progress.Failed" xml:space="preserve">
     <value>failed — {0}</value>

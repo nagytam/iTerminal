@@ -251,6 +251,87 @@ public class ProcessManagerDialogTest
         AssertScreenContains(Render(dialog), "Affinity");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task PauseHoldsTheListUntilResumed()
+    {
+        var dialog = Create();
+        var root = await ShowAsync(dialog);
+        await WaitForListAsync(dialog);
+
+        await dialog.PauseButtonForTest.TriggerHotKeyAsync();
+        Assert.IsTrue(dialog.IsPausedForTest);
+        Assert.AreEqual("Resume", dialog.PauseButtonForTest.Title);
+        dialog.OnIdle();
+        AssertScreenContains(Render(dialog), "Paused");
+
+        using Process sleeper = StartSleeper();
+        try
+        {
+            // Wait longer than the refresh interval: a running dialog would have listed the new process by now.
+            await Task.Delay(ProcessManagerDialog.RefreshInterval * 2.5);
+            dialog.OnIdle();
+            Assert.IsFalse(dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "a paused list does not pick up new processes");
+
+            await dialog.PauseButtonForTest.TriggerHotKeyAsync();
+            Assert.IsFalse(dialog.IsPausedForTest);
+            Assert.AreEqual("Pause", dialog.PauseButtonForTest.Title);
+            await WaitForDialogAsync(dialog, () => dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "the list to pick up the process after resume");
+        }
+        finally
+        {
+            if (!sleeper.HasExited)
+            {
+                sleeper.Kill();
+            }
+        }
+        Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task KillRemovesTheProcessFromAPausedListAtOnce()
+    {
+        using Process sleeper = StartSleeper();
+        try
+        {
+            var dialog = Create();
+            await ShowAsync(dialog);
+            await WaitForDialogAsync(dialog, () => dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "the started process to be listed");
+            await dialog.PauseButtonForTest.TriggerHotKeyAsync();
+            // The pause hotkey moves the focus to its button, so the process is chosen again on the table.
+            SelectProcess(dialog, sleeper.Id);
+
+            await dialog.HandleKeyEventAsync(Key(ConsoleKey.Delete));
+            await dialog.HandleKeyEventAsync(new KeyEvent('y', ConsoleKey.Y, false, false, false));
+
+            await WaitUntilAsync(() => sleeper.HasExited, "the process to end after y", 10_000);
+            await WaitForDialogAsync(dialog, () => !dialog.RowsForTest.Any(p => p.Id == sleeper.Id), "the ended process to leave the paused list");
+            Assert.IsTrue(dialog.IsPausedForTest, "the kill keeps the list paused");
+        }
+        finally
+        {
+            if (!sleeper.HasExited)
+            {
+                sleeper.Kill();
+            }
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SummaryTotalsTheProcessesShown()
+    {
+        var dialog = Create();
+        await ShowAsync(dialog);
+        await WaitForListAsync(dialog);
+
+        var screen = Render(dialog);
+        AssertScreenContains(screen, $"{dialog.RowsForTest.Count} of ");
+        AssertScreenContains(screen, "memory");
+        AssertScreenContains(screen, "CPU");
+    }
+
     private static Process StartSleeper() =>
         Process.Start(new ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep", OperatingSystem.IsWindows() ? "-n 120 127.0.0.1" : "120")
         {

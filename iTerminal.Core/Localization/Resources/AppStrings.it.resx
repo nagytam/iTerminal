@@ -1495,6 +1495,9 @@
   <data name="CmdTitle.3d03a1de" xml:space="preserve">
     <value>Attiva/disattiva</value>
   </data>
+  <data name="CmdTitle.3d19ab25" xml:space="preserve">
+    <value>Sospendi la lettura</value>
+  </data>
   <data name="CmdTitle.3d69cc49" xml:space="preserve">
     <value>Copia il nome della voce</value>
   </data>
@@ -9719,8 +9722,17 @@
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>Terminare {0} (PID {1})?  y:sì  n:no</value>
   </data>
+  <data name="Process.Pause" xml:space="preserve">
+    <value>Pausa</value>
+  </data>
+  <data name="Process.Paused" xml:space="preserve">
+    <value>In pausa</value>
+  </data>
+  <data name="Process.Resume" xml:space="preserve">
+    <value>Riprendi</value>
+  </data>
   <data name="Process.Shown" xml:space="preserve">
-    <value>{0} di {1} processi</value>
+    <value>{0} di {1} processi · {2} memoria · {3} CPU</value>
   </data>
   <data name="Progress.Failed" xml:space="preserve">
     <value>non riuscito — {0}</value>
