@@ -95,6 +95,7 @@ public class ToolsMenuItem : MenuItem
         // Both chords (Ctrl+Shift+M and Ctrl+F7) come from the command, so the label cannot drift from them.
         // The video and radio players follow it from the widgets.
         groups["media"].Add(new iTerminal.Core.Commands.Music.MusicPanelsCommand(contentModelService));
+        if (voiceRecorderDialog is not null) groups["media"].Add(new VoiceRecorderDialogCommand(voiceRecorderDialog));
         if (gitClientDialog is not null) groups["files"].Add(new GitClientDialogCommand(gitClientDialog));
         if (documentManagerDialog is not null) groups["files"].Add(new DocumentManagerDialogCommand(documentManagerDialog));
         if (networkBrowserDialog is not null) groups["net"].Add(new NetworkBrowserDialogCommand(networkBrowserDialog));
@@ -128,7 +129,6 @@ public class ToolsMenuItem : MenuItem
         if (languageDialog is not null) groups["sys"].Add(new LanguageDialogCommand(languageDialog));
         if (pluginManagerDialog is not null) groups["sys"].Add(new PluginManagerDialogCommand(pluginManagerDialog));
         if (passwordManagerDialog is not null) groups["office"].Add(new PasswordManagerDialogCommand(passwordManagerDialog));
-        if (voiceRecorderDialog is not null) groups["office"].Add(new VoiceRecorderDialogCommand(voiceRecorderDialog));
         if (recipeManagerDialog is not null) groups["office"].Add(new RecipeManagerDialogCommand(recipeManagerDialog));
         if (systemSettingsDialog is not null) groups["sys"].Add(new SystemSettingsDialogCommand(systemSettingsDialog));
         if (runtimeDependencyDialog is not null) groups["sys"].Add(new RuntimeDependencyDialogCommand(runtimeDependencyDialog));
