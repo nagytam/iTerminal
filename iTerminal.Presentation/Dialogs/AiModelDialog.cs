@@ -52,12 +52,12 @@ public class AiModelDialog : Dialog
     private readonly IReadOnlyList<IAiModelSource> _sources;
     private readonly IPromptService? _promptService;
     private readonly ConcurrentObservableCollection<SourceState> _sourceRows = [];
-    private readonly ConcurrentObservableCollection<AiLocalModel> _modelRows = [];
+    private readonly ConcurrentObservableCollection<ModelEntry> _modelRows = [];
     private readonly InfoLines _header;
     private readonly Label _sourcesLabel;
     private readonly Label _modelsLabel;
     private readonly ListBox<SourceState> _sourceList;
-    private readonly ListBox<AiLocalModel> _modelList;
+    private readonly ListBox<ModelEntry> _modelList;
     private readonly ScrollBar _scrollBar;
     private readonly InfoLines _details;
     private readonly Button _activateButton;
@@ -79,6 +79,8 @@ public class AiModelDialog : Dialog
     private volatile bool _detailsInFlight;
 
     // Touched on the UI thread only.
+    private bool _listingAgain;
+    private (bool, bool, bool, bool, bool) _shownActions;
     private bool _loaded;
     private string _status = string.Empty;
     private bool _statusIsError;
@@ -109,7 +111,7 @@ public class AiModelDialog : Dialog
         {
             EmptyText = ReadingText,
         };
-        _modelList = new ListBox<AiLocalModel>(new ListBoxModel<AiLocalModel>(_modelRows) { TransformItem = TransformModel }, themeService)
+        _modelList = new ListBox<ModelEntry>(new ListBoxModel<ModelEntry>(_modelRows) { TransformItem = TransformModel }, themeService)
         {
             EmptyText = ReadingText,
         };
@@ -118,11 +120,11 @@ public class AiModelDialog : Dialog
             ScrollableModel = _modelList.ScrollableModel,
         };
         _details = new InfoLines(themeService);
-        _activateButton = Action(UiText.Get("AiManager.Activate", "Activate"), () => ActivateSelected(), themeService);
-        _downloadButton = Action(UiText.Get("AiManager.Download", "Download"), RequestDownload, themeService);
-        _deleteButton = Action(UiText.Get("AiManager.Delete", "Delete"), RequestDelete, themeService);
-        _loadButton = Action(UiText.Get("AiManager.Load", "Load"), () => RequestModelAction(load: true), themeService);
-        _unloadButton = Action(UiText.Get("AiManager.Unload", "Unload"), () => RequestModelAction(load: false), themeService);
+        _activateButton = Action(UiText.Get("AiManager.Activate", "Activate"), DialogAction.Activate, ActivateSelected, themeService);
+        _downloadButton = Action(UiText.Get("AiManager.Download", "Download"), DialogAction.Download, RequestDownload, themeService);
+        _deleteButton = Action(UiText.Get("AiManager.Delete", "Delete"), DialogAction.Delete, RequestDelete, themeService);
+        _loadButton = Action(UiText.Get("AiManager.Load", "Load"), DialogAction.Load, () => RequestModelAction(load: true), themeService);
+        _unloadButton = Action(UiText.Get("AiManager.Unload", "Unload"), DialogAction.Unload, () => RequestModelAction(load: false), themeService);
         _closeButton = new CloseButton(themeService);
 
         AddControl(_header);
@@ -143,6 +145,20 @@ public class AiModelDialog : Dialog
     /// <summary>One source as it was last read: its status, its models, or why it could not be read.</summary>
     public sealed record SourceState(IAiModelSource Source, AiModelSourceStatus? Status, IReadOnlyList<AiLocalModel> Models, string? Error);
 
+    /// <summary>
+    /// One row of the model list: a model the source holds (<see cref="Local"/> set) or one it offers to download
+    /// (<see cref="Local"/> null), and whether it is the model the chat uses now.
+    /// </summary>
+    public sealed record ModelEntry(string Name, AiLocalModel? Local, bool IsActive)
+    {
+        public bool Installed => Local is not null;
+
+        public bool Loaded => Local?.Loaded == true;
+    }
+
+    /// <summary>The actions the buttons and keys run; each one is enabled only when <see cref="CanRun"/> allows it.</summary>
+    internal enum DialogAction { Activate, Download, Delete, Load, Unload }
+
     private static string ReadingText => UiText.Get("AiManager.Reading", " Reading the model sources…");
 
     /// <summary>The source under the cursor, or null when there is none.</summary>
@@ -157,7 +173,7 @@ public class AiModelDialog : Dialog
     }
 
     /// <summary>The model under the cursor, or null when the list is empty.</summary>
-    public AiLocalModel? SelectedModel
+    public ModelEntry? SelectedModel
     {
         get
         {
@@ -169,6 +185,19 @@ public class AiModelDialog : Dialog
 
     /// <summary>The header lines (the active model, the chat's status, the model's details, the session), for a test to read.</summary>
     internal string HeaderText => _header.Text;
+
+    /// <summary>The rows of the model list, for a test to read.</summary>
+    internal IReadOnlyList<ModelEntry> ModelsForTest => [.. _modelRows];
+
+    /// <summary>Moves the cursor of the model list to the named row, for a test.</summary>
+    internal void HighlightForTest(string name)
+    {
+        var index = _modelList.ListModel.ListItems.ToList().FindIndex(item => item.Item.Name == name);
+        _modelList.ScrollableModel.CursorPosition = new Position(0, Math.Max(0, index));
+    }
+
+    /// <summary>Whether an action can run now, for a test to read.</summary>
+    internal bool IsEnabledForTest(DialogAction action) => CanRun(action);
 
     /// <summary>The line of text the dialog shows under the lists, for a test to read.</summary>
     public string DetailsText => _details.Text;
@@ -192,7 +221,11 @@ public class AiModelDialog : Dialog
         ApplyRequestedDownload();
         ApplyDetails();
 
-        if (!_isBusy && !_listingInFlight && DateTime.UtcNow >= _nextPoll)
+        if (_listingAgain && !_listingInFlight)
+        {
+            StartListing();
+        }
+        else if (!_isBusy && !_listingInFlight && DateTime.UtcNow >= _nextPoll)
         {
             RequestListing();
         }
@@ -205,6 +238,7 @@ public class AiModelDialog : Dialog
         UpdateEmptyTexts();
         UpdateHeader();
         UpdateDetails();
+        UpdateActions();
         base.OnIdle();
     }
 
@@ -227,27 +261,30 @@ public class AiModelDialog : Dialog
         };
     }
 
-    private ListItem<AiLocalModel> TransformModel(AiLocalModel model, CancellationToken cancellationToken)
+    private ListItem<ModelEntry> TransformModel(ModelEntry entry, CancellationToken cancellationToken)
     {
-        AiModelChoice active = _selection.Active;
-        string tags = string.Join(" ", new[]
+        List<string> tags = [];
+        if (entry.IsActive)
         {
-            IsActive(model) ? UiText.Get("AiManager.ActiveTag", "active") : string.Empty,
-            model.Loaded ? UiText.Get("AiManager.Loaded", "loaded") : string.Empty,
-        }.Where(tag => tag.Length > 0));
-        string size = model.SizeBytes > 0 ? FormatSize(model.SizeBytes) : string.Empty;
-        return new ListItem<AiLocalModel>(model)
+            tags.Add(UiText.Get("AiManager.ActiveTag", "active"));
+        }
+
+        if (entry.Loaded)
         {
-            Value = $"{model.Name,-36} {size,9}  {tags}",
+            tags.Add(UiText.Get("AiManager.Loaded", "loaded"));
+        }
+
+        if (!entry.Installed)
+        {
+            tags.Add(UiText.Get("AiManager.NotDownloaded", "not downloaded"));
+        }
+
+        string size = entry.Local is { } local && local.SizeBytes > 0 ? FormatSize(local.SizeBytes) : string.Empty;
+        return new ListItem<ModelEntry>(entry)
+        {
+            Value = $"{entry.Name,-36} {size,9}  {string.Join(" ", tags)}",
             IsEnabled = true,
         };
-    }
-
-    /// <summary>Whether a model is the one the chat uses now: the active source's model with the same name.</summary>
-    private bool IsActive(AiLocalModel model)
-    {
-        AiModelChoice active = _selection.Active;
-        return SelectedSource is { } source && source.Source.Name == active.SourceName && model.Name == active.ModelId;
     }
 
     internal static string FormatSize(long bytes) =>
@@ -348,19 +385,34 @@ public class AiModelDialog : Dialog
 
     // ---- listing --------------------------------------------------------------------------------
 
-    /// <summary>Starts a background read of every source. A read already in flight is left to finish.</summary>
+    /// <summary>
+    /// Reads every source again. A read already in flight is overtaken: its answer is dropped, and another read starts
+    /// as soon as it finishes, so a read that began before a load, download or delete never shows the old state.
+    /// </summary>
     private void RequestListing()
     {
         _nextPoll = DateTime.UtcNow + PollInterval;
+        lock (_gate)
+        {
+            _latestRequest++;
+        }
+
         if (_listingInFlight)
         {
+            _listingAgain = true;
             return;
         }
 
+        StartListing();
+    }
+
+    private void StartListing()
+    {
+        _listingAgain = false;
         long request;
         lock (_gate)
         {
-            request = ++_latestRequest;
+            request = _latestRequest;
         }
 
         _listingInFlight = true;
@@ -445,7 +497,7 @@ public class AiModelDialog : Dialog
     {
         SourceState? source = SelectedSource;
         _shownSource = source?.Source.Name;
-        _modelRows.ReplaceAll(source?.Models.ToList() ?? []);
+        _modelRows.ReplaceAll(source is null ? [] : EntriesFor(source));
         _modelList.UpdateModel();
 
         if (keepModel is null)
@@ -457,6 +509,35 @@ public class AiModelDialog : Dialog
         var index = _modelList.ListModel.ListItems.ToList().FindIndex(item => item.Item.Name == keepModel);
         _modelList.ScrollableModel.CursorPosition = new Position(0, Math.Max(0, index));
     }
+
+    /// <summary>The models the source holds, then the models it offers that it does not hold yet.</summary>
+    private List<ModelEntry> EntriesFor(SourceState state)
+    {
+        AiModelChoice active = _selection.Active;
+        bool isActiveSource = state.Source.Name == active.SourceName;
+        List<ModelEntry> entries = [];
+        foreach (AiLocalModel local in state.Models)
+        {
+            entries.Add(new ModelEntry(local.Name, local, isActiveSource && local.Name == active.ModelId));
+        }
+
+        foreach (string name in state.Source.SuggestedModels)
+        {
+            if (!entries.Any(entry => SameModel(entry.Name, name)))
+            {
+                entries.Add(new ModelEntry(name, null, isActiveSource && name == active.ModelId));
+            }
+        }
+
+        return entries;
+    }
+
+    /// <summary>Whether two names are the same model, by Ollama's naming: a name without a tag means <c>:latest</c>.</summary>
+    internal static bool SameModel(string first, string second) =>
+        string.Equals(first, second, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(WithTag(first), WithTag(second), StringComparison.OrdinalIgnoreCase);
+
+    private static string WithTag(string name) => name.Contains(':') ? name : name + ":latest";
 
     private void UpdateEmptyTexts()
     {
@@ -510,20 +591,12 @@ public class AiModelDialog : Dialog
     /// <summary>Makes the highlighted model the chat's model. The client is rebuilt and the choice is kept for the next start.</summary>
     private void ActivateSelected()
     {
-        if (SelectedSource is not { } state || SelectedModel is not { } model)
+        if (!Allowed(DialogAction.Activate, out IAiModelSource? source, out ModelEntry? model))
         {
-            SetStatus(UiText.Get("AiManager.NoneSelected", "No model is selected."), isError: true);
             return;
         }
 
-        if (_isBusy)
-        {
-            SetStatus(UiText.Get("AiManager.Busy", "Still working on the last request."), isError: true);
-            return;
-        }
-
-        IAiModelSource source = state.Source;
-        var choice = new AiModelChoice(
+        AiModelChoice choice = new(
             source.Name,
             source.CanManageModels ? AiProvider.Ollama : AiProvider.OpenAI,
             source.BaseUrl,
@@ -541,24 +614,20 @@ public class AiModelDialog : Dialog
             model.Name);
     }
 
-    /// <summary>Asks for the name of a model to download, then downloads it when the prompt is answered.</summary>
+    /// <summary>
+    /// Downloads the highlighted model when it is one the source offers and does not hold; otherwise asks for the
+    /// name of a model to download and downloads it when the prompt is answered.
+    /// </summary>
     private void RequestDownload()
     {
-        if (SelectedSource is not { } state)
+        if (!Allowed(DialogAction.Download, out IAiModelSource? source, out ModelEntry? model))
         {
-            SetStatus(UiText.Get("AiManager.NoneSelected", "No model is selected."), isError: true);
             return;
         }
 
-        if (!state.Source.CanManageModels)
+        if (!model.Installed)
         {
-            SetStatus(string.Format(UiText.Get("AiManager.RemoteOnly", "{0} is a remote source: its models are only listed and selected here."), state.Source.Name), isError: true);
-            return;
-        }
-
-        if (_isBusy)
-        {
-            SetStatus(UiText.Get("AiManager.Busy", "Still working on the last request."), isError: true);
+            StartDownload(source, model.Name);
             return;
         }
 
@@ -568,8 +637,7 @@ public class AiModelDialog : Dialog
             return;
         }
 
-        IAiModelSource target = state.Source;
-        _ = AskForDownloadAsync(target);
+        _ = AskForDownloadAsync(source);
     }
 
     private async Task AskForDownloadAsync(IAiModelSource target)
@@ -600,38 +668,26 @@ public class AiModelDialog : Dialog
             _requestedDownload = null;
         }
 
-        IAiModelSource target = request.Value.Source;
-        string model = request.Value.Model;
+        StartDownload(request.Value.Source, request.Value.Model);
+    }
+
+    private void StartDownload(IAiModelSource target, string model) =>
         StartOperation(
             string.Format(UiText.Get("AiManager.Downloading", "Downloading {0}…"), model),
             progress => target.PullModelAsync(model, progress, CancellationToken.None),
             string.Format(UiText.Get("AiManager.Downloaded", "{0} is downloaded."), model),
             UiText.Get("AiManager.DownloadFailed", "{0} failed: {1}"),
             model);
-    }
 
     /// <summary>Asks for a y/n in the footer before the highlighted model is deleted from disk.</summary>
     private void RequestDelete()
     {
-        if (SelectedSource is not { } state || SelectedModel is not { } model)
+        if (!Allowed(DialogAction.Delete, out IAiModelSource? source, out ModelEntry? model))
         {
-            SetStatus(UiText.Get("AiManager.NoneSelected", "No model is selected."), isError: true);
             return;
         }
 
-        if (!state.Source.CanManageModels)
-        {
-            SetStatus(string.Format(UiText.Get("AiManager.RemoteOnly", "{0} is a remote source: its models are only listed and selected here."), state.Source.Name), isError: true);
-            return;
-        }
-
-        if (_isBusy)
-        {
-            SetStatus(UiText.Get("AiManager.Busy", "Still working on the last request."), isError: true);
-            return;
-        }
-
-        _pendingDelete = (state.Source, model.Name);
+        _pendingDelete = (source, model.Name);
         SetStatus(string.Format(UiText.Get("AiManager.ConfirmDelete", "Delete {0} from disk? y/n"), model.Name), isError: false);
     }
 
@@ -650,30 +706,17 @@ public class AiModelDialog : Dialog
     /// <summary>Loads or unloads the highlighted model on the highlighted source, one request at a time.</summary>
     private void RequestModelAction(bool load)
     {
-        if (SelectedSource is not { } state || SelectedModel is not { } model)
+        DialogAction action = load ? DialogAction.Load : DialogAction.Unload;
+        if (!Allowed(action, out IAiModelSource? source, out ModelEntry? model))
         {
-            SetStatus(UiText.Get("AiManager.NoneSelected", "No model is selected."), isError: true);
             return;
         }
 
-        if (!state.Source.CanManageModels)
-        {
-            SetStatus(string.Format(UiText.Get("AiManager.RemoteOnly", "{0} is a remote source: its models are only listed and selected here."), state.Source.Name), isError: true);
-            return;
-        }
-
-        if (_isBusy)
-        {
-            SetStatus(UiText.Get("AiManager.Busy", "Still working on the last request."), isError: true);
-            return;
-        }
-
-        IAiModelSource target = state.Source;
         if (load)
         {
             StartOperation(
                 string.Format(UiText.Get("AiManager.Loading", "Loading {0}…"), model.Name),
-                () => target.LoadModelAsync(model.Name, CancellationToken.None),
+                () => source.LoadModelAsync(model.Name, CancellationToken.None),
                 string.Format(UiText.Get("AiManager.LoadDone", "{0} is loaded."), model.Name),
                 UiText.Get("AiManager.Failed", "{0} failed: {1}"),
                 model.Name);
@@ -682,10 +725,106 @@ public class AiModelDialog : Dialog
         {
             StartOperation(
                 string.Format(UiText.Get("AiManager.Unloading", "Unloading {0}…"), model.Name),
-                () => target.UnloadModelAsync(model.Name, CancellationToken.None),
+                () => source.UnloadModelAsync(model.Name, CancellationToken.None),
                 string.Format(UiText.Get("AiManager.UnloadDone", "{0} is unloaded."), model.Name),
                 UiText.Get("AiManager.Failed", "{0} failed: {1}"),
                 model.Name);
+        }
+    }
+
+    /// <summary>
+    /// Whether an action can run now: nothing else is running, the highlighted row is in the state the action needs,
+    /// and the source answers. The buttons and the keys both ask this, so they always agree.
+    /// </summary>
+    private bool CanRun(DialogAction action)
+    {
+        if (_isBusy || _pendingDelete is not null || SelectedSource is not { } state || SelectedModel is not { } model)
+        {
+            return false;
+        }
+
+        if (state.Status is not { Reachable: true })
+        {
+            return false;
+        }
+
+        bool manages = state.Source.CanManageModels;
+        return action switch
+        {
+            DialogAction.Activate => model.Installed && !model.IsActive,
+            DialogAction.Download => manages,
+            DialogAction.Delete => manages && model.Installed,
+            DialogAction.Load => manages && model.Installed && !model.Loaded,
+            DialogAction.Unload => manages && model.Installed && model.Loaded,
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Checks an action before it runs: says why it cannot, and hands back the highlighted source and model when it can.
+    /// </summary>
+    private bool Allowed(DialogAction action, out IAiModelSource? source, out ModelEntry? model)
+    {
+        source = null;
+        model = null;
+        if (SelectedSource is not { } state || SelectedModel is not { } highlighted)
+        {
+            SetStatus(UiText.Get("AiManager.NoneSelected", "No model is selected."), isError: true);
+            return false;
+        }
+
+        if (_isBusy)
+        {
+            SetStatus(UiText.Get("AiManager.Busy", "Still working on the last request."), isError: true);
+            return false;
+        }
+
+        if (!CanRun(action))
+        {
+            SetStatus(Refusal(action, state, highlighted), isError: true);
+            return false;
+        }
+
+        source = state.Source;
+        model = highlighted;
+        return true;
+    }
+
+    /// <summary>The reason an action cannot run on the highlighted row, in the order the conditions are checked.</summary>
+    private static string Refusal(DialogAction action, SourceState state, ModelEntry model)
+    {
+        if (state.Status is not { Reachable: true })
+        {
+            return string.Format(UiText.Get("AiManager.SourceDown", "{0} does not answer, so no model can be changed. Start it, then press F5."), state.Source.Name);
+        }
+
+        if (action is not DialogAction.Activate && !state.Source.CanManageModels)
+        {
+            return string.Format(UiText.Get("AiManager.RemoteOnly", "{0} is a remote source: its models are only listed and selected here."), state.Source.Name);
+        }
+
+        if (!model.Installed && action is not DialogAction.Download)
+        {
+            return string.Format(UiText.Get("AiManager.NotDownloadedAction", "{0} is not downloaded. Press D to download it."), model.Name);
+        }
+
+        return action switch
+        {
+            DialogAction.Activate => string.Format(UiText.Get("AiManager.AlreadyActive", "{0} is already the model the chat uses."), model.Name),
+            DialogAction.Load => string.Format(UiText.Get("AiManager.AlreadyLoaded", "{0} is already loaded."), model.Name),
+            DialogAction.Unload => string.Format(UiText.Get("AiManager.NotLoadedAction", "{0} is not loaded."), model.Name),
+            _ => UiText.Get("AiManager.Busy", "Still working on the last request."),
+        };
+    }
+
+    /// <summary>Redraws the dialog when an action's enabled state changes, so the buttons follow the selection and the source.</summary>
+    private void UpdateActions()
+    {
+        var actions = (CanRun(DialogAction.Activate), CanRun(DialogAction.Download), CanRun(DialogAction.Delete), CanRun(DialogAction.Load), CanRun(DialogAction.Unload));
+        if (actions != _shownActions)
+        {
+            _shownActions = actions;
+            StateHasChanged();
         }
     }
 
@@ -760,11 +899,16 @@ public class AiModelDialog : Dialog
         _statusIsError = isError;
     }
 
+    private static string DescribeState(ModelEntry model) =>
+        !model.Installed ? UiText.Get("AiManager.NotDownloaded", "not downloaded")
+        : model.Loaded ? UiText.Get("AiManager.Loaded", "loaded")
+        : UiText.Get("AiManager.NotLoaded", "not loaded");
+
     private void UpdateDetails()
     {
         var lines = new List<InfoLines.Line>
         {
-            new(SelectedModel is { } model ? $" {model.Name}: {(model.Loaded ? UiText.Get("AiManager.Loaded", "loaded") : UiText.Get("AiManager.NotLoaded", "not loaded"))}" : string.Empty),
+            new(SelectedModel is { } model ? $" {model.Name}: {DescribeState(model)}" : string.Empty),
             new(_status.Length > 0 ? " " + _status : string.Empty, _status.Length > 0 && _statusIsError ? Color.Red : Color.Green),
             new(_isBusy ? " " + UiText.Get("AiManager.Working", "Working...") : string.Empty),
         };
@@ -899,8 +1043,8 @@ public class AiModelDialog : Dialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
-    private static Button Action(string title, Action action, IThemeService themeService) =>
-        new(title, new ActionCommand(title, action), themeService);
+    private Button Action(string title, DialogAction action, Action run, IThemeService themeService) =>
+        new(title, new ActionCommand(title, run, () => CanRun(action)), themeService);
 
     private static async Task<ModelDetails?> FetchModelDetailsAsync(AiModelChoice choice)
     {
@@ -946,12 +1090,14 @@ public class AiModelDialog : Dialog
         return null;
     }
 
-    /// <summary>A button's command: runs the action on the UI thread, as the dialog's own keys do.</summary>
-    private sealed class ActionCommand(string title, Action action) : Command
+    /// <summary>A button's command: runs the action on the UI thread, as the dialog's own keys do. Disabled when the action cannot run.</summary>
+    private sealed class ActionCommand(string title, Action action, Func<bool> canExecute) : Command
     {
         public override string Title => title;
 
         public override string Description => title;
+
+        public override bool CanExecute() => canExecute();
 
         public override Task ExecuteAsync(object? args)
         {
