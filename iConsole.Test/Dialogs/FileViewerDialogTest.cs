@@ -53,7 +53,7 @@ public class FileViewerDialogTest
         Mock<IMemoryFile> file = new();
         file.SetupGet(f => f.Content).Returns([0x41, 0x42, 0x00]);
         Mock<IContentModel> fileSystem = new();
-        fileSystem.Setup(f => f.ReadFileAsync(url)).ReturnsAsync(file.Object);
+        fileSystem.Setup(f => f.ReadFileAsync(url, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
         FileViewerDialog dialog = new(

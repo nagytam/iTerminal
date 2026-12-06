@@ -69,7 +69,7 @@ public sealed class SqliteDatabaseReader : ISqliteDatabaseReader
         }
         finally
         {
-            queryEnded.Cancel();
+            await queryEnded.CancelAsync();
             if (interrupts is not null)
             {
                 await interrupts;

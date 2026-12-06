@@ -458,7 +458,7 @@ public class TerminalPanel : Window
         var inputBg = IsFocused ? Color.Black : Color.Gray;
         var prompt = Prompt
             + ((_terminalModel.Command.CommandTask is null) ? ">" : ProgressChar());
-        var inputLine = PromptLine.Format(prompt, _terminalModel.Command.Command, width);
+        var inputLine = PromptLine.Format(prompt, _terminalModel.Command.Command ?? string.Empty, width);
         var inputLineStr = new ConxelString(inputLine, inputFg, inputBg);
         buffer.Write(ZOrder, new Position(originX, originY + (uint)(height - 1)), new Size(width, 1), inputLineStr);
     }

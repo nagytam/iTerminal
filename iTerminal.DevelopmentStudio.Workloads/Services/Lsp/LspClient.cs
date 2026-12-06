@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace iTerminal.DevelopmentStudio.Services.Lsp;
 
 /// <summary>A request the server refused, or a response it could not give. The message is the server's own text.</summary>
-internal sealed class LspException(string message) : Exception(message);
+public sealed class LspException(string message) : Exception(message);
 
 /// <summary>
 /// A client for the Language Server Protocol over a pair of streams: each message is framed with a <c>Content-Length</c>
@@ -24,7 +24,6 @@ internal sealed class LspClient : IAsyncDisposable
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonNode?>> _pending = new();
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private int _nextId;
-    private Task? _reader;
 
     public LspClient(Stream input, Stream output, Action<string, JsonArray> onDiagnostics)
     {
@@ -34,7 +33,7 @@ internal sealed class LspClient : IAsyncDisposable
     }
 
     /// <summary>Starts reading messages in the background. The reader ends when the stream closes; pending requests then fail.</summary>
-    public void Start() => _reader = Task.Run(ReadLoopAsync);
+    public void Start() => _ = Task.Run(ReadLoopAsync);
 
     /// <summary>Sends a request and waits for its result. Throws <see cref="LspException"/> when the server refuses it.</summary>
     public async Task<JsonNode?> RequestAsync(string method, JsonNode? parameters, CancellationToken cancellationToken)

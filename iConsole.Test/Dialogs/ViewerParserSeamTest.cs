@@ -32,6 +32,7 @@ public class ViewerParserSeamTest
         file.SetupGet(f => f.Content).Returns(content);
         Mock<IContentModel> fileSystem = new();
         fileSystem.Setup(f => f.ReadFileAsync(Document)).ReturnsAsync(file.Object);
+        fileSystem.Setup(f => f.ReadFileAsync(Document, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
         return models;

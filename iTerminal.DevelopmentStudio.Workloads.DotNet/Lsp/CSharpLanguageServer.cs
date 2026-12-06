@@ -244,7 +244,7 @@ public sealed class CSharpLanguageServer : IAsyncDisposable
         if (client is not null) await client.DisposeAsync();
     }
 
-    private async Task DidChangeAsync(LspClient client, string path, int version, string text)
+    private static async Task DidChangeAsync(LspClient client, string path, int version, string text)
     {
         try
         {
@@ -265,7 +265,7 @@ public sealed class CSharpLanguageServer : IAsyncDisposable
         }
     }
 
-    private async Task DidOpenAsync(LspClient client, string path, string text)
+    private static async Task DidOpenAsync(LspClient client, string path, string text)
     {
         try
         {

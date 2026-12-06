@@ -287,9 +287,9 @@ public class EmbeddedTerminalPaneTest
 
         Assert.AreEqual(2, service.Starts.Count);
         Assert.AreEqual("/usr/bin/fake-zsh", service.Starts[1].FileName);
-        Assert.AreEqual(2, pane.Sessions.Count);
-        Assert.AreEqual("fake-zsh", pane.Sessions[1].Title);
-        Assert.IsTrue(pane.Sessions[1].IsActive);
+        Assert.AreEqual(2, pane.Sessions().Count);
+        Assert.AreEqual("fake-zsh", pane.Sessions()[1].Title);
+        Assert.IsTrue(pane.Sessions()[1].IsActive);
         Assert.IsTrue(pane.IsSessionRunning);
     }
 
@@ -322,7 +322,7 @@ public class EmbeddedTerminalPaneTest
         pane.NewSession(Choice("alpha"));
         pane.NewSession(Choice("alpha"));
 
-        var titles = pane.Sessions.Select(s => s.Title).ToArray();
+        var titles = pane.Sessions().Select(s => s.Title).ToArray();
         Assert.AreEqual("alpha", titles[^2], "the first shell of a program is named by the program");
         Assert.AreEqual("alpha 2", titles[^1], "the next one of it is numbered");
     }
@@ -347,7 +347,7 @@ public class EmbeddedTerminalPaneTest
         pane.NewSession(Choice("alpha"));
 
         await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.W, true, false, true));
-        Assert.AreEqual(2, pane.Sessions.Count, "a running shell is not closed by the key");
+        Assert.AreEqual(2, pane.Sessions().Count, "a running shell is not closed by the key");
 
         service.Terminals[1].IsRunning = false;
         service.Exits[1]();
@@ -355,7 +355,7 @@ public class EmbeddedTerminalPaneTest
         var handled = await pane.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.W, true, false, true));
 
         Assert.IsTrue(handled);
-        Assert.AreEqual(1, pane.Sessions.Count);
+        Assert.AreEqual(1, pane.Sessions().Count);
         Assert.IsTrue(service.Terminals[1].Disposed);
     }
 
@@ -368,7 +368,7 @@ public class EmbeddedTerminalPaneTest
         service.Exits[0]();
 
         Assert.IsTrue(pane.CloseEndedSession(0));
-        Assert.AreEqual(0, pane.Sessions.Count);
+        Assert.AreEqual(0, pane.Sessions().Count);
         StringAssert.Contains(Row(Render(pane), 0), "No shell is open");
 
         pane.EnsureStarted();
@@ -388,7 +388,7 @@ public class EmbeddedTerminalPaneTest
 
         pane.NewSession(Choice("alpha"));
 
-        CollectionAssert.AreEqual(new[] { "alpha", "alpha 2", "alpha 3" }, pane.Sessions.Select(s => s.Title).ToArray());
+        CollectionAssert.AreEqual(new[] { "alpha", "alpha 2", "alpha 3" }, pane.Sessions().Select(s => s.Title).ToArray());
     }
 
     [TestMethod]

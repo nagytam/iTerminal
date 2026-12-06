@@ -48,13 +48,13 @@ public class DevelopmentStudioAnalysisDialogTest
             var dialog = await OpenAsync(folder, [], new FakeProcessRunner());
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
-            await WaitUntilAsync(() => dialog.ExplorerRows.Contains("▸ src"), "the folder tree to be read");
+            await WaitUntilAsync(() => dialog.ExplorerRows().Contains("▸ src"), "the folder tree to be read");
 
-            CollectionAssert.AreEqual(new[] { "▸ src", "  root.txt" }, dialog.ExplorerRows.ToArray());
+            CollectionAssert.AreEqual(new[] { "▸ src", "  root.txt" }, dialog.ExplorerRows().ToArray());
 
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
 
-            CollectionAssert.AreEqual(new[] { "▾ src", "    inner.txt", "  root.txt" }, dialog.ExplorerRows.ToArray());
+            CollectionAssert.AreEqual(new[] { "▾ src", "    inner.txt", "  root.txt" }, dialog.ExplorerRows().ToArray());
         }
         finally
         {
@@ -72,7 +72,7 @@ public class DevelopmentStudioAnalysisDialogTest
             var dialog = await OpenAsync(folder, [], new FakeProcessRunner());
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
-            await WaitUntilAsync(() => dialog.ExplorerRows.Contains("  root.txt"), "the folder tree to be read");
+            await WaitUntilAsync(() => dialog.ExplorerRows().Contains("  root.txt"), "the folder tree to be read");
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
 
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));

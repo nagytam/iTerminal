@@ -19,7 +19,7 @@ public partial class DevelopmentStudioDialog
     private const int MenuBarRow = 1;
 
     /// <summary>The menu titles as the user reads them, in the order the header draws them.</summary>
-    public IReadOnlyList<string> MenuTitles => [.. Enum.GetValues<MenuBarTitle>().Select(MenuTitleText)];
+    public static IReadOnlyList<string> MenuTitles => [.. Enum.GetValues<MenuBarTitle>().Select(MenuTitleText)];
 
     /// <summary>The entries of one menu, with the hot key beside each one (separators included), as the menu lists them.</summary>
     public IReadOnlyList<ContextMenuItem> MenuItemsOf(MenuBarTitle title) => title switch
@@ -125,9 +125,9 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStop", "Stop debugging"), "Shift+F5", StopDebugging, enabled: _session is not null),
         ContextMenuItem.Separator(),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuBreakpoint", "Toggle a breakpoint on the cursor line"), "F9", ToggleBreakpointAtCursor),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepOver", "Step over"), "F10", () => DebugStep(session => session.StepOverAsync()), enabled: _paused),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepInto", "Step into"), "F11", () => DebugStep(session => session.StepInAsync()), enabled: _paused),
-        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepOut", "Step out"), "Shift+F11", () => DebugStep(session => session.StepOutAsync()), enabled: _paused),
+        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepOver", "Step over"), "F10", () => DebugStep(session => session.StepOverAsync(CancellationToken.None)), enabled: _paused),
+        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepInto", "Step into"), "F11", () => DebugStep(session => session.StepInAsync(CancellationToken.None)), enabled: _paused),
+        CommandMenuItem(UiText.Get("DevelopmentStudio.MenuStepOut", "Step out"), "Shift+F11", () => DebugStep(session => session.StepOutAsync(CancellationToken.None)), enabled: _paused),
         ContextMenuItem.Separator(),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuWatch", "Watch the word under the cursor"), "W", ToggleWatchAtCursor),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuRemoveWatch", "Remove the watch"), "Delete", RemoveWatchAtCursor),

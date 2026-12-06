@@ -26,7 +26,7 @@ public class SearchBox : TextBox
     /// Fired when the user presses Enter in the box, with the current text. Enter is only consumed
     /// while someone listens, so a dialog's default button still gets it otherwise.
     /// </summary>
-    public event EventHandler<string>? Submitted;
+    public new event EventHandler<string>? Submitted;
 
     /// <summary>Fired when the user presses Escape, after the text has been cleared.</summary>
     public event EventHandler? Cleared;

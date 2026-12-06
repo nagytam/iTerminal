@@ -1,5 +1,4 @@
 using iTerminal.Application.Services.Evidence;
-using iTerminal.Application.Services.Evidence;
 using System.Security.Cryptography;
 using System.Text;
 using iConsole.Data;

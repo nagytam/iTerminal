@@ -57,20 +57,18 @@ public sealed class PythonToolchain : IDevelopmentToolchain
     {
         string data = Path.Combine(resultsFolder, ".coverage");
         string report = Path.Combine(resultsFolder, "coverage.xml");
-        string[] target = project.IsTest ? ["-m", "pytest", "-q", project.Path] : [project.Path];
-        return
-        [
-            Python(project, ["-m", "coverage", "run", "--data-file=" + data, .. target]),
-            Python(project, ["-m", "coverage", "xml", "--data-file=" + data, "-o", report]),
-        ];
+        ProcessCommand run = project.IsTest
+            ? Python(project, "-m", "coverage", "run", "--data-file=" + data, "-m", "pytest", "-q", project.Path)
+            : Python(project, "-m", "coverage", "run", "--data-file=" + data, project.Path);
+        return [run, Python(project, "-m", "coverage", "xml", "--data-file=" + data, "-o", report)];
     }
 
     /// <summary>cProfile writes the stats of the script to <paramref name="profilePath"/>.</summary>
     public ProcessCommand Profile(DevelopmentProject project, string profilePath) =>
-        Python(project, ["-m", "cProfile", "-o", profilePath, project.Path]);
+        Python(project, "-m", "cProfile", "-o", profilePath, project.Path);
 
     public ProcessCommand ProfileSummary(DevelopmentProject project, string profilePath) =>
-        Python(project, ["-c", PythonProfileParser.SummaryScript, profilePath]);
+        Python(project, "-c", PythonProfileParser.SummaryScript, profilePath);
 
     public IReadOnlyList<ProfileEntry> ParseProfile(IEnumerable<string> summaryLines) => PythonProfileParser.Parse(summaryLines);
 

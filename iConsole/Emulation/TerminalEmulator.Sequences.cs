@@ -110,7 +110,7 @@ public sealed partial class TerminalEmulator
 
     /// <summary>A parameter above 65,535 discards the whole sequence.</summary>
     private static bool HasOversizedParameter(string text) =>
-        text.Split(';', ':').Any(part => Number(part) > MaxCsiParameterValue);
+        text.Split(';').SelectMany(group => group.Split(':')).Any(part => Number(part) > MaxCsiParameterValue);
 
     /// <summary>The first number of a parameter, where an empty or unreadable one is 0.</summary>
     private static int Number(string part)

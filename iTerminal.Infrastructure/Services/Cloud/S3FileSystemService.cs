@@ -462,7 +462,7 @@ public class S3FileSystemService : HttpFileSystemServiceBase, IS3FileSystemServi
             return false;
         }
 
-        var document = XDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        var document = XDocument.Parse(await response.Content.ReadAsStringAsync(token).ConfigureAwait(false));
         return Elements(document, "Contents").Any();
     }, cancellationToken);
 

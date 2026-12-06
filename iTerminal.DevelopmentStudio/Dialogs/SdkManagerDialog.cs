@@ -51,12 +51,12 @@ public class SdkManagerDialog : Dialog
     private bool _loaded;
     private string _listError = string.Empty;
     private string _status = string.Empty;
-    private bool _statusIsError;
     private bool _isBusy;
     private SdkRow? _awaitingRemoval;
 
     /// <summary>Cancelled when the dialog closes: a listing or a download in progress stops with it.</summary>
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly CancellationToken _lifetimeToken;
 
     /// <param name="manager">The installs and the downloads.</param>
     /// <param name="themeService">The theme.</param>
@@ -65,6 +65,7 @@ public class SdkManagerDialog : Dialog
     public SdkManagerDialog(ISdkManager manager, IThemeService themeService, Func<IReadOnlyList<DotnetSdk>>? systemDotNetSdks = null, SdkKind? onlyKind = null)
         : base(nameof(SdkManagerDialog), themeService)
     {
+        _lifetimeToken = _lifetime.Token;
         _manager = manager;
         _systemDotNetSdks = systemDotNetSdks;
         _onlyKind = onlyKind;
@@ -93,7 +94,7 @@ public class SdkManagerDialog : Dialog
     }
 
     /// <summary>Raised when the dialog closes, so the studio reads the installed SDKs and the chosen JDK again.</summary>
-    public Action? Closed { get; set; }
+    public new Action? Closed { get; set; }
 
     private static string ReadingText => UiText.Get("SdkManager.Reading", " Reading the SDKs…");
 
@@ -129,7 +130,7 @@ public class SdkManagerDialog : Dialog
         ApplyListing();
         if (_isBusy && _progress is { } progress && _awaitingRemoval is null)
         {
-            SetStatus(progress, isError: false);
+            SetStatus(progress);
         }
 
         if (_listError.Length > 0) _listBox.EmptyText = " " + _listError;
@@ -143,6 +144,7 @@ public class SdkManagerDialog : Dialog
     {
         if (!BeginClose()) return;
         _lifetime.Cancel();
+        _lifetime.Dispose();
         base.Close();
         Closed?.Invoke();
     }
@@ -189,7 +191,7 @@ public class SdkManagerDialog : Dialog
             }
             else
             {
-                SetStatus(UiText.Get("SdkManager.Cancelled", "Cancelled."), isError: false);
+                SetStatus(UiText.Get("SdkManager.Cancelled", "Cancelled."));
             }
 
             return true;
@@ -198,7 +200,7 @@ public class SdkManagerDialog : Dialog
         // Esc is claimed by the Dialog before this runs, so it still closes the dialog.
         if (keyEvent.ConsoleKey == ConsoleKey.F5 && !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift)
         {
-            SetStatus(UiText.Get("SdkManager.Refreshing", "Refreshing…"), isError: false);
+            SetStatus(UiText.Get("SdkManager.Refreshing", "Refreshing…"));
             RequestListing();
             return true;
         }
@@ -214,11 +216,11 @@ public class SdkManagerDialog : Dialog
             if (SelectedRow is { Folder: not null } installed)
             {
                 _awaitingRemoval = installed;
-                SetStatus(string.Format(UiText.Get("SdkManager.ConfirmRemove", "Remove {0} {1} from iTerminal? (y/n)"), KindLabel(installed.Kind), installed.Version), isError: false);
+                SetStatus(string.Format(UiText.Get("SdkManager.ConfirmRemove", "Remove {0} {1} from iTerminal? (y/n)"), KindLabel(installed.Kind), installed.Version));
             }
             else
             {
-                SetStatus(UiText.Get("SdkManager.NotInstalled", "That one is not installed, so there is nothing to remove."), isError: true);
+                SetStatus(UiText.Get("SdkManager.NotInstalled", "That one is not installed, so there is nothing to remove."));
             }
 
             return true;
@@ -256,14 +258,14 @@ public class SdkManagerDialog : Dialog
         {
             try
             {
-                var rows = await ReadRowsAsync(_lifetime.Token);
+                var rows = await ReadRowsAsync(_lifetimeToken);
                 StoreListing(request, rows.Rows, rows.Error);
             }
             catch (Exception exception)
             {
                 StoreListing(request, [], exception.Message);
             }
-        }, _lifetime.Token);
+        }, _lifetimeToken);
     }
 
     /// <summary>Keeps a listing unless a newer one is already waiting: a slow older read that lands late must not overwrite it.</summary>
@@ -385,7 +387,7 @@ public class SdkManagerDialog : Dialog
         {
             if (_manager.ActiveJavaHome == home)
             {
-                SetStatus(string.Format(UiText.Get("SdkManager.AlreadyActive", "{0} is already the Java in use."), row.Version), isError: false);
+                SetStatus(string.Format(UiText.Get("SdkManager.AlreadyActive", "{0} is already the Java in use."), row.Version));
                 return;
             }
 
@@ -393,19 +395,19 @@ public class SdkManagerDialog : Dialog
             return;
         }
 
-        SetStatus(UiText.Get("SdkManager.DotNetUsed", ".NET SDKs installed here join the V cycle of the studio."), isError: false);
+        SetStatus(UiText.Get("SdkManager.DotNetUsed", ".NET SDKs installed here join the V cycle of the studio."));
     }
 
     private void Install(SdkRow row, AvailableSdk available)
     {
         if (_isBusy)
         {
-            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."), isError: true);
+            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."));
             return;
         }
 
         _isBusy = true;
-        SetStatus(string.Format(UiText.Get("SdkManager.Downloading", "Downloading {0}…"), row.Version), isError: false);
+        SetStatus(string.Format(UiText.Get("SdkManager.Downloading", "Downloading {0}…"), row.Version));
         var progress = new Progress<string>(text =>
         {
             lock (_gate)
@@ -418,7 +420,7 @@ public class SdkManagerDialog : Dialog
         {
             try
             {
-                await _manager.InstallAsync(available, progress, _lifetime.Token);
+                await _manager.InstallAsync(available, progress, _lifetimeToken);
                 lock (_gate)
                 {
                     _finished = (string.Format(UiText.Get("SdkManager.Done", "{0} is installed."), row.Version), false);
@@ -438,14 +440,14 @@ public class SdkManagerDialog : Dialog
                     _finished = (UiText.Get("SdkManager.Cancelled", "Cancelled."), false);
                 }
             }
-        });
+        }, CancellationToken.None);
     }
 
     private void Remove(SdkRow row)
     {
         if (_isBusy || row.Folder is null)
         {
-            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."), isError: true);
+            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."));
             return;
         }
 
@@ -468,14 +470,14 @@ public class SdkManagerDialog : Dialog
                     _finished = (exception.Message, true);
                 }
             }
-        });
+        }, CancellationToken.None);
     }
 
     private void UseJava(SdkRow row, string home)
     {
         if (_isBusy)
         {
-            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."), isError: true);
+            SetStatus(UiText.Get("SdkManager.Busy", "Still working on the last request."));
             return;
         }
 
@@ -497,7 +499,7 @@ public class SdkManagerDialog : Dialog
                     _finished = (exception.Message, true);
                 }
             }
-        });
+        }, CancellationToken.None);
     }
 
     private void ApplyFinished()
@@ -519,14 +521,13 @@ public class SdkManagerDialog : Dialog
         }
 
         _isBusy = false;
-        SetStatus(answer.Message, answer.IsError);
+        SetStatus(answer.Message);
         RequestListing();
     }
 
-    private void SetStatus(string message, bool isError)
+    private void SetStatus(string message)
     {
         _status = message;
-        _statusIsError = isError;
     }
 }
 

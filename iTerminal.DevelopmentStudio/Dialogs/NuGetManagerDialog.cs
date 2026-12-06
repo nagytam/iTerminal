@@ -98,11 +98,12 @@ public class NuGetManagerDialog : SplitPaneDialog
     private readonly OutputListBox _outputListBox;
 
     // Written by background tasks under _gate, run by OnIdle on the UI thread.
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private readonly Queue<Action> _posted = new();
 
     /// <summary>Cancelled when the dialog closes: a command in progress stops with it.</summary>
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly CancellationToken _lifetimeToken;
 
     // Touched on the UI thread only.
     private readonly List<string> _output = [];
@@ -132,6 +133,7 @@ public class NuGetManagerDialog : SplitPaneDialog
     public NuGetManagerDialog(INuGetPackageService packages, IPromptService prompts, IThemeService themeService)
         : base(nameof(NuGetManagerDialog), themeService)
     {
+        _lifetimeToken = _lifetime.Token;
         _packages = packages;
         _prompts = prompts;
         Title = UiText.Get("NuGet.Title", "NuGet packages");
@@ -208,6 +210,7 @@ public class NuGetManagerDialog : SplitPaneDialog
     {
         if (!BeginClose()) return;
         _lifetime.Cancel();
+        _lifetime.Dispose();
         _operation?.Cancel();
         base.Close();
     }
@@ -461,7 +464,7 @@ public class NuGetManagerDialog : SplitPaneDialog
 
         _busy = true;
         _operation?.Dispose();
-        _operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeToken);
         token = _operation.Token;
         return true;
     }

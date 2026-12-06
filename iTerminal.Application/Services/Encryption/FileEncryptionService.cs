@@ -364,7 +364,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             }
 
             // Never overwrite: the check above can lose a race, the move refuses to replace.
-            await fileSystem.MoveAsync(new Url(temp), targetUrl, overwrite: false);
+            await fileSystem.MoveAsync(new Url(temp), targetUrl, overwrite: false, cancellationToken);
             succeeded = true;
             return target;
         }

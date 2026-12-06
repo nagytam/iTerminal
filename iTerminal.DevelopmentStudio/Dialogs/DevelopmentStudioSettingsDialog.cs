@@ -40,7 +40,7 @@ public class DevelopmentStudioSettingsDialog : Dialog
     }
 
     /// <summary>Called when the dialog closes, so the studio can read the choices it saved.</summary>
-    public Action? Closed { get; set; }
+    public new Action? Closed { get; set; }
 
     public override void OnInitializeLayout()
     {

@@ -1,6 +1,5 @@
 using iTerminal.Application.Services.ToDo;
 using iTerminal.Domain.Model.ToDo;
-using iTerminal.Application.Services.ToDo;
 using iTerminal.Application.Services;
 using iConsole.Services;
 using iTerminal.Core.Services;

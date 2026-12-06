@@ -65,12 +65,9 @@ public static class TerminalCompletion
     public static List<string> CommandNames(string prefix, IEnumerable<string> directories)
     {
         var names = new HashSet<string>(NameComparer);
-        foreach (var builtin in BuiltinNames)
+        foreach (var builtin in BuiltinNames.Where(builtin => builtin.StartsWith(prefix, Comparison)))
         {
-            if (builtin.StartsWith(prefix, Comparison))
-            {
-                names.Add(builtin);
-            }
+            names.Add(builtin);
         }
 
         var extensions = WindowsExecutableExtensions();

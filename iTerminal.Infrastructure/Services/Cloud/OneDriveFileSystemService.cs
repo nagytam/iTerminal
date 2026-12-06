@@ -177,7 +177,7 @@ public class OneDriveFileSystemService : HttpFileSystemServiceBase, IOneDriveFil
             throw await ErrorAsync("lookup", response).ConfigureAwait(false);
         }
 
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         return document.RootElement.TryGetProperty("folder", out _);
     }
 

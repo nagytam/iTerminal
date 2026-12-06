@@ -50,8 +50,8 @@ public partial class DevelopmentStudioDialog
         string folder = string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder;
         try
         {
-            string? root = await _worktreeService.FindRepositoryRootAsync(folder);
-            IReadOnlyList<GitWorktree> list = root is null ? [] : await _worktreeService.ListAsync(root);
+            string? root = await _worktreeService.FindRepositoryRootAsync(folder, CancellationToken.None);
+            IReadOnlyList<GitWorktree> list = root is null ? [] : await _worktreeService.ListAsync(root, CancellationToken.None);
             if (generation != _worktreesGeneration) return;
             _repositoryRoot = root;
             _worktrees = list;
@@ -103,7 +103,7 @@ public partial class DevelopmentStudioDialog
     {
         GitWorktree? worktree = WorktreeAt(SelectedRow?.FilePath);
         if (worktree is null) return;
-        CopilotChatSession session = await _copilotSessions.OpenAtWorktreeAsync(worktree);
+        CopilotChatSession session = await _copilotSessions.OpenAtWorktreeAsync(worktree, CancellationToken.None);
         await OpenCopilotChatAsync(session);
     }
 
@@ -136,7 +136,7 @@ public partial class DevelopmentStudioDialog
 
         try
         {
-            await _worktreeService.RemoveAsync(_repositoryRoot, worktree.WorktreePath);
+            await _worktreeService.RemoveAsync(_repositoryRoot, worktree.WorktreePath, CancellationToken.None);
             await _copilotSessions.WorktreeRemovedAsync(worktree.WorktreePath);
             SetStatus(string.Format(UiText.Get("DevelopmentStudio.WorktreeRemoved", "Removed {0}."), worktree.WorktreePath), StatusSeverity.Info);
         }

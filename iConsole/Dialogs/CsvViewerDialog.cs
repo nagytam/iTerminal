@@ -130,7 +130,7 @@ public class CsvViewerDialog : Dialog
             return;
         }
 
-        byte[]? content = (await fileSystem.ReadFileAsync(Url))?.Content;
+        byte[]? content = (await fileSystem.ReadFileAsync(Url, CancellationToken.None))?.Content;
         if (content is null)
         {
             _statusLabel.Text = UiText.Get("Viewer.CouldNotRead", "Could not read the file");
@@ -584,7 +584,7 @@ public class CsvViewerDialog : Dialog
         {
             string text = await Task.Run(() => TableExport.Build(format, headers, rows), CancellationToken.None);
             byte[] bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text);
-            await fileSystem.WriteFileAsync(target, new MemoryStream(bytes));
+            await fileSystem.WriteFileAsync(target, new MemoryStream(bytes), CancellationToken.None);
             string status = string.Format(UiText.Get("Csv.Export.Done", "Exported {0:N0} row(s) to {1}"), rows.Count, name);
             if (_document?.Truncated == true)
             {

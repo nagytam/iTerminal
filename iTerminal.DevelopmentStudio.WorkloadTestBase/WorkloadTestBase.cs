@@ -19,9 +19,17 @@ public abstract class WorkloadTestBase : IDisposable
 
     public void Dispose()
     {
-        foreach (string folder in _folders)
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Deletes the folders this test created.</summary>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!disposing) return;
+        foreach (string folder in _folders.Where(Directory.Exists))
         {
-            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+            Directory.Delete(folder, recursive: true);
         }
     }
 }

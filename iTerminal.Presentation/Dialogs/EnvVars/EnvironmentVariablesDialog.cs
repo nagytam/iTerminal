@@ -63,7 +63,10 @@ public class EnvironmentVariablesDialog : Dialog
     private int StatusRow => ListTop + ListRows + 1 + ValueRows + 1;
 
     /// <summary>The longest text the field of the form being edited takes: a name keeps its old limit, a value the registry's.</summary>
-    private int FieldLimit => _field == 0 ? MaxNameLength : OperatingSystem.IsWindows() ? MaxFieldLength : int.MaxValue;
+    private int FieldLimit => _field == 0 ? MaxNameLength : ValueLimit;
+
+    /// <summary>The longest value the registry takes on Windows; elsewhere a value has no limit.</summary>
+    private static int ValueLimit => OperatingSystem.IsWindows() ? MaxFieldLength : int.MaxValue;
 
     private enum Mode
     {

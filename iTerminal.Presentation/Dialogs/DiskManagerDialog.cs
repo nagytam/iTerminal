@@ -215,7 +215,8 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
         }
 
         bool narrowed = _filter.Text.Length > 0 || _kindFilter != KindFilter.All;
-        _table.EmptyText = !_driveInfoModel.IsLoaded ? ReadingText : narrowed ? NoMatchText : NoneText;
+        string emptyText = narrowed ? NoMatchText : NoneText;
+        _table.EmptyText = _driveInfoModel.IsLoaded ? emptyText : ReadingText;
         FollowCursor();
         RefreshStatusLine();
         base.OnIdle();
@@ -436,9 +437,9 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
     {
         var columns = _visibleColumns;
         int current = _sortColumn is { } sort ? columns.IndexOf(sort) : -1;
-        int next = current < 0
-            ? (step > 0 ? 0 : columns.Count - 1)
-            : (current + step + columns.Count) % columns.Count;
+        int next;
+        if (current < 0) next = step > 0 ? 0 : columns.Count - 1;
+        else next = (current + step + columns.Count) % columns.Count;
         SortBy(columns[next]);
     }
 

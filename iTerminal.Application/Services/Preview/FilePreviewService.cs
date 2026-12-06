@@ -320,7 +320,7 @@ public sealed class FilePreviewService(
         catch (NotImplementedException)
         {
             // A drive that cannot stream (SSH, SMB) still reads a file whole.
-            var file = await fileSystem.ReadFileAsync(url);
+            var file = await fileSystem.ReadFileAsync(url, cancellationToken);
             var content = file?.Content ?? [];
             return content.Length > MaxTextBytes ? content[..MaxTextBytes] : content;
         }

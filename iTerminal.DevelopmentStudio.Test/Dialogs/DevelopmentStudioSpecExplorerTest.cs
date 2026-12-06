@@ -55,7 +55,7 @@ public class DevelopmentStudioSpecExplorerTest
     private static async Task OpenSpecExplorerAsync(DevelopmentStudioDialog dialog)
     {
         for (int press = 0; press < 3; press++) await dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
-        await WaitUntilAsync(() => dialog.ExplorerRows.Any(row => row.Contains("Feature: Login")), "the feature files to be read");
+        await WaitUntilAsync(() => dialog.ExplorerRows().Any(row => row.Contains("Feature: Login")), "the feature files to be read");
     }
 
     [Timeout(60_000)]
@@ -68,7 +68,7 @@ public class DevelopmentStudioSpecExplorerTest
             var dialog = await OpenAsync(folder);
             await OpenSpecExplorerAsync(dialog);
 
-            CollectionAssert.AreEqual(new[] { FeatureRow("▸ ") }, dialog.ExplorerRows.ToArray());
+            CollectionAssert.AreEqual(new[] { FeatureRow("▸ ") }, dialog.ExplorerRows().ToArray());
             CollectionAssert.Contains(dialog.HotKeyCommands.ToList(), "Enter-Open", "the hot key bar lists what Enter does here");
             CollectionAssert.DoesNotContain(dialog.HotKeyCommands.ToList(), "B-Build", "the Spec Explorer has no item to build");
         }
@@ -89,7 +89,7 @@ public class DevelopmentStudioSpecExplorerTest
             await OpenSpecExplorerAsync(dialog);
 
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
-            CollectionAssert.AreEqual(new[] { FeatureRow("▾ "), "  ▸ Scenario: Opens the page" }, dialog.ExplorerRows.ToArray());
+            CollectionAssert.AreEqual(new[] { FeatureRow("▾ "), "  ▸ Scenario: Opens the page" }, dialog.ExplorerRows().ToArray());
 
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.RightArrow));
@@ -101,11 +101,11 @@ public class DevelopmentStudioSpecExplorerTest
                     "      Given the login page is open",
                     "      Then the page is blank  (no step definition)",
                 },
-                dialog.ExplorerRows.ToArray(),
+                dialog.ExplorerRows().ToArray(),
                 "a step with a definition shows its text; an undefined one says so");
 
             await dialog.HandleKeyEventAsync(Key(ConsoleKey.LeftArrow));
-            CollectionAssert.AreEqual(new[] { FeatureRow("▾ "), "  ▸ Scenario: Opens the page" }, dialog.ExplorerRows.ToArray(), "Left collapses the scenario under the cursor");
+            CollectionAssert.AreEqual(new[] { FeatureRow("▾ "), "  ▸ Scenario: Opens the page" }, dialog.ExplorerRows().ToArray(), "Left collapses the scenario under the cursor");
         }
         finally
         {

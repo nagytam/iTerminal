@@ -351,7 +351,7 @@ public class Content : Window, IContent
         }
         else
         {
-            _embeddedPane!.SetFocus();
+            _embeddedPane.SetFocus();
         }
     }
 
@@ -367,7 +367,7 @@ public class Content : Window, IContent
     public bool HasShellPane => HasShell;
 
     /// <summary>The shells in the pane, in tab order, for the switcher.</summary>
-    public IReadOnlyList<EmbeddedShellInfo> ShellSessions => _embeddedPane?.Sessions ?? [];
+    public IReadOnlyList<EmbeddedShellInfo> ShellSessions => _embeddedPane?.Sessions() ?? [];
 
     /// <summary>
     /// The programs the switcher offers to start in the focused panel's folder: the ones installed here, or none when that

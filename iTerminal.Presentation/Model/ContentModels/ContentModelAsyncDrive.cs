@@ -241,9 +241,9 @@ public abstract class ContentModelAsyncDrive : ContentModelBase, IFileSystemProv
     public override bool ExistsFolder(Url url) =>
         IsSameLocation(url.FullUrl, Url?.FullUrl) || ContentModelListing.FindListed(this, url) is { PathType: PathType.Folder };
 
-    public override Task<IMemoryFile?> ReadFileAsync(Url url) => FileSystem.ReadFileAsync(url);
+    public override Task<IMemoryFile?> ReadFileAsync(Url url) => FileSystem.ReadFileAsync(url, CancellationToken.None);
 
-    public override Task WriteFileAsync(Url url, MemoryStream inputStream) => FileSystem.WriteFileAsync(url, inputStream);
+    public override Task WriteFileAsync(Url url, MemoryStream inputStream) => FileSystem.WriteFileAsync(url, inputStream, CancellationToken.None);
 
     public override Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken) =>
         FileSystem.StreamToAsync(url, destination, progress, cancellationToken);
@@ -251,7 +251,7 @@ public abstract class ContentModelAsyncDrive : ContentModelBase, IFileSystemProv
     public override Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken) =>
         FileSystem.StreamFromAsync(url, source, progress, cancellationToken);
 
-    public override Task CreateFolderAsync(Url url) => FileSystem.CreateFolderAsync(url);
+    public override Task CreateFolderAsync(Url url) => FileSystem.CreateFolderAsync(url, CancellationToken.None);
 
     /// <summary>
     /// Asked of the drive, not of the listing: a walker needs the answer as it is now, and a file made after the last
@@ -284,9 +284,9 @@ public abstract class ContentModelAsyncDrive : ContentModelBase, IFileSystemProv
         Refresh(forceRefresh: true);
     }
 
-    public override Task MoveAsync(Url sourceUrl, Url targetUrl, bool overwrite) => FileSystem.MoveAsync(sourceUrl, targetUrl, overwrite);
+    public override Task MoveAsync(Url sourceUrl, Url targetUrl, bool overwrite) => FileSystem.MoveAsync(sourceUrl, targetUrl, overwrite, CancellationToken.None);
 
-    public override Task CopyAsync(Url sourceUrl, Url targetUrl, bool overwrite) => FileSystem.CopyAsync(sourceUrl, targetUrl, overwrite);
+    public override Task CopyAsync(Url sourceUrl, Url targetUrl, bool overwrite) => FileSystem.CopyAsync(sourceUrl, targetUrl, overwrite, CancellationToken.None);
 
     public override string GetAvailableDiskSpace() => string.Empty;
 

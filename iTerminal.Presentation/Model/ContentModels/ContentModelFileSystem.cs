@@ -424,12 +424,12 @@ public sealed class ContentModelFileSystem(
 
     public override async Task MoveAsync(Url sourceUrl, Url targetUrl, bool overwrite)
     {
-        await fileSystemService.MoveAsync(sourceUrl, targetUrl, overwrite);
+        await fileSystemService.MoveAsync(sourceUrl, targetUrl, overwrite, CancellationToken.None);
     }
 
     public override async Task CopyAsync(Url sourceUrl, Url targetUrl, bool overwrite)
     {
-        await fileSystemService.CopyAsync(sourceUrl, targetUrl, overwrite);
+        await fileSystemService.CopyAsync(sourceUrl, targetUrl, overwrite, CancellationToken.None);
     }
 
     public override bool ExistsFile(Url url)
@@ -444,17 +444,17 @@ public sealed class ContentModelFileSystem(
 
     public override async Task<IMemoryFile?> ReadFileAsync(Url url)
     {
-        return await fileSystemService.ReadFileAsync(url);
+        return await fileSystemService.ReadFileAsync(url, CancellationToken.None);
     }
 
     public override async Task WriteFileAsync(Url url, MemoryStream inputStream)
     {
-        await fileSystemService.WriteFileAsync(url, inputStream);
+        await fileSystemService.WriteFileAsync(url, inputStream, CancellationToken.None);
     }
 
     public override async Task CreateFolderAsync(Url url)
     {
-        await fileSystemService.CreateFolderAsync(url);
+        await fileSystemService.CreateFolderAsync(url, CancellationToken.None);
     }
 
     public override Task RunTerminalCommandAsync(ITerminalModel terminalModel)
