@@ -180,6 +180,16 @@ public class MenuItem : PopUpWindow
             column = 1 - width;
         }
 
+        // Near the bottom of the screen the submenu moves up, so its bottom border stays on the last row. It never goes
+        // above the menu bar, and VisibleRowCount keeps it no taller than the screen below that row.
+        long screenHeight = GetRootControl().ViewSize.Height;
+        if (screenHeight > 0)
+        {
+            long parentTop = parentMenu.AbsolutePosition.Y;
+            long top = Math.Min(parentTop + row, screenHeight - ViewSize.Height);
+            row = Math.Max(1, top) - parentTop;
+        }
+
         return new Position(column, row);
     }
 
