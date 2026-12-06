@@ -21,11 +21,11 @@ public class TravelDialogTest
 
     private sealed record Harness(TravelDialog Dialog, Mock<ITravelService> Travel, Mock<IForecastService> Forecasts);
 
-    private static Harness Create(SavedPlace? home = null)
+    private static Harness Create(SavedPlace? home = null, bool imported = true)
     {
         var travel = new Mock<ITravelService>();
         travel.SetupGet(service => service.Feeds).Returns([Swiss]);
-        travel.Setup(service => service.IsImported(It.IsAny<TravelFeed>())).Returns(true);
+        travel.Setup(service => service.IsImported(It.IsAny<TravelFeed>())).Returns(imported);
         travel.Setup(service => service.NearbyStopsAsync(It.IsAny<double>(), It.IsAny<double>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([Station, Bern]);
         travel.Setup(service => service.FindStopsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -118,6 +118,34 @@ public class TravelDialogTest
 
         Assert.AreEqual(1, harness.Dialog.Departures.ListModel.ListItems.Count);
         StringAssert.Contains(harness.Dialog.RightTitle, "Zürich, Bahnhof");
+    }
+
+    [TestMethod]
+    public void TheSourcesListShowsEachTimetableAsDownloadedOrAvailable()
+    {
+        Harness downloaded = Create(imported: true);
+        Harness available = Create(imported: false);
+
+        Assert.AreEqual(1, downloaded.Dialog.Sources.ListModel.ListItems.Count);
+        StringAssert.Contains(downloaded.Dialog.Sources.ListModel.ListItems[0].Value, "downloaded");
+        StringAssert.Contains(downloaded.Dialog.Sources.ListModel.ListItems[0].Value, "Switzerland");
+        StringAssert.Contains(available.Dialog.Sources.ListModel.ListItems[0].Value, "available");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnImportMarksItsSourceDownloaded()
+    {
+        Harness harness = Create(imported: false);
+        harness.Travel.Setup(service => service.ImportAsync(Swiss, It.IsAny<CancellationToken>()))
+            .Callback(() => harness.Travel.Setup(service => service.IsImported(Swiss)).Returns(true))
+            .ReturnsAsync(new GtfsImportSummary(10, 2, 30, 300, DateTimeOffset.UnixEpoch));
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F8));
+        await harness.Dialog.RequestTask;
+        harness.Dialog.ApplyPendingForTest();
+
+        StringAssert.Contains(harness.Dialog.Sources.ListModel.ListItems[0].Value, "downloaded");
     }
 
     [TestMethod]

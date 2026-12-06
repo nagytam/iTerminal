@@ -12144,6 +12144,9 @@
   <data name="Translator.UnknownLanguage" xml:space="preserve">
     <value>langue inconnue</value>
   </data>
+  <data name="Travel.Available" xml:space="preserve">
+    <value>disponible</value>
+  </data>
   <data name="Travel.DepartureCount" xml:space="preserve">
     <value>{0} départs de {1}.</value>
   </data>
@@ -12152,6 +12155,9 @@
   </data>
   <data name="Travel.DeparturesFrom" xml:space="preserve">
     <value>Départs de {0}</value>
+  </data>
+  <data name="Travel.Downloaded" xml:space="preserve">
+    <value>téléchargé</value>
   </data>
   <data name="Travel.Downloading" xml:space="preserve">
     <value>Téléchargement de {0}…</value>
@@ -12239,6 +12245,9 @@
   </data>
   <data name="Travel.SearchingStop" xml:space="preserve">
     <value>Recherche d'arrêts nommés « {0} »…</value>
+  </data>
+  <data name="Travel.Sources" xml:space="preserve">
+    <value>Sources</value>
   </data>
   <data name="Travel.StopCount" xml:space="preserve">
     <value>{0} arrêts.</value>
