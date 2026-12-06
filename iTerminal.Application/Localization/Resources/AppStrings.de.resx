@@ -298,8 +298,56 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>Server nicht erreichbar</value>
   </data>
+  <data name="AiManager.Activate" xml:space="preserve">
+    <value>Aktivieren</value>
+  </data>
+  <data name="AiManager.ActivateFailed" xml:space="preserve">
+    <value>{0} konnte nicht aktiviert werden: {1}</value>
+  </data>
+  <data name="AiManager.Activated" xml:space="preserve">
+    <value>{0} ist jetzt das Modell des Chats.</value>
+  </data>
+  <data name="AiManager.Activating" xml:space="preserve">
+    <value>{0} wird aktiviert…</value>
+  </data>
+  <data name="AiManager.ActiveTag" xml:space="preserve">
+    <value>aktiv</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>Die letzte Anfrage läuft noch.</value>
+  </data>
+  <data name="AiManager.ConfirmDelete" xml:space="preserve">
+    <value>{0} von der Festplatte löschen? j/n</value>
+  </data>
+  <data name="AiManager.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="AiManager.DeleteCancelled" xml:space="preserve">
+    <value>Löschen abgebrochen.</value>
+  </data>
+  <data name="AiManager.DeleteFailed" xml:space="preserve">
+    <value>{0} konnte nicht gelöscht werden: {1}</value>
+  </data>
+  <data name="AiManager.Deleted" xml:space="preserve">
+    <value>{0} wurde gelöscht.</value>
+  </data>
+  <data name="AiManager.Deleting" xml:space="preserve">
+    <value>{0} wird gelöscht…</value>
+  </data>
+  <data name="AiManager.Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="AiManager.DownloadFailed" xml:space="preserve">
+    <value>{0} fehlgeschlagen: {1}</value>
+  </data>
+  <data name="AiManager.DownloadQuestion" xml:space="preserve">
+    <value>Herunterzuladendes Modell, z. B. llama3.2</value>
+  </data>
+  <data name="AiManager.Downloaded" xml:space="preserve">
+    <value>{0} wurde heruntergeladen.</value>
+  </data>
+  <data name="AiManager.Downloading" xml:space="preserve">
+    <value>{0} wird heruntergeladen…</value>
   </data>
   <data name="AiManager.Failed" xml:space="preserve">
     <value>{0} fehlgeschlagen: {1}</value>
@@ -320,10 +368,16 @@
     <value>Lokale Modelle</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
-    <value> Der Server hat keine Modelle. Eines laden mit: ollama pull &lt;name&gt;</value>
+    <value> Der Server hat keine Modelle. Laden Sie eines mit D herunter.</value>
+  </data>
+  <data name="AiManager.NoPrompt" xml:space="preserve">
+    <value>Hier kann kein Name abgefragt werden.</value>
+  </data>
+  <data name="AiManager.NoRemoteModels" xml:space="preserve">
+    <value>Der Endpunkt listet keine Modelle.</value>
   </data>
   <data name="AiManager.NoSources" xml:space="preserve">
-    <value> Keine Modellquelle eingerichtet. Ollama ist die Quelle, wenn AI:Provider Ollama ist.</value>
+    <value> Keine Modellquelle eingerichtet. Ollama wird immer aufgelistet; entfernte Endpunkte stammen aus AI:Sources.</value>
   </data>
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Kein Modell ausgewählt.</value>
@@ -342,6 +396,9 @@
   </data>
   <data name="AiManager.Refreshing" xml:space="preserve">
     <value>Wird aktualisiert…</value>
+  </data>
+  <data name="AiManager.RemoteOnly" xml:space="preserve">
+    <value>{0} ist eine entfernte Quelle: ihre Modelle werden hier nur aufgelistet und ausgewählt.</value>
   </data>
   <data name="AiManager.Running" xml:space="preserve">
     <value>läuft</value>
@@ -363,6 +420,12 @@
   </data>
   <data name="AiManager.Unloading" xml:space="preserve">
     <value>{0} wird entladen…</value>
+  </data>
+  <data name="AiManager.Working" xml:space="preserve">
+    <value>Arbeitet...</value>
+  </data>
+  <data name="AiModel.Active" xml:space="preserve">
+    <value>Aktiv</value>
   </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Schlüssel-Var.</value>
@@ -979,6 +1042,9 @@
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Das aktive Dateipanel über die gesamte Breite zeigen oder wieder beide Panels.</value>
   </data>
+  <data name="CmdDesc.4950957a" xml:space="preserve">
+    <value>Die KI-Modellquellen und ihre Modelle auflisten; ein Modell verwenden, herunterladen, löschen, laden oder entladen.</value>
+  </data>
   <data name="CmdDesc.4a29b669" xml:space="preserve">
     <value>Die Datei unter dem Cursor im anderen Panel in der Vorschau zeigen; erneut drücken, um die Vorschau zu schließen.</value>
   </data>
@@ -1320,9 +1386,6 @@
   </data>
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>Das Farbschema wählen.</value>
-  </data>
-  <data name="CmdDesc.e12a4890" xml:space="preserve">
-    <value>Die lokalen KI-Modellquellen und ihre Modelle auflisten sowie ein Modell laden oder entladen.</value>
   </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>Zeigt das Protokoll, das im Verlauf des Viewers vor diesem angezeigt wurde.</value>
@@ -3589,6 +3652,9 @@
   <data name="DialogHint.AccountSettings" xml:space="preserve">
     <value>Kontoeinstellungen</value>
   </data>
+  <data name="DialogHint.ActivateModel" xml:space="preserve">
+    <value>Dieses Modell verwenden</value>
+  </data>
   <data name="DialogHint.AddConnection" xml:space="preserve">
     <value>Eine Verbindung hinzufügen</value>
   </data>
@@ -3916,6 +3982,9 @@
   <data name="DialogHint.DeleteMessageAsks" xml:space="preserve">
     <value>Die Nachricht löschen (fragt vorher)</value>
   </data>
+  <data name="DialogHint.DeleteModel" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
   <data name="DialogHint.DeleteNothing" xml:space="preserve">
     <value>Nichts löschen</value>
   </data>
@@ -3960,6 +4029,9 @@
   </data>
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Die Warnung schließen</value>
+  </data>
+  <data name="DialogHint.DownloadModel" xml:space="preserve">
+    <value>Herunterladen</value>
   </data>
   <data name="DialogHint.DriveKindFilter" xml:space="preserve">
     <value>Nur eine Art Laufwerk zeigen, dann wieder alle</value>

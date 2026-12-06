@@ -1,9 +1,13 @@
 namespace iTerminal.Application.AI;
 
 /// <summary>
-/// A place local AI models come from, such as the Ollama server at an address: whether it answers, the models it
-/// holds and which of them are loaded into memory, and loading or unloading one. The AI manager lists every source
-/// that is configured; a source that does not answer is shown as not running, not as an error.
+/// A place AI models come from, such as the Ollama server at an address or a remote OpenAI-compatible endpoint: whether it
+/// answers, the models it holds and which of them are loaded into memory. The AI model dialog lists every source that is
+/// configured; a source that does not answer is shown as not running, not as an error.
+/// <para>
+/// Only a local source (<see cref="CanManageModels"/>) downloads, deletes, loads and unloads models. A remote source lists
+/// its models and can be selected; the other operations throw.
+/// </para>
 /// </summary>
 public interface IAiModelSource
 {
@@ -13,10 +17,25 @@ public interface IAiModelSource
     /// <summary>Where the source is, as shown to the person, e.g. <c>http://localhost:11434</c>.</summary>
     string Address { get; }
 
+    /// <summary>The OpenAI-compatible base URL the chat model is reached through when this source is selected.</summary>
+    string BaseUrl { get; }
+
+    /// <summary>The environment variable the source's key is in, empty when it needs none.</summary>
+    string ApiKeyEnvVar { get; }
+
+    /// <summary>True when iTerminal can download, delete, load and unload the source's models (a local Ollama server).</summary>
+    bool CanManageModels { get; }
+
     Task<AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken);
 
     /// <summary>The models the source holds. Throws when the source stops answering while they are read.</summary>
     Task<IReadOnlyList<AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Downloads a model into the source, reporting progress. Throws when the source cannot manage models or the download fails.</summary>
+    Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a model from the source's disk. Throws when the source cannot manage models.</summary>
+    Task DeleteModelAsync(string model, CancellationToken cancellationToken);
 
     /// <summary>Loads a model into memory, so the first question does not wait for it. Returns when it is loaded.</summary>
     Task LoadModelAsync(string model, CancellationToken cancellationToken);

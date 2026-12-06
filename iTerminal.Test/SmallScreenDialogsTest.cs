@@ -993,7 +993,7 @@ public class SmallScreenDialogsTest
 
         await app.PressAsync("Ctrl+F2");
 
-        await app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("Konfiguration")) && s.Lines.Any(l => l.Contains("Verfügbar")), "the German sections");
+        await app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("Aktiv")) && s.Lines.Any(l => l.Contains("Verfügbar")), "the German header rows");
     }
 
     [Timeout(120_000)]
