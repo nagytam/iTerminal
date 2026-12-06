@@ -15,7 +15,8 @@ namespace iTerminal.Widgets.Dialogs.Travel;
 /// <summary>
 /// Tools > Timetables: the next departures from a stop, found three ways. F5 takes the stops near the home place (the one
 /// Weather keeps); F6 searches a place and takes the stops near its first match; F7 searches a stop by name. Enter on a stop
-/// on the left shows its departures on the right. F8 downloads and imports the configured timetables.
+/// on the left shows its departures on the right. F8 downloads and imports the configured timetables. Above the panes, the
+/// Sources list shows every timetable catalog in effect, marked downloaded or available.
 ///
 /// <para>Nothing here waits on the disk or the network: each lookup runs on a background task and parks its outcome until
 /// the next idle pass applies it. Only the newest request may land, and closing cancels the one in flight.</para>
@@ -51,6 +52,9 @@ public class TravelDialog : SplitPaneDialog
         string? Title = null,
         string? Text = null,
         bool IsError = false);
+
+    /// <summary>One line of the Sources list: a timetable catalog and whether it has been downloaded and imported.</summary>
+    internal sealed record SourceRow(TravelFeed Feed, bool Downloaded);
 
     private sealed class StopListBox : ListBox<TravelStop>
     {
@@ -92,6 +96,8 @@ public class TravelDialog : SplitPaneDialog
     private readonly IForecastService _forecasts;
     private readonly TimeProvider _time;
     private readonly TextBox _query;
+    private readonly ConcurrentObservableCollection<SourceRow> _sourceItems = new();
+    private readonly ListBox<SourceRow> _sources;
     private readonly ConcurrentObservableCollection<TravelStop> _stopItems = new();
     private readonly ConcurrentObservableCollection<Departure> _departureItems = new();
     private readonly StopListBox _stops;
@@ -126,6 +132,17 @@ public class TravelDialog : SplitPaneDialog
             Label = UiText.Get("Travel.Search", "Search"),
             Placeholder = UiText.Get("Travel.SearchPlaceholder", "a place or a stop name, then Enter"),
         };
+        _sources = new ListBox<SourceRow>(new ListBoxModel<SourceRow>(_sourceItems), themeService)
+        {
+            EmptyText = UiText.Get("Travel.NoFeeds", "No timetable is configured. Add one in the Travel.Feeds setting."),
+        };
+        _sources.ListModel.TransformItem = (row, _) => new ListItem<SourceRow>(row)
+        {
+            Value = " " + (row.Downloaded
+                ? UiText.Get("Travel.Downloaded", "downloaded")
+                : UiText.Get("Travel.Available", "available")).PadRight(12) + row.Feed.Name,
+            IsEnabled = true,
+        };
         _stops = new StopListBox(new ListBoxModel<TravelStop>(_stopItems), themeService)
         {
             EmptyText = UiText.Get("Travel.EmptyStops", " Press F5 for the stops near home, F6 to search a place or F7 to search a stop."),
@@ -136,13 +153,23 @@ public class TravelDialog : SplitPaneDialog
         };
 
         AddControl(_query);
+        AddControl(_sources);
         AddControl(_stops);
         AddControl(_departures);
+        RefreshSources();
+    }
+
+    /// <summary>Reloads the Sources list from the feeds in effect and which of them are imported.</summary>
+    private void RefreshSources()
+    {
+        _sourceItems.ReplaceAll([.. _travel.Feeds.Select(feed => new SourceRow(feed, _travel.IsImported(feed)))]);
+        _sources.UpdateModel();
     }
 
     #region Test seams
 
     internal TextBox QueryBox => _query;
+    internal ListBox<SourceRow> Sources => _sources;
     internal ListBox<TravelStop> Stops => _stops;
     internal ListBox<Departure> Departures => _departures;
     internal string Status => _status;
@@ -195,12 +222,19 @@ public class TravelDialog : SplitPaneDialog
             _query.ViewSize = new Size(Math.Max(12, iw - 2), 1);
             _query.ScrollableModel.ViewSize = _query.ViewSize;
 
-            int paneHeight = Math.Max(1, ih - 5);
+            // The Sources list takes up to three rows under its header (row 3); the panes and their headers follow it.
+            int sourceRows = Math.Clamp(_sourceItems.Count, 1, 3);
+            _sources.Position = new Position(1, 4);
+            _sources.ViewSize = new Size(Math.Max(1, iw), sourceRows);
+            _sources.ScrollableModel.ViewSize = _sources.ViewSize;
+
+            int paneTop = 5 + sourceRows;
+            int paneHeight = Math.Max(1, ih - paneTop - 1);
             int leftWidth = Math.Clamp(iw / 2, Math.Min(20, iw), 60);
             int rightWidth = Math.Max(1, iw - leftWidth - 1);
-            _stops.Position = new Position(1, 4);
+            _stops.Position = new Position(1, paneTop);
             _stops.ViewSize = new Size(leftWidth, paneHeight);
-            _departures.Position = new Position(1 + leftWidth + 1, 4);
+            _departures.Position = new Position(1 + leftWidth + 1, paneTop);
             _departures.ViewSize = new Size(rightWidth, paneHeight);
         }
 
@@ -488,6 +522,7 @@ public class TravelDialog : SplitPaneDialog
                     : string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.DepartureCount", "{0} departures from {1}."), departures.Count, stop.Name), outcome.IsError);
                 break;
             default:
+                RefreshSources();
                 SetStatus(outcome.Text ?? string.Empty, outcome.IsError);
                 break;
         }
@@ -530,10 +565,14 @@ public class TravelDialog : SplitPaneDialog
         }
 
         WriteLine(buffer, ix, iy + 1, iw, string.Empty, colorScheme.Foreground, colorScheme.Background);
+        DrawSectionHeader(buffer, ix, iy + 2, iw, UiText.Get("Travel.Sources", "Sources"), _sources.IsFocused, colorScheme);
+
+        // The panes' headers sit on the row above each pane, which moves down with the Sources list.
+        int headerY = iy + 2 + (int)_sources.ViewSize.Height + 1;
         int leftWidth = (int)_stops.ViewSize.Width;
         int rightWidth = (int)_departures.ViewSize.Width;
-        DrawSectionHeader(buffer, ix, iy + 2, leftWidth, _leftTitle.Length > 0 ? _leftTitle : UiText.Get("Travel.Stops", "Stops"), _stops.IsFocused, colorScheme);
-        DrawSectionHeader(buffer, ix + leftWidth + 1, iy + 2, rightWidth, _rightTitle.Length > 0 ? _rightTitle : UiText.Get("Travel.Departures", "Departures"), _departures.IsFocused, colorScheme);
+        DrawSectionHeader(buffer, ix, headerY, leftWidth, _leftTitle.Length > 0 ? _leftTitle : UiText.Get("Travel.Stops", "Stops"), _stops.IsFocused, colorScheme);
+        DrawSectionHeader(buffer, ix + leftWidth + 1, headerY, rightWidth, _rightTitle.Length > 0 ? _rightTitle : UiText.Get("Travel.Departures", "Departures"), _departures.IsFocused, colorScheme);
 
         DrawStatusAndHints(buffer, ix, iy + ih - 1, iw, _status, _statusIsError ? colorScheme.Error : colorScheme.Foreground, KeyHints, colorScheme);
     }
