@@ -76,7 +76,6 @@ public class ToolsMenuItem : MenuItem
         AddMenuItem(new MenuItem("Network Manager\tCtrl+F5",   new NetworkManagerDialogCommand(networkManagerDialog), [], themeService));
         AddMenuItem(new MenuItem("iPhone Browser\tAlt+F11",      new IPhoneBrowserDialogCommand(iPhoneBrowserDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
-        AddMenuItem(new MenuItem("Theme Manager\tAlt+F6",      new ThemeManagerDialogCommand(themeManagerDialog), [], themeService));
         AddMenuItem(new MenuItem("Settings\tShift+F8",         new SettingsDialogCommand(settingsDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
         AddMenuItem(new MenuItem("Task Manager\tF9",           new TaskManagerDialogCommand(taskManagerDialog), [], themeService));
@@ -165,12 +164,14 @@ public class ToolsMenuItem : MenuItem
         List<MenuItem> submenus = [];
         foreach ((string key, List<iConsole.Commands.ICommand> group) in groups)
         {
-            if (group.Count == 0)
+            List<MenuItem> entries = [];
+            // The theme chooser leads the System submenu. Its label keeps the "Theme Manager" wording the menu has
+            // always shown, so the Menu.ThemeManager translations still apply.
+            if (key == "sys")
             {
-                continue;
+                entries.Add(new MenuItem("Theme Manager\tAlt+F6", new ThemeManagerDialogCommand(themeManagerDialog), [], themeService));
             }
 
-            List<MenuItem> entries = [];
             foreach (iConsole.Commands.ICommand command in group)
             {
                 string label = string.IsNullOrEmpty(command.KeyDisplayText)
@@ -178,6 +179,12 @@ public class ToolsMenuItem : MenuItem
                     : $"{command.Title}\t{command.KeyDisplayText}";
                 entries.Add(new MenuItem(label, command, [], themeService));
             }
+
+            if (entries.Count == 0)
+            {
+                continue;
+            }
+
             submenus.Add(new MenuItem(groupTitles[key], null, entries, themeService));
         }
 

@@ -157,6 +157,30 @@ public class MenuItem : PopUpWindow
         {
             Position = new Position(menuBar.GetDropDownColumn(this, width), 1);
         }
+        else if (Parent is MenuItem parentMenu and not MenuBar)
+        {
+            Position = SubmenuPosition(parentMenu, width);
+        }
+    }
+
+    /// <summary>
+    /// Where a submenu opens: beside the entry it hangs from, with its first entry level with that entry, so it
+    /// never covers the top of the drop-down it belongs to. It opens on the left when the right has no room.
+    /// </summary>
+    private Position SubmenuPosition(MenuItem parentMenu, long width)
+    {
+        // The parent's entry rows start one row under its top border, and the submenu's top border sits one row above its first entry.
+        long entryIndex = parentMenu.MenuItems.AsSnapshot().ToList().FindIndex(m => ReferenceEquals(m, this));
+        long row = Math.Max(0, entryIndex - parentMenu._firstVisibleEntry);
+
+        long column = parentMenu.ViewSize.Width - 1;
+        long screenWidth = GetRootControl().ViewSize.Width;
+        if (screenWidth > 0 && parentMenu.AbsolutePosition.X + column + width > screenWidth)
+        {
+            column = 1 - width;
+        }
+
+        return new Position(column, row);
     }
 
     /// <summary>First entry drawn when the drop-down is taller than the screen allows.</summary>
