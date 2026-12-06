@@ -3690,6 +3690,9 @@
   <data name="Dialog.ThemeManager" xml:space="preserve">
     <value>Theme manager</value>
   </data>
+  <data name="Dialog.Travel" xml:space="preserve">
+    <value>Timetables</value>
+  </data>
   <data name="Dialog.UnitConverter" xml:space="preserve">
     <value>Unit Converter</value>
   </data>
@@ -12350,6 +12353,117 @@
   </data>
   <data name="Translator.UnknownLanguage" xml:space="preserve">
     <value>unknown language</value>
+  </data>
+  <data name="Travel.DepartureCount" xml:space="preserve">
+    <value>{0} departures from {1}.</value>
+  </data>
+  <data name="Travel.Departures" xml:space="preserve">
+    <value>Departures</value>
+  </data>
+  <data name="Travel.DeparturesFrom" xml:space="preserve">
+    <value>Departures from {0}</value>
+  </data>
+  <data name="Travel.Downloading" xml:space="preserve">
+    <value>Downloading {0}…</value>
+  </data>
+  <data name="Travel.EmptyDepartures" xml:space="preserve">
+    <value> Press Enter on a stop to see its departures.</value>
+  </data>
+  <data name="Travel.EmptyStops" xml:space="preserve">
+    <value> Press F5 for the stops near home, F6 to search a place or F7 to search a stop.</value>
+  </data>
+  <data name="Travel.Failed" xml:space="preserve">
+    <value>The lookup failed: {0}</value>
+  </data>
+  <data name="Travel.HintEnter" xml:space="preserve">
+    <value>Search, or show the departures of the stop under the cursor</value>
+  </data>
+  <data name="Travel.HintHome" xml:space="preserve">
+    <value>The stops near the home place</value>
+  </data>
+  <data name="Travel.HintPlace" xml:space="preserve">
+    <value>Search a place, then the stops near it</value>
+  </data>
+  <data name="Travel.HintStop" xml:space="preserve">
+    <value>Search a stop by name</value>
+  </data>
+  <data name="Travel.HintUpdate" xml:space="preserve">
+    <value>Download and import the timetables</value>
+  </data>
+  <data name="Travel.Hints" xml:space="preserve">
+    <value>F5:home  F6:place  F7:stop  Enter:search/departures  F8:update  Esc:close</value>
+  </data>
+  <data name="Travel.ImportFailed" xml:space="preserve">
+    <value>{0} could not be imported: {1}</value>
+  </data>
+  <data name="Travel.Imported" xml:space="preserve">
+    <value>{0}: {1} stops, {2} trips imported.</value>
+  </data>
+  <data name="Travel.Minutes" xml:space="preserve">
+    <value>in {0} min</value>
+  </data>
+  <data name="Travel.NearPlace" xml:space="preserve">
+    <value>Stops near {0}</value>
+  </data>
+  <data name="Travel.NoDepartures" xml:space="preserve">
+    <value>No departure from {0} in the next day.</value>
+  </data>
+  <data name="Travel.NoFeeds" xml:space="preserve">
+    <value>No timetable is configured. Add one in the Travel.Feeds setting.</value>
+  </data>
+  <data name="Travel.NoHome" xml:space="preserve">
+    <value>No home place is set. Save a place in Weather and press h on it to make it home.</value>
+  </data>
+  <data name="Travel.NoPlace" xml:space="preserve">
+    <value>No place matches "{0}".</value>
+  </data>
+  <data name="Travel.NoStopNamed" xml:space="preserve">
+    <value>No stop matches "{0}".</value>
+  </data>
+  <data name="Travel.NoTimetable" xml:space="preserve">
+    <value>No timetable is imported yet. Press F8 to download {0}.</value>
+  </data>
+  <data name="Travel.NothingNear" xml:space="preserve">
+    <value>No stop found near {0}.</value>
+  </data>
+  <data name="Travel.NothingNearHome" xml:space="preserve">
+    <value>No stop found near the home place.</value>
+  </data>
+  <data name="Travel.Now" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="Travel.Reading" xml:space="preserve">
+    <value>Reading the departures from {0}…</value>
+  </data>
+  <data name="Travel.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Travel.SearchPlaceholder" xml:space="preserve">
+    <value>a place or a stop name, then Enter</value>
+  </data>
+  <data name="Travel.Searching" xml:space="preserve">
+    <value>Looking up {0}…</value>
+  </data>
+  <data name="Travel.SearchingNear" xml:space="preserve">
+    <value>Looking for stops near {0}…</value>
+  </data>
+  <data name="Travel.SearchingStop" xml:space="preserve">
+    <value>Looking for stops named "{0}"…</value>
+  </data>
+  <data name="Travel.StopCount" xml:space="preserve">
+    <value>{0} stops.</value>
+  </data>
+  <data name="Travel.Stops" xml:space="preserve">
+    <value>Stops</value>
+  </data>
+  <data name="Travel.StopsNamed" xml:space="preserve">
+    <value>Stops named "{0}"</value>
+  </data>
+  <data name="Travel.TypePlace" xml:space="preserve">
+    <value>Type a place and press Enter.</value>
+  </data>
+  <data name="Travel.TypeStop" xml:space="preserve">
+    <value>Type a stop name and press Enter.</value>
   </data>
   <data name="Undo.RenameBatchPartial" xml:space="preserve">
     <value>Put back {0} of {1} entries. The rest were not put back: the new name is gone or the old name is taken again.</value>

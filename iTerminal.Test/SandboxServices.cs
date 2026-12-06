@@ -1046,6 +1046,15 @@ public static class SandboxServices
     }
 
     /// <summary>
+    /// The timetable download: refused, so the Travel dialog reports that the timetable could not be imported and no run reaches the network.
+    /// </summary>
+    public sealed class TravelDownloader : Widgets.Services.Travel.IGtfsDownloader
+    {
+        public Task DownloadAsync(string source, string destination, CancellationToken cancellationToken = default) =>
+            Task.FromException(new InvalidOperationException("timetable downloads are off in the test sandbox"));
+    }
+
+    /// <summary>
     /// The weather forecast and place search: one place, Budapest, with a fixed day, so the dialog's views are the same in every run. The header's 'updated' time is the moment of the fetch, as in the real app, so it differs from run to run.
     /// The forecast starts at 10:00 on 18 November 2026 and rains at 15:00.
     /// </summary>

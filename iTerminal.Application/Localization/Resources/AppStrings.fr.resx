@@ -3544,6 +3544,9 @@
   <data name="Dialog.ThemeManager" xml:space="preserve">
     <value>Gestionnaire de thèmes</value>
   </data>
+  <data name="Dialog.Travel" xml:space="preserve">
+    <value>Horaires</value>
+  </data>
   <data name="Dialog.UnitConverter" xml:space="preserve">
     <value>Convertisseur d'unités</value>
   </data>
@@ -12140,6 +12143,117 @@
   </data>
   <data name="Translator.UnknownLanguage" xml:space="preserve">
     <value>langue inconnue</value>
+  </data>
+  <data name="Travel.DepartureCount" xml:space="preserve">
+    <value>{0} départs de {1}.</value>
+  </data>
+  <data name="Travel.Departures" xml:space="preserve">
+    <value>Départs</value>
+  </data>
+  <data name="Travel.DeparturesFrom" xml:space="preserve">
+    <value>Départs de {0}</value>
+  </data>
+  <data name="Travel.Downloading" xml:space="preserve">
+    <value>Téléchargement de {0}…</value>
+  </data>
+  <data name="Travel.EmptyDepartures" xml:space="preserve">
+    <value> Entrée sur un arrêt affiche ses départs.</value>
+  </data>
+  <data name="Travel.EmptyStops" xml:space="preserve">
+    <value> F5 : les arrêts près du domicile, F6 : chercher un lieu, F7 : chercher un arrêt.</value>
+  </data>
+  <data name="Travel.Failed" xml:space="preserve">
+    <value>La recherche a échoué : {0}</value>
+  </data>
+  <data name="Travel.HintEnter" xml:space="preserve">
+    <value>Chercher, ou afficher les départs de l'arrêt sous le curseur</value>
+  </data>
+  <data name="Travel.HintHome" xml:space="preserve">
+    <value>Les arrêts près du domicile</value>
+  </data>
+  <data name="Travel.HintPlace" xml:space="preserve">
+    <value>Chercher un lieu, puis les arrêts proches</value>
+  </data>
+  <data name="Travel.HintStop" xml:space="preserve">
+    <value>Chercher un arrêt par son nom</value>
+  </data>
+  <data name="Travel.HintUpdate" xml:space="preserve">
+    <value>Télécharger et importer les horaires</value>
+  </data>
+  <data name="Travel.Hints" xml:space="preserve">
+    <value>F5:domicile  F6:lieu  F7:arrêt  Entrée:chercher/départs  F8:mettre à jour  Échap:fermer</value>
+  </data>
+  <data name="Travel.ImportFailed" xml:space="preserve">
+    <value>{0} n'a pas pu être importé : {1}</value>
+  </data>
+  <data name="Travel.Imported" xml:space="preserve">
+    <value>{0} : {1} arrêts, {2} courses importés.</value>
+  </data>
+  <data name="Travel.Minutes" xml:space="preserve">
+    <value>dans {0} min</value>
+  </data>
+  <data name="Travel.NearPlace" xml:space="preserve">
+    <value>Arrêts près de {0}</value>
+  </data>
+  <data name="Travel.NoDepartures" xml:space="preserve">
+    <value>Aucun départ de {0} dans les 24 heures.</value>
+  </data>
+  <data name="Travel.NoFeeds" xml:space="preserve">
+    <value>Aucun horaire n'est configuré. Ajoutez-en un dans le paramètre Travel.Feeds.</value>
+  </data>
+  <data name="Travel.NoHome" xml:space="preserve">
+    <value>Aucun domicile défini. Enregistrez un lieu dans Météo et appuyez sur h dessus pour en faire le domicile.</value>
+  </data>
+  <data name="Travel.NoPlace" xml:space="preserve">
+    <value>Aucun lieu ne correspond à « {0} ».</value>
+  </data>
+  <data name="Travel.NoStopNamed" xml:space="preserve">
+    <value>Aucun arrêt ne correspond à « {0} ».</value>
+  </data>
+  <data name="Travel.NoTimetable" xml:space="preserve">
+    <value>Aucun horaire importé. Appuyez sur F8 pour télécharger {0}.</value>
+  </data>
+  <data name="Travel.NothingNear" xml:space="preserve">
+    <value>Aucun arrêt trouvé près de {0}.</value>
+  </data>
+  <data name="Travel.NothingNearHome" xml:space="preserve">
+    <value>Aucun arrêt trouvé près du domicile.</value>
+  </data>
+  <data name="Travel.Now" xml:space="preserve">
+    <value>maintenant</value>
+  </data>
+  <data name="Travel.Reading" xml:space="preserve">
+    <value>Lecture des départs de {0}…</value>
+  </data>
+  <data name="Travel.Search" xml:space="preserve">
+    <value>Recherche</value>
+  </data>
+  <data name="Travel.SearchPlaceholder" xml:space="preserve">
+    <value>un lieu ou le nom d'un arrêt, puis Entrée</value>
+  </data>
+  <data name="Travel.Searching" xml:space="preserve">
+    <value>Recherche de {0}…</value>
+  </data>
+  <data name="Travel.SearchingNear" xml:space="preserve">
+    <value>Recherche d'arrêts près de {0}…</value>
+  </data>
+  <data name="Travel.SearchingStop" xml:space="preserve">
+    <value>Recherche d'arrêts nommés « {0} »…</value>
+  </data>
+  <data name="Travel.StopCount" xml:space="preserve">
+    <value>{0} arrêts.</value>
+  </data>
+  <data name="Travel.Stops" xml:space="preserve">
+    <value>Arrêts</value>
+  </data>
+  <data name="Travel.StopsNamed" xml:space="preserve">
+    <value>Arrêts nommés « {0} »</value>
+  </data>
+  <data name="Travel.TypePlace" xml:space="preserve">
+    <value>Saisissez un lieu et appuyez sur Entrée.</value>
+  </data>
+  <data name="Travel.TypeStop" xml:space="preserve">
+    <value>Saisissez un nom d'arrêt et appuyez sur Entrée.</value>
   </data>
   <data name="Undo.RenameBatchPartial" xml:space="preserve">
     <value>{0} éléments sur {1} remis en place. Les autres ne l'ont pas été : le nouveau nom n'existe plus ou l'ancien nom est de nouveau pris.</value>
