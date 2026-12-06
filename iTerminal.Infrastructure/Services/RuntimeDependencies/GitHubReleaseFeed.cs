@@ -29,9 +29,28 @@ public sealed class GitHubReleaseFeed(HttpClient httpClient, string apiAddress =
     }
 
     /// <summary>The release tagged <c>v{version}</c>, with its assets.</summary>
-    public async Task<GitHubRelease> GetReleaseAsync(string repository, string version, CancellationToken cancellationToken)
+    public Task<GitHubRelease> GetReleaseAsync(string repository, string version, CancellationToken cancellationToken) =>
+        GetReleaseByTagAsync(repository, $"v{version}", cancellationToken);
+
+    /// <summary>
+    /// Every tag of <paramref name="repository"/> among the most recent releases that <paramref name="accept"/> takes, pre-releases
+    /// included, as published. For a project whose builds are all marked pre-release (llama.cpp), where the stable-only list
+    /// of <see cref="ListVersionsAsync"/> is empty.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> ListReleaseTagsAsync(string repository, Func<string, bool> accept, CancellationToken cancellationToken)
     {
-        using JsonDocument document = await GetJsonAsync($"{apiAddress}repos/{repository}/releases/tags/v{version}", cancellationToken);
+        using JsonDocument document = await GetJsonAsync($"{apiAddress}repos/{repository}/releases?per_page=100", cancellationToken);
+        return document.RootElement.EnumerateArray()
+            .Where(release => !release.GetProperty("draft").GetBoolean())
+            .Select(release => release.GetProperty("tag_name").GetString() ?? string.Empty)
+            .Where(accept)
+            .ToList();
+    }
+
+    /// <summary>The release with the exact tag <paramref name="tag"/>, with its assets.</summary>
+    public async Task<GitHubRelease> GetReleaseByTagAsync(string repository, string tag, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await GetJsonAsync($"{apiAddress}repos/{repository}/releases/tags/{Uri.EscapeDataString(tag)}", cancellationToken);
         IReadOnlyList<GitHubAsset> assets = document.RootElement.GetProperty("assets").EnumerateArray()
             .Select(asset => new GitHubAsset(
                 asset.GetProperty("name").GetString() ?? string.Empty,
@@ -39,7 +58,7 @@ public sealed class GitHubReleaseFeed(HttpClient httpClient, string apiAddress =
                 asset.GetProperty("size").GetInt64(),
                 asset.TryGetProperty("digest", out JsonElement digest) ? ParseSha256(digest.GetString()) : null))
             .ToList();
-        return new GitHubRelease($"v{version}", assets);
+        return new GitHubRelease(tag, assets);
     }
 
     /// <summary>

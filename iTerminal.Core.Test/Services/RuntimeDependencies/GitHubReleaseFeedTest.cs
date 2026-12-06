@@ -121,6 +121,42 @@ public class GitHubReleaseFeedTest
             feed.DownloadAsync(asset, Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.zip"), null, CancellationToken.None));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ListReleaseTags_KeepsPreReleasesThatTheFilterTakes()
+    {
+        const string releases = """
+            [
+              { "tag_name": "b13030", "draft": false, "prerelease": true, "assets": [] },
+              { "tag_name": "v1.0.0", "draft": false, "prerelease": false, "assets": [] },
+              { "tag_name": "b13029", "draft": false, "prerelease": true, "assets": [] },
+              { "tag_name": "b13028", "draft": true, "prerelease": true, "assets": [] }
+            ]
+            """;
+        var feed = new GitHubReleaseFeed(new HttpClient(new StubHandler(_ => Json(releases))), Api);
+
+        IReadOnlyList<string> tags = await feed.ListReleaseTagsAsync("ggml-org/llama.cpp", tag => tag.StartsWith('b'), CancellationToken.None);
+
+        CollectionAssert.AreEqual(new[] { "b13030", "b13029" }, tags.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task GetReleaseByTag_AsksForTheExactTag()
+    {
+        string? path = null;
+        var feed = new GitHubReleaseFeed(new HttpClient(new StubHandler(request =>
+        {
+            path = request.RequestUri!.AbsolutePath;
+            return Json("""{ "tag_name": "b13030", "assets": [] }""");
+        })), Api);
+
+        GitHubRelease release = await feed.GetReleaseByTagAsync("ggml-org/llama.cpp", "b13030", CancellationToken.None);
+
+        Assert.AreEqual("/repos/ggml-org/llama.cpp/releases/tags/b13030", path);
+        Assert.AreEqual("b13030", release.Tag);
+    }
+
     private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(body, Encoding.UTF8, "application/json"),

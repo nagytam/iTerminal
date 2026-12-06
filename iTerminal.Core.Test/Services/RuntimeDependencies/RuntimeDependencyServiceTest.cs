@@ -128,6 +128,19 @@ public class RuntimeDependencyServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ADependencyThatIsNotWantedYetIsListedButNotOfferedAtStartup()
+    {
+        var dependency = new FakeRuntimeDependency("1.63.0") { Published = ["1.63.0"], OfferAtStartup = false };
+        var service = NewService(new SettingsService(), dependency);
+
+        await service.CheckAsync(CancellationToken.None);
+
+        Assert.AreEqual(RuntimeDependencyState.Missing, service.Statuses.Single().State);
+        Assert.IsFalse(service.ShouldOfferAtStartup);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AMissingDependencyIsInstalledAtTheNewestVersionOnItsLine()
     {
         var dependency = new FakeRuntimeDependency("1.63.0") { Published = ["1.63.0", "1.63.4", "1.64.0"] };
