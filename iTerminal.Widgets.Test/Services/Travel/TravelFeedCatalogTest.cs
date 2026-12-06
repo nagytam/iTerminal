@@ -2,20 +2,32 @@ using iTerminal.Widgets.Services.Travel;
 
 namespace iTerminal.Widgets.Test.Services.Travel;
 
-/// <summary>The timetables in effect: Switzerland built in, other countries from the Travel.Feeds setting.</summary>
+/// <summary>The timetables in effect: Switzerland and Hungary built in, other countries from the Travel.Feeds setting.</summary>
 [TestClass]
 public class TravelFeedCatalogTest
 {
     [TestMethod]
-    public void SwitzerlandIsBuiltInAndAUserFeedIsAddedAfterIt()
+    public void SwitzerlandAndHungaryAreBuiltInAndAUserFeedIsAddedAfterThem()
     {
         var settings = new GtfsImporterTest.MemorySettings();
-        settings.Set(TravelFeedCatalog.FeedsKey, """[{"id":"hu-bkk","country":"hu","name":"Budapest","source":"https://example.org/gtfs.zip"}]""");
+        settings.Set(TravelFeedCatalog.FeedsKey, """[{"id":"at-wien","country":"at","name":"Wien","source":"https://example.org/gtfs.zip"}]""");
 
         IReadOnlyList<TravelFeed> feeds = TravelFeedCatalog.Load(settings);
 
-        CollectionAssert.AreEqual(new[] { "ch", "hu-bkk" }, feeds.Select(feed => feed.Id).ToArray());
-        Assert.AreEqual("HU", feeds[1].Country, "the country code is kept upper-case");
+        CollectionAssert.AreEqual(new[] { "ch", "hu", "at-wien" }, feeds.Select(feed => feed.Id).ToArray());
+        Assert.AreEqual("AT", feeds[2].Country, "the country code is kept upper-case");
+    }
+
+    [TestMethod]
+    public void TheBuiltInFeedsHaveValidIdsAndWebSources()
+    {
+        foreach (TravelFeed feed in TravelFeedCatalog.BuiltIn)
+        {
+            Assert.IsTrue(TravelFeedCatalog.IsValidId(feed.Id), feed.Id);
+            Assert.IsTrue(Uri.TryCreate(feed.Source, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps, feed.Source);
+        }
+
+        Assert.AreEqual("HU", TravelFeedCatalog.BuiltIn.Single(feed => feed.Id == "hu").Country);
     }
 
     [TestMethod]
@@ -26,7 +38,7 @@ public class TravelFeedCatalogTest
 
         IReadOnlyList<TravelFeed> feeds = TravelFeedCatalog.Load(settings);
 
-        Assert.AreEqual(1, feeds.Count);
+        CollectionAssert.AreEqual(new[] { "ch", "hu" }, feeds.Select(feed => feed.Id).ToArray(), "the replaced feed keeps its place");
         Assert.AreEqual(@"C:\feeds\ch.zip", feeds[0].Source);
     }
 
