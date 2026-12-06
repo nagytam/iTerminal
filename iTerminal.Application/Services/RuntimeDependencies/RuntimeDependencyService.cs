@@ -238,6 +238,7 @@ public sealed class RuntimeDependencyService : IRuntimeDependencyService
     private bool IsOffered(RuntimeDependencyStatus status) =>
         status.State != RuntimeDependencyState.Installed
         && status.TargetVersion is not null
+        && _dependencies.FirstOrDefault(dependency => dependency.Id == status.Id) is not { OfferAtStartup: false }
         && (IsPermanentlySkipped(status.Id) || _settings.Get(SkippedSettingPrefix + status.Id) != status.TargetVersion);
 
     private void Rebuild()

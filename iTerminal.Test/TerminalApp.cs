@@ -36,7 +36,7 @@ namespace iTerminal.Test;
 /// </summary>
 public sealed class TerminalApp : IAsyncDisposable
 {
-    private static readonly Type[] OmittedJobs = [typeof(WeatherJob), typeof(OnlineQuoteJob), typeof(InternetConnectivityJob), typeof(FolderIndexJob), typeof(RuntimeDependencyCheckJob), typeof(UpdateCheckJob), typeof(OllamaServerJob)];
+    private static readonly Type[] OmittedJobs = [typeof(WeatherJob), typeof(OnlineQuoteJob), typeof(InternetConnectivityJob), typeof(FolderIndexJob), typeof(RuntimeDependencyCheckJob), typeof(UpdateCheckJob), typeof(OllamaServerJob), typeof(iTerminal.Presentation.Jobs.LlamaCppServerJob)];
 
     /// <summary>How long a test may run (<c>[Timeout]</c> is 120 s): an app older than this belongs to a test that was abandoned.</summary>
     private static readonly TimeSpan LeakAge = TimeSpan.FromSeconds(150);
@@ -225,6 +225,21 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddSingleton<INetworkDiscoveryService, SandboxServices.NetworkDiscovery>();
                 services.AddSingleton<iTerminal.Application.Services.PackageManager.IPackageManagerService, SandboxServices.PackageManager>();
                 services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService, SandboxServices.Dependencies>();
+                // llama.cpp: no server is started, no build is downloaded, and no model is fetched (see SandboxServices).
+                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+                    .RemoveAll<iTerminal.Application.AI.ILlamaCppServer>(services);
+                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+                    .RemoveAll<iTerminal.Application.Services.RuntimeDependencies.ILlamaCppRuntimeDependency>(services);
+                // The real model source is taken out: it would download and delete files. The sandbox source has the same name.
+                foreach (ServiceDescriptor descriptor in services
+                    .Where(d => d.ServiceType == typeof(iTerminal.Application.AI.IAiModelSource) && d.ImplementationType == typeof(iTerminal.Infrastructure.AI.LlamaCppModelSource))
+                    .ToList())
+                {
+                    services.Remove(descriptor);
+                }
+                services.AddSingleton<iTerminal.Application.AI.IAiModelSource, SandboxServices.LlamaCppModels>();
+                services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer, SandboxServices.LlamaCppServer>();
+                services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.ILlamaCppRuntimeDependency, SandboxServices.LlamaCppRuntime>();
                 services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, SandboxServices.Sdks>();
                 services.AddSingleton<Widgets.Services.Stocks.IStockQuoteProvider, SandboxServices.StockQuotes>();
                 // Evidence entries are time-stamped by no authority: no request leaves the sandbox.

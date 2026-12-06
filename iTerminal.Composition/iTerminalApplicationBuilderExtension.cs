@@ -724,6 +724,22 @@ public static class iTerminalApplicationBuilderExtension
             services.AddSingleton<IJob, OllamaServerJob>();
         }
 
+        // llama.cpp, the server for the llama.cpp models in the AI model dialog. Registered on every provider and on every platform
+        // but macOS (no build of this version is carried for it). Offered at start-up only while a llama.cpp model is wanted.
+        if (!OperatingSystem.IsMacOS())
+        {
+            string llamaModels = Path.Combine(runtimesDirectory, "llamacpp", "models");
+            services.AddSingleton(_ => new iTerminal.Infrastructure.AI.LlamaCppServer(new Uri(ai.LlamaCppBaseUrl)));
+            services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer>(sp => sp.GetRequiredService<iTerminal.Infrastructure.AI.LlamaCppServer>());
+            services.AddSingleton<ILlamaCppRuntimeDependency>(sp => new iTerminal.Infrastructure.Services.RuntimeDependencies.LlamaCppRuntimeDependency(
+                Path.Combine(runtimesDirectory, "llamacpp"),
+                () => IsActiveLlamaCpp(sp) || iTerminal.Infrastructure.AI.LlamaCppModelCatalog.Models.Any(model => File.Exists(Path.Combine(llamaModels, model.FileName)))));
+            services.AddSingleton<IRuntimeDependency>(sp => sp.GetRequiredService<ILlamaCppRuntimeDependency>());
+            // Registered by its type, so the end-to-end host can take this one out and put its sandbox source in its place.
+            services.AddSingleton<iTerminal.Application.AI.IAiModelSource, iTerminal.Infrastructure.AI.LlamaCppModelSource>();
+            services.AddSingleton<IJob, iTerminal.Presentation.Jobs.LlamaCppServerJob>();
+        }
+
         // The Whisper speech model for voice input in the AI bar. The engine ships with the application; the model is
         // offered at start-up like Ollama until it is installed or skipped.
         services.AddSingleton(_ => new WhisperRuntimeDependency(Path.Combine(runtimesDirectory, "whisper")));
@@ -786,6 +802,17 @@ public static class iTerminalApplicationBuilderExtension
         }
 
         return apiKey;
+    }
+
+    /// <summary>
+    /// Whether the active choice is the local llama.cpp server: its source name and its base URL together, as the start-up job
+    /// tests them, so a remote endpoint that is only called llama.cpp does not count.
+    /// </summary>
+    private static bool IsActiveLlamaCpp(IServiceProvider sp)
+    {
+        iTerminal.Application.AI.AiModelChoice active = sp.GetRequiredService<IAiModelSelection>().Active;
+        return active.SourceName == iTerminal.Application.AI.LlamaCppSource.Name
+            && active.BaseUrl == sp.GetRequiredService<iTerminal.Application.AI.ILlamaCppServer>().BaseUrl;
     }
 
     /// <summary>

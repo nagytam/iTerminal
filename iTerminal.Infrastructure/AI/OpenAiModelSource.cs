@@ -20,6 +20,8 @@ public sealed class OpenAiModelSource(string name, string baseUrl, string apiKey
 
     public string Address => BaseUrl;
 
+    public AiProvider Provider => AiProvider.OpenAI;
+
     public bool CanManageModels => false;
 
     public IReadOnlyList<string> SuggestedModels => [];

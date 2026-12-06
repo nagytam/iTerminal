@@ -43,6 +43,12 @@ public class AiOptions
     public string LocalBaseUrl { get; set; } = "http://localhost:11434/v1/";
 
     /// <summary>
+    /// The llama.cpp server (router mode) the llama.cpp models are chatted through. Started by iTerminal only for a loopback
+    /// address, and only while a llama.cpp model is the active one; a server that already answers there is used as it is.
+    /// </summary>
+    public string LlamaCppBaseUrl { get; set; } = "http://127.0.0.1:9931/v1/";
+
+    /// <summary>
     /// Remote OpenAI-compatible endpoints listed as model sources in the AI model dialog. They can be selected as the chat
     /// model's endpoint; their models are not downloaded, deleted or loaded here.
     /// </summary>

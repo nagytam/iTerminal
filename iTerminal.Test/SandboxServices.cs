@@ -1098,6 +1098,127 @@ public static class SandboxServices
     }
 
     /// <summary>
+    /// The llama.cpp server: never started and never reached. No router answers, so the dialog's gates keep a llama.cpp model
+    /// from being downloaded, loaded or deleted, and no test starts a process or opens the port.
+    /// </summary>
+    public sealed class LlamaCppServer : iTerminal.Application.AI.ILlamaCppServer
+    {
+        public string Address => "http://127.0.0.1:9931";
+
+        public string BaseUrl => "http://127.0.0.1:9931/v1/";
+
+        public bool IsLocal => false;
+
+        public bool StartedByUs => false;
+
+        public bool InUse => false;
+
+        public IDisposable Use() => new NoLease();
+
+        private sealed class NoLease : IDisposable
+        {
+            public void Dispose()
+            {
+            }
+        }
+
+        public Task<IReadOnlyList<iTerminal.Application.AI.LlamaCppRouterModel>?> GetModelsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.AI.LlamaCppRouterModel>?>(null);
+
+        public Task<bool> EnsureRunningAsync(string binaryPath, string modelsDirectory, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not start llama.cpp.");
+
+        public Task LoadAsync(string model, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not load llama.cpp models.");
+
+        public Task UnloadAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public void Stop()
+        {
+        }
+
+        public bool StopIfIdle() => true;
+
+        public Task RestartIfStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The llama.cpp runtime: nothing is installed and nothing is downloaded or offered. Its models folder is one that
+    /// does not exist, so the model source lists nothing.
+    /// </summary>
+    public sealed class LlamaCppRuntime : iTerminal.Application.Services.RuntimeDependencies.ILlamaCppRuntimeDependency
+    {
+        public string Id => "llamacpp";
+
+        public string Name => "llama.cpp";
+
+        public string Purpose => "Local server for the llama.cpp models";
+
+        public string ExpectedVersion => "0.0.0";
+
+        public string ModelsDirectory { get; } = Path.Combine(Path.GetTempPath(), "iTerminal-sandbox", "llamacpp", "models");
+
+        public bool IsCompatible(Version version) => false;
+
+        public bool OfferAtStartup => false;
+
+        public string? InstalledVersion() => null;
+
+        public string? BinaryPath() => null;
+
+        public Task<IReadOnlyList<string>> ListVersionsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>([]);
+
+        public Task InstallAsync(string version, IProgress<string> progress, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not install llama.cpp.");
+
+        public void Activate()
+        {
+        }
+
+        public void Invalidate()
+        {
+        }
+    }
+
+    /// <summary>
+    /// The llama.cpp model source: the same name and provider as the real one, with no model listed, nothing downloaded and
+    /// nothing deleted. It is never reachable, so the dialog offers no action on it.
+    /// </summary>
+    public sealed class LlamaCppModels : iTerminal.Application.AI.IAiModelSource
+    {
+        public string Name => iTerminal.Application.AI.LlamaCppSource.Name;
+
+        public string Address => "http://127.0.0.1:9931";
+
+        public string BaseUrl => "http://127.0.0.1:9931/v1/";
+
+        public string ApiKeyEnvVar => string.Empty;
+
+        public iTerminal.Application.AI.AiProvider Provider => iTerminal.Application.AI.AiProvider.OpenAI;
+
+        public bool CanManageModels => true;
+
+        public IReadOnlyList<string> SuggestedModels { get; } = [];
+
+        public Task<iTerminal.Application.AI.AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new iTerminal.Application.AI.AiModelSourceStatus(false, null));
+
+        public Task<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>>([]);
+
+        public Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not download llama.cpp models.");
+
+        public Task DeleteModelAsync(string model, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not delete llama.cpp models.");
+
+        public Task LoadModelAsync(string model, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not load llama.cpp models.");
+
+        public Task UnloadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    /// <summary>
     /// Nothing to install and nothing to check: no test downloads Playwright, and the start-up offer never
     /// opens over the panels. The dialog itself is still reachable from the Tools menu, with nothing in it.
     /// </summary>

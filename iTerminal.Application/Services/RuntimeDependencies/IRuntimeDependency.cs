@@ -36,6 +36,12 @@ public interface IRuntimeDependency
     /// </summary>
     bool IsExistingInstall => false;
 
+    /// <summary>
+    /// Whether the start-up offer may list this dependency now. A dependency that is only wanted in some cases (llama.cpp,
+    /// when a llama.cpp model is chosen or downloaded) returns false otherwise; it stays listed under Tools.
+    /// </summary>
+    bool OfferAtStartup => true;
+
     /// <summary>What was found outside the data folder, for the dialog's note row; null when nothing was.</summary>
     string? ExistingInstallNote => null;
 

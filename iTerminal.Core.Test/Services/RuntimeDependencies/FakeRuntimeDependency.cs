@@ -21,6 +21,9 @@ internal sealed class FakeRuntimeDependency(string expectedVersion, string id = 
     public int Activations { get; private set; }
     public int Invalidations { get; private set; }
 
+    /// <summary>Whether the start-up offer may list it; false stands in for a dependency that is only wanted in some cases.</summary>
+    public bool OfferAtStartup { get; set; } = true;
+
     public bool IsCompatible(Version version) => version.Major == _expected.Major && version.Minor == _expected.Minor;
 
     /// <summary>Stands in for the probe that finds out what is installed, when a test needs it slow.</summary>

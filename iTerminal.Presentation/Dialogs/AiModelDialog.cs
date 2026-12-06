@@ -598,7 +598,7 @@ public class AiModelDialog : Dialog
 
         AiModelChoice choice = new(
             source.Name,
-            source.CanManageModels ? AiProvider.Ollama : AiProvider.OpenAI,
+            source.Provider,
             source.BaseUrl,
             model.Name,
             source.ApiKeyEnvVar);

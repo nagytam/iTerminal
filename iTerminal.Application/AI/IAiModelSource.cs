@@ -23,7 +23,10 @@ public interface IAiModelSource
     /// <summary>The environment variable the source's key is in, empty when it needs none.</summary>
     string ApiKeyEnvVar { get; }
 
-    /// <summary>True when iTerminal can download, delete, load and unload the source's models (a local Ollama server).</summary>
+    /// <summary>The chat provider a model of this source is reached through: Ollama for the Ollama server, OpenAI for the rest.</summary>
+    AiProvider Provider { get; }
+
+    /// <summary>True when iTerminal can download, delete, load and unload the source's models (the local Ollama and llama.cpp servers).</summary>
     bool CanManageModels { get; }
 
     Task<AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken);

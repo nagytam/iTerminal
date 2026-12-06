@@ -21,6 +21,8 @@ public class AiModelDialogTest
 
         public string ApiKeyEnvVar => string.Empty;
 
+        public iTerminal.Application.AI.AiProvider Provider => canManage ? iTerminal.Application.AI.AiProvider.Ollama : iTerminal.Application.AI.AiProvider.OpenAI;
+
         public bool CanManageModels => canManage;
 
         public List<string> Loads { get; } = [];

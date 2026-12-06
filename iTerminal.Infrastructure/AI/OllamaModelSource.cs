@@ -19,6 +19,8 @@ public sealed class OllamaModelSource(OllamaServer server) : IAiModelSource
 
     public string ApiKeyEnvVar => string.Empty;
 
+    public iTerminal.Application.AI.AiProvider Provider => iTerminal.Application.AI.AiProvider.Ollama;
+
     public bool CanManageModels => true;
 
     public IReadOnlyList<string> SuggestedModels => Suggested;
