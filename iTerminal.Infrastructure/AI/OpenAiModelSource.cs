@@ -22,6 +22,8 @@ public sealed class OpenAiModelSource(string name, string baseUrl, string apiKey
 
     public bool CanManageModels => false;
 
+    public IReadOnlyList<string> SuggestedModels => [];
+
     public async Task<AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken)
     {
         try

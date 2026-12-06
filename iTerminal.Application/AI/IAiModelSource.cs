@@ -31,6 +31,12 @@ public interface IAiModelSource
     /// <summary>The models the source holds. Throws when the source stops answering while they are read.</summary>
     Task<IReadOnlyList<AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Models the source offers to download, by the name it installs them under, e.g. <c>llama3.2</c>. Fixed in the
+    /// program, not asked of the source, so they show when the source does not answer. Empty for a remote source.
+    /// </summary>
+    IReadOnlyList<string> SuggestedModels { get; }
+
     /// <summary>Downloads a model into the source, reporting progress. Throws when the source cannot manage models or the download fails.</summary>
     Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken);
 

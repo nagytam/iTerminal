@@ -313,6 +313,12 @@
   <data name="AiManager.ActiveTag" xml:space="preserve">
     <value>attivo</value>
   </data>
+  <data name="AiManager.AlreadyActive" xml:space="preserve">
+    <value>{0} è già il modello usato dalla chat.</value>
+  </data>
+  <data name="AiManager.AlreadyLoaded" xml:space="preserve">
+    <value>{0} è già caricato.</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>L'ultima richiesta è ancora in corso.</value>
   </data>
@@ -365,7 +371,7 @@
     <value>Caricamento di {0}…</value>
   </data>
   <data name="AiManager.Models" xml:space="preserve">
-    <value>Modelli locali</value>
+    <value>Modelli</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> Il server non ha modelli. Scaricane uno con D.</value>
@@ -382,8 +388,17 @@
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Nessun modello selezionato.</value>
   </data>
+  <data name="AiManager.NotDownloaded" xml:space="preserve">
+    <value>non scaricato</value>
+  </data>
+  <data name="AiManager.NotDownloadedAction" xml:space="preserve">
+    <value>{0} non è scaricato. Premere D per scaricarlo.</value>
+  </data>
   <data name="AiManager.NotLoaded" xml:space="preserve">
     <value>non caricato</value>
+  </data>
+  <data name="AiManager.NotLoadedAction" xml:space="preserve">
+    <value>{0} non è caricato.</value>
   </data>
   <data name="AiManager.NotRunning" xml:space="preserve">
     <value>non in esecuzione</value>
@@ -405,6 +420,9 @@
   </data>
   <data name="AiManager.RunningVersion" xml:space="preserve">
     <value>in esecuzione, versione {0}</value>
+  </data>
+  <data name="AiManager.SourceDown" xml:space="preserve">
+    <value>{0} non risponde, quindi non si può modificare alcun modello. Avviarlo, poi premere F5.</value>
   </data>
   <data name="AiManager.Sources" xml:space="preserve">
     <value>Origini dei modelli</value>

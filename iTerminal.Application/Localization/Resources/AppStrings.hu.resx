@@ -313,6 +313,12 @@
   <data name="AiManager.ActiveTag" xml:space="preserve">
     <value>aktív</value>
   </data>
+  <data name="AiManager.AlreadyActive" xml:space="preserve">
+    <value>{0} már ez a modell, amelyet a csevegés használ.</value>
+  </data>
+  <data name="AiManager.AlreadyLoaded" xml:space="preserve">
+    <value>{0} már be van töltve.</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>Az előző kérés még folyamatban van.</value>
   </data>
@@ -365,7 +371,7 @@
     <value>{0} betöltése…</value>
   </data>
   <data name="AiManager.Models" xml:space="preserve">
-    <value>Helyi modellek</value>
+    <value>Modellek</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> A kiszolgálón nincs modell. Töltsön le egyet a D billentyűvel.</value>
@@ -382,8 +388,17 @@
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Nincs kijelölt modell.</value>
   </data>
+  <data name="AiManager.NotDownloaded" xml:space="preserve">
+    <value>nincs letöltve</value>
+  </data>
+  <data name="AiManager.NotDownloadedAction" xml:space="preserve">
+    <value>{0} nincs letöltve. A letöltéshez nyomja meg a D billentyűt.</value>
+  </data>
   <data name="AiManager.NotLoaded" xml:space="preserve">
     <value>nincs betöltve</value>
+  </data>
+  <data name="AiManager.NotLoadedAction" xml:space="preserve">
+    <value>{0} nincs betöltve.</value>
   </data>
   <data name="AiManager.NotRunning" xml:space="preserve">
     <value>nem fut</value>
@@ -405,6 +420,9 @@
   </data>
   <data name="AiManager.RunningVersion" xml:space="preserve">
     <value>fut, {0}-es verzió</value>
+  </data>
+  <data name="AiManager.SourceDown" xml:space="preserve">
+    <value>{0} nem válaszol, ezért modell nem módosítható. Indítsa el, majd nyomja meg az F5-öt.</value>
   </data>
   <data name="AiManager.Sources" xml:space="preserve">
     <value>Modellforrások</value>

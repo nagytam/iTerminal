@@ -313,6 +313,12 @@
   <data name="AiManager.ActiveTag" xml:space="preserve">
     <value>active</value>
   </data>
+  <data name="AiManager.AlreadyActive" xml:space="preserve">
+    <value>{0} is already the model the chat uses.</value>
+  </data>
+  <data name="AiManager.AlreadyLoaded" xml:space="preserve">
+    <value>{0} is already loaded.</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>Still working on the last request.</value>
   </data>
@@ -365,7 +371,7 @@
     <value>Loading {0}…</value>
   </data>
   <data name="AiManager.Models" xml:space="preserve">
-    <value>Local models</value>
+    <value>Models</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> The server holds no models. Download one with D.</value>
@@ -382,8 +388,17 @@
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>No model is selected.</value>
   </data>
+  <data name="AiManager.NotDownloaded" xml:space="preserve">
+    <value>not downloaded</value>
+  </data>
+  <data name="AiManager.NotDownloadedAction" xml:space="preserve">
+    <value>{0} is not downloaded. Press D to download it.</value>
+  </data>
   <data name="AiManager.NotLoaded" xml:space="preserve">
     <value>not loaded</value>
+  </data>
+  <data name="AiManager.NotLoadedAction" xml:space="preserve">
+    <value>{0} is not loaded.</value>
   </data>
   <data name="AiManager.NotRunning" xml:space="preserve">
     <value>not running</value>
@@ -405,6 +420,9 @@
   </data>
   <data name="AiManager.RunningVersion" xml:space="preserve">
     <value>running, version {0}</value>
+  </data>
+  <data name="AiManager.SourceDown" xml:space="preserve">
+    <value>{0} does not answer, so no model can be changed. Start it, then press F5.</value>
   </data>
   <data name="AiManager.Sources" xml:space="preserve">
     <value>Model sources</value>
