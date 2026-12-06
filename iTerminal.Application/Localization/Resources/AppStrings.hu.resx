@@ -298,6 +298,72 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>a kiszolgáló nem érhető el</value>
   </data>
+  <data name="AiManager.Busy" xml:space="preserve">
+    <value>Az előző kérés még folyamatban van.</value>
+  </data>
+  <data name="AiManager.Failed" xml:space="preserve">
+    <value>{0} sikertelen: {1}</value>
+  </data>
+  <data name="AiManager.Load" xml:space="preserve">
+    <value>Betöltés</value>
+  </data>
+  <data name="AiManager.LoadDone" xml:space="preserve">
+    <value>A(z) {0} betöltve.</value>
+  </data>
+  <data name="AiManager.Loaded" xml:space="preserve">
+    <value>betöltve</value>
+  </data>
+  <data name="AiManager.Loading" xml:space="preserve">
+    <value>{0} betöltése…</value>
+  </data>
+  <data name="AiManager.Models" xml:space="preserve">
+    <value>Helyi modellek</value>
+  </data>
+  <data name="AiManager.NoModels" xml:space="preserve">
+    <value> A kiszolgálón nincs modell. Töltsön le egyet: ollama pull &lt;name&gt;</value>
+  </data>
+  <data name="AiManager.NoSources" xml:space="preserve">
+    <value> Nincs beállított modellforrás. Ha az AI:Provider értéke Ollama, a forrás az Ollama.</value>
+  </data>
+  <data name="AiManager.NoneSelected" xml:space="preserve">
+    <value>Nincs kijelölt modell.</value>
+  </data>
+  <data name="AiManager.NotLoaded" xml:space="preserve">
+    <value>nincs betöltve</value>
+  </data>
+  <data name="AiManager.NotRunning" xml:space="preserve">
+    <value>nem fut</value>
+  </data>
+  <data name="AiManager.NotRunningAt" xml:space="preserve">
+    <value> A(z) {0} nem válaszol a(z) {1} címen. Indítsa el, majd nyomja meg az F5-öt.</value>
+  </data>
+  <data name="AiManager.Reading" xml:space="preserve">
+    <value> A modellforrások olvasása…</value>
+  </data>
+  <data name="AiManager.Refreshing" xml:space="preserve">
+    <value>Frissítés…</value>
+  </data>
+  <data name="AiManager.Running" xml:space="preserve">
+    <value>fut</value>
+  </data>
+  <data name="AiManager.RunningVersion" xml:space="preserve">
+    <value>fut, {0}-es verzió</value>
+  </data>
+  <data name="AiManager.Sources" xml:space="preserve">
+    <value>Modellforrások</value>
+  </data>
+  <data name="AiManager.TimedOut" xml:space="preserve">
+    <value>nincs időben válasz</value>
+  </data>
+  <data name="AiManager.Unload" xml:space="preserve">
+    <value>Kiürítés</value>
+  </data>
+  <data name="AiManager.UnloadDone" xml:space="preserve">
+    <value>A(z) {0} kiürítve.</value>
+  </data>
+  <data name="AiManager.Unloading" xml:space="preserve">
+    <value>{0} kiürítése…</value>
+  </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Kulcs-változó</value>
   </data>
@@ -1255,6 +1321,9 @@
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>A színtéma kiválasztása.</value>
   </data>
+  <data name="CmdDesc.e12a4890" xml:space="preserve">
+    <value>A helyi MI-modellforrások és modelljeik listázása, valamint modell betöltése vagy kiürítése.</value>
+  </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>A megtekintő naplóelőzményeiben ez előtt megjelenített napló megjelenítése.</value>
   </data>
@@ -1350,6 +1419,9 @@
   </data>
   <data name="CmdTitle.0593f374" xml:space="preserve">
     <value>Panelek cseréje</value>
+  </data>
+  <data name="CmdTitle.06767b57" xml:space="preserve">
+    <value>MI-kezelő</value>
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
@@ -3250,6 +3322,9 @@
   <data name="Dialog.AddTorrent" xml:space="preserve">
     <value>Torrent hozzáadása</value>
   </data>
+  <data name="Dialog.AiManager" xml:space="preserve">
+    <value>MI-kezelő</value>
+  </data>
   <data name="Dialog.AiModelInformation" xml:space="preserve">
     <value>MI-modell információi</value>
   </data>
@@ -4135,6 +4210,9 @@
   <data name="DialogHint.KillProcess" xml:space="preserve">
     <value>A kijelölt folyamat leállítása (táblázat aktív)</value>
   </data>
+  <data name="DialogHint.LoadModel" xml:space="preserve">
+    <value>Betöltés</value>
+  </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Cím keresése</value>
   </data>
@@ -4389,6 +4467,9 @@
   </data>
   <data name="DialogHint.RefreshList" xml:space="preserve">
     <value>A lista frissítése</value>
+  </data>
+  <data name="DialogHint.RefreshModels" xml:space="preserve">
+    <value>Frissítés</value>
   </data>
   <data name="DialogHint.RefreshQueue" xml:space="preserve">
     <value>A várólista újraolvasása</value>
@@ -4782,6 +4863,9 @@
   </data>
   <data name="DialogHint.TypeAddress" xml:space="preserve">
     <value>Cím beírása</value>
+  </data>
+  <data name="DialogHint.UnloadModel" xml:space="preserve">
+    <value>Kiürítés</value>
   </data>
   <data name="DialogHint.UpdateWorkspace" xml:space="preserve">
     <value>A kiválasztott munkaterület frissítése a képernyőről</value>

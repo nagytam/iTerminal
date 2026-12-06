@@ -145,6 +145,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Presentation.AI.GridQueryAssistant>();
         services.AddTransient<AiModelDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.AiManagerDialog>();
         services.AddTransient<AiPromptBar>();
         // The bar the content lays out (one instance, as the content is a singleton) and the chat service's warm-up.
         services.AddSingleton<iTerminal.Application.Extensions.IBottomBarContribution, AiBottomBarContribution>();
@@ -693,6 +694,7 @@ public static class iTerminalApplicationBuilderExtension
         {
             services.AddSingleton(_ => new OllamaServer(new Uri(ai.ApiBaseUrl)));
             services.AddSingleton<IOllamaServer>(sp => sp.GetRequiredService<OllamaServer>());
+            services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(sp => new iTerminal.Infrastructure.AI.OllamaModelSource(sp.GetRequiredService<OllamaServer>()));
             services.AddSingleton<IRuntimeDependency>(sp => new OllamaRuntimeDependency(
                 Path.Combine(runtimesDirectory, "ollama"),
                 ai.ModelId,

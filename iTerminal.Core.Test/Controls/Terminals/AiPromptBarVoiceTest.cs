@@ -57,7 +57,7 @@ public class AiPromptBarVoiceTest
         var dateTime = new Mock<IDateTimeProviderService>();
         dateTime.SetupGet(d => d.Now).Returns(DateTime.Now);
         var speech = new FakeSpeech();
-        var bar = new AiPromptBar(model, chat.Object, dialog, dateTime.Object, theme, null, speech)
+        var bar = new AiPromptBar(model, chat.Object, dialog, new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), dateTime.Object, theme, null, speech)
         {
             ViewSize = new Size(52, 5), // a frame around the 50x3 content
         };
@@ -126,7 +126,7 @@ public class AiPromptBarVoiceTest
     {
         var model = new AiChatModel { IsAvailable = true, ModelInfo = "m" };
         var theme = new TestThemeService();
-        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), new AiModelDialog(model, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme)
+        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), new AiModelDialog(model, Options.Create(new AiOptions()), theme), new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), Mock.Of<IDateTimeProviderService>(), theme)
         {
             ViewSize = new Size(52, 5), // a frame around the 50x3 content
         };

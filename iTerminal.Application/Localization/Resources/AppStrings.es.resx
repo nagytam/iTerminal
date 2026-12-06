@@ -298,6 +298,72 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>servidor inaccesible</value>
   </data>
+  <data name="AiManager.Busy" xml:space="preserve">
+    <value>Todavía se procesa la última solicitud.</value>
+  </data>
+  <data name="AiManager.Failed" xml:space="preserve">
+    <value>{0} falló: {1}</value>
+  </data>
+  <data name="AiManager.Load" xml:space="preserve">
+    <value>Cargar</value>
+  </data>
+  <data name="AiManager.LoadDone" xml:space="preserve">
+    <value>{0} está cargado.</value>
+  </data>
+  <data name="AiManager.Loaded" xml:space="preserve">
+    <value>cargado</value>
+  </data>
+  <data name="AiManager.Loading" xml:space="preserve">
+    <value>Cargando {0}…</value>
+  </data>
+  <data name="AiManager.Models" xml:space="preserve">
+    <value>Modelos locales</value>
+  </data>
+  <data name="AiManager.NoModels" xml:space="preserve">
+    <value> El servidor no tiene modelos. Descargue uno con: ollama pull &lt;name&gt;</value>
+  </data>
+  <data name="AiManager.NoSources" xml:space="preserve">
+    <value> No hay ninguna fuente de modelos configurada. Ollama es la fuente cuando AI:Provider es Ollama.</value>
+  </data>
+  <data name="AiManager.NoneSelected" xml:space="preserve">
+    <value>No hay ningún modelo seleccionado.</value>
+  </data>
+  <data name="AiManager.NotLoaded" xml:space="preserve">
+    <value>no cargado</value>
+  </data>
+  <data name="AiManager.NotRunning" xml:space="preserve">
+    <value>no en ejecución</value>
+  </data>
+  <data name="AiManager.NotRunningAt" xml:space="preserve">
+    <value> {0} no responde en {1}. Iniciarlo y pulsar F5.</value>
+  </data>
+  <data name="AiManager.Reading" xml:space="preserve">
+    <value> Leyendo las fuentes de modelos…</value>
+  </data>
+  <data name="AiManager.Refreshing" xml:space="preserve">
+    <value>Actualizando…</value>
+  </data>
+  <data name="AiManager.Running" xml:space="preserve">
+    <value>en ejecución</value>
+  </data>
+  <data name="AiManager.RunningVersion" xml:space="preserve">
+    <value>en ejecución, versión {0}</value>
+  </data>
+  <data name="AiManager.Sources" xml:space="preserve">
+    <value>Fuentes de modelos</value>
+  </data>
+  <data name="AiManager.TimedOut" xml:space="preserve">
+    <value>sin respuesta a tiempo</value>
+  </data>
+  <data name="AiManager.Unload" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="AiManager.UnloadDone" xml:space="preserve">
+    <value>{0} está descargado.</value>
+  </data>
+  <data name="AiManager.Unloading" xml:space="preserve">
+    <value>Descargando {0}…</value>
+  </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Var. clave API</value>
   </data>
@@ -1255,6 +1321,9 @@
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>Elegir el tema de color.</value>
   </data>
+  <data name="CmdDesc.e12a4890" xml:space="preserve">
+    <value>Mostrar las fuentes de modelos de IA locales y sus modelos, y cargar o descargar un modelo.</value>
+  </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>Muestra el registro que se mostró antes de este en el historial del visor.</value>
   </data>
@@ -1350,6 +1419,9 @@
   </data>
   <data name="CmdTitle.0593f374" xml:space="preserve">
     <value>Intercambiar paneles</value>
+  </data>
+  <data name="CmdTitle.06767b57" xml:space="preserve">
+    <value>Gestor de IA</value>
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
@@ -3250,6 +3322,9 @@
   <data name="Dialog.AddTorrent" xml:space="preserve">
     <value>Añadir un torrent</value>
   </data>
+  <data name="Dialog.AiManager" xml:space="preserve">
+    <value>Gestor de IA</value>
+  </data>
   <data name="Dialog.AiModelInformation" xml:space="preserve">
     <value>Información del modelo de IA</value>
   </data>
@@ -4135,6 +4210,9 @@
   <data name="DialogHint.KillProcess" xml:space="preserve">
     <value>Terminar el proceso seleccionado (tabla activa)</value>
   </data>
+  <data name="DialogHint.LoadModel" xml:space="preserve">
+    <value>Cargar</value>
+  </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Buscar una dirección</value>
   </data>
@@ -4389,6 +4467,9 @@
   </data>
   <data name="DialogHint.RefreshList" xml:space="preserve">
     <value>Actualizar la lista</value>
+  </data>
+  <data name="DialogHint.RefreshModels" xml:space="preserve">
+    <value>Actualizar</value>
   </data>
   <data name="DialogHint.RefreshQueue" xml:space="preserve">
     <value>Leer la cola de nuevo</value>
@@ -4782,6 +4863,9 @@
   </data>
   <data name="DialogHint.TypeAddress" xml:space="preserve">
     <value>Escribir una dirección</value>
+  </data>
+  <data name="DialogHint.UnloadModel" xml:space="preserve">
+    <value>Descargar</value>
   </data>
   <data name="DialogHint.UpdateWorkspace" xml:space="preserve">
     <value>Actualizar el espacio de trabajo elegido desde la pantalla</value>

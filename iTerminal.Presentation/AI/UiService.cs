@@ -62,6 +62,7 @@ public class UiService : IUiService
             "theme_manager" or "theme" => _serviceProvider.GetRequiredService<ThemeManagerDialog>(),
             "screen_manager" or "screens" => _serviceProvider.GetRequiredService<ScreenManagerDialog>(),
             "ai_model" or "ai_info" or "ai" => _serviceProvider.GetRequiredService<AiModelDialog>(),
+            "ai_manager" or "ai_models" => _serviceProvider.GetRequiredService<iTerminal.Presentation.Dialogs.AiManagerDialog>(),
             "git" or "git_client" or "source_control" => _serviceProvider.GetRequiredService<iTerminal.Presentation.Dialogs.Git.GitClientDialog>(),
             "torrent" or "torrents" or "bittorrent" => _serviceProvider.GetRequiredService<iTerminal.Presentation.Dialogs.Torrents.TorrentManagerDialog>(),
             "benchmark" or "performance" or "performance_benchmark" or "speed_test" => _serviceProvider.GetRequiredService<iTerminal.Presentation.Dialogs.Benchmark.PerformanceBenchmarkDialog>(),
