@@ -246,6 +246,10 @@ public sealed class TerminalApp : IAsyncDisposable
                     .RemoveAll<Widgets.Services.Weather.IForecastProvider>(services);
                 services.AddSingleton<Widgets.Services.Weather.IForecastProvider, SandboxServices.WeatherForecasts>();
                 services.AddSingleton<Widgets.Services.Encyclopedia.IEncyclopediaProvider, SandboxServices.Encyclopedia>();
+                // Tools > Timetables: F8 would download the national timetable, so the sandbox refuses the download and no run reaches the network.
+                Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+                    .RemoveAll<Widgets.Services.Travel.IGtfsDownloader>(services);
+                services.AddSingleton<Widgets.Services.Travel.IGtfsDownloader, SandboxServices.TravelDownloader>();
                 // The network tools would ping, resolve and query whois for the typed target: a fixed answer stands in, so no run reaches the network.
                 services.AddSingleton<iTerminal.Application.Services.NetworkTools.INetworkToolService, SandboxServices.NetworkToolRunner>();
                 // The file transfer would bind a port on the LAN and serve the selection: a fixed share stands in, so no run listens on a socket.

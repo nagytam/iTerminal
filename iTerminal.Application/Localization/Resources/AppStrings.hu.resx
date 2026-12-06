@@ -3544,6 +3544,9 @@
   <data name="Dialog.ThemeManager" xml:space="preserve">
     <value>Témakezelő</value>
   </data>
+  <data name="Dialog.Travel" xml:space="preserve">
+    <value>Menetrend</value>
+  </data>
   <data name="Dialog.UnitConverter" xml:space="preserve">
     <value>Mértékegység-átváltó</value>
   </data>
@@ -12140,6 +12143,117 @@
   </data>
   <data name="Translator.UnknownLanguage" xml:space="preserve">
     <value>ismeretlen nyelv</value>
+  </data>
+  <data name="Travel.DepartureCount" xml:space="preserve">
+    <value>{0} indulás innen: {1}.</value>
+  </data>
+  <data name="Travel.Departures" xml:space="preserve">
+    <value>Indulások</value>
+  </data>
+  <data name="Travel.DeparturesFrom" xml:space="preserve">
+    <value>{0} indulásai</value>
+  </data>
+  <data name="Travel.Downloading" xml:space="preserve">
+    <value>{0} letöltése…</value>
+  </data>
+  <data name="Travel.EmptyDepartures" xml:space="preserve">
+    <value> Egy megálló kiválasztásához nyomjon Entert, és megjelennek az indulásai.</value>
+  </data>
+  <data name="Travel.EmptyStops" xml:space="preserve">
+    <value> F5: az otthon közeli megállók, F6: hely keresése, F7: megálló keresése.</value>
+  </data>
+  <data name="Travel.Failed" xml:space="preserve">
+    <value>A keresés nem sikerült: {0}</value>
+  </data>
+  <data name="Travel.HintEnter" xml:space="preserve">
+    <value>Keresés, vagy a kurzor alatti megálló indulásainak megjelenítése</value>
+  </data>
+  <data name="Travel.HintHome" xml:space="preserve">
+    <value>Az otthon közeli megállók</value>
+  </data>
+  <data name="Travel.HintPlace" xml:space="preserve">
+    <value>Hely keresése, majd a közeli megállók</value>
+  </data>
+  <data name="Travel.HintStop" xml:space="preserve">
+    <value>Megálló keresése név szerint</value>
+  </data>
+  <data name="Travel.HintUpdate" xml:space="preserve">
+    <value>A menetrendek letöltése és importálása</value>
+  </data>
+  <data name="Travel.Hints" xml:space="preserve">
+    <value>F5:otthon  F6:hely  F7:megálló  Enter:keresés/indulások  F8:frissítés  Esc:bezárás</value>
+  </data>
+  <data name="Travel.ImportFailed" xml:space="preserve">
+    <value>{0} nem importálható: {1}</value>
+  </data>
+  <data name="Travel.Imported" xml:space="preserve">
+    <value>{0}: {1} megálló, {2} járat importálva.</value>
+  </data>
+  <data name="Travel.Minutes" xml:space="preserve">
+    <value>{0} perc múlva</value>
+  </data>
+  <data name="Travel.NearPlace" xml:space="preserve">
+    <value>Megállók: {0} közelében</value>
+  </data>
+  <data name="Travel.NoDepartures" xml:space="preserve">
+    <value>Nincs indulás innen: {0} a következő 24 órában.</value>
+  </data>
+  <data name="Travel.NoFeeds" xml:space="preserve">
+    <value>Nincs beállított menetrend. Adjon hozzá egyet a Travel.Feeds beállításban.</value>
+  </data>
+  <data name="Travel.NoHome" xml:space="preserve">
+    <value>Nincs otthon hely beállítva. Mentsen el egy helyet az Időjárásban, és ott nyomja meg az h-t, hogy otthonná tegye.</value>
+  </data>
+  <data name="Travel.NoPlace" xml:space="preserve">
+    <value>Nincs találat erre a helyre: „{0}”.</value>
+  </data>
+  <data name="Travel.NoStopNamed" xml:space="preserve">
+    <value>Nincs megálló, amely illeszkedik erre: „{0}”.</value>
+  </data>
+  <data name="Travel.NoTimetable" xml:space="preserve">
+    <value>Még nincs importált menetrend. Nyomja meg az F8-at a(z) {0} letöltéséhez.</value>
+  </data>
+  <data name="Travel.NothingNear" xml:space="preserve">
+    <value>Nincs megálló {0} közelében.</value>
+  </data>
+  <data name="Travel.NothingNearHome" xml:space="preserve">
+    <value>Nincs megálló az otthon közelében.</value>
+  </data>
+  <data name="Travel.Now" xml:space="preserve">
+    <value>most</value>
+  </data>
+  <data name="Travel.Reading" xml:space="preserve">
+    <value>{0} indulásainak olvasása…</value>
+  </data>
+  <data name="Travel.Search" xml:space="preserve">
+    <value>Keresés</value>
+  </data>
+  <data name="Travel.SearchPlaceholder" xml:space="preserve">
+    <value>egy hely vagy egy megálló neve, majd Enter</value>
+  </data>
+  <data name="Travel.Searching" xml:space="preserve">
+    <value>{0} keresése…</value>
+  </data>
+  <data name="Travel.SearchingNear" xml:space="preserve">
+    <value>Megállók keresése: {0} közelében…</value>
+  </data>
+  <data name="Travel.SearchingStop" xml:space="preserve">
+    <value>„{0}” nevű megállók keresése…</value>
+  </data>
+  <data name="Travel.StopCount" xml:space="preserve">
+    <value>{0} megálló.</value>
+  </data>
+  <data name="Travel.Stops" xml:space="preserve">
+    <value>Megállók</value>
+  </data>
+  <data name="Travel.StopsNamed" xml:space="preserve">
+    <value>„{0}” nevű megállók</value>
+  </data>
+  <data name="Travel.TypePlace" xml:space="preserve">
+    <value>Írjon be egy helyet, és nyomjon Entert.</value>
+  </data>
+  <data name="Travel.TypeStop" xml:space="preserve">
+    <value>Írja be a megálló nevét, és nyomjon Entert.</value>
   </data>
   <data name="Undo.RenameBatchPartial" xml:space="preserve">
     <value>{0} / {1} elem visszaállítva. A többi nem: az új név már nincs meg, vagy a régi név ismét foglalt.</value>

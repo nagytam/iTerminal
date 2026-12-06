@@ -11,7 +11,9 @@ using iTerminal.Widgets.Commands;
 using iTerminal.Widgets.Controls.MenuBar;
 using iTerminal.Widgets.Dialogs.Stocks;
 using iTerminal.Widgets.Dialogs.Terminal;
+using iTerminal.Widgets.Dialogs.Travel;
 using iTerminal.Widgets.Dialogs.Weather;
+using iTerminal.Widgets.Services.Travel;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -90,6 +92,14 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<iTerminal.Widgets.Services.Weather.IForecastProvider, iTerminal.Widgets.Services.Weather.OpenMeteoForecastProvider>();
         services.AddSingleton<iTerminal.Widgets.Services.Weather.IForecastService, iTerminal.Widgets.Services.Weather.ForecastService>();
         services.AddTransient<iTerminal.Widgets.Dialogs.Weather.WeatherDialog>();
+        // Tools > Timetables: the next departures from the stops near home, a place or a stop name. The timetables are GTFS
+        // feeds, imported into <data directory>/travel and read offline; a test replaces the downloader so no run reaches the network.
+        services.AddSingleton<IGtfsDownloader, GtfsDownloader>();
+        services.AddSingleton<ITravelService>(provider => new TravelService(
+            provider.GetRequiredService<ISettingsService>(),
+            provider.GetRequiredService<IGtfsDownloader>(),
+            Path.Combine(databaseDirectory, "travel")));
+        services.AddTransient<TravelDialog>();
         // Ctrl+Shift+W: the encyclopedia. Wikipedia and Wiktionary are read through the MediaWiki API; a test replaces the
         // provider so no run reaches the network.
         services.AddSingleton<iTerminal.Widgets.Services.Encyclopedia.IEncyclopediaProvider, iTerminal.Widgets.Services.Encyclopedia.WikiEncyclopediaProvider>();
@@ -111,6 +121,7 @@ public static class WidgetsApplicationBuilderExtension
         AddToolsMenuEntry<iTerminal.Widgets.Dialogs.CurrencyConverter.CurrencyConverterDialog>(services, "office", dialog => new CurrencyConverterDialogCommand(dialog));
         AddToolsMenuEntry<WeatherDialog>(services, "office", dialog => new WeatherDialogCommand(dialog));
         AddToolsMenuEntry<iTerminal.Widgets.Dialogs.Encyclopedia.EncyclopediaDialog>(services, "office", dialog => new EncyclopediaDialogCommand(dialog));
+        AddToolsMenuEntry<TravelDialog>(services, "office", dialog => new TravelDialogCommand(dialog));
         AddToolsMenuEntry<iTerminal.Widgets.Dialogs.YouTube.YouTubeDialog>(services, "media", dialog => new YouTubeDialogCommand(dialog));
         AddToolsMenuEntry<iTerminal.Widgets.Dialogs.Radio.OnlineRadioDialog>(services, "media", dialog => new OnlineRadioDialogCommand(dialog));
 
@@ -126,6 +137,7 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Radio.OnlineRadioDialog>("radio", "online_radio", "internet_radio", "radio_stations"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Translator.TranslatorDialog>("translator", "translate", "translation"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<WeatherDialog>("weather", "forecast"));
+        services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<TravelDialog>("travel", "timetable", "timetables", "transit", "departures"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Stocks.StockBrowserDialog>("stocks", "stock"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Map.MapDialog>("map", "maps"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.YouTube.YouTubeDialog>("youtube", "videos"));

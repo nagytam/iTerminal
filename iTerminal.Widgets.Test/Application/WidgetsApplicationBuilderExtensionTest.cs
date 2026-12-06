@@ -23,10 +23,10 @@ public class WidgetsApplicationBuilderExtensionTest
 
         services.AddWidgets();
 
-        Assert.AreEqual(9, Count<IToolsMenuContribution>(services), "the Tools menu entries of the widgets");
+        Assert.AreEqual(10, Count<IToolsMenuContribution>(services), "the Tools menu entries of the widgets");
         Assert.AreEqual(3, Count<IStatusBarHotKey>(services), "the hot-key buttons of the widgets");
         Assert.AreEqual(2, Count<IMenuBarIndicator>(services), "the quote and weather indicators");
-        Assert.AreEqual(8, Count<IOpenableDialogContribution>(services), "the dialogs the AI assistant opens by name");
+        Assert.AreEqual(9, Count<IOpenableDialogContribution>(services), "the dialogs the AI assistant opens by name");
     }
 
     [Timeout(60_000)]
