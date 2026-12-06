@@ -13,7 +13,7 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 /// <summary>The panel or tab a hot key bar belongs to: the bar lists the keys that do something there.</summary>
 internal enum StudioHotKeyContext
 {
-    Default, Layout, Editor, Copilot, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees,
+    Default, Layout, Editor, Copilot, ExplorerSolution, ExplorerTests, ExplorerFiles, ExplorerSpecs, ExplorerWorktrees, ExplorerDocuments,
     Output, Errors, Analysis, Debug, Coverage, Profile,
 }
 
@@ -304,6 +304,10 @@ internal sealed class StudioHotKeys : Control
 
             case StudioHotKeyContext.ExplorerWorktrees:
                 keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Chat", "Chat"), Plain("Del", ConsoleKey.Delete, "Remove", "Remove"), ExplorerTabs]);
+                break;
+
+            case StudioHotKeyContext.ExplorerDocuments:
+                keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Expand", "Expand"), RefreshKey, ExplorerTabs]);
                 break;
 
             case StudioHotKeyContext.Output:

@@ -44,8 +44,8 @@ namespace iTerminal.DevelopmentStudio.Dialogs;
 /// </summary>
 public partial class DevelopmentStudioDialog : SplitPaneDialog
 {
-    /// <summary>What the left pane lists: the Solution Explorer, or the Test Explorer.</summary>
-    public enum ExplorerMode { Solution, Tests, Files, Specs, Worktrees }
+    /// <summary>What the left pane lists: the Solution Explorer, the Test Explorer, the File, Spec, Worktree or Document Explorer.</summary>
+    public enum ExplorerMode { Solution, Tests, Files, Specs, Worktrees, Documents }
 
     /// <summary>The tabs of the bottom output panel: the output log, the error list, the code analysis, the debug view, the coverage and the profile.</summary>
     public enum OutputTab { Output, Errors, Analysis, Debug, Coverage, Profile }
@@ -919,6 +919,12 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             return;
         }
 
+        if (_explorerMode == ExplorerMode.Documents)
+        {
+            EnterDocumentRow();
+            return;
+        }
+
         if (_explorerMode == ExplorerMode.Specs)
         {
             EnterSpecRow();
@@ -1001,7 +1007,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>Left and Right: collapse or expand the container under the cursor. A file, or a row that is already so, does nothing.</summary>
     private void ExpandOrCollapseAtCursor(bool expand)
     {
-        if (_explorerMode is ExplorerMode.Specs or ExplorerMode.Tests or ExplorerMode.Worktrees)
+        if (_explorerMode is ExplorerMode.Specs or ExplorerMode.Tests or ExplorerMode.Worktrees or ExplorerMode.Documents)
         {
             // A feature, or a test project with discovered names, expands to show what it holds.
             if (SelectedRow?.ExpandKey is { } key && _expandedFolders.Contains(key) == !expand) ToggleExpandedAt(key);
@@ -1071,7 +1077,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             },
         };
 
-    /// <summary>F6 cycles the left pane: Solution Explorer, Test Explorer, File Explorer, Spec Explorer.</summary>
+    /// <summary>F6 cycles the left pane: Solution Explorer, Test Explorer, File Explorer, Spec Explorer, Worktree Explorer, Document Explorer.</summary>
     private void ToggleExplorerMode()
     {
         _explorerMode = _explorerMode switch
@@ -1080,10 +1086,18 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             ExplorerMode.Tests => ExplorerMode.Files,
             ExplorerMode.Files => ExplorerMode.Specs,
             ExplorerMode.Specs => ExplorerMode.Worktrees,
+            ExplorerMode.Worktrees => ExplorerMode.Documents,
             _ => ExplorerMode.Solution,
         };
         // F6 changes the view for this session only: the start-up Explorer is the setting, Solution by default.
         RebuildExplorer();
+        if (_explorerMode == ExplorerMode.Documents)
+        {
+            LoadDocumentsIfNeeded();
+            SetStatus(UiText.Get("DevelopmentStudio.DocumentExplorer", "Document Explorer: Enter or Right expands a namespace, type or member; Left collapses it. Ctrl+R re-reads the documentation."), StatusSeverity.Info);
+            return;
+        }
+
         if (_explorerMode == ExplorerMode.Worktrees)
         {
             LoadWorktreesIfNeeded();
@@ -1251,6 +1265,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             AddWorktreeRows(rows);
         }
+        else if (_explorerMode == ExplorerMode.Documents)
+        {
+            AddDocumentRows(rows);
+        }
         else
         {
             foreach (var item in _items.Where(i => i.IsTest))
@@ -1411,6 +1429,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (_explorerMode == ExplorerMode.Files && !_fileTreeBuilt) _ = LoadFileTreeAsync();
         if (_explorerMode == ExplorerMode.Specs && !_specsBuilt) _ = LoadSpecsAsync();
         if (_explorerMode == ExplorerMode.Worktrees) LoadWorktreesIfNeeded();
+        if (_explorerMode == ExplorerMode.Documents) LoadDocumentsIfNeeded();
     }
 
     /// <summary>
@@ -3081,6 +3100,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         _projectFiles.Clear();
         _loadingProjects.Clear();
         _items = await ScanAsync();
+        if (_documentsBuilt || _explorerMode == ExplorerMode.Documents) _ = LoadDocumentsAsync(announce: true);
         OpenSolutionsInTree();
         RebuildExplorer();
         LoadTreeOfMode();
@@ -4075,6 +4095,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         ExplorerMode.Tests => UiText.Get("DevelopmentStudio.TestExplorerHeading", "Test Explorer"),
         ExplorerMode.Specs => UiText.Get("DevelopmentStudio.SpecExplorerHeading", "Spec Explorer"),
         ExplorerMode.Worktrees => UiText.Get("DevelopmentStudio.WorktreeExplorerHeading", "Worktree Explorer"),
+        ExplorerMode.Documents => UiText.Get("DevelopmentStudio.DocumentExplorerHeading", "Document Explorer"),
         _ => UiText.Get("DevelopmentStudio.FileExplorerHeading", "File Explorer"),
     };
 
@@ -4173,6 +4194,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 ExplorerMode.Files => StudioHotKeyContext.ExplorerFiles,
                 ExplorerMode.Specs => StudioHotKeyContext.ExplorerSpecs,
                 ExplorerMode.Worktrees => StudioHotKeyContext.ExplorerWorktrees,
+                ExplorerMode.Documents => StudioHotKeyContext.ExplorerDocuments,
                 _ => StudioHotKeyContext.ExplorerSolution,
             },
             _ => StudioHotKeyContext.Default,

@@ -515,6 +515,12 @@ plain C# behind `ICopilotRuntime`, so they are unit tested with fakes.
   repository and marks each worktree with an open chat. Enter opens the chat of the worktree under the cursor; Del removes the worktree
   after a y (git refuses a worktree with changes, and the refusal is shown; the main working tree is never removed). The explorer
   polls the session manager's `Version` from `OnIdle`, so a session the chat starts appears here, and a worktree removed here closes its session.
+- **Document explorer.** F6 cycles to the Document Explorer (after the Worktree Explorer). It lists each .NET project of the scan as a tree:
+  namespaces, then the types, then their constructors, methods, properties, fields and events, each with the first line of its XML summary.
+  The tree is read by `XmlDocumentationScanner` (`iTerminal.DevelopmentStudio.Workloads.DotNet/Documentation/`) from the newest `doc` file
+  under the project's `bin` folder, which a build writes when `GenerateDocumentationFile` is set; `XmlDocumentationTree` builds the nodes.
+  A background read (`LoadDocumentsAsync`, generation-guarded like the Spec Explorer) runs when the explorer first shows the tree, after each
+  background build once it has been shown, and on Ctrl+R. The XML does not say whether a type is a class, interface or enum, so types show by name.
 - **Settings.** Ctrl+, opens the studio settings, tab 6-Copilot: the approval mode, the model provider, the model and reasoning effort,
   the Copilot CLI path, and the folders of skills and custom agents. A check button asks the CLI for the sign-in and the models.
 - **Model provider.** The default, `FollowAiChat`, takes over the AI chat's Ollama connection when `AI:Provider` is `Ollama`, so the
