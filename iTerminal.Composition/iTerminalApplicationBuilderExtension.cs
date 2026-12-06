@@ -109,11 +109,20 @@ public static class iTerminalApplicationBuilderExtension
             };
         });
 
-        services.AddSingleton<IChatClient>(sp =>
+        // The chat client can be swapped: the AI model dialog picks the model, and AiModelSelection rebuilds the client on it.
+        // The model the person chose last is restored here, so the first request already goes to it.
+        services.AddSingleton(sp =>
         {
             var aiOptions = sp.GetRequiredService<IOptions<AiOptions>>().Value;
-            return AiChatClientFactory.Create(aiOptions, sp.GetRequiredService<Func<string?>>()());
+            var choice = iTerminal.Infrastructure.AI.AiModelSelection.InitialChoice(aiOptions, sp.GetRequiredService<ISettingsService>());
+            return new iTerminal.Infrastructure.AI.SwitchableChatClient(CreateChatClient(sp, choice));
         });
+        services.AddSingleton<IChatClient>(sp => sp.GetRequiredService<iTerminal.Infrastructure.AI.SwitchableChatClient>());
+        services.AddSingleton<iTerminal.Application.AI.IAiModelSelection>(sp => new iTerminal.Infrastructure.AI.AiModelSelection(
+            sp.GetRequiredService<IOptions<AiOptions>>().Value,
+            sp.GetRequiredService<ISettingsService>(),
+            sp.GetRequiredService<iTerminal.Infrastructure.AI.SwitchableChatClient>(),
+            choice => CreateChatClient(sp, choice)));
 
         // Meaning search: the embedding model the AI section names, on the endpoint the chat model uses. Without one named,
         // nothing is sent and the document manager says meaning search is off.
@@ -145,7 +154,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Presentation.AI.GridQueryAssistant>();
         services.AddTransient<AiModelDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.AiManagerDialog>();
         services.AddTransient<AiPromptBar>();
         // The bar the content lays out (one instance, as the content is a singleton) and the chat service's warm-up.
         services.AddSingleton<iTerminal.Application.Extensions.IBottomBarContribution, AiBottomBarContribution>();
@@ -688,13 +696,27 @@ public static class iTerminalApplicationBuilderExtension
 
         // Ollama is a dependency only when the AI prompt is configured to use it. Registration cannot be skipped
         // from inside a factory, so the configured value is read here, once.
+        // The AI model dialog lists the local Ollama server whatever the chat provider is, and every remote endpoint configured
+        // under AI:Sources. The server is started only when the provider is Ollama, as before.
         AiOptions ai = new();
         configuration?.GetSection("AI").Bind(ai);
+        string localBaseUrl = ai.Provider == AiProvider.Ollama ? ai.ApiBaseUrl : ai.LocalBaseUrl;
+        services.AddSingleton(_ => new OllamaServer(new Uri(localBaseUrl)));
+        services.AddSingleton<IOllamaServer>(sp => sp.GetRequiredService<OllamaServer>());
+        services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(sp => new iTerminal.Infrastructure.AI.OllamaModelSource(sp.GetRequiredService<OllamaServer>()));
+        foreach (iTerminal.Application.AI.AiRemoteSourceOptions remote in ai.Sources)
+        {
+            iTerminal.Application.AI.AiRemoteSourceOptions source = remote;
+            services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(sp => new iTerminal.Infrastructure.AI.OpenAiModelSource(
+                source.Name,
+                source.BaseUrl,
+                source.ApiKeyEnvVar,
+                () => ResolveEndpointKey(sp, source.ApiKeyEnvVar, "ai:source:" + source.Name),
+                new HttpClient()));
+        }
+
         if (ai.Provider == AiProvider.Ollama)
         {
-            services.AddSingleton(_ => new OllamaServer(new Uri(ai.ApiBaseUrl)));
-            services.AddSingleton<IOllamaServer>(sp => sp.GetRequiredService<OllamaServer>());
-            services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(sp => new iTerminal.Infrastructure.AI.OllamaModelSource(sp.GetRequiredService<OllamaServer>()));
             services.AddSingleton<IRuntimeDependency>(sp => new OllamaRuntimeDependency(
                 Path.Combine(runtimesDirectory, "ollama"),
                 ai.ModelId,
@@ -751,12 +773,36 @@ public static class iTerminalApplicationBuilderExtension
             return null;
         }
 
-        string? apiKey = Environment.GetEnvironmentVariable(aiOptions.ApiKeyEnvVar);
+        return ResolveEndpointKey(sp, aiOptions.ApiKeyEnvVar, AiOptions.ApiKeyPasswordId);
+    }
+
+    /// <summary>An endpoint's key: the environment variable when it is set, otherwise the password store entry under <paramref name="passwordId"/>.</summary>
+    private static string? ResolveEndpointKey(IServiceProvider sp, string apiKeyEnvVar, string passwordId)
+    {
+        string? apiKey = string.IsNullOrEmpty(apiKeyEnvVar) ? null : Environment.GetEnvironmentVariable(apiKeyEnvVar);
         if (string.IsNullOrEmpty(apiKey))
         {
-            apiKey = sp.GetRequiredService<IPasswordManager>().GetSecret(AiOptions.ApiKeyPasswordId);
+            apiKey = sp.GetRequiredService<IPasswordManager>().GetSecret(passwordId);
         }
 
         return apiKey;
+    }
+
+    /// <summary>
+    /// The chat client for one choice of model. The key is the default endpoint's when the choice is the configured endpoint,
+    /// and the source's own otherwise.
+    /// </summary>
+    private static IChatClient CreateChatClient(IServiceProvider sp, iTerminal.Application.AI.AiModelChoice choice)
+    {
+        AiOptions baseOptions = sp.GetRequiredService<IOptions<AiOptions>>().Value;
+        AiOptions effective = choice.ApplyTo(baseOptions);
+        bool configuredEndpoint = choice.Provider == AiProvider.None
+            || (choice.BaseUrl == baseOptions.ApiBaseUrl && choice.ApiKeyEnvVar == baseOptions.ApiKeyEnvVar);
+        string? key = choice.Provider == AiProvider.None
+            ? null
+            : configuredEndpoint
+                ? ResolveAiApiKey(sp, baseOptions)
+                : ResolveEndpointKey(sp, choice.ApiKeyEnvVar, "ai:source:" + choice.SourceName);
+        return AiChatClientFactory.Create(effective, key);
     }
 }

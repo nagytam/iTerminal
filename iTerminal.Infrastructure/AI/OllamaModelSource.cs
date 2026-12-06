@@ -9,6 +9,12 @@ public sealed class OllamaModelSource(OllamaServer server) : IAiModelSource
 
     public string Address => server.Address;
 
+    public string BaseUrl => server.Address + "/v1/";
+
+    public string ApiKeyEnvVar => string.Empty;
+
+    public bool CanManageModels => true;
+
     public async Task<AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken)
     {
         OllamaServerInfo? info = await server.GetInfoAsync(cancellationToken);
@@ -17,6 +23,12 @@ public sealed class OllamaModelSource(OllamaServer server) : IAiModelSource
 
     public Task<IReadOnlyList<AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken) =>
         server.ListModelsAsync(cancellationToken);
+
+    public Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken) =>
+        server.PullAsync(model, progress, cancellationToken);
+
+    public Task DeleteModelAsync(string model, CancellationToken cancellationToken) =>
+        server.DeleteModelAsync(model, cancellationToken);
 
     public Task LoadModelAsync(string model, CancellationToken cancellationToken) =>
         server.LoadModelAsync(model, cancellationToken);

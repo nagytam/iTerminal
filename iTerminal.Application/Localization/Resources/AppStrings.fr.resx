@@ -298,8 +298,56 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>serveur injoignable</value>
   </data>
+  <data name="AiManager.Activate" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="AiManager.ActivateFailed" xml:space="preserve">
+    <value>Impossible d'activer {0} : {1}</value>
+  </data>
+  <data name="AiManager.Activated" xml:space="preserve">
+    <value>{0} est désormais le modèle utilisé par le chat.</value>
+  </data>
+  <data name="AiManager.Activating" xml:space="preserve">
+    <value>Activation de {0}…</value>
+  </data>
+  <data name="AiManager.ActiveTag" xml:space="preserve">
+    <value>actif</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>La dernière demande est encore en cours.</value>
+  </data>
+  <data name="AiManager.ConfirmDelete" xml:space="preserve">
+    <value>Supprimer {0} du disque ? o/n</value>
+  </data>
+  <data name="AiManager.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AiManager.DeleteCancelled" xml:space="preserve">
+    <value>Suppression annulée.</value>
+  </data>
+  <data name="AiManager.DeleteFailed" xml:space="preserve">
+    <value>Impossible de supprimer {0} : {1}</value>
+  </data>
+  <data name="AiManager.Deleted" xml:space="preserve">
+    <value>{0} a été supprimé.</value>
+  </data>
+  <data name="AiManager.Deleting" xml:space="preserve">
+    <value>Suppression de {0}…</value>
+  </data>
+  <data name="AiManager.Download" xml:space="preserve">
+    <value>Télécharger</value>
+  </data>
+  <data name="AiManager.DownloadFailed" xml:space="preserve">
+    <value>Échec pour {0} : {1}</value>
+  </data>
+  <data name="AiManager.DownloadQuestion" xml:space="preserve">
+    <value>Modèle à télécharger, par ex. llama3.2</value>
+  </data>
+  <data name="AiManager.Downloaded" xml:space="preserve">
+    <value>{0} a été téléchargé.</value>
+  </data>
+  <data name="AiManager.Downloading" xml:space="preserve">
+    <value>Téléchargement de {0}…</value>
   </data>
   <data name="AiManager.Failed" xml:space="preserve">
     <value>Échec pour {0} : {1}</value>
@@ -320,10 +368,16 @@
     <value>Modèles locaux</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
-    <value> Le serveur ne contient aucun modèle. En télécharger un avec : ollama pull &lt;name&gt;</value>
+    <value> Le serveur ne contient aucun modèle. Téléchargez-en un avec D.</value>
+  </data>
+  <data name="AiManager.NoPrompt" xml:space="preserve">
+    <value>Un nom ne peut pas être demandé ici.</value>
+  </data>
+  <data name="AiManager.NoRemoteModels" xml:space="preserve">
+    <value>Le point d'accès ne liste aucun modèle.</value>
   </data>
   <data name="AiManager.NoSources" xml:space="preserve">
-    <value> Aucune source de modèles n'est configurée. Ollama est la source lorsque AI:Provider vaut Ollama.</value>
+    <value> Aucune source de modèle n'est configurée. Ollama est toujours listé ; les points distants viennent de AI:Sources.</value>
   </data>
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Aucun modèle n'est sélectionné.</value>
@@ -342,6 +396,9 @@
   </data>
   <data name="AiManager.Refreshing" xml:space="preserve">
     <value>Actualisation…</value>
+  </data>
+  <data name="AiManager.RemoteOnly" xml:space="preserve">
+    <value>{0} est une source distante : ses modèles sont seulement listés et choisis ici.</value>
   </data>
   <data name="AiManager.Running" xml:space="preserve">
     <value>en marche</value>
@@ -363,6 +420,12 @@
   </data>
   <data name="AiManager.Unloading" xml:space="preserve">
     <value>Déchargement de {0}…</value>
+  </data>
+  <data name="AiManager.Working" xml:space="preserve">
+    <value>En cours...</value>
+  </data>
+  <data name="AiModel.Active" xml:space="preserve">
+    <value>Active</value>
   </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Var. clé API</value>
@@ -979,6 +1042,9 @@
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Afficher le panneau de fichiers actif sur toute la largeur, ou à nouveau les deux panneaux.</value>
   </data>
+  <data name="CmdDesc.4950957a" xml:space="preserve">
+    <value>Lister les sources de modèles d'IA et leurs modèles ; utiliser, télécharger, supprimer, charger ou décharger un modèle.</value>
+  </data>
   <data name="CmdDesc.4a29b669" xml:space="preserve">
     <value>Prévisualiser le fichier sous le curseur dans l’autre panneau ; appuyer de nouveau pour fermer l’aperçu.</value>
   </data>
@@ -1320,9 +1386,6 @@
   </data>
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>Choisir le thème de couleurs.</value>
-  </data>
-  <data name="CmdDesc.e12a4890" xml:space="preserve">
-    <value>Lister les sources de modèles d'IA locales et leurs modèles, et charger ou décharger un modèle.</value>
   </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>Affiche le journal montré avant celui-ci dans l'historique de la visionneuse.</value>
@@ -3589,6 +3652,9 @@
   <data name="DialogHint.AccountSettings" xml:space="preserve">
     <value>Paramètres du compte</value>
   </data>
+  <data name="DialogHint.ActivateModel" xml:space="preserve">
+    <value>Utiliser ce modèle</value>
+  </data>
   <data name="DialogHint.AddConnection" xml:space="preserve">
     <value>Ajouter une connexion</value>
   </data>
@@ -3916,6 +3982,9 @@
   <data name="DialogHint.DeleteMessageAsks" xml:space="preserve">
     <value>Supprimer le message (demande d'abord)</value>
   </data>
+  <data name="DialogHint.DeleteModel" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
   <data name="DialogHint.DeleteNothing" xml:space="preserve">
     <value>Ne rien supprimer</value>
   </data>
@@ -3960,6 +4029,9 @@
   </data>
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Fermer l'avertissement</value>
+  </data>
+  <data name="DialogHint.DownloadModel" xml:space="preserve">
+    <value>Télécharger</value>
   </data>
   <data name="DialogHint.DriveKindFilter" xml:space="preserve">
     <value>Afficher un seul type de lecteur, puis tous</value>

@@ -61,8 +61,8 @@ public class ContentTest
 
         var aiModel = new AiChatModel();
         var aiService = new Mock<IAiChatService>();
-        var aiModelDialog = new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), themeService);
-        var aiPromptBar = new AiPromptBar(aiModel, aiService.Object, aiModelDialog, new iTerminal.Presentation.Dialogs.AiManagerDialog([], themeService), Mock.Of<IDateTimeProviderService>(), themeService);
+        var aiModelDialog = new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, themeService);
+        var aiPromptBar = new AiPromptBar(aiModel, aiService.Object, aiModelDialog, Mock.Of<IDateTimeProviderService>(), themeService);
         var terminalPanel = new TerminalPanel(terminalModel, mockService.Object, themeService);
         var aiOptions = Options.Create(new AiOptions { BarHeight = barHeight });
 

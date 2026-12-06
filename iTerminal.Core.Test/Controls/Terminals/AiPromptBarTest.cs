@@ -34,10 +34,10 @@ public class AiPromptBarTest
         chat.Setup(c => c.CheckAvailabilityAsync(It.IsAny<AiChatModel>())).Returns(Task.CompletedTask);
         chat.Setup(c => c.SendMessageAsync(It.IsAny<AiChatModel>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         var theme = new TestThemeService();
-        var dialog = new AiModelDialog(model, Options.Create(new AiOptions()), theme);
+        var dialog = new iTerminal.Presentation.Dialogs.AiModelDialog(model, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme);
         var dateTime = new Mock<IDateTimeProviderService>();
         dateTime.SetupGet(d => d.Now).Returns(DateTime.Now);
-        var bar = new AiPromptBar(model, chat.Object, dialog, new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), dateTime.Object, theme)
+        var bar = new AiPromptBar(model, chat.Object, dialog, dateTime.Object, theme)
         {
             ViewSize = new Size(width + 2, height + 2), // the frame takes a cell on each side
         };

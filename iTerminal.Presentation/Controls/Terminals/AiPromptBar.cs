@@ -69,7 +69,6 @@ public class AiPromptBar : Window, IBottomBar
         AiChatModel model,
         IAiChatService chatService,
         AiModelDialog aiModelDialog,
-        AiManagerDialog aiManagerDialog,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
         IBackgroundStartService? backgroundStart = null,
@@ -83,7 +82,7 @@ public class AiPromptBar : Window, IBottomBar
         _wasCollapsed = IsCollapsed;
         CanFocus = true;
         AddCommand(new AiModelDialogCommand(aiModelDialog));
-        AddCommand(new AiManagerDialogCommand(aiManagerDialog));
+        AddCommand(new AiManagerDialogCommand(aiModelDialog));
         if (_speech is not null)
         {
             _speech.Changed += (_, _) => StateHasChanged();

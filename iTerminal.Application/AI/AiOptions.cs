@@ -35,9 +35,31 @@ public class AiOptions
     public const string ApiKeyPasswordId = "ai:api-key";
     #pragma warning restore S2068
     public string ApiBaseUrl { get; set; } = "https://api.anthropic.com/v1/";
+
+    /// <summary>
+    /// The local Ollama server listed as a model source in the AI model dialog, whatever the chat provider is. When the
+    /// provider is Ollama, <see cref="ApiBaseUrl"/> is used instead.
+    /// </summary>
+    public string LocalBaseUrl { get; set; } = "http://localhost:11434/v1/";
+
+    /// <summary>
+    /// Remote OpenAI-compatible endpoints listed as model sources in the AI model dialog. They can be selected as the chat
+    /// model's endpoint; their models are not downloaded, deleted or loaded here.
+    /// </summary>
+    public List<AiRemoteSourceOptions> Sources { get; set; } = [];
     public int BarHeight { get; set; } = 5;
     // When true, the Ollama provider asks for no reasoning (reasoning_effort "none") so reasoning models
     // (e.g. qwen3.5) don't spend a long time generating chain-of-thought before replying. Ignored by the
     // OpenAI provider, whose models may not accept the parameter.
     public bool DisableThinking { get; set; } = false;
+}
+
+/// <summary>A remote OpenAI-compatible endpoint: its name in the dialog, its base URL and the environment variable its key is in.</summary>
+public class AiRemoteSourceOptions
+{
+    public string Name { get; set; } = string.Empty;
+    public string BaseUrl { get; set; } = string.Empty;
+
+    /// <summary>The environment variable holding the key; empty when the endpoint needs none. The password store is asked next, under <c>ai:source:{Name}</c>.</summary>
+    public string ApiKeyEnvVar { get; set; } = string.Empty;
 }

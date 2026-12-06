@@ -1,167 +1,168 @@
-using iTerminal.Presentation.Dialogs;
+using iConsole.Data;
 using iTerminal.Application.AI;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-using iTerminal.Core.Dialogs;
-using Microsoft.Extensions.Options;
+using iTerminal.Core.Test.Helper;
+using iTerminal.Presentation.Dialogs;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
-namespace iTerminal.Core.Test.Dialogs;
+namespace iTerminal.Core.Dialogs.Test;
 
-/// <summary>
-/// The AI model information dialog. The model details come from the model server over HTTP; these
-/// tests stand up a tiny local server (or deliberately none) so the three outcomes — slow, down and
-/// answering — are all deterministic.
-/// </summary>
 [TestClass]
 public class AiModelDialogTest
 {
-    /// <summary>A one-shot HTTP responder on a free loopback port.</summary>
-    private sealed class LocalServer : IDisposable
+    /// <summary>A source that answers with the models it is given, and records each operation on them.</summary>
+    private sealed class FakeSource(string name, bool canManage, params AiLocalModel[] models) : IAiModelSource
     {
-        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
-        private readonly CancellationTokenSource _cts = new();
+        public string Name => name;
 
-        public LocalServer(string? body)
+        public string Address => "http://localhost:11434";
+
+        public string BaseUrl => "http://localhost:11434/v1/";
+
+        public string ApiKeyEnvVar => string.Empty;
+
+        public bool CanManageModels => canManage;
+
+        public List<string> Loads { get; } = [];
+
+        public List<string> Unloads { get; } = [];
+
+        public List<string> Deletes { get; } = [];
+
+        public Task<AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken) => Task.FromResult(new AiModelSourceStatus(true, "0.5.0"));
+
+        public Task<IReadOnlyList<AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<AiLocalModel>>(models);
+
+        public Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task DeleteModelAsync(string model, CancellationToken cancellationToken)
         {
-            _listener.Start();
-            _ = Task.Run(() => ServeAsync(body));
+            Deletes.Add(model);
+            return Task.CompletedTask;
         }
 
-        public string BaseUrl => $"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/v1/";
-
-        private async Task ServeAsync(string? body)
+        public Task LoadModelAsync(string model, CancellationToken cancellationToken)
         {
-            try
-            {
-                using var client = await _listener.AcceptTcpClientAsync(_cts.Token);
-                using var stream = client.GetStream();
-                var buffer = new byte[4096];
-                _ = await stream.ReadAsync(buffer, _cts.Token);
-
-                if (body is null)
-                {
-                    // Accept and never answer: the dialog's request hangs until its own timeout.
-                    await Task.Delay(Timeout.Infinite, _cts.Token);
-                    return;
-                }
-
-                var payload = Encoding.UTF8.GetBytes(body);
-                var header = Encoding.ASCII.GetBytes(
-                    "HTTP/1.1 200 OK" + "\r\n" +
-                    "Content-Type: application/json" + "\r\n" +
-                    $"Content-Length: {payload.Length}" + "\r\n" +
-                    "Connection: close" + "\r\n\r\n");
-                await stream.WriteAsync(header, _cts.Token);
-                await stream.WriteAsync(payload, _cts.Token);
-            }
-            catch
-            {
-                // Cancelled at dispose.
-            }
+            Loads.Add(model);
+            return Task.CompletedTask;
         }
 
-        public void Dispose()
+        public Task UnloadModelAsync(string model, CancellationToken cancellationToken)
         {
-            _cts.Cancel();
-            _listener.Stop();
+            Unloads.Add(model);
+            return Task.CompletedTask;
         }
     }
 
-    private static AiModelDialog Create(string baseUrl, AiChatModel? model = null) =>
-        new(model ?? new AiChatModel(),
-            Options.Create(new AiOptions { ApiBaseUrl = baseUrl, ModelId = "qwen3", ApiKeyEnvVar = "ITERMINAL_TEST_NO_SUCH_KEY" }),
-            TestTheme());
+    private static readonly AiLocalModel Llama = new("llama3.2:latest", 2L * 1024 * 1024 * 1024, Loaded: true);
 
-    private static string ClosedPortUrl()
+    private static async Task<AiModelDialog> OpenAsync(FakeAiModelSelection selection, params IAiModelSource[] sources)
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return $"http://127.0.0.1:{port}/v1/";
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public async Task OpensAtOnceWithoutWaitingForTheModelServer()
-    {
-        // The details request used to be awaited before the dialog could appear — up to its full
-        // five-second timeout with nothing on screen when the server was slow or down.
-        using var server = new LocalServer(body: null);
-        var dialog = Create(server.BaseUrl);
-
-        var started = DateTime.UtcNow;
+        var dialog = new AiModelDialog(new AiChatModel { IsAvailable = true, ModelInfo = "llama3.2:latest" }, selection, sources, null, TestTheme());
         await ShowAsync(dialog);
+        await WaitUntilAsync(() =>
+        {
+            dialog.OnIdle();
+            return dialog.SelectedModel is not null;
+        }, "the models of the first source to arrive");
+        return dialog;
+    }
 
-        Assert.IsTrue(DateTime.UtcNow - started < TimeSpan.FromSeconds(2), "the dialog must not wait for HTTP");
-        CollectionAssert.Contains(dialog.LinesForTest.ToList(), "  Loading from the model server…");
+    private static Task<bool> Press(AiModelDialog dialog, char keyChar, ConsoleKey key) =>
+        dialog.HandleKeyEventAsync(new KeyEvent(keyChar, key, false, false, false));
+
+    /// <summary>Waits for the operation started last, then applies its outcome as the dialog's idle pass does.</summary>
+    private static async Task SettleAsync(AiModelDialog dialog)
+    {
+        await dialog.PendingOperation;
+        dialog.OnIdle();
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task AnUnreachableServerIsSaidRatherThanLeftOut()
+    public async Task HeaderShowsTheActiveModelAndItsSource()
     {
-        var dialog = Create(ClosedPortUrl());
-        await ShowAsync(dialog);
+        var dialog = await OpenAsync(new FakeAiModelSelection(), new FakeSource("Ollama", true, Llama));
 
-        await dialog.DetailsTask;
-
-        Assert.IsTrue(dialog.LinesForTest.Any(l => l.Contains("Not available")), string.Join(Environment.NewLine, dialog.LinesForTest));
-        Assert.IsFalse(dialog.LinesForTest.Any(l => l.Contains("Loading")), "the loading line is replaced");
+        StringAssert.Contains(dialog.HeaderText, "llama3.2:latest");
+        StringAssert.Contains(dialog.HeaderText, "Ollama");
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task TheServersModelDetailsAreShown()
+    public async Task EnterMakesTheHighlightedModelTheChatsModel()
     {
-        using var server = new LocalServer("""
-            {"data":[{"id":"qwen3","size":2147483648,"details":{"family":"qwen","parameter_size":"8B","quantization_level":"Q4_K_M","format":"gguf"}}]}
-            """);
-        var dialog = Create(server.BaseUrl);
-        await ShowAsync(dialog);
+        var selection = new FakeAiModelSelection();
+        var dialog = await OpenAsync(selection, new FakeSource("Ollama", true, new AiLocalModel("qwen3:8b", 0, false), Llama));
 
-        await dialog.DetailsTask;
+        await Press(dialog, '\r', ConsoleKey.Enter);
+        await SettleAsync(dialog);
 
-        var lines = dialog.LinesForTest;
-        CollectionAssert.Contains(lines.ToList(), "  Parameters     : 8B");
-        CollectionAssert.Contains(lines.ToList(), "  Family         : qwen");
-        CollectionAssert.Contains(lines.ToList(), "  Quantization   : Q4_K_M");
-        CollectionAssert.Contains(lines.ToList(), "  Size           : 2.00 GB");
+        Assert.AreEqual(1, selection.Activations.Count);
+        AiModelChoice choice = selection.Activations[0];
+        Assert.AreEqual("qwen3:8b", choice.ModelId);
+        Assert.AreEqual("Ollama", choice.SourceName);
+        Assert.AreEqual(AiProvider.Ollama, choice.Provider);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task StatusConfigurationAndSessionAreShown()
+    public async Task ARemoteSourceIsSelectedButItsModelsAreNotDeleted()
     {
-        var model = new AiChatModel { IsAvailable = true, ModelInfo = "qwen3 ready" };
-        model.History.Add(new AiChatMessage("user", "hi"));
-        model.History.Add(new AiChatMessage("assistant", "hello"));
-        var dialog = Create(ClosedPortUrl(), model);
+        var remote = new FakeSource("Lab", canManage: false, new AiLocalModel("mistral", 0, false));
+        var selection = new FakeAiModelSelection();
+        var dialog = await OpenAsync(selection, remote);
 
-        await ShowAsync(dialog);
+        await Press(dialog, '\r', ConsoleKey.Enter);
+        await SettleAsync(dialog);
+        Assert.AreEqual(1, selection.Activations.Count);
+        Assert.AreEqual(AiProvider.OpenAI, selection.Activations[0].Provider);
 
-        var lines = dialog.LinesForTest.ToList();
-        CollectionAssert.Contains(lines, "  Available      : Yes");
-        CollectionAssert.Contains(lines, "  Info           : qwen3 ready");
-        CollectionAssert.Contains(lines, "  Model ID       : qwen3");
-        CollectionAssert.Contains(lines, "  API Key Set    : No (unauthenticated)");
-        CollectionAssert.Contains(lines, "  Messages       : 2 (1 user, 1 assistant)");
-        CollectionAssert.Contains(lines, "  Esc:close");
-        await dialog.DetailsTask;
+        await Press(dialog, '\0', ConsoleKey.Delete);
+        await SettleAsync(dialog);
+        Assert.IsEmpty(remote.Deletes);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task EscapeClosesTheDialog()
+    public async Task DeleteWaitsForAYes()
     {
-        var dialog = Create(ClosedPortUrl());
-        var root = await ShowAsync(dialog);
+        var local = new FakeSource("Ollama", true, Llama);
+        var dialog = await OpenAsync(new FakeAiModelSelection(), local);
 
-        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Escape));
+        await Press(dialog, '\0', ConsoleKey.Delete);
+        StringAssert.Contains(dialog.Status, "y/n");
+        await Press(dialog, 'n', ConsoleKey.N);
+        dialog.OnIdle();
+        Assert.IsEmpty(local.Deletes, "an answer other than y cancels the delete");
 
-        Assert.IsFalse(root.Controls.AsSnapshot().Contains(dialog));
-        await dialog.DetailsTask;
+        await Press(dialog, '\0', ConsoleKey.Delete);
+        await Press(dialog, 'y', ConsoleKey.Y);
+        await SettleAsync(dialog);
+        CollectionAssert.AreEqual(new[] { "llama3.2:latest" }, local.Deletes);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task LoadAndUnloadReachTheHighlightedModel()
+    {
+        var local = new FakeSource("Ollama", true, Llama);
+        var dialog = await OpenAsync(new FakeAiModelSelection(), local);
+
+        await Press(dialog, 'L', ConsoleKey.L);
+        await SettleAsync(dialog);
+        await Press(dialog, 'U', ConsoleKey.U);
+        await SettleAsync(dialog);
+
+        CollectionAssert.AreEqual(new[] { "llama3.2:latest" }, local.Loads);
+        CollectionAssert.AreEqual(new[] { "llama3.2:latest" }, local.Unloads);
+    }
+
+    [TestMethod]
+    public void FormatSizeUsesMegabytesThenGigabytes()
+    {
+        Assert.AreEqual("512 MB", AiModelDialog.FormatSize(512L * 1024 * 1024));
+        Assert.AreEqual("2.0 GB", AiModelDialog.FormatSize(2L * 1024 * 1024 * 1024));
     }
 }

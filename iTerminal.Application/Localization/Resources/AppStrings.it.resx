@@ -298,8 +298,56 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>server non raggiungibile</value>
   </data>
+  <data name="AiManager.Activate" xml:space="preserve">
+    <value>Attiva</value>
+  </data>
+  <data name="AiManager.ActivateFailed" xml:space="preserve">
+    <value>Impossibile attivare {0}: {1}</value>
+  </data>
+  <data name="AiManager.Activated" xml:space="preserve">
+    <value>{0} è ora il modello usato dalla chat.</value>
+  </data>
+  <data name="AiManager.Activating" xml:space="preserve">
+    <value>Attivazione di {0}…</value>
+  </data>
+  <data name="AiManager.ActiveTag" xml:space="preserve">
+    <value>attivo</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>L'ultima richiesta è ancora in corso.</value>
+  </data>
+  <data name="AiManager.ConfirmDelete" xml:space="preserve">
+    <value>Eliminare {0} dal disco? s/n</value>
+  </data>
+  <data name="AiManager.Delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="AiManager.DeleteCancelled" xml:space="preserve">
+    <value>Eliminazione annullata.</value>
+  </data>
+  <data name="AiManager.DeleteFailed" xml:space="preserve">
+    <value>Impossibile eliminare {0}: {1}</value>
+  </data>
+  <data name="AiManager.Deleted" xml:space="preserve">
+    <value>{0} eliminato.</value>
+  </data>
+  <data name="AiManager.Deleting" xml:space="preserve">
+    <value>Eliminazione di {0}…</value>
+  </data>
+  <data name="AiManager.Download" xml:space="preserve">
+    <value>Scarica</value>
+  </data>
+  <data name="AiManager.DownloadFailed" xml:space="preserve">
+    <value>{0} non riuscito: {1}</value>
+  </data>
+  <data name="AiManager.DownloadQuestion" xml:space="preserve">
+    <value>Modello da scaricare, ad es. llama3.2</value>
+  </data>
+  <data name="AiManager.Downloaded" xml:space="preserve">
+    <value>{0} scaricato.</value>
+  </data>
+  <data name="AiManager.Downloading" xml:space="preserve">
+    <value>Download di {0}…</value>
   </data>
   <data name="AiManager.Failed" xml:space="preserve">
     <value>{0} non riuscito: {1}</value>
@@ -320,10 +368,16 @@
     <value>Modelli locali</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
-    <value> Il server non contiene modelli. Scaricarne uno con: ollama pull &lt;name&gt;</value>
+    <value> Il server non ha modelli. Scaricane uno con D.</value>
+  </data>
+  <data name="AiManager.NoPrompt" xml:space="preserve">
+    <value>Qui non si può chiedere un nome.</value>
+  </data>
+  <data name="AiManager.NoRemoteModels" xml:space="preserve">
+    <value>L'endpoint non elenca modelli.</value>
   </data>
   <data name="AiManager.NoSources" xml:space="preserve">
-    <value> Nessuna origine dei modelli è configurata. Ollama è l'origine quando AI:Provider è Ollama.</value>
+    <value> Nessuna sorgente di modelli configurata. Ollama è sempre elencato; gli endpoint remoti vengono da AI:Sources.</value>
   </data>
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Nessun modello selezionato.</value>
@@ -342,6 +396,9 @@
   </data>
   <data name="AiManager.Refreshing" xml:space="preserve">
     <value>Aggiornamento…</value>
+  </data>
+  <data name="AiManager.RemoteOnly" xml:space="preserve">
+    <value>{0} è una sorgente remota: i suoi modelli qui si possono solo elencare e scegliere.</value>
   </data>
   <data name="AiManager.Running" xml:space="preserve">
     <value>in esecuzione</value>
@@ -363,6 +420,12 @@
   </data>
   <data name="AiManager.Unloading" xml:space="preserve">
     <value>Scaricamento di {0}…</value>
+  </data>
+  <data name="AiManager.Working" xml:space="preserve">
+    <value>In corso...</value>
+  </data>
+  <data name="AiModel.Active" xml:space="preserve">
+    <value>Attivo</value>
   </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Var. chiave API</value>
@@ -979,6 +1042,9 @@
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>Mostra il pannello file attivo su tutta la larghezza, o di nuovo entrambi i pannelli.</value>
   </data>
+  <data name="CmdDesc.4950957a" xml:space="preserve">
+    <value>Elenca le sorgenti dei modelli IA e i loro modelli; usa, scarica, elimina, carica o scarica dalla memoria un modello.</value>
+  </data>
   <data name="CmdDesc.4a29b669" xml:space="preserve">
     <value>Mostra l’anteprima del file sotto il cursore nell’altro pannello; premi di nuovo per chiuderla.</value>
   </data>
@@ -1320,9 +1386,6 @@
   </data>
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>Sceglie il tema dei colori.</value>
-  </data>
-  <data name="CmdDesc.e12a4890" xml:space="preserve">
-    <value>Elencare le origini dei modelli IA locali e i loro modelli, e caricare o scaricare un modello.</value>
   </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>Mostra il log visualizzato prima di questo nella cronologia del visualizzatore.</value>
@@ -3589,6 +3652,9 @@
   <data name="DialogHint.AccountSettings" xml:space="preserve">
     <value>Impostazioni dell'account</value>
   </data>
+  <data name="DialogHint.ActivateModel" xml:space="preserve">
+    <value>Usa questo modello</value>
+  </data>
   <data name="DialogHint.AddConnection" xml:space="preserve">
     <value>Aggiungi una connessione</value>
   </data>
@@ -3916,6 +3982,9 @@
   <data name="DialogHint.DeleteMessageAsks" xml:space="preserve">
     <value>Elimina il messaggio (chiede prima)</value>
   </data>
+  <data name="DialogHint.DeleteModel" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
   <data name="DialogHint.DeleteNothing" xml:space="preserve">
     <value>Non eliminare nulla</value>
   </data>
@@ -3960,6 +4029,9 @@
   </data>
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>Chiudi l'avviso</value>
+  </data>
+  <data name="DialogHint.DownloadModel" xml:space="preserve">
+    <value>Scarica</value>
   </data>
   <data name="DialogHint.DriveKindFilter" xml:space="preserve">
     <value>Mostra un solo tipo di unità, poi tutte</value>

@@ -256,6 +256,21 @@ public sealed class OllamaServer : iTerminal.Application.AI.IOllamaServer
         return models;
     }
 
+    /// <summary>Deletes a model from the server's disk (<c>DELETE /api/delete</c>). Ollama names a failure in the body, which is raised here.</summary>
+    public async Task DeleteModelAsync(string model, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, new Uri(_address, "api/delete"))
+        {
+            Content = JsonContent.Create(new { model }),
+        };
+        using HttpResponseMessage response = await _http.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            string detail = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new InvalidOperationException($"Ollama could not delete {model}: {(int)response.StatusCode} {detail}".TrimEnd());
+        }
+    }
+
     /// <summary>
     /// Loads a model into memory: a generate request with no prompt, which Ollama answers once the model is loaded.
     /// The default keep-alive then applies, so the model is unloaded again after a few minutes idle.

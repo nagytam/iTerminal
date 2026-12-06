@@ -298,8 +298,56 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>a kiszolgáló nem érhető el</value>
   </data>
+  <data name="AiManager.Activate" xml:space="preserve">
+    <value>Aktiválás</value>
+  </data>
+  <data name="AiManager.ActivateFailed" xml:space="preserve">
+    <value>A(z) {0} nem aktiválható: {1}</value>
+  </data>
+  <data name="AiManager.Activated" xml:space="preserve">
+    <value>A csevegés mostantól a(z) {0} modellt használja.</value>
+  </data>
+  <data name="AiManager.Activating" xml:space="preserve">
+    <value>{0} aktiválása…</value>
+  </data>
+  <data name="AiManager.ActiveTag" xml:space="preserve">
+    <value>aktív</value>
+  </data>
   <data name="AiManager.Busy" xml:space="preserve">
     <value>Az előző kérés még folyamatban van.</value>
+  </data>
+  <data name="AiManager.ConfirmDelete" xml:space="preserve">
+    <value>Törli a(z) {0} modellt a lemezről? i/n</value>
+  </data>
+  <data name="AiManager.Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="AiManager.DeleteCancelled" xml:space="preserve">
+    <value>Törlés megszakítva.</value>
+  </data>
+  <data name="AiManager.DeleteFailed" xml:space="preserve">
+    <value>A(z) {0} nem törölhető: {1}</value>
+  </data>
+  <data name="AiManager.Deleted" xml:space="preserve">
+    <value>A(z) {0} törölve.</value>
+  </data>
+  <data name="AiManager.Deleting" xml:space="preserve">
+    <value>{0} törlése…</value>
+  </data>
+  <data name="AiManager.Download" xml:space="preserve">
+    <value>Letöltés</value>
+  </data>
+  <data name="AiManager.DownloadFailed" xml:space="preserve">
+    <value>A(z) {0} sikertelen: {1}</value>
+  </data>
+  <data name="AiManager.DownloadQuestion" xml:space="preserve">
+    <value>Letöltendő modell, pl. llama3.2</value>
+  </data>
+  <data name="AiManager.Downloaded" xml:space="preserve">
+    <value>A(z) {0} letöltve.</value>
+  </data>
+  <data name="AiManager.Downloading" xml:space="preserve">
+    <value>{0} letöltése…</value>
   </data>
   <data name="AiManager.Failed" xml:space="preserve">
     <value>{0} sikertelen: {1}</value>
@@ -320,10 +368,16 @@
     <value>Helyi modellek</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
-    <value> A kiszolgálón nincs modell. Töltsön le egyet: ollama pull &lt;name&gt;</value>
+    <value> A kiszolgálón nincs modell. Töltsön le egyet a D billentyűvel.</value>
+  </data>
+  <data name="AiManager.NoPrompt" xml:space="preserve">
+    <value>Itt nem lehet nevet kérni.</value>
+  </data>
+  <data name="AiManager.NoRemoteModels" xml:space="preserve">
+    <value>A végpont nem listáz modelleket.</value>
   </data>
   <data name="AiManager.NoSources" xml:space="preserve">
-    <value> Nincs beállított modellforrás. Ha az AI:Provider értéke Ollama, a forrás az Ollama.</value>
+    <value> Nincs beállított modellforrás. Az Ollama mindig listázva van; a távoli végpontok az AI:Sources alatt vannak.</value>
   </data>
   <data name="AiManager.NoneSelected" xml:space="preserve">
     <value>Nincs kijelölt modell.</value>
@@ -342,6 +396,9 @@
   </data>
   <data name="AiManager.Refreshing" xml:space="preserve">
     <value>Frissítés…</value>
+  </data>
+  <data name="AiManager.RemoteOnly" xml:space="preserve">
+    <value>A(z) {0} távoli forrás: modelljei itt csak listázhatók és választhatók.</value>
   </data>
   <data name="AiManager.Running" xml:space="preserve">
     <value>fut</value>
@@ -363,6 +420,12 @@
   </data>
   <data name="AiManager.Unloading" xml:space="preserve">
     <value>{0} kiürítése…</value>
+  </data>
+  <data name="AiManager.Working" xml:space="preserve">
+    <value>Dolgozik...</value>
+  </data>
+  <data name="AiModel.Active" xml:space="preserve">
+    <value>Aktív</value>
   </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>Kulcs-változó</value>
@@ -979,6 +1042,9 @@
   <data name="CmdDesc.48466450" xml:space="preserve">
     <value>A fókuszban lévő fájlpanelt a teljes szélességben mutatja, vagy újra mindkét panelt.</value>
   </data>
+  <data name="CmdDesc.4950957a" xml:space="preserve">
+    <value>Listázza az MI-modellforrásokat és a modelljeiket; modell használata, letöltése, törlése, betöltése vagy kiürítése.</value>
+  </data>
   <data name="CmdDesc.4a29b669" xml:space="preserve">
     <value>A kurzor alatti fájl előnézete a másik panelben; újabb megnyomásra az előnézet bezárul.</value>
   </data>
@@ -1320,9 +1386,6 @@
   </data>
   <data name="CmdDesc.e0da83ca" xml:space="preserve">
     <value>A színtéma kiválasztása.</value>
-  </data>
-  <data name="CmdDesc.e12a4890" xml:space="preserve">
-    <value>A helyi MI-modellforrások és modelljeik listázása, valamint modell betöltése vagy kiürítése.</value>
   </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>A megtekintő naplóelőzményeiben ez előtt megjelenített napló megjelenítése.</value>
@@ -3589,6 +3652,9 @@
   <data name="DialogHint.AccountSettings" xml:space="preserve">
     <value>Fiókbeállítások</value>
   </data>
+  <data name="DialogHint.ActivateModel" xml:space="preserve">
+    <value>Modell használata</value>
+  </data>
   <data name="DialogHint.AddConnection" xml:space="preserve">
     <value>Kapcsolat hozzáadása</value>
   </data>
@@ -3916,6 +3982,9 @@
   <data name="DialogHint.DeleteMessageAsks" xml:space="preserve">
     <value>Az üzenet törlése (előbb rákérdez)</value>
   </data>
+  <data name="DialogHint.DeleteModel" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
   <data name="DialogHint.DeleteNothing" xml:space="preserve">
     <value>Semmit sem töröl</value>
   </data>
@@ -3960,6 +4029,9 @@
   </data>
   <data name="DialogHint.DismissWarning" xml:space="preserve">
     <value>A figyelmeztetés bezárása</value>
+  </data>
+  <data name="DialogHint.DownloadModel" xml:space="preserve">
+    <value>Letöltés</value>
   </data>
   <data name="DialogHint.DriveKindFilter" xml:space="preserve">
     <value>Csak egy típusú meghajtó, majd minden</value>

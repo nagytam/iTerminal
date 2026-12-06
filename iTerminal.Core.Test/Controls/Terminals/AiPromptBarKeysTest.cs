@@ -23,7 +23,7 @@ public class AiPromptBarKeysTest
     {
         var theme = TestTheme();
         var model = new AiChatModel { IsAvailable = true, Input = "draft question" };
-        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), new AiModelDialog(model, Options.Create(new AiOptions()), theme), new AiManagerDialog([], theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(model, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme), Mock.Of<IDateTimeProviderService>(), theme);
         return (bar, model);
     }
 
