@@ -47,7 +47,7 @@ public class ContentBehaviourTest
             taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = withBar ? new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight })) : null;
         var content = new Content(factory, terminal, contentModelService.Object, theme, bottomBar)
@@ -289,7 +289,7 @@ public class ContentBehaviourTest
             taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, Options.Create(new AiOptions()), theme), new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight }));
 

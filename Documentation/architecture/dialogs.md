@@ -140,6 +140,9 @@ plan that deletes is always seen before it runs. The test seam is `StartPreview`
 properties; the tests cover the option keys, the preview, the second Enter for deletions, and the two refusals (no task
 services, no panel folder).
 
+### The AI manager (`AiManagerDialog`, Command palette > AI manager, `Model/`: `IAiModelSource`, `Infrastructure/AI/OllamaModelSource.cs`)
+The local AI models. The top list is the model sources: one `IAiModelSource` per source in the container, each showing whether it answers and its version. Only Ollama is registered, and only when `AI:Provider` is `Ollama`, so the list is empty otherwise. The list under it is the models the highlighted source holds (`/api/tags`), each with its size and a `loaded` mark taken from `/api/ps`. L (or Enter, or the Load button) loads the highlighted model and U (or the Unload button) unloads it: both go through `/api/generate` with no prompt, the load keeping the server's default keep-alive and the unload sending `keep_alive: 0`, and both leave the model on disk. F5 reads the sources again, and they are read every five seconds while the dialog is open. Every read and every load or unload runs on a background task that stores its answer under a lock; `OnIdle` applies it, and a listing overtaken by a newer one is dropped. A listing gives up after ten seconds, so a server that accepts a connection and never answers cannot hold the list open. The dialog has no text box, so the letters are commands. It is separate from the AI model information dialog (Ctrl+F2), which only describes the configured chat model.
+
 ### AI action approval (`AiActionApprovalDialog`, `iTerminal.Core/AI/`)
 AI file-writing tools for folder creation, copy, move, rename, delete, archive creation/extraction and folder sync
 preview when `confirmed=false`. With `confirmed=true` they open an app-owned approval dialog; folder creation, transfers,

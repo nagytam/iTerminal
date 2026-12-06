@@ -298,6 +298,72 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>server unreachable</value>
   </data>
+  <data name="AiManager.Busy" xml:space="preserve">
+    <value>Still working on the last request.</value>
+  </data>
+  <data name="AiManager.Failed" xml:space="preserve">
+    <value>{0} failed: {1}</value>
+  </data>
+  <data name="AiManager.Load" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="AiManager.LoadDone" xml:space="preserve">
+    <value>{0} is loaded.</value>
+  </data>
+  <data name="AiManager.Loaded" xml:space="preserve">
+    <value>loaded</value>
+  </data>
+  <data name="AiManager.Loading" xml:space="preserve">
+    <value>Loading {0}…</value>
+  </data>
+  <data name="AiManager.Models" xml:space="preserve">
+    <value>Local models</value>
+  </data>
+  <data name="AiManager.NoModels" xml:space="preserve">
+    <value> The server holds no models. Download one with: ollama pull &lt;name&gt;</value>
+  </data>
+  <data name="AiManager.NoSources" xml:space="preserve">
+    <value> No model source is set up. Ollama is the source when AI:Provider is Ollama.</value>
+  </data>
+  <data name="AiManager.NoneSelected" xml:space="preserve">
+    <value>No model is selected.</value>
+  </data>
+  <data name="AiManager.NotLoaded" xml:space="preserve">
+    <value>not loaded</value>
+  </data>
+  <data name="AiManager.NotRunning" xml:space="preserve">
+    <value>not running</value>
+  </data>
+  <data name="AiManager.NotRunningAt" xml:space="preserve">
+    <value> {0} does not answer at {1}. Start it, then press F5.</value>
+  </data>
+  <data name="AiManager.Reading" xml:space="preserve">
+    <value> Reading the model sources…</value>
+  </data>
+  <data name="AiManager.Refreshing" xml:space="preserve">
+    <value>Refreshing…</value>
+  </data>
+  <data name="AiManager.Running" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="AiManager.RunningVersion" xml:space="preserve">
+    <value>running, version {0}</value>
+  </data>
+  <data name="AiManager.Sources" xml:space="preserve">
+    <value>Model sources</value>
+  </data>
+  <data name="AiManager.TimedOut" xml:space="preserve">
+    <value>no answer in time</value>
+  </data>
+  <data name="AiManager.Unload" xml:space="preserve">
+    <value>Unload</value>
+  </data>
+  <data name="AiManager.UnloadDone" xml:space="preserve">
+    <value>{0} is unloaded.</value>
+  </data>
+  <data name="AiManager.Unloading" xml:space="preserve">
+    <value>Unloading {0}…</value>
+  </data>
   <data name="AiModel.ApiKeyEnv" xml:space="preserve">
     <value>API Key Env</value>
   </data>
@@ -1380,6 +1446,9 @@
     <value>Choose the colour theme.</value>
     <comment>Choose the colour theme.</comment>
   </data>
+  <data name="CmdDesc.e12a4890" xml:space="preserve">
+    <value>List the local AI model sources and their models, and load or unload a model.</value>
+  </data>
   <data name="CmdDesc.e33a8df1" xml:space="preserve">
     <value>Show the log shown before this one in the viewer's log history.</value>
   </data>
@@ -1494,6 +1563,9 @@
   </data>
   <data name="CmdTitle.0593f374" xml:space="preserve">
     <value>Swap panels</value>
+  </data>
+  <data name="CmdTitle.06767b57" xml:space="preserve">
+    <value>AI manager</value>
   </data>
   <data name="CmdTitle.0711a8d6" xml:space="preserve">
     <value>Risk</value>
@@ -3378,6 +3450,9 @@
   <data name="Dialog.AddTorrent" xml:space="preserve">
     <value>Add a torrent</value>
   </data>
+  <data name="Dialog.AiManager" xml:space="preserve">
+    <value>AI manager</value>
+  </data>
   <data name="Dialog.AiModelInformation" xml:space="preserve">
     <value>AI Model Information</value>
   </data>
@@ -4263,6 +4338,9 @@
   <data name="DialogHint.KillProcess" xml:space="preserve">
     <value>End the selected process (table focused)</value>
   </data>
+  <data name="DialogHint.LoadModel" xml:space="preserve">
+    <value>Load</value>
+  </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Look up an address</value>
   </data>
@@ -4517,6 +4595,9 @@
   </data>
   <data name="DialogHint.RefreshList" xml:space="preserve">
     <value>Refresh the list</value>
+  </data>
+  <data name="DialogHint.RefreshModels" xml:space="preserve">
+    <value>Refresh</value>
   </data>
   <data name="DialogHint.RefreshQueue" xml:space="preserve">
     <value>Read the queue again</value>
@@ -4910,6 +4991,9 @@
   </data>
   <data name="DialogHint.TypeAddress" xml:space="preserve">
     <value>Type an address</value>
+  </data>
+  <data name="DialogHint.UnloadModel" xml:space="preserve">
+    <value>Unload</value>
   </data>
   <data name="DialogHint.UpdateWorkspace" xml:space="preserve">
     <value>Update the chosen workspace from the screen</value>

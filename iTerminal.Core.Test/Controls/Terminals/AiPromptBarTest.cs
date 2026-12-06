@@ -37,7 +37,7 @@ public class AiPromptBarTest
         var dialog = new AiModelDialog(model, Options.Create(new AiOptions()), theme);
         var dateTime = new Mock<IDateTimeProviderService>();
         dateTime.SetupGet(d => d.Now).Returns(DateTime.Now);
-        var bar = new AiPromptBar(model, chat.Object, dialog, dateTime.Object, theme)
+        var bar = new AiPromptBar(model, chat.Object, dialog, new iTerminal.Presentation.Dialogs.AiManagerDialog([], theme), dateTime.Object, theme)
         {
             ViewSize = new Size(width + 2, height + 2), // the frame takes a cell on each side
         };

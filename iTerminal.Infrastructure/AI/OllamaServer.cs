@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
+using iTerminal.Application.AI;
 #pragma warning disable S1075 // iTerminal's own URLs (not file-system paths) use '/' on every platform.
 
 namespace iTerminal.Infrastructure.AI;
@@ -225,6 +226,83 @@ public sealed class OllamaServer : iTerminal.Application.AI.IOllamaServer
         {
             throw new InvalidOperationException($"Ollama did not finish downloading {model}.");
         }
+    }
+
+    /// <summary>
+    /// The models the server holds (<c>/api/tags</c>), each marked when it is loaded into memory (<c>/api/ps</c>).
+    /// Throws when the server does not answer the first request; a server without <c>/api/ps</c> (an older one) lists
+    /// every model as not loaded.
+    /// </summary>
+    public async Task<IReadOnlyList<AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage tagsResponse = await _http.GetAsync(new Uri(_address, "api/tags"), cancellationToken);
+        tagsResponse.EnsureSuccessStatusCode();
+        using JsonDocument tags = JsonDocument.Parse(await tagsResponse.Content.ReadAsStringAsync(cancellationToken));
+
+        HashSet<string> loaded = await LoadedModelNamesAsync(cancellationToken);
+        List<AiLocalModel> models = [];
+        if (tags.RootElement.TryGetProperty("models", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in list.EnumerateArray())
+            {
+                if (item.TryGetProperty("name", out JsonElement name) && name.GetString() is { } text)
+                {
+                    long size = item.TryGetProperty("size", out JsonElement sizeElement) && sizeElement.TryGetInt64(out long bytes) ? bytes : 0;
+                    models.Add(new AiLocalModel(text, size, loaded.Contains(text)));
+                }
+            }
+        }
+
+        return models;
+    }
+
+    /// <summary>
+    /// Loads a model into memory: a generate request with no prompt, which Ollama answers once the model is loaded.
+    /// The default keep-alive then applies, so the model is unloaded again after a few minutes idle.
+    /// </summary>
+    public Task LoadModelAsync(string model, CancellationToken cancellationToken) =>
+        PostModelRequestAsync(model, keepAlive: null, cancellationToken);
+
+    /// <summary>Unloads a model from memory at once (a generate request with keep-alive 0). The model stays on disk.</summary>
+    public Task UnloadModelAsync(string model, CancellationToken cancellationToken) =>
+        PostModelRequestAsync(model, keepAlive: 0, cancellationToken);
+
+    private async Task PostModelRequestAsync(string model, int? keepAlive, CancellationToken cancellationToken)
+    {
+        object body = keepAlive is null
+            ? new { model, stream = false }
+            : new { model, keep_alive = keepAlive.Value, stream = false };
+        using HttpResponseMessage response = await _http.PostAsync(new Uri(_address, "api/generate"), JsonContent.Create(body), cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            // Ollama names the cause in the body ("model not found", ...); it is put in the message rather than the status alone.
+            string detail = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new InvalidOperationException($"Ollama refused {model}: {(int)response.StatusCode} {detail}".TrimEnd());
+        }
+    }
+
+    private async Task<HashSet<string>> LoadedModelNamesAsync(CancellationToken cancellationToken)
+    {
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        using HttpResponseMessage response = await _http.GetAsync(new Uri(_address, "api/ps"), cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return names;
+        }
+
+        using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        if (document.RootElement.TryGetProperty("models", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in list.EnumerateArray())
+            {
+                if (item.TryGetProperty("name", out JsonElement name) && name.GetString() is { } text)
+                {
+                    names.Add(text);
+                }
+            }
+        }
+
+        return names;
     }
 
     /// <summary>Stops the server this object started, if it is still running. A server that was already there is left alone.</summary>
