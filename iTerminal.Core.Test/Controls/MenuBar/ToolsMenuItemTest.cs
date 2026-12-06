@@ -21,7 +21,7 @@ public class ToolsMenuItemTest
             .Select(m => m.Text.Split('\t')[0])
             .ToArray();
 
-        CollectionAssert.AreEqual(new[] { "Terminal", "Disk Manager", "Network Manager", "iPhone Browser", "Theme Manager", "Settings", "Task Manager", "Process Manager", "System Info", "Media" }, entries);
+        CollectionAssert.AreEqual(new[] { "Terminal", "Disk Manager", "Network Manager", "iPhone Browser", "Settings", "Task Manager", "Process Manager", "System Info", "Media", "System" }, entries);
     }
 
     [Timeout(60_000)]
@@ -97,7 +97,7 @@ public class ToolsMenuItemTest
         // The title is the drop-down's own row: it carries the submenu arrow and no shortcut.
         Assert.AreEqual("▶", office.HotKeyText);
         CollectionAssert.AreEqual(new[] { "Calculator" + (char)9 + "Ctrl+A" }, office.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToArray());
-        CollectionAssert.AreEqual(new[] { "Runtime Dependencies" }, system.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToArray());
+        CollectionAssert.AreEqual(new[] { "Theme Manager" + (char)9 + "Alt+F6", "Runtime Dependencies" }, system.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToArray());
         Assert.IsFalse(topLevel.Any(m => m.Text == "Calculator" + (char)9 + "Ctrl+A"), "the calculator belongs in the Office submenu, not the top level");
     }
 
