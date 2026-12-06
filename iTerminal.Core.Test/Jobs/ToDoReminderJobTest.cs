@@ -2,7 +2,6 @@ using iTerminal.Presentation.Jobs;
 using iTerminal.Application.Services.ToDo;
 using iTerminal.Domain.Model.ToDo;
 using iTerminal.Application.Services;
-using iTerminal.Application.Services.ToDo;
 using iConsole.Services;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;

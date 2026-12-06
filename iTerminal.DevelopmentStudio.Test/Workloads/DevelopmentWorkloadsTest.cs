@@ -43,7 +43,7 @@ public class DevelopmentWorkloadsTest
     {
         var project = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, "/src/App/App.csproj");
 
-        CollectionAssert.AreEqual(new[] { "restore", "/src/App/App.csproj", "-p:Configuration=Debug" }, Registry.ToolchainFor(project).Restore(project).Arguments.ToArray());
+        CollectionAssert.AreEqual(new[] { "restore", "/src/App/App.csproj", "-p:Configuration=Debug" }, Registry.ToolchainFor(project).Restore(project)?.Arguments.ToArray());
         CollectionAssert.AreEqual(new[] { "restore", "/src/App/App.csproj", "-p:Configuration=Release" }, new DotNetToolchain { Configuration = BuildConfiguration.Release }.Restore(project).Arguments.ToArray());
     }
 
@@ -159,7 +159,7 @@ public class DevelopmentWorkloadsTest
         Assert.AreEqual(0, Registry.ToolchainFor(powershell).Coverage(powershell, "/tmp/r").Count);
         Assert.AreEqual(0, Registry.ToolchainFor(java).Coverage(java, "/tmp/r").Count);
         Assert.IsNull(Registry.ToolchainFor(powershell).Profile(powershell, "/tmp/p.prof"));
-        Assert.AreEqual("-m", Registry.ToolchainFor(python).Profile(python, "/tmp/p.prof").Arguments[0]);
+        Assert.AreEqual("-m", Registry.ToolchainFor(python).Profile(python, "/tmp/p.prof")?.Arguments[0]);
     }
 
     [Timeout(60_000)]

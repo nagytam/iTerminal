@@ -293,7 +293,7 @@ public sealed partial class TerminalEmulator
         cell with { Character = ' ' };
 
     /// <summary>Resizes both buffers. Each row keeps its leftmost columns, and the rows are kept from the top.</summary>
-    private void ResizeBuffer(EmulatorBuffer buffer, int columns, int rows)
+    private static void ResizeBuffer(EmulatorBuffer buffer, int columns, int rows)
     {
         var grid = new EmulatorCell[rows][];
         for (var row = 0; row < rows; row++)

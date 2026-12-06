@@ -184,7 +184,7 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
 
     /// <summary>A Java folder under a <c>test</c> folder (the Maven and Gradle layout) holds tests.</summary>
     private static bool IsJavaTestFolder(string folder) =>
-        folder.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(part => part.Equals("test", StringComparison.OrdinalIgnoreCase));
+        folder.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar).Split(Path.DirectorySeparatorChar).Any(part => part.Equals("test", StringComparison.OrdinalIgnoreCase));
 
     private static bool IsSolution(string file) =>
         file.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase);

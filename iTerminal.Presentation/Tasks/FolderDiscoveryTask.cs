@@ -52,7 +52,7 @@ public class FolderDiscoveryTask(IFileSystem source, IFileSystem target, Url sou
     private async Task DiscoverAsync(Url currentSourceUrl, Url currentTargetUrl, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await target.CreateFolderAsync(currentTargetUrl);
+        await target.CreateFolderAsync(currentTargetUrl, cancellationToken);
 
         foreach (var childUrl in ContentModelFolderTaskHelper.ListChildren(source, currentSourceUrl))
         {

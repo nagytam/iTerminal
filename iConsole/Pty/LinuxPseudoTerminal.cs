@@ -19,7 +19,7 @@ internal sealed class LinuxPseudoTerminal : IPseudoTerminal
     private readonly Action<byte[]> _onOutput;
     private readonly Action _onExit;
     private readonly Channel<Command> _commands = Channel.CreateUnbounded<Command>(new UnboundedChannelOptions { SingleReader = true });
-    private readonly object _masterLock = new();
+    private readonly Lock _masterLock = new();
     private readonly int _master;
     private volatile bool _running = true;
     private int? _exitCode;
@@ -273,9 +273,9 @@ internal sealed class LinuxPseudoTerminal : IPseudoTerminal
             LibcPseudoTerminal.AttributesDestroy(attributes);
             Marshal.FreeHGlobal(fileActions);
             Marshal.FreeHGlobal(attributes);
-            foreach (var pointer in argv.Concat(envp))
+            foreach (var pointer in argv.Concat(envp).Where(pointer => pointer != 0))
             {
-                if (pointer != 0) Marshal.FreeCoTaskMem(pointer);
+                Marshal.FreeCoTaskMem(pointer);
             }
         }
     }

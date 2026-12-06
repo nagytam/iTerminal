@@ -23,7 +23,7 @@ public class CsvViewerDialogTest
         Mock<IMemoryFile> file = new();
         file.SetupGet(f => f.Content).Returns(content);
         Mock<IContentModel> fileSystem = new();
-        fileSystem.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
+        fileSystem.Setup(f => f.ReadFileAsync(document, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
         return new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Csv.CsvDocumentParser(), Mock.Of<IBeepService>(),
@@ -315,7 +315,7 @@ public class CsvViewerDialogTest
         Mock<IMemoryFile> file = new();
         file.SetupGet(f => f.Content).Returns(Encoding.UTF8.GetBytes("name,amount\nA,1\nB,2\n"));
         Mock<IContentModel> panel = new();
-        panel.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
+        panel.Setup(f => f.ReadFileAsync(document, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns((IContentModel?)null);
         models.Setup(m => m.GetLastContentModel()).Returns(panel.Object);

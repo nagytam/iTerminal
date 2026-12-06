@@ -355,7 +355,7 @@ public class AzureBlobFileSystemService : HttpFileSystemServiceBase, IAzureBlobF
                 return false;
             }
 
-            var document = XDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            var document = XDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
             var blobs = document.Root?.Element("Blobs");
             return name.Length == 0 || (blobs is not null && (blobs.Elements().Any()));
         }
@@ -507,7 +507,7 @@ public class AzureBlobFileSystemService : HttpFileSystemServiceBase, IAzureBlobF
 
         if (!response.IsSuccessStatusCode)
         {
-            throw Failure("delete", response, ErrorCode(await response.Content.ReadAsStringAsync().ConfigureAwait(false)));
+            throw Failure("delete", response, ErrorCode(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)));
         }
 
         return true;
@@ -539,7 +539,7 @@ public class AzureBlobFileSystemService : HttpFileSystemServiceBase, IAzureBlobF
 
             if (!response.IsSuccessStatusCode)
             {
-                throw Failure("delete", response, ErrorCode(await response.Content.ReadAsStringAsync().ConfigureAwait(false)));
+                throw Failure("delete", response, ErrorCode(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)));
             }
 
             return true;

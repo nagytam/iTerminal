@@ -83,7 +83,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     }
 
     /// <summary>The shells in tab order, for the tab strip and the switcher.</summary>
-    public IReadOnlyList<EmbeddedShellInfo> Sessions =>
+    public IReadOnlyList<EmbeddedShellInfo> Sessions() =>
         _sessions.Select((session, index) => new EmbeddedShellInfo(session.Title, session.IsRunning, session.HasEnded, index == _active)).ToList();
 
     /// <summary>The index of the first shell whose program <paramref name="match"/> accepts, or -1 when none does.</summary>
@@ -210,9 +210,9 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         base.OnInitializeLayout();
         var (columns, rows) = InnerSize();
         Current?.Resize(columns, rows);
-        foreach (var session in _sessions)
+        foreach (var session in _sessions.Where(session => !ReferenceEquals(session, Current)))
         {
-            if (!ReferenceEquals(session, Current)) session.Resize(columns, rows);
+            session.Resize(columns, rows);
         }
     }
 
@@ -368,7 +368,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     }
 
     /// <summary>One row of the screen, as runs of cells in one style. A run is drawn at once, so the buffer gets a few writes a row.</summary>
-    private void DrawRow(IBuffer buffer, uint x, uint y, int columns, EmulatorCell[]? cells, int cursorColumn)
+    private static void DrawRow(IBuffer buffer, uint x, uint y, int columns, EmulatorCell[]? cells, int cursorColumn)
     {
         var runStart = 0;
         ConxelStyle? runStyle = null;

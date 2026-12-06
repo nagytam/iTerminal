@@ -27,7 +27,7 @@ public class ProcessService
     /// Ends the process with <paramref name="id"/>. Returns false when it has already ended or the system refuses to end it
     /// (for example, a process that belongs to another user).
     /// </summary>
-    public bool Kill(int id)
+    public static bool Kill(int id)
     {
         try
         {
@@ -84,7 +84,7 @@ public class ProcessService
         long? workingSet = Read(() => process.WorkingSet64);
         long? startTicks = Read(() => process.StartTime.Ticks);
         TimeSpan? processorTime = Read(() => process.TotalProcessorTime);
-        long? affinity = Read(() => (long)process.ProcessorAffinity);
+        long? affinity = ReadAffinity(process);
 
         double? cpuPercent = null;
         if (startTicks is { } start && processorTime is { } time)
@@ -99,6 +99,20 @@ public class ProcessService
         }
 
         return new ProcessSample(id, name, workingSet, cpuPercent, affinity);
+    }
+
+    /// <summary>The processors the process may run on. Only Windows and Linux report it; elsewhere there is none to read.</summary>
+    private static long? ReadAffinity(Process process)
+    {
+        if (!(OperatingSystem.IsWindows() || OperatingSystem.IsLinux())) return null;
+        try
+        {
+            return (long)process.ProcessorAffinity;
+        }
+        catch (Exception e) when (IsUnreadable(e))
+        {
+            return null;
+        }
     }
 
     private static string? Read(Func<string> read)

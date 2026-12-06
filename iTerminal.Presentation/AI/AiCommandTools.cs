@@ -22,6 +22,7 @@ public sealed class AiCommandTools(IUiService uiService, AiPanelTools panelTools
     /// <summary>The most commands a listing returns, so a long catalog cannot swamp the model's context.</summary>
     internal const int MaxListedCommands = 200;
 
+    #pragma warning disable S2325 // ListCommands and RunCommand are instance methods; the tool functions bind to this.
     public IReadOnlyList<AITool> Create() =>
     [
         AIFunctionFactory.Create(ListCommands, "list_commands",

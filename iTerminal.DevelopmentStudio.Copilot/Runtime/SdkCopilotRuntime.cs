@@ -146,7 +146,7 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
             // The CLI process starts in this folder. Left unset it inherits the app's current folder, which may have been removed
             // (a worktree the app was started in, or one the explorer deleted), and the spawn then fails. The home folder always exists.
             string runtimeFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            if (!Directory.Exists(runtimeFolder)) runtimeFolder = Path.GetTempPath();
+            if (!Directory.Exists(runtimeFolder)) runtimeFolder = AppContext.BaseDirectory;
             var client = new CopilotClient(new CopilotClientOptions
             {
                 Connection = RuntimeConnection.ForStdio(path),

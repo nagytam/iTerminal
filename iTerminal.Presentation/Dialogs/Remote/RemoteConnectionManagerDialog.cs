@@ -11,7 +11,6 @@ using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Domain.Model.Remote;
-using iTerminal.Application.Services.Remote;
 using iTerminal.Application.Services.Shell;
 
 namespace iTerminal.Presentation.Dialogs.Remote;

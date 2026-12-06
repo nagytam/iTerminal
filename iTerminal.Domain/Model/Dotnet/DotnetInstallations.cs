@@ -121,9 +121,9 @@ public static class DotnetInstallations
             }
 
             string candidate = Path.Combine(ResolveLink(parent), Path.GetFileName(full));
-            FileSystemInfo? entry = Directory.Exists(candidate) ? new DirectoryInfo(candidate)
-                : File.Exists(candidate) ? new FileInfo(candidate)
-                : null;
+            FileSystemInfo? entry = null;
+            if (Directory.Exists(candidate)) entry = new DirectoryInfo(candidate);
+            else if (File.Exists(candidate)) entry = new FileInfo(candidate);
             FileSystemInfo? target = entry?.ResolveLinkTarget(returnFinalTarget: true);
             return target is null ? candidate : WithoutTrailingSeparator(target.FullName);
         }

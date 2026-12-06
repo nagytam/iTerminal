@@ -1,7 +1,6 @@
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Application.Services.Evidence;
 using iTerminal.Application.Services.Timestamps;
-using iTerminal.Application.Services.Evidence;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;

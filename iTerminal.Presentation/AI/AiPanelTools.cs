@@ -226,12 +226,11 @@ public partial class AiPanelTools(
         }
 
         string wanted = path.Trim();
-        foreach (IContentModel model in new[] { Find(Content.Left), Find(Content.Right) }.OfType<IContentModel>())
+        IContentModel? open = new[] { Find(Content.Left), Find(Content.Right) }.OfType<IContentModel>()
+            .FirstOrDefault(model => model.Url is not null && string.Equals(TrimSeparators(model.Url.Path), TrimSeparators(wanted), StringComparison.Ordinal));
+        if (open is not null)
         {
-            if (model.Url is not null && string.Equals(TrimSeparators(model.Url.Path), TrimSeparators(wanted), StringComparison.Ordinal))
-            {
-                return ListPanelNames(model);
-            }
+            return ListPanelNames(open);
         }
 
         try

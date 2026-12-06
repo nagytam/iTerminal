@@ -92,13 +92,10 @@ internal sealed class StudioHotKeys : Control
     }
 
     /// <summary>The titles of the buttons the row shows now, in order: "F5-Debug", "Shift-F5-Stop".</summary>
-    public IReadOnlyList<string> VisibleTitles
+    public IReadOnlyList<string> VisibleTitles()
     {
-        get
-        {
-            Arrange();
-            return _attached.Where(item => item.Button.IsVisible).Select(item => item.Button.Title).ToList();
-        }
+        Arrange();
+        return _attached.Where(item => item.Button.IsVisible).Select(item => item.Button.Title).ToList();
     }
 
     /// <summary>Lays the buttons of the current context and modifier layer out in one row, in the width of the bar.</summary>
@@ -107,7 +104,7 @@ internal sealed class StudioHotKeys : Control
         var candidates = new List<(Entry Entry, Button Button)>();
         foreach (var item in _attached)
         {
-            item.Button.Title = Title(item.Entry);
+            item.Button.Title = EntryTitle(item.Entry);
             if (MatchesLayer(item.Entry))
             {
                 candidates.Add(item);
@@ -184,7 +181,7 @@ internal sealed class StudioHotKeys : Control
     private Button CreateButton(Entry entry)
     {
         var command = new StudioHotKeyCommand(() => DispatchAsync(entry));
-        return new Button(Title(entry), command, _themeService)
+        return new Button(EntryTitle(entry), command, _themeService)
         {
             // Focus stays with the panels: the Tab order never lands on a button, and a key is never taken by one.
             CanFocus = false,
@@ -205,7 +202,7 @@ internal sealed class StudioHotKeys : Control
     }
 
     /// <summary>The button's title: its keys and modifiers, a dash, and the action in the language of the UI.</summary>
-    private static string Title(Entry entry)
+    private static string EntryTitle(Entry entry)
     {
         string modifiers = (entry.Control ? "Ctrl-" : string.Empty) + (entry.Shift ? "Shift-" : string.Empty);
         return modifiers + entry.Keys + "-" + UiText.Get("Footer." + entry.Label, entry.English);
@@ -248,7 +245,7 @@ internal sealed class StudioHotKeys : Control
 
     private static Entry Cancel => Plain("X", ConsoleKey.X, "Cancel", "Cancel");
 
-    private static Entry Refresh => WithControl("R", ConsoleKey.R, "Refresh", "Refresh");
+    private static Entry RefreshKey => WithControl("R", ConsoleKey.R, "Refresh", "Refresh");
 
     /// <summary>The keys of one context, in the order the bar lists them: the context's own first, then the panel keys.</summary>
     internal static IReadOnlyList<Entry> Entries(StudioHotKeyContext context)
@@ -268,7 +265,7 @@ internal sealed class StudioHotKeys : Control
                     Plain("F10", ConsoleKey.F10, "Step", "Step"),
                     Plain("F11", ConsoleKey.F11, "Into", "Into"),
                     WithShift("F11", ConsoleKey.F11, "Out", "Out"),
-                    Refresh,
+                    RefreshKey,
                 ]);
                 break;
 
@@ -288,21 +285,21 @@ internal sealed class StudioHotKeys : Control
                     Plain("V", ConsoleKey.V, "SDK", "SDK"), Plain("K", ConsoleKey.K, "SDKs", "SDKs"),
                     Plain("N", ConsoleKey.N, "Analyze", "Analyze"), Plain("U", ConsoleKey.U, "NuGet", "NuGet"),
                     Plain("S", ConsoleKey.S, "SBOM", "SBOM"), Plain("O", ConsoleKey.O, "Coverage", "Coverage"),
-                    Plain("P", ConsoleKey.P, "Profile", "Profile"), Refresh, ExplorerTabs]);
+                    Plain("P", ConsoleKey.P, "Profile", "Profile"), RefreshKey, ExplorerTabs]);
                 break;
 
             case StudioHotKeyContext.ExplorerTests:
                 keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Run", "Run"), Build, Clean, Test, Run, RunMain, Debug,
-                    Plain("D", ConsoleKey.D, "Config", "Config"), Plain("M", ConsoleKey.M, "Main", "Main"), Refresh, ExplorerTabs]);
+                    Plain("D", ConsoleKey.D, "Config", "Config"), Plain("M", ConsoleKey.M, "Main", "Main"), RefreshKey, ExplorerTabs]);
                 break;
 
             case StudioHotKeyContext.ExplorerFiles:
                 keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Open", "Open"), RunMain, Debug,
-                    Plain("V", ConsoleKey.V, "SDK", "SDK"), Plain("K", ConsoleKey.K, "SDKs", "SDKs"), Refresh, ExplorerTabs]);
+                    Plain("V", ConsoleKey.V, "SDK", "SDK"), Plain("K", ConsoleKey.K, "SDKs", "SDKs"), RefreshKey, ExplorerTabs]);
                 break;
 
             case StudioHotKeyContext.ExplorerSpecs:
-                keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Open", "Open"), Refresh, ExplorerTabs]);
+                keys.AddRange([Plain("Enter", ConsoleKey.Enter, "Open", "Open"), RefreshKey, ExplorerTabs]);
                 break;
 
             case StudioHotKeyContext.ExplorerWorktrees:
@@ -344,7 +341,7 @@ internal sealed class StudioHotKeys : Control
                     Plain("P", ConsoleKey.P, "Profile", "Profile"), Plain("F9", ConsoleKey.F9, "Break", "Break"),
                     Plain("F10", ConsoleKey.F10, "Step", "Step"), Plain("F11", ConsoleKey.F11, "Into", "Into"),
                     WithShift("F5", ConsoleKey.F5, "Stop", "Stop"), WithShift("F11", ConsoleKey.F11, "Out", "Out"),
-                    RunMain, Refresh, ExplorerTabs]);
+                    RunMain, RefreshKey, ExplorerTabs]);
                 break;
         }
 

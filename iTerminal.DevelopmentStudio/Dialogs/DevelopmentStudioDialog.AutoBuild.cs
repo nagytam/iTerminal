@@ -280,7 +280,8 @@ public partial class DevelopmentStudioDialog
                 foreach (var _ in targetTests) StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
             }
 
-            BackgroundStep discoverStep = discoverFailures > 0 ? BackgroundStep.Failed : testProjects.Count == 0 ? BackgroundStep.Skipped : BackgroundStep.Passed;
+            BackgroundStep discoverStep = discoverFailures > 0 ? BackgroundStep.Failed : BackgroundStep.Passed;
+            if (discoverFailures == 0 && testProjects.Count == 0) discoverStep = BackgroundStep.Skipped;
             SetActivities(activities => activities with { Discover = discoverStep, Tests = BackgroundStep.Running });
             _backgroundPhase = BackgroundPhase.Testing;
             var lines = new List<string>();
@@ -502,10 +503,9 @@ public partial class DevelopmentStudioDialog
 
         lock (_stateLock)
         {
-            foreach (var project in projects)
+            foreach (var path in projects.Select(project => project.Path))
             {
-                IReadOnlyList<string> names = exitCode == 0 ? namesByProject[project.Path] : [];
-                _discoveredTests[project.Path] = names;
+                _discoveredTests[path] = exitCode == 0 ? namesByProject[path] : [];
             }
         }
 

@@ -207,7 +207,7 @@ public class FilePreviewServiceCoverageTest
             .ThrowsAsync(new NotImplementedException());
         Mock<IMemoryFile> file = new();
         file.SetupGet(f => f.Content).Returns(Encoding.UTF8.GetBytes("whole file"));
-        drive.Setup(d => d.ReadFileAsync(It.IsAny<Url>())).ReturnsAsync(file.Object);
+        drive.Setup(d => d.ReadFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         VirtualDriveEntry entry = new(new Url("ssh://host/etc/motd"), "motd") { Size = 10 };
 
         FilePreview preview = await BuildAsync(entry, drive.Object);
@@ -216,7 +216,7 @@ public class FilePreviewServiceCoverageTest
 
         Mock<IMemoryFile> huge = new();
         huge.SetupGet(f => f.Content).Returns(new byte[FilePreviewService.MaxTextBytes + 100]);
-        drive.Setup(d => d.ReadFileAsync(It.IsAny<Url>())).ReturnsAsync(huge.Object);
+        drive.Setup(d => d.ReadFileAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(huge.Object);
         Assert.IsNotNull(await BuildAsync(entry, drive.Object));
     }
 

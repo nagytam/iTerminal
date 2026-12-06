@@ -56,7 +56,8 @@ public static class AnsiSgr
         }
 
         var groups = parameters.Split(';');
-        for (var i = 0; i < groups.Length; i++)
+        var i = 0;
+        while (i < groups.Length)
         {
             var subs = groups[i].Split(':');
             var code = Number(subs[0]);
@@ -65,6 +66,7 @@ public static class AnsiSgr
             {
                 // The colon form keeps its arguments in the same group: 38:5:n, 38:2:r:g:b or 38:2::r:g:b.
                 AddExtended(code, subs.Skip(1).Select(Number).ToArray(), changes);
+                i++;
                 continue;
             }
 
@@ -74,11 +76,12 @@ public static class AnsiSgr
                 var rest = groups.Skip(i + 1).Select(Number).ToArray();
                 var consumed = ExtendedLength(rest);
                 AddExtended(code, rest.Take(consumed).ToArray(), changes);
-                i += consumed;
+                i += consumed + 1;
                 continue;
             }
 
             AddSimple(code, changes);
+            i++;
         }
 
         return changes;

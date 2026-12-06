@@ -164,7 +164,7 @@ public class AiPromptBar : Window, IBottomBar
             && mouseEvent.Position.X >= _micLeft && mouseEvent.Position.X < _micLeft + _micWidth)
         {
             SetFocus();
-            _speech.Toggle();
+            _speech?.Toggle();
             return true;
         }
 

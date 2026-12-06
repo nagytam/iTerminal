@@ -179,7 +179,7 @@ public sealed class ExtractTask(
         if (!UrlPath.TrimFolder(root).EndsWith("://", StringComparison.Ordinal))
         {
             // A drive's root needs no creating (and cannot be created).
-            await target.CreateFolderAsync(destination);
+            await target.CreateFolderAsync(destination, cancellationToken);
         }
 
         foreach (var folder in Directory.EnumerateDirectories(localFolder, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))

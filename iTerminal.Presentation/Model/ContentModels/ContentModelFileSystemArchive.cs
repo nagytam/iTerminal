@@ -158,7 +158,7 @@ public class ContentModelFileSystemArchive(
         return new ArchiveEntry("..", Container.ZIP_ARCHIVE + archivePath + "@/" + parentInside);
     }
 
-    public override async Task<IMemoryFile?> ReadFileAsync(Url url) => await archiveFileSystemService.ReadFileAsync(url);
+    public override async Task<IMemoryFile?> ReadFileAsync(Url url) => await archiveFileSystemService.ReadFileAsync(url, CancellationToken.None);
     public override bool ExistsFile(Url url) => archiveFileSystemService.ExistsFile(url);
     public override bool ExistsFolder(Url url) => archiveFileSystemService.ExistsFolder(url);
     public override Task<bool> ExistsFileAsync(Url url, CancellationToken cancellationToken) => archiveFileSystemService.ExistsFileAsync(url, cancellationToken);

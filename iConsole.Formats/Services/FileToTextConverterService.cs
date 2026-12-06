@@ -235,7 +235,7 @@ public class FileToTextConverterService : IFileToTextConverterService
             return [];
         }
 
-        var file = await fileSystem.ReadFileAsync(url);
+        var file = await fileSystem.ReadFileAsync(url, cancellationToken);
         if (file?.Content is null)
         {
             return [ViewerText.Get("File.CouldNotRead", "Could not read file.")];

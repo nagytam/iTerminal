@@ -427,7 +427,7 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         int id = pending.Id;
         _ = Task.Run(() =>
         {
-            _processService.Kill(id);
+            ProcessService.Kill(id);
             _sampleAfterKill = true;
         });
         _viewChanged = true;

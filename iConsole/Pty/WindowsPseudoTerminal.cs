@@ -14,7 +14,6 @@ namespace iConsole.Pty;
 internal sealed class WindowsPseudoTerminal : IPseudoTerminal
 {
     private const int ReadBufferSize = 8192;
-    private const uint ErrorBrokenPipe = 109;
 
     /// <summary>
     /// The console renders its screen on a timer, so text the program wrote just before it exited is still inside it. Closing
@@ -38,7 +37,7 @@ internal sealed class WindowsPseudoTerminal : IPseudoTerminal
     private long _lastOutputTicks;
 
     /// <summary>Guards the process handle: the waiter closes it when the program ends, and Kill and Dispose may be terminating it at the same time.</summary>
-    private readonly object _processLock = new();
+    private readonly Lock _processLock = new();
     private bool _processClosed;
 
     /// <summary>One queued action for the writer thread: input bytes, a new size, or the end of the console.</summary>

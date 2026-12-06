@@ -22,7 +22,7 @@ internal sealed class EmbeddedShellSession(IPseudoTerminalService service, Shell
     private const int DefaultColumns = 80;
     private const int DefaultRows = 24;
 
-    private readonly object _screenLock = new();
+    private readonly Lock _screenLock = new();
     private readonly Decoder _decoder = Encoding.UTF8.GetDecoder();
 
     private TerminalEmulator _emulator = new(DefaultColumns, DefaultRows);

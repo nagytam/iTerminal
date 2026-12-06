@@ -211,10 +211,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private int _sdkIndex = -1;
 
     /// <summary>The serialisation S writes the SBOM in. XML by default; F switches it to JSON.</summary>
-    private SbomFormat _sbomFormat = SbomFormat.Xml;
+    private SbomFormat _sbomFormat;
 
     /// <summary>The build configuration of the .NET commands (D switches it). Release disables debugging.</summary>
-    private BuildConfiguration _configuration = BuildConfiguration.Debug;
+    private BuildConfiguration _configuration;
 
     /// <summary>The solution the dialog was opened on (F3), or empty for the whole folder.</summary>
     private string _solutionPath = string.Empty;
@@ -295,7 +295,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// while a run is going or none has finished. Guarded by <see cref="_stateLock"/>.
     /// </summary>
     private (string Text, Color? Color)? _progressResult;
-    private ExplorerMode _explorerMode = ExplorerMode.Solution;
+    private ExplorerMode _explorerMode;
     /// <summary>The panels, docked by <see cref="_dock"/> in the arrangement <see cref="_layout"/> gives them. F8 changes the arrangement.</summary>
     private readonly DockPanel _dock;
     private readonly Dictionary<StudioPanelKind, StudioPanel> _panels = [];
@@ -307,7 +307,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     private string _statusBeforeLayout = string.Empty;
     private StatusSeverity _statusSeverityBeforeLayout = StatusSeverity.Info;
     /// <summary>The tab the bottom output panel shows (F7 cycles it). The editor always shows the source.</summary>
-    private OutputTab _outputTab = OutputTab.Output;
+    private OutputTab _outputTab;
 
     private DebugSession? _session;
 
@@ -492,14 +492,31 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// <summary>Whether a build, clean, test or run command (or a debug start) is running.</summary>
     public bool IsBusy => _busy;
 
+    /// <summary>The marker before a row's name: a folder's arrow shows whether it is expanded, a file has none.</summary>
+    private static string FolderMarker(bool folder, bool expanded)
+    {
+        if (!folder) return "  ";
+        return expanded ? "▾ " : "▸ ";
+    }
+
+    /// <summary>The severity of a code analysis: errors make it an error, findings alone an info, and a clean run a success.</summary>
+    private static StatusSeverity AnalysisSeverity(int errors, int findings)
+    {
+        if (errors > 0) return StatusSeverity.Error;
+        return findings > 0 ? StatusSeverity.Info : StatusSeverity.Success;
+    }
+
+    /// <summary>The debug state the status row shows while a session runs.</summary>
+    private static string DebugStateText(bool paused) => paused ? "   ● paused" : "   ▶ running";
+
     /// <summary>The explorer rows as they are drawn, in order.</summary>
-    public IReadOnlyList<string> ExplorerRows => _explorerItems.Select(row => row.DisplayName).ToList();
+    public IReadOnlyList<string> ExplorerRows() => _explorerItems.Select(row => row.DisplayName).ToList();
 
     /// <summary>The colour of each explorer row, in the same order as <see cref="ExplorerRows"/>; null for the plain colour.</summary>
-    public IReadOnlyList<Color?> ExplorerTints => _explorerItems.Select(row => row.Tint).ToList();
+    public IReadOnlyList<Color?> ExplorerTints() => _explorerItems.Select(row => row.Tint).ToList();
 
     /// <summary>The lines under the Explorer's band, above its list, as they are drawn: the progress of a running build or test, or how the last run ended.</summary>
-    public IReadOnlyList<string> ExplorerHeaderLines => ExplorerHeader().Select(line => line.Text).ToList();
+    public IReadOnlyList<string> ExplorerHeaderLines() => ExplorerHeader().Select(line => line.Text).ToList();
 
     /// <summary>The lines of the editor as they are drawn, in order (the gutter included).</summary>
     public IReadOnlyList<string> EditorLines => [.. _editor.TextModel.Lines.AsSnapshot()];
@@ -638,7 +655,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         // The background run outlives the dialog otherwise: reopening the studio would start the same folders building again.
         _backgroundRequested = false;
         _backgroundPaused = true;
-        _backgroundCts?.Cancel();
+        if (_backgroundCts is not null) await _backgroundCts.CancelAsync();
         if (_runCts is not null) await _runCts.CancelAsync();
         DebugSession? session;
         lock (_stateLock)
@@ -715,7 +732,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (IsEditorKey(keyEvent) && await _editor.HandleKeyEventAsync(keyEvent)) return true;
 
         // The Copilot chat takes the keys of its prompt line the same way: its letters are text, and a key it declines goes on.
-        if (IsCopilotKey(keyEvent) && await _copilot.HandleKeyEventAsync(keyEvent)) return true;
+        if (IsCopilotKey() && await _copilot.HandleKeyEventAsync(keyEvent)) return true;
 
         bool plain = !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift;
         bool shift = keyEvent.Shift && !keyEvent.Alt && !keyEvent.Control;
@@ -787,13 +804,13 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 ToggleBreakpointAtCursor();
                 return true;
             case ConsoleKey.F10 when plain:
-                DebugStep(session => session.StepOverAsync());
+                DebugStep(session => session.StepOverAsync(CancellationToken.None));
                 return true;
             case ConsoleKey.F11 when plain:
-                DebugStep(session => session.StepInAsync());
+                DebugStep(session => session.StepInAsync(CancellationToken.None));
                 return true;
             case ConsoleKey.F11 when shift:
-                DebugStep(session => session.StepOutAsync());
+                DebugStep(session => session.StepOutAsync(CancellationToken.None));
                 return true;
             case ConsoleKey.Enter when plain:
                 EnterPressed();
@@ -1313,7 +1330,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         bool container = IsContainer(item);
         bool expanded = container && _expandedFolders.Contains(item.Path);
-        string marker = container ? (expanded ? "▾ " : "▸ ") : "  ";
+        string marker = FolderMarker(container, expanded);
         ItemStatus status = StatusOf(item);
         rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + ItemRowName(item) + TestCountSuffix(item), item, status.Tint, Mark: status.Mark));
         if (!expanded) return;
@@ -1346,7 +1363,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         {
             bool expanded = node.IsDirectory && _expandedFolders.Contains(node.Path);
             string name = Path.GetFileName(node.Path);
-            string marker = node.IsDirectory ? (expanded ? "▾ " : "▸ ") : "  ";
+            string marker = FolderMarker(node.IsDirectory, expanded);
             rows.Add(new ExplorerRow(new string(' ', depth * 2) + marker + name, null,
                 node.IsDirectory ? Color.Cyan : null, node.Path, node.IsDirectory));
             if (expanded) AddFileRows(rows, node.Children, depth + 1);
@@ -1678,12 +1695,6 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>
-    /// The state of a test name under a test project: yellow while the project's tests run, green or red by its last result, and
-    /// dark gray while the name is only discovered and has not run yet, or was ignored (so it does not look like a warning).
-    /// </summary>
-    private ItemStatus SpecStatus(DevelopmentProject item, string name) => TestsStatus(item, [name]);
-
-    /// <summary>
     /// The state of a group of tests under one tree node: yellow while the project's tests run, red when one failed, green when
     /// every test ran and none failed (an ignored test does not count against it) and at least one passed, and dark gray otherwise.
     /// </summary>
@@ -1724,10 +1735,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         int total = 0;
         lock (_stateLock)
         {
-            foreach (var project in TestProjectsOf([solution]))
+            foreach (var path in TestProjectsOf([solution]).Select(project => project.Path).Where(_discoveredTests.ContainsKey))
             {
-                if (!_discoveredTests.TryGetValue(project.Path, out var names)) continue;
-                _specOutcomes.TryGetValue(project.Path, out var outcomes);
+                var names = _discoveredTests[path];
+                _specOutcomes.TryGetValue(path, out var outcomes);
                 total += names.Count;
                 foreach (string name in names)
                 {
@@ -1756,21 +1767,21 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         lock (_stateLock)
         {
-            foreach (var item in items)
+            if (state is { } value)
             {
-                if (state is { } value)
+                foreach (var path in items.Select(item => item.Path))
                 {
-                    _itemStates[item.Path] = value;
+                    _itemStates[path] = value;
                     if (value == ItemState.Testing)
                     {
-                        _specOutcomes.Remove(item.Path);
-                        _projectTotals.Remove(item.Path);
+                        _specOutcomes.Remove(path);
+                        _projectTotals.Remove(path);
                     }
                 }
-                else
-                {
-                    _itemStates.Remove(item.Path);
-                }
+            }
+            else
+            {
+                foreach (var path in items.Select(item => item.Path)) _itemStates.Remove(path);
             }
         }
 
@@ -1786,7 +1797,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (!item.IsTest || item.Kind != DevelopmentProjectKind.DotNetProject) return string.Empty;
         lock (_stateLock)
         {
-            if (_projectTotals.TryGetValue(item.Path, out TestTotals totals) && totals.Total > 0)
+            if (_projectTotals.TryGetValue(item.Path, out var totals) && totals.Total > 0)
             {
                 return string.Format(CultureInfo.InvariantCulture, " ({0}/{1})", totals.Passed + totals.Skipped, totals.Total);
             }
@@ -1813,7 +1824,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             if (testProjects.FirstOrDefault(project => line.Trim().EndsWith(" - " + project.Name + ".dll", StringComparison.OrdinalIgnoreCase)) is not { } owner) continue;
 
             TestTotals counted = TestOutputParser.Parse([line]);
-            totals[owner.Path] = totals.TryGetValue(owner.Path, out TestTotals known) ? known.Add(counted) : counted;
+            totals[owner.Path] = totals.TryGetValue(owner.Path, out var known) ? known.Add(counted) : counted;
         }
 
         lock (_stateLock)
@@ -1833,10 +1844,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var cases = TestOutputParser.ParseOutcomes(output);
         lock (_stateLock)
         {
-            foreach (var project in testProjects)
+            foreach (var path in testProjects.Select(project => project.Path))
             {
                 var outcomes = new Dictionary<string, TestCaseOutcome>(StringComparer.Ordinal);
-                if (_discoveredTests.TryGetValue(project.Path, out var names))
+                if (_discoveredTests.TryGetValue(path, out var names))
                 {
                     foreach (string name in names)
                     {
@@ -1844,7 +1855,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                     }
                 }
 
-                _specOutcomes[project.Path] = outcomes;
+                _specOutcomes[path] = outcomes;
             }
         }
 
@@ -2163,11 +2174,10 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var lines = new List<string>();
         _watchRows.Clear();
 
-        string state = _session is null
-            ? UiText.Get("DevelopmentStudio.NotDebugging", "Not debugging.")
-            : _paused
-                ? string.Format(UiText.Get("DevelopmentStudio.Paused", "Stopped at {0}:{1}"), Path.GetFileName(_stopPath), _stopLine)
-                : UiText.Get("DevelopmentStudio.RunningState", "Running.");
+        string state;
+        if (_session is null) state = UiText.Get("DevelopmentStudio.NotDebugging", "Not debugging.");
+        else if (_paused) state = string.Format(UiText.Get("DevelopmentStudio.Paused", "Stopped at {0}:{1}"), Path.GetFileName(_stopPath), _stopLine);
+        else state = UiText.Get("DevelopmentStudio.RunningState", "Running.");
         lines.Add(state);
         lines.Add(string.Empty);
 
@@ -2458,7 +2468,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             {
                 try
                 {
-                    await session.SetBreakpointsAsync(path, _breakpoints.LinesIn(path));
+                    await session.SetBreakpointsAsync(path, _breakpoints.LinesIn(path), CancellationToken.None);
                 }
                 catch (Exception exception) when (exception is DapException or OperationCanceledException or InvalidOperationException)
                 {
@@ -2708,7 +2718,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
                 else
                 {
                     SetStatus(string.Format(UiText.Get("DevelopmentStudio.AnalysisSummary", "Code analysis of {0}: {1} error(s), {2} warning(s). Elapsed {3}."),
-                        item.Name, errors, findings.Count - errors, FormatElapsed(elapsed)), errors > 0 ? StatusSeverity.Error : findings.Count > 0 ? StatusSeverity.Info : StatusSeverity.Success);
+                        item.Name, errors, findings.Count - errors, FormatElapsed(elapsed)), AnalysisSeverity(errors, findings.Count));
                 }
             }
             catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException or IOException)
@@ -3275,7 +3285,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             {
                 _sdkReload = new SdkReload(keep, sdks, javaHome);
             }
-        });
+        }, CancellationToken.None);
     }
 
     private void ApplySdkReload()
@@ -3414,7 +3424,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         if (_session is not null)
         {
-            if (_paused) DebugStep(session => session.ContinueAsync());
+            if (_paused) DebugStep(session => session.ContinueAsync(CancellationToken.None));
             else SetStatus(UiText.Get("DevelopmentStudio.AlreadyRunning", "The program is running. It stops at a breakpoint."), StatusSeverity.Info);
             return;
         }
@@ -3627,14 +3637,14 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (session is null) return;
         try
         {
-            var frames = await session.StackTraceAsync();
+            var frames = await session.StackTraceAsync(CancellationToken.None);
             int frameId = frames.FirstOrDefault()?.Id ?? 0;
             List<string> expressions;
             lock (_stateLock) expressions = [.. _watchExpressions];
             var values = new List<DebugVariable>();
             foreach (string expression in expressions)
             {
-                values.Add(await session.EvaluateAsync(expression, frameId));
+                values.Add(await session.EvaluateAsync(expression, frameId, CancellationToken.None));
             }
 
             lock (_stateLock)
@@ -3658,17 +3668,17 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         if (session is null) return;
         try
         {
-            IReadOnlyList<DebugStackFrame> frames = await session.StackTraceAsync();
+            IReadOnlyList<DebugStackFrame> frames = await session.StackTraceAsync(CancellationToken.None);
             DebugStackFrame? top = frames.FirstOrDefault();
             var locals = new List<DebugVariable>();
             var watchValues = new List<DebugVariable>();
             if (top is not null)
             {
-                foreach (var scope in await session.ScopesAsync(top.Id))
+                foreach (var scope in await session.ScopesAsync(top.Id, CancellationToken.None))
                 {
                     if (scope.Name.Contains("Local", StringComparison.OrdinalIgnoreCase) || scope.Name.Length == 0)
                     {
-                        locals.AddRange(await session.VariablesAsync(scope.Reference));
+                        locals.AddRange(await session.VariablesAsync(scope.Reference, CancellationToken.None));
                     }
                 }
             }
@@ -3677,7 +3687,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             lock (_stateLock) expressions = [.. _watchExpressions];
             foreach (string expression in expressions)
             {
-                watchValues.Add(await session.EvaluateAsync(expression, top?.Id ?? 0));
+                watchValues.Add(await session.EvaluateAsync(expression, top?.Id ?? 0, CancellationToken.None));
             }
 
             bool openFile = top is not null && top.Path.Length > 0 && File.Exists(top.Path)
@@ -4053,7 +4063,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     }
 
     /// <summary>Whether a key goes to the Copilot chat: the Source panel shows it and has the focus.</summary>
-    private bool IsCopilotKey(KeyEvent keyEvent) => FocusedPanelKind() == StudioPanelKind.Editor && _sourceView == SourceView.Copilot;
+    private bool IsCopilotKey() => FocusedPanelKind() == StudioPanelKind.Editor && _sourceView == SourceView.Copilot;
 
     /// <summary>The Solution Explorer's band: the heading of the mode F6 has shown.</summary>
     private string ExplorerHeading() => ExplorerModeHeading(_explorerMode);
@@ -4113,7 +4123,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
 
         string folder = string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder;
-        string debugState = _session is null ? string.Empty : _paused ? "   ● paused" : "   ▶ running";
+        string debugState = _session is null ? string.Empty : DebugStateText(_paused);
         string busy = _busy ? "   * " + (RunningElapsedText() ?? string.Empty) : string.Empty;
         // The background indicators sit at the right end of the row, two spaces apart; the folder keeps the room left of them.
         // When the full indicators do not fit beside the menu titles, the compact form (no counts) takes their place.
@@ -4175,7 +4185,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         get
         {
             _hotKeys.Context = CurrentHotKeyContext();
-            return _hotKeys.VisibleTitles;
+            return _hotKeys.VisibleTitles();
         }
     }
 

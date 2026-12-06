@@ -81,7 +81,7 @@ internal sealed class StudioCopilotView : Control
     public void Activate(CopilotChatSession? session, bool createIfNone)
     {
         _current = session ?? _current ?? _sessions.Sessions.LastOrDefault();
-        if (_current is null && createIfNone) CreateSession();
+        if (_current is null && createIfNone) _ = CreateSession();
         else SetStatus(string.Empty);
     }
 
@@ -149,7 +149,7 @@ internal sealed class StudioCopilotView : Control
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.N:
-                    CreateSession();
+                    await CreateSession();
                     return true;
                 case ConsoleKey.RightArrow:
                     SwitchSession(1);
@@ -193,12 +193,12 @@ internal sealed class StudioCopilotView : Control
         _ = session.SendAsync(prompt);
     }
 
-    private void CreateSession()
+    private Task CreateSession()
     {
-        if (_creating) return;
+        if (_creating) return Task.CompletedTask;
         _creating = true;
         SetStatus(UiText.Get("Copilot.CreatingWorktree", "Creating the session's worktree..."));
-        _ = CreateSessionAsync();
+        return CreateSessionAsync();
     }
 
     private async Task CreateSessionAsync()

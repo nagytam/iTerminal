@@ -31,8 +31,8 @@ public class CsvViewerExportTest
         Mock<IMemoryFile> file = new();
         file.SetupGet(f => f.Content).Returns(Encoding.UTF8.GetBytes(text));
         Mock<IContentModel> fileSystem = new();
-        fileSystem.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
-        fileSystem.Setup(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>())).Returns(Task.CompletedTask);
+        fileSystem.Setup(f => f.ReadFileAsync(document, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
+        fileSystem.Setup(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         fileSystem.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns(true);
         fileSystem.Setup(f => f.ExistsFolderAsync(It.IsAny<Url>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mock<IContentModelService> models = new();
@@ -56,8 +56,8 @@ public class CsvViewerExportTest
     private static Holder CaptureWrites(Fixture fixture)
     {
         var holder = new Holder();
-        fixture.FileSystem.Setup(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()))
-            .Callback<Url, MemoryStream>((url, stream) =>
+        fixture.FileSystem.Setup(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()))
+            .Callback<Url, MemoryStream, CancellationToken>((url, stream, _) =>
             {
                 holder.Target = url;
                 holder.Text = Encoding.UTF8.GetString(stream.ToArray());
@@ -143,7 +143,7 @@ public class CsvViewerExportTest
 
         await fixture.Dialog.ExportAsync();
 
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Once);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [TestMethod]
@@ -158,7 +158,7 @@ public class CsvViewerExportTest
 
         await fixture.Dialog.ExportAsync();
 
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.AreEqual("Nothing was written", fixture.Dialog.Status);
     }
 
@@ -174,7 +174,7 @@ public class CsvViewerExportTest
 
         await fixture.Dialog.ExportAsync();
 
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.AreEqual("Nothing was written", fixture.Dialog.Status);
     }
 
@@ -187,7 +187,7 @@ public class CsvViewerExportTest
 
         await fixture.Dialog.ExportAsync();
 
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.AreEqual("Nothing was written", fixture.Dialog.Status);
     }
 
@@ -200,7 +200,7 @@ public class CsvViewerExportTest
 
         await fixture.Dialog.ExportAsync();
 
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         StringAssert.Contains(fixture.Dialog.Status, "no folder");
     }
 
@@ -215,7 +215,7 @@ public class CsvViewerExportTest
         await fixture.Dialog.ExportAsync();
 
         fixture.Prompts.Verify(p => p.AskAsync(It.IsAny<TextPrompt<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         StringAssert.Contains(fixture.Dialog.Status, "read-only");
     }
 
@@ -263,7 +263,7 @@ public class CsvViewerExportTest
         await fixture.Dialog.ExportAsync();
 
         fixture.Prompts.Verify(p => p.AskAsync(It.IsAny<TextPrompt<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>()), Times.Never);
+        fixture.FileSystem.Verify(f => f.WriteFileAsync(It.IsAny<Url>(), It.IsAny<MemoryStream>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.AreEqual("Nothing was written", fixture.Dialog.Status);
     }
 

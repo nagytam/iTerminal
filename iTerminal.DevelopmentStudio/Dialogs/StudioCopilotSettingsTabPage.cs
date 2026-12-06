@@ -40,7 +40,7 @@ public class StudioCopilotSettingsTabPage : StudioSettingsTabPage
     private readonly Label _hintLabel;
     private readonly Label _statusLabel;
     private readonly Button _check;
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private string? _pendingStatus;
 
     public StudioCopilotSettingsTabPage(ISettingsService settings, ICopilotRuntime runtime, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, IThemeService themeService)

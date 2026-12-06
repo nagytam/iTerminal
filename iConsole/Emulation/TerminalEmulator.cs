@@ -273,11 +273,7 @@ public sealed partial class TerminalEmulator
                 _csiPrivate = character;
                 _state = ParserState.CsiParameter;
                 return;
-            case >= '<' and <= '?':
-                _csiIgnored = true;
-                _state = ParserState.CsiParameter;
-                return;
-            case >= ' ' and <= '/':
+            case (>= '<' and <= '?') or (>= ' ' and <= '/'):
                 _csiIgnored = true;
                 _state = ParserState.CsiParameter;
                 return;

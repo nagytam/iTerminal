@@ -311,7 +311,7 @@ public class FileViewerDialog : Dialog
         {
             var fileSystem = _contentModelService.GetFocusedModel() as IFileSystem;
             var file = Url is not null && fileSystem is not null
-                ? await fileSystem.ReadFileAsync(Url)
+                ? await fileSystem.ReadFileAsync(Url, CancellationToken.None)
                 : null;
             _hexViewer.Data = file?.Content ?? [];
             _hexLoaded = true;

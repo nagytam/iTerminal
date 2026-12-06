@@ -109,6 +109,7 @@ public class TerminalCompletionTest
         if (OperatingSystem.IsWindows())
         {
             Assert.Inconclusive("The execute bit this test sets only exists on Linux and macOS.");
+            return;
         }
 
         var directory = Directory.CreateTempSubdirectory("terminal-completion").FullName;

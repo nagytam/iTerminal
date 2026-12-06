@@ -31,12 +31,9 @@ public static class NuGetListParser
         else
         {
             var outdatedProblems = new List<string>();
-            foreach (var usage in ReadPackages(outdatedJson, outdatedProblems, out _))
+            foreach (var usage in ReadPackages(outdatedJson, outdatedProblems, out _).Where(usage => usage.LatestVersion is not null))
             {
-                if (usage.LatestVersion is not null)
-                {
-                    latest.TryAdd((usage.ProjectPath, usage.PackageId), usage.LatestVersion);
-                }
+                latest.TryAdd((usage.ProjectPath, usage.PackageId), usage.LatestVersion!);
             }
 
             problems.AddRange(outdatedProblems);
