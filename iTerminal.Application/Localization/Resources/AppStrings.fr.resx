@@ -2563,6 +2563,15 @@
   <data name="DevelopmentStudio.Detached" xml:space="preserve">
     <value>détaché</value>
   </data>
+  <data name="DevelopmentStudio.DocumentExplorer" xml:space="preserve">
+    <value>Explorateur de documents : Entrée ou Droite déplie un espace de noms, un type ou un membre ; Gauche le replie. Ctrl+R relit la documentation.</value>
+  </data>
+  <data name="DevelopmentStudio.DocumentExplorerHeading" xml:space="preserve">
+    <value>Explorateur de documents</value>
+  </data>
+  <data name="DevelopmentStudio.DocumentationUpdated" xml:space="preserve">
+    <value>Documentation mise à jour pour {0} projets.</value>
+  </data>
   <data name="DevelopmentStudio.EditorPosition" xml:space="preserve">
     <value>Ligne {0}, Col {1}</value>
   </data>
@@ -2902,6 +2911,12 @@
   <data name="DevelopmentStudio.NoDebugger" xml:space="preserve">
     <value>Das Debuggen von {0} ist für {1} hier nicht verfügbar.</value>
   </data>
+  <data name="DevelopmentStudio.NoDocumentation" xml:space="preserve">
+    <value>(pas de documentation XML : définissez GenerateDocumentationFile et compilez le projet)</value>
+  </data>
+  <data name="DevelopmentStudio.NoDotNetProjects" xml:space="preserve">
+    <value>(aucun projet .NET dans ce dossier)</value>
+  </data>
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Aucune erreur ni avertissement. Le build, l'exécution et les tests les signalent ici.</value>
   </data>
@@ -2967,6 +2982,9 @@
   </data>
   <data name="DevelopmentStudio.ProjectCount" xml:space="preserve">
     <value>{0} Projekte</value>
+  </data>
+  <data name="DevelopmentStudio.ReadingDocumentation" xml:space="preserve">
+    <value>(lecture de la documentation...)</value>
   </data>
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(lecture du dossier...)</value>

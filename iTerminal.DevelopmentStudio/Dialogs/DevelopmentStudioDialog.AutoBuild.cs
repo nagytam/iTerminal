@@ -357,6 +357,9 @@ public partial class DevelopmentStudioDialog
             _errorsStale = true;
             EndProgress();
 
+            // The documentation is re-read once the build has written it, when the Document Explorer has been shown before.
+            if (!token.IsCancellationRequested && _documentsBuilt) _ = LoadDocumentsAsync();
+
             // Idle is set last: a reader that sees it also sees the explorer's redraw already requested for the idle pass.
             if (!token.IsCancellationRequested) _backgroundPhase = BackgroundPhase.Idle;
             StateHasChanged();

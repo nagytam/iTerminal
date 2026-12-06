@@ -2563,6 +2563,15 @@
   <data name="DevelopmentStudio.Detached" xml:space="preserve">
     <value>leválasztva</value>
   </data>
+  <data name="DevelopmentStudio.DocumentExplorer" xml:space="preserve">
+    <value>Dokumentumkereső: az Enter vagy a jobb nyíl kibont egy névteret, típust vagy tagot; a bal nyíl összecsukja. A Ctrl+R újraolvassa a dokumentációt.</value>
+  </data>
+  <data name="DevelopmentStudio.DocumentExplorerHeading" xml:space="preserve">
+    <value>Dokumentumkereső</value>
+  </data>
+  <data name="DevelopmentStudio.DocumentationUpdated" xml:space="preserve">
+    <value>A dokumentáció frissítve {0} projekthez.</value>
+  </data>
   <data name="DevelopmentStudio.EditorPosition" xml:space="preserve">
     <value>{0}. sor, {1}. oszlop</value>
   </data>
@@ -2902,6 +2911,12 @@
   <data name="DevelopmentStudio.NoDebugger" xml:space="preserve">
     <value>Il debug di {0} non è disponibile qui per {1}.</value>
   </data>
+  <data name="DevelopmentStudio.NoDocumentation" xml:space="preserve">
+    <value>(nincs XML-dokumentáció: állítsa be a GenerateDocumentationFile értékét, és építse a projektet)</value>
+  </data>
+  <data name="DevelopmentStudio.NoDotNetProjects" xml:space="preserve">
+    <value>(nincs .NET-projekt ebben a mappában)</value>
+  </data>
   <data name="DevelopmentStudio.NoErrors" xml:space="preserve">
     <value>Nincs hiba vagy figyelmeztetés. A build, a futtatás és a tesztek itt jelenítik meg őket.</value>
   </data>
@@ -2967,6 +2982,9 @@
   </data>
   <data name="DevelopmentStudio.ProjectCount" xml:space="preserve">
     <value>{0} progetti</value>
+  </data>
+  <data name="DevelopmentStudio.ReadingDocumentation" xml:space="preserve">
+    <value>(dokumentáció olvasása...)</value>
   </data>
   <data name="DevelopmentStudio.ReadingFolder" xml:space="preserve">
     <value>(mappa olvasása...)</value>
