@@ -64,6 +64,42 @@ public class TerminalInputConsumerJobTest
         await running;
     }
 
+    /// <summary>
+    /// An arrow is published as a press and again as its release. Only the press may reach the controls: the release used to
+    /// reach them too, so every arrow key moved the selection twice.
+    /// </summary>
+    [TestMethod]
+    [Timeout(10_000)]
+    public async Task AKeyRelease_DoesNotReachTheControls()
+    {
+        Mock<iConsole.Controls.IControl> control = new();
+        Mock<iConsole.Desktops.IDesktop> desktop = new();
+        desktop.Setup(d => d.GetModalChildControl()).Returns(control.Object);
+        TerminalInputConsumerJob job = new(Mock.Of<ITerminalInputSource>(), Mock.Of<IBeepService>());
+        job.OnInitialize(desktop.Object);
+
+        bool handled = await job.HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, false, false, false, iConsole.Data.KeyPressType.Up));
+
+        Assert.IsFalse(handled);
+        control.Verify(c => c.HandleKeyEventAsync(It.IsAny<iConsole.Data.KeyEvent>()), Times.Never);
+    }
+
+    [TestMethod]
+    [Timeout(10_000)]
+    public async Task AKeyPress_ReachesTheControlsOnce()
+    {
+        Mock<iConsole.Controls.IControl> control = new();
+        control.Setup(c => c.HandleKeyEventAsync(It.IsAny<iConsole.Data.KeyEvent>())).ReturnsAsync(true);
+        Mock<iConsole.Desktops.IDesktop> desktop = new();
+        desktop.Setup(d => d.GetModalChildControl()).Returns(control.Object);
+        TerminalInputConsumerJob job = new(Mock.Of<ITerminalInputSource>(), Mock.Of<IBeepService>());
+        job.OnInitialize(desktop.Object);
+
+        await job.HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, false, false, false, iConsole.Data.KeyPressType.Down));
+
+        control.Verify(c => c.HandleKeyEventAsync(It.IsAny<iConsole.Data.KeyEvent>()), Times.Once);
+    }
+
     /// <summary>The screen saver's idle clock: a key press counts as activity, whether or not anything handles it.</summary>
     [TestMethod]
     [Timeout(10_000)]

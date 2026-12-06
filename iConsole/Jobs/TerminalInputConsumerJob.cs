@@ -94,6 +94,13 @@ public class TerminalInputConsumerJob(
 
     public async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        // The Windows input publishes a key-up for the keys without a character (the arrows). Controls act on a press, so a
+        // release must not reach them: an arrow would otherwise move twice, once on the press and once on the release.
+        if (keyEvent.KeyPressType != KeyPressType.Down)
+        {
+            return false;
+        }
+
         _toolTipService?.Dismiss();
         _userActivityService?.NoteActivity();
 
