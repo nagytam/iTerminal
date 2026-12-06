@@ -16,10 +16,14 @@ public static partial class TravelFeedCatalog
     /// <summary>
     /// Switzerland: the national timetable of opentransportdata.swiss, as GTFS. The source is the dataset page, which links to
     /// the dated zip; the downloader follows that link.
+    /// Hungary: the Budapest timetable of BKK, the only open national-scale GTFS the catalogue of Mobility Database lists with
+    /// a direct zip link. Intercity buses (Volánbusz) and rail (MÁV) publish no open feed at a stable address, so they are not
+    /// built in; a user feed can add one through the <c>Travel.Feeds</c> setting.
     /// </summary>
     public static readonly IReadOnlyList<TravelFeed> BuiltIn =
     [
         new("ch", "CH", "Switzerland (opentransportdata.swiss)", "https://opendata.swiss/en/dataset/fahrplan-2026-gtfs2020"),
+        new("hu", "HU", "Hungary, Budapest (BKK)", "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip"),
     ];
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
