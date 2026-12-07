@@ -1,7 +1,9 @@
 using iTerminal.Application.Services.Signing;
 using iTerminal.Security.Signing;
 using iTerminal.Core.Test.Helper;
+using System.Formats.Asn1;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace iTerminal.Core.Test.Services.Signing;
 
@@ -402,13 +404,59 @@ public class SignatureServiceTest
         return (ecdsa.ExportPkcs8PrivateKeyPem(), ecdsa.ExportSubjectPublicKeyInfoPem());
     }
 
+    private static (string Private, string Public) NewMlDsa()
+    {
+        using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+        return (key.ExportPkcs8PrivateKeyPem(), key.ExportSubjectPublicKeyInfoPem());
+    }
+
+    private const string MlDsa65Oid = "2.16.840.1.101.3.4.3.18";
+
+    /// <summary>A PKCS#8 private key PEM with the given algorithm OID and a dummy key body: enough for the header and OID reading, and it is never imported.</summary>
+    private static string Pkcs8Fixture(string algorithmOid)
+    {
+        AsnWriter writer = new(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        {
+            writer.WriteInteger(0);
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(algorithmOid);
+            }
+
+            writer.WriteOctetString(new byte[] { 0, 0 });
+        }
+
+        return "-----BEGIN PRIVATE KEY-----\n" + Convert.ToBase64String(writer.Encode()) + "\n-----END PRIVATE KEY-----\n";
+    }
+
+    /// <summary>ML-DSA needs platform support. Where it is missing the test reports Inconclusive, so the run shows it and CI stays green.</summary>
+    private static void RequireMlDsa()
+    {
+        if (!MLDsa.IsSupported)
+        {
+            Assert.Inconclusive("ML-DSA is not supported on this machine, so this test did not run.");
+        }
+    }
+
     [TestMethod]
     [Timeout(15_000)]
     [DataRow("rsa")]
     [DataRow("ecdsa")]
+    [DataRow("mldsa")]
     public async Task SignAsync_Pem_ThenVerifyAsync_RoundTrips(string algorithm)
     {
-        var (privateKey, publicKey) = algorithm == "rsa" ? NewRsa() : NewEcdsa();
+        if (algorithm == "mldsa")
+        {
+            RequireMlDsa();
+        }
+
+        var (privateKey, publicKey) = algorithm switch
+        {
+            "rsa" => NewRsa(),
+            "mldsa" => NewMlDsa(),
+            _ => NewEcdsa(),
+        };
         var file = Write("doc.txt", "hello");
         var privatePath = Write("private.pem", privateKey);
         var publicPath = Write("public.pem", publicKey);
@@ -427,9 +475,16 @@ public class SignatureServiceTest
 
     [TestMethod]
     [Timeout(15_000)]
-    public async Task VerifyAsync_Pem_AChangedFile_IsInvalid()
+    [DataRow("ecdsa")]
+    [DataRow("mldsa")]
+    public async Task VerifyAsync_Pem_AChangedFile_IsInvalid(string algorithm)
     {
-        var (privateKey, publicKey) = NewEcdsa();
+        if (algorithm == "mldsa")
+        {
+            RequireMlDsa();
+        }
+
+        var (privateKey, publicKey) = algorithm == "mldsa" ? NewMlDsa() : NewEcdsa();
         var file = Write("doc.txt", "hello");
         var service = new SignatureService(Runner());
         await service.SignAsync(file, SignatureMethod.Pem, keyPath: Write("private.pem", privateKey));
@@ -509,6 +564,99 @@ public class SignatureServiceTest
 
         Assert.IsFalse(result.Success);
         Assert.IsFalse(File.Exists(file + ".sig"));
+    }
+    #endregion
+    #region ML-DSA
+    [TestMethod]
+    [Timeout(15_000)]
+    [DataRow("2.16.840.1.101.3.4.3.17", "MlDsa")]
+    [DataRow("2.16.840.1.101.3.4.3.18", "MlDsa")]
+    [DataRow("2.16.840.1.101.3.4.3.19", "MlDsa")]
+    [DataRow("1.2.840.10045.2.1", "Ec")]
+    [DataRow("1.2.840.113549.1.1.1", "Rsa")]
+    [DataRow("1.3.101.112", "Rsa")]
+    public void DetectKeyKind_ReadsThePkcs8Algorithm(string oid, string expected) =>
+        Assert.AreEqual(expected, SignatureService.DetectKeyKind(Pkcs8Fixture(oid)).ToString());
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public void DetectKeyKind_OtherHeadersAndDamagedBodies_AreRsa()
+    {
+        Assert.AreEqual(SignatureService.KeyKind.Ec, SignatureService.DetectKeyKind("-----BEGIN EC PRIVATE KEY-----\nAAAA\n-----END EC PRIVATE KEY-----\n"));
+        Assert.AreEqual(SignatureService.KeyKind.Rsa, SignatureService.DetectKeyKind("-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----\n"));
+        Assert.AreEqual(SignatureService.KeyKind.Rsa, SignatureService.DetectKeyKind("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n"));
+        Assert.AreEqual(SignatureService.KeyKind.Rsa, SignatureService.DetectKeyKind("-----BEGIN PRIVATE KEY-----\n!!!\n-----END PRIVATE KEY-----\n"));
+    }
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public void SignMlDsa_WithoutSupport_ThrowsPlatformNotSupported() =>
+        Assert.ThrowsExactly<PlatformNotSupportedException>(() =>
+            SignatureService.SignMlDsa(Pkcs8Fixture(MlDsa65Oid), new byte[32], mlDsaSupported: false));
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public void VerifyMlDsa_WithoutSupport_ThrowsPlatformNotSupported() =>
+        Assert.ThrowsExactly<PlatformNotSupportedException>(() =>
+            SignatureService.VerifyMlDsa("-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n", new byte[32], new byte[1], mlDsaSupported: false));
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public async Task VerifyCoreAsync_MlDsaWithoutSupport_IsUnavailable()
+    {
+        var file = Write("doc.txt", "hello");
+        Write("doc.txt.sig", "iTerminal-signature-v1 mldsa " + Convert.ToBase64String(new byte[] { 1 }) + "\n");
+        var publicPath = Write("public.pem", "-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n");
+
+        var verdicts = await new SignatureService(Runner()).VerifyCoreAsync(file, null, publicPath, mlDsaSupported: false, CancellationToken.None);
+
+        var verdict = verdicts.Single(v => v.Method == SignatureMethod.Pem);
+        Assert.AreEqual(SignatureStatus.Unavailable, verdict.Status, verdict.Message);
+        StringAssert.Contains(verdict.Message, "not supported");
+    }
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public async Task SignCoreAsync_MlDsaWithoutSupport_FailsAndWritesNothing()
+    {
+        var file = Write("doc.txt", "hello");
+        var keyPath = Write("private.pem", Pkcs8Fixture(MlDsa65Oid));
+
+        var result = await new SignatureService(Runner()).SignCoreAsync(file, SignatureMethod.Pem, null, keyPath, mlDsaSupported: false, CancellationToken.None);
+
+        Assert.IsFalse(result.Success);
+        StringAssert.Contains(result.Message, "not supported");
+        Assert.IsFalse(File.Exists(file + ".sig"));
+    }
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public async Task SignCoreAsync_RsaKeyWithoutMlDsaSupport_StillSigns()
+    {
+        var (privateKey, publicKey) = NewRsa();
+        var file = Write("doc.txt", "hello");
+        var service = new SignatureService(Runner());
+
+        var signed = await service.SignCoreAsync(file, SignatureMethod.Pem, null, Write("private.pem", privateKey), mlDsaSupported: false, CancellationToken.None);
+        var verdicts = await service.VerifyCoreAsync(file, null, Write("public.pem", publicKey), mlDsaSupported: false, CancellationToken.None);
+
+        Assert.IsTrue(signed.Success, signed.Message);
+        Assert.AreEqual(SignatureStatus.Valid, verdicts.Single(v => v.Method == SignatureMethod.Pem).Status);
+    }
+
+    [TestMethod]
+    [Timeout(15_000)]
+    public void SignAndVerifyMlDsa_WithSupport_RoundTrip()
+    {
+        RequireMlDsa();
+        var (privateKey, publicKey) = NewMlDsa();
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes("hello"));
+
+        byte[] signature = SignatureService.SignMlDsa(privateKey, hash, mlDsaSupported: true);
+        var (valid, fingerprint) = SignatureService.VerifyMlDsa(publicKey, hash, signature, mlDsaSupported: true);
+
+        Assert.IsTrue(valid);
+        StringAssert.StartsWith(fingerprint, "SHA256:");
     }
     #endregion
 }

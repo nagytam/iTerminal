@@ -11,7 +11,7 @@ public enum SignatureMethod
     /// <summary>The signature embedded in a Windows executable, script or installer. Windows only.</summary>
     Authenticode,
 
-    /// <summary>A detached signature (<c>name.sig</c>) made with a PEM RSA or ECDSA key, in-process: no tool needed.</summary>
+    /// <summary>A detached signature (<c>name.sig</c>) made with a PEM RSA, ECDSA or ML-DSA key, in-process: no tool needed.</summary>
     Pem,
 }
 
