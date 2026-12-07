@@ -273,7 +273,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             processManagerDialog,
             systemInfoDialog,
             themeService,
-            gitClientDialog,
             documentManagerDialog,
             networkBrowserDialog,
             packageManagerDialog,
@@ -317,8 +316,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             recipeManagerDialog: recipeManagerDialog,
             widgetContributions: toolsMenuContributions));
 
-        // Between Tools and Help. Left out when it has no entry: no studio and no hypervisor backend on this system.
-        DevelopmentMenuItem developmentMenu = new(themeService, virtualMachineManagerDialog, developmentMenuContributions);
+        // Between Tools and Help. Left out when it has no entry: no Git client, no studio and no hypervisor backend on this system.
+        DevelopmentMenuItem developmentMenu = new(themeService, virtualMachineManagerDialog, developmentMenuContributions, gitClientDialog);
         if (developmentMenu.HasEntries)
         {
             AddMenuItem(developmentMenu);

@@ -22,7 +22,6 @@ public class ToolsMenuItem : MenuItem
         ProcessManagerDialog processManagerDialog,
         SystemInfoDialog systemInfoDialog,
         IThemeService themeService,
-        iTerminal.Presentation.Dialogs.Git.GitClientDialog? gitClientDialog = null,
         iTerminal.Presentation.Dialogs.Documents.DocumentManagerDialog? documentManagerDialog = null,
         NetworkBrowserDialog? networkBrowserDialog = null,
         iTerminal.Presentation.Dialogs.PackageManager.PackageManagerDialog? packageManagerDialog = null,
@@ -95,7 +94,6 @@ public class ToolsMenuItem : MenuItem
         // The video and radio players follow it from the widgets.
         groups["media"].Add(new iTerminal.Presentation.Commands.Music.MusicPanelsCommand(contentModelService));
         if (voiceRecorderDialog is not null) groups["media"].Add(new VoiceRecorderDialogCommand(voiceRecorderDialog));
-        if (gitClientDialog is not null) groups["files"].Add(new GitClientDialogCommand(gitClientDialog));
         if (documentManagerDialog is not null) groups["files"].Add(new DocumentManagerDialogCommand(documentManagerDialog));
         if (networkBrowserDialog is not null) groups["net"].Add(new NetworkBrowserDialogCommand(networkBrowserDialog));
         if (networkToolsDialog is not null) groups["net"].Add(new NetworkToolsDialogCommand(networkToolsDialog));

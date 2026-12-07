@@ -20,9 +20,9 @@ namespace iTerminal.Presentation.Dialogs.Recipes;
 /// </summary>
 public class RecipeManagerDialog : Dialog
 {
-    private const int DialogWidth = 76;
-    private const int DialogHeight = 22;
-    private const int MaxListRows = 6;
+    private const int DialogWidth = 100;
+    private const int DialogHeight = 32;
+    private const int MaxListRows = 10;
     private const int TitleColumnFloor = 20;
     private const int OriginColumn = 18;
     private const int KindColumn = 10;
