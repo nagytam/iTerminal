@@ -65,7 +65,6 @@ public class NavigateMenuItem : MenuItem
         }
         AddMenuItem(new MenuItem("-", null, [], themeService));
         AddMenuItem(new MenuItem("Git History\tCtrl+F6", new iTerminal.Presentation.Commands.Drives.GitDriveCommand(contentModelService), [], themeService));
-        AddMenuItem(new MenuItem("Docker Containers\tCtrl+F9", new iTerminal.Presentation.Commands.Drives.DockerDriveCommand(contentModelService), [], themeService));
         AddMenuItem(new MenuItem("Recycle Bin\tCtrl+F8", new iTerminal.Presentation.Commands.Drives.RecycleDriveCommand(contentModelService), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
         if (shellCommand is not null)
