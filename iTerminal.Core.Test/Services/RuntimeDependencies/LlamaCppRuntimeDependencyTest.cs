@@ -154,7 +154,7 @@ public class LlamaCppRuntimeDependencyTest
             Assert.Inconclusive("This platform has no llama.cpp build in the catalogue.");
         }
 
-        byte[] archive = Archive(name, ("llama-b13030/llama-server", "program"), ("llama-b13030/libllama.so", "library"));
+        byte[] archive = Archive(name, ($"llama-b13030/{BinaryName}", "program"), ("llama-b13030/libllama.so", "library"));
         string root = NewRoot();
         var dependency = NewDependency(root, Release(name, archive, Sha256Of(archive)));
 
