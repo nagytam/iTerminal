@@ -42,6 +42,9 @@ public sealed class CombinedVirtualMachineService(IEnumerable<IVirtualMachineBac
             : backend.RunAsync(machine, action, cancellationToken);
     }
 
+    public string? DescribeCommand(VirtualMachine machine, VirtualMachineAction action) =>
+        _backends.FirstOrDefault(candidate => candidate.Hypervisor == machine.Hypervisor)?.DescribeCommand(machine, action);
+
     private static async Task<(IReadOnlyList<VirtualMachine>? Machines, string? Error)> ListOneAsync(IVirtualMachineBackend backend, CancellationToken cancellationToken)
     {
         try

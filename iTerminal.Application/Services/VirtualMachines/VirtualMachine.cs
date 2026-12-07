@@ -57,6 +57,12 @@ public static class VirtualMachineActions
         action is VirtualMachineAction.Shutdown or VirtualMachineAction.PowerOff
             or VirtualMachineAction.Restart or VirtualMachineAction.SaveState;
 
+    /// <summary>A machine name as it reads on a command line: plain when it has no space or quote, otherwise in double quotes.</summary>
+    public static string Quote(string name) =>
+        name.Length > 0 && !name.Any(character => char.IsWhiteSpace(character) || character is '"' or '\'')
+            ? name
+            : "\"" + name.Replace("\"", "\\\"") + "\"";
+
     /// <summary>The virsh subcommand for an action. Console is not a virsh command: it launches virt-viewer.</summary>
     public static string Verb(VirtualMachineAction action) => action switch
     {

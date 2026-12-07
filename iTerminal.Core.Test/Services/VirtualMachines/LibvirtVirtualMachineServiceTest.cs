@@ -190,6 +190,19 @@ public class LibvirtVirtualMachineServiceTest
         Assert.AreEqual(("desk", "GNOME Boxes"), (machine.Name, machine.Hypervisor));
     }
 
+    [TestMethod]
+    public void GnomeBoxesCommandLineShowsTheSessionConnectionAndQuotesAName()
+    {
+        var (service, _) = CreateForBoxes();
+
+        Assert.AreEqual(
+            "virsh -c qemu:///session start \"Fedora 40 Workstation\"",
+            service.DescribeCommand(new VirtualMachine("Fedora 40 Workstation", VirtualMachineState.ShutOff, "shut off", "GNOME Boxes"), VirtualMachineAction.Start));
+        Assert.AreEqual(
+            "virt-viewer -c qemu:///session desk",
+            service.DescribeCommand(new VirtualMachine("desk", VirtualMachineState.Running, "running", "GNOME Boxes"), VirtualMachineAction.Console));
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task GnomeBoxesConsoleOpensVirtViewerOnTheSessionConnection()

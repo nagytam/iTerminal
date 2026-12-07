@@ -14,6 +14,12 @@ public interface IVirtualMachineService
 
     /// <summary>Runs one action on the machine, in the hypervisor it was listed by. Failures come back as a result, not an exception.</summary>
     Task<VirtualMachineActionResult> RunAsync(VirtualMachine machine, VirtualMachineAction action, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The command line that <see cref="RunAsync"/> runs for this action on this machine, written as the user would type it
+    /// in a terminal, so the dialog can show the hypervisor's own interface. Null when the service has no command line to show.
+    /// </summary>
+    string? DescribeCommand(VirtualMachine machine, VirtualMachineAction action) => null;
 }
 
 /// <summary>

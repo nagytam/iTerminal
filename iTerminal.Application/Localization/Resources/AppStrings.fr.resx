@@ -12897,6 +12897,15 @@
   <data name="VirtualMachineManager.Cancelled" xml:space="preserve">
     <value>Annulé.</value>
   </data>
+  <data name="VirtualMachineManager.Column.Hypervisor" xml:space="preserve">
+    <value>Hyperviseur</value>
+  </data>
+  <data name="VirtualMachineManager.Column.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="VirtualMachineManager.Column.State" xml:space="preserve">
+    <value>État</value>
+  </data>
   <data name="VirtualMachineManager.Confirm.PowerOff" xml:space="preserve">
     <value> Éteindre {0} maintenant, en perdant le travail non enregistré ? (y/n)</value>
   </data>
@@ -12908,6 +12917,9 @@
   </data>
   <data name="VirtualMachineManager.Confirm.Shutdown" xml:space="preserve">
     <value> Arrêter {0} ? (y/n)</value>
+  </data>
+  <data name="VirtualMachineManager.Counts" xml:space="preserve">
+    <value>{0} en marche, {1} arrêtées, {2} autres</value>
   </data>
   <data name="VirtualMachineManager.None" xml:space="preserve">
     <value> Aucune machine virtuelle trouvée.</value>
@@ -12923,6 +12935,9 @@
   </data>
   <data name="VirtualMachineManager.Refreshing" xml:space="preserve">
     <value>Actualisation…</value>
+  </data>
+  <data name="VirtualMachineManager.UnderlyingCommand" xml:space="preserve">
+    <value> Commande : {0}</value>
   </data>
   <data name="VirtualMachineManager.Working" xml:space="preserve">
     <value>Traitement de {0}…</value>

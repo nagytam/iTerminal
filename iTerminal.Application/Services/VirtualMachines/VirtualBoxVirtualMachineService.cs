@@ -62,6 +62,14 @@ public sealed class VirtualBoxVirtualMachineService(
             : new VirtualMachineActionResult(false, $"{name}: {DescribeFailure(result)}");
     }
 
+    public string? DescribeCommand(VirtualMachine machine, VirtualMachineAction action)
+    {
+        var name = VirtualMachineActions.Quote(machine.Name);
+        return action == VirtualMachineAction.Console
+            ? $"{VirtualBoxVm} --startvm {name}"
+            : $"{VBoxManage} {string.Join(' ', Arguments(name, action))}";
+    }
+
     /// <summary>The VBoxManage arguments for an action. Console is not a VBoxManage command.</summary>
     internal static IReadOnlyList<string> Arguments(string name, VirtualMachineAction action) => action switch
     {

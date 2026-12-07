@@ -12961,6 +12961,15 @@
   <data name="VirtualMachineManager.Cancelled" xml:space="preserve">
     <value>Abgebrochen.</value>
   </data>
+  <data name="VirtualMachineManager.Column.Hypervisor" xml:space="preserve">
+    <value>Hypervisor</value>
+  </data>
+  <data name="VirtualMachineManager.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="VirtualMachineManager.Column.State" xml:space="preserve">
+    <value>Zustand</value>
+  </data>
   <data name="VirtualMachineManager.Confirm.PowerOff" xml:space="preserve">
     <value> {0} jetzt ausschalten? Ungesicherte Arbeit geht verloren. (y/n)</value>
   </data>
@@ -12972,6 +12981,9 @@
   </data>
   <data name="VirtualMachineManager.Confirm.Shutdown" xml:space="preserve">
     <value> {0} herunterfahren? (y/n)</value>
+  </data>
+  <data name="VirtualMachineManager.Counts" xml:space="preserve">
+    <value>{0} laufend, {1} gestoppt, {2} andere</value>
   </data>
   <data name="VirtualMachineManager.None" xml:space="preserve">
     <value> Keine virtuellen Maschinen gefunden.</value>
@@ -12987,6 +12999,9 @@
   </data>
   <data name="VirtualMachineManager.Refreshing" xml:space="preserve">
     <value>Aktualisiere…</value>
+  </data>
+  <data name="VirtualMachineManager.UnderlyingCommand" xml:space="preserve">
+    <value> Befehl: {0}</value>
   </data>
   <data name="VirtualMachineManager.Working" xml:space="preserve">
     <value>Arbeite an {0}…</value>
