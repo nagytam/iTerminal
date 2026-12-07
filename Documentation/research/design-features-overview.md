@@ -22,8 +22,9 @@ Numbers are never reused. Each run leaves this one document in place: it adds a 
 | [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 98 |
 | [Monitoring dialogs: Task Manager, Disk usage and Process manager](#monitoring-dialogs-task-manager-disk-usage-and-process-manager) | 110 to 120 |
 | [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 139 to 146 |
+| [Settings theme and language pickers: the theme manager and the language dialog](#settings-theme-and-language-pickers-the-theme-manager-and-the-language-dialog) | 155 to 157 |
 
-Totals: 97 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 35, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 98, 109 to 120 and 139 to 146). 21 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67 and 73. Numbers 99 to 108, 121 to 138 and 147 to 154 are survey items.
+Totals: 100 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 35, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 98, 109 to 120 and 139 to 146, 155 to 157). 21 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67 and 73. Numbers 99 to 108, 121 to 138, 147 to 154 and 158 to 161 are survey items.
 
 ## Earlier finding numbers
 
@@ -1082,6 +1083,30 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
 
 Nothing in this review is High: no finding loses data or blocks a task that has no other route, and the 200 ms risk in finding 140 depends on a slow drive.
 
+## Settings theme and language pickers: the theme manager and the language dialog
+
+Scope: `ThemeManagerDialog` (Alt+F6) and `LanguageDialog` (Ctrl+Shift+F3), and the Global page's pointers to them. Reviewed on 2026-12-07 at commit `839b5bf3` (a detached checkout of `main`), by reading the source only. Findings 139 to 146 already cover the settings pages' layout, text and hot keys, so only the picker behaviour that they do not cover is listed here.
+
+### Findings
+
+155. **The theme manager keeps what the user tried: Esc does not go back, and nothing previews** - Severity: **Low**. Kind: usability (error recovery).
+    - Where: [ThemeManagerDialog.cs:131](../../iTerminal.Core/Dialogs/ThemeManagerDialog.cs) to `:140` (`TrySetTheme`, then `ThemePersistence.Save`, at Enter or Space), `:162` to `:168` (Enter and Space apply), [ThemeService.cs:39](../../iConsole/Services/ThemeService.cs) to `:51` (three themes: blue, black, green on black; no light theme and no high-contrast one).
+    - Problem: to see a theme the user must apply it, and applying saves it for the next start. Esc closes the dialog but leaves the last theme tried in force and saved, so "I only wanted to look" costs a second visit to put the old theme back. This is the usability angle of Survey 1 items 106 and 107 and finding 109: a theme that is hard to read cannot be undone with Esc either. Heuristic: User control and error recovery.
+    - Improvement: remember the theme at open; apply on Up and Down as a preview without saving (one `GetRootControl()?.Refresh()` per move, as `ApplySelected` already does), save on Enter, and restore the old theme on Esc. If previewing is too costly on a slow terminal, keep Enter and change the footer to say "Esc: close (the theme stays)".
+    - Effort: S.
+
+156. **The language dialog and the theme manager disagree about Enter, Space and clicks** - Severity: **Low**. Kind: consistency. Extends finding 43.
+    - Where: [LanguageDialog.cs:83](../../iTerminal.Core/Dialogs/LanguageDialog.cs) to `:112` (Enter applies and closes, Space does nothing, no type-ahead), `:123` to `:133` (a single click applies and closes), `:140` to `:151`; [ThemeManagerDialog.cs:162](../../iTerminal.Core/Dialogs/ThemeManagerDialog.cs) (Enter and Space apply and the dialog stays open), `:48` (`EnableTypeAhead = true`).
+    - Problem: two pickers opened from neighbouring menu entries behave differently: one stays open, accepts Space and a letter, the other closes at once, ignores both, and one stray click changes the language of the whole interface (and shows a toast about dialogs that change only after a restart). Heuristic: Consistency; Error prevention.
+    - Improvement: when finding 43's `ListBox<LanguageInfo>` replaces `InfoLines`, take Space and type-ahead from it, make a click move the cursor and a double click (or Enter) apply, and keep the close-on-apply because the language is a one-off choice. Document in `key-patterns.md` which picker stays open and why.
+    - Effort: S.
+
+157. **Zero-height controls on a short page may still take focus** - Severity: **Low**. Kind: accessibility (keyboard and focus). **unverified**.
+    - Where: [SettingsPanelsTabPage.cs:195](../../iTerminal.Core/Dialogs/SettingsPanelsTabPage.cs) to `:215` (`control.ViewSize = new Size(width, y < height ? 1 : 0)`: a control without a row stays in the tree with no height), [SettingsGlobalTabPage.cs:105](../../iTerminal.Core/Dialogs/SettingsGlobalTabPage.cs) to `:113` (the same for spare labels, which cannot focus).
+    - Problem: on a terminal of about 14 rows or fewer the lower check boxes of the Panels page get no height. If Tab still offers them, the focus goes to a control that is not drawn, and Space toggles a setting the user cannot see (WCAG 2.4.11 is the written form of this rule: the focused item must not be hidden). Heuristic: Keyboard and focus; Accessibility.
+    - Improvement: set `IsEnabled = false` on a control that gets no row (an input control acts only when it has focus and is enabled, per `CLAUDE.md`) and enable it again when it gets one, and add a `ScreenBuffer` test of the Panels page at a height of 8 that Tab never rests on a hidden box. Confirm first with a `ConsoleAppDriver` test, since the focus walk may already skip zero-height controls.
+    - Effort: S.
+
 ## Surveys
 
 Survey items continue after the highest finding number; the numbers are shared with the review findings and never reused. Item numbers 99 to 108 are Survey 1 and finding 109 was written in the same run; item numbers 121 to 138 are Survey 2 and findings 110 to 120 were written in the same run; item numbers 147 to 154 are Survey 3 and findings 139 to 146 were written in the same run.
@@ -1275,3 +1300,15 @@ Sources considered and skipped: vifm's features beyond the README (its wiki and 
 - An icon set that needs a Nerd Font (superfile): library comparison item 26 ("no Unicode art" mode), Survey 2 "candidates already covered".
 - Colour reduced to what the terminal can show, `NO_COLOR` and `COLORTERM`: console overview item 3, library comparison items 3 and 26; `NO_COLOR` and `COLORTERM` were searched again with the same result (nothing in `iConsole/`, `iTerminal.Core/` or `iTerminal/`).
 - The status of Survey 2 items 121 to 138 was not re-checked in this run.
+
+### Survey 4: a toast that covers the focused row, Esc on marks, a regular expression in the Find files dialog, and a screen-reader sequence
+
+Surveyed on 2026-12-07 from the WCAG 2.2 criterion 2.4.11 (Focus Not Obscured), the vifm documentation, the broot README and the Windows Terminal specification #13666 (a proposal, created 2022-11-03). Read from the source at commit `839b5bf3`. Of the Survey 3 items of that branch, the git-changed listing (item 151), the trash (155) and the update check (156) were dropped because survey 3 already covers them or they are present; the status line (149), the restart of a search (152) and the theme file (158) were dropped as low value, already covered, or not verifiable here.
+
+158. **Floating overlays do not hide the focused item** - WCAG 2.4.11 fails a non-modal overlay that can cover the focused item and cannot be dismissed without moving focus; a modal dialog and an overlay that Esc closes pass. **Partly present**: modal dialogs take focus, but a toast is a non-modal overlay in the top right corner (`ToastHost.TopOffset = 1`, `MaxToastWidth = 50`, up to four stacked, 4 to 10 seconds, dismissed by a click only; `notifications.md`), which can sit over the first rows of the right panel where the cursor is. Missing: a key that dismisses it, which is finding 30. Seen in: WCAG 2.2 (2.4.11). Heuristic: Keyboard and focus.
+
+159. **Esc clears the marks** - vifm's Escape clears the selection, and its commands reset it. **Partly present**: `ClearMarksCommand` ("Unmark all") is in the Edit menu and the command palette and has no key ([ClearMarksCommand.cs:6](../../iTerminal.Core/Commands/Marks/ClearMarksCommand.cs), [EditMenuItem.cs:80](../../iTerminal.Core/Controls/MenuBar/EditMenuItem.cs)); Esc in the file panel clears a filter and nothing else ([ContentBrowser.cs:1415](../../iTerminal.Core/Controls/Contents/ContentBrowser.cs)). The rule to keep is `CLAUDE.md`'s "Esc closes one layer at a time": the filter first, then the marks. Searched for a key: `ClearMarks` with `Key` or `Escape` in `iTerminal.Core/Commands/Marks` (none). Seen in: vifm. Efficiency: after a copy the marks are consumed by the operation (finding 53), but a person who marked by mistake must open a menu.
+
+160. **Query prefixes for a regular expression, content and a logical operator** - broot's `/`, `c/` and `!`, `&`, `|`. **Partly present**: the Find files dialog has separate boxes for the name (a `*.log` pattern), "Containing" text, folder, size and age ([FindFilesDialog.cs:89](../../iTerminal.Core/Dialogs/Search/FindFilesDialog.cs) to `:93`), which is easier to discover than prefixes. Not found: a regular expression, and "not containing". Searched: `Regex` in `FindFilesDialog.cs` and `FileSearch.cs` (nothing). Seen in: broot. Low; a check box "Regular expression" beside "Containing" would serve.
+
+161. **The application tells the screen reader what to read** - the Windows Terminal specification proposes OSC 200, 201 and 202 so that a list that moves its cursor is announced once, not re-read whole; the page does not say it shipped, so this is a **proposal**. **Not found**: no screen-reader support in iConsole. Searched: `ScreenReader`, `Narrator`, `Announce` (only text-viewer and dialog comments about announcing a change), the sequence `]200` and `OSC 200` (nothing). A related and checkable pattern is to keep the terminal's cursor on the focused row so the terminal's UI Automation events point at it: `Control.OnFocusChanged` sets `IsCursorVisible` for a focused control ([Control.cs:571](../../iConsole/Controls/Control.cs)) and `TextBox` shows it ([TextBox.cs:819](../../iConsole/Controls/TextBox.cs)); `ListBox.cs`, `ComboBox.cs` and `ContentBrowser.cs` have no cursor call, so whether a list row has the terminal cursor on it is **unverified** (a `ITERMINAL_RENDER_DUMPS=1` dump or a `ConsoleAppDriver` test of the cursor position would show). Extends library comparison items 26 and 78 (roles and a plain mode). Seen in: Windows Terminal specification #13666.
