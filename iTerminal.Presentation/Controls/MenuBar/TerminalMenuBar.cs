@@ -172,7 +172,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         IEnumerable<IMenuBarIndicator>? indicators = null,
         iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog? voiceRecorderDialog = null,
         iTerminal.Presentation.Dialogs.Recipes.RecipeManagerDialog? recipeManagerDialog = null,
-        IEnumerable<IToolsMenuContribution>? toolsMenuContributions = null
+        IEnumerable<IToolsMenuContribution>? toolsMenuContributions = null,
+        IEnumerable<IDevelopmentMenuContribution>? developmentMenuContributions = null
         )
         : base([], themeService)
     {
@@ -306,7 +307,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             tetrisDialog,
             riskDialog: riskDialog,
             bluetoothDeviceManagerDialog: bluetoothDeviceManagerDialog,
-            virtualMachineManagerDialog: virtualMachineManagerDialog,
             jassDialog: jassDialog,
             userGroupManagerDialog: userGroupManagerDialog,
             scannerDialog: scannerDialog,
@@ -316,6 +316,13 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             voiceRecorderDialog: voiceRecorderDialog,
             recipeManagerDialog: recipeManagerDialog,
             widgetContributions: toolsMenuContributions));
+
+        // Between Tools and Help. Left out when it has no entry: no studio and no hypervisor backend on this system.
+        DevelopmentMenuItem developmentMenu = new(themeService, virtualMachineManagerDialog, developmentMenuContributions);
+        if (developmentMenu.HasEntries)
+        {
+            AddMenuItem(developmentMenu);
+        }
 
         AddMenuItem(new AboutMenuItem(helpDialog, aboutDialog, themeService, commandPaletteDialog, updateCheckJob));
 

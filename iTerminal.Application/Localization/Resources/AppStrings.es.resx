@@ -8399,6 +8399,9 @@
   <data name="Menu.Delete" xml:space="preserve">
     <value>Eliminar</value>
   </data>
+  <data name="Menu.Development" xml:space="preserve">
+    <value>Desarrollo</value>
+  </data>
   <data name="Menu.DiskManager" xml:space="preserve">
     <value>Administrador de discos</value>
   </data>

@@ -8399,6 +8399,9 @@
   <data name="Menu.Delete" xml:space="preserve">
     <value>Törlés</value>
   </data>
+  <data name="Menu.Development" xml:space="preserve">
+    <value>Fejlesztés</value>
+  </data>
   <data name="Menu.DiskManager" xml:space="preserve">
     <value>Lemezkezelő</value>
   </data>

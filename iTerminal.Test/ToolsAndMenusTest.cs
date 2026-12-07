@@ -67,24 +67,20 @@ public class ToolsAndMenusTest
         }
     }
 
-    /// <summary>On Linux and Windows the Virtual machine manager is listed directly under Calculator in the Tools menu; elsewhere it is not listed at all.</summary>
+    /// <summary>The Development menu lists the Development studio and, on Linux and Windows, the Virtual machine manager; elsewhere the manager is not listed at all.</summary>
     [Timeout(120_000)]
     [TestMethod]
-    public async Task TheVirtualMachineManagerIsListedRightAfterCalculator()
+    public async Task TheVirtualMachineManagerIsListedInTheDevelopmentMenu()
     {
         await _app.PressAsync("Ctrl+F");
         await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Controls.MenuBar.TerminalMenuBar, "the menu");
-        await _app.PressSequenceAsync("Right", "Right", "Right");
-        await _app.OpenSubmenuAsync("Office");
-        await _app.WaitForTextAsync("Calculator");
+        // File, Edit, Navigate, Tools, then Development.
+        await _app.PressSequenceAsync("Right", "Right", "Right", "Right");
+        await _app.WaitForTextAsync("Development studio");
 
         if (iTerminal.Presentation.Commands.VirtualMachineManagerDialogCommand.IsSupported)
         {
-            await _app.WaitUntilAsync(
-                s => s.Lines.Zip(s.Lines.Skip(1), (row, next) => (row, next))
-                    .Any(pair => pair.row.Contains("Calculator", StringComparison.Ordinal)
-                        && pair.next.Contains("Virtual machine manager", StringComparison.Ordinal)),
-                "Virtual machine manager on the row directly below Calculator");
+            await _app.WaitForTextAsync("Virtual machine manager");
         }
         else
         {
