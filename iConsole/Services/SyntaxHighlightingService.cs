@@ -75,6 +75,7 @@ public sealed class SyntaxHighlightingService : ISyntaxHighlightingService
         ["scheme"] = ".scm", ["swi-prolog"] = ".pro", ["swipl"] = ".pro", ["gnu prolog"] = ".pro",
         ["qbasic"] = ".bas", ["gw-basic"] = ".bas", ["gwbasic"] = ".bas", ["freebasic"] = ".bas",
         ["modula-2"] = ".m2", ["modula2"] = ".m2", ["modula"] = ".m2", ["m2"] = ".m2", ["ada95"] = ".adb", ["ada2012"] = ".adb",
+        ["lean4"] = ".lean", ["lean 4"] = ".lean",
     };
 
     private readonly Lock _gate = new();

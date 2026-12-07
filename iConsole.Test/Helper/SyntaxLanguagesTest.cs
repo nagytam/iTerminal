@@ -14,7 +14,7 @@ public class SyntaxLanguagesTest
         "x.kt", "x.ts", "x.cs", "x.java", "x.c", "x.cpp", "x.go", "x.rs", "x.js", "x.ps1", "x.py", "x.sh", "x.yml", "x.toml",
         "x.ini", "x.env", "x.properties", "x.sql", "x.html", "x.json", ".gitignore", "x.bat", "x.lua", "x.r", "x.pl",
         "x.php", "x.vb", "x.fs", "x.rb", "Dockerfile", "x.log", "x.cob", "x.f90", "x.asm", "x.m", "x.swift", "x.dart", "x.pas",
-        "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql", "x.lisp", "x.pro", "x.bas", "x.m2", "x.adb",
+        "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql", "x.lisp", "x.pro", "x.bas", "x.m2", "x.adb", "x.lean",
     ];
 
     /// <summary>The colour test helper: every span of <paramref name="line"/>, as (text, kind).</summary>
@@ -78,6 +78,8 @@ public class SyntaxLanguagesTest
     [DataRow("x.bas", "rem c", null, null, "rem c", "BASIC")]
     [DataRow("x.m2", "x := 1 (* c *) END", "END", null, "(* c *)", "Modula-2")]
     [DataRow("x.adb", "procedure P is begin null; end P; -- c", "procedure", null, "-- c", "Ada")]
+    [DataRow("x.lean", "theorem t : 1 + 1 = 2 := by rfl -- c", "theorem", null, "-- c", "Lean")]
+    [DataRow("x.lean", "/-- doc -/ def s := \"x\"", "def", "\"x\"", "/-- doc -/", "Lean")]
     [DataRow("x.asm", "mov rax, 1 ; c", "mov", null, "; c", "Assembly")]
     [DataRow("x.s", "    ldr x0, [sp] // c", "ldr", null, "// c", "Assembly")]
     [DataRow("x.vb", "Dim x As String = \"s\" ' c", "Dim", "\"s\"", "' c", "Visual Basic")]
@@ -266,6 +268,8 @@ public class SyntaxLanguagesTest
     [DataRow("x.adb", "Ada")]
     [DataRow("x.ads", "Ada")]
     [DataRow("x.ada", "Ada")]
+    [DataRow("x.lean", "Lean")]
+    [DataRow("x.LEAN", "Lean")]
     public void LispPrologAndBasic_HaveTheirOwnExtensions(string file, string expected)
     {
         Assert.AreEqual(expected, SyntaxHighlighter.ForFile(file)!.Name);

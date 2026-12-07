@@ -144,6 +144,7 @@ public class PlainAndMarkupExtractorTest
         Assert.IsInstanceOfType<OfficeTextExtractor>(factory.GetExtractor("a.docx"));
         Assert.IsInstanceOfType<ImageTextExtractor>(factory.GetExtractor("a.PNG"));
         Assert.IsInstanceOfType<PlainTextExtractor>(factory.GetExtractor("a.md"));
+        Assert.IsInstanceOfType<PlainTextExtractor>(factory.GetExtractor("proof.lean"));
         Assert.IsNull(factory.GetExtractor("a.exe"));
 
         Assert.AreEqual(DocumentKind.Pdf, DocumentTextExtractorFactory.GetKind("a.pdf"));

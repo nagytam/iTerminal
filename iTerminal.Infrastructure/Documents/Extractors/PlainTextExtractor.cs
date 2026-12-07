@@ -27,7 +27,7 @@ public sealed class PlainTextExtractor : IDocumentTextExtractor
         ".txt", ".text", ".md", ".markdown", ".rst", ".log", ".csv", ".tsv", ".json", ".yaml", ".yml",
         ".ini", ".cfg", ".conf", ".toml", ".sql", ".tex", ".srt", ".vtt",
         ".cs", ".fs", ".vb", ".c", ".h", ".cpp", ".hpp", ".java", ".kt", ".go", ".rs", ".rb", ".php",
-        ".py", ".js", ".ts", ".jsx", ".tsx", ".sh", ".bash", ".ps1", ".psm1", ".bat", ".cmd",
+        ".py", ".js", ".ts", ".jsx", ".tsx", ".sh", ".bash", ".ps1", ".psm1", ".bat", ".cmd", ".lean",
     ];
 
     public DocumentTextResult Extract(string path, CancellationToken cancellationToken = default)
