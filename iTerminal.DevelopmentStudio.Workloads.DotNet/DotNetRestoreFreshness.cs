@@ -40,8 +40,8 @@ public static class DotNetRestoreFreshness
         return true;
     }
 
-    /// <summary>The shared inputs in the folder and each folder above it, up to the root.</summary>
-    private static IEnumerable<string> InputsAbove(string directory)
+    /// <summary>The shared inputs in the folder and each folder above it, up to the root: what a restore or a build reads from above.</summary>
+    public static IEnumerable<string> InputsAbove(string directory)
     {
         for (DirectoryInfo? current = new(directory); current is not null; current = current.Parent)
         {

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using iConsole.Display;
@@ -73,6 +74,19 @@ public partial class DevelopmentStudioDialog
     /// </summary>
     private readonly Dictionary<string, (string Signature, Dictionary<string, IReadOnlyList<string>> NamesByProject)> _discoveryCache = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The fingerprint (see <see cref="BuildKeyOf"/>) each target's last successful build was judged by. A build whose fingerprint
+    /// is unchanged is skipped. Guarded by the state lock: the targets run side by side.
+    /// </summary>
+    private readonly Dictionary<string, string> _builtKeys = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The output of each target's last passing test run, with the key of the build and the command it ran on. A run on the same key
+    /// replays the output instead of running the tests again; a failed run is never kept. Guarded by the state lock. A forced
+    /// command clears it.
+    /// </summary>
+    private readonly Dictionary<string, (string Key, IReadOnlyList<string> Lines)> _testReplays = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Set while a forced command holds the background off. It is cleared once the command and any debugging have ended.</summary>
     private bool _backgroundPaused;
 
@@ -122,6 +136,8 @@ public partial class DevelopmentStudioDialog
         _backgroundPaused = true;
         _backgroundRequested = false;
         _backgroundPhase = BackgroundPhase.Paused;
+        // A forced command may have run the tests, so the output of the last background run no longer stands for them.
+        lock (_stateLock) _testReplays.Clear();
         SetActivities(activities => activities with { Restore = PausedStep(activities.Restore), Build = PausedStep(activities.Build), Discover = PausedStep(activities.Discover), Tests = PausedStep(activities.Tests) });
         _backgroundCts?.Cancel();
     }
@@ -184,9 +200,14 @@ public partial class DevelopmentStudioDialog
         return solutions.Count > 0 ? solutions : dotNet.Where(item => item.Kind == DevelopmentProjectKind.DotNetProject).ToList();
     }
 
+    /// <summary>The most targets the background run works on at once. A target's own build is already parallel inside MSBuild.</summary>
+    private static int MaxParallelTargets => Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+
     /// <summary>
-    /// The package restore of each target, then the build of each, then, when it passed, the test discovery and the tests. A cancelled
-    /// run leaves the phase to whoever cancelled it: a pause sets it to paused, and a newer run sets its own.
+    /// The package restore of each target, then the build of each, then, when it passed, the test discovery and the tests. Each stage
+    /// runs the targets side by side (see <see cref="ConflictFreeScheduler"/>), and a stage ends before the next one starts. A build no
+    /// change has touched since its last success is skipped, and a test run whose build is unchanged replays the output of its last
+    /// passing run. A cancelled run leaves the phase to whoever cancelled it: a pause sets it to paused, and a newer run sets its own.
     /// </summary>
     private async Task BackgroundBuildAndTestAsync(IReadOnlyList<DevelopmentProject> targets, CancellationToken token)
     {
@@ -197,18 +218,19 @@ public partial class DevelopmentStudioDialog
             var testProjects = TestProjectsOf(targets);
             BeginProgress(targets.Count + targets.Sum(target => BuiltProjectsOf(target)) + testProjects.Count + testProjects.Count);
             ClearBackgroundDiagnostics();
-            _activities = BackgroundActivities.Waiting with { Restore = BackgroundStep.Running };
+            SetActivities(_ => BackgroundActivities.Waiting with { Restore = BackgroundStep.Running });
             _backgroundPhase = BackgroundPhase.Restoring;
             int restoreFailures = 0;
             int restored = 0;
-            foreach (var item in targets)
+
+            // The fingerprint each target's build was judged by, which its test run keys its replay on.
+            var sourceKeys = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            await ConflictFreeScheduler.RunAsync(targets, KeysOf, MaxParallelTargets, async item =>
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
-                int stepsBefore;
-                lock (_stateLock) stepsBefore = _progressDone;
                 string restoring = string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundRestoring", "restoring {0} in the background"), item.Name);
-                SetProgress(stepsBefore, restoring);
+                SetProgressLabel(restoring);
                 var restore = ToolchainFor(item).Restore(item);
                 if (restore is not null && RestoreIsCurrent(item))
                 {
@@ -218,16 +240,16 @@ public partial class DevelopmentStudioDialog
 
                 if (restore is not null)
                 {
-                    restored++;
+                    Interlocked.Increment(ref restored);
                     // Marked before the run and unmarked only when it succeeds, so a cancelled or failed restore is repeated next time.
-                    _restoreFailedTargets.Add(item.Path);
+                    MarkRestoreFailed(item.Path, failed: true);
                     int exitCode = await _runner.RunAsync(restore, line => RecordBackgroundDiagnostic(line), token);
-                    if (exitCode == 0) _restoreFailedTargets.Remove(item.Path);
-                    else restoreFailures++;
+                    if (exitCode == 0) MarkRestoreFailed(item.Path, failed: false);
+                    else Interlocked.Increment(ref restoreFailures);
                 }
 
-                SetProgress(stepsBefore + 1, restoring);
-            }
+                AddProgress(1, restoring);
+            }, token);
 
             if (restoreFailures > 0)
             {
@@ -240,46 +262,63 @@ public partial class DevelopmentStudioDialog
             SetActivities(activities => activities with { Restore = restored > 0 ? BackgroundStep.Passed : BackgroundStep.Skipped, Build = BackgroundStep.Running });
             _backgroundPhase = BackgroundPhase.Building;
             int buildFailures = 0;
-            foreach (var item in targets)
+            await ConflictFreeScheduler.RunAsync(targets, KeysOf, MaxParallelTargets, async item =>
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
-                int stepsBefore;
-                lock (_stateLock) stepsBefore = _progressDone;
                 int projects = BuiltProjectsOf(item);
-                int built = 0;
+                string building = string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name);
+                string sourceKey = BuildKeyOf(item);
+                sourceKeys[item.Path] = sourceKey;
+                if (BuildIsCurrent(item, sourceKey))
+                {
+                    // Built by an earlier run, and nothing it reads has changed since: the build is skipped, and it counts as passed.
+                    RecordBuildOutcomes(item, 0, [], []);
+                    AddProgress(projects, building);
+                    return;
+                }
+
+                // The output is read as it streams in: each error and warning reaches the Errors list at once, and each
+                // project that finishes moves the bar and is recorded as built, for its colour in the Explorer.
                 var builtProjects = new List<string>();
                 var errorFiles = new List<string>();
-                SetProgress(stepsBefore, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
+                int advanced = 0;
+                SetProgressLabel(building);
                 MarkRunning(BuildScope(item), ItemState.Building);
                 var build = ToolchainFor(item).BuildAfterRestore(item);
                 if (build is not null)
                 {
-                    // The output is read as it streams in: each error and warning reaches the Errors list at once, and each
-                    // project that finishes moves the bar and is recorded as built, for its colour in the Explorer.
                     int exitCode = await _runner.RunAsync(build, line =>
                     {
                         if (RecordBackgroundDiagnostic(line) is { IsError: true } error) lock (errorFiles) errorFiles.Add(error.File);
                         if (BuildDiagnosticParser.ProjectBuilt(line) is not { } project) return;
 
-                        lock (builtProjects) builtProjects.Add(project);
-                        if (built >= projects) return;
+                        bool counted;
+                        lock (builtProjects)
+                        {
+                            builtProjects.Add(project);
+                            counted = advanced < projects;
+                            if (counted) advanced++;
+                        }
 
-                        built++;
+                        if (!counted) return;
                         _backgroundTarget = project;
-                        SetProgress(stepsBefore + built, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), project));
+                        AddProgress(1, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), project));
                     }, token);
-                    if (exitCode != 0) buildFailures++;
+                    if (exitCode != 0) Interlocked.Increment(ref buildFailures);
                     IReadOnlyList<string> reported;
                     IReadOnlyList<string> failedFiles;
                     lock (builtProjects) reported = [.. builtProjects];
                     lock (errorFiles) failedFiles = [.. errorFiles];
                     RecordBuildOutcomes(item, exitCode, reported, failedFiles);
+                    RememberBuild(item, exitCode == 0 ? sourceKey : null);
                 }
 
-                SetProgress(stepsBefore + projects, string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundBuilding", "building {0} in the background"), item.Name));
+                int remaining;
+                lock (builtProjects) remaining = projects - advanced;
+                AddProgress(remaining, building);
                 MarkRunning(BuildScope(item), null);
-            }
+            }, token);
 
             if (buildFailures > 0)
             {
@@ -293,19 +332,19 @@ public partial class DevelopmentStudioDialog
             _backgroundPhase = BackgroundPhase.Discovering;
             // One listing per target, not per test project: the listing of a solution names the tests of all its test projects.
             int discoverFailures = 0;
-            foreach (var target in targets)
+            await ConflictFreeScheduler.RunAsync(targets, KeysOf, MaxParallelTargets, async target =>
             {
                 token.ThrowIfCancellationRequested();
                 var targetTests = TestProjectsOf([target]);
-                if (targetTests.Count == 0) continue;
+                if (targetTests.Count == 0) return;
 
                 _backgroundTarget = target.Name;
                 MarkRunning(targetTests, ItemState.Discovering);
                 bool listed = await DiscoverTestsAsync(target, targetTests, token);
                 MarkRunning(targetTests, null);
-                if (!listed) discoverFailures++;
-                foreach (var _ in targetTests) StepProgress(UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
-            }
+                if (!listed) Interlocked.Increment(ref discoverFailures);
+                foreach (var _ in targetTests) AddProgress(1, UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background"));
+            }, token);
 
             BackgroundStep discoverStep = discoverFailures > 0 ? BackgroundStep.Failed : BackgroundStep.Passed;
             if (discoverFailures == 0 && testProjects.Count == 0) discoverStep = BackgroundStep.Skipped;
@@ -313,7 +352,7 @@ public partial class DevelopmentStudioDialog
             _backgroundPhase = BackgroundPhase.Testing;
             var lines = new List<string>();
             int testFailures = 0;
-            foreach (var item in targets)
+            await ConflictFreeScheduler.RunAsync(targets, KeysOf, MaxParallelTargets, async item =>
             {
                 token.ThrowIfCancellationRequested();
                 _backgroundTarget = item.Name;
@@ -323,33 +362,60 @@ public partial class DevelopmentStudioDialog
 
                 // One step per test project of the target. dotnet test prints a summary as each project's run ends: that project's
                 // step is done and the counts move then, not when the whole solution has run.
-                int stepsBefore;
-                lock (_stateLock) stepsBefore = _progressDone;
                 int projects = TestProjectsOf([item]).Count;
                 int finished = 0;
                 string testing = UiText.Get("DevelopmentStudio.BackgroundTesting", "testing in the background");
+                void Observe(string line)
+                {
+                    lock (lines) lines.Add(line);
+                    bool counted = false;
+                    lock (targetLines)
+                    {
+                        targetLines.Add(line);
+                        if (TestOutputParser.IsVsTestSummary(line) && finished < projects)
+                        {
+                            finished++;
+                            counted = true;
+                        }
+                    }
+
+                    if (!TestOutputParser.IsVsTestSummary(line)) return;
+                    RecordProjectTotals(TestProjectsOf([item]), [line]);
+                    if (counted) AddProgress(1, testing);
+                    SetActivities(activities => activities with { Totals = activities.Totals.Add(TestOutputParser.Parse([line])) });
+                }
+
                 if (test is not null)
                 {
-                    int exitCode = await _runner.RunAsync(test, line =>
+                    string key = TestKeyOf(sourceKeys.GetValueOrDefault(item.Path, string.Empty), test);
+                    if (TestReplayOf(item, key) is { } replay)
                     {
-                        lock (lines) lines.Add(line);
-                        lock (targetLines) targetLines.Add(line);
-                        if (!TestOutputParser.IsVsTestSummary(line)) return;
-
-                        finished = Math.Min(finished + 1, projects);
-                        RecordProjectTotals(TestProjectsOf([item]), [line]);
-                        SetProgress(stepsBefore + finished, testing);
-                        SetActivities(activities => activities with { Totals = activities.Totals.Add(TestOutputParser.Parse([line])) });
-                    }, token);
-                    if (exitCode != 0) testFailures++;
+                        // The build and the command are the ones of the last passing run: its output stands, and is read the same way.
+                        foreach (string line in replay) Observe(line);
+                    }
+                    else
+                    {
+                        int exitCode = await _runner.RunAsync(test, Observe, token);
+                        if (exitCode != 0) Interlocked.Increment(ref testFailures);
+                        else
+                        {
+                            IReadOnlyList<string> printed;
+                            lock (targetLines) printed = [.. targetLines];
+                            RememberTests(item, key, printed);
+                        }
+                    }
                 }
 
                 // A run whose summaries did not all come (no test host, or a project without tests) still moves the bar to its end.
-                SetProgress(stepsBefore + projects, testing);
-                RecordSpecOutcomes(TestProjectsOf([item]), targetLines);
-                RecordProjectTotals(TestProjectsOf([item]), targetLines);
+                IReadOnlyList<string> output;
+                lock (targetLines) output = [.. targetLines];
+                int remaining;
+                lock (targetLines) remaining = projects - finished;
+                AddProgress(remaining, testing);
+                RecordSpecOutcomes(TestProjectsOf([item]), output);
+                RecordProjectTotals(TestProjectsOf([item]), output);
                 MarkRunning(TestScope(item), null);
-            }
+            }, token);
 
             TestTotals totals;
             lock (lines) totals = TestOutputParser.Parse(lines);
@@ -393,6 +459,72 @@ public partial class DevelopmentStudioDialog
         }
     }
 
+    /// <summary>The project paths a target's build and restore use (its solution's projects, or the project), the keys the scheduler keeps apart.</summary>
+    private IReadOnlyCollection<string> KeysOf(DevelopmentProject target) => BuildScope(target).Select(item => item.Path).ToList();
+
+    /// <summary>
+    /// The fingerprint a build of the target is judged by: the folders it covers, the restore output of its projects and the shared
+    /// inputs above them, and the build command. Two equal fingerprints mean the build would find nothing new to do.
+    /// </summary>
+    private string BuildKeyOf(DevelopmentProject target)
+    {
+        var projects = BuildScope(target).ToList();
+        var folders = projects.Select(project => project.Directory).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var extras = new List<string>();
+        foreach (string folder in folders) extras.AddRange(DotNetRestoreFreshness.InputsAbove(folder));
+        foreach (var project in projects.Where(project => project.Kind == DevelopmentProjectKind.DotNetProject))
+        {
+            extras.Add(Path.Combine(project.Directory, "obj", "project.assets.json"));
+        }
+
+        return BuildFingerprint.Compute(folders, extras, CommandText(ToolchainFor(target).BuildAfterRestore(target)));
+    }
+
+    /// <summary>The test run's key: the build it runs on, and the command.</summary>
+    private static string TestKeyOf(string buildKey, ProcessCommand test) => buildKey + "\n" + CommandText(test);
+
+    /// <summary>A command as one line, which is what a key compares.</summary>
+    private static string CommandText(ProcessCommand? command) =>
+        command is null ? string.Empty : command.FileName + " " + string.Join(' ', command.Arguments) + " @" + command.WorkingDirectory;
+
+    /// <summary>Whether the target's last successful build was judged by this fingerprint, so the build can be skipped.</summary>
+    private bool BuildIsCurrent(DevelopmentProject target, string key)
+    {
+        lock (_stateLock) return _builtKeys.TryGetValue(target.Path, out var built) && built == key;
+    }
+
+    /// <summary>Keeps the fingerprint of a target's successful build, or forgets it (null) when the build failed.</summary>
+    private void RememberBuild(DevelopmentProject target, string? key)
+    {
+        lock (_stateLock)
+        {
+            if (key is null) _builtKeys.Remove(target.Path);
+            else _builtKeys[target.Path] = key;
+        }
+    }
+
+    /// <summary>The output of the target's last passing test run, when it ran on the same key; null when it must run.</summary>
+    private IReadOnlyList<string>? TestReplayOf(DevelopmentProject target, string key)
+    {
+        lock (_stateLock) return _testReplays.TryGetValue(target.Path, out var replay) && replay.Key == key ? replay.Lines : null;
+    }
+
+    /// <summary>Keeps the output of a passing test run, so the next run on the same key replays it.</summary>
+    private void RememberTests(DevelopmentProject target, string key, IReadOnlyList<string> lines)
+    {
+        lock (_stateLock) _testReplays[target.Path] = (key, lines);
+    }
+
+    /// <summary>Marks a target's restore as failed (or, when <paramref name="failed"/> is false, as not failed), so its next run restores again.</summary>
+    private void MarkRestoreFailed(string path, bool failed)
+    {
+        lock (_stateLock)
+        {
+            if (failed) _restoreFailedTargets.Add(path);
+            else _restoreFailedTargets.Remove(path);
+        }
+    }
+
     /// <summary>How many projects a target's build builds: the ones its solution lists, or the project itself. The bar counts them.</summary>
     private int BuiltProjectsOf(DevelopmentProject target)
     {
@@ -418,7 +550,12 @@ public partial class DevelopmentStudioDialog
     /// </summary>
     private bool RestoreIsCurrent(DevelopmentProject target)
     {
-        if (target.Language != DevelopmentLanguage.DotNet || _restoreFailedTargets.Contains(target.Path)) return false;
+        if (target.Language != DevelopmentLanguage.DotNet) return false;
+        lock (_stateLock)
+        {
+            if (_restoreFailedTargets.Contains(target.Path)) return false;
+        }
+
         string? solution = target.Kind == DevelopmentProjectKind.Solution ? target.Path : null;
         return DotNetRestoreFreshness.IsCurrent(solution, DotNetProjectPathsOf(target));
     }
@@ -456,16 +593,27 @@ public partial class DevelopmentStudioDialog
     }
 
     /// <summary>
-    /// Sets the background build's steps done and names the step the bar shows. The idle pass redraws the bar, so a build's stream does
-    /// not redraw the explorer for every line.
+    /// Counts steps of the background run done and names the step the bar shows. Several targets run at once, so each count is added
+    /// to the bar's total, not set. The idle pass redraws the bar, so a build's stream does not redraw the explorer for every line.
     /// </summary>
-    private void SetProgress(int done, string label)
+    private void AddProgress(int steps, string label)
     {
         lock (_stateLock)
         {
             if (_progressTotal <= 0) return;
-            _progressDone = Math.Min(done, _progressTotal);
+            _progressDone = Math.Min(_progressDone + Math.Max(0, steps), _progressTotal);
             _progressLabel = label;
+        }
+
+        _progressStale = true;
+    }
+
+    /// <summary>Names the step the bar shows, without counting one. The idle pass redraws the bar.</summary>
+    private void SetProgressLabel(string label)
+    {
+        lock (_stateLock)
+        {
+            if (_progressTotal > 0) _progressLabel = label;
         }
 
         _progressStale = true;
@@ -524,13 +672,18 @@ public partial class DevelopmentStudioDialog
         // The names of an unchanged build are the ones listed before: a listing is a test host start per solution, and the names
         // depend only on the test assemblies.
         string signature = DiscoverySignature(target, projects);
-        if (_discoveryCache.TryGetValue(target.Path, out var cached) && cached.Signature == signature)
+        Dictionary<string, IReadOnlyList<string>>? cachedNames = null;
+        lock (_stateLock)
         {
-            lock (_stateLock)
+            if (_discoveryCache.TryGetValue(target.Path, out var cached) && cached.Signature == signature) cachedNames = cached.NamesByProject;
+            if (cachedNames is not null)
             {
-                foreach (var (path, names) in cached.NamesByProject) _discoveredTests[path] = names;
+                foreach (var (path, names) in cachedNames) _discoveredTests[path] = names;
             }
+        }
 
+        if (cachedNames is not null)
+        {
             _progressStale = true;
             return true;
         }
@@ -575,13 +728,16 @@ public partial class DevelopmentStudioDialog
         }
 
         // A failed listing is not kept: the next run lists again.
-        if (exitCode == 0)
+        lock (_stateLock)
         {
-            _discoveryCache[target.Path] = (signature, projects.ToDictionary(project => project.Path, project => (IReadOnlyList<string>)namesByProject[project.Path], StringComparer.OrdinalIgnoreCase));
-        }
-        else
-        {
-            _discoveryCache.Remove(target.Path);
+            if (exitCode == 0)
+            {
+                _discoveryCache[target.Path] = (signature, projects.ToDictionary(project => project.Path, project => (IReadOnlyList<string>)namesByProject[project.Path], StringComparer.OrdinalIgnoreCase));
+            }
+            else
+            {
+                _discoveryCache.Remove(target.Path);
+            }
         }
 
         _progressStale = true;
@@ -698,7 +854,7 @@ public partial class DevelopmentStudioDialog
     /// </summary>
     private void SetActivities(Func<BackgroundActivities, BackgroundActivities> change)
     {
-        _activities = change(_activities);
+        lock (_stateLock) _activities = change(_activities);
         _indicatorsStale = true;
     }
 

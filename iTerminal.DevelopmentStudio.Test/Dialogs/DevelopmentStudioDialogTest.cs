@@ -1533,9 +1533,12 @@ public class DevelopmentStudioDialogTest
         await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the first background run to finish");
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.R, 'r', control: true));
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 7, "the second background run to finish");
+        // The restore has no output in this fake, so it runs again; the unchanged build and its tests do not.
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 5, "the second background run to finish");
 
         Assert.AreEqual(1, runner.Commands.Count(command => command.Arguments.Contains("--list-tests")), "the names of the unchanged build are reused, not listed again");
+        Assert.AreEqual(1, runner.Commands.Count(command => command.Arguments.Contains("build")), "the unchanged sources are not built again");
+        Assert.AreEqual(1, runner.Commands.Count(command => command.Arguments.Contains("test") && !command.Arguments.Contains("--list-tests")), "the last passing test output is replayed, not run again");
     }
 
     [Timeout(60_000)]
@@ -1768,8 +1771,11 @@ public class DevelopmentStudioDialogTest
         Assert.AreEqual(DevelopmentStudioDialog.BackgroundPhase.Paused, harness.Dialog.Background, "a forced build pauses the background");
 
         await WaitIdleAsync(harness.Dialog);
-        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 7,
-            "the background starts again, build then test, once the forced build has finished");
+        // The restore runs again (the fake writes no restore output); the unchanged sources are not built again, and the tests run,
+        // since a forced command clears the replay of the last run.
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && harness.Runner.Commands.Count == 6,
+            "the background starts again, restore then tests, once the forced build has finished");
+        Assert.AreEqual(2, harness.Runner.Commands.Count(command => command.Arguments.Contains("build")), "the forced build and the first background build; the unchanged sources are not built again");
     }
 
     [Timeout(60_000)]
