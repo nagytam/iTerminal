@@ -4,6 +4,7 @@ using iConsole.Display;
 using iConsole.Localization;
 using iTerminal.DevelopmentStudio.Model;
 using iTerminal.DevelopmentStudio.Services;
+using iTerminal.DevelopmentStudio.Workloads.DotNet;
 
 namespace iTerminal.DevelopmentStudio.Dialogs;
 
@@ -59,6 +60,18 @@ public partial class DevelopmentStudioDialog
 
     /// <summary>Set by a trigger (open, save, refresh, settings) and cleared when a run starts, so triggers coalesce into one run.</summary>
     private bool _backgroundRequested;
+
+    /// <summary>
+    /// The targets whose last restore failed or was cancelled; their next run restores again whatever the files say. Only the
+    /// background run reads or writes it.
+    /// </summary>
+    private readonly HashSet<string> _restoreFailedTargets = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The test names each target's last successful listing found, with the signature of the test assemblies it listed. A listing
+    /// whose signature still matches is reused. Only the background run reads or writes it.
+    /// </summary>
+    private readonly Dictionary<string, (string Signature, Dictionary<string, IReadOnlyList<string>> NamesByProject)> _discoveryCache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Set while a forced command holds the background off. It is cleared once the command and any debugging have ended.</summary>
     private bool _backgroundPaused;
@@ -127,11 +140,17 @@ public partial class DevelopmentStudioDialog
 
         if (!_autoBuildTest || _backgroundPaused || _busy || _session is not null || !_backgroundRequested) return;
 
+        // A run still in progress finishes first; the request stays set, and the next idle pass after it starts the new run.
+        if (!_backgroundTask.IsCompleted) return;
+
         _backgroundRequested = false;
         StartBackgroundBuildAndTest();
     }
 
-    /// <summary>Starts a run of the solutions' build, then their tests. A run in progress is cancelled first, and this one waits for it.</summary>
+    /// <summary>
+    /// Starts a run of the solutions' build, then their tests. It is only called once the last run has ended (see
+    /// <see cref="ApplyBackgroundRequests"/>), so a save during a build does not throw that build's progress away: the request waits.
+    /// </summary>
     private void StartBackgroundBuildAndTest()
     {
         var targets = BackgroundTargets();
@@ -141,7 +160,6 @@ public partial class DevelopmentStudioDialog
             return;
         }
 
-        _backgroundCts?.Cancel();
         var cts = new CancellationTokenSource();
         _backgroundCts = cts;
         var previous = _backgroundTask;
@@ -192,11 +210,20 @@ public partial class DevelopmentStudioDialog
                 string restoring = string.Format(CultureInfo.InvariantCulture, UiText.Get("DevelopmentStudio.BackgroundRestoring", "restoring {0} in the background"), item.Name);
                 SetProgress(stepsBefore, restoring);
                 var restore = ToolchainFor(item).Restore(item);
+                if (restore is not null && RestoreIsCurrent(item))
+                {
+                    // Restored by an earlier run, and nothing the restore reads has changed since: the restore is skipped.
+                    restore = null;
+                }
+
                 if (restore is not null)
                 {
                     restored++;
+                    // Marked before the run and unmarked only when it succeeds, so a cancelled or failed restore is repeated next time.
+                    _restoreFailedTargets.Add(item.Path);
                     int exitCode = await _runner.RunAsync(restore, line => RecordBackgroundDiagnostic(line), token);
-                    if (exitCode != 0) restoreFailures++;
+                    if (exitCode == 0) _restoreFailedTargets.Remove(item.Path);
+                    else restoreFailures++;
                 }
 
                 SetProgress(stepsBefore + 1, restoring);
@@ -375,6 +402,27 @@ public partial class DevelopmentStudioDialog
         return Math.Max(1, listed);
     }
 
+    /// <summary>The .NET projects a target restores: its solution's listed projects, or the project itself.</summary>
+    private IReadOnlyList<string> DotNetProjectPathsOf(DevelopmentProject target)
+    {
+        if (target.Kind != DevelopmentProjectKind.Solution) return [target.Path];
+        return _items
+            .Where(item => item.Kind == DevelopmentProjectKind.DotNetProject && item.SolutionPath?.Equals(target.Path, StringComparison.OrdinalIgnoreCase) == true)
+            .Select(item => item.Path)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Whether a .NET target's restore can be skipped: no earlier restore of it failed, and its restore output is newer than everything
+    /// the restore reads (see <see cref="DotNetRestoreFreshness"/>). Other languages always restore.
+    /// </summary>
+    private bool RestoreIsCurrent(DevelopmentProject target)
+    {
+        if (target.Language != DevelopmentLanguage.DotNet || _restoreFailedTargets.Contains(target.Path)) return false;
+        string? solution = target.Kind == DevelopmentProjectKind.Solution ? target.Path : null;
+        return DotNetRestoreFreshness.IsCurrent(solution, DotNetProjectPathsOf(target));
+    }
+
     /// <summary>Starts a background run's Errors list empty: the errors of the build it runs replace the last ones.</summary>
     private void ClearBackgroundDiagnostics()
     {
@@ -473,6 +521,20 @@ public partial class DevelopmentStudioDialog
     /// </summary>
     private async Task<bool> DiscoverTestsAsync(DevelopmentProject target, IReadOnlyList<DevelopmentProject> projects, CancellationToken token)
     {
+        // The names of an unchanged build are the ones listed before: a listing is a test host start per solution, and the names
+        // depend only on the test assemblies.
+        string signature = DiscoverySignature(target, projects);
+        if (_discoveryCache.TryGetValue(target.Path, out var cached) && cached.Signature == signature)
+        {
+            lock (_stateLock)
+            {
+                foreach (var (path, names) in cached.NamesByProject) _discoveredTests[path] = names;
+            }
+
+            _progressStale = true;
+            return true;
+        }
+
         var toolchain = ToolchainFor(target);
         var listable = projects.Where(project => !DotNetTestPlatform.UsesMicrosoftTestingPlatform(project.Path)).ToList();
         var commands = new List<ProcessCommand>();
@@ -512,8 +574,34 @@ public partial class DevelopmentStudioDialog
             }
         }
 
+        // A failed listing is not kept: the next run lists again.
+        if (exitCode == 0)
+        {
+            _discoveryCache[target.Path] = (signature, projects.ToDictionary(project => project.Path, project => (IReadOnlyList<string>)namesByProject[project.Path], StringComparer.OrdinalIgnoreCase));
+        }
+        else
+        {
+            _discoveryCache.Remove(target.Path);
+        }
+
         _progressStale = true;
         return exitCode == 0;
+    }
+
+    /// <summary>
+    /// What a listing depends on: the target, and each test project with the write time of its built test assembly. Equal signatures
+    /// mean the build has not changed the tests, so the names listed before still hold.
+    /// </summary>
+    private string DiscoverySignature(DevelopmentProject target, IReadOnlyList<DevelopmentProject> projects)
+    {
+        var parts = new List<string> { target.Path };
+        foreach (var project in projects)
+        {
+            string? assembly = ToolchainFor(project).FindBuiltAssembly(project);
+            parts.Add(assembly is null ? project.Path + "|none" : assembly + "|" + File.GetLastWriteTimeUtc(assembly).Ticks);
+        }
+
+        return string.Join("\n", parts);
     }
 
     /// <summary>

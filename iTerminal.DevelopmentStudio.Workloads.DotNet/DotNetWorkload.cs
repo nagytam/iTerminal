@@ -28,8 +28,12 @@ public sealed class DotNetToolchain : IDevelopmentToolchain
 
     public ProcessCommand Build(DevelopmentProject project) => Dotnet(project, "build", project.Path);
 
-    /// <summary>The build after the background restore: <c>--no-restore</c>, so the solution is not restored a second time.</summary>
-    public ProcessCommand BuildAfterRestore(DevelopmentProject project) => Dotnet(project, "build", project.Path, "--no-restore");
+    /// <summary>
+    /// The build after the background restore: <c>--no-restore</c>, so the solution is not restored a second time. <c>BuildsInstaller=false</c>
+    /// keeps the installer project (<c>iTerminal.Installer.wixproj</c>) from running its self-contained Release publish on every
+    /// background build; a project that does not read the property is not affected.
+    /// </summary>
+    public ProcessCommand BuildAfterRestore(DevelopmentProject project) => Dotnet(project, "build", project.Path, "--no-restore", "-p:BuildsInstaller=false");
 
     public ProcessCommand? Run(DevelopmentProject project) =>
         project.Kind == DevelopmentProjectKind.DotNetProject ? Dotnet(project, "run", "--project", project.Path) : null;
