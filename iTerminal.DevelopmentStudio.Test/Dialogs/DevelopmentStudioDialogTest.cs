@@ -1509,6 +1509,37 @@ public class DevelopmentStudioDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ATriggerDuringARunWaitsForItInsteadOfCancellingIt()
+    {
+        var runner = new FakeProcessRunner { HoldUntilCancelled = true };
+        var harness = await OpenAsync([Solution, App], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => runner.Commands.Count == 1, "the background restore to start");
+
+        // A refresh asks for a run while the restore is running: the restore keeps its progress, and the new run starts after it.
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.R, 'r', control: true));
+        await WaitIdleAsync(harness.Dialog);
+        Assert.AreEqual(0, runner.CancelledCommands, "the running restore is not cancelled by the trigger");
+        Assert.AreEqual(1, runner.Commands.Count, "the new run has not started while the old one runs");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.W, 'w', control: true));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnUnchangedTestBuildIsNotListedAgain()
+    {
+        var runner = ListingTestsRunner();
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the first background run to finish");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.R, 'r', control: true));
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 7, "the second background run to finish");
+
+        Assert.AreEqual(1, runner.Commands.Count(command => command.Arguments.Contains("--list-tests")), "the names of the unchanged build are reused, not listed again");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheBackgroundListsTheTestNamesUnderTheirTestProjectOnceItIsExpanded()
     {
         var runner = new FakeProcessRunner

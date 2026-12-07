@@ -63,7 +63,7 @@ public class DevelopmentWorkloadsTest
         var solution = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.Solution, "/src/App.slnx");
         var toolchain = Registry.ToolchainFor(solution);
 
-        CollectionAssert.AreEqual(new[] { "build", "/src/App.slnx", "--no-restore", "-c", "Debug" }, toolchain.BuildAfterRestore(solution)!.Arguments.ToArray());
+        CollectionAssert.AreEqual(new[] { "build", "/src/App.slnx", "--no-restore", "-p:BuildsInstaller=false", "-c", "Debug" }, toolchain.BuildAfterRestore(solution)!.Arguments.ToArray());
         CollectionAssert.AreEqual(new[] { "test", "/src/App.slnx", "--no-build", "--no-restore", "--logger", "console;verbosity=normal", "-c", "Debug" }, toolchain.TestAfterBuild(solution)!.Arguments.ToArray());
     }
 
