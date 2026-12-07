@@ -101,6 +101,7 @@ public partial class DevelopmentStudioDialog
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuOpen", "Open the selected file or project"), "Enter", EnterPressed),
         CommandMenuItem(UiText.Get("DevelopmentStudio.MenuSave", "Save the file"), "Ctrl+S", SaveSource),
         AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuRefresh", "Refresh the solutions and projects"), "Ctrl+R", RefreshAsync),
+        AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuOpenSolution", "Open solution..."), "L", OpenSolutionAsync),
         ContextMenuItem.Separator(),
         AsyncMenuItem(UiText.Get("DevelopmentStudio.MenuSettings", "Settings..."), "Ctrl+,", OpenSettingsAsync),
         ContextMenuItem.Separator(),

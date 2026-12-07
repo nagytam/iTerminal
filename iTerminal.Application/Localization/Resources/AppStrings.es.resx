@@ -2611,6 +2611,9 @@
   <data name="Dep.WhisperReady" xml:space="preserve">
     <value>El modelo Whisper {0} está listo</value>
   </data>
+  <data name="DevelopmentStudio.AllTests" xml:space="preserve">
+    <value>Todas las pruebas {0}/{1}</value>
+  </data>
   <data name="DevelopmentStudio.AlreadyRunning" xml:space="preserve">
     <value>Le programme est en cours. Il s'arrête à un point d'arrêt.</value>
   </data>
@@ -2809,6 +2812,9 @@
   <data name="DevelopmentStudio.HintOpen" xml:space="preserve">
     <value>Ouvrir le fichier (ou lancer le test)</value>
   </data>
+  <data name="DevelopmentStudio.HintOpenSolutionChoose" xml:space="preserve">
+    <value>Abrir la carpeta o la solución bajo el cursor</value>
+  </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
     <value>Pestaña del explorador (Solución, Pruebas, Archivos) / pestaña del panel de salida (Salida, Errores, Análisis, Debug, Cobertura, Perfil); Mayús+F7 vuelve una pestaña</value>
   </data>
@@ -2968,6 +2974,9 @@
   <data name="DevelopmentStudio.MenuOpen" xml:space="preserve">
     <value>Abrir el archivo o proyecto seleccionado</value>
   </data>
+  <data name="DevelopmentStudio.MenuOpenSolution" xml:space="preserve">
+    <value>Abrir solución...</value>
+  </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Pestaña del panel de salida</value>
   </data>
@@ -3114,6 +3123,9 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Sélectionnez une solution ou un projet .NET pour gérer ses packages NuGet.</value>
+  </data>
+  <data name="DevelopmentStudio.OpenSolution" xml:space="preserve">
+    <value>Abrir solución</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Sortie</value>

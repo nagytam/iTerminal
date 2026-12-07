@@ -2611,6 +2611,9 @@
   <data name="Dep.WhisperReady" xml:space="preserve">
     <value>A Whisper {0} modell kész</value>
   </data>
+  <data name="DevelopmentStudio.AllTests" xml:space="preserve">
+    <value>Összes teszt {0}/{1}</value>
+  </data>
   <data name="DevelopmentStudio.AlreadyRunning" xml:space="preserve">
     <value>Il programma è in esecuzione. Si ferma su un punto di interruzione.</value>
   </data>
@@ -2809,6 +2812,9 @@
   <data name="DevelopmentStudio.HintOpen" xml:space="preserve">
     <value>Apri il file (o esegui il test)</value>
   </data>
+  <data name="DevelopmentStudio.HintOpenSolutionChoose" xml:space="preserve">
+    <value>Mappa megnyitása, vagy a kurzor alatti megoldás megnyitása</value>
+  </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
     <value>Böngésző-fül (Megoldás, Tesztek, Fájlok) / kimeneti panel fül (Kimenet, Hibák, Elemzés, Hibakeresés, Lefedettség, Profil); Shift+F7 egy fület visszalép</value>
   </data>
@@ -2968,6 +2974,9 @@
   <data name="DevelopmentStudio.MenuOpen" xml:space="preserve">
     <value>A kijelölt fájl vagy projekt megnyitása</value>
   </data>
+  <data name="DevelopmentStudio.MenuOpenSolution" xml:space="preserve">
+    <value>Megoldás megnyitása...</value>
+  </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>A kimeneti panel füle</value>
   </data>
@@ -3114,6 +3123,9 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Seleziona una soluzione o un progetto .NET per gestirne i pacchetti NuGet.</value>
+  </data>
+  <data name="DevelopmentStudio.OpenSolution" xml:space="preserve">
+    <value>Megoldás megnyitása</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>

@@ -2757,6 +2757,9 @@
   <data name="Dep.WhisperReady" xml:space="preserve">
     <value>Whisper model {0} is ready</value>
   </data>
+  <data name="DevelopmentStudio.AllTests" xml:space="preserve">
+    <value>All tests {0}/{1}</value>
+  </data>
   <data name="DevelopmentStudio.AlreadyRunning" xml:space="preserve">
     <value>The program is running. It stops at a breakpoint.</value>
   </data>
@@ -2955,6 +2958,9 @@
   <data name="DevelopmentStudio.HintOpen" xml:space="preserve">
     <value>Open the file (or run the test)</value>
   </data>
+  <data name="DevelopmentStudio.HintOpenSolutionChoose" xml:space="preserve">
+    <value>Open the folder, or open the solution under the cursor</value>
+  </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
     <value>Explorer tab (Solution, Tests, Files) / output panel tab (Output, Errors, Analysis, Debug, Coverage, Profile); Shift+F7 goes back one tab</value>
   </data>
@@ -3114,6 +3120,9 @@
   <data name="DevelopmentStudio.MenuOpen" xml:space="preserve">
     <value>Open the selected file or project</value>
   </data>
+  <data name="DevelopmentStudio.MenuOpenSolution" xml:space="preserve">
+    <value>Open solution...</value>
+  </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Output panel tab</value>
   </data>
@@ -3260,6 +3269,9 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Select a .NET solution or project to manage its NuGet packages.</value>
+  </data>
+  <data name="DevelopmentStudio.OpenSolution" xml:space="preserve">
+    <value>Open solution</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>

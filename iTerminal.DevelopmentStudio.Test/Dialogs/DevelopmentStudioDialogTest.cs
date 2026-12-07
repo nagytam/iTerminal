@@ -1454,6 +1454,15 @@ public class DevelopmentStudioDialogTest
             : [],
     };
 
+    /// <summary>The output of a test listing for one test project, which names its own assembly and two tests.</summary>
+    private static string[] ListingOf(string project) =>
+    [
+        $"Test run for /src/{project}/bin/Debug/net11.0/{project}.dll (.NETCoreApp,Version=v11.0)",
+        "The following Tests are available:",
+        $"    {project}.SumTests.Adds",
+        $"    {project}.SumTests.Subtracts",
+    ];
+
     private static FakeSettingsService SettingsWithAutoBuild(bool enabled)
     {
         var settings = new FakeSettingsService();
@@ -1679,6 +1688,66 @@ public class DevelopmentStudioDialogTest
         await WaitIdleAsync(harness.Dialog);
 
         Assert.IsTrue(harness.Dialog.ExplorerRows().Any(row => row.Contains("Solution  App  tests 2/3", StringComparison.Ordinal)), "the solution row says how many of its tests passed or were ignored");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheTestExplorerEndsTheSolutionsTestProjectsWithItsPassedAndIgnoredSummary()
+    {
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--list-tests")
+                ? ["Test run for /src/App.Test/bin/Debug/net11.0/App.Test.dll (.NETCoreApp,Version=v11.0)", "The following Tests are available:", "    App.Test.SumTests.Adds", "    App.Test.SumTests.Subtracts", "    App.Test.SumTests.Divides"]
+                : command.Arguments.Contains("test")
+                    ? ["  Passed App.Test.SumTests.Adds [1 ms]", "  Failed App.Test.SumTests.Subtracts [2 ms]", "  Skipped App.Test.SumTests.Divides", "Failed!  - Failed: 1, Passed: 1, Skipped: 1, Total: 3, Duration: 1 s - App.Test.dll"]
+                    : [],
+        };
+        var harness = await OpenAsync([Solution, App, AppTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle && runner.Commands.Count == 4, "the background restore, build, listing and test to finish");
+        await WaitIdleAsync(harness.Dialog);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+
+        // One solution holds every test, so its summary is the last row and there is no second total for all the tests.
+        var rows = harness.Dialog.ExplorerRows().ToList();
+        Assert.AreEqual("  Solution  App  tests 2/3", rows[^1], "the solution's summary follows its test projects");
+        Assert.AreEqual(1, rows.Count(row => row.Contains("tests ", StringComparison.Ordinal)), "a single solution is summed once");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheTestExplorerTotalsAllTheTestsWhenTwoSolutionsHoldTests()
+    {
+        var otherSolution = new DevelopmentProject("Other", DevelopmentLanguage.DotNet, DevelopmentProjectKind.Solution, "/src/Other.slnx");
+        var otherTest = new DevelopmentProject("Other.Test", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, "/src/Other.Test/Other.Test.csproj", IsTest: true, SolutionPath: "/src/Other.slnx");
+        // Each solution is listed on its own, and its listing names the assembly of its test project, which is how the names reach it.
+        var runner = new FakeProcessRunner
+        {
+            OutputFor = command => command.Arguments.Contains("--list-tests")
+                ? ListingOf(command.Arguments.Contains("/src/Other.slnx") ? "Other.Test" : "App.Test")
+                : [],
+        };
+        var harness = await OpenAsync([Solution, App, AppTest, otherSolution, otherTest], settings: SettingsWithAutoBuild(true), runner: runner);
+        await WaitUntilOpenAsync(harness.Dialog, () => harness.Dialog.Background == DevelopmentStudioDialog.BackgroundPhase.Idle
+            && runner.Commands.Any(command => command.Arguments.Contains("--list-tests") && command.Arguments.Contains("/src/Other.slnx")), "the background run to list both solutions' tests");
+        await WaitIdleAsync(harness.Dialog);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6, '\0'));
+
+        // Each solution ends its own test projects with its summary, and the last row totals both: no test has passed yet.
+        var rows = harness.Dialog.ExplorerRows().ToList();
+        Assert.AreEqual("  Solution  App  tests 0/2", rows[^4], "the first solution's summary follows its test project");
+        Assert.AreEqual("  Solution  Other  tests 0/2", rows[^2], "the second solution's summary follows its own test project");
+        Assert.AreEqual("  All tests 0/4", rows[^1], "the summary of all the tests comes after both solutions");
+    }
+
+    [TestMethod]
+    public async Task TheFileMenuOpensASolutionWithL()
+    {
+        var harness = await OpenAsync([Solution, App, AppTest]);
+
+        var open = harness.Dialog.MenuItemsOf(DevelopmentStudioDialog.MenuBarTitle.File).Single(item => item.Shortcut == "L");
+        Assert.AreEqual("Open solution...", open.Title);
     }
 
     [Timeout(60_000)]
