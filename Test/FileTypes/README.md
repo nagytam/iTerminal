@@ -36,6 +36,8 @@ What is here:
 - **Photoshop:** psd, a 6 x 4 RGB picture, 8-bit, RLE compressed, with one layer. F3 shows its header and the picture as text art.
 - **dBase tables:** dbf, a dBase III table with text, number, date, logical and memo fields, a Windows-1252 language byte, and
   one record marked deleted (not shown). F3 shows the records as a grid.
+- **Proofs:** lean, a Lean 4 file (the core library only, no Mathlib) that defines the sum of the first n odd numbers and
+  proves by induction that it is n squared, with a checked example for n = 10. F3 colours it with the Lean highlighting.
 - **Playlists:** m3u, m3u8.
 - **Checksums and signatures:** `example.zip.md5`, `.sha1`, `.sha256`, and detached signatures of `example.txt`
   (`.asc`, `.sig`, `.gpg`, `.sign`). The signing key was temporary, so the signatures cannot be verified by a keyring.

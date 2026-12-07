@@ -693,6 +693,27 @@ public static class SyntaxHighlighter
     private static readonly SyntaxLanguage Ada = new(
         "Ada", AdaKeywords, ["--"], null, "\"", ignoreCase: true, stringEscape: '\0', doubledQuotes: true);
 
+    /// <summary>
+    /// Lean 4 (the theorem prover and programming language): the declaration, term and tactic keywords. Tactic names are
+    /// coloured as keywords, as the proof is written with them. The Mathlib-only names are left out on purpose.
+    /// </summary>
+    private static readonly string[] LeanKeywords =
+    [
+        "abbrev", "axiom", "by", "calc", "class", "constant", "constructor", "deriving", "do", "else", "end", "example", "exists",
+        "extends", "fun", "have", "if", "import", "in", "inductive", "instance", "let", "match", "mutual", "namespace",
+        "noncomputable", "open", "opaque", "private", "protected", "partial", "section", "set_option", "show", "structure",
+        "then", "theorem", "unsafe", "universe", "variable", "where", "with", "from", "at", "using", "sorry", "Prop", "Type",
+        "Sort", "true", "false", "def", "intro", "intros", "exact", "apply", "rfl", "simp", "simp_all", "omega", "decide",
+        "induction", "cases", "rcases", "obtain", "rw", "unfold", "refine", "specialize", "contradiction", "assumption",
+        "trivial", "linarith", "nlinarith", "norm_num", "ring", "use", "funext", "congr", "left", "right",
+        "exfalso", "by_contra", "push_neg", "rintro", "ext", "dsimp", "change", "repeat", "first", "all_goals", "next",
+    ];
+
+    // Lean 4 is case-sensitive. '--' starts a line comment and '/- -/' a block comment (a doc comment '/-- -/' opens the same
+    // way). Strings are double-quoted with backslash escapes. Lean's Unicode operators (→, ∀, ℕ) are left plain.
+    private static readonly SyntaxLanguage Lean = new(
+        "Lean", LeanKeywords, ["--"], ("/-", "-/"), "\"", stringEscape: '\\');
+
     // Classic BASIC: "REM" (at the start of a statement) and "'" start comments; strings are double-quoted with no escapes,
     // and a line number at the start of a line is a number span. Case-insensitive.
     private static readonly SyntaxLanguage Basic = new(
@@ -792,7 +813,7 @@ public static class SyntaxHighlighter
         [".ts"] = TypeScript, [".tsx"] = TypeScript, [".go"] = Go, [".rs"] = Rust, [".kt"] = CLike, [".swift"] = Swift, [".php"] = Php,
         [".cob"] = Cobol, [".cbl"] = Cobol, [".cobol"] = Cobol, [".cpy"] = Cobol,
         [".lisp"] = Lisp, [".lsp"] = Lisp, [".cl"] = Lisp, [".asd"] = Lisp, [".el"] = Lisp, [".scm"] = Lisp,
-        [".pro"] = Prolog, [".prolog"] = Prolog, [".bas"] = Basic, [".bi"] = Basic,
+        [".pro"] = Prolog, [".prolog"] = Prolog, [".bas"] = Basic, [".bi"] = Basic, [".lean"] = Lean,
         [".m2"] = Modula, [".def"] = Modula, [".mi"] = Modula, [".adb"] = Ada, [".ads"] = Ada, [".ada"] = Ada,
         [".asm"] = Assembly, [".s"] = Assembly, [".nasm"] = Assembly,
         [".pas"] = Pascal, [".pp"] = Pascal, [".lpr"] = Pascal, [".dpr"] = Delphi, [".dpk"] = Delphi,
@@ -812,7 +833,7 @@ public static class SyntaxHighlighter
 
     /// <summary>Every language built in, for <see cref="iConsole.Services.ISyntaxHighlightingService"/> to list and look up by name.</summary>
     internal static IReadOnlyList<SyntaxLanguage> BuiltInLanguages { get; } =
-        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
+        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
 
     /// <summary>The language for a file name or path, or null when there is none to colour it with.</summary>
     public static SyntaxLanguage? ForFile(string? fileName)
