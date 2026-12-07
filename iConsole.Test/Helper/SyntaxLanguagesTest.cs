@@ -15,6 +15,7 @@ public class SyntaxLanguagesTest
         "x.ini", "x.env", "x.properties", "x.sql", "x.html", "x.json", ".gitignore", "x.bat", "x.lua", "x.r", "x.pl",
         "x.php", "x.vb", "x.fs", "x.rb", "Dockerfile", "x.log", "x.cob", "x.f90", "x.asm", "x.m", "x.swift", "x.dart", "x.pas",
         "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql", "x.lisp", "x.pro", "x.bas", "x.m2", "x.adb", "x.lean",
+        "x.tex", "x.bib", "x.wl", "x.mtx",
     ];
 
     /// <summary>The colour test helper: every span of <paramref name="line"/>, as (text, kind).</summary>
@@ -78,6 +79,14 @@ public class SyntaxLanguagesTest
     [DataRow("x.bas", "rem c", null, null, "rem c", "BASIC")]
     [DataRow("x.m2", "x := 1 (* c *) END", "END", null, "(* c *)", "Modula-2")]
     [DataRow("x.adb", "procedure P is begin null; end P; -- c", "procedure", null, "-- c", "Ada")]
+    [DataRow("x.tex", "\\begin{document} % c", "begin", null, "% c", "LaTeX")]
+    [DataRow("x.tex", "\\section{A} \\label{s} $x$", "section", null, null, "LaTeX")]
+    [DataRow("x.bib", "@article{k, title = {T}, % c", "title", null, null, "BibTeX")]
+    [DataRow("x.bib", "  author = \"Knuth\", % c", "author", "\"Knuth\"", "% c", "BibTeX")]
+    [DataRow("x.wl", "f[x_] := Module[{a}, a] (* c *)", "Module", null, "(* c *)", "Mathematica")]
+    [DataRow("x.wl", "Print[\"s\\\"q\"] (* c *)", "Print", "\"s\\\"q\"", "(* c *)", "Mathematica")]
+    [DataRow("x.mtx", "%%MatrixMarket matrix coordinate real general", null, null, "%%MatrixMarket matrix coordinate real general", "Matrix Market")]
+    [DataRow("x.mtx", "4 4 6", null, null, null, "Matrix Market")]
     [DataRow("x.lean", "theorem t : 1 + 1 = 2 := by rfl -- c", "theorem", null, "-- c", "Lean")]
     [DataRow("x.lean", "/-- doc -/ def s := \"x\"", "def", "\"x\"", "/-- doc -/", "Lean")]
     [DataRow("x.asm", "mov rax, 1 ; c", "mov", null, "; c", "Assembly")]
@@ -270,6 +279,13 @@ public class SyntaxLanguagesTest
     [DataRow("x.ada", "Ada")]
     [DataRow("x.lean", "Lean")]
     [DataRow("x.LEAN", "Lean")]
+    [DataRow("x.tex", "LaTeX")]
+    [DataRow("x.sty", "LaTeX")]
+    [DataRow("x.bib", "BibTeX")]
+    [DataRow("x.wl", "Mathematica")]
+    [DataRow("x.nb", "Mathematica")]
+    [DataRow("x.mtx", "Matrix Market")]
+    [DataRow("x.ipynb", "JSON")]
     public void LispPrologAndBasic_HaveTheirOwnExtensions(string file, string expected)
     {
         Assert.AreEqual(expected, SyntaxHighlighter.ForFile(file)!.Name);

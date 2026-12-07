@@ -76,6 +76,8 @@ public sealed class SyntaxHighlightingService : ISyntaxHighlightingService
         ["qbasic"] = ".bas", ["gw-basic"] = ".bas", ["gwbasic"] = ".bas", ["freebasic"] = ".bas",
         ["modula-2"] = ".m2", ["modula2"] = ".m2", ["modula"] = ".m2", ["m2"] = ".m2", ["ada95"] = ".adb", ["ada2012"] = ".adb",
         ["lean4"] = ".lean", ["lean 4"] = ".lean",
+        ["latex"] = ".tex", ["bibtex"] = ".bib", ["bib"] = ".bib", ["mathematica"] = ".nb", ["wolfram"] = ".wl",
+        ["wolfram language"] = ".wl", ["matrix market"] = ".mtx", ["mtx"] = ".mtx",
     };
 
     private readonly Lock _gate = new();

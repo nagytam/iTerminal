@@ -1,0 +1,20 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(* iTerminal example: a Wolfram Language notebook with a title, a text cell, two input cells and an output cell. *)
+
+Notebook[{
+
+Cell["Sum of squares", "Title"],
+
+Cell["The first n squares add up to n (n + 1) (2 n + 1) / 6.", "Text"],
+
+Cell[BoxData[
+ RowBox[{"squares", "[", "n_", "]", ":=", RowBox[{"Sum", "[", RowBox[{RowBox[{"k", "^", "2"}], ",", RowBox[{"{", RowBox[{"k", ",", "1", ",", "n"}], "}"}]}], "]"}]}]], "Input"],
+
+Cell[BoxData[
+ RowBox[{"Table", "[", RowBox[{RowBox[{"squares", "[", "n", "]"}], ",", RowBox[{"{", RowBox[{"n", ",", "1", ",", "5"}], "}"}]}], "]"}]], "Input"],
+
+Cell[BoxData[
+ RowBox[{"{", RowBox[{"1", ",", "5", ",", "14", ",", "30", ",", "55"}], "}"}]], "Output"]
+
+}, WindowSize -> {600, 400}, FrontEndVersion -> "14.0", StyleDefinitions -> "Default.nb"]

@@ -39,6 +39,9 @@ What is here:
 - **Proofs:** lean, a Lean 4 file (the core library only, no Mathlib) that defines the sum of the first n odd numbers and
   proves by induction that it is n squared, with a checked example for n = 10. F3 colours it with the Lean highlighting.
 - **Playlists:** m3u, m3u8.
+- **Notebooks and arrays:** ipynb (a Jupyter notebook: a markdown cell, two code cells with output, an error with colour codes, and a raw cell; F3 shows it as JSON, and the document index reads its cells and outputs), npy (a 3 x 4 float64 array written by NumPy) and npz (a compressed archive with `weights`, a float32 2 x 3 array, and `labels`, an int64 vector of five).
+- **MATLAB:** mat (a level 5 MAT-file, zlib-compressed, written by SciPy: a 3 x 3 double matrix, the char string `iTerminal`, an int32 scalar and a 1 x 2 cell array). The document index lists the variables; MATLAB 7.3 files, which are HDF5, are read by the HDF5 viewer.
+- **Mathematics and logic:** tex (a LaTeX article with sections, equations, a proof, a list and a bibliography), bib (a BibTeX file with a book, an article, an inproceedings entry and a misc entry, with a `@string` macro), mtx (a Matrix Market coordinate file written by SciPy: a 4 x 4 sparse matrix with six entries), wl (a Wolfram Language package with a public function, a private helper and a check) and nb (a Mathematica notebook with a title, a text cell, two input cells and an output cell). The `.nb` and `.wl` files were written by hand and were not opened in Mathematica, so they are examples of the syntax, not of a file that Mathematica saved.
 - **Checksums and signatures:** `example.zip.md5`, `.sha1`, `.sha256`, and detached signatures of `example.txt`
   (`.asc`, `.sig`, `.gpg`, `.sign`). The signing key was temporary, so the signatures cannot be verified by a keyring.
 

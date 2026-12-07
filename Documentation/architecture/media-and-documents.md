@@ -211,7 +211,11 @@ extracts text from every file an extractor understands, and stores both the meta
   folder, and a parser would reject exactly the half-saved files most in need of being searchable),
   `OfficeTextExtractor` (OOXML and OpenDocument are zips of XML — no interop, no package),
   `BinaryOfficeTextExtractor` (the 97–2003 binaries, RTF and the flat `.fod*` files, read by the same
-  renderers the F3 viewer uses, so the index and the viewer agree), and `PdfTextExtractor`. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
+  renderers the F3 viewer uses, so the index and the viewer agree), `PdfTextExtractor`, and the scientific
+  readers: `NotebookTextExtractor` (a Jupyter notebook's cells and outputs), `NumPyTextExtractor` (the header of each
+  `.npy` array and of each member of an `.npz` archive: type, shape and order, no values) and `MatlabTextExtractor`
+  (the variables of a level 5 MAT-file, class and size, zlib elements inflated; a 7.3 file is HDF5 and is reported as
+  unsupported). LaTeX, BibTeX, Mathematica and Matrix Market files are plain text for the index. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
   to await, and what keeps it off the render thread is that only the indexing job calls it.
 - **`PdfTextExtractor` is hand-written for the same reason the ID3 and FLAC readers are.** It scans
   for `stream … endstream` pairs rather than following the xref, which reads damaged and

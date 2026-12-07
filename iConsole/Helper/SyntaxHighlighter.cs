@@ -714,6 +714,70 @@ public static class SyntaxHighlighter
     private static readonly SyntaxLanguage Lean = new(
         "Lean", LeanKeywords, ["--"], ("/-", "-/"), "\"", stringEscape: '\\');
 
+    /// <summary>
+    /// LaTeX: the document and command names. A command is written with a backslash, which the colouring skips, so
+    /// <c>\begin{document}</c> colours <c>begin</c>. Only names that are not common English words are listed, so prose
+    /// stays plain.
+    /// </summary>
+    private static readonly string[] LatexKeywords =
+    [
+        "documentclass", "usepackage", "begin", "end", "section", "subsection", "subsubsection", "chapter", "paragraph",
+        "label", "ref", "eqref", "cite", "citep", "citet", "textbf", "textit", "emph", "frac", "sqrt", "mathbb", "mathcal",
+        "mathrm", "left", "right", "sum", "prod", "int", "lim", "newcommand", "renewcommand", "providecommand", "def",
+        "maketitle", "tableofcontents", "includegraphics", "bibliography", "bibliographystyle", "input", "include",
+        "newpage", "footnote", "hspace", "vspace", "item", "caption", "centering", "noindent", "newtheorem", "proof",
+    ];
+
+    // LaTeX: '%' starts a comment to the end of the line. Strings are not a LaTeX concept, so none are coloured.
+    private static readonly SyntaxLanguage Latex = new(
+        "LaTeX", LatexKeywords, ["%"], null, "", stringEscape: '\0');
+
+    /// <summary>BibTeX: the entry types and the field names of a bibliography (<c>@article{key, author = {...}}</c>).</summary>
+    private static readonly string[] BibTexKeywords =
+    [
+        "article", "book", "booklet", "conference", "inbook", "incollection", "inproceedings", "manual", "mastersthesis",
+        "misc", "phdthesis", "proceedings", "techreport", "unpublished", "string", "preamble", "comment",
+        "author", "editor", "title", "booktitle", "journal", "volume", "number", "series", "pages", "publisher", "year",
+        "month", "address", "edition", "organization", "institution", "school", "howpublished", "note", "doi", "url",
+        "isbn", "issn", "abstract", "keywords", "annote", "crossref",
+    ];
+
+    // BibTeX: '%' starts a comment outside an entry. Values are in braces or double quotes; the braces nest, so no
+    // block-comment pair is set.
+    private static readonly SyntaxLanguage BibTex = new(
+        "BibTeX", BibTexKeywords, ["%"], null, "\"", ignoreCase: true, stringEscape: '\0');
+
+    /// <summary>
+    /// Wolfram Language (Mathematica): the built-in functions most notebooks and packages use. Names are case-sensitive
+    /// and start with a capital letter. A notebook (.nb) is written in the same language, so its cell and box heads are
+    /// listed too.
+    /// </summary>
+    private static readonly string[] MathematicaKeywords =
+    [
+        "Module", "Block", "With", "Function", "Table", "Do", "For", "While", "If", "Which", "Switch", "Return", "Break",
+        "Map", "Apply", "Select", "Scan", "Sum", "Product", "Range", "Length", "List", "Association", "Set", "SetDelayed",
+        "Clear", "Plot", "ListPlot", "Integrate", "NIntegrate", "D", "Solve", "NSolve", "DSolve", "Limit", "Series",
+        "Simplify", "Expand", "Factor", "Sin", "Cos", "Tan", "Exp", "Log", "Sqrt", "Power", "Times", "Plus", "Print",
+        "Export", "Import", "Put", "Get", "Needs", "BeginPackage", "EndPackage", "Begin", "End", "Options", "Head",
+        "Part", "First", "Last", "Rest", "Append", "Join", "Flatten", "Dimensions", "Pi", "E", "I", "Infinity", "True",
+        "False", "Null", "Notebook", "Cell", "BoxData", "StyleBox", "TextData", "CellGroupData", "Graphics", "Image",
+    ];
+
+    // Wolfram Language: '(* *)' comments, which nest, and double-quoted strings with backslash escapes.
+    private static readonly SyntaxLanguage Mathematica = new(
+        "Mathematica", MathematicaKeywords, [], ("(*", "*)"), "\"", stringEscape: '\\');
+
+    /// <summary>Matrix Market (<c>.mtx</c>): the banner words and the sizes of a sparse or dense matrix file.</summary>
+    private static readonly string[] MatrixMarketKeywords =
+    [
+        "matrix", "coordinate", "array", "real", "integer", "complex", "pattern", "symmetric", "general", "skew-symmetric",
+        "hermitian",
+    ];
+
+    // Matrix Market: '%' starts a comment line, and the banner '%%MatrixMarket' is one of them. Values are numbers.
+    private static readonly SyntaxLanguage MatrixMarket = new(
+        "Matrix Market", MatrixMarketKeywords, ["%"], null, "", stringEscape: '\0', hyphenatedWords: true);
+
     // Classic BASIC: "REM" (at the start of a statement) and "'" start comments; strings are double-quoted with no escapes,
     // and a line number at the start of a line is a number span. Case-insensitive.
     private static readonly SyntaxLanguage Basic = new(
@@ -814,6 +878,8 @@ public static class SyntaxHighlighter
         [".cob"] = Cobol, [".cbl"] = Cobol, [".cobol"] = Cobol, [".cpy"] = Cobol,
         [".lisp"] = Lisp, [".lsp"] = Lisp, [".cl"] = Lisp, [".asd"] = Lisp, [".el"] = Lisp, [".scm"] = Lisp,
         [".pro"] = Prolog, [".prolog"] = Prolog, [".bas"] = Basic, [".bi"] = Basic, [".lean"] = Lean,
+        [".tex"] = Latex, [".sty"] = Latex, [".cls"] = Latex, [".bib"] = BibTex, [".ipynb"] = Json,
+        [".wl"] = Mathematica, [".wls"] = Mathematica, [".nb"] = Mathematica, [".mtx"] = MatrixMarket,
         [".m2"] = Modula, [".def"] = Modula, [".mi"] = Modula, [".adb"] = Ada, [".ads"] = Ada, [".ada"] = Ada,
         [".asm"] = Assembly, [".s"] = Assembly, [".nasm"] = Assembly,
         [".pas"] = Pascal, [".pp"] = Pascal, [".lpr"] = Pascal, [".dpr"] = Delphi, [".dpk"] = Delphi,
@@ -833,7 +899,7 @@ public static class SyntaxHighlighter
 
     /// <summary>Every language built in, for <see cref="iConsole.Services.ISyntaxHighlightingService"/> to list and look up by name.</summary>
     internal static IReadOnlyList<SyntaxLanguage> BuiltInLanguages { get; } =
-        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
+        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Latex, BibTex, Mathematica, MatrixMarket, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
 
     /// <summary>The language for a file name or path, or null when there is none to colour it with.</summary>
     public static SyntaxLanguage? ForFile(string? fileName)
