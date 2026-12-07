@@ -457,9 +457,15 @@ public class RecipeManagerDialog : Dialog
         StateHasChanged();
     }
 
-    public override void Draw(IBuffer buffer)
+    /// <summary>
+    /// Paints the frame and the footer lines. This runs before the children are drawn (<see cref="Window.Draw"/> calls it
+    /// first, then draws the table and the details on top). It used to paint these after <c>base.Draw</c>, so the blank
+    /// interior wiped the table and the details on every repaint, and they came back only when their own state changed:
+    /// the dialog flickered. The record count sits on the top border, which no child covers.
+    /// </summary>
+    protected override void DrawChrome(IBuffer buffer)
     {
-        base.Draw(buffer);
+        base.DrawChrome(buffer);
         if (ViewSize.IsEmpty)
         {
             return;
@@ -479,7 +485,7 @@ public class RecipeManagerDialog : Dialog
         }
 
         var count = string.Format(UiText.Get("Recipe.Count", "{0} recipes"), _current.Count);
-        Put(buffer, iw - count.Length - 1, 0, count.Length, count, colorScheme.DisabledForeground, colorScheme.Background);
+        Put(buffer, iw - count.Length - 1, -1, count.Length, count, colorScheme.DisabledForeground, colorScheme.Background);
 
         var promptRow = ih - 2;
         if (_confirmingDelete is { } doomed)
