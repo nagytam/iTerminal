@@ -778,6 +778,91 @@ public static class SyntaxHighlighter
     private static readonly SyntaxLanguage MatrixMarket = new(
         "Matrix Market", MatrixMarketKeywords, ["%"], null, "", stringEscape: '\0', hyphenatedWords: true);
 
+    /// <summary>
+    /// Julia: the keywords of the language and the type and module words most code uses. Macros (<c>@time</c>) and
+    /// operators are left plain.
+    /// </summary>
+    private static readonly string[] JuliaKeywords =
+    [
+        "abstract", "as", "baremodule", "begin", "break", "catch", "const", "continue", "do", "else", "elseif", "end",
+        "export", "false", "finally", "for", "function", "global", "if", "import", "in", "isa", "let", "local", "macro",
+        "module", "mutable", "nothing", "missing", "primitive", "public", "quote", "return", "struct", "true", "try", "type",
+        "using", "where", "while", "Int", "Int64", "Int32", "Float64", "Float32", "String", "Char", "Bool", "Vector",
+        "Matrix", "Array", "Dict", "Tuple", "Any", "Nothing", "Union", "Symbol", "Val", "NaN", "Inf", "pi",
+    ];
+
+    // Julia: '#' starts a line comment, '#= =#' a block comment (which nests in the language), and strings are double-quoted
+    // with backslash escapes, or triple-quoted across lines. Single quotes are character literals, not strings, and are
+    // left out so that a transpose (A') is not read as a string.
+    private static readonly SyntaxLanguage Julia = new(
+        "Julia", JuliaKeywords, ["#"], ("#=", "=#"), "\"", stringEscape: '\\', tripleQuotes: true);
+
+    /// <summary>
+    /// The GNUPLOT commands and the options of <c>plot</c> and <c>set</c>. Case-sensitive, as gnuplot is; the words are
+    /// the lower-case spellings.
+    /// </summary>
+    private static readonly string[] GnuplotKeywords =
+    [
+        "plot", "splot", "replot", "set", "unset", "show", "reset", "fit", "load", "save", "call", "cd", "pwd", "print",
+        "pause", "test", "undefined", "if", "else", "do", "while", "eval", "exit", "quit", "help", "clear", "with", "using",
+        "title", "notitle", "lt", "lw", "lc", "pt", "ps", "dt", "linecolor", "linewidth", "linetype", "pointtype",
+        "pointsize", "lines", "points", "linespoints", "dots", "impulses", "boxes", "histograms", "histogram", "errorbars",
+        "filledcurves", "image", "matrix", "xlabel", "ylabel", "zlabel", "cblabel", "xrange", "yrange", "zrange", "cbrange",
+        "xtics", "ytics", "ztics", "key", "grid", "border", "terminal", "output", "samples", "isosamples", "dgrid3d",
+        "palette", "multiplot", "format", "datafile", "separator", "missing", "every", "index", "axes", "logscale",
+        "label", "arrow", "object", "rotate", "size", "origin", "encoding", "font", "parametric", "polar", "view", "surface",
+        "contour", "hidden3d", "pm3d", "colorbox", "fontscale", "dummy", "bind", "fill", "solid", "transparent",
+    ];
+
+    // Gnuplot: '#' starts a line comment, and a string is single- or double-quoted with backslash escapes. A line may end
+    // with a backslash to continue the command, which is left plain.
+    private static readonly SyntaxLanguage Gnuplot = new(
+        "Gnuplot", GnuplotKeywords, ["#"], null, "\"'", stringEscape: '\\');
+
+    /// <summary>
+    /// OpenSSH client and server configuration, and the key files that have the same line form (<c>authorized_keys</c>,
+    /// <c>known_hosts</c>): the directive names and the key-type names. Directive names are case-insensitive, as OpenSSH
+    /// reads them.
+    /// </summary>
+    private static readonly string[] SshKeywords =
+    [
+        "Host", "Match", "HostName", "User", "Port", "IdentityFile", "IdentitiesOnly", "IdentityAgent", "CertificateFile",
+        "ProxyJump", "ProxyCommand", "ForwardAgent", "ForwardX11", "ForwardX11Trusted", "LocalForward", "RemoteForward",
+        "DynamicForward", "Include", "AddKeysToAgent", "ServerAliveInterval", "ServerAliveCountMax", "TCPKeepAlive",
+        "StrictHostKeyChecking", "UserKnownHostsFile", "GlobalKnownHostsFile", "HashKnownHosts", "Compression", "Ciphers",
+        "MACs", "KexAlgorithms", "HostKeyAlgorithms", "PubkeyAcceptedAlgorithms", "PubkeyAuthentication",
+        "PasswordAuthentication", "KbdInteractiveAuthentication", "ChallengeResponseAuthentication", "BatchMode",
+        "ConnectTimeout", "ControlMaster", "ControlPath", "ControlPersist", "LogLevel", "SendEnv", "SetEnv", "RequestTTY",
+        "PermitRootLogin", "AllowUsers", "AllowGroups", "DenyUsers", "DenyGroups", "Subsystem", "ListenAddress",
+        "AuthorizedKeysFile", "HostKey", "PermitEmptyPasswords", "MaxAuthTries", "UsePAM", "X11Forwarding", "Banner",
+        "ssh-ed25519", "ssh-rsa", "ssh-dss", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521",
+        "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com", "rsa-sha2-256", "rsa-sha2-512",
+    ];
+
+    // OpenSSH configuration: '#' starts a comment line. Values may be double-quoted, and words such as 'ssh-ed25519' and
+    // hyphenated option names are whole words.
+    private static readonly SyntaxLanguage SshConfig = new(
+        "SSH", SshKeywords, ["#"], null, "\"", ignoreCase: true, stringEscape: '\0', hyphenatedWords: true);
+
+    /// <summary>
+    /// Mail header fields (RFC 5322 and the usual extensions). The field name before the colon is coloured as a key, and
+    /// the names are matched case-insensitively, as mail headers are.
+    /// </summary>
+    private static readonly string[] EmailHeaderKeywords =
+    [
+        "From", "To", "Cc", "Bcc", "Subject", "Date", "Message-ID", "In-Reply-To", "References", "Reply-To", "Sender",
+        "Return-Path", "Received", "Received-SPF", "Authentication-Results", "DKIM-Signature", "ARC-Seal",
+        "ARC-Message-Signature", "ARC-Authentication-Results", "MIME-Version", "Content-Type", "Content-Transfer-Encoding",
+        "Content-Disposition", "X-Mailer", "X-Originating-IP", "X-Spam-Status", "X-Spam-Score", "List-Unsubscribe",
+        "List-Id", "Precedence", "Delivered-To", "Thread-Index", "Importance", "Priority", "User-Agent",
+    ];
+
+    // Mail headers: a field is 'Name: value', and a value can continue on the next line when that line starts with a space
+    // or a tab. Quoted strings are shown as strings; there are no comments.
+    private static readonly SyntaxLanguage EmailHeaders = new(
+        "Email headers", EmailHeaderKeywords, [], null, "\"", ignoreCase: true, stringEscape: '\\', hyphenatedWords: true,
+        keyDelimiter: ':');
+
     // Classic BASIC: "REM" (at the start of a statement) and "'" start comments; strings are double-quoted with no escapes,
     // and a line number at the start of a line is a number span. Case-insensitive.
     private static readonly SyntaxLanguage Basic = new(
@@ -861,6 +946,7 @@ public static class SyntaxHighlighter
         [".bashrc"] = Shell, [".zshrc"] = Shell, [".profile"] = Shell, [".bash_profile"] = Shell,
         [".gitignore"] = Config, [".gitattributes"] = Config, [".dockerignore"] = Config, [".gitconfig"] = Ini, [".npmrc"] = Ini,
         ["Directory.Build.props"] = Markup, ["Directory.Build.targets"] = Markup,
+        ["ssh_config"] = SshConfig, ["sshd_config"] = SshConfig, ["authorized_keys"] = SshConfig, ["known_hosts"] = SshConfig,
     };
 
     private static readonly Dictionary<string, SyntaxLanguage> ByExtension = new(StringComparer.OrdinalIgnoreCase)
@@ -880,6 +966,8 @@ public static class SyntaxHighlighter
         [".pro"] = Prolog, [".prolog"] = Prolog, [".bas"] = Basic, [".bi"] = Basic, [".lean"] = Lean,
         [".tex"] = Latex, [".sty"] = Latex, [".cls"] = Latex, [".bib"] = BibTex, [".ipynb"] = Json,
         [".wl"] = Mathematica, [".wls"] = Mathematica, [".nb"] = Mathematica, [".mtx"] = MatrixMarket,
+        [".jl"] = Julia, [".gp"] = Gnuplot, [".gnu"] = Gnuplot, [".gnuplot"] = Gnuplot, [".plt"] = Gnuplot,
+        [".sshconfig"] = SshConfig, [".pub"] = SshConfig, [".headers"] = EmailHeaders, [".mailheader"] = EmailHeaders,
         [".m2"] = Modula, [".def"] = Modula, [".mi"] = Modula, [".adb"] = Ada, [".ads"] = Ada, [".ada"] = Ada,
         [".asm"] = Assembly, [".s"] = Assembly, [".nasm"] = Assembly,
         [".pas"] = Pascal, [".pp"] = Pascal, [".lpr"] = Pascal, [".dpr"] = Delphi, [".dpk"] = Delphi,
@@ -899,7 +987,7 @@ public static class SyntaxHighlighter
 
     /// <summary>Every language built in, for <see cref="iConsole.Services.ISyntaxHighlightingService"/> to list and look up by name.</summary>
     internal static IReadOnlyList<SyntaxLanguage> BuiltInLanguages { get; } =
-        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Latex, BibTex, Mathematica, MatrixMarket, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
+        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Latex, BibTex, Mathematica, MatrixMarket, Julia, Gnuplot, SshConfig, EmailHeaders, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
 
     /// <summary>The language for a file name or path, or null when there is none to colour it with.</summary>
     public static SyntaxLanguage? ForFile(string? fileName)

@@ -108,6 +108,41 @@ rather than a path, so a document on an SSH, archive or memory drive reads the s
 These readers do not feed the document search index: `DocumentTextExtractorFactory` still lists only the
 extensions it always had.
 
+### Network, security, software-bill, key, mail, R and event-log summaries (`iConsole.Formats/`)
+
+The F3 viewer shows a summary above the text of these files, which are read by `FileToTextConverterService` before the
+PDF branch. Binary formats are summarized and never shown as hex; a file the reader cannot parse falls back to text.
+
+- **Packet captures** (`Network/PacketCaptureSummary.cs`, `.pcap`, `.cap`, `.pcapng`): the format, link type, packet
+  count, protocols (IPv4, IPv6, ARP, TCP, UDP, ICMP, DNS), the top talkers, the first packets one line each and the DNS
+  names. Big-endian and nanosecond captures are read from the magic number.
+- **Certificate containers** (`Security/PkiContainerSummary.cs`, `.crl`, `.csr`, `.p7b`, `.p7s`, `.p7m`, `.p12`, `.pfx`):
+  built on `Asn1/DerReader.cs` (the tag-length-value reader) and `Asn1/PemReader.cs`. A CRL lists the revoked serials
+  and reasons; a PKCS #10 request its subject, key and names; a PKCS #7 message its certificates and signers; a PKCS #12
+  archive its safe contents and MAC. The PKCS #12 summary never opens the archive or asks for a password.
+- **Software bills of materials** (`Sbom/SbomSummary.cs`, `.cdx.json`, `.spdx.json`, `.spdx`): CycloneDX and SPDX, in JSON
+  or tag-value form, with the components or packages, their licences and the tools that wrote them.
+- **SSH keys and configs** (`Ssh/SshKeySummary.cs`, `.pub`, `.ppk`): the key type, size and SHA-256 fingerprint of a
+  public key. An OpenSSH private key shows its header only (the encryption and the public key), never its key material.
+  `ssh_config`, `sshd_config`, `authorized_keys` and `known_hosts` are highlighted by name in `SyntaxHighlighter`.
+- **Mail headers** (`Mail/MailHeaderSummary.cs`, `.headers`, `.mailheader`): the addresses and subject (RFC 2047 words
+  decoded), the route through the `Received` headers, the `Authentication-Results`, `Received-SPF` and DKIM results, and a
+  note when the `Reply-To` domain differs from the sender.
+- **R serializations** (`R/RSerializationSummary.cs`, `.rds`, `.rdata`, `.rda`): the format (XDR, ASCII or native), the
+  writer and reader versions and the native encoding. Gzip-compressed files are inflated only as far as the header; the
+  objects are never decoded.
+- **BibTeX** (`Bibliography/BibTexSummary.cs`, `.bib`): the entries by type, the string macros, duplicate keys, and the
+  entries without a title, author or year.
+- **Windows event logs** (`EventLog/EventLogSummary.cs`, `.evtx`): the EVTX version, the chunks, the record identifiers
+  and times, and the channels, providers, event IDs and levels. `EventLog/BinXmlReader.cs` decodes the binary XML of each
+  record; the message text is not resolved.
+
+Gnuplot (`.gp`, `.gnu`, `.gnuplot`, `.plt`), Julia (`.jl`) and mail-header files are syntax-highlighted by
+`SyntaxHighlighter`. The text extensions for the plain-text extractor include these and the public key, PPK and SPDX
+files. Tests: `iConsole.Formats.Test` (`PacketCaptureSummaryTest`, `PkiContainerSummaryTest`, `SbomSummaryTest`,
+`SshKeySummaryTest`, `MailHeaderSummaryTest`, `RSerializationSummaryTest`, `BibTexSummaryTest`, `EventLogSummaryTest`),
+which read the examples in `Test/FileTypes`, and `SyntaxLanguagesTest` in `iConsole.Test`.
+
 ### Code pages in the viewer and the editor (`TextEncodings`)
 **F8 / Shift+F8** in the F3 viewer and the F4 editor re-read the text under the next / previous code page (UTF-8, UTF-16, Windows-1250/1251/1252/1253/1254/1257, ISO-8859-1/2/15, DOS 437/852/866, KOI8-R, Shift-JIS, GBK, Korean, Big5); the status bar's encoding indicator shows the current one and the editor saves with it.
 

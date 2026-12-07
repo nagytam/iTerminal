@@ -1,0 +1,26 @@
+# ~/.ssh/config: an example. The host names and addresses are reserved for documentation.
+Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    AddKeysToAgent yes
+    HashKnownHosts yes
+
+Host bastion
+    HostName bastion.example.test
+    User admin
+    Port 2222
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+# Reach the internal hosts through the bastion.
+Host internal-*
+    ProxyJump bastion
+    User deploy
+    ForwardAgent no
+    IdentityFile "~/.ssh/id_rsa_deploy"
+
+Host github.example.test
+    HostName 192.0.2.25
+    User git
+    PubkeyAcceptedAlgorithms ssh-ed25519,rsa-sha2-512
+    LocalForward 8080 127.0.0.1:80

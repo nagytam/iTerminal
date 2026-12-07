@@ -45,4 +45,24 @@
     <None Include="..\Test\FileTypes\example-binary.stl" Link="FileTypes\example-binary.stl" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The network, security, software-bill, key, mail, R, bibliography and event-log examples in Test/FileTypes. -->
+  <ItemGroup>
+    <None Include="..\Test\FileTypes\example.pcap" Link="FileTypes\example.pcap" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.pcapng" Link="FileTypes\example.pcapng" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.crl" Link="FileTypes\example.crl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.csr" Link="FileTypes\example.csr" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.p7s" Link="FileTypes\example.p7s" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.p12" Link="FileTypes\example.p12" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.cdx.json" Link="FileTypes\example.cdx.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.spdx.json" Link="FileTypes\example.spdx.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.pub" Link="FileTypes\example.pub" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example-rsa.pub" Link="FileTypes\example-rsa.pub" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.spdx" Link="FileTypes\example.spdx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.rdata" Link="FileTypes\example.rdata" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.headers" Link="FileTypes\example.headers" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.rds" Link="FileTypes\example.rds" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.evtx" Link="FileTypes\example.evtx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.bib" Link="FileTypes\example.bib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

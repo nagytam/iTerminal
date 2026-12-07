@@ -1,0 +1,63 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-07T10:00:00Z",
+    "tools": [
+      { "vendor": "example", "name": "sbom-tool", "version": "2.1.0" }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:generic/iterminal-example@1.0.0",
+      "name": "iterminal-example",
+      "version": "1.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/left-pad@1.3.0",
+      "name": "left-pad",
+      "version": "1.3.0",
+      "purl": "pkg:npm/left-pad@1.3.0",
+      "licenses": [ { "license": { "id": "MIT" } } ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Newtonsoft.Json@13.0.3",
+      "name": "Newtonsoft.Json",
+      "version": "13.0.3",
+      "purl": "pkg:nuget/Newtonsoft.Json@13.0.3",
+      "licenses": [ { "expression": "MIT" } ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/requests@2.32.3",
+      "name": "requests",
+      "version": "2.32.3",
+      "purl": "pkg:pypi/requests@2.32.3",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/openssl@3.4.0",
+      "name": "openssl",
+      "version": "3.4.0",
+      "purl": "pkg:generic/openssl@3.4.0",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ]
+    }
+  ],
+  "dependencies": [
+    { "ref": "pkg:generic/iterminal-example@1.0.0", "dependsOn": [ "pkg:npm/left-pad@1.3.0", "pkg:nuget/Newtonsoft.Json@13.0.3" ] },
+    { "ref": "pkg:nuget/Newtonsoft.Json@13.0.3", "dependsOn": [] }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-0001",
+      "source": { "name": "NVD" },
+      "affects": [ { "ref": "pkg:generic/openssl@3.4.0" } ]
+    }
+  ]
+}

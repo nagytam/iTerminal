@@ -78,6 +78,8 @@ public sealed class SyntaxHighlightingService : ISyntaxHighlightingService
         ["lean4"] = ".lean", ["lean 4"] = ".lean",
         ["latex"] = ".tex", ["bibtex"] = ".bib", ["bib"] = ".bib", ["mathematica"] = ".nb", ["wolfram"] = ".wl",
         ["wolfram language"] = ".wl", ["matrix market"] = ".mtx", ["mtx"] = ".mtx",
+        ["julia"] = ".jl", ["gnuplot"] = ".gp", ["gp"] = ".gp", ["ssh"] = ".sshconfig", ["ssh config"] = ".sshconfig",
+        ["openssh"] = ".sshconfig", ["email headers"] = ".headers", ["mail headers"] = ".headers",
     };
 
     private readonly Lock _gate = new();

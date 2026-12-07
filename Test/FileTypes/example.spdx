@@ -1,0 +1,28 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: iterminal-example-tagvalue
+DocumentNamespace: https://example.test/spdxdocs/iterminal-example-tagvalue
+Creator: Tool: sbom-tool-2.1.0
+Created: 2026-01-07T10:00:00Z
+
+PackageName: iterminal-example
+SPDXID: SPDXRef-Package-iterminal
+PackageVersion: 1.0.0
+PackageDownloadLocation: NOASSERTION
+FilesAnalyzed: false
+PackageLicenseConcluded: MIT
+PackageLicenseDeclared: MIT
+PackageCopyrightText: NOASSERTION
+
+PackageName: zlib
+SPDXID: SPDXRef-Package-zlib
+PackageVersion: 1.3.1
+PackageDownloadLocation: https://zlib.net
+FilesAnalyzed: false
+PackageLicenseConcluded: Zlib
+PackageLicenseDeclared: Zlib
+PackageCopyrightText: NOASSERTION
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-iterminal
+Relationship: SPDXRef-Package-iterminal DEPENDS_ON SPDXRef-Package-zlib
