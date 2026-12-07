@@ -33,6 +33,13 @@ public class AutoCompletion : Window, ITransientOverlayHost
     private long _updateSequence;
     private bool? _pendingVisibility;
 
+    /// <summary>
+    /// The list was asked to open and has not opened yet. A show can be skipped when the owner does not have the
+    /// keyboard at that moment; the next idle pass retries it instead of losing the request until the next keystroke.
+    /// </summary>
+    private bool _popupWanted;
+    private bool _popupShowing;
+
     /// <summary>The control the suggestion popup is anchored beneath (the owning text box).</summary>
     public IControl? Owner { get; set; }
 
@@ -148,13 +155,22 @@ public class AutoCompletion : Window, ITransientOverlayHost
     {
         // Only float the list when the owner is nested in a real tree: a root-attached popup needs an
         // enclosing root with screen space above the owner, otherwise placement clamps onto it.
-        if (Owner is null || Owner.Parent is null || _popup.IsOpen || !Owner.IsFocused || !Owner.IsVisible)
+        if (Owner is null || Owner.Parent is null || _popup.IsOpen || _popupShowing || !Owner.IsFocused || !Owner.IsVisible)
         {
             return;
         }
 
-        LayoutPopup();
-        await _popup.ShowAsync(Owner);
+        // Idle passes retry a skipped show, so one can be asked for while the previous one is still attaching.
+        _popupShowing = true;
+        try
+        {
+            LayoutPopup();
+            await _popup.ShowAsync(Owner);
+        }
+        finally
+        {
+            _popupShowing = false;
+        }
     }
 
     /// <summary>
@@ -181,6 +197,7 @@ public class AutoCompletion : Window, ITransientOverlayHost
         {
             Interlocked.Increment(ref _generation);
             _pendingVisibility = null;
+            _popupWanted = false;
             base.Hide();
 
             // Unconditionally, not only when IsOpen: the popup attaches itself to the root, so a show
@@ -245,6 +262,12 @@ public class AutoCompletion : Window, ITransientOverlayHost
         if (visible is not null)
         {
             ApplyVisibility(visible.Value);
+        }
+        else if (_popupWanted && IsVisible && !_popup.IsOpen)
+        {
+            // The list was wanted but its show was skipped (the owner lacked focus, or was not in the tree yet).
+            // Retry here, so a list that was decided on is not left closed until the next keystroke.
+            _ = ShowPopupAsync();
         }
     }
 
@@ -312,6 +335,7 @@ public class AutoCompletion : Window, ITransientOverlayHost
     private void ApplyVisibility(bool visible)
     {
         IsVisible = visible;
+        _popupWanted = visible;
         if (visible)
         {
             _ = ShowPopupAsync();

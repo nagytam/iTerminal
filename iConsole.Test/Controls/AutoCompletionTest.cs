@@ -374,6 +374,45 @@ public class AutoCompletionTest
         Assert.IsFalse(root.Controls.AsSnapshot().Contains(autoCompletion.ListPopup), "nothing attached to the root");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AutoCompletion_DecidedWhileTheOwnerLacksFocus_OpensOnTheNextIdlePassOnceItHasIt()
+    {
+        // The matches are decided on a background task and applied on the idle pass. If the box does not have the keyboard
+        // at that moment the show is skipped; it must be retried on a later idle pass, not left closed until the next keystroke.
+        var mockThemeService = CreateThemeService();
+        var textModel = new TextModel(string.Empty);
+        var completionModel = new CompletionModel(["Hungary", "Honduras"]);
+
+        var root = new Window(mockThemeService.Object) { ViewSize = new Size(30, 8) };
+        var owner = new Window(mockThemeService.Object) { Position = new Position(0, 0), ViewSize = new Size(30, 1), CanFocus = true };
+        root.AddControl(owner);
+        var autoCompletion = new AutoCompletion(textModel, completionModel, mockThemeService.Object)
+        {
+            ViewSize = new Size(20, 5)
+        };
+        owner.AddControl(autoCompletion);
+        autoCompletion.Owner = owner;
+        await autoCompletion.OnInitializeAsync();
+
+        textModel.Lines[0] = "H";
+        textModel.TriggerPropertyChanged();
+        await completionModel.UpdateTask!;
+        autoCompletion.OnIdle();
+        Assert.IsTrue(autoCompletion.IsVisible, "Precondition: the matches decided the list is wanted.");
+        Assert.IsFalse(autoCompletion.IsPopupOpen, "Precondition: the owner has no focus, so the show was skipped.");
+
+        owner.SetFocus();
+        autoCompletion.OnIdle();
+
+        for (int i = 0; i < 200 && !autoCompletion.IsPopupOpen; i++)
+        {
+            await Task.Delay(10);
+            autoCompletion.OnIdle();
+        }
+        Assert.IsTrue(autoCompletion.IsPopupOpen, "The skipped show is retried once the owner has the keyboard.");
+    }
+
     private static Mock<IThemeService> CreateThemeService()
     {
         var mockThemeService = new Mock<IThemeService>();
