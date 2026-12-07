@@ -4,39 +4,54 @@ using iConsole.Services;
 using iTerminal.Application.Extensions;
 using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Dialogs;
+using iTerminal.Presentation.Dialogs.Git;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
 
 /// <summary>
-/// The Development menu of the menu bar, beside Tools. It lists the development tools: the Development studio, which
-/// arrives from its own project as a contribution, and the Virtual machine manager, which is built in. The menu is
-/// added to the bar only when it has an entry (see <see cref="TerminalMenuBar"/>).
+/// The Development menu of the menu bar, beside Tools. It lists the development tools: the Git client, the Development
+/// studio, which arrives from its own project as a contribution, and the Virtual machine manager, which is built in. The
+/// groups are separated by a rule. The menu is added to the bar only when it has an entry (see <see cref="TerminalMenuBar"/>).
 /// </summary>
 public class DevelopmentMenuItem : MenuItem
 {
     public DevelopmentMenuItem(
         IThemeService themeService,
         VirtualMachineManagerDialog? virtualMachineManagerDialog = null,
-        IEnumerable<IDevelopmentMenuContribution>? contributions = null)
+        IEnumerable<IDevelopmentMenuContribution>? contributions = null,
+        GitClientDialog? gitClientDialog = null)
         : base("Development", null, [], themeService)
     {
         HotKeyChar = 'D';
 
-        bool hasContribution = false;
-        foreach (IDevelopmentMenuContribution contribution in contributions ?? [])
+        if (gitClientDialog is not null)
         {
-            AddMenuItem(CreateEntry(contribution.Command, themeService));
-            hasContribution = true;
+            AddMenuItem(CreateEntry(new GitClientDialogCommand(gitClientDialog), themeService));
+        }
+
+        List<IDevelopmentMenuContribution> studio = (contributions ?? []).ToList();
+        if (studio.Count > 0)
+        {
+            AddGroupRule(themeService);
+            foreach (IDevelopmentMenuContribution contribution in studio)
+            {
+                AddMenuItem(CreateEntry(contribution.Command, themeService));
+            }
         }
 
         if (virtualMachineManagerDialog is not null && VirtualMachineManagerDialogCommand.IsSupported)
         {
-            if (hasContribution)
-            {
-                AddMenuItem(new MenuItem("-", null, [], themeService));
-            }
-
+            AddGroupRule(themeService);
             AddMenuItem(CreateEntry(new VirtualMachineManagerDialogCommand(virtualMachineManagerDialog), themeService));
+        }
+    }
+
+    /// <summary>A rule before a group, but not before the first one.</summary>
+    private void AddGroupRule(IThemeService themeService)
+    {
+        if (MenuItems.Count > 0)
+        {
+            AddMenuItem(new MenuItem("-", null, [], themeService));
         }
     }
 
