@@ -29,10 +29,7 @@ public static class DotNetRestoreFreshness
                 DateTime assetsTime = File.GetLastWriteTimeUtc(assets);
                 if (File.GetLastWriteTimeUtc(projectPath) > assetsTime) return false;
                 if (solutionPath is not null && File.Exists(solutionPath) && File.GetLastWriteTimeUtc(solutionPath) > assetsTime) return false;
-                foreach (string input in InputsAbove(directory))
-                {
-                    if (File.GetLastWriteTimeUtc(input) > assetsTime) return false;
-                }
+                if (InputsAbove(directory).Any(input => File.GetLastWriteTimeUtc(input) > assetsTime)) return false;
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
