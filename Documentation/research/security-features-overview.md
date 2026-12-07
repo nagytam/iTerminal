@@ -97,12 +97,12 @@ There are 32 items. Each appears once, under its group, with its latest status. 
 
 #### 3. ML-DSA signatures
 
-- **Status:** Missing. The in-process `.sig` format (`iTerminal-signature-v1 <rsa|ecdsa> <base64>`) knows two algorithm names; any other name is reported as "could not check" by `SignatureService` (`iTerminal.Core/Services/Signing/SignatureService.cs`).
-- **Fits:** `SignatureService` (`PemPrefix`, `VerifyRsa`, `VerifyEcdsa`, the algorithm choice in `SignPemAsync`), and the verdict lines of `SignatureDialog`. A verifier must still refuse a signature made with another algorithm, as the existing PEM method already does.
+- **Status:** Built. The in-process `.sig` format (`iTerminal-signature-v1 <rsa|ecdsa|mldsa> <base64>`) takes ML-DSA (FIPS 204) keys. `SignatureService` (`iTerminal.Application/Services/Signing/SignatureService.cs`) signs the file's SHA-256 digest as the ML-DSA message with an empty context, and verifies it with `MLDsa.VerifyData`. The key kind is read from the PKCS#8 algorithm OID (`DetectKeyKind`), not by probing. Where the platform lacks ML-DSA, the verdict is "could not check" and signing fails with a fixed English message naming ML-DSA; no other algorithm is substituted. Any other algorithm name is still reported as "could not check".
+- **Fits (as built):** `SignatureService` (`DetectKeyKind`, `SignMlDsa`, `VerifyMlDsa`, and the `mldsa` arm of `VerifyPemAsync`), tested in `iTerminal.Core.Test/Services/Signing/SignatureServiceTest.cs`. The verdict is about the signature and the key the user supplies, not about trust.
 - **Sources:** the MLDsa class reference, which states that the algorithm is specified by FIPS 204, that `IsSupported` depends on the platform, and that the class imports and exports PEM keys, signs and verifies data ([MLDsa](https://learn.microsoft.com/dotnet/api/system.security.cryptography.mldsa)). The fetched page shows no experimental note.
-- **Size:** not estimated in the survey. Effort note: one more algorithm in the in-process format, with the platform API already in .NET 11.
-- **Not found:** `mldsa`, `ml-dsa`, `fips 204`, `post-quantum`, `pqc`, `mlkem`, `slhdsa`.
-- **Unverified:** a search snippet says .NET 10 marks the class experimental under SYSLIB5006; this is unverified against the fetched page.
+- **Size:** one more algorithm in the in-process format, using the platform API already in .NET 11. No dependency was added.
+- **Not found (before this change):** `mldsa`, `ml-dsa`, `fips 204`, `post-quantum`, `pqc`, `mlkem`, `slhdsa`.
+- **Unverified:** the build of `iTerminal.Application` reported no SYSLIB5006 warning on the ML-DSA calls, so no pragma was added. Whether .NET 11 marks the class experimental is not confirmed beyond that build result.
 
 #### 6. C2PA content credentials viewer
 
@@ -366,7 +366,7 @@ The surveys ranked their own items, and the rankings are not merged into one lis
 1. Shortcut (.lnk) inspector (item 5): a pure parser, reachable from F3, and it shows a target without running it.
 2. CycloneDX SBOM reader (item 4): a pure parser, and its component list feeds the package check in security-tools 3.6.
 3. BLAKE3 digest (item 1): a small change to the checksum enum, once a maintained implementation is chosen.
-4. ML-DSA signatures (item 3): one more algorithm in the in-process format, with the platform API already in .NET 11.
+4. ML-DSA signatures (item 3): built.
 5. Argon2id key derivation (item 2): needs a package and bounds in the header.
 6. C2PA content credentials viewer (item 6): needs a native-library decision.
 7. RFC 3161 timestamp check (item 7): needs an opt-in network call and the ASN.1 reader.
@@ -1230,6 +1230,8 @@ Surveyed on 2026-12-07 on a detached checkout of `main` at commit `839b5bf3` (th
 - A term sweep of the "Not found" words of items 1, 2, 3, 6, 14, 15, 16, 17, 21, 23, 24, 25, 26, 28, 29, 31 and 32 over the four folders returned no new hit. Items 8, 9, 19 and 27 were not swept in this pass.
 
 Totals after this survey: 86 items. Partly: 18 (16 from survey 10, plus items 80 and 81). Built: 2 (items 20 and 22). Missing: 66, of which items 83 to 86 are the new ones.
+
+Change after survey 12 (2026-12-07), on branch `feat/mldsa-signatures`: item 3 built. Built: 3 (items 3, 20 and 22). Partly: 18. Missing: 65. Still 86 items.
 
 **Suggested order**
 

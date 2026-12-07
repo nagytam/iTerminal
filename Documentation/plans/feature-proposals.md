@@ -181,7 +181,7 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 ### Skipped
 
-- BLAKE3 (security item 1), ML-DSA, Argon2id: need a package or algorithm decision; not a small slice yet.
+- BLAKE3 (security item 1), Argon2id: need a package or algorithm decision; not a small slice yet.
 - C2PA, RFC 3161, Sigma, TUF, Folder vault, Passkey, Landlock: network, native bridge or a trust decision; larger than one slice.
 - Cursor save and restore (console item 157): only useful with inline output (item 28), which is not planned.
 - AI items on A2A, Microsoft Agent Framework, Docling, Phonon 2: network-facing, Python runtime or not recommended by the survey.

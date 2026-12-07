@@ -2,6 +2,7 @@ using iConsole.Localization;
 using iTerminal.Security.OpenPgp;
 using iTerminal.Security.Signing;
 using iTerminal.Application.Services.Processes;
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -50,7 +51,8 @@ public interface ISignatureService
 /// <item><b>gpg is read through <c>--status-fd</c></b>, whose lines are a stable interface; its prose
 /// is translated and changes between versions.</item>
 /// <item><b>A PEM signature is the base64 of a signature over the file's SHA-256</b>: PKCS#1 v1.5 for
-/// RSA and the fixed-size IEEE P1363 form for ECDSA, told apart by the key. It is this program's
+/// RSA and the fixed-size IEEE P1363 form for ECDSA, told apart by the key's algorithm, and ML-DSA
+/// (FIPS 204, pure mode) over the digest as its message with an empty context. It is this program's
 /// own small format — not CMS, not OpenSSL's DER — because the point is a check that needs no tool;
 /// the verdict names the algorithm so a file signed some other way is not misreported.</item>
 /// <item><b>Encrypted private keys are not read.</b> A passphrase would have to be typed into a
@@ -61,6 +63,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
 {
     private static readonly string[] DetachedExtensions = [".asc", ".sig", ".gpg", ".sign"];
     private const string PemPrefix = "iTerminal-signature-v1";
+    private const string MlDsaUnsupported = "ML-DSA is not supported on this platform.";
 
     public async Task<SigningCapabilities> GetCapabilitiesAsync(CancellationToken cancellationToken = default)
     {
@@ -68,11 +71,22 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         return new SigningCapabilities(gpg, OperatingSystem.IsWindows());
     }
 
-    public async Task<IReadOnlyList<SignatureVerdict>> VerifyAsync(
+    public Task<IReadOnlyList<SignatureVerdict>> VerifyAsync(
         string filePath,
         string? signaturePath = null,
         string? publicKeyPath = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        VerifyCoreAsync(filePath, signaturePath, publicKeyPath, MLDsa.IsSupported, cancellationToken);
+
+    /// <summary>
+    /// <see cref="VerifyAsync"/> with the ML-DSA support flag passed in, so a test can take the unsupported path on any machine.
+    /// </summary>
+    internal async Task<IReadOnlyList<SignatureVerdict>> VerifyCoreAsync(
+        string filePath,
+        string? signaturePath,
+        string? publicKeyPath,
+        bool mlDsaSupported,
+        CancellationToken cancellationToken)
     {
         var verdicts = new List<SignatureVerdict>();
         if (!File.Exists(filePath))
@@ -94,7 +108,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         foreach (var signature in detached)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            verdicts.Add(await VerifyDetachedAsync(filePath, signature, publicKeyPath, cancellationToken));
+            verdicts.Add(await VerifyDetachedAsync(filePath, signature, publicKeyPath, mlDsaSupported, cancellationToken));
         }
 
         if (verdicts.Count == 0)
@@ -112,7 +126,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
     internal static IReadOnlyList<string> FindDetached(string filePath) =>
         [.. DetachedExtensions.Select(extension => filePath + extension).Where(File.Exists)];
 
-    private async Task<SignatureVerdict> VerifyDetachedAsync(string filePath, string signaturePath, string? publicKeyPath, CancellationToken cancellationToken)
+    private async Task<SignatureVerdict> VerifyDetachedAsync(string filePath, string signaturePath, string? publicKeyPath, bool mlDsaSupported, CancellationToken cancellationToken)
     {
         string head;
         try
@@ -128,7 +142,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         }
 
         return head.StartsWith(PemPrefix, StringComparison.Ordinal)
-            ? await VerifyPemAsync(filePath, signaturePath, publicKeyPath, cancellationToken)
+            ? await VerifyPemAsync(filePath, signaturePath, publicKeyPath, mlDsaSupported, cancellationToken)
             : await VerifyGpgAsync(filePath, signaturePath, cancellationToken);
     }
 
@@ -290,7 +304,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
 
     // ---- PEM (in-process) ----
 
-    private static async Task<SignatureVerdict> VerifyPemAsync(string filePath, string signaturePath, string? publicKeyPath, CancellationToken cancellationToken)
+    private static async Task<SignatureVerdict> VerifyPemAsync(string filePath, string signaturePath, string? publicKeyPath, bool mlDsaSupported, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(publicKeyPath))
         {
@@ -300,7 +314,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
 
         try
         {
-            // "iTerminal-signature-v1 <rsa|ecdsa> <base64>"
+            // "iTerminal-signature-v1 <rsa|ecdsa|mldsa> <base64>"
             var fields = (await File.ReadAllTextAsync(signaturePath, cancellationToken)).Trim().Split(' ', 3, StringSplitOptions.TrimEntries);
             if (fields.Length != 3 || fields[0] != PemPrefix)
             {
@@ -314,13 +328,14 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
             {
                 "rsa" => VerifyRsa(pem, hash, signature),
                 "ecdsa" => VerifyEcdsa(pem, hash, signature),
+                "mldsa" => VerifyMlDsa(pem, hash, signature, mlDsaSupported),
                 _ => throw new CryptographicException($"Unknown algorithm '{fields[1]}'."),
             };
             return valid
                 ? new(SignatureMethod.Pem, SignatureStatus.Valid, fingerprint, string.Format(UiText.Get("Sign.GoodAlgo", "Good {0} signature."), fields[1].ToUpperInvariant()))
                 : new(SignatureMethod.Pem, SignatureStatus.Invalid, fingerprint, "BAD signature: the file was changed, or the key is not the signer's.");
         }
-        catch (Exception exception) when (exception is CryptographicException or FormatException or IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is CryptographicException or FormatException or IOException or UnauthorizedAccessException or ArgumentException or PlatformNotSupportedException)
         {
             return new(SignatureMethod.Pem, SignatureStatus.Unavailable, string.Empty, string.Format(UiText.Get("Sign.CouldNotCheck", "Could not check it: {0}"), exception.Message));
         }
@@ -340,7 +355,113 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         return (ecdsa.VerifyHash(hash, signature), Fingerprint(ecdsa.ExportSubjectPublicKeyInfo()));
     }
 
-    private static async Task<SignResult> SignPemAsync(string filePath, string? keyPath, CancellationToken cancellationToken)
+    /// <summary>The kinds of PEM private key the format tells apart.</summary>
+    internal enum KeyKind
+    {
+        Ec,
+        MlDsa,
+        Rsa,
+    }
+
+    /// <summary>
+    /// The kind of a PEM private key, read from its header and, for PKCS#8, from the algorithm identifier's OID. No key
+    /// is imported to find out, so the answer does not depend on the platform. Anything unrecognised is RSA, the format's
+    /// long-standing assumption; the RSA path then reports its own error.
+    /// </summary>
+    internal static KeyKind DetectKeyKind(string pem)
+    {
+        if (pem.Contains("EC PRIVATE KEY", StringComparison.Ordinal))
+        {
+            return KeyKind.Ec;
+        }
+
+        if (!pem.Contains("-----BEGIN PRIVATE KEY-----", StringComparison.Ordinal))
+        {
+            return KeyKind.Rsa;
+        }
+
+        byte[]? der = PemBody(pem, "PRIVATE KEY");
+        if (der is null)
+        {
+            return KeyKind.Rsa;
+        }
+
+        try
+        {
+            // PrivateKeyInfo ::= SEQUENCE { version INTEGER, privateKeyAlgorithm SEQUENCE { algorithm OID, ... }, privateKey OCTET STRING, ... }
+            AsnReader info = new AsnReader(der, AsnEncodingRules.DER).ReadSequence();
+            info.ReadInteger();
+            string algorithm = info.ReadSequence().ReadObjectIdentifier();
+            return algorithm switch
+            {
+                "1.2.840.10045.2.1" => KeyKind.Ec,
+                "2.16.840.1.101.3.4.3.17" or "2.16.840.1.101.3.4.3.18" or "2.16.840.1.101.3.4.3.19" => KeyKind.MlDsa,
+                _ => KeyKind.Rsa,
+            };
+        }
+        catch (AsnContentException)
+        {
+            return KeyKind.Rsa;
+        }
+    }
+
+    /// <summary>The DER bytes of the first PEM block with the given label, or null when there is none or its body is not base64.</summary>
+    private static byte[]? PemBody(string pem, string label)
+    {
+        string begin = $"-----BEGIN {label}-----";
+        string end = $"-----END {label}-----";
+        int start = pem.IndexOf(begin, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return null;
+        }
+
+        start += begin.Length;
+        int stop = pem.IndexOf(end, start, StringComparison.Ordinal);
+        if (stop < 0)
+        {
+            return null;
+        }
+
+        string body = string.Concat(pem.Substring(start, stop - start).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        try
+        {
+            return Convert.FromBase64String(body);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Checks an ML-DSA signature over the file's digest. The flag is the platform's support; when it is false this throws,
+    /// and the caller reports the failure as "could not check".
+    /// </summary>
+    internal static (bool Valid, string Fingerprint) VerifyMlDsa(string pem, byte[] hash, byte[] signature, bool mlDsaSupported)
+    {
+        if (!mlDsaSupported)
+        {
+            throw new PlatformNotSupportedException(MlDsaUnsupported);
+        }
+
+        using MLDsa key = MLDsa.ImportFromPem(pem);
+        return (key.VerifyData(hash, signature, Array.Empty<byte>()), Fingerprint(key.ExportSubjectPublicKeyInfo()));
+    }
+
+    /// <summary>Signs the file's digest with ML-DSA, pure mode and an empty context. Throws when the platform does not support it.</summary>
+    internal static byte[] SignMlDsa(string pem, byte[] hash, bool mlDsaSupported)
+    {
+        if (!mlDsaSupported)
+        {
+            throw new PlatformNotSupportedException(MlDsaUnsupported);
+        }
+
+        using MLDsa key = MLDsa.ImportFromPem(pem);
+        return key.SignData(hash, Array.Empty<byte>());
+    }
+
+    private static async Task<SignResult> SignPemAsync(string filePath, string? keyPath, bool mlDsaSupported, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(keyPath) || !File.Exists(keyPath))
         {
@@ -364,12 +485,18 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
             var hash = await HashAsync(filePath, cancellationToken);
             string algorithm;
             byte[] signature;
-            if (pem.Contains("EC PRIVATE KEY", StringComparison.Ordinal) || IsEcPkcs8(pem))
+            KeyKind kind = DetectKeyKind(pem);
+            if (kind == KeyKind.Ec)
             {
                 using var ecdsa = ECDsa.Create();
                 ecdsa.ImportFromPem(pem);
                 signature = ecdsa.SignHash(hash);
                 algorithm = "ecdsa";
+            }
+            else if (kind == KeyKind.MlDsa)
+            {
+                signature = SignMlDsa(pem, hash, mlDsaSupported);
+                algorithm = "mldsa";
             }
             else
             {
@@ -384,29 +511,9 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
             await File.WriteAllTextAsync(target, $"{PemPrefix} {algorithm} {Convert.ToBase64String(signature)}\n", cancellationToken);
             return new(true, target, string.Format(UiText.Get("Sign.Wrote", "Wrote {0}."), Path.GetFileName(target)));
         }
-        catch (Exception exception) when (exception is CryptographicException or IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is CryptographicException or IOException or UnauthorizedAccessException or ArgumentException or PlatformNotSupportedException)
         {
             return new(false, null, string.Format(UiText.Get("Sign.CouldNotSign", "Could not sign: {0}"), exception.Message));
-        }
-    }
-
-    /// <summary>A PKCS#8 key does not say what it holds in its header; try it as ECDSA.</summary>
-    private static bool IsEcPkcs8(string pem)
-    {
-        if (!pem.Contains("BEGIN PRIVATE KEY", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        try
-        {
-            using var ecdsa = ECDsa.Create();
-            ecdsa.ImportFromPem(pem);
-            return true;
-        }
-        catch (Exception exception) when (exception is CryptographicException or ArgumentException)
-        {
-            return false;
         }
     }
 
@@ -425,7 +532,17 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         SignatureMethod method,
         string? keyIdentifier = null,
         string? keyPath = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        SignCoreAsync(filePath, method, keyIdentifier, keyPath, MLDsa.IsSupported, cancellationToken);
+
+    /// <summary><see cref="SignAsync"/> with the ML-DSA support flag passed in, so a test can take the unsupported path on any machine.</summary>
+    internal Task<SignResult> SignCoreAsync(
+        string filePath,
+        SignatureMethod method,
+        string? keyIdentifier,
+        string? keyPath,
+        bool mlDsaSupported,
+        CancellationToken cancellationToken)
     {
         if (!File.Exists(filePath))
         {
@@ -436,7 +553,7 @@ public partial class SignatureService(IExternalProcessRunner runner) : ISignatur
         {
             SignatureMethod.Gpg => SignGpgAsync(filePath, keyIdentifier, cancellationToken),
             SignatureMethod.Authenticode => SignAuthenticodeAsync(filePath, keyIdentifier, cancellationToken),
-            _ => SignPemAsync(filePath, keyPath, cancellationToken),
+            _ => SignPemAsync(filePath, keyPath, mlDsaSupported, cancellationToken),
         };
     }
 }
