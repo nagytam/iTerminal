@@ -9,6 +9,8 @@ internal partial class NativeMethods
 
     public const Int32 STD_INPUT_HANDLE = -10;
 
+    /// <summary>Off for this job: Ctrl+C then arrives as a key like any other, and the app decides what it does.</summary>
+    public const Int32 ENABLE_PROCESSED_INPUT = 0x0001;
     public const Int32 ENABLE_MOUSE_INPUT = 0x0010;
     public const Int32 ENABLE_QUICK_EDIT_MODE = 0x0040;
     public const Int32 ENABLE_EXTENDED_FLAGS = 0x0080;

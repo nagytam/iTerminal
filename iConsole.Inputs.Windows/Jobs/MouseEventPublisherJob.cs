@@ -39,7 +39,7 @@ public partial class MouseEventPublisherJob : Job, ITerminalInputSource, IConsol
         mode |= NativeMethods.ENABLE_MOUSE_INPUT;
         mode &= ~NativeMethods.ENABLE_QUICK_EDIT_MODE;
         mode |= NativeMethods.ENABLE_EXTENDED_FLAGS;
-        mode &= ~NativeMethods.KEY_EVENT;
+        mode &= ~NativeMethods.ENABLE_PROCESSED_INPUT;
 
         if (!(NativeMethods.SetConsoleMode(_consoleHandle, mode))) 
         { 
@@ -167,18 +167,26 @@ public partial class MouseEventPublisherJob : Job, ITerminalInputSource, IConsol
         bool shift = IsShiftKeyPressed(record.dwControlKeyState);
         bool alt = IsAltKeyPressed(record.dwControlKeyState);
         bool control = IsCtrlKeyPressed(record.dwControlKeyState);
-        if (record.AsciiChar == '\0')
+        var mappedKey = MapConsoleKey(record.wVirtualKeyCode);
+        if (record.UnicodeChar == '\0')
         {
-            var mappedKey = MapConsoleKey(record.wVirtualKeyCode);
             if (!record.bKeyDown)
             {
-                yield return new KeyEvent(' ', mappedKey, shift, alt, control, KeyPressType.Up);
+                yield return new KeyEvent('\0', mappedKey, shift, alt, control, KeyPressType.Up);
                 yield break;
             }
 
+            // A key with neither a character nor a key of its own (a modifier on its own, Caps Lock, the Windows key) is not input.
+            if (mappedKey == ConsoleKey.None)
+            {
+                yield break;
+            }
+
+            // Alt+letter can arrive without its character; the letter still names the chord and the search.
+            var keyChar = CharacterOf(mappedKey, shift);
             for (int i = 0; i < KeyRepeatTracker.CountFor(record.wRepeatCount); i++)
             {
-                yield return new KeyEvent(' ', mappedKey, shift, alt, control, KeyPressType.Down) { IsRepeat = isRepeat || i > 0 };
+                yield return new KeyEvent(keyChar, mappedKey, shift, alt, control, KeyPressType.Down) { IsRepeat = isRepeat || i > 0 };
             }
 
             yield break;
@@ -191,9 +199,20 @@ public partial class MouseEventPublisherJob : Job, ITerminalInputSource, IConsol
 
         for (int i = 0; i < KeyRepeatTracker.CountFor(record.wRepeatCount); i++)
         {
-            yield return new KeyEvent(record.UnicodeChar, MapConsoleKey(record.wVirtualKeyCode), shift, alt, control) { IsRepeat = isRepeat || i > 0 };
+            yield return new KeyEvent(record.UnicodeChar, mappedKey, shift, alt, control) { IsRepeat = isRepeat || i > 0 };
         }
     }
+
+    /// <summary>
+    /// The character a letter or digit key types, for a record that carried none. Any other key has no character, and reports
+    /// NUL as <c>Console.ReadKey</c> does: a panel's type-to-search and the terminal would otherwise take an arrow for a space.
+    /// </summary>
+    private static char CharacterOf(ConsoleKey key, bool shift) => key switch
+    {
+        >= ConsoleKey.A and <= ConsoleKey.Z => (char)((shift ? 'A' : 'a') + (key - ConsoleKey.A)),
+        >= ConsoleKey.D0 and <= ConsoleKey.D9 => (char)('0' + (key - ConsoleKey.D0)),
+        _ => '\0',
+    };
 
     internal static MouseEvent MapMouseEvent(MOUSE_EVENT_RECORD record)
     {
@@ -254,47 +273,21 @@ public partial class MouseEventPublisherJob : Job, ITerminalInputSource, IConsol
                ((dwControlKeyState & KEY_EVENT_RECORD.RIGHT_CTRL_PRESSED) == KEY_EVENT_RECORD.RIGHT_CTRL_PRESSED);
     }
 
-    private static ConsoleKey MapConsoleKey(ushort wVirtualKeyCode)
+    /// <summary>
+    /// The console key of a virtual-key code. <see cref="ConsoleKey"/> takes the Windows virtual-key codes as its values
+    /// (A is 0x41, F1 is 0x70, Delete 0x2E), which is how <c>Console.ReadKey</c> names keys, so every key the enum names maps
+    /// to itself. The modifier keys and the Windows keys name no key: they only ever change another key's modifiers, or open
+    /// the shell's menus, and no panel or menu binds them.
+    /// </summary>
+    private static ConsoleKey MapConsoleKey(ushort virtualKeyCode)
     {
-        VKey virtualKey = (VKey)wVirtualKeyCode;
-        switch (virtualKey)
+        if (virtualKeyCode is 0x10 or 0x11 or 0x12 or 0xA0 or 0xA1 or 0xA2 or 0xA3 or 0xA4 or 0xA5 or 0x5B or 0x5C)
         {
-            case VKey.F1: return ConsoleKey.F1;
-            case VKey.F2: return ConsoleKey.F2;
-            case VKey.F3: return ConsoleKey.F3;
-            case VKey.F4: return ConsoleKey.F4;
-            case VKey.F5: return ConsoleKey.F5;
-            case VKey.F6: return ConsoleKey.F6;
-            case VKey.F7: return ConsoleKey.F7;
-            case VKey.F8: return ConsoleKey.F8;
-            case VKey.F9: return ConsoleKey.F9;
-            case VKey.F10: return ConsoleKey.F10;
-            case VKey.F11: return ConsoleKey.F11;
-            case VKey.F12: return ConsoleKey.F12;
-            case VKey.ESCAPE: return ConsoleKey.Escape;
-            case VKey.HOME: return ConsoleKey.Home;
-            case VKey.END: return ConsoleKey.End;
-            case VKey.SPACE: return ConsoleKey.Spacebar;
-            case VKey.RETURN: return ConsoleKey.Enter;
-            case VKey.UP: return ConsoleKey.UpArrow;
-            case VKey.DOWN: return ConsoleKey.DownArrow;
-            case VKey.PRIOR: return ConsoleKey.PageUp;
-            case VKey.NEXT: return ConsoleKey.PageDown;
-            case VKey.LEFT: return ConsoleKey.LeftArrow;
-            case VKey.RIGHT: return ConsoleKey.RightArrow;
-            case VKey.APPS: return ConsoleKey.Applications;
-            case VKey.CONTROL: return ConsoleKey.None;
-            case VKey.LCONTROL: return ConsoleKey.None;
-            case VKey.RCONTROL: return ConsoleKey.None;
-            case VKey.SHIFT: return ConsoleKey.None;
-            case VKey.LSHIFT: return ConsoleKey.None;
-            case VKey.RSHIFT: return ConsoleKey.None;
-            case VKey.MENU: return ConsoleKey.None;
-            default:
-                {
-                    break;
-                }
+            return ConsoleKey.None;
         }
-        return ConsoleKey.None;
+
+        return Enum.IsDefined(typeof(ConsoleKey), (int)virtualKeyCode)
+            ? (ConsoleKey)virtualKeyCode
+            : ConsoleKey.None;
     }
 }
