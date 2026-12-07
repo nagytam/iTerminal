@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.IO.Enumeration;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace iTerminal.Application.Services.Search;
 
@@ -15,13 +16,15 @@ namespace iTerminal.Application.Services.Search;
 /// <param name="IncludeSubfolders">Whether the walk descends below <paramref name="StartFolder"/>.</param>
 /// <param name="MinBytes">Only files at least this long; null for any size. Setting it, or <paramref name="ModifiedBefore"/>, makes the search find files only.</param>
 /// <param name="ModifiedBefore">Only files last changed at or before this local time; null for any date.</param>
+/// <param name="ContainingIsRegex">Whether <paramref name="ContainingText"/> is a regular expression, matched line by line, ignoring case.</param>
 public sealed record FileSearchQuery(
     string StartFolder,
     string NamePatterns,
     string ContainingText = "",
     bool IncludeSubfolders = true,
     long? MinBytes = null,
-    DateTime? ModifiedBefore = null)
+    DateTime? ModifiedBefore = null,
+    bool ContainingIsRegex = false)
 {
     public bool SearchesContent => ContainingText.Length > 0;
 
@@ -87,6 +90,7 @@ public static class FileSearch
         CancellationToken cancellationToken)
     {
         var expressions = query.Expressions;
+        var lineMatcher = LineMatcher.For(query.ContainingText, query.ContainingIsRegex);
         var folders = 0;
         var files = 0;
         var hits = 0;
@@ -168,7 +172,7 @@ public static class FileSearch
                     hits++;
                 }
                 else if (child.Size <= MaxContentSearchBytes
-                         && FindInFile(child.Path, query.ContainingText, cancellationToken) is { } match)
+                         && FindInFile(child.Path, lineMatcher, cancellationToken) is { } match)
                 {
                     onHit(new FileSearchHit(child.Path, false, child.Size, child.Modified, match.LineNumber, match.LineText));
                     hits++;
@@ -221,7 +225,10 @@ public static class FileSearch
     /// UTF-8 unless a byte-order mark says otherwise; Latin-1 bytes that are not valid UTF-8 still
     /// match on their ASCII part, which is what a search term almost always is.
     /// </summary>
-    internal static (int LineNumber, string LineText)? FindInFile(string path, string text, CancellationToken cancellationToken)
+    internal static (int LineNumber, string LineText)? FindInFile(string path, string text, CancellationToken cancellationToken) =>
+        FindInFile(path, LineMatcher.For(text, isRegex: false), cancellationToken);
+
+    internal static (int LineNumber, string LineText)? FindInFile(string path, LineMatcher matcher, CancellationToken cancellationToken)
     {
         try
         {
@@ -233,7 +240,7 @@ public static class FileSearch
 
             stream.Position = 0;
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            return FindLine(reader, text, cancellationToken);
+            return FindLine(reader, matcher, cancellationToken);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -249,7 +256,7 @@ public static class FileSearch
     /// Lines end the way <see cref="StreamReader.ReadLine"/> ends them: a line feed, a carriage return, or both. A line that
     /// straddles two chunks is joined in a builder first.
     /// </summary>
-    private static (int LineNumber, string LineText)? FindLine(StreamReader reader, string text, CancellationToken cancellationToken)
+    private static (int LineNumber, string LineText)? FindLine(StreamReader reader, LineMatcher matcher, CancellationToken cancellationToken)
     {
         char[] buffer = ArrayPool<char>.Shared.Rent(64 * 1024);
         var partial = new StringBuilder();
@@ -296,14 +303,14 @@ public static class FileSearch
                     if (partial.Length > 0)
                     {
                         partial.Append(segment);
-                        if (MatchLine(partial.ToString(), text, lineNumber) is { } joined)
+                        if (MatchLine(partial.ToString(), matcher, lineNumber) is { } joined)
                         {
                             return joined;
                         }
 
                         partial.Clear();
                     }
-                    else if (segment.IndexOf(text, StringComparison.OrdinalIgnoreCase) is var index and >= 0)
+                    else if (matcher.IndexOf(segment) is var index and >= 0)
                     {
                         return (lineNumber, Snippet(segment.ToString(), index));
                     }
@@ -313,7 +320,7 @@ public static class FileSearch
             if (partial.Length > 0)
             {
                 lineNumber++;
-                return MatchLine(partial.ToString(), text, lineNumber);
+                return MatchLine(partial.ToString(), matcher, lineNumber);
             }
         }
         finally
@@ -324,10 +331,51 @@ public static class FileSearch
         return null;
     }
 
-    private static (int LineNumber, string LineText)? MatchLine(string line, string text, int lineNumber) =>
-        line.IndexOf(text, StringComparison.OrdinalIgnoreCase) is var index and >= 0
+    private static (int LineNumber, string LineText)? MatchLine(string line, LineMatcher matcher, int lineNumber) =>
+        matcher.IndexOf(line.AsSpan()) is var index and >= 0
             ? (lineNumber, Snippet(line, index))
             : null;
+
+    /// <summary>
+    /// What a content search looks for in one line: the text, ignoring case, or a regular expression. A regular expression
+    /// is matched one line at a time, so a pattern cannot span a line end; a match that takes longer than a second is
+    /// treated as no match, so one pattern cannot stall the walk.
+    /// </summary>
+    internal sealed class LineMatcher
+    {
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
+        private readonly string _text;
+        private readonly Regex? _regex;
+
+        private LineMatcher(string text, Regex? regex)
+        {
+            _text = text;
+            _regex = regex;
+        }
+
+        /// <summary>The matcher for <paramref name="text"/>; throws <see cref="ArgumentException"/> for a regular expression that does not parse.</summary>
+        public static LineMatcher For(string text, bool isRegex) =>
+            new(text, isRegex ? new Regex(text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout) : null);
+
+        /// <summary>The index of the first match in the line, or -1.</summary>
+        public int IndexOf(ReadOnlySpan<char> line)
+        {
+            if (_regex is null)
+            {
+                return line.IndexOf(_text.AsSpan(), StringComparison.OrdinalIgnoreCase);
+            }
+
+            try
+            {
+                var matches = _regex.EnumerateMatches(line);
+                return matches.MoveNext() ? matches.Current.Index : -1;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return -1;
+            }
+        }
+    }
 
     private static bool LooksBinary(Stream stream)
     {

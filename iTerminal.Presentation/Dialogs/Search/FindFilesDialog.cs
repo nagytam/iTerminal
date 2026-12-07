@@ -20,9 +20,10 @@ namespace iTerminal.Presentation.Dialogs.Search;
 /// <summary>
 /// F7: find files by name and, optionally, by what they contain.
 ///
-/// <para>Three fields and a switch — <i>Find</i> (name patterns, <c>*.cs;*.md</c>, or a plain word
-/// that matches anywhere in a name), <i>Containing</i> (text, case-insensitive), <i>In</i> (the
-/// folder, the focused panel's to begin with) and <i>Include subfolders</i>. Enter in any of them
+/// <para>Three fields and two switches — <i>Find</i> (name patterns, <c>*.cs;*.md</c>, or a plain word
+/// that matches anywhere in a name), <i>Containing</i> (text, case-insensitive, or a regular expression
+/// when <i>Regular expression</i> beside it is checked), <i>In</i> (the folder, the focused panel's to
+/// begin with) and <i>Include subfolders</i>. Enter in any of them
 /// starts the search; the results stream into the list below while it runs.</para>
 ///
 /// <para>The search itself belongs to <see cref="IFileSearchService"/>, not to the dialog, so its
@@ -68,6 +69,7 @@ public class FindFilesDialog : SplitPaneDialog
     private readonly TextBox _largerBox;
     private readonly TextBox _olderBox;
     private readonly CheckBox _subfoldersBox;
+    private readonly CheckBox _regexBox;
     private readonly HitListBox _resultListBox;
     private readonly ConcurrentObservableCollection<FileSearchHit> _resultItems = new();
 
@@ -93,6 +95,7 @@ public class FindFilesDialog : SplitPaneDialog
         _folderBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.In", "In"), MaxLength = 1024, Placeholder = UiText.Get("Field.FolderToSearch", "folder to search") }.WithDirectoryCompletion(directoryLister);
         _largerBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.LargerMb", "Larger MB"), MaxLength = 12, Placeholder = UiText.Get("Field.BlankAny", "blank: any") };
         _olderBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.OlderDays", "Older days"), MaxLength = 6, Placeholder = UiText.Get("Field.BlankAny", "blank: any") };
+        _regexBox = new CheckBox(themeService) { Label = UiText.Get("Field.RegularExpression", "Regular expression"), HotKeyChar = iConsole.Localization.HotKeys.VisibleIn(iConsole.Localization.UiText.Get("Field.RegularExpression", "Regular expression"), 'x') };
         _subfoldersBox = new CheckBox(themeService) { Label = UiText.Get("Field.IncludeSubfolders", "Include subfolders"), IsChecked = true, HotKeyChar = iConsole.Localization.HotKeys.VisibleIn(iConsole.Localization.UiText.Get("Field.OlderDays", "Older days"), 'I') };
         _resultListBox = new HitListBox(new ListBoxModel<FileSearchHit>(_resultItems), themeService)
         {
@@ -103,6 +106,7 @@ public class FindFilesDialog : SplitPaneDialog
         // what most searches are.
         AddControl(_namesBox);
         AddControl(_textBox);
+        AddControl(_regexBox);
         AddControl(_folderBox);
         AddControl(_largerBox);
         AddControl(_olderBox);
@@ -136,6 +140,7 @@ public class FindFilesDialog : SplitPaneDialog
         var previous = _searchService.Query;
         _namesBox.Text = previous?.NamePatterns ?? string.Empty;
         _textBox.Text = previous?.ContainingText ?? string.Empty;
+        _regexBox.IsChecked = previous?.ContainingIsRegex ?? false;
         _subfoldersBox.IsChecked = previous?.IncludeSubfolders ?? true;
         _folderBox.Text = PanelFolder();
         _largerBox.Text = string.Empty;
@@ -190,17 +195,44 @@ public class FindFilesDialog : SplitPaneDialog
             return;
         }
 
+        if (_regexBox.IsChecked && !IsValidRegex(_textBox.Text ?? string.Empty))
+        {
+            _message = iConsole.Localization.UiText.Get("Msg.InvalidRegex", "That is not a valid regular expression.");
+            StateHasChanged();
+            return;
+        }
+
         var query = new FileSearchQuery(
             Path.GetFullPath(folder),
             _namesBox.Text ?? string.Empty,
             _textBox.Text ?? string.Empty,
             _subfoldersBox.IsChecked,
             largerMegabytes is { } megabytes ? (long)(megabytes * 1024 * 1024) : null,
-            olderDays is { } days ? DateTime.Now.AddDays(-days) : null);
+            olderDays is { } days ? DateTime.Now.AddDays(-days) : null,
+            _regexBox.IsChecked);
         _message = string.Empty;
         _ = _searchService.StartAsync(query);
         _resultListBox.SetFocus();
         StateHasChanged();
+    }
+
+    /// <summary>Whether the text is a regular expression that parses; blank is not one, and is not searched for.</summary>
+    private static bool IsValidRegex(string text)
+    {
+        if (text.Length == 0)
+        {
+            return true;
+        }
+
+        try
+        {
+            _ = new System.Text.RegularExpressions.Regex(text);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     /// <summary>A number the field may leave blank (meaning none). False when it is not a number, or is negative.</summary>
@@ -384,6 +416,7 @@ public class FindFilesDialog : SplitPaneDialog
     internal string MessageForTest => _message;
     internal TextBox NamesBoxForTest => _namesBox;
     internal TextBox TextBoxForTest => _textBox;
+    internal CheckBox RegexBoxForTest => _regexBox;
     internal TextBox FolderBoxForTest => _folderBox;
     internal ListBox<FileSearchHit> ResultListBoxForTest => _resultListBox;
 
@@ -408,7 +441,13 @@ public class FindFilesDialog : SplitPaneDialog
             _namesBox.Position = new Position(1, 1);
             _textBox.Position = new Position(1, 2);
             _folderBox.Position = new Position(1, 3);
-            foreach (var box in new[] { _namesBox, _textBox, _folderBox })
+            // The regular expression switch sits at the right end of the Containing row, so the row keeps its height.
+            var regexWidth = Math.Min(Math.Max(0, innerWidth - 12), 24);
+            _regexBox.Position = new Position(Math.Max(1, innerWidth + 1 - regexWidth), 2);
+            _regexBox.ViewSize = new Size(regexWidth, 1);
+            _textBox.ViewSize = new Size(Math.Max(0, innerWidth - regexWidth - 1), 1);
+            _textBox.ScrollableModel.ViewSize = _textBox.ViewSize;
+            foreach (var box in new[] { _namesBox, _folderBox })
             {
                 box.ViewSize = new Size(innerWidth, 1);
                 box.ScrollableModel.ViewSize = box.ViewSize;

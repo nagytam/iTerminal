@@ -6052,6 +6052,9 @@
   <data name="Field.RecursivelyDeleteFolder" xml:space="preserve">
     <value>Ordner rekursiv löschen</value>
   </data>
+  <data name="Field.RegularExpression" xml:space="preserve">
+    <value>Regulärer Ausdruck</value>
+  </data>
   <data name="Field.RelativeTarget" xml:space="preserve">
     <value>Relatives Ziel (das Paar lässt sich zusammen verschieben)</value>
   </data>
@@ -8750,6 +8753,9 @@
   </data>
   <data name="Msg.IndexedTracks" xml:space="preserve">
     <value>{0} Titel aus {1} indiziert.</value>
+  </data>
+  <data name="Msg.InvalidRegex" xml:space="preserve">
+    <value>Das ist kein gültiger regulärer Ausdruck.</value>
   </data>
   <data name="Msg.LabelsMultiple" xml:space="preserve">
     <value>{0} Elemente. „(keep)“ und die Tags leer lassen, um nur Ihre Eingaben zu ändern.</value>

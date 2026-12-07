@@ -6052,6 +6052,9 @@
   <data name="Field.RecursivelyDeleteFolder" xml:space="preserve">
     <value>Mappa rekurzív törlése</value>
   </data>
+  <data name="Field.RegularExpression" xml:space="preserve">
+    <value>Reguláris kifejezés</value>
+  </data>
   <data name="Field.RelativeTarget" xml:space="preserve">
     <value>Relatív cél (a páros együtt mozgatható)</value>
   </data>
@@ -8686,6 +8689,9 @@
   </data>
   <data name="Msg.IndexedTracks" xml:space="preserve">
     <value>{0} szám indexelve innen: {1}.</value>
+  </data>
+  <data name="Msg.InvalidRegex" xml:space="preserve">
+    <value>Ez nem érvényes reguláris kifejezés.</value>
   </data>
   <data name="Msg.LabelsMultiple" xml:space="preserve">
     <value>{0} elem. Hagyja a (keep) értéket és a címkéket üresen, hogy csak a beírtakat módosítsa.</value>

@@ -6198,6 +6198,9 @@
   <data name="Field.RecursivelyDeleteFolder" xml:space="preserve">
     <value>Recursively delete folder</value>
   </data>
+  <data name="Field.RegularExpression" xml:space="preserve">
+    <value>Regular expression</value>
+  </data>
   <data name="Field.RelativeTarget" xml:space="preserve">
     <value>Relative target (the pair can be moved together)</value>
   </data>
@@ -8896,6 +8899,9 @@
   </data>
   <data name="Msg.IndexedTracks" xml:space="preserve">
     <value>Indexed {0} tracks from {1}.</value>
+  </data>
+  <data name="Msg.InvalidRegex" xml:space="preserve">
+    <value>That is not a valid regular expression.</value>
   </data>
   <data name="Msg.LabelsMultiple" xml:space="preserve">
     <value>{0} items. Leave (keep) and the tags blank to change only what you type.</value>

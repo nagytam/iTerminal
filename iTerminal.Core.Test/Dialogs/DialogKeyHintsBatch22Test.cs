@@ -40,7 +40,7 @@ public class DialogKeyHintsBatch22Test
             new SettingsLanguageStore(new SettingsService()));
         LanguageDialog dialog = new(localizer, TestTheme());
 
-        CollectionAssert.AreEqual(new[] { "Up/Down", "Home/End", "Enter" }, Keys(dialog.GetKeyHints()));
+        CollectionAssert.AreEqual(new[] { "Up/Down", "Home/End", "Enter/Space" }, Keys(dialog.GetKeyHints()));
     }
 
     [Timeout(60_000)]

@@ -98,6 +98,37 @@ public class FindFilesDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ARegularExpressionSearchesTheContents()
+    {
+        var service = new FileSearchService();
+        var dialog = CreateDialog(service);
+        var root = await ShowAsync(dialog);
+        dialog.TextBoxForTest.Text = "ne+dle";
+        dialog.RegexBoxForTest.IsChecked = true;
+
+        await SearchForAsync(dialog, service, "*.txt", 1);
+
+        Assert.IsTrue(Render(root).Lines.Any(l => l.Contains("alpha.txt:2: needle here")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnInvalidRegularExpressionIsRefusedWithAMessage()
+    {
+        var service = new FileSearchService();
+        var dialog = CreateDialog(service);
+        await ShowAsync(dialog);
+        dialog.TextBoxForTest.Text = "(unclosed";
+        dialog.RegexBoxForTest.IsChecked = true;
+
+        dialog.StartSearch();
+
+        Assert.IsTrue(dialog.MessageForTest.Contains("valid regular expression"), dialog.MessageForTest);
+        Assert.IsFalse(service.IsRunning);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AContentSearchShowsTheMatchingLine()
     {
         var service = new FileSearchService();
