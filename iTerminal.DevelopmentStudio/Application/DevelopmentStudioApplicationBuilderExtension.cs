@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace iTerminal.DevelopmentStudio.Application;
 
 /// <summary>
-/// Registers the Development Studio: its scanner, process runner, toolchains and breakpoints, the dialog, the Tools menu
+/// Registers the Development Studio: its scanner, process runner, toolchains and breakpoints, the dialog, the Development menu
 /// entry and the solution dialog that F3 on a <c>.sln</c> or <c>.slnx</c> opens. The composition root calls this after
 /// <c>AddiTerminal</c>, as it calls <c>AddWidgets</c>; iTerminal.Core cannot call it, since it does not reference this project.
 /// </summary>
@@ -42,9 +42,9 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton<CopilotSessionManager>();
         services.AddTransient<DevelopmentStudioDialog>();
 
-        // Tools > Development studio, in the "sys" submenu.
-        services.AddSingleton<IToolsMenuContribution>(provider =>
-            new DevelopmentStudioToolsMenuEntry("sys", new DevelopmentStudioDialogCommand(provider.GetRequiredService<DevelopmentStudioDialog>())));
+        // Development > Development studio, in the Development menu of the menu bar.
+        services.AddSingleton<IDevelopmentMenuContribution>(provider =>
+            new DevelopmentStudioDevelopmentMenuEntry(new DevelopmentStudioDialogCommand(provider.GetRequiredService<DevelopmentStudioDialog>())));
 
         // F3 on a solution opens it in the studio, scoped to that solution.
         services.TryAddSingleton<ISolutionDialogFactory, DevelopmentStudioSolutionDialogFactory>();

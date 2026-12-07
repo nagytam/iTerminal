@@ -56,7 +56,6 @@ public class ToolsMenuItem : MenuItem
         iTerminal.Presentation.Dialogs.Games.TetrisDialog? tetrisDialog = null,
         iTerminal.Presentation.Dialogs.Games.RiskDialog? riskDialog = null,
         iTerminal.Presentation.Dialogs.Bluetooth.BluetoothDeviceManagerDialog? bluetoothDeviceManagerDialog = null,
-        VirtualMachineManagerDialog? virtualMachineManagerDialog = null,
         iTerminal.Presentation.Dialogs.Games.JassDialog? jassDialog = null,
         iTerminal.Presentation.Dialogs.UsersAndGroups.UserGroupManagerDialog? userGroupManagerDialog = null,
         iTerminal.Presentation.Dialogs.Scanning.ScannerDialog? scannerDialog = null,
@@ -103,7 +102,6 @@ public class ToolsMenuItem : MenuItem
         if (fileTransferDialog is not null) groups["net"].Add(new FileTransferDialogCommand(fileTransferDialog, contentModelService));
         if (packageManagerDialog is not null) groups["files"].Add(new PackageManagerDialogCommand(packageManagerDialog));
         if (calculatorDialog is not null) groups["office"].Add(new CalculatorDialogCommand(calculatorDialog));
-        if (virtualMachineManagerDialog is not null && VirtualMachineManagerDialogCommand.IsSupported) groups["office"].Add(new VirtualMachineManagerDialogCommand(virtualMachineManagerDialog));
         if (userGroupManagerDialog is not null && UserGroupManagerDialogCommand.IsSupported) groups["sys"].Add(new UserGroupManagerDialogCommand(userGroupManagerDialog));
         if (unitConverterDialog is not null) groups["office"].Add(new UnitConverterDialogCommand(unitConverterDialog));
         if (calendarDialog is not null) groups["office"].Add(new CalendarDialogCommand(calendarDialog));
