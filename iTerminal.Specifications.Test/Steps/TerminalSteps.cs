@@ -119,7 +119,7 @@ public sealed class TerminalSteps
 
     [Then("the menu bar is on the top row")]
     public void ThenTheMenuBarIsOnTheTopRow() =>
-        StringAssert.StartsWith(App.Screen.Line(0), "File Edit Navigate Tools Help");
+        StringAssert.StartsWith(App.Screen.Line(0), "File Edit Navigate Tools Development Help");
 
     [Then("the key bar starts with {string}")]
     public void ThenTheKeyBarStartsWith(string text) =>
