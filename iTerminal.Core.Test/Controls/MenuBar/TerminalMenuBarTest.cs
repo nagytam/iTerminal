@@ -226,19 +226,32 @@ public class TerminalMenuBarTest
     [TestMethod]
     public void WhilePlayingTheWidgetTakesRoomFromTheQuotesFirst()
     {
-        // The narrowest bar that shows the quotes while stopped: music needs its room from them.
-        int width = 0;
-        for (int candidate = 40; candidate <= 260 && width == 0; candidate++)
+        // The narrowest bar that shows the quotes while stopped: music needs its room from them. Showing the quotes gets
+        // only more likely as the bar widens, so a binary search finds that width in a few bars instead of a linear scan of up to 220.
+        bool ShowsQuotes(int candidate)
         {
             var (bar, _, taskManager) = Create(candidate, player: MusicPlayer(() => PlaybackState.Stopped).Object);
             using var _ = taskManager;
             bar.OnInitializeLayout();
-            if (Shown<QuoteMenuBarIndicator>(bar))
+            return Shown<QuoteMenuBarIndicator>(bar);
+        }
+
+        const int widest = 260;
+        Assert.IsTrue(ShowsQuotes(widest), "some bar width shows the quotes while stopped");
+        int low = 40, high = widest;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (ShowsQuotes(middle))
             {
-                width = candidate;
+                high = middle;
+            }
+            else
+            {
+                low = middle + 1;
             }
         }
-        Assert.AreNotEqual(0, width, "some bar width shows the quotes while stopped");
+        int width = low;
 
         var (playing, _, playingTasks) = Create(width, player: MusicPlayer(() => PlaybackState.Playing).Object);
         using var __ = playingTasks;
