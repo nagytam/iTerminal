@@ -66,5 +66,19 @@ public class DevelopmentMenuItemTest
         Assert.IsTrue(entries[0].StartsWith("Virtual machine manager", StringComparison.Ordinal));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ListsTheDockerContainersWithItsKey()
+    {
+        var menu = new DevelopmentMenuItem(TestTheme(), contentModelService: Moq.Mock.Of<iConsole.Interfaces.IContentModelService>());
+
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
+
+        Assert.IsTrue(menu.HasEntries);
+        Assert.AreEqual(1, entries.Count, string.Join(" | ", entries));
+        StringAssert.StartsWith(entries[0], "Docker containers", StringComparison.Ordinal);
+        StringAssert.EndsWith(entries[0], "Ctrl+F9", StringComparison.Ordinal);
+    }
+
     private sealed record StudioEntry(iConsole.Commands.ICommand Command) : iTerminal.Application.Extensions.IDevelopmentMenuContribution;
 }

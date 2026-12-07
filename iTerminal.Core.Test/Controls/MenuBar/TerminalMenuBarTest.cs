@@ -156,14 +156,15 @@ public class TerminalMenuBarTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void TheMenusAreFileEditNavigateToolsHelp()
+    public void TheMenusAreFileEditNavigateToolsDevelopmentHelp()
     {
         var (bar, _, taskManager) = Create();
         using var _ = taskManager;
 
         var menus = bar.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
 
-        CollectionAssert.AreEqual(new[] { "File", "Edit", "Navigate", "Tools", "Help" }, menus);
+        // Development always has an entry: the Docker containers drive needs only the content model.
+        CollectionAssert.AreEqual(new[] { "File", "Edit", "Navigate", "Tools", "Development", "Help" }, menus);
     }
 
     private static Mock<IMusicPlayerService> MusicPlayer(Func<PlaybackState> state)
