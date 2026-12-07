@@ -74,6 +74,15 @@ public sealed class LibvirtVirtualMachineService(
             : new VirtualMachineActionResult(false, $"{name}: {DescribeFailure(result)}");
     }
 
+    public string? DescribeCommand(VirtualMachine machine, VirtualMachineAction action)
+    {
+        var name = VirtualMachineActions.Quote(machine.Name);
+        var connect = string.Join(' ', _connectArguments);
+        return action == VirtualMachineAction.Console
+            ? $"{VirtViewer} {connect} {name}"
+            : $"{Virsh} {connect} {VirtualMachineActions.Verb(action)} {name}";
+    }
+
     internal static string Done(VirtualMachineAction action) => action switch
     {
         VirtualMachineAction.Start => "started",

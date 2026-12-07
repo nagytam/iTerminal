@@ -77,6 +77,11 @@ public sealed class HyperVVirtualMachineService(
             : new VirtualMachineActionResult(false, $"{name}: {Describe(result)}");
     }
 
+    public string? DescribeCommand(VirtualMachine machine, VirtualMachineAction action) =>
+        action == VirtualMachineAction.Console
+            ? $"{VmConnect} localhost {VirtualMachineActions.Quote(machine.Name)}"
+            : $"Get-VM | Where-Object {{ $_.Name -eq {SignatureService.Literal(machine.Name)} }} | {Cmdlet(action)}";
+
     /// <summary>
     /// The cmdlet, with the prompts switched off: the dialog has already asked. Shutdown is the graceful one
     /// (it needs the guest's integration services); power-off turns the machine off at once.

@@ -25,6 +25,9 @@ namespace iTerminal.Presentation.Dialogs;
 /// <item>The list is read again every few seconds while the dialog is open, because a guest can change state
 /// outside this program.</item>
 /// <item>The dialog has no text box, so the letter keys are commands, never typed text.</item>
+/// <item>Each row shows the hypervisor's own state word, marked with a glyph and a colour per state. The title counts the
+/// machines by state, and the details show the command line the selected machine's next action runs, so the hypervisor's
+/// own interface is never hidden behind the dialog.</item>
 /// </list>
 /// </summary>
 public class VirtualMachineManagerDialog : Dialog
@@ -32,13 +35,22 @@ public class VirtualMachineManagerDialog : Dialog
     /// <summary>How often the list is read again while the dialog is open.</summary>
     public static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 
-    private const int DetailRows = 3;
+    private const int DetailRows = 4;
+
+    // Names are as long as the hypervisor made them (a GNOME Boxes title can run past 40 characters), so the name
+    // column is sized to the longest name in the listing instead of a fixed width that would cut or misalign them.
+    private const int MinimumNameWidth = 24;
+    private const int MaximumNameWidth = 80;
 
     private readonly IVirtualMachineService _service;
     private readonly ConcurrentObservableCollection<VirtualMachine> _machines = [];
-    private readonly ListBox<VirtualMachine> _listBox;
+    private readonly MachineListBox _listBox;
     private readonly ScrollBar _scrollBar;
+    private readonly InfoLines _header;
     private readonly InfoLines _details;
+    private readonly string _baseTitle;
+    private string _shownTitle = string.Empty;
+    private int _nameWidth = MinimumNameWidth;
     private readonly CloseButton _closeButton;
 
     // Written by background tasks under _gate, read by OnIdle.
@@ -62,13 +74,14 @@ public class VirtualMachineManagerDialog : Dialog
         : base(nameof(VirtualMachineManagerDialog), themeService)
     {
         _service = virtualMachineService;
-        Title = UiText.Get("Dialog.VirtualMachineManager", "Virtual machine manager");
+        _baseTitle = UiText.Get("Dialog.VirtualMachineManager", "Virtual machine manager");
+        Title = _baseTitle;
 
         var listModel = new ListBoxModel<VirtualMachine>(_machines)
         {
             TransformItem = TransformItem,
         };
-        _listBox = new ListBox<VirtualMachine>(listModel, themeService)
+        _listBox = new MachineListBox(listModel, themeService)
         {
             EmptyText = ReadingText,
         };
@@ -76,13 +89,56 @@ public class VirtualMachineManagerDialog : Dialog
         {
             ScrollableModel = _listBox.ScrollableModel,
         };
+        _header = new InfoLines(themeService);
         _details = new InfoLines(themeService);
         _closeButton = new CloseButton(themeService);
 
+        AddControl(_header);
         AddControl(_listBox);
         AddControl(_scrollBar);
         AddControl(_details);
         AddControl(_closeButton);
+    }
+
+    /// <summary>The list, with each row coloured by the state of its machine.</summary>
+    private sealed class MachineListBox(ListBoxModel<VirtualMachine> model, IThemeService themeService) : ListBox<VirtualMachine>(model, themeService)
+    {
+        protected override Color? GetItemForegroundOverride(int index)
+        {
+            var items = ListModel.ListItems;
+            return index >= 0 && index < items.Count && items[index].Item is { } machine ? StateColor(machine.State) : null;
+        }
+    }
+
+    /// <summary>One glyph per state, so the list reads at a glance even without colour.</summary>
+    internal static string StateGlyph(VirtualMachineState state) => state switch
+    {
+        VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked => "●",
+        VirtualMachineState.Paused or VirtualMachineState.PowerManagementSuspended => "◐",
+        VirtualMachineState.InShutdown => "◌",
+        VirtualMachineState.ShutOff => "○",
+        VirtualMachineState.Crashed => "×",
+        _ => "?",
+    };
+
+    /// <summary>Green is up, yellow is held, cyan is on its way down, grey is off, red has crashed and magenta is a state it does not know.</summary>
+    internal static Color StateColor(VirtualMachineState state) => state switch
+    {
+        VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked => Color.Green,
+        VirtualMachineState.Paused or VirtualMachineState.PowerManagementSuspended => Color.Yellow,
+        VirtualMachineState.InShutdown => Color.Cyan,
+        VirtualMachineState.ShutOff => Color.Gray,
+        VirtualMachineState.Crashed => Color.Red,
+        _ => Color.Magenta,
+    };
+
+    /// <summary>The action Enter-style use would take next on a machine: start a shut-off one, resume a paused one, else shut it down.</summary>
+    internal static VirtualMachineAction? NextAction(VirtualMachine machine)
+    {
+        if (VirtualMachineActions.IsAvailable(machine, VirtualMachineAction.Start)) return VirtualMachineAction.Start;
+        if (VirtualMachineActions.IsAvailable(machine, VirtualMachineAction.Resume)) return VirtualMachineAction.Resume;
+        if (VirtualMachineActions.IsAvailable(machine, VirtualMachineAction.Shutdown)) return VirtualMachineAction.Shutdown;
+        return null;
     }
 
     private static string ReadingText => UiText.Get("VirtualMachineManager.Reading", " Reading the virtual machines…");
@@ -129,6 +185,7 @@ public class VirtualMachineManagerDialog : Dialog
         if (_listError.Length > 0) _listBox.EmptyText = " " + _listError;
         else if (_loaded) _listBox.EmptyText = UiText.Get("VirtualMachineManager.None", " No virtual machines found.");
         else _listBox.EmptyText = ReadingText;
+        UpdateHeaderAndTitle();
         UpdateDetails();
         base.OnIdle();
     }
@@ -137,9 +194,34 @@ public class VirtualMachineManagerDialog : Dialog
     {
         return new ListItem<VirtualMachine>(item)
         {
-            Value = $"{item.Name,-32} {item.StateText,-12} {item.Hypervisor}",
+            Value = $"{StateGlyph(item.State)} {item.StateText,-14}{item.Name.PadRight(_nameWidth)} {item.Hypervisor}",
             IsEnabled = true,
         };
+    }
+
+    /// <summary>The column titles above the list, aligned with <see cref="TransformItem"/>, and the per-state counts in the title.</summary>
+    private void UpdateHeaderAndTitle()
+    {
+        var headerText = " " + string.Concat(
+            UiText.Get("VirtualMachineManager.Column.State", "State").PadRight(16),
+            UiText.Get("VirtualMachineManager.Column.Name", "Name").PadRight(_nameWidth),
+            " ",
+            UiText.Get("VirtualMachineManager.Column.Hypervisor", "Hypervisor"));
+        if (_header.Lines.Count == 0 || _header.Lines[0].Text != headerText)
+        {
+            _header.Lines = [new InfoLines.Line(headerText, Color.DarkGray)];
+        }
+
+        var running = _machines.Count(machine => machine.State is VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked);
+        var stopped = _machines.Count(machine => machine.State == VirtualMachineState.ShutOff);
+        var title = _machines.Count == 0
+            ? _baseTitle
+            : _baseTitle + " · " + string.Format(UiText.Get("VirtualMachineManager.Counts", "{0} running, {1} stopped, {2} other"), running, stopped, _machines.Count - running - stopped);
+        if (title != _shownTitle)
+        {
+            _shownTitle = title;
+            Title = title;
+        }
     }
 
     // ---- listing --------------------------------------------------------------------------------
@@ -206,6 +288,8 @@ public class VirtualMachineManagerDialog : Dialog
         }
 
         var selected = SelectedMachine?.Name;
+        var longest = answer.Machines.Count == 0 ? 0 : answer.Machines.Max(machine => machine.Name.Length);
+        _nameWidth = Math.Clamp(longest + 2, MinimumNameWidth, MaximumNameWidth);
         _machines.ReplaceAll(answer.Machines.ToList());
         _listBox.UpdateModel();
         RestoreCursor(selected);
@@ -304,13 +388,21 @@ public class VirtualMachineManagerDialog : Dialog
     private void UpdateDetails()
     {
         string line1;
+        Color line1Color = Color.Gray;
+        string commandLine = string.Empty;
         if (_awaiting is { } asked)
         {
             line1 = Question(asked.Machine, asked.Action);
+            commandLine = CommandLine(asked.Machine, asked.Action);
         }
         else if (SelectedMachine is { } machine)
         {
-            line1 = $" {machine.Name}: {machine.StateText}";
+            line1 = $" {StateGlyph(machine.State)} {machine.Name}: {machine.StateText} ({machine.Hypervisor})";
+            line1Color = StateColor(machine.State);
+            if (NextAction(machine) is { } next)
+            {
+                commandLine = CommandLine(machine, next);
+            }
         }
         else
         {
@@ -319,7 +411,8 @@ public class VirtualMachineManagerDialog : Dialog
 
         var lines = new List<InfoLines.Line>
         {
-            new(line1),
+            new(line1, line1Color),
+            new(commandLine, Color.DarkGray),
             new(_status.Length > 0 ? " " + _status : string.Empty, _status.Length > 0 && _statusIsError ? Color.Red : Color.Green),
             new(_isBusy ? " Working..." : string.Empty),
         };
@@ -330,6 +423,15 @@ public class VirtualMachineManagerDialog : Dialog
             _shownDetails = text;
             _details.Lines = lines;
         }
+    }
+
+    /// <summary>The hypervisor's own command for the action, prefixed for the details pane; empty when the service shows none.</summary>
+    private string CommandLine(VirtualMachine machine, VirtualMachineAction action)
+    {
+        var command = _service.DescribeCommand(machine, action);
+        return string.IsNullOrEmpty(command)
+            ? string.Empty
+            : string.Format(UiText.Get("VirtualMachineManager.UnderlyingCommand", " Command: {0}"), command);
     }
 
     private static string Question(VirtualMachine machine, VirtualMachineAction action) => action switch
@@ -349,15 +451,18 @@ public class VirtualMachineManagerDialog : Dialog
             CenterInParent(Parent.ViewSize * 0.8);
         }
 
-        var listHeight = Math.Max(1, ViewSize.Height - 6);
-        _listBox.Position = new Position(1, 1);
+        var listHeight = Math.Max(1, ViewSize.Height - 8);
+        _header.Position = new Position(1, 1);
+        _header.ViewSize = new Size(Math.Max(1, ViewSize.Width - 2), 1);
+
+        _listBox.Position = new Position(1, 2);
         _listBox.ViewSize = new Size(ViewSize.Width - 2, listHeight);
         _listBox.ScrollableModel.ViewSize = _listBox.ViewSize;
 
-        _scrollBar.Position = new Position(ViewSize.Width - 1, 1);
+        _scrollBar.Position = new Position(ViewSize.Width - 1, 2);
         _scrollBar.ViewSize = new Size(1, listHeight);
 
-        _details.Position = new Position(2, 1 + listHeight);
+        _details.Position = new Position(2, 2 + listHeight);
         _details.ViewSize = new Size(Math.Max(1, ViewSize.Width - 4), DetailRows);
 
         _closeButton.Position = new Position(1, ViewSize.Height - 2);
