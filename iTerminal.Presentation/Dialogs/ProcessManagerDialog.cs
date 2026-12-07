@@ -24,6 +24,9 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
 {
     /// <summary>How often the processes are sampled while the dialog is open.</summary>
     internal static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+    // After a kill, a paused list samples this often until the process is gone, for at most KillWatchTimeout.
+    private static readonly TimeSpan KillWatchInterval = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan KillWatchTimeout = TimeSpan.FromSeconds(10);
 
     private const int NameColumn = 0;
     private const int IdColumn = 1;
@@ -63,6 +66,10 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
     private volatile bool _sampling;
     // Set by the kill worker once the process has ended, so the list is sampled again at once, even while paused.
     private volatile bool _sampleAfterKill;
+    // The process ended last, and until when the list keeps sampling for it: the system may still enumerate a terminated
+    // process for a moment, and a paused list samples only on request, so one sample could keep the row. UI thread only.
+    private int _killedId = -1;
+    private long _killWatchUntil;
     // While paused the list stays as it is; the table is still sorted, filtered and can be used.
     private bool _paused;
     // The process a Delete is waiting to end, until its y or n. Shown on the summary line while it waits.
@@ -221,7 +228,8 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
 
         long now = _time.MonotonicMilliseconds;
         bool due = _lastSampleStarted < 0 || now - _lastSampleStarted >= RefreshInterval.TotalMilliseconds;
-        if (!_sampling && (_sampleAfterKill || (!_paused && due)))
+        bool watchingKill = _killedId >= 0 && now - _lastSampleStarted >= KillWatchInterval.TotalMilliseconds;
+        if (!_sampling && (_sampleAfterKill || (!_paused && due) || watchingKill))
         {
             _sampleAfterKill = false;
             StartSample(now);
@@ -231,6 +239,11 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         lock (_gate)
         {
             version = _latestVersion;
+            // Stop watching once a sample no longer lists the ended process, or when the watch runs out.
+            if (_killedId >= 0 && (now >= _killWatchUntil || !_latest.Any(p => p.Id == _killedId)))
+            {
+                _killedId = -1;
+            }
         }
 
         // Nothing is shown before the first sample lands, so the list does not flash "no process" while it waits.
@@ -425,6 +438,8 @@ public class ProcessManagerDialog : Dialog, ITransientOverlayHost
         // Ending a process is a system call, so it runs on a worker and the key handler does not wait for it; the next
         // sample shows the process gone.
         int id = pending.Id;
+        _killedId = id;
+        _killWatchUntil = _time.MonotonicMilliseconds + (long)KillWatchTimeout.TotalMilliseconds;
         _ = Task.Run(() =>
         {
             ProcessService.Kill(id);

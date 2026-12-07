@@ -16,7 +16,7 @@ public class StartupTest
     [TestMethod]
     public void TheMenusAreOnTheTopRow()
     {
-        StringAssert.StartsWith(_app.Screen.Line(0), "File Edit Navigate Tools Help");
+        StringAssert.StartsWith(_app.Screen.Line(0), "File Edit Navigate Tools Development Help");
     }
 
     [Timeout(120_000)]
