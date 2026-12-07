@@ -2611,6 +2611,9 @@
   <data name="Dep.WhisperReady" xml:space="preserve">
     <value>Whisper-Modell {0} ist bereit</value>
   </data>
+  <data name="DevelopmentStudio.AllTests" xml:space="preserve">
+    <value>Alle Tests {0}/{1}</value>
+  </data>
   <data name="DevelopmentStudio.AlreadyRunning" xml:space="preserve">
     <value>The program is running. It stops at a breakpoint.</value>
   </data>
@@ -2809,6 +2812,9 @@
   <data name="DevelopmentStudio.HintOpen" xml:space="preserve">
     <value>Open the file (or run the test)</value>
   </data>
+  <data name="DevelopmentStudio.HintOpenSolutionChoose" xml:space="preserve">
+    <value>Ordner öffnen oder die Lösung unter dem Cursor öffnen</value>
+  </data>
   <data name="DevelopmentStudio.HintPanes" xml:space="preserve">
     <value>Explorer-Reiter (Solution, Tests, Files) / Ausgabe-Reiter (Output, Errors, Analysis, Debug, Coverage, Profile); Shift+F7 geht einen Reiter zurück</value>
   </data>
@@ -2968,6 +2974,9 @@
   <data name="DevelopmentStudio.MenuOpen" xml:space="preserve">
     <value>Ausgewählte Datei oder Projekt öffnen</value>
   </data>
+  <data name="DevelopmentStudio.MenuOpenSolution" xml:space="preserve">
+    <value>Lösung öffnen...</value>
+  </data>
   <data name="DevelopmentStudio.MenuOutputTab" xml:space="preserve">
     <value>Reiter des Ausgabebereichs</value>
   </data>
@@ -3114,6 +3123,9 @@
   </data>
   <data name="DevelopmentStudio.NuGetNoTarget" xml:space="preserve">
     <value>Select a .NET solution or project to manage its NuGet packages.</value>
+  </data>
+  <data name="DevelopmentStudio.OpenSolution" xml:space="preserve">
+    <value>Lösung öffnen</value>
   </data>
   <data name="DevelopmentStudio.OutputHeading" xml:space="preserve">
     <value>Output</value>

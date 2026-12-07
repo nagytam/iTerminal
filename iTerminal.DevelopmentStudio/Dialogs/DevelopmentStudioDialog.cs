@@ -890,6 +890,9 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             case ConsoleKey.U when plain:
                 await OpenNuGetManagerAsync();
                 return true;
+            case ConsoleKey.L when plain:
+                await OpenSolutionAsync();
+                return true;
             case ConsoleKey.X when plain:
                 if (_runCts is not null) await _runCts.CancelAsync();
                 return true;
@@ -1271,29 +1274,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         }
         else
         {
-            foreach (var item in _items.Where(i => i.IsTest))
-            {
-                // The names the background discovery listed for the project. They show only while the project is expanded, which
-                // the user sets (Left and Right); a background run leaves the expansion as it is.
-                IReadOnlyList<string> names = [];
-                lock (_stateLock)
-                {
-                    if (_discoveredTests.TryGetValue(item.Path, out var discovered)) names = discovered;
-                }
-
-                bool expandable = names.Count > 0;
-                string key = TestsExpandKey(item);
-                bool expanded = expandable && _expandedFolders.Contains(key);
-
-                // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
-                ItemStatus status = StatusOf(item);
-                rows.Add(new ExplorerRow($" {ExpandMarker(expandable, expanded)}{LanguageLabel(item.Language)}  {item.Name}{TestCountSuffix(item)}", item, status.Tint,
-                    Mark: status.Mark, ExpandKey: expandable ? key : null));
-                if (!expanded) continue;
-
-                // The names are under their item, as a tree of namespaces and classes; a row with no item is not selectable.
-                AddTestNodes(rows, item, BuildTestTree(names), 1);
-            }
+            AddTestRows(rows);
         }
 
         if (rows.Count == 0)
@@ -1486,6 +1467,67 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     {
         if (!expandable) return "  ";
         return expanded ? "▾ " : "▸ ";
+    }
+
+    /// <summary>
+    /// The Test Explorer: each solution's test projects, then a summary row for the solution (passed or ignored, of the total), then
+    /// the test items that no listed solution holds. After them a summary row for all the tests, when more than one group has tests.
+    /// Summary rows carry no item, so the cursor skips them as it skips the other headings.
+    /// </summary>
+    private void AddTestRows(List<ExplorerRow> rows)
+    {
+        var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int solutionGroups = 0;
+        foreach (var solution in _items.Where(item => item.Kind == DevelopmentProjectKind.Solution))
+        {
+            var projects = TestProjectsOf([solution]);
+            if (projects.Count == 0) continue;
+
+            solutionGroups++;
+            foreach (var project in projects)
+            {
+                AddTestProjectRows(rows, project);
+                listed.Add(project.Path);
+            }
+
+            var (passedOrIgnored, failed, total) = TestCounts(projects);
+            string summary = string.Format(UiText.Get("DevelopmentStudio.SolutionTests", "tests {0}/{1}"), passedOrIgnored, total);
+            rows.Add(new ExplorerRow($"  Solution  {solution.Name}  {summary}", null, failed > 0 ? Color.Red : null));
+        }
+
+        var standalone = _items.Where(item => item.IsTest && !listed.Contains(item.Path)).ToList();
+        foreach (var item in standalone) AddTestProjectRows(rows, item);
+
+        // A single solution that holds every test already has its summary row, so the all-tests row would repeat it.
+        if (standalone.Count == 0 && solutionGroups <= 1) return;
+        var (allPassedOrIgnored, allFailed, allTotal) = TestCounts(_items.Where(item => item.IsTest));
+        string all = string.Format(UiText.Get("DevelopmentStudio.AllTests", "All tests {0}/{1}"), allPassedOrIgnored, allTotal);
+        rows.Add(new ExplorerRow($"  {all}", null, allFailed > 0 ? Color.Red : null));
+    }
+
+    /// <summary>One test item of the Test Explorer: its row, and the tree of its tests when the row is expanded.</summary>
+    private void AddTestProjectRows(List<ExplorerRow> rows, DevelopmentProject item)
+    {
+        // The names the background discovery listed for the project. They show only while the project is expanded, which
+        // the user sets (Left and Right); a background run leaves the expansion as it is.
+        IReadOnlyList<string> names = [];
+        lock (_stateLock)
+        {
+            if (_discoveredTests.TryGetValue(item.Path, out var discovered)) names = discovered;
+        }
+
+        bool expandable = names.Count > 0;
+        string key = TestsExpandKey(item);
+        bool expanded = expandable && _expandedFolders.Contains(key);
+
+        // The result shows as the row's glyph and colour (StatusOf), not as a bracketed marker in the text.
+        ItemStatus status = StatusOf(item);
+        rows.Add(new ExplorerRow($" {ExpandMarker(expandable, expanded)}{LanguageLabel(item.Language)}  {item.Name}{TestCountSuffix(item)}", item, status.Tint,
+            Mark: status.Mark, ExpandKey: expandable ? key : null));
+        if (!expanded) return;
+
+        // The names are under their item, as a tree of namespaces and classes; a row with no item is not selectable.
+        AddTestNodes(rows, item, BuildTestTree(names), 1);
     }
 
     /// <summary>
@@ -1750,23 +1792,36 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
     /// </summary>
     private string TestSummaryText(DevelopmentProject solution)
     {
+        var (passedOrIgnored, _, total) = TestCounts(TestProjectsOf([solution]));
+        return total == 0 ? string.Empty : "  " + string.Format(UiText.Get("DevelopmentStudio.SolutionTests", "tests {0}/{1}"), passedOrIgnored, total);
+    }
+
+    /// <summary>
+    /// The tests the discovery listed for the projects, and of those how many passed or were ignored and how many failed in the last
+    /// run. A test that has not run yet is in the total only.
+    /// </summary>
+    private (int PassedOrIgnored, int Failed, int Total) TestCounts(IEnumerable<DevelopmentProject> projects)
+    {
         int passedOrIgnored = 0;
+        int failed = 0;
         int total = 0;
         lock (_stateLock)
         {
-            foreach (var path in TestProjectsOf([solution]).Select(project => project.Path).Where(_discoveredTests.ContainsKey))
+            foreach (var path in projects.Select(project => project.Path).Where(_discoveredTests.ContainsKey))
             {
                 var names = _discoveredTests[path];
                 _specOutcomes.TryGetValue(path, out var outcomes);
                 total += names.Count;
                 foreach (string name in names)
                 {
-                    if (outcomes is not null && outcomes.TryGetValue(name, out var outcome) && outcome != TestCaseOutcome.Failed) passedOrIgnored++;
+                    if (outcomes is null || !outcomes.TryGetValue(name, out var outcome)) continue;
+                    if (outcome == TestCaseOutcome.Failed) failed++;
+                    else passedOrIgnored++;
                 }
             }
         }
 
-        return total == 0 ? string.Empty : "  " + string.Format(UiText.Get("DevelopmentStudio.SolutionTests", "tests {0}/{1}"), passedOrIgnored, total);
+        return (passedOrIgnored, failed, total);
     }
 
     /// <summary>The items a build of <paramref name="target"/> covers: the target, and for a solution the .NET projects it lists.</summary>
@@ -3178,6 +3233,28 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             DotnetHost = SdkFor(item).Sdk?.HostPath ?? "dotnet",
         };
         await ShowDialogAsync(manager);
+    }
+
+    /// <summary>
+    /// L, or File > Open solution: a file picker for a <c>.sln</c> or <c>.slnx</c>. The chosen solution replaces the one the studio
+    /// shows: its folder is scanned, and the Solution Explorer lists that solution and its projects.
+    /// </summary>
+    private async Task OpenSolutionAsync()
+    {
+        string start = string.IsNullOrEmpty(Folder) ? Environment.CurrentDirectory : Folder;
+        var picker = new OpenSolutionDialog(new LocalFilePickerSource(), start, ThemeService);
+        picker.Closed += (_, _) => _ = ChooseSolutionAsync(picker);
+        await ShowDialogAsync(picker);
+    }
+
+    /// <summary>Opens the solution the picker chose, when it chose one, and rescans with it.</summary>
+    private async Task ChooseSolutionAsync(OpenSolutionDialog picker)
+    {
+        if (picker.Chosen is not { } path) return;
+
+        SolutionPath = path;
+        await RefreshAsync();
+        if (_explorerMode == ExplorerMode.Solution) SelectSolutionRow();
     }
 
     /// <summary>
