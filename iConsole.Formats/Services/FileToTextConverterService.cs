@@ -23,6 +23,14 @@ using iConsole.Formats.Photoshop;
 using iConsole.Formats.Cad;
 using iConsole.Formats.Pdb;
 using iConsole.Formats.Wasm;
+using iConsole.Formats.Network;
+using iConsole.Formats.Security;
+using iConsole.Formats.EventLog;
+using iConsole.Formats.R;
+using iConsole.Formats.Sbom;
+using iConsole.Formats.Ssh;
+using iConsole.Formats.Mail;
+using iConsole.Formats.Bibliography;
 
 using iConsole.Services;
 namespace iConsole.Formats.Services;
@@ -191,6 +199,10 @@ public class FileToTextConverterService : IFileToTextConverterService
         && !SvgExtensions.Contains(url.Extension)
         && !FontExtensions.Contains(url.Extension)
         && !WasmModuleSummary.Extensions.Contains(url.Extension)
+        && !PacketCaptureSummary.Extensions.Contains(url.Extension)
+        && !EventLogSummary.Extensions.Contains(url.Extension)
+        && !RSerializationSummary.Extensions.Contains(url.Extension)
+        && !PkiContainerSummary.Applies(url.Name)
         && !PhotoshopExtensions.Contains(url.Extension)
         && !AssemblyExtensions.Contains(url.Extension);
 
@@ -324,7 +336,29 @@ public class FileToTextConverterService : IFileToTextConverterService
         textModel.Lines.Clear();
         if (url != null && await fileSystem.ExistsFileAsync(url, CancellationToken.None))
         {
-            if (url.Extension.Equals("pdf", StringComparison.InvariantCultureIgnoreCase))
+            // The binary formats whose summary replaces their bytes come first; a file that is not what its name
+            // says falls back to the text view inside each reader.
+            if (PacketCaptureSummary.Extensions.Contains(url.Extension))
+            {
+                await ReadBinarySummaryAsync(url, fileSystem, textModel, PacketCaptureSummary.Summarize);
+            }
+            else if (EventLogSummary.Extensions.Contains(url.Extension))
+            {
+                await ReadBinarySummaryAsync(url, fileSystem, textModel, EventLogSummary.Summarize);
+            }
+            else if (RSerializationSummary.Extensions.Contains(url.Extension))
+            {
+                await ReadBinarySummaryAsync(url, fileSystem, textModel, content => RSerializationSummary.Summarize(url.Name, content));
+            }
+            else if (PkiContainerSummary.Applies(url.Name))
+            {
+                await ReadBinarySummaryAsync(url, fileSystem, textModel, content => PkiContainerSummary.Summarize(url.Name, content));
+            }
+            else if (TextSummarizerFor(url.Name) is { } summarize)
+            {
+                await ReadTextWithSummaryAsync(url, fileSystem, textModel, summarize);
+            }
+            else if (url.Extension.Equals("pdf", StringComparison.InvariantCultureIgnoreCase))
             {
                 ReadPdfFile(url, textModel);
             }
@@ -948,6 +982,85 @@ public class FileToTextConverterService : IFileToTextConverterService
         }
 
         AddLines(textModel, lines);
+    }
+
+    /// <summary>
+    /// Reads a binary file and shows its summary. A file that the summary does not accept (a file with the extension
+    /// but other bytes) is shown as text, as an unknown file would be.
+    /// </summary>
+    private static async Task ReadBinarySummaryAsync(
+        Url url,
+        IFileSystem fileSystem,
+        ITextModel textModel,
+        Func<byte[], IReadOnlyList<string>> summarize)
+    {
+        var memoryFile = await fileSystem.ReadFileAsync(url);
+        if (memoryFile?.Content is not { } content)
+        {
+            return;
+        }
+
+        IReadOnlyList<string> lines;
+        try
+        {
+            lines = await Task.Run(() => summarize(content));
+        }
+        catch (FormatException)
+        {
+            await ReadTextFileAsync(url, fileSystem, textModel);
+            return;
+        }
+
+        AddLines(textModel, lines);
+    }
+
+    /// <summary>The summary for a text file that is known by its name (a bibliography, a key file, a mail header block, an SBOM).</summary>
+    private static Func<string, IReadOnlyList<string>>? TextSummarizerFor(string fileName)
+    {
+        if (SbomSummary.Applies(fileName))
+        {
+            return SbomSummary.Summarize;
+        }
+
+        if (SshKeySummary.Applies(fileName))
+        {
+            return SshKeySummary.Summarize;
+        }
+
+        if (MailHeaderSummary.Applies(fileName))
+        {
+            return MailHeaderSummary.Summarize;
+        }
+
+        return BibTexSummary.Applies(fileName) ? BibTexSummary.Summarize : null;
+    }
+
+    /// <summary>
+    /// Reads a text file, then puts its summary above the text. The text is shown unchanged when the summary does not
+    /// accept it, so a file that only looks like one of these formats is still shown in full.
+    /// </summary>
+    private static async Task ReadTextWithSummaryAsync(
+        Url url,
+        IFileSystem fileSystem,
+        ITextModel textModel,
+        Func<string, IReadOnlyList<string>> summarize)
+    {
+        await ReadTextFileAsync(url, fileSystem, textModel);
+        IReadOnlyList<string> summary;
+        try
+        {
+            summary = summarize(string.Join("\n", textModel.Lines));
+        }
+        catch (FormatException)
+        {
+            return;
+        }
+
+        List<string> text = textModel.Lines.ToList();
+        textModel.Lines.Clear();
+        AddLines(textModel, summary);
+        textModel.Lines.Add(string.Empty);
+        AddLines(textModel, text);
     }
 
     private static void AddFontLines(FontInfo info, ITextModel textModel)

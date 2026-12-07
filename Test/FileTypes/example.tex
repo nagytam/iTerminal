@@ -1,4 +1,46 @@
-\documentclass{article}
+% iTerminal example: a short LaTeX article with sections, a theorem, displayed maths and a citation.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+
+\title{Sums of Squares}
+\author{iTerminal}
+\date{\today}
+
 \begin{document}
-iTerminal example in \LaTeX.
+\maketitle
+
+\section{The identity}
+\label{sec:identity}
+
+For every natural number $n$ the sum of the first $n$ squares is
+\begin{equation}
+  \sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}.
+  \label{eq:squares}
+\end{equation}
+The identity is proved by induction in Section~\ref{sec:proof}; see also~\cite{knuth1997}.
+
+\section{Proof}
+\label{sec:proof}
+
+\begin{proof}
+The case $n = 1$ holds, since $1 = \frac{1 \cdot 2 \cdot 3}{6}$. Assume \eqref{eq:squares} for $n$. Then
+\[
+  \sum_{k=1}^{n+1} k^2 = \frac{n(n+1)(2n+1)}{6} + (n+1)^2
+  = \frac{(n+1)(n+2)(2n+3)}{6}.
+\]
+\end{proof}
+
+\subsection{Values}
+
+\begin{itemize}
+  \item $n = 10$ gives $385$.
+  \item $\sqrt{2} \approx 1.41421$ is irrational, so it is not in this table.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{knuth1997}
+  Donald E. Knuth. \emph{The Art of Computer Programming}, Volume 1. Addison-Wesley, 1997.
+\end{thebibliography}
+
 \end{document}

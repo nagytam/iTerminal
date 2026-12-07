@@ -31,6 +31,9 @@ public sealed class DocumentTextExtractorFactory
             new BinaryOfficeTextExtractor(),
             new PdfTextExtractor(),
             new ImageTextExtractor(ocrEngine),
+            new NotebookTextExtractor(),
+            new NumPyTextExtractor(),
+            new MatlabTextExtractor(),
         ])
     {
     }

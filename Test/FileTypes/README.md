@@ -39,6 +39,9 @@ What is here:
 - **Proofs:** lean, a Lean 4 file (the core library only, no Mathlib) that defines the sum of the first n odd numbers and
   proves by induction that it is n squared, with a checked example for n = 10. F3 colours it with the Lean highlighting.
 - **Playlists:** m3u, m3u8.
+- **Notebooks and arrays:** ipynb (a Jupyter notebook: a markdown cell, two code cells with output, an error with colour codes, and a raw cell; F3 shows it as JSON, and the document index reads its cells and outputs), npy (a 3 x 4 float64 array written by NumPy) and npz (a compressed archive with `weights`, a float32 2 x 3 array, and `labels`, an int64 vector of five).
+- **MATLAB:** mat (a level 5 MAT-file, zlib-compressed, written by SciPy: a 3 x 3 double matrix, the char string `iTerminal`, an int32 scalar and a 1 x 2 cell array). The document index lists the variables; MATLAB 7.3 files, which are HDF5, are read by the HDF5 viewer.
+- **Mathematics and logic:** tex (a LaTeX article with sections, equations, a proof, a list and a bibliography), bib (a BibTeX file with a book, an article, an inproceedings entry and a misc entry, with a `@string` macro), mtx (a Matrix Market coordinate file written by SciPy: a 4 x 4 sparse matrix with six entries), wl (a Wolfram Language package with a public function, a private helper and a check) and nb (a Mathematica notebook with a title, a text cell, two input cells and an output cell). The `.nb` and `.wl` files were written by hand and were not opened in Mathematica, so they are examples of the syntax, not of a file that Mathematica saved.
 - **Checksums and signatures:** `example.zip.md5`, `.sha1`, `.sha256`, and detached signatures of `example.txt`
   (`.asc`, `.sig`, `.gpg`, `.sign`). The signing key was temporary, so the signatures cannot be verified by a keyring.
 
@@ -52,3 +55,24 @@ Not included (the viewer lists these, but no example could be produced without f
   aa, aa3, aax, acm, aea, afc, apc, avr, mca, dss, lc3, msbc, tco, rco, g728, g729, ivr, laf, wa, genh, brstm, bfstm,
   bcstm, hca, binka, bonk, xvag, wsd, xmd, vqf, vql, vqe, rka, mtaf.
 - **msg:** written (see above). **cab:** no CAB writer was available.
+
+Network, security, software-bill, key, mail, R, Julia, Gnuplot and event-log examples (all synthetic; the names and
+addresses are documentation values, such as `example.test`, `192.0.2.0/24` and `example.org`):
+
+- **example.pcap, example.pcapng:** the same 13 packets (ARP, DNS, TCP, ICMP and IPv6 UDP) written in the libpcap and
+  pcapng layouts. The pcapng file carries an interface block, an interface statistics block and a packet comment.
+- **example.crl, example.csr, example.p7b, example.p7s, example.p7m, example.p12:** a revocation list with one revoked
+  serial (reason keyCompromise), a PKCS #10 request with DNS and IP names, a PKCS #7 certificate bundle, a detached
+  signed message, an enveloped message and a PKCS #12 archive holding certificates only. They were made with `openssl`
+  from a throwaway example CA. Its private keys are not in the repository, and the PKCS #12 file has no key bag.
+- **example.cdx.json, example.spdx.json, example.spdx:** a CycloneDX 1.5 document, an SPDX 2.3 JSON document and the
+  same SPDX document in tag-value form.
+- **example.pub** (Ed25519) and **example-rsa.pub** (RSA, 2048 bits): OpenSSH public keys with comments. No private key is
+  committed; the private key summary is tested with a synthetic unencrypted key built in the test.
+- **example.sshconfig, example.headers, example.gp, example.jl:** an OpenSSH client configuration, a mail header block
+  (three hops, SPF, DKIM and DMARC results, an RFC 2047 encoded subject and a Reply-To domain that differs from the
+  sender), a Gnuplot script and a Julia file.
+- **example.rds, example.rdata:** R serializations in XDR form, gzip-compressed. The headers record R 4.3.2 as the writer.
+  The objects are not decoded.
+- **example.evtx:** one chunk of 175 records from the Microsoft-Windows-Time-Service channel. The computer name in the
+  records was replaced with `EXAMPLE`, so the chunk checksums no longer match; the summary does not verify them.

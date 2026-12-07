@@ -1,0 +1,27 @@
+Return-Path: <bounce@mail.example.org>
+Received: from mx2.example.net (mx2.example.net [192.0.2.44])
+	by mx.example.test (Postfix) with ESMTPS id 4f3Kq20Lr1z9
+	for <reader@example.test>; Wed, 07 Jan 2026 10:00:12 +0000 (UTC)
+Received: from smtp.example.org (smtp.example.org [198.51.100.21])
+	by mx2.example.net (Postfix) with ESMTP id 3Bq9t11Vx7z8
+	for <reader@example.test>; Wed, 07 Jan 2026 09:59:58 +0000 (UTC)
+Received: from laptop (unknown [203.0.113.5])
+	by smtp.example.org (Postfix) with ESMTPSA id 2Zk8w40Lm2y1
+	for <reader@example.test>; Wed, 07 Jan 2026 09:59:55 +0000 (UTC)
+Authentication-Results: mx.example.test;
+	spf=pass smtp.mailfrom=mail.example.org;
+	dkim=pass header.d=example.org header.s=2026a;
+	dmarc=fail (p=quarantine) header.from=example.org
+Received-SPF: pass (mx.example.test: domain of bounce@mail.example.org designates 198.51.100.21 as permitted sender)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org; s=2026a;
+ h=from:to:subject:date:message-id; bh=2jUSh7dhF8QmJk1kSqf3lXo0d0xVb5mD1o3hH0uZqQk=;
+ b=MEUCIQDexample0signature0value0not0verified0by0this0example=
+From: "Example Newsletter" <news@example.org>
+Reply-To: support@example.net
+To: reader@example.test
+Subject: =?UTF-8?Q?Your_January_report?=
+Date: Wed, 07 Jan 2026 09:59:50 +0000
+Message-ID: <20260107095950.1234.5678@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+X-Mailer: ExampleMailer 4.2

@@ -1,0 +1,9 @@
+%%MatrixMarket matrix coordinate real general
+%iTerminal example: a 4 x 4 sparse matrix in coordinate form
+4 4 6
+1 1 4
+2 1 -1
+1 2 -1
+3 3 4
+2 4 -1
+4 4 4

@@ -28,6 +28,8 @@ public sealed class PlainTextExtractor : IDocumentTextExtractor
         ".ini", ".cfg", ".conf", ".toml", ".sql", ".tex", ".srt", ".vtt",
         ".cs", ".fs", ".vb", ".c", ".h", ".cpp", ".hpp", ".java", ".kt", ".go", ".rs", ".rb", ".php",
         ".py", ".js", ".ts", ".jsx", ".tsx", ".sh", ".bash", ".ps1", ".psm1", ".bat", ".cmd", ".lean",
+        ".sty", ".cls", ".bib", ".mtx", ".wl", ".wls", ".nb",
+        ".jl", ".gp", ".gnu", ".gnuplot", ".plt", ".sshconfig", ".pub", ".ppk", ".headers", ".mailheader", ".spdx",
     ];
 
     public DocumentTextResult Extract(string path, CancellationToken cancellationToken = default)
