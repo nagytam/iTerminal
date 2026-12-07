@@ -13666,10 +13666,10 @@
     <value>A videó oldalának megnyitása a böngészőben</value>
   </data>
   <data name="YouTube.HintPlay" xml:space="preserve">
-    <value>A kurzor alatti videó lejátszása</value>
+    <value>A kurzor alatti videó hangjának lejátszása</value>
   </data>
   <data name="YouTube.HintSearchOrPlay" xml:space="preserve">
-    <value>Keresés, vagy a kurzor alatti videó lejátszása</value>
+    <value>Keresés, vagy a kurzor alatti videó hangjának lejátszása</value>
   </data>
   <data name="YouTube.Missing" xml:space="preserve">
     <value>A YouTube-hoz yt-dlp kell. Az Eszközök &gt; Futtatási függőségek telepíti.</value>

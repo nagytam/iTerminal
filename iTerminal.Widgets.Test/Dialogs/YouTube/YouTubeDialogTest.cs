@@ -1,10 +1,10 @@
-using iTerminal.Presentation.Dialogs.Video;
 using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Application.Services.Music;
+using iTerminal.Domain.Data.Music;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Widgets.Dialogs.YouTube;
 using iTerminal.Widgets.Services.YouTube;
-using iConsole.Media.Video;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
@@ -50,25 +50,16 @@ public class YouTubeDialogTest
         }
     }
 
-    private sealed record Harness(YouTubeDialog Dialog, FakeYouTube Service, Mock<IFileLauncher> Launcher, List<VideoFileViewerDialog> Shown, VideoFileViewerDialog Player);
+    private sealed record Harness(YouTubeDialog Dialog, FakeYouTube Service, Mock<IFileLauncher> Launcher, Mock<IMusicPlayerService> Player);
 
     private static Harness Create(FakeYouTube? service = null)
     {
         service ??= new FakeYouTube();
         Mock<IFileLauncher> launcher = new();
         launcher.Setup(l => l.OpenUrlAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(LaunchOutcome.Success);
-        Mock<IVideoDecoderFactory> decoders = new();
-        VideoFileViewerDialog player = new(decoders.Object, TestTheme());
-        YouTubeDialog dialog = new(service, launcher.Object, player, Mock.Of<IBeepService>(), new DateTimeProviderService(), TestTheme());
-
-        // The running app shows the viewer as a dialog; here the hand-off is recorded and the viewer is not opened.
-        List<VideoFileViewerDialog> shown = [];
-        dialog.ShowPlayer = viewer =>
-        {
-            shown.Add(viewer);
-            return Task.CompletedTask;
-        };
-        return new Harness(dialog, service, launcher, shown, player);
+        Mock<IMusicPlayerService> player = new();
+        YouTubeDialog dialog = new(service, launcher.Object, player.Object, Mock.Of<IBeepService>(), new DateTimeProviderService(), TestTheme());
+        return new Harness(dialog, service, launcher, player);
     }
 
     /// <summary>Lets the request in flight finish and applies what it left, as the idle pass does in the running app.</summary>
@@ -131,7 +122,7 @@ public class YouTubeDialogTest
     }
 
     [TestMethod]
-    public async Task EnterOnAVideoResolvesItsStreamAndHandsItToTheViewer()
+    public async Task EnterOnAVideoPlaysItsSoundThroughTheMusicPlayerAndNoPicture()
     {
         Harness h = Create();
         await ShowAsync(h.Dialog);
@@ -142,10 +133,9 @@ public class YouTubeDialogTest
         await Task.Yield();
 
         Assert.AreEqual("abcdefghijk", h.Service.Resolved.Single());
-        VideoFileViewerDialog viewer = h.Shown.Single();
-        Assert.AreSame(h.Player, viewer);
-        Assert.AreEqual("https://example.test/stream.mp4", viewer.FilePath, "the viewer decodes the stream address, as it decodes a file");
-        Assert.AreEqual("Tulips in spring", viewer.DisplayName);
+        h.Player.Verify(p => p.ReplacePlaylist(It.Is<IEnumerable<MusicTrack>>(tracks =>
+            tracks.Single().Path == "https://example.test/stream.mp4" && tracks.Single().Title == "Tulips in spring")), Times.Once);
+        h.Player.Verify(p => p.PlayIndex(0), Times.Once);
         Assert.AreEqual("Playing Tulips in spring.", h.Dialog.Status);
     }
 
@@ -173,7 +163,7 @@ public class YouTubeDialogTest
         await SettleAsync(h.Dialog);
 
         Assert.AreEqual("The video could not be played: Video unavailable", h.Dialog.Status);
-        Assert.AreEqual(0, h.Shown.Count);
+        h.Player.Verify(p => p.PlayIndex(It.IsAny<int>()), Times.Never);
     }
 
     [TestMethod]

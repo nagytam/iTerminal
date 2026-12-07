@@ -20,10 +20,10 @@ public sealed class YtDlpYouTubeService : IYouTubeService
     internal const string Executable = "yt-dlp";
 
     /// <summary>
-    /// A single file that already has both picture and sound, at most 720 lines tall. Asking for separate streams would need
-    /// ffmpeg to merge them; a combined one plays with the viewer as it is.
+    /// The sound of the video and nothing else: the best audio-only stream it has. No picture is asked for, so the player
+    /// only ever gets an audio stream, and yt-dlp reports an error for a video that has none.
     /// </summary>
-    internal const string PlaybackFormat = "b[height<=720]/b";
+    internal const string PlaybackFormat = "bestaudio";
 
     internal const int MaximumResults = 50;
 
