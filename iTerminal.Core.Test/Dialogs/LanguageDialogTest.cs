@@ -60,6 +60,41 @@ public class LanguageDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task SpaceAppliesTheLanguageUnderTheCursorLikeEnter()
+    {
+        var localizer = CreateLocalizer(new SettingsService());
+        var dialog = new LanguageDialog(localizer, TestTheme());
+        await ShowAsync(dialog);
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Spacebar, ' '));
+
+        Assert.AreEqual("de", localizer.LanguageCode);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AClickOnALanguageMovesTheCursorButDoesNotChangeTheLanguage()
+    {
+        var localizer = CreateLocalizer(new SettingsService());
+        var dialog = new LanguageDialog(localizer, TestTheme());
+        var root = await ShowAsync(dialog);
+
+        // The list starts two columns and one row inside the dialog; row 1 is the second language, German.
+        var click = new iConsole.Data.MouseEvent
+        {
+            Position = new iConsole.Data.Position(dialog.AbsolutePosition.X + 4, dialog.AbsolutePosition.Y + 2),
+            LeftClicked = true,
+        };
+        await dialog.HandleMouseEventAsync(click);
+
+        Assert.AreEqual("en", localizer.LanguageCode, "a stray click must not change the language of the whole interface");
+        Assert.AreEqual("de", dialog.Selected.Code);
+        Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog), "the dialog stays open after a click");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheCursorStartsOnTheLanguageInUseAndTheDialogSpeaksIt()
     {
         var localizer = CreateLocalizer(new SettingsService());

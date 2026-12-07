@@ -6052,6 +6052,9 @@
   <data name="Field.RecursivelyDeleteFolder" xml:space="preserve">
     <value>Supprimer le dossier récursivement</value>
   </data>
+  <data name="Field.RegularExpression" xml:space="preserve">
+    <value>Expression régulière</value>
+  </data>
   <data name="Field.RelativeTarget" xml:space="preserve">
     <value>Cible relative (la paire peut être déplacée ensemble)</value>
   </data>
@@ -8686,6 +8689,9 @@
   </data>
   <data name="Msg.IndexedTracks" xml:space="preserve">
     <value>{0} pistes indexées depuis {1}.</value>
+  </data>
+  <data name="Msg.InvalidRegex" xml:space="preserve">
+    <value>Ce n’est pas une expression régulière valide.</value>
   </data>
   <data name="Msg.LabelsMultiple" xml:space="preserve">
     <value>{0} éléments. Laissez (keep) et les tags vides pour ne modifier que ce que vous saisissez.</value>

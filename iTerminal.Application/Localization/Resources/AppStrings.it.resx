@@ -6052,6 +6052,9 @@
   <data name="Field.RecursivelyDeleteFolder" xml:space="preserve">
     <value>Elimina la cartella ricorsivamente</value>
   </data>
+  <data name="Field.RegularExpression" xml:space="preserve">
+    <value>Espressione regolare</value>
+  </data>
   <data name="Field.RelativeTarget" xml:space="preserve">
     <value>Destinazione relativa (la coppia può essere spostata insieme)</value>
   </data>
@@ -8686,6 +8689,9 @@
   </data>
   <data name="Msg.IndexedTracks" xml:space="preserve">
     <value>Indicizzati {0} brani da {1}.</value>
+  </data>
+  <data name="Msg.InvalidRegex" xml:space="preserve">
+    <value>Non è un’espressione regolare valida.</value>
   </data>
   <data name="Msg.LabelsMultiple" xml:space="preserve">
     <value>{0} elementi. Lascia (keep) e i tag vuoti per cambiare solo ciò che digiti.</value>

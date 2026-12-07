@@ -12,8 +12,9 @@ namespace iTerminal.Presentation.Dialogs;
 
 /// <summary>
 /// Ctrl+Shift+F3: the language of the interface. Each language is listed by its own name (Deutsch, Français, ...)
-/// so it can be found whatever language is on screen now. ↑/↓ move, Enter or a click applies and closes; the choice
-/// is made at once and saved by the localizer, so the next run starts in it.
+/// so it can be found whatever language is on screen now. ↑/↓ move, Enter or Space applies and closes; a click only
+/// moves the cursor, so a stray click cannot change the language of the whole interface. The choice is made at once and
+/// saved by the localizer, so the next run starts in it.
 /// </summary>
 public class LanguageDialog : Dialog
 {
@@ -77,7 +78,7 @@ public class LanguageDialog : Dialog
     {
         yield return ("Up/Down", UiText.Get("DialogHint.ChooseLanguage", "Choose a language"));
         yield return ("Home/End", UiText.Get("DialogHint.JumpFirstLastLanguage", "Jump to the first or last language"));
-        yield return ("Enter", UiText.Get("DialogHint.UseChosenLanguage", "Use the chosen language"));
+        yield return ("Enter/Space", UiText.Get("DialogHint.UseChosenLanguage", "Use the chosen language"));
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -103,6 +104,7 @@ public class LanguageDialog : Dialog
                     UpdateLines();
                     return true;
                 case ConsoleKey.Enter:
+                case ConsoleKey.Spacebar:
                     Apply();
                     return true;
             }
@@ -128,7 +130,7 @@ public class LanguageDialog : Dialog
             if (row >= 0 && row < Languages.Count)
             {
                 _cursor = row;
-                Apply();
+                UpdateLines();
                 return true;
             }
         }

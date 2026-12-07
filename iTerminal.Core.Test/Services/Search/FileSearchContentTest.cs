@@ -57,6 +57,25 @@ public class FileSearchContentTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void ARegularExpressionMatchesTheFirstLineThatFitsIt()
+    {
+        var path = Write("alpha\nroom 42 and more\n99 bottles\n");
+
+        var match = FileSearch.FindInFile(path, FileSearch.LineMatcher.For(@"\d{2}", isRegex: true), CancellationToken.None);
+
+        Assert.IsNotNull(match);
+        Assert.AreEqual(2, match.Value.LineNumber);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void AnInvalidRegularExpressionDoesNotParse()
+    {
+        Assert.Throws<ArgumentException>(() => FileSearch.LineMatcher.For("(unclosed", isRegex: true));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void CrLfAndLoneCarriageReturnsCountAsOneLineEachAcrossReads()
     {
         var text = new StringBuilder();
