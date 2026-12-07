@@ -91,6 +91,7 @@ public class TravelDialogTest
     public async Task F6SearchesAPlaceAndListsTheStopsNearItsFirstMatch()
     {
         Harness harness = Create();
+        harness.Travel.Setup(service => service.FindStopsAsync("Zurich", It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
         harness.Dialog.QueryBox.Text = "Zurich";
@@ -99,6 +100,42 @@ public class TravelDialogTest
         harness.Dialog.ApplyPendingForTest();
 
         Assert.AreEqual(2, harness.Dialog.Stops.ListModel.ListItems.Count);
+        harness.Forecasts.Verify(service => service.SearchAsync("Zurich", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EnterInThePlaceModeFindsStopsByNameBeforeGeocodingThePlace()
+    {
+        Harness harness = Create();
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        harness.Dialog.QueryBox.Text = "bahn";
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+        await harness.Dialog.RequestTask;
+        harness.Dialog.ApplyPendingForTest();
+
+        Assert.AreEqual(1, harness.Dialog.Stops.ListModel.ListItems.Count);
+        StringAssert.Contains(harness.Dialog.LeftTitle, "bahn");
+        harness.Travel.Verify(service => service.FindStopsAsync("bahn", TravelDialog.StopLimit, It.IsAny<CancellationToken>()), Times.Once);
+        harness.Forecasts.Verify(service => service.SearchAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EnterInThePlaceModeFallsBackToThePlaceWhenNoStopIsNamedSo()
+    {
+        Harness harness = Create();
+        harness.Travel.Setup(service => service.FindStopsAsync("Zurich", It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F6));
+        harness.Dialog.QueryBox.Text = "Zurich";
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+        await harness.Dialog.RequestTask;
+        harness.Dialog.ApplyPendingForTest();
+
+        Assert.AreEqual(2, harness.Dialog.Stops.ListModel.ListItems.Count);
+        StringAssert.Contains(harness.Dialog.LeftTitle, "Zürich");
         harness.Forecasts.Verify(service => service.SearchAsync("Zurich", It.IsAny<CancellationToken>()), Times.Once);
     }
 

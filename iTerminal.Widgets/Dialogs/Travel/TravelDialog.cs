@@ -14,7 +14,8 @@ namespace iTerminal.Widgets.Dialogs.Travel;
 
 /// <summary>
 /// Tools > Timetables: the next departures from a stop, found three ways. F5 takes the stops near the home place (the one
-/// Weather keeps); F6 searches a place and takes the stops near its first match; F7 searches a stop by name. Enter on a stop
+/// Weather keeps); F6 searches a place and takes the stops near its first match; F7 searches a stop by name. Enter on the
+/// query box finds stops by name first and falls back to the place search (F6) when no stop is named so. Enter on a stop
 /// on the left shows its departures on the right. F8 downloads and imports the configured timetables. Above the panes, the
 /// Sources list shows every timetable catalog in effect, marked downloaded or available.
 ///
@@ -340,12 +341,23 @@ public class TravelDialog : SplitPaneDialog
             async token => StopsOutcome(await _travel.NearbyStopsAsync(home.Latitude, home.Longitude, StopLimit, token), title, none));
     }
 
+    /// <summary>
+    /// Enter in Place mode: the stops whose name contains the text, when there are any; otherwise the stops near the first
+    /// match of the text as a place. The place is geocoded only when no stop is named that way, so a stop name never lands
+    /// on a town of the same name abroad.
+    /// </summary>
     private void StartPlaceSearch(string place)
     {
         RunLookup(
             string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.Searching", "Looking up {0}…"), place),
             async token =>
             {
+                IReadOnlyList<TravelStop> named = await _travel.FindStopsAsync(place, StopLimit, token);
+                if (named.Count > 0)
+                {
+                    return StopsOutcome(named, string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.StopsNamed", "Stops named \"{0}\""), place), string.Empty);
+                }
+
                 IReadOnlyList<PlaceHit> hits = await _forecasts.SearchAsync(place, token);
                 if (hits.Count == 0)
                 {
