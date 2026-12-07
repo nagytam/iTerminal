@@ -956,3 +956,37 @@ No built status changed. Searching on the terms of older items found two results
 Re-checked and still missing: item 2 (`2004h`, `BracketedPaste`, `PasteEvent`), item 124 (`PropertyGrid`, `PropertySheet`, `KeyValueEditor`), item 131 (`HitZone`, `HitRegion`, `class Zone`), item 141 (`UndoStack`; `undo` in `TextBox` only in comments), item 156 (`Tag` or `UserData` on `Control`), item 161 (`SetConsoleOutputCP`, `SetConsoleCP`; `OutputEncoding` only in PowerShell scripts for child processes), item 162 (`ITERMINAL_ASCII`, `AsciiBorder`, `UseAscii`) and item 163 (`terminfo`, `TERMINFO`). Item 130 is confirmed built (`iConsole/Controls/PasswordBox.cs`).
 
 Item 100 (page stack) is not changed, but a note: `Tab` shows one of several pages and `Screen` holds screens, so the item may be partly met. Whether a page can be reached by key and whether the other pages stay attached was not read.
+
+#### Survey 12: Genie, Mint, Cangjie, Jakt, Elvish, Agda, Lobster, Koka, kdb+, Ecstasy, ABAP and Nix
+
+Survey 12, dated 2026-12-07: no library in a language that no survey covers was found with a terminal widget set, so no library was surveyed from an uncovered language. The brief named no libraries, so the scope was the languages no survey covers. Nine searches (Cangjie, Jakt, Elvish, Genie, Mint, Nix, Agda and Idris, Lobster, Koka and Carbon, and kdb+, Ecstasy and ABAP) found one curses binding in an uncovered language (Genie) and one web component library for an uncovered language (Mint). Five libraries were fetched, but their languages are covered, so they are listed under "Considered and skipped (Survey 12)" and not surveyed. The basis is the docs and README of each library fetched on 2026-12-07 where one was read, and search results otherwise; neither is run-time behaviour. "Not found" means a grep of `iConsole/` and `iTerminal.Core/` (`--include=*.cs`) on a detached checkout of `main` at commit `839b5bf3`. No new item was found, so the highest item stays 163. The status re-checks below are the changes of this run.
+
+No new item. The candidates below were read or searched and none adds a feature the document does not already list.
+
+Considered and skipped (Survey 12):
+
+- Genie (a sibling of Vala): the only terminal result is a curses binding with a sample program, and no widget set. The Genie and Vala samples use the curses binding directly. The GNOME wiki pages are retired. Read from search results only, so not fetched. Source: [Genie curses sample](https://docs.vala.dev/genie/sample-code/curses-sample.html).
+- Mint (the `mint-lang` language): `mint-ui` is a web component library, not a console library. Read from a search snippet only. Source: [mint-ui](https://github.com/mint-lang/mint-ui). Mint Tea, which the snippet also names, is an OCaml library and OCaml is covered.
+- Cangjie, Jakt, Agda, Lobster, Koka, Carbon, Ecstasy, kdb+ (q) and ABAP: searched once each, no terminal widget library found; the results were libraries in covered languages.
+- Elvish (a shell written in Go): the only widget-like code is the editor package of an old Elvish fork, in Go, which is covered. No separate widget library. Source: [Elvish editor package](https://pkg.go.dev/github.com/muesli/elvish/edit).
+- Nix as a language: no Haskell-free widget library was found. `brick` and `terminal-top` are Haskell (covered), and the Nix flake results are Rust projects (covered). Source: [terminal-top](https://discourse.haskell.org/t/terminal-top-a-brick-tui-where-every-panel-is-a-nix-file/13970).
+- Read in this run, in covered languages, so not surveyed under this brief: kraken-tui (Rust core with a TypeScript host, Apache-2.0, version 0.1.0 with no release date; [repository](https://github.com/openkraken-ai/kraken-tui)); SamualLB/tui (Crystal, MIT, no release date, the README widget list is still a TODO; [repository](https://www.github.com/SamualLB/tui)); weew (TypeScript, no licence stated, 36 commits and no release; [repository](https://github.com/dgellow/weew)); lomnom/Terminal (Python, `*nix` only, no licence or release shown; [repository](https://github.com/lomnom/Terminal)); termmanip (C or C++ inferred from the build files, MIT, no release and no widget list; [repository](https://github.com/8086ware/termmanip)).
+- Seen in search results only, in covered languages, not read: CPPurses and TermOx (C++), SwiftCursesKit (Swift), Lokutui (Python), lambox (Haskell), tatui (Nim), SLY and tuitty-rs (Rust), go-ncurses (Go), Cursive (Rust), term_ui (Elixir), etui (Gleam), and elmphant/tui (PHP).
+
+Already covered (Survey 12 candidates):
+
+- kraken-tui's `DiffView` is item 133 (a diff view is not in `iConsole`; `FileDiffDialog` has a nested `DiffView`).
+- kraken-tui's flexbox layout is items 9, 65 and 66, built as `StackPanel`, `GridPanel`, `DockPanel` and `SizeRule`.
+- kraken-tui's command palette, tabs and split pane are built (Survey 1: command palette, tabs and split view).
+
+#### Suggested order for Survey 12
+
+No new items, so there is nothing to rank.
+
+#### Status after the pull of 2026-12-07
+
+Searched again on a detached checkout of `main` at commit `839b5bf3`. The items below changed since the 2026-12-02 pull; the others were searched and have not changed.
+
+- Item 132 (reorderable list): the playing-queue move is on `main`, not only on the feature branch. `MoveInMusicPlaylistCommand` (`iTerminal.Core/Commands/Music/MoveInMusicPlaylistCommand.cs`) came in with commit `59bb1662` on 2026-11-30. Status stays Partly, because `ListBox<T>` and `VirtualListBox<T>` still have no reorder.
+- Item 133 (reusable diff view): Partly, as recorded. The diff drawing is a private nested class `DiffView` in `iTerminal.Core/Dialogs/FileDiffDialog.cs` (line 528), so it is still outside `iConsole`.
+- Item 136 (find in a log view): built, confirmed by the 2026-12-02 pull.

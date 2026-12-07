@@ -1175,3 +1175,84 @@ These are the new items only, ranked by value to iTerminal.
 - Items 14, 21, 3, 8 and 24 were re-checked by a term search and still match: `trivy` and `grype` (not found), `landlock`, `no_new_privs` and `prctl` (not found), `MLDsa` (not found), `sigma` (not found), `FS_IOC` and `fs-verity` (not found).
 
 Totals after this survey: 82 items. Partly: 18 (16 from survey 10, plus items 80 and 81). Built: 2 (items 20 and 22). Missing: 62, of which items 74 to 79 and 82 are new.
+
+### Survey 12: Linux file capabilities, the CSAF advisory format, the OpenSSF Scorecard report and the Microsoft Defender exclusion list
+
+Surveyed on 2026-12-07 on a detached checkout of `main` at commit `839b5bf3` (the worktree `iTerminal-research-main`). Topics: file capabilities on Linux, the CSAF advisory format (version 2.1), the OpenSSF Scorecard report and the Microsoft Defender exclusion list. Items 74 and 75 of the earlier surveys already cover the PKCS #10 request and the age header, so they are not repeated here. The basis is official documentation (the RFC text, the C2SP age page, the Linux man-pages page, the OASIS CSAF document, the Scorecard repository and release page, and the Microsoft Learn exclusions page), not run-time behaviour. "Not found" means a case-insensitive grep of `iConsole/`, `iTerminal.Core/`, `iConsole.Formats/` and `iTerminal.Security/` (`*.cs`) at commit `839b5bf3`. The two format and security folders were added to the scope because the readers moved there in commit `84415ff3` (survey 5).
+
+**Linux**
+
+83. **Linux file capabilities status (`security.capability`), read-only.**
+    - Missing: nothing reads the file capability sets of an executable, so a file that carries capabilities looks like any other file in Properties.
+    - Fits: a row in `PropertiesDialog` (Ctrl+F12, as item 24 proposes), read with `getxattr` on the name `security.capability` through the libc import that `StreamAttributeService` already uses (`iTerminal.Core/Services/Streams/StreamAttributeService.cs`, the imports near lines 271 and 280), on a background task. The row states the permitted and inheritable sets and the effective bit as facts, or "none". Decoding the stored value needs the kernel's layout, which this survey did not read, so the decoder waits for that check. Writing the attribute is out of scope; the man page says it needs CAP_SETFCAP.
+    - Seen in: capabilities(7), the Linux manual page in man-pages 6.19, whose footer is dated 8 February 2026. It says that file capabilities arrived in Linux 2.6.24, that a file's capability sets live in the extended attribute `security.capability`, that the effective bit is a single flag, and that writing the attribute needs CAP_SETFCAP ([capabilities(7)](https://www.man7.org/linux/man-pages/man7/capabilities.7.html)).
+    - Size: not estimated in the survey. Effort note: a read-only Linux row through a libc call the app already makes.
+    - Not found: `getcap`, `setcap`, `security.capability`, `CAP_SETFCAP`, `libcap`, `cap_get_file`, `file capabilit`, in `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.Security/`. Hits that are not this feature: `GetCapabilitiesAsync` and `SigningCapabilities` belong to the signing services, and `getxattr` is the stream service's import, the route this item would reuse.
+    - Unverified: whether a process without root can read `security.capability` on common file systems; the layout of the stored value; the licence of the man page.
+
+**Advisories**
+
+84. **CSAF advisory reader (JSON, CSAF format).**
+    - Missing: nothing reads a CSAF document, so a vendor advisory cannot be shown with its products and their status.
+    - Fits: a JSON reader in `iConsole.Formats`, beside the SARIF reader (item 25) and the OpenVEX reader (item 26). It shows the publisher and the tracking status of the document, and for each vulnerability its CVE identifier and the product statuses with the product names. The output names the publisher as the source of each statement and never states iTerminal's own finding (security-tools section 5, rule 9). A first step would read only the VEX profile of one file.
+    - Seen in: the OASIS Common Security Advisory Framework Version 2.1, Committee Specification 01, dated 9 November 2026. The fetched page says that it supersedes CSAF 2.0, and it lists the document properties, the product tree, the vulnerabilities, nine profiles (VEX among them) and the test rules. It carries a copyright line for OASIS Open 2026 under the non-assertion mode, which allows copying without change and forbids modification ([CSAF 2.1](https://docs.oasis-open.org/csaf/csaf/v2.1/csaf-v2.1.html)). CSAF 2.0 is an OASIS Standard, dated 18 November 2022, according to a search result ([OASIS news](https://www.oasis-open.org/?p=9299)).
+    - Size: not estimated in the survey. Effort note: a large format, so the first step is the VEX profile of a single file.
+    - Not found: `csaf`, `ProductTree`, `\bvex\b`, `cvrf`, `\bcve\b`. None matched in the four folders.
+    - Unverified: the stage of the document. A search summary gave Committee Specification Draft 02, dated 25 February 2026, which conflicts with the fetched page; the OASIS CSAF technical committee page should be checked before a reader is built. The date of CSAF 2.0 comes from a search result only.
+
+**Supply chain**
+
+85. **OpenSSF Scorecard report reader.**
+    - Missing: nothing reads a Scorecard report or runs Scorecard, so a repository's published practice checks (such as branch protection) cannot be seen from the app.
+    - Fits: first, an offline reader of a saved `scorecard` JSON report in `iConsole.Formats`, which needs no network. Second, and only after a consent decision, an opt-in run through `IExternalProcessRunner` with a fixed argument list, started from the git client for the repository's remote. A release binary would follow the GitHub-release pattern in runtime-dependencies.md, checked against the digest GitHub records. A GitHub token comes from the vault, never from a URL or a command line, and the dialog states before the run that the repository name and the token go to GitHub. A score describes the project's practices, shown as a fact about the project and never as a verdict that its code is safe.
+    - Seen in: the Scorecard repository README, Apache-2.0, which describes checks that score a project from 0 to 10, says that scans of GitHub projects need a token to avoid rate limits, lists Docker, a release binary with SLSA provenance, Nix, the AUR and Homebrew as install routes, and gives text and JSON output ([ossf/scorecard](https://github.com/ossf/scorecard)). The latest release is v5.7.0, marked Latest, published 19 November ([release page](https://github.com/ossf/scorecard/releases/latest)).
+    - Size: not estimated in the survey. Effort note: the offline reader is a pure parser; the live run waits on a consent decision and a token in the vault.
+    - Not found: `scorecard`, `ossf`, `openssf`, `branch protection`, `signed-releases`, `token-permissions`. None in `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` or `iTerminal.Security/`.
+    - Unverified: the year of v5.7.0 (the page shows no year); whether a CLI run calls the hosted REST API that the README describes for pre-calculated scores (not checked); how the SLSA provenance of a release is verified (not checked).
+
+**Windows**
+
+86. **Microsoft Defender exclusion status, read-only.**
+    - Missing: nothing reads the exclusion list of Microsoft Defender Antivirus or asks whether one path is excluded, so a folder that Defender skips looks like any other folder.
+    - Fits: a read-only service in `iTerminal.Core/Services/Defender/`, beside `DefenderScanService`, which already finds `MpCmdRun.exe` through `LocateMpCmdRun`. `MpCmdRun.exe -CheckExclusion -Path` answers for one path the user picks, shown as a fact in the Properties row or in the Defender scan dialog. A full list would come from `Get-MpPreference`, which can hide exclusions (see below), so the output says that a path not listed is not the same as a path not excluded. The item changes nothing; a change to the list is a command the user runs (security-tools 3.6).
+    - Seen in: the Microsoft Learn page on custom exclusions, updated 5 December 2026. It lists file and folder, process and contextual exclusions, the cmdlets `Add-MpPreference`, `Set-MpPreference`, `Remove-MpPreference` and `Get-MpPreference`, and the `MpCmdRun.exe -CheckExclusion -Path` check, which needs Microsoft Defender Antivirus 4.18.2111-5.0 (December 2021) or later and exits with 0 for an excluded path and 1 for one not excluded. The page says that the `HideExclusionsFromLocalAdmins` setting keeps exclusions out of `Get-MpPreference` and the Registry Editor, and that a folder exclusion also covers the files inside it ([Configure custom exclusions](https://learn.microsoft.com/en-us/defender-endpoint/configure-exclusions-microsoft-defender-antivirus)).
+    - Size: not estimated in the survey. Effort note: Windows only, and it reuses the locator in `DefenderScanService`.
+    - Not found: `ExclusionPath`, `ExclusionProcess`, `ExclusionExtension`, `MpPreference`, `CheckExclusion`, `TamperProtection`, and `Defender` with `exclusion` on one line. None in the repository's `*.cs` files.
+    - Unverified: whether a standard account can run `MpCmdRun.exe -CheckExclusion` or whether it needs an elevated prompt, which the page uses in its examples (not checked).
+
+#### Status after the pull of 2026-12-07
+
+- Item 30: the "Not found" line `FixedTimeEquals` is out of date. The term now matches `iTerminal.Core/Services/Sharing/FileShareRequestHandler.cs` (line 143, `TokenMatches`), which compares a file-share token in constant time. Status stays Partly: the comparison is not shared as a helper, and the password verifier still relies on AES-GCM authentication.
+- Item 12 (not re-checked on the 2026-11-26 pull): the terms `confusable`, `mixed script`, `UnicodeScript` and `IdnMapping` still match nothing in `iTerminal.Core/`, `iConsole/`, `iConsole.Formats/` or `iTerminal.Security/`, and `iTerminal.Security/FileDisguise.cs` still finds bidi and hidden characters. Status unchanged, Partly.
+- Items 4, 5, 7, 10, 11, 13, 16, 20, 21 and 22: the paths moved, and the status is unchanged. `ShellLinkReader` is in `iConsole.Formats/Services/`, `PdfSignatureReader` in `iConsole.Formats/Pdf/`, `AuthenticationResultsReader` in `iConsole.Formats/Services/`, `CertificateReader` in `iConsole.Formats/Certificates/`, and `SecurityHeaderGrader` and `OpenPgpSignatureReader` in `iTerminal.Security/`. Item 4 still has only the writer (`DotnetSolutionService` and `SbomResult`). Item 21 still has no Landlock term.
+- Item 72 (DMARC): `dmarc` now matches a comment in `iConsole.Formats/Services/AuthenticationResultsReader.cs` (line 7), not a DMARC reader. Status unchanged.
+- Item 2 (scrypt): the plain word matches only the archive code's `IsCrypted`, so the term should be read as `\bscrypt\b`. Not a status change.
+- A term sweep of the "Not found" words of items 1, 2, 3, 6, 14, 15, 16, 17, 21, 23, 24, 25, 26, 28, 29, 31 and 32 over the four folders returned no new hit. Items 8, 9, 19 and 27 were not swept in this pass.
+
+Totals after this survey: 86 items. Partly: 18 (16 from survey 10, plus items 80 and 81). Built: 2 (items 20 and 22). Missing: 66, of which items 83 to 86 are the new ones.
+
+**Suggested order**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. Defender exclusion status (86): read-only, reuses the locator in `DefenderScanService`, and must show the hidden-exclusion limit.
+2. Linux file capabilities (83): a read-only row through a libc route the app already uses, once the stored layout is checked.
+3. Scorecard offline reader (85): a pure parser first; the live run waits on a consent decision and a token in the vault.
+4. CSAF advisory reader (84): a large format; wait until the stage of CSAF 2.1 is confirmed.
+
+**Already covered, or considered and not added**
+
+- Certificate and key tools, including CSR generation and the PKCS #10 reader: security-tools 3.4 and item 76.
+- age interop and the age header: security-tools 3.4 and item 75.
+- Password strength estimate (zxcvbn-style): security-tools 3.4, password generator. Not researched in this survey.
+- Hayabusa and Chainsaw (Sigma-based hunting): item 8. Not researched in this survey.
+- Hadolint (a Dockerfile linter): item 73 covers Dockerfiles. Not researched in this survey.
+- Defender malware scan: security-tools section 2 (Have), `iTerminal.Core/Services/Defender/DefenderScanService.cs`.
+- OpenVEX statements: item 26. CSAF (item 84) is a second format for the same kind of statement.
+- SARIF results: item 25.
+- SELinux and AppArmor status: item 31. Linux file capabilities (item 83) are a different control.
+- Windows application control: item 15.
+- Git commit and tag signatures: item 10. Scorecard (item 85) reads a project's practices, not its commit signatures.
+- Extended attributes and alternate data streams: security-tools section 2 (Have), `iTerminal.Core/Services/Streams/StreamAttributeService.cs`.
+- Sigstore and Rekor: items 38 and 65.
+- DMARC: items 13 and 72.

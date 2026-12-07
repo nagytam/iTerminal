@@ -481,3 +481,69 @@ Re-checked at branch `docs/architecture-review-whole-repository`, commit `4af5bc
 - Item 27 (build configurations): **partly built**. `BuildConfiguration` (Debug, Release), `StudioConfigurationSettingsTabPage` and `StudioSettings.BuildConfigurationKey` exist, and `DotNetWorkload` reads it. Only the two named configurations exist (no custom one); item 29 (batch build) is not found (`BatchBuild`).
 - Items 15 and 16 (per-test discovery, test filter): **partly built**. `DevelopmentStudioDialog.BuildTestTree` and `TestNode` build a test tree from the discovered names (commit 3eaad5bf). Still not found: `TestFilter`, `RerunFailed`, `.trx`; `TestResult` appears only as a folder name to skip in `DevelopmentWorkspaceScanner`.
 - Items 1 to 3, 6, 9, 10, 14, 22, 61, 62, 66, 67, 70, 73, 75: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `RepeatLast`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `DocumentSymbol`, `RunToCursor`, `"threads"`, `stepInTargets` still find nothing in the studio.
+
+#### Survey 7: Visual Studio, Visual Studio Code, Eclipse and PyCharm: hot reload, watch values, package vulnerabilities, search in the solution, key customization
+
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08, and the NuGet audit page ms.date 2025-10-01, updated 2026-07-07); Visual Studio Code from code.visualstudio.com (pages dated 2026-12-02, no product version shown); Eclipse from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-07 at a detached checkout of `main`, commit `839b5bf3`, edited in the working tree (no branch created, no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects), plus `iTerminal.Core/` and `iConsole/` where named, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated; item numbers continue after item 77.
+
+Sources (rows marked unverified come from a search result only):
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| VS | Hot Reload (Edit and Continue): apply edits to the running .NET program with a button or Alt+F10, with or without the debugger on .NET 6 and later, Debug configuration only, a prompt to rebuild when an edit cannot be applied, a Hot Reload output pane | Debugging | https://learn.microsoft.com/en-us/visualstudio/debugger/hot-reload | updated 2026-10-08 | Code edits reach the running process without a restart. Release builds, trimming, ReadyToRun, F# and Attach to Process are not supported. |
+| VS | Watch window: search the Name, Value and Type columns with a depth setting, pin members as favourites, refresh a stale value, side-effect guard, Make Object ID (`$1`), format modifier `ac`, Dynamic View, QuickWatch | Debugging | https://learn.microsoft.com/en-us/visualstudio/debugger/watch-and-quickwatch-windows | updated 2026-10-08 | Several watch lists, expression results that can be refreshed, and object identity that outlives a variable's scope. |
+| VS | NuGet Audit: vulnerability check during restore, warnings NU1901 to NU1904 by severity, `NuGetAuditLevel`, `NuGetAuditMode` (`direct` or `all`), `NuGetAuditSuppress`, `dotnet list package --vulnerable`, `dotnet package update --vulnerable`, `dotnet nuget why` for the path to a transitive package | Packages | https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages | ms.date 2025-10-01, updated 2026-07-07 | Known-vulnerability warnings for direct and transitive packages, and commands to fix or explain them. These are SDK commands, so the studio can run them without Visual Studio. |
+| PyCharm | Find in Files: scopes (modules, directories, open files, recent files), file masks with `*`, `?`, `,` and `!` exclusion, regex, whole word, match case, results in a Find window with preview, previous searches (Alt+Down), Replace in Path (Ctrl+Shift+R), Find Usages | Navigation | https://www.jetbrains.com/help/pycharm/finding-and-replacing-text-in-project.html | 2026.3, page dated 2026-09-29 | Text search over the project with a results list, and a replace over the same scope. |
+| Eclipse | File Search tab: Containing Text, File Name Patterns (`*`, `?`, `!`), case, regex and whole-word options, scope (workspace, working sets, selected resources, enclosing projects) | Navigation | https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/reference/ref-45.htm | no date shown | Search over workspace files. The page does not mention replace; the replace button comes from an older forum answer (unverified). |
+| VS Code | `keybindings.json` and the Keyboard Shortcuts editor: `when` clauses, chords, remove a default with a minus sign, Show Same Keybindings for conflicts, keymap extensions and migration of another editor's shortcuts | Layout and settings | https://code.visualstudio.com/docs/configure/keybindings | 2026-12-02 | User-defined key bindings with context conditions and conflict checks. |
+| Eclipse | Quick Text Search dialog, an alternative to the Search dialog and view | Navigation | https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/gettingStarted/qs-36c.htm | not fetched | Known from a search snippet only: unverified. |
+| VS Code | Dev Containers: a `devcontainer.json` defines the container used as the development environment | Extensions | https://code.visualstudio.com/docs/devcontainers/containers | 2026-12-02 | The development tools and runtime live in a container the IDE attaches to. |
+
+Features considered and skipped: Dev Containers (VS Code; needs a container tool the studio does not drive, and remote drives belong to `iTerminal.Core`), Hot Reload for C++, Razor, CSS and XAML (VS; GUI or web specific), Dynamic View and COM objects (VS; Windows and .NET Framework specific), Ask Copilot and Copilot watch suggestions (VS; covered by `Documentation/research/ai-features-overview.md` and the studio's Copilot chat), keymap extensions from the VS Code Marketplace (the studio has no extension host), QuickWatch (VS; a modal dialog, and the Debug view's watch list covers it), Find Usages by symbol (needs the language server requests of item 23), Eclipse working-set scopes for search (see item 63).
+
+**Debugging**
+
+90. **Hot reload: apply edits to the running .NET program.** Save the edited file and the running process takes the change without a restart, or a rebuild is offered when the edit cannot be applied. Seen in VS (verified: Debug configuration only, no trimming or ReadyToRun, and not for Attach to Process). Not found: `hot reload`, `HotReload`, `dotnet watch`, `MetadataUpdate`, `applyChanges`. Whether netcoredbg applies edits was not checked, and `dotnet watch` as the CLI route is not described by the page read: **unverified**. Partly present: `SaveSource` writes the file and the background build and test starts on a save (`DevelopmentStudioDialog.AutoBuild.cs`), but a running program is not touched. **Fit: medium**, only for the .NET workload.
+91. **Watch list: refresh a stale value, search it, pin members of an object.** Seen in VS (verified). Partly present: `DevelopmentStudioDialog` keeps `_watchExpressions`, `_watchValues` and `_watchRows`, and `DebugSession.EvaluateAsync` evaluates them. Not found: `Pin`, `Favorite`, `Refresh watch`, `WatchSearch`. Missing: a key that re-evaluates one watch, a search over names and values, a pinned member list. Related to items 9 and 10.
+92. **Object ID: keep a reference to an object after its variable is out of scope.** Seen in VS (C# and Visual Basic, verified; the IDE says the ID is a weak reference valid for the session). Not found: `Make Object ID`, `ObjectId`, `$1`. The DAP has no such request that was checked; **Fit: low**.
+
+**Packages**
+
+93. **Report known vulnerabilities in NuGet packages.** The packages with a known advisory, by severity, for direct and transitive references, and an update command for them. Seen in VS (verified). Partly present: `NuGetManagerDialog` lists top-level references with their newest version (`dotnet list package --outdated`, `NuGetCommands.ListArguments`) and updates them (Enter, Shift+U). Not found: `--vulnerable`, `vulnerable`, `NU1901`, `NU1904`, `NuGetAudit`, `NuGetAuditSuppress`. `BuildDiagnosticParser` is not shown to parse the audit warnings; whether they reach the Errors tab was not run. A cheap start: a second list command with `--vulnerable --include-transitive`, shown beside the outdated one. Items 93 and 94 are for the NuGet package manager the studio already has; the Python and Java equivalents (`pip-audit`, Maven and Gradle audits) were not read.
+94. **Show why a transitive package is in the project.** Seen in VS (`dotnet nuget why`, and the Dependencies node of Solution Explorer, verified). Not found: `nuget why`, `--include-transitive`, `Transitive` as a feature (the dialog says transitive packages "are left to their owners": `NuGetManagerDialog`, `INuGetPackageService`). Related to item 64 (dependency view for Maven and Gradle).
+
+**Navigation**
+
+95. **Find in the solution's files, with a results list and a replace.** Search text in the solution or one project, filter by file mask with exclusion, open a hit at its line, and replace over the same hits. Seen in PyCharm (verified), Eclipse (File Search verified; replace unverified). Partly present: `FindFilesDialog` (`iTerminal.Core/Dialogs/Search/`, F7 in the file manager) searches a folder for a name and a Containing text and lists hits, outside the studio. Not found in `iTerminal.DevelopmentStudio*`: `FindFilesDialog`, `FindInFiles`, `SearchText`. Not found in `FindFilesDialog`: a replace (no `Replace` outside `ReplaceAll` of a list). Missing: a search from inside the studio that scopes to the solution and opens a hit in the source panel. **Fit: high**: the file manager already has the search, so the work is a call from the studio with the solution's folders as the scope.
+
+**Improvement opportunities**
+
+96. **Let the studio's keys follow the user's key map.** Existing: `KeyMapFile` (`iTerminal.Core/Services/KeyBindings/`, `keymap.json` maps a command's type name to a key, with `KeyBindingRules` refusing a clash and problems reported) and `KeyMap` in `iConsole/Commands`. The studio's keys are built into `StudioHotKeys` and `DevelopmentStudioDialog` (F5, F9, F10, F11 and the letter keys); no studio source mentions `KeyMap`, `KeyMapFile` or `KeyBindingRules`. VS Code lets the user rebind any command, with a conflict listing (verified). Read from the source, not run: **finding** that the studio's keys are not rebindable; whether that matters is a proposal. Benefit: a user whose terminal host reserves F10 or F11 can move the debugger keys, which the file manager already allows.
+97. **Quick Text Search in the studio.** Existing: `StudioSourceEditor` and the source panel. Eclipse has a Quick Text Search dialog as a lighter alternative to the Search dialog and view (named on the File Search search result only; the dialog's page was not read): **proposal, unverified**. Benefit: type a word and jump to a hit without leaving the keyboard rhythm; builds on item 95.
+
+**Suggested order** (new items only, by value to iTerminal)
+
+1. Item 95: search from the studio over the solution's folders; the dialog exists in `iTerminal.Core`.
+2. Item 93, then 94: a vulnerable-package list in `NuGetManagerDialog`, using the same `dotnet list package` call.
+3. Item 96: studio keys read from `keymap.json`.
+4. Item 91: refresh and search the watch list.
+5. Item 90: hot reload for .NET, once netcoredbg support is known.
+6. Items 97 and 92 last.
+
+**Candidates already covered**
+
+- Run tests and build after a change: present (`AutoBuildTest`, `StudioSettings.AutoBuildTestKey`); item 13 should read **built** for the background build and test on save and refresh. The item text asked for tests "after every build"; the studio builds, then tests, on save, on open and on refresh (`DevelopmentStudioDialog.AutoBuild.cs`).
+- Key map file for commands of the file manager: present (`KeyMapFile`), but not for the studio (item 96).
+- Text search over a folder with a Containing text: present outside the studio (`FindFilesDialog`).
+- Outdated package list and update: present (`NuGetManagerDialog`).
+- Watch expressions, locals and call stack: present (`DebugSession.EvaluateAsync`).
+- Dev Containers: not applicable (see skipped).
+
+#### Status after the pull of 2026-12-07
+
+Re-checked at a detached checkout of `main`, commit `839b5bf3`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+
+- Item 13 (run tests after every build): **built in effect**. `DevelopmentStudioDialog.AutoBuild.cs` builds then tests in the background on open, on save and on refresh, controlled by `StudioSettings.AutoBuildTestKey`. The survey 2 text "not found: `RunTestsAfterBuild`" is out of date by name only.
+- Items 1 to 3, 14, 16, 17, 22: unchanged; `hitCondition`, `logMessage`, `RepeatLast`, `RerunFailed`, `TestFilter`, `GoToLine` still find nothing in `iTerminal.DevelopmentStudio*`.
+- Breakpoint `condition` and `logMessage` fields (items 1 and 3): still not found outside tests.
+- Item 8 (attach), 30 (`FormatDocument`), 36 (`TaskList`): not re-searched this run.
