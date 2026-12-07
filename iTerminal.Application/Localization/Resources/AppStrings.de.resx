@@ -13745,10 +13745,10 @@
     <value>Die Seite des Videos im Browser öffnen</value>
   </data>
   <data name="YouTube.HintPlay" xml:space="preserve">
-    <value>Das Video unter dem Cursor abspielen</value>
+    <value>Den Ton des Videos unter dem Cursor abspielen</value>
   </data>
   <data name="YouTube.HintSearchOrPlay" xml:space="preserve">
-    <value>Suchen oder das Video unter dem Cursor abspielen</value>
+    <value>Suchen oder den Ton des Videos unter dem Cursor abspielen</value>
   </data>
   <data name="YouTube.Missing" xml:space="preserve">
     <value>YouTube benötigt yt-dlp. Werkzeuge &gt; Laufzeitabhängigkeiten installiert es.</value>

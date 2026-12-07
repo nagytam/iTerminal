@@ -13891,10 +13891,10 @@
     <value>Open the video's page in the browser</value>
   </data>
   <data name="YouTube.HintPlay" xml:space="preserve">
-    <value>Play the video under the cursor</value>
+    <value>Play the sound of the video under the cursor</value>
   </data>
   <data name="YouTube.HintSearchOrPlay" xml:space="preserve">
-    <value>Search, or play the video under the cursor</value>
+    <value>Search, or play the sound of the video under the cursor</value>
   </data>
   <data name="YouTube.Missing" xml:space="preserve">
     <value>YouTube needs yt-dlp. Tools &gt; Runtime Dependencies installs it.</value>

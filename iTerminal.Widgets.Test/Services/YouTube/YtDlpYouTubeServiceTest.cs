@@ -160,6 +160,7 @@ public class YtDlpYouTubeServiceTest
         IReadOnlyList<string> arguments = runner.Calls.Single();
         CollectionAssert.Contains(arguments.ToList(), "-g");
         Assert.AreEqual(YtDlpYouTubeService.PlaybackFormat, arguments[arguments.ToList().IndexOf("-f") + 1]);
+        Assert.AreEqual("bestaudio", YtDlpYouTubeService.PlaybackFormat, "the player gets the sound alone, never a stream with a picture");
         Assert.AreEqual($"https://www.youtube.com/watch?v={Id}", arguments.Last());
     }
 

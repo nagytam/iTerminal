@@ -1,6 +1,7 @@
-using iTerminal.Presentation.Dialogs.Video;
 using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Application.Services.Music;
+using iTerminal.Domain.Data.Music;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Controls.Viewers;
@@ -16,8 +17,8 @@ namespace iTerminal.Widgets.Dialogs.YouTube;
 
 /// <summary>
 /// The YouTube client: a search to type, the videos it finds on the left and the details of the one under the cursor on the right.
-/// Enter on the search runs it; Enter on a video (or F3) plays it in the video viewer, which draws the picture the same way it draws
-/// a file; F2 opens the video's page in the browser.
+/// Enter on the search runs it; Enter on a video (or F3) plays its sound through the music player, as one track that replaces the
+/// queue (as the online radio does). The picture is never requested, so no video is decoded; F2 opens the video's page in the browser.
 ///
 /// <para>Nothing waits on the network here: a search and the stream lookup run on background tasks and park their outcome for the
 /// next idle pass. Only the newest request may land, and closing cancels the one in flight.</para>
@@ -56,7 +57,7 @@ public class YouTubeDialog : SplitPaneDialog
 
     private readonly IYouTubeService _service;
     private readonly IFileLauncher _launcher;
-    private readonly VideoFileViewerDialog _player;
+    private readonly IMusicPlayerService _player;
     private readonly TextBox _query;
     private readonly ConcurrentObservableCollection<YouTubeVideo> _videos = new();
     private readonly VideoListBox _results;
@@ -70,13 +71,10 @@ public class YouTubeDialog : SplitPaneDialog
     private bool _statusIsError;
     private int _shownIndex = -1;
 
-    /// <summary>How the video viewer is shown. The running app shows it as a dialog; a test replaces it to see what would be shown.</summary>
-    internal Func<VideoFileViewerDialog, Task> ShowPlayer { get; set; }
-
     public YouTubeDialog(
         IYouTubeService service,
         IFileLauncher launcher,
-        VideoFileViewerDialog player,
+        IMusicPlayerService player,
         IBeepService beepService,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService)
@@ -85,7 +83,6 @@ public class YouTubeDialog : SplitPaneDialog
         _service = service;
         _launcher = launcher;
         _player = player;
-        ShowPlayer = viewer => ShowDialogAsync(viewer);
         Title = UiText.Get("Menu.YouTube", "YouTube");
 
         _query = new TextBox(beepService, dateTimeProviderService, themeService)
@@ -354,7 +351,7 @@ public class YouTubeDialog : SplitPaneDialog
                 break;
             case OutcomeKind.Play when outcome.Url is { } url && outcome.Video is { } video:
                 SetStatus(string.Format(UiText.Get("YouTube.Playing", "Playing {0}."), video.Title), isError: false);
-                _ = PlayAsync(url, video);
+                PlayAudio(url, video);
                 break;
             default:
                 SetStatus(outcome.Text ?? string.Empty, outcome.IsError);
@@ -362,14 +359,16 @@ public class YouTubeDialog : SplitPaneDialog
         }
     }
 
-    /// <summary>Hands the stream to the video viewer. The viewer decodes it with ffmpeg, as it does for a file.</summary>
-    private async Task PlayAsync(string url, YouTubeVideo video)
+    /// <summary>
+    /// Plays the audio stream through the music player, which decodes it with ffmpeg. The stream is the only track, so it replaces
+    /// the queue, as an online radio station does: a live stream has no queue to step through.
+    /// </summary>
+    private void PlayAudio(string url, YouTubeVideo video)
     {
         try
         {
-            _player.FilePath = url;
-            _player.DisplayName = video.Title;
-            await ShowPlayer(_player);
+            _player.ReplacePlaylist([new MusicTrack(url) { Title = video.Title }]);
+            _player.PlayIndex(0);
         }
         catch (Exception exception)
         {

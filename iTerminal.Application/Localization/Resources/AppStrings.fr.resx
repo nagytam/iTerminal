@@ -13681,10 +13681,10 @@
     <value>Ouvrir la page de la vidéo dans le navigateur</value>
   </data>
   <data name="YouTube.HintPlay" xml:space="preserve">
-    <value>Lire la vidéo sous le curseur</value>
+    <value>Lire le son de la vidéo sous le curseur</value>
   </data>
   <data name="YouTube.HintSearchOrPlay" xml:space="preserve">
-    <value>Rechercher, ou lire la vidéo sous le curseur</value>
+    <value>Rechercher, ou lire le son de la vidéo sous le curseur</value>
   </data>
   <data name="YouTube.Missing" xml:space="preserve">
     <value>YouTube a besoin de yt-dlp. Outils &gt; Dépendances d'exécution l'installe.</value>
