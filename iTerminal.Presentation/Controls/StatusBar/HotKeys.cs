@@ -343,6 +343,21 @@ public class HotKeys : StatusBarItem
             IsVisible = false
         };
         AddControl(dockerDriveButton);
+        // The container keys: offered only while the cursor is on a container row (see the layout's gate below).
+        var startStopContainerButton = new Button("Shift-F9-Start/stop", new iTerminal.Presentation.Commands.Docker.StartStopContainerCommand(null, contentModelService), themeService)
+        {
+            Position = new Position(0, 0),
+            ViewSize = new Size(20, 1),
+            IsVisible = false
+        };
+        AddControl(startStopContainerButton);
+        var restartContainerButton = new Button("Ctrl-Shift-F9-Restart", new iTerminal.Presentation.Commands.Docker.RestartContainerCommand(null, contentModelService), themeService)
+        {
+            Position = new Position(0, 0),
+            ViewSize = new Size(22, 1),
+            IsVisible = false
+        };
+        AddControl(restartContainerButton);
         var recycleDriveButton = new Button("Ctrl-F8-Recycle", new iTerminal.Presentation.Commands.Drives.RecycleDriveCommand(contentModelService), themeService)
         {
             Position = new Position(0, 0),
@@ -641,6 +656,9 @@ public class HotKeys : StatusBarItem
                 && CommandKeyMatchesModifierLayer(k, IsShiftActive, IsControlActive, IsAltActive);
             // The sync has nothing to do outside a working tree, so its key is not offered there.
             if (match && command is GitSyncCommand sync && !sync.CanExecute())
+                match = false;
+            // The container keys act on a container row of a docker panel only; elsewhere the bar would advertise a key that does nothing.
+            if (match && command is iTerminal.Presentation.Commands.Docker.DockerContainerCommand container && !container.CanExecute())
                 match = false;
             if (match && shell is not null && command?.ActiveKey is Key takenKey && shell.TakesKey(takenKey))
                 match = false;

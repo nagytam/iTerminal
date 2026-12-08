@@ -81,6 +81,18 @@ public class ContentModelDockerDrive(
     /// <summary>The start, stop or restart started last. Nothing waits on it; it exists so a test can.</summary>
     public Task ContainerActionTask { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The containers a start, stop or restart is running on right now, by name. Read by the row lens and the key guard.</summary>
+    private readonly HashSet<string> _busy = [];
+
+    /// <summary>Whether a start, stop or restart of <paramref name="container"/> has not finished yet.</summary>
+    public bool IsBusy(string container)
+    {
+        lock (_busy)
+        {
+            return _busy.Contains(container);
+        }
+    }
+
     /// <summary>
     /// Starts, stops or restarts <paramref name="container"/> on a background task — <c>docker stop</c>
     /// alone waits up to ten seconds — and returns at once. The footer says what is happening, then
@@ -88,6 +100,21 @@ public class ContentModelDockerDrive(
     /// </summary>
     public void RunContainerAction(DockerContainerEntry container, DockerContainerAction action)
     {
+        // A second key on a container that is still changing would read its old state and issue the
+        // opposite command (Shift+F9 twice = start, then stop, racing). It waits for the first to land.
+        bool claimed;
+        lock (_busy)
+        {
+            claimed = _busy.Add(container.ContainerName);
+        }
+
+        if (!claimed)
+        {
+            StatusMessage = $"{container.ContainerName}: " + UiText.Get("Docker.Busy", "still changing — wait for it to finish.");
+            Update();
+            return;
+        }
+
         var (doing, done) = action switch
         {
             DockerContainerAction.Start => ("Starting", "started"),
@@ -110,6 +137,14 @@ public class ContentModelDockerDrive(
             catch (Exception exception)
             {
                 outcome = $"{container.ContainerName}: {exception.Message}";
+            }
+            finally
+            {
+                // Released before the re-listing, so the row the listing draws is no longer yellow.
+                lock (_busy)
+                {
+                    _busy.Remove(container.ContainerName);
+                }
             }
 
             if (!IsStill(url))

@@ -5,7 +5,7 @@ using iTerminal.Application.Services.Docker;
 namespace iTerminal.Presentation.Commands.Docker;
 
 /// <summary>Ctrl+Shift+F9: restarts the container under the cursor (starts it, if it was stopped).</summary>
-public sealed class RestartContainerCommand(IContentModel contentModel, IContentModelService contentModelService)
+public sealed class RestartContainerCommand(IContentModel? contentModel, IContentModelService contentModelService)
     : DockerContainerCommand(contentModel, contentModelService)
 {
     public override string Title => "Restart container";

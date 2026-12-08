@@ -5176,6 +5176,9 @@
   <data name="DiskUsage.SoFar" xml:space="preserve">
     <value>hasta ahora {0} archivos, {1}</value>
   </data>
+  <data name="Docker.Busy" xml:space="preserve">
+    <value>todavía cambiando: espere a que termine.</value>
+  </data>
   <data name="Docker.Drive.Containers" xml:space="preserve">
     <value>docker: contenedores</value>
   </data>
@@ -6625,6 +6628,9 @@
   <data name="Footer.Rename" xml:space="preserve">
     <value>Renombrar</value>
   </data>
+  <data name="Footer.Restart" xml:space="preserve">
+    <value>Reiniciar</value>
+  </data>
   <data name="Footer.Run" xml:space="preserve">
     <value>Ejecutar</value>
   </data>
@@ -6651,6 +6657,9 @@
   </data>
   <data name="Footer.Start" xml:space="preserve">
     <value>Iniciar</value>
+  </data>
+  <data name="Footer.Start/stop" xml:space="preserve">
+    <value>Iniciar/Detener</value>
   </data>
   <data name="Footer.Step" xml:space="preserve">
     <value>Paso</value>
