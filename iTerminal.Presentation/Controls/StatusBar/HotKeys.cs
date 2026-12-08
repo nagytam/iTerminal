@@ -925,20 +925,35 @@ public class HotKeys : StatusBarItem
             StateHasChanged();
         }
 
-        if (OperatingSystem.IsWindows())
+        RefreshModifierLayer();
+        base.OnIdle();
+    }
+
+    /// <summary>
+    /// The modifier keys the bar reads on each idle pass: the physical keyboard on Windows, and on other hosts the
+    /// modifiers of the last key event, since a terminal reports no key for a modifier pressed on its own.
+    /// </summary>
+    protected virtual (bool Shift, bool Control, bool Alt) ReadModifierState() =>
+        OperatingSystem.IsWindows()
+            ? (WindowsPhysicalKeyboard.IsShiftHeld(), WindowsPhysicalKeyboard.IsControlHeld(), WindowsPhysicalKeyboard.IsAltHeld())
+            : RecentKeyModifiers.Current;
+
+    /// <summary>
+    /// Takes the modifiers as they are now and, when one has changed, lays the row out again at once, so pressing or
+    /// releasing Shift, Ctrl or Alt shows or hides that layer's keys without a key press.
+    /// </summary>
+    private void RefreshModifierLayer()
+    {
+        var (shift, control, alt) = ReadModifierState();
+        if (shift == IsShiftActive && control == IsControlActive && alt == IsAltActive)
         {
-            var shift = WindowsPhysicalKeyboard.IsShiftHeld();
-            var control = WindowsPhysicalKeyboard.IsControlHeld();
-            var alt = WindowsPhysicalKeyboard.IsAltHeld();
-            if (shift != IsShiftActive || control != IsControlActive || alt != IsAltActive)
-            {
-                IsShiftActive = shift;
-                IsControlActive = control;
-                IsAltActive = alt;
-                StateHasChanged();
-            }
+            return;
         }
 
-        base.OnIdle();
+        IsShiftActive = shift;
+        IsControlActive = control;
+        IsAltActive = alt;
+        LayoutHotKeysRow();
+        StateHasChanged();
     }
 }
