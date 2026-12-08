@@ -5,7 +5,7 @@ using iTerminal.Application.Services.Docker;
 namespace iTerminal.Presentation.Commands.Docker;
 
 /// <summary>Shift+F9: starts the container under the cursor, or stops it when it is running.</summary>
-public sealed class StartStopContainerCommand(IContentModel contentModel, IContentModelService contentModelService)
+public sealed class StartStopContainerCommand(IContentModel? contentModel, IContentModelService contentModelService)
     : DockerContainerCommand(contentModel, contentModelService)
 {
     public override string Title => "Start / stop container";

@@ -14,15 +14,20 @@ namespace iTerminal.Presentation.Commands.Docker;
 /// every control, so without the identity check the other panel would act on it), and the row under
 /// the cursor has to be a container.
 /// </summary>
-public abstract class DockerContainerCommand(IContentModel contentModel, IContentModelService contentModelService) : Command
+public abstract class DockerContainerCommand(IContentModel? contentModel, IContentModelService contentModelService) : Command
 {
+    /// <summary>
+    /// The container under the cursor of the focused docker panel. A command built with no
+    /// <paramref name="contentModel"/> (the hot-key bar's buttons, which belong to no panel) acts on
+    /// whichever docker panel has the focus.
+    /// </summary>
     protected (ContentModelDockerDrive Model, DockerContainerEntry Container)? Target
     {
         get
         {
             var focused = contentModelService.GetFocusedModel();
             return focused is ContentModelDockerDrive docker
-                   && ReferenceEquals(focused, contentModel)
+                   && (contentModel is null || ReferenceEquals(focused, contentModel))
                    && docker.GetFocusedEntry() is DockerContainerEntry container
                 ? (docker, container)
                 : null;

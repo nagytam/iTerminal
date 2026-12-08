@@ -6,6 +6,7 @@ using iTerminal.Application.Services.Docker;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Presentation.Model;
 using iConsole.Data;
+using iConsole.Display;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Model;
@@ -14,6 +15,7 @@ using iTerminal.Core.Services;
 using iTerminal.Core.Test.Helper;
 using Moq;
 using System.Text;
+using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Model.ContentModels;
 
@@ -98,6 +100,37 @@ public class ContentModelDockerDriveTest
         Assert.IsTrue(runner.Calls.Any(c => c.CommandLine == "docker stop web"));
         StringAssert.Contains(model.GetFooter(), "web stopped");
         Assert.AreEqual("Exited", model.GetFocusedEntry()!.FileSize, "the listing is read again, cursor still on the row");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ASecondKeyOnAContainerStillChangingIsRefusedAndItsRowIsYellow()
+    {
+        using var dockerAnswers = new ManualResetEventSlim();
+        var runner = new FakeProcessRunner()
+            .AnswerWith("docker stop web", () =>
+            {
+                dockerAnswers.Wait(TimeSpan.FromSeconds(30));
+                return "web\n";
+            })
+            .Answer("docker ps", Running);
+        var model = await OnTheContainerAsync(runner);
+        var row = (DockerContainerEntry)model.GetFocusedEntry()!;
+
+        model.RunContainerAction(row, DockerContainerAction.Stop);
+        model.RunContainerAction(row, DockerContainerAction.Stop);
+
+        StringAssert.Contains(model.GetFooter(), "still changing", "the second key is said to be refused");
+        Assert.IsTrue(model.IsBusy("web"));
+        var cells = new ConxelString("web Up", Color.White, Color.Black);
+        new iTerminal.Presentation.Controls.Lenses.DockerStateLens().DecorateRow(model, row, cells, false, TestTheme().CurrentColorScheme, VisualState.Normal);
+        Assert.IsTrue(cells.String.All(cell => cell.ForegroundColor == Color.Yellow), "a row that is changing is yellow whatever its state");
+
+        dockerAnswers.Set();
+        await model.ContainerActionTask;
+
+        Assert.AreEqual(1, runner.Calls.Count(c => c.CommandLine == "docker stop web"), "one stop, not two");
+        Assert.IsFalse(model.IsBusy("web"));
     }
 
     [Timeout(60_000)]

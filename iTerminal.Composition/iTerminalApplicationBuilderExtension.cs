@@ -190,6 +190,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Git.IGitService, iTerminal.Infrastructure.Services.Git.GitService>();
         services.AddSingleton<IContentLens, GitLens>();
         services.AddSingleton<IContentLens, FileLabelLens>();
+        services.AddSingleton<IContentLens, DockerStateLens>();
         services.AddSingleton<IFileLabelService, FileLabelService>();
         services.AddSingleton<iTerminal.Application.Services.Security.FileDisguiseChecker>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Git.GitClientDialog>();
