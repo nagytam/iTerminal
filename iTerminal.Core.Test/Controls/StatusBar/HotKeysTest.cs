@@ -23,12 +23,23 @@ public class HotKeysTest
         null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
         NullSettingsService.Instance, null!, TestTheme(), null!, null!, null!, null!)
     {
+        private (bool Shift, bool Control, bool Alt) _held;
+
+        /// <summary>Sets the layer and the modifiers the bar has already read.</summary>
         public void Hold(bool shift = false, bool control = false, bool alt = false)
         {
+            _held = (shift, control, alt);
             IsShiftActive = shift;
             IsControlActive = control;
             IsAltActive = alt;
         }
+
+        /// <summary>Presses or releases modifiers without the bar having read them yet.</summary>
+        public void Press(bool shift = false, bool control = false, bool alt = false) => _held = (shift, control, alt);
+
+        protected override (bool Shift, bool Control, bool Alt) ReadModifierState() => _held;
+
+        public void IdlePass() => OnIdle();
     }
 
     private static (TestHotKeys HotKeys, Control Parent) Create(int screenWidth = 400)
@@ -54,6 +65,37 @@ public class HotKeysTest
         CollectionAssert.Contains(titles, "F1-Help");
         CollectionAssert.Contains(titles, "F2-Terminal");
         Assert.IsTrue(Visible(hotKeys).All(b => b.Commands.First().Key is { Alt: false, Control: false, Shift: false }));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void PressingAModifierShowsItsChordsOnTheNextIdlePass()
+    {
+        var (hotKeys, _) = Create();
+        hotKeys.LayoutHotKeysRow();
+
+        hotKeys.Press(alt: true);
+        hotKeys.IdlePass();
+
+        var visible = Visible(hotKeys);
+        Assert.IsTrue(visible.Count > 0, "the Alt layer has keys to show after the idle pass");
+        Assert.IsTrue(visible.All(b => b.Commands.First().Key is { Alt: true, Control: false, Shift: false }));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ReleasingTheModifierShowsThePlainKeysOnTheNextIdlePass()
+    {
+        var (hotKeys, _) = Create();
+        hotKeys.Hold(control: true);
+        hotKeys.LayoutHotKeysRow();
+
+        hotKeys.Press();
+        hotKeys.IdlePass();
+
+        var visible = Visible(hotKeys);
+        CollectionAssert.Contains(visible.Select(b => b.Title).ToList(), "F1-Help");
+        Assert.IsTrue(visible.All(b => b.Commands.First().Key is { Alt: false, Control: false, Shift: false }));
     }
 
     [Timeout(60_000)]

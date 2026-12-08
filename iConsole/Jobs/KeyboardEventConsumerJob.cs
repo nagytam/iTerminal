@@ -2,6 +2,7 @@
 using iConsole.Desktops;
 using iConsole.Dialogs;
 using iConsole.Helper;
+using iConsole.Interop;
 using iConsole.Services;
 using System.Diagnostics;
 
@@ -45,6 +46,7 @@ public class KeyboardEventConsumerJob(
     public async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         userActivityService?.NoteActivity();
+        RecentKeyModifiers.Record(keyEvent);
         bool isHandled = false;
         var modalControl = Desktop?.GetModalChildControl();
         if (modalControl is not null)
