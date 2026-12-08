@@ -103,6 +103,53 @@ public class NetworkBrowserDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ShareBox_CompletesFromTheSharesALoginListsOnce()
+    {
+        var host = new DiscoveredHost(IPAddress.Parse("10.0.0.7"), SshAvailable: false, SmbAvailable: true, Shares: []);
+        var (dialog, discovery, _, _, _) = CreateDialog(scanResults: [host]);
+        discovery.Setup(s => s.ListSharesWithLoginAsync("10.0.0.7", "bob", "hunter2", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SmbListing(["Public", "Users"]));
+        await ShowAsync(dialog);
+        await WaitForRowsAsync(dialog, rows => rows.Count > 0);
+        dialog.SelectRowForTest(0);
+        await dialog.SelectAsyncForTest();
+        dialog.UsernameTextBoxForTest.Text = "bob";
+        dialog.PasswordTextBoxForTest.Text = "hunter2";
+        var completion = dialog.ShareTextBoxForTest.AutoCompletion!.CompletionModel;
+
+        completion.UpdateMatchingValues("pu");
+        CollectionAssert.AreEqual(new[] { "Public" }, completion.MatchingValues.ToList());
+
+        completion.UpdateMatchingValues("se");
+        CollectionAssert.AreEqual(new[] { "Users" }, completion.MatchingValues.ToList());
+
+        completion.UpdateMatchingValues(string.Empty);
+        CollectionAssert.AreEqual(new[] { "Public", "Users" }, completion.MatchingValues.OrderBy(v => v).ToList());
+
+        // The same host and credentials are listed once, however many keystrokes ask.
+        discovery.Verify(s => s.ListSharesWithLoginAsync("10.0.0.7", "bob", "hunter2", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShareBox_WithoutCredentialsOffersOnlyTheSharesTheScanFound()
+    {
+        var host = new DiscoveredHost(IPAddress.Parse("10.0.0.8"), SshAvailable: false, SmbAvailable: true, Shares: ["Docs"]);
+        var (dialog, discovery, _, _, _) = CreateDialog(scanResults: [host]);
+        await ShowAsync(dialog);
+        await WaitForRowsAsync(dialog, rows => rows.Any(r => r.Kind == NetworkBrowserDialog.HostRowKind.DiscoveredSmbShare));
+        dialog.SelectRowForTest(dialog.HostRowsForTest.ToList().FindIndex(r => r.Kind == NetworkBrowserDialog.HostRowKind.DiscoveredSmbShare));
+        await dialog.SelectAsyncForTest();
+
+        var completion = dialog.ShareTextBoxForTest.AutoCompletion!.CompletionModel;
+        completion.UpdateMatchingValues("d");
+
+        CollectionAssert.AreEqual(new[] { "Docs" }, completion.MatchingValues.ToList());
+        discovery.Verify(s => s.ListSharesWithLoginAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task OnInitializeAsync_LoadsSavedProfiles()
     {
         var profile = new NetworkConnectionProfile { Protocol = NetworkProtocol.Ssh, Host = "host1", Username = "alice" };
