@@ -6,10 +6,12 @@ using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Display;
+using iConsole.Extensions;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Domain.Model.Network;
+using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 
@@ -58,6 +60,11 @@ public class NetworkBrowserDialog : SplitPaneDialog
     private readonly TextBox _usernameTextBox;
     private readonly TextBox _passwordTextBox;
     private readonly TextBox _shareTextBox;
+    private readonly Lock _shareGate = new();
+
+    /// <summary>The share names last listed for a host and credentials; the key says which (see <see cref="ListShareNamesForPendingRow"/>).</summary>
+    private (string Key, IReadOnlyList<string> Names)? _shareCache;
+
     private readonly CheckBox _saveConnectionCheckBox;
     private readonly Button _connectButton;
     private readonly Button _backButton;
@@ -95,7 +102,11 @@ public class NetworkBrowserDialog : SplitPaneDialog
 
         _usernameTextBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.Username", "Username"), IsVisible = false, CanFocus = false };
         _passwordTextBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.PasswordOrKey", "Password (or SSH key path if left blank)"), IsVisible = false, CanFocus = false };
-        _shareTextBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.ShareName", "Share name"), IsVisible = false, CanFocus = false };
+        // The share box completes from the host's shares: the ones the scan found, and, once a username or password is
+        // typed, the ones a login to the host lists. Typing a letter opens the list; Up/Down pick and Tab completes.
+        var shareCompletionModel = new ShareCompletionModel(ListShareNamesForPendingRow);
+        _shareTextBox = new TextBox(beepService, dateTimeProviderService, themeService) { Label = UiText.Get("Field.ShareName", "Share name"), IsVisible = false, CanFocus = false }
+            .WithAutoCompletion(shareCompletionModel);
         _saveConnectionCheckBox = new CheckBox(themeService) { Label = UiText.Get("Field.SaveConnection", "Save this connection"), IsVisible = false, CanFocus = false };
         _connectButton = new Button(iConsole.Localization.UiText.Get("Button.Connect", "Connect"), new NetworkBrowserActionCommand(() => _ = ConnectPendingAsync()), themeService) { HotKeyChar = 'C', IsVisible = false, CanFocus = false };
         _backButton = new Button(iConsole.Localization.UiText.Get("Common.Back", "Back"), new NetworkBrowserActionCommand(BeginBrowse), themeService) { HotKeyChar = iConsole.Localization.HotKeys.VisibleIn(iConsole.Localization.UiText.Get("Common.Back", "Back"), 'B'), IsVisible = false, CanFocus = false };
@@ -334,6 +345,7 @@ public class NetworkBrowserDialog : SplitPaneDialog
         _usernameTextBox.CanFocus = false;
         _passwordTextBox.IsVisible = false;
         _passwordTextBox.CanFocus = false;
+        _shareTextBox.AutoCompletion?.Hide();
         _shareTextBox.IsVisible = false;
         _shareTextBox.CanFocus = false;
         _saveConnectionCheckBox.IsVisible = false;
@@ -367,6 +379,12 @@ public class NetworkBrowserDialog : SplitPaneDialog
         _pendingRow = row;
 
         _hostListBox.CanFocus = false;
+
+        // The share names belong to the host just picked: the cache of the last form is not reused.
+        lock (_shareGate)
+        {
+            _shareCache = null;
+        }
 
         _usernameTextBox.Text = string.Empty;
         _usernameTextBox.IsVisible = true;
@@ -475,6 +493,63 @@ public class NetworkBrowserDialog : SplitPaneDialog
             _status = string.Format(iConsole.Localization.UiText.Get("Net.ConnectionFailed", "Connection failed: {0}"), exception.Message);
             _statusIsError = true;
             StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// The share names the share box completes from, for the SMB host of the connect form: the shares the scan listed
+    /// for it, plus the shares a login with the typed username and password lists. Runs on the completion's background
+    /// task, never on the UI thread. The result is kept for the same host and credentials, so typing a name costs one
+    /// listing, and a login the host refused is not retried on every keystroke.
+    /// </summary>
+    private IReadOnlyList<string>? ListShareNamesForPendingRow()
+    {
+        var row = _pendingRow;
+        if (row is null || row.Kind is not (HostRowKind.DiscoveredSmbHost or HostRowKind.DiscoveredSmbShare))
+        {
+            return null;
+        }
+
+        var username = _usernameTextBox.Text.Trim();
+        var secret = _passwordTextBox.Text;
+        var key = $"{row.Host}\n{username}\n{secret}";
+
+        lock (_shareGate)
+        {
+            if (_shareCache is { } cached && cached.Key == key)
+            {
+                return cached.Names;
+            }
+
+            var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var known in _hostItems.AsSnapshot())
+            {
+                if (known.Kind == HostRowKind.DiscoveredSmbShare && known.Host == row.Host && known.ShareName is not null)
+                {
+                    names.Add(known.ShareName);
+                }
+            }
+
+            // Many hosts refuse the anonymous listing the scan made, so a login is tried once the user has typed one.
+            if (username.Length > 0 || secret.Length > 0)
+            {
+                try
+                {
+                    var listing = _networkDiscoveryService.ListSharesWithLoginAsync(row.Host, username, secret).GetAwaiter().GetResult();
+                    if (listing is not null)
+                    {
+                        names.UnionWith(listing.Shares);
+                    }
+                }
+                catch (Exception)
+                {
+                    // A host that cannot be reached lists nothing; the share can still be typed in.
+                }
+            }
+
+            IReadOnlyList<string> result = [.. names];
+            _shareCache = (key, result);
+            return result;
         }
     }
 
