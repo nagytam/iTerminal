@@ -518,7 +518,8 @@ A separate project above `iTerminal.Core`, like the widgets: Core cannot referen
 
 ### The Copilot chat and the worktree explorer (`StudioCopilotView`, Y, `iTerminal.DevelopmentStudio.Copilot/`)
 
-The Copilot component of the Development studio talks to the GitHub Copilot agent through the Copilot SDK (`GitHub.Copilot.SDK`).
+The Copilot component of the Development studio talks to the GitHub Copilot agent through the Copilot SDK (`Microsoft.Copilot.SDK`, the
+namespace `Microsoft.Copilot`: the successor of `GitHub.Copilot.SDK`, from the same project).
 The SDK adapter (`Runtime/SdkCopilotRuntime.cs`) is the only code that uses it; the sessions, the approvals and the worktrees are
 plain C# behind `ICopilotRuntime`, so they are unit tested with fakes.
 

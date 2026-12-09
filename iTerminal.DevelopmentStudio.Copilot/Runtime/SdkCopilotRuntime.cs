@@ -2,16 +2,15 @@ using iTerminal.Application.Services;
 using iTerminal.Application.AI;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using GitHub.Copilot;
-using GitHub.Copilot.Rpc;
+using Microsoft.Copilot;
+using Microsoft.Copilot.Rpc;
 using iConsole.Localization;
 using iTerminal.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.DevelopmentStudio.Copilot.Settings;
 using Microsoft.Extensions.Options;
-using ProviderConfig = GitHub.Copilot.ProviderConfig;
 
 // PermissionDecision is marked experimental by the SDK; the permission answers are the one place the studio relies on it, so the warning is suppressed here only.
-#pragma warning disable GHCP001
+#pragma warning disable MCPSDK001
 
 namespace iTerminal.DevelopmentStudio.Copilot.Runtime;
 
@@ -31,6 +30,9 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
 
     /// <summary>Sent when an endpoint needs no key: Ollama ignores it, but the SDK refuses to start a provider without one.</summary>
     private const string NoKeyPlaceholder = "no-api-key-configured";
+
+    /// <summary>The name the endpoint is registered under in the session's providers; the session's default provider.</summary>
+    private const string ProviderName = "studio";
 
     private readonly Dictionary<string, CopilotClient> _clients = [];
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -66,15 +68,25 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
     {
         CopilotClient client = await ClientAsync(start.Options.CliPath, cancellationToken);
         OpenAiConnection? connection = OpenAiConnection.Resolve(start.Options, _ai);
-        var config = new SessionConfig
+        var config = new CreateSessionOptions
         {
             Model = connection?.Model ?? NullIfEmpty(start.Options.Model),
-            Provider = connection is null ? null : ToProviderConfig(connection, ApiKeyFor(connection)),
-            ReasoningEffort = NullIfEmpty(start.Options.ReasoningEffort),
             WorkingDirectory = start.WorkingDirectory,
-            SkillDirectories = [.. start.Options.SkillFolders],
-            AgentDirectories = [.. start.Options.AgentFolders],
-            OnPermissionRequest = (request, _) => DecideAsync(request, start, cancellationToken),
+            Inference = new SessionInferenceOptions
+            {
+                ReasoningEffort = NullIfEmpty(start.Options.ReasoningEffort),
+                // The endpoint is a named provider; the session's models are served by it, not by the GitHub account.
+                Providers = connection is null ? null : [ToProviderConfig(connection, ApiKeyFor(connection))],
+                DefaultProvider = connection is null ? null : ProviderName,
+            },
+            // The SDK refuses a default provider while the GitHub Copilot API is on, so the endpoint's sessions turn it off.
+            GitHub = connection is null ? null : new SessionGitHubOptions { Capi = new() { Enabled = false } },
+            Skills = new SessionSkillOptions { Directories = [.. start.Options.SkillFolders] },
+            Agents = new SessionAgentOptions { Directories = [.. start.Options.AgentFolders] },
+            Permissions = new SessionPermissionOptions
+            {
+                OnRequest = (request, _) => DecideAsync(request, start, cancellationToken),
+            },
         };
         CopilotSession session = await client.CreateSessionAsync(config, cancellationToken);
         return new SdkCopilotRuntimeSession(session);
@@ -84,8 +96,9 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
     /// The SDK's provider for an OpenAI-compatible endpoint: the chat-completions wire format, the endpoint and the key. Public so the
     /// mapping is tested without a CLI.
     /// </summary>
-    public static ProviderConfig ToProviderConfig(OpenAiConnection connection, string? apiKey) => new()
+    public static Microsoft.Copilot.NamedProviderConfig ToProviderConfig(OpenAiConnection connection, string? apiKey) => new()
     {
+        Name = ProviderName,
         Type = "openai",
         WireApi = "chat-completions",
         BaseUrl = connection.BaseUrl,
@@ -149,8 +162,8 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
             if (!Directory.Exists(runtimeFolder)) runtimeFolder = AppContext.BaseDirectory;
             var client = new CopilotClient(new CopilotClientOptions
             {
-                Connection = RuntimeConnection.ForStdio(path),
-                WorkingDirectory = runtimeFolder,
+                Mode = CopilotClientMode.CodingAgent,
+                Runtime = RuntimeConnection.ForSpawnedStdio(path, [], null, runtimeFolder, null, null),
             });
             await client.StartAsync(cancellationToken);
             _clients[path] = client;
@@ -263,4 +276,4 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
     }
 }
 
-#pragma warning restore GHCP001
+#pragma warning restore MCPSDK001
