@@ -962,7 +962,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
 
         if (item is null)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectFile", "Select a project or a script to open."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectFile", "Move the cursor onto a project or a script in the explorer to open it."), StatusSeverity.Info);
             return;
         }
 
@@ -1676,7 +1676,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var item = SelectedItem;
         if (item is null)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             return;
         }
 
@@ -2620,7 +2620,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var item = SelectedItem;
         if (item is null)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             return;
         }
 
@@ -2708,7 +2708,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var item = SelectedItem;
         if (item is null)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             return;
         }
 
@@ -2839,7 +2839,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var item = SelectedItem;
         if (item is null)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             return;
         }
 
@@ -2930,7 +2930,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
         var targets = ResolveTargets();
         if (targets.Count == 0)
         {
-            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+            SetStatus(UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             return;
         }
 
@@ -3031,7 +3031,7 @@ public partial class DevelopmentStudioDialog : SplitPaneDialog
             foreach (var item in cleanable) CleanCacheFolders(item, ToolchainFor(item).CacheFolders(item));
             if (cleanable.Count == 0)
             {
-                SetStatus(notes.Count > 0 ? string.Join(" ", notes) : UiText.Get("DevelopmentStudio.SelectItem", "Select an item first."), StatusSeverity.Info);
+                SetStatus(notes.Count > 0 ? string.Join(" ", notes) : UiText.Get("DevelopmentStudio.SelectItem", "Select an item first: move the cursor onto a solution, project or script in the explorer."), StatusSeverity.Info);
             }
 
             return;

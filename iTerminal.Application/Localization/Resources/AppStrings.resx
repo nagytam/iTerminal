@@ -3355,10 +3355,10 @@
     <value>   (.NET SDK {0})</value>
   </data>
   <data name="DevelopmentStudio.SelectFile" xml:space="preserve">
-    <value>Select a project or a script to open.</value>
+    <value>Move the cursor onto a project or a script in the explorer to open it.</value>
   </data>
   <data name="DevelopmentStudio.SelectItem" xml:space="preserve">
-    <value>Select an item first.</value>
+    <value>Select an item first: move the cursor onto a solution, project or script in the explorer.</value>
   </data>
   <data name="DevelopmentStudio.SelectToDebug" xml:space="preserve">
     <value>Select a project or a script to debug. A solution cannot be debugged.</value>

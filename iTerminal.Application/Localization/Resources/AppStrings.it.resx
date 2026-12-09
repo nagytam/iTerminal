@@ -3209,10 +3209,10 @@
     <value>   (SDK de .NET {0})</value>
   </data>
   <data name="DevelopmentStudio.SelectFile" xml:space="preserve">
-    <value>Seleccione un proyecto o un script para abrir.</value>
+    <value>Porta il cursore su un progetto o uno script nell'esplora per aprirlo.</value>
   </data>
   <data name="DevelopmentStudio.SelectItem" xml:space="preserve">
-    <value>Seleccione primero un elemento.</value>
+    <value>Seleziona prima un elemento: porta il cursore su una soluzione, un progetto o uno script nell'esplora.</value>
   </data>
   <data name="DevelopmentStudio.SelectToDebug" xml:space="preserve">
     <value>Seleccione un proyecto o un script para depurar. Una solución no se puede depurar.</value>
