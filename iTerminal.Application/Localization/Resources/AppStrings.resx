@@ -1675,6 +1675,9 @@
   <data name="CmdTitle.0ef49b87" xml:space="preserve">
     <value>Open with…</value>
   </data>
+  <data name="CmdTitle.10780280" xml:space="preserve">
+    <value>Software updates</value>
+  </data>
   <data name="CmdTitle.117e3104" xml:space="preserve">
     <value>Restart as administrator</value>
   </data>
@@ -2369,6 +2372,9 @@
   </data>
   <data name="CmdTitle.fb657027" xml:space="preserve">
     <value>Go to path</value>
+  </data>
+  <data name="CmdTitle.fb7099ad" xml:space="preserve">
+    <value>Check again</value>
   </data>
   <data name="CmdTitle.fe9ae39c" xml:space="preserve">
     <value>Run as administrator</value>
@@ -3737,6 +3743,9 @@
   </data>
   <data name="Dialog.SecureWipe" xml:space="preserve">
     <value>Secure wipe</value>
+  </data>
+  <data name="Dialog.SoftwareUpdates" xml:space="preserve">
+    <value>Software updates</value>
   </data>
   <data name="Dialog.Solution" xml:space="preserve">
     <value>Solution</value>
@@ -11126,6 +11135,54 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Several certificates: type the thumbprint of the one to use in Key.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="SoftwareUpdates.CheckDescription" xml:space="preserve">
+    <value>Read the pending updates again.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckFailed" xml:space="preserve">
+    <value>The check failed: {0}</value>
+  </data>
+  <data name="SoftwareUpdates.Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="SoftwareUpdates.CheckingFrom" xml:space="preserve">
+    <value>Checking {0} for updates…</value>
+  </data>
+  <data name="SoftwareUpdates.Command" xml:space="preserve">
+    <value>Software updates</value>
+  </data>
+  <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
+    <value>Show the pending Windows or Linux updates and install them.</value>
+  </data>
+  <data name="SoftwareUpdates.Found" xml:space="preserve">
+    <value>{0}: {1} update(s) waiting to be installed.</value>
+  </data>
+  <data name="SoftwareUpdates.HintCheck" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="SoftwareUpdates.HintInstall" xml:space="preserve">
+    <value>Install the updates</value>
+  </data>
+  <data name="SoftwareUpdates.InstallDescription" xml:space="preserve">
+    <value>Install every update listed, through the system's own tool.</value>
+  </data>
+  <data name="SoftwareUpdates.Installing" xml:space="preserve">
+    <value>Installing with {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.NoUpdates" xml:space="preserve">
+    <value>No updates are waiting.</value>
+  </data>
+  <data name="SoftwareUpdates.RestartPending" xml:space="preserve">
+    <value>A restart is needed to finish the updates already installed.</value>
+  </data>
+  <data name="SoftwareUpdates.Unsupported" xml:space="preserve">
+    <value>No supported update service was found on this system.</value>
+  </data>
+  <data name="SoftwareUpdates.UpToDate" xml:space="preserve">
+    <value>{0}: the system is up to date.</value>
   </data>
   <data name="Solution.NoProjects" xml:space="preserve">
     <value>No projects found in solution.</value>

@@ -5,7 +5,8 @@ namespace iTerminal.Application.Services.PackageManager;
 /// <summary>Shared streaming-process runner for <see cref="IPackageManagerService"/> implementations.</summary>
 public static class PackageManagerProcess
 {
-    public readonly record struct ProcessResult(bool Success, string StandardOutput, string StandardError);
+    /// <param name="ExitCode">The process's exit code; 0 when it did not run to an exit.</param>
+    public readonly record struct ProcessResult(bool Success, string StandardOutput, string StandardError, int ExitCode = 0);
 
     /// <summary>Picks the first non-blank of stderr/stdout as an error message, or the fallback.</summary>
     public static string FirstNonEmpty(string first, string second, string fallback)
@@ -60,7 +61,7 @@ public static class PackageManagerProcess
 
             var stdout = await stdoutTask;
             var stderr = await stderrTask;
-            return new ProcessResult(process.ExitCode == 0, stdout, stderr);
+            return new ProcessResult(process.ExitCode == 0, stdout, stderr, process.ExitCode);
         }
         catch (Exception exception)
         {

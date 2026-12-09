@@ -1531,6 +1531,9 @@
   <data name="CmdTitle.0ef49b87" xml:space="preserve">
     <value>Öffnen mit…</value>
   </data>
+  <data name="CmdTitle.10780280" xml:space="preserve">
+    <value>Software-Updates</value>
+  </data>
   <data name="CmdTitle.117e3104" xml:space="preserve">
     <value>Als Administrator neu starten</value>
   </data>
@@ -2223,6 +2226,9 @@
   </data>
   <data name="CmdTitle.fb657027" xml:space="preserve">
     <value>Zu Pfad gehen</value>
+  </data>
+  <data name="CmdTitle.fb7099ad" xml:space="preserve">
+    <value>Erneut prüfen</value>
   </data>
   <data name="CmdTitle.fe9ae39c" xml:space="preserve">
     <value>Als Administrator ausführen</value>
@@ -3591,6 +3597,9 @@
   </data>
   <data name="Dialog.SecureWipe" xml:space="preserve">
     <value>Sicheres Löschen</value>
+  </data>
+  <data name="Dialog.SoftwareUpdates" xml:space="preserve">
+    <value>Software-Updates</value>
   </data>
   <data name="Dialog.Solution" xml:space="preserve">
     <value>Projektmappe</value>
@@ -10980,6 +10989,54 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Mehrere Zertifikate: Geben Sie im Feld Schlüssel den Fingerabdruck des gewünschten ein.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
+  <data name="SoftwareUpdates.CheckDescription" xml:space="preserve">
+    <value>Die ausstehenden Updates erneut abfragen.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckFailed" xml:space="preserve">
+    <value>Die Prüfung ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="SoftwareUpdates.Checking" xml:space="preserve">
+    <value>Suche nach Updates…</value>
+  </data>
+  <data name="SoftwareUpdates.CheckingFrom" xml:space="preserve">
+    <value>Suche nach Updates von {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.Command" xml:space="preserve">
+    <value>Software-Updates</value>
+  </data>
+  <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
+    <value>Zeigt die ausstehenden Windows- oder Linux-Updates an und installiert sie.</value>
+  </data>
+  <data name="SoftwareUpdates.Found" xml:space="preserve">
+    <value>{0}: {1} Update(s) warten auf die Installation.</value>
+  </data>
+  <data name="SoftwareUpdates.HintCheck" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
+  <data name="SoftwareUpdates.HintInstall" xml:space="preserve">
+    <value>Updates installieren</value>
+  </data>
+  <data name="SoftwareUpdates.InstallDescription" xml:space="preserve">
+    <value>Alle aufgelisteten Updates über das Systemwerkzeug installieren.</value>
+  </data>
+  <data name="SoftwareUpdates.Installing" xml:space="preserve">
+    <value>Installation mit {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.NoUpdates" xml:space="preserve">
+    <value>Keine Updates stehen aus.</value>
+  </data>
+  <data name="SoftwareUpdates.RestartPending" xml:space="preserve">
+    <value>Ein Neustart ist nötig, um die bereits installierten Updates abzuschließen.</value>
+  </data>
+  <data name="SoftwareUpdates.Unsupported" xml:space="preserve">
+    <value>Auf diesem System wurde kein unterstützter Update-Dienst gefunden.</value>
+  </data>
+  <data name="SoftwareUpdates.UpToDate" xml:space="preserve">
+    <value>{0}: Das System ist auf dem neuesten Stand.</value>
   </data>
   <data name="Solution.NoProjects" xml:space="preserve">
     <value>Keine Projekte in der Projektmappe gefunden.</value>
