@@ -6745,6 +6745,9 @@
   <data name="Games.Black" xml:space="preserve">
     <value>Noirs</value>
   </data>
+  <data name="Games.Chess.CancelPromotion" xml:space="preserve">
+    <value>Annuler la promotion</value>
+  </data>
   <data name="Games.Chess.CannotMove" xml:space="preserve">
     <value>Cette pièce ne peut pas bouger.</value>
   </data>
@@ -6807,6 +6810,9 @@
   </data>
   <data name="Games.Go.Rules" xml:space="preserve">
     <value>Entourez des points et capturez les pierres sans point voisin libre. P passe ; après deux passes, marquez les pierres mortes et le score s&apos;affiche.</value>
+  </data>
+  <data name="Games.Go.SizeNeedsNewGame" xml:space="preserve">
+    <value>Recommencez (N) pour changer la taille du plateau.</value>
   </data>
   <data name="Games.Go.Status" xml:space="preserve">
     <value>Au tour de {0}. Capturées : Noirs {1}, Blancs {2}.{3}</value>

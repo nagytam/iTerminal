@@ -8,6 +8,15 @@ public class SnakeGameTest
 {
     private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(120);
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheSnakeSpeedsUpAsItGrowsDownToTheFastestStep()
+    {
+        Assert.AreEqual(Step, SnakeGame.StepInterval(0));
+        Assert.IsTrue(SnakeGame.StepInterval(5) < SnakeGame.StepInterval(4));
+        Assert.AreEqual(TimeSpan.FromMilliseconds(70), SnakeGame.StepInterval(1000));
+    }
+
     /// <summary>A single-player game; the versus tests build their own.</summary>
     private static SnakeGame Create() => new(new Random(1)) { VsComputer = false };
 

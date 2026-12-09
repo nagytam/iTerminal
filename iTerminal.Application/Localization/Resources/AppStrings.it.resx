@@ -6745,6 +6745,9 @@
   <data name="Games.Black" xml:space="preserve">
     <value>Nero</value>
   </data>
+  <data name="Games.Chess.CancelPromotion" xml:space="preserve">
+    <value>Annulla la promozione</value>
+  </data>
   <data name="Games.Chess.CannotMove" xml:space="preserve">
     <value>Quel pezzo non può muoversi.</value>
   </data>
@@ -6807,6 +6810,9 @@
   </data>
   <data name="Games.Go.Rules" xml:space="preserve">
     <value>Circonda punti e cattura le pietre senza punti vicini liberi. P passa; dopo due passaggi segna le pietre morte e appare il punteggio.</value>
+  </data>
+  <data name="Games.Go.SizeNeedsNewGame" xml:space="preserve">
+    <value>Ricomincia (N) per cambiare la dimensione della scacchiera.</value>
   </data>
   <data name="Games.Go.Status" xml:space="preserve">
     <value>Tocca a {0}. Catturate: Nero {1}, Bianco {2}.{3}</value>

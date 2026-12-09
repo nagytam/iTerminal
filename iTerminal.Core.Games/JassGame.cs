@@ -693,6 +693,8 @@ public class JassGame : GameBase
         }
         else if (!_handComplete)
         {
+            // While the person is on turn, a card the rules do not allow now is dimmed, so the legal ones stand out.
+            bool choosing = IsHumanTurn && _trump is not null && !IsOver;
             // Each card is a block the cursor can sit on, like the cells of the other boards, so the one to play stands out.
             for (int group = 0; group < 3; group++)
             {
@@ -707,6 +709,11 @@ public class JassGame : GameBase
                     JassCard held = _hands[ShownSeat][index];
                     // Hearts and Diamonds are the red suits; the cursor block takes its own colours.
                     Color? suitColour = held.Suit is JassSuit.Hearts or JassSuit.Diamonds ? Color.Red : null;
+                    if (choosing && !IsLegalPlay(_hands[ShownSeat], held, _trick, _trump!.Value))
+                    {
+                        suitColour = Color.DarkGray;
+                    }
+
                     GameCell card = new($" {index + 1}:{held.ShortName} ", suitColour);
                     handRow.Add(index == _cursor ? card.WithCursor() : card);
                 }

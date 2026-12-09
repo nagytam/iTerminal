@@ -6891,6 +6891,9 @@
   <data name="Games.Black" xml:space="preserve">
     <value>Black</value>
   </data>
+  <data name="Games.Chess.CancelPromotion" xml:space="preserve">
+    <value>Cancel the promotion</value>
+  </data>
   <data name="Games.Chess.CannotMove" xml:space="preserve">
     <value>That piece cannot move.</value>
   </data>
@@ -6953,6 +6956,9 @@
   </data>
   <data name="Games.Go.Rules" xml:space="preserve">
     <value>Surround points and capture stones with no free neighbour points left. P passes; after two passes mark the dead stones and the score is shown.</value>
+  </data>
+  <data name="Games.Go.SizeNeedsNewGame" xml:space="preserve">
+    <value>Start again (N) to change the board size.</value>
   </data>
   <data name="Games.Go.Status" xml:space="preserve">
     <value>{0} to move. Captured: Black {1}, White {2}.{3}</value>

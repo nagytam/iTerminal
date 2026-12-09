@@ -6745,6 +6745,9 @@
   <data name="Games.Black" xml:space="preserve">
     <value>Schwarz</value>
   </data>
+  <data name="Games.Chess.CancelPromotion" xml:space="preserve">
+    <value>Umwandlung abbrechen</value>
+  </data>
   <data name="Games.Chess.CannotMove" xml:space="preserve">
     <value>Diese Figur kann nicht ziehen.</value>
   </data>
@@ -6807,6 +6810,9 @@
   </data>
   <data name="Games.Go.Rules" xml:space="preserve">
     <value>Umschließe Punkte und schlage Steine ohne freie Nachbarpunkte. P passt; nach zwei Pässen markierst du die toten Steine und die Wertung erscheint.</value>
+  </data>
+  <data name="Games.Go.SizeNeedsNewGame" xml:space="preserve">
+    <value>Zum Ändern der Brettgröße neu beginnen (N).</value>
   </data>
   <data name="Games.Go.Status" xml:space="preserve">
     <value>{0} ist am Zug. Geschlagen: Schwarz {1}, Weiß {2}.{3}</value>

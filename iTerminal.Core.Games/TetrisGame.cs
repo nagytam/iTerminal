@@ -395,9 +395,30 @@ public class TetrisGame : GameBase
         return rows;
     }
 
+    /// <summary>
+    /// Where the falling piece would come to rest if it dropped now: the same cells, lower down. Drawn as a dim outline so the
+    /// person can see where a turn or a slide will land it.
+    /// </summary>
+    private HashSet<(int X, int Y)> ShadowCells()
+    {
+        if (_state == TetrisState.Over || _cells.Length == 0)
+        {
+            return [];
+        }
+
+        int drop = 0;
+        while (!Collides(_cells, _left, _top + drop + 1))
+        {
+            drop++;
+        }
+
+        return [.. _cells.Select(c => (_left + c.X, _top + drop + c.Y))];
+    }
+
     private List<GameCell[]> RenderBoard()
     {
         HashSet<(int X, int Y)> falling = _state == TetrisState.Over ? [] : [.. PieceCells];
+        HashSet<(int X, int Y)> shadow = ShadowCells();
         List<GameCell[]> rows = [];
         for (int y = 0; y < Rows; y += 2)
         {
@@ -405,10 +426,13 @@ public class TetrisGame : GameBase
             row[0] = new GameCell("│", Color.DarkGray);
             for (int x = 0; x < Columns; x++)
             {
-                Color? upper = CellColour(falling, x, y);
-                Color? lower = CellColour(falling, x, y + 1);
+                (Color? upper, Color? upperShadow) = CellPaint(falling, shadow, x, y);
+                (Color? lower, Color? lowerShadow) = CellPaint(falling, shadow, x, y + 1);
                 row[x + 1] = (upper, lower) switch
                 {
+                    (null, null) when upperShadow is { } us && lowerShadow is { } ls && us == ls => new GameCell("░░", us),
+                    (null, null) when upperShadow is not null => new GameCell("▀▀", Color.DarkGray),
+                    (null, null) when lowerShadow is not null => new GameCell("▄▄", Color.DarkGray),
                     (null, null) => new GameCell(" ·", Color.DarkGray),
                     (Color top, null) => new GameCell("▀▀", top),
                     (null, Color bottom) => new GameCell("▄▄", bottom),
@@ -433,14 +457,23 @@ public class TetrisGame : GameBase
         return rows;
     }
 
-    private Color? CellColour(HashSet<(int X, int Y)> falling, int x, int y)
+    /// <summary>
+    /// What one board cell shows: the colour of a piece that fills it (the falling piece or the stack), or else the colour of
+    /// the landing outline that covers it.
+    /// </summary>
+    private (Color? Solid, Color? Shadow) CellPaint(HashSet<(int X, int Y)> falling, HashSet<(int X, int Y)> shadow, int x, int y)
     {
         if (falling.Contains((x, y)))
         {
-            return Pieces[_piece].Color;
+            return (Pieces[_piece].Color, null);
         }
 
-        return _board[y, x] != 0 ? Pieces[_board[y, x] - 1].Color : null;
+        if (_board[y, x] != 0)
+        {
+            return (Pieces[_board[y, x] - 1].Color, null);
+        }
+
+        return (null, shadow.Contains((x, y)) ? Pieces[_piece].Color : null);
     }
 
     private string OverText()

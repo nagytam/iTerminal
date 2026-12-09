@@ -42,7 +42,20 @@ public class ChessGame : GameBase
 
     public override bool IsComputerTurn => VsComputer && !IsOver && !_state.WhiteToMove;
 
-    public override IEnumerable<(string Key, string Description)> ExtraKeys => [("Q R B N", GameText.Get("Games.Chess.PromoteKey", "Choose the promotion piece"))];
+    public override IEnumerable<(string Key, string Description)> ExtraKeys
+    {
+        get
+        {
+            // The promotion keys are only offered while a pawn waits for its piece; Enter backs out of the choice.
+            if (_promotions is null)
+            {
+                yield break;
+            }
+
+            yield return ("Q R B N", GameText.Get("Games.Chess.PromoteKey", "Choose the promotion piece"));
+            yield return ("Enter", GameText.Get("Games.Chess.CancelPromotion", "Cancel the promotion"));
+        }
+    }
 
     internal ChessState State => _state;
 
@@ -145,8 +158,15 @@ public class ChessGame : GameBase
     public override void Activate()
     {
         _message = string.Empty;
-        if (IsOver || _promotions is not null || (VsComputer && !_state.WhiteToMove))
+        if (IsOver || (VsComputer && !_state.WhiteToMove))
         {
+            return;
+        }
+
+        // The piece stays selected, so the person can pick another square instead.
+        if (_promotions is not null)
+        {
+            _promotions = null;
             return;
         }
 

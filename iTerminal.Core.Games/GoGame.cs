@@ -330,6 +330,13 @@ public class GoGame : GameBase
 
                 return true;
             case 's':
+                // Changing the size starts a new game, so it waits for the game in progress to end or be started again (N).
+                if (InProgress)
+                {
+                    _message = GameText.Get("Games.Go.SizeNeedsNewGame", "Start again (N) to change the board size.");
+                    return true;
+                }
+
                 NewGame(_size switch { 9 => 13, 13 => 19, _ => 9 });
                 return true;
             default:
