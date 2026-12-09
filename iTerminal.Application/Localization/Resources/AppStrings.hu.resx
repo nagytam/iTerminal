@@ -6745,6 +6745,9 @@
   <data name="Games.Black" xml:space="preserve">
     <value>Fekete</value>
   </data>
+  <data name="Games.Chess.CancelPromotion" xml:space="preserve">
+    <value>Átalakítás megszakítása</value>
+  </data>
   <data name="Games.Chess.CannotMove" xml:space="preserve">
     <value>Az a bábu nem léphet.</value>
   </data>
@@ -6807,6 +6810,9 @@
   </data>
   <data name="Games.Go.Rules" xml:space="preserve">
     <value>Vegyél körbe pontokat, és fogd el a szabad szomszédpont nélküli köveket. P passz; két passz után jelöld a halott köveket, és megjelenik az eredmény.</value>
+  </data>
+  <data name="Games.Go.SizeNeedsNewGame" xml:space="preserve">
+    <value>Az tábla méretének módosításához kezdd újra (N).</value>
   </data>
   <data name="Games.Go.Status" xml:space="preserve">
     <value>{0} következik. Fogságban: Fekete {1}, Fehér {2}.{3}</value>

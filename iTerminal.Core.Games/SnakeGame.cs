@@ -5,7 +5,8 @@ namespace iTerminal.Core.Games;
 
 /// <summary>
 /// Snake on a 20 x 12 board. The snake starts stopped; an arrow key or Enter sets it moving, and it moves one cell per 120 ms
-/// of the time the dialog passes to <see cref="Tick"/>. Every bite makes it one cell longer. A wall or a body ends the game.
+/// of the time the dialog passes to <see cref="Tick"/>. Every bite makes it one cell longer and a little quicker, down to
+/// 70 ms a cell. A wall or a body ends the game.
 /// Enter pauses and resumes it, and leaving the game pauses it.
 ///
 /// <para>Against the computer a rival snake races for the same food. It picks each turn by how close it brings it to the food
@@ -18,7 +19,9 @@ public class SnakeGame : GameBase
     private const int Rows = 12;
     private const int StartLength = 3;
     private const int RoomCap = 40;
-    private static readonly TimeSpan StepInterval = TimeSpan.FromMilliseconds(120);
+    private const int StartStepMilliseconds = 120;
+    private const int FastestStepMilliseconds = 70;
+    private const int MillisecondsFasterPerPoint = 2;
     private static readonly (int X, int Y)[] Directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
     private readonly List<(int X, int Y)> _body = [];
@@ -104,6 +107,10 @@ public class SnakeGame : GameBase
     };
 
     private int Score => _body.Count - StartLength;
+
+    /// <summary>The time one cell takes at the given score: the snake speeds up as it grows, and never past the fastest step.</summary>
+    internal static TimeSpan StepInterval(int score) =>
+        TimeSpan.FromMilliseconds(Math.Max(FastestStepMilliseconds, StartStepMilliseconds - MillisecondsFasterPerPoint * score));
 
     private int RivalScore => _rival.Count - StartLength;
 
@@ -217,9 +224,9 @@ public class SnakeGame : GameBase
 
         // The remainder carries over, so a steady stream of short ticks moves the snake as often as one long one.
         bool moved = false;
-        while (_accumulator >= StepInterval && _state == SnakeState.Moving)
+        while (_state == SnakeState.Moving && _accumulator >= StepInterval(Score))
         {
-            _accumulator -= StepInterval;
+            _accumulator -= StepInterval(Score);
             Step();
             moved = true;
         }

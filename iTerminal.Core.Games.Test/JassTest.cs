@@ -1,3 +1,4 @@
+using iConsole.Display;
 using iTerminal.Core.Games;
 
 namespace iTerminal.Core.Games.Test;
@@ -5,6 +6,21 @@ namespace iTerminal.Core.Games.Test;
 [TestClass]
 public class JassTest
 {
+    [TestMethod]
+    public void TheCardsTheRulesDoNotAllowNowAreDimmedForThePersonOnTurn()
+    {
+        JassGame game = new(new Random(7)) { VsComputer = false };
+        game.Activate();
+        game.TryChar('H');
+        game.Activate();
+        game.TryChar('1');
+        game.Activate();
+        JassSuit trump = game.Trump!.Value;
+        int illegal = game.Hands[1].Count(card => !JassGame.IsLegalPlay(game.Hands[1], card, game.Trick, trump));
+
+        Assert.AreEqual(illegal, game.Render().SelectMany(row => row).Count(cell => cell.Foreground == Color.DarkGray));
+    }
+
     [TestMethod]
     public void ItDealsACompleteThirtySixCardDeckAndUsesTheForehandAsTheFirstChooser()
     {

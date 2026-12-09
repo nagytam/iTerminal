@@ -245,6 +245,16 @@ public class RiskGame : GameBase
     public override IReadOnlyList<GameCell[]> Render()
     {
         const int HalfWidth = Columns / 2 * CellWidth;
+        // Once a territory is selected, the territories it can move to or attack are marked, so the person need not count
+        // neighbours: enemy ones in an attack, own ones in a fortify.
+        HashSet<int> targets = _selected < 0 || IsOver || IsComputerTurn
+            ? []
+            : _phase switch
+            {
+                RiskPhase.Attack => [.. Neighbours(_selected).Where(n => _owner[n] != _side)],
+                RiskPhase.Fortify => [.. Neighbours(_selected).Where(n => _owner[n] == _side)],
+                _ => [],
+            };
         List<GameCell[]> rows = [BonusRow(ContinentBonus[0], ContinentBonus[1], HalfWidth)];
         for (int row = 0; row < Rows; row++)
         {
@@ -253,9 +263,10 @@ public class RiskGame : GameBase
             {
                 int index = Index(column, row);
                 bool source = index == _selected;
-                Color background = Color.Red;
+                bool target = targets.Contains(index);
+                Color background = _owner[index] == 0 ? Color.Blue : Color.Red;
                 if (source) background = Color.Yellow;
-                else if (_owner[index] == 0) background = Color.Blue;
+                else if (target) background = _owner[index] == 0 ? Color.DarkCyan : Color.Magenta;
                 Color foreground = source ? Color.Black : Color.White;
                 string text = _armies[index].ToString().PadLeft(3) + "    ";
                 cells.Add(new GameCell(text, foreground, background, index == _cursor));

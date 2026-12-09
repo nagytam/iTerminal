@@ -184,6 +184,26 @@ public class ChessTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void EnterCancelsThePromotionAndKeepsThePawnSelected()
+    {
+        ChessGame game = new() { VsComputer = false };
+        game.Load(FromFen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1"));
+        game.CursorSquare = Square("a7");
+        game.Activate();
+        game.CursorSquare = Square("a8");
+        game.Activate();
+        Assert.IsTrue(game.ExtraKeys.Any(k => k.Key == "Enter"), "the way out is offered while the piece is asked for");
+
+        game.Activate();
+
+        Assert.IsFalse(game.AwaitsPromotion);
+        Assert.AreEqual(Square("a7"), game.Selected);
+        Assert.AreEqual(Piece.Pawn, game.State.Board[Square("a7")]);
+        Assert.IsFalse(game.ExtraKeys.Any(), "the promotion keys are not offered once it is cancelled");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void ClickingAnotherOwnPieceReselectsAndTheSameSquareDeselects()
     {
         ChessGame game = new();

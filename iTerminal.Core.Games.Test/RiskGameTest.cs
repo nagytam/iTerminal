@@ -365,6 +365,18 @@ public class RiskGameTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void TheTerritoriesAnAttackCanReachAreMarkedOnceTheSourceIsSelected()
+    {
+        RiskGame game = Load(SplitOwners(), Armies((6, 5)), 0, RiskPhase.Attack, 0);
+        Press(game, 6);
+
+        // Territory 6 borders 12 (an enemy, drawn below it) but not 13 (diagonal); the rows below the separator are rendered at 4 and 5.
+        Assert.AreEqual(Color.Magenta, game.Render()[4][0].Background, "an enemy next to the attacker");
+        Assert.AreEqual(Color.Red, game.Render()[4][1].Background, "an enemy the attacker cannot reach");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void TheStatusNamesTheSideThePhaseAndTheArmiesLeft()
     {
         RiskGame game = Load(SplitOwners(), Armies(), 0, RiskPhase.Reinforce, 2);

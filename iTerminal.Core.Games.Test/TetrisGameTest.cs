@@ -177,6 +177,20 @@ public class TetrisGameTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void TheLandingSpotOfThePieceIsDrawnAsAnOutline()
+    {
+        TetrisGame game = Falling();
+
+        IReadOnlyList<GameCell[]> rows = game.Render();
+
+        // The O piece is at the top, so the top text row shows the piece itself, not an outline.
+        Assert.IsFalse(rows[0].Any(c => c.Text == "░░"));
+        // Its landing spot is the two bottom rows of the well: the outline fills both halves of the bottom text row.
+        Assert.AreEqual(2, rows[^2].Count(c => c.Text == "░░"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void TheComputersBoardPlaysOnItsOwnClockAndDropsItsPiecesToTheFloor()
     {
         TetrisGame game = new(new Random(5));

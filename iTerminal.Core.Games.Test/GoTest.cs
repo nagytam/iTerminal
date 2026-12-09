@@ -137,6 +137,7 @@ public class GoTest
     {
         GoGame game = TwoPlayers();
         game.TryPlay(At(2, 2));
+        game.NewGame();
 
         Assert.IsTrue(game.TryChar('s'));
 
@@ -146,6 +147,20 @@ public class GoTest
         Assert.AreEqual(19, game.Size);
         game.TryChar('s');
         Assert.AreEqual(9, game.Size);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheSizeKeyDoesNotWipeAGameInProgress()
+    {
+        GoGame game = TwoPlayers();
+        game.TryPlay(At(2, 2));
+
+        Assert.IsTrue(game.TryChar('s'), "the key is still the game's to answer");
+
+        Assert.AreEqual(9, game.Size);
+        Assert.AreNotEqual(GoRules.Empty, game.Board[At(2, 2)]);
+        StringAssert.Contains(game.Status, "Start again");
     }
 
     [Timeout(60_000)]
