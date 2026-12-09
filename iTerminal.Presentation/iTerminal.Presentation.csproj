@@ -1,29 +1,29 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Serilog" Version="4.4.0" />
-  </ItemGroup>
-
-  <ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="4.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
-    <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
-    <ProjectReference Include="..\iConsole\iConsole.csproj" />
-    <ProjectReference Include="..\iConsole.Formats\iConsole.Formats.csproj" />
-    <ProjectReference Include="..\iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
-    <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />
-    <ProjectReference Include="..\iTerminal.Security\iTerminal.Security.csproj" />
-    <ProjectReference Include="..\iTerminal.Core.Games\iTerminal.Core.Games.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" PrivateAssets="all" />
-  </ItemGroup>
-
-</Project>
+    <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
+    <ProjectReference Include="..\iConsole\iConsole.csproj" />
+    <ProjectReference Include="..\iConsole.Formats\iConsole.Formats.csproj" />
+    <ProjectReference Include="..\iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
+    <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />
+    <ProjectReference Include="..\iTerminal.Security\iTerminal.Security.csproj" />
+    <ProjectReference Include="..\iTerminal.Core.Games\iTerminal.Core.Games.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
