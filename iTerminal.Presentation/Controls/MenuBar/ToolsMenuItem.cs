@@ -63,7 +63,8 @@ public class ToolsMenuItem : MenuItem
         iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog? fileTransferDialog = null,
         iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog? voiceRecorderDialog = null,
         iTerminal.Presentation.Dialogs.Recipes.RecipeManagerDialog? recipeManagerDialog = null,
-        IEnumerable<IToolsMenuContribution>? widgetContributions = null)
+        IEnumerable<IToolsMenuContribution>? widgetContributions = null,
+        iTerminal.Presentation.Dialogs.SoftwareUpdates.SoftwareUpdatesDialog? softwareUpdatesDialog = null)
         : base("Tools", null, [], themeService)
     {
         HotKeyChar = 'T';
@@ -128,6 +129,7 @@ public class ToolsMenuItem : MenuItem
         if (recipeManagerDialog is not null) groups["office"].Add(new RecipeManagerDialogCommand(recipeManagerDialog));
         if (systemSettingsDialog is not null) groups["sys"].Add(new SystemSettingsDialogCommand(systemSettingsDialog));
         if (runtimeDependencyDialog is not null) groups["sys"].Add(new RuntimeDependencyDialogCommand(runtimeDependencyDialog));
+        if (softwareUpdatesDialog is not null) groups["sys"].Add(new SoftwareUpdatesCommand(softwareUpdatesDialog));
         if (diskUsageDialog is not null) groups["files"].Add(new DiskUsageDialogCommand(diskUsageDialog, contentModelService));
         if (duplicateFinderDialog is not null) groups["files"].Add(new DuplicateFinderDialogCommand(duplicateFinderDialog, contentModelService));
         // Entries that features outside this assembly add (the online information widgets). They follow the entries above in their submenu.

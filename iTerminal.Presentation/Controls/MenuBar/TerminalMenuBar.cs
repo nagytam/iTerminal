@@ -164,6 +164,7 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         iConsole.Dialogs.TomlViewerDialog? tomlViewerDialog = null,
         iConsole.Dialogs.DbfViewerDialog? dbfViewerDialog = null,
         iTerminal.Presentation.Jobs.UpdateCheckJob? updateCheckJob = null,
+        iTerminal.Presentation.Dialogs.SoftwareUpdates.SoftwareUpdatesDialog? softwareUpdatesDialog = null,
         iConsole.Viewers.FileViewerRegistry? fileViewers = null,
         iConsole.Viewers.FileEditorRegistry? fileEditors = null,
         InternetConnectivityService? connectivityService = null,
@@ -314,7 +315,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             fileTransferDialog: fileTransferDialog,
             voiceRecorderDialog: voiceRecorderDialog,
             recipeManagerDialog: recipeManagerDialog,
-            widgetContributions: toolsMenuContributions));
+            widgetContributions: toolsMenuContributions,
+            softwareUpdatesDialog: softwareUpdatesDialog));
 
         // Between Tools and Help. Left out when it has no entry: no Git client, no Docker drive, no studio and no hypervisor backend on this system.
         DevelopmentMenuItem developmentMenu = new(themeService, virtualMachineManagerDialog, developmentMenuContributions, gitClientDialog, contentModelService);

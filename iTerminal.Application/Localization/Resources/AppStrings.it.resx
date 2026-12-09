@@ -1531,6 +1531,9 @@
   <data name="CmdTitle.0ef49b87" xml:space="preserve">
     <value>Apri con…</value>
   </data>
+  <data name="CmdTitle.10780280" xml:space="preserve">
+    <value>Aggiornamenti di sistema</value>
+  </data>
   <data name="CmdTitle.117e3104" xml:space="preserve">
     <value>Riavvia come amministratore</value>
   </data>
@@ -2223,6 +2226,9 @@
   </data>
   <data name="CmdTitle.fb657027" xml:space="preserve">
     <value>Vai al percorso</value>
+  </data>
+  <data name="CmdTitle.fb7099ad" xml:space="preserve">
+    <value>Controlla di nuovo</value>
   </data>
   <data name="CmdTitle.fe9ae39c" xml:space="preserve">
     <value>Esegui come amministratore</value>
@@ -3591,6 +3597,9 @@
   </data>
   <data name="Dialog.SecureWipe" xml:space="preserve">
     <value>Cancellazione sicura</value>
+  </data>
+  <data name="Dialog.SoftwareUpdates" xml:space="preserve">
+    <value>Aggiornamenti di sistema</value>
   </data>
   <data name="Dialog.Solution" xml:space="preserve">
     <value>Soluzione</value>
@@ -10916,6 +10925,54 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Più certificati: digita in Chiave l’identificazione personale di quello da usare.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
+    <value>Controlla di nuovo</value>
+  </data>
+  <data name="SoftwareUpdates.CheckDescription" xml:space="preserve">
+    <value>Rilegge gli aggiornamenti in attesa.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckFailed" xml:space="preserve">
+    <value>Il controllo non è riuscito: {0}</value>
+  </data>
+  <data name="SoftwareUpdates.Checking" xml:space="preserve">
+    <value>Ricerca degli aggiornamenti…</value>
+  </data>
+  <data name="SoftwareUpdates.CheckingFrom" xml:space="preserve">
+    <value>Ricerca degli aggiornamenti di {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.Command" xml:space="preserve">
+    <value>Aggiornamenti di sistema</value>
+  </data>
+  <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
+    <value>Mostra gli aggiornamenti Windows o Linux in attesa e li installa.</value>
+  </data>
+  <data name="SoftwareUpdates.Found" xml:space="preserve">
+    <value>{0}: {1} aggiornamento/i in attesa di installazione.</value>
+  </data>
+  <data name="SoftwareUpdates.HintCheck" xml:space="preserve">
+    <value>Controlla di nuovo</value>
+  </data>
+  <data name="SoftwareUpdates.HintInstall" xml:space="preserve">
+    <value>Installa gli aggiornamenti</value>
+  </data>
+  <data name="SoftwareUpdates.InstallDescription" xml:space="preserve">
+    <value>Installa tutti gli aggiornamenti elencati con lo strumento di sistema.</value>
+  </data>
+  <data name="SoftwareUpdates.Installing" xml:space="preserve">
+    <value>Installazione con {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.NoUpdates" xml:space="preserve">
+    <value>Nessun aggiornamento in attesa.</value>
+  </data>
+  <data name="SoftwareUpdates.RestartPending" xml:space="preserve">
+    <value>Per completare gli aggiornamenti già installati è necessario riavviare.</value>
+  </data>
+  <data name="SoftwareUpdates.Unsupported" xml:space="preserve">
+    <value>Nessun servizio di aggiornamento supportato è stato trovato su questo sistema.</value>
+  </data>
+  <data name="SoftwareUpdates.UpToDate" xml:space="preserve">
+    <value>{0}: il sistema è aggiornato.</value>
   </data>
   <data name="Solution.NoProjects" xml:space="preserve">
     <value>Nessun progetto trovato nella soluzione.</value>

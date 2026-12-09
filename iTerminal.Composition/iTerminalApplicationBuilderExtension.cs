@@ -257,6 +257,10 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Plugins.IPluginManagerService, iTerminal.Application.Services.Plugins.PluginManagerService>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Plugins.PluginManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.Dotnet.IDotnetSolutionService, iTerminal.Infrastructure.Services.Dotnet.DotnetSolutionService>();
+        services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(sp =>
+            OperatingSystem.IsWindows()
+                ? new iTerminal.Infrastructure.Services.SoftwareUpdates.WindowsSoftwareUpdateService()
+                : new iTerminal.Infrastructure.Services.SoftwareUpdates.LinuxSoftwareUpdateService(sp.GetRequiredService<iConsole.Services.ConsoleOwnership>()));
         services.AddSingleton<iTerminal.Application.Services.PackageManager.IPackageManagerService>(_ =>
             OperatingSystem.IsWindows()
                 ? new iTerminal.Infrastructure.Services.PackageManager.WinGetPackageManagerService()
@@ -759,6 +763,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<UpdateCheckJob>();
         services.AddSingleton<IJob>(sp => sp.GetRequiredService<UpdateCheckJob>());
         services.AddTransient<UpdateDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.SoftwareUpdates.SoftwareUpdatesDialog>();
         services.AddSingleton<FolderIndexModel>();
         services.AddTransient<TerminalWindow>();
         services.AddTransient<TerminalPanel>();

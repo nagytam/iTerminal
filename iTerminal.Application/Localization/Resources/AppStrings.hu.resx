@@ -1531,6 +1531,9 @@
   <data name="CmdTitle.0ef49b87" xml:space="preserve">
     <value>Megnyitás ezzel…</value>
   </data>
+  <data name="CmdTitle.10780280" xml:space="preserve">
+    <value>Rendszerfrissítések</value>
+  </data>
   <data name="CmdTitle.117e3104" xml:space="preserve">
     <value>Újraindítás rendszergazdaként</value>
   </data>
@@ -2223,6 +2226,9 @@
   </data>
   <data name="CmdTitle.fb657027" xml:space="preserve">
     <value>Ugrás útvonalra</value>
+  </data>
+  <data name="CmdTitle.fb7099ad" xml:space="preserve">
+    <value>Újraellenőrzés</value>
   </data>
   <data name="CmdTitle.fe9ae39c" xml:space="preserve">
     <value>Futtatás rendszergazdaként</value>
@@ -3591,6 +3597,9 @@
   </data>
   <data name="Dialog.SecureWipe" xml:space="preserve">
     <value>Biztonságos törlés</value>
+  </data>
+  <data name="Dialog.SoftwareUpdates" xml:space="preserve">
+    <value>Rendszerfrissítések</value>
   </data>
   <data name="Dialog.Solution" xml:space="preserve">
     <value>Megoldás</value>
@@ -10916,6 +10925,54 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Több tanúsítvány: írja be a Kulcs mezőbe a használni kívánt ujjlenyomatát.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
+    <value>Újraellenőrzés</value>
+  </data>
+  <data name="SoftwareUpdates.CheckDescription" xml:space="preserve">
+    <value>A függőben lévő frissítések újraolvasása.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckFailed" xml:space="preserve">
+    <value>Az ellenőrzés sikertelen: {0}</value>
+  </data>
+  <data name="SoftwareUpdates.Checking" xml:space="preserve">
+    <value>Frissítések keresése…</value>
+  </data>
+  <data name="SoftwareUpdates.CheckingFrom" xml:space="preserve">
+    <value>{0} frissítéseinek keresése…</value>
+  </data>
+  <data name="SoftwareUpdates.Command" xml:space="preserve">
+    <value>Rendszerfrissítések</value>
+  </data>
+  <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
+    <value>A függőben lévő Windows- vagy Linux-frissítések megjelenítése és telepítése.</value>
+  </data>
+  <data name="SoftwareUpdates.Found" xml:space="preserve">
+    <value>{0}: {1} frissítés vár telepítésre.</value>
+  </data>
+  <data name="SoftwareUpdates.HintCheck" xml:space="preserve">
+    <value>Újraellenőrzés</value>
+  </data>
+  <data name="SoftwareUpdates.HintInstall" xml:space="preserve">
+    <value>Frissítések telepítése</value>
+  </data>
+  <data name="SoftwareUpdates.InstallDescription" xml:space="preserve">
+    <value>A listázott frissítések telepítése a rendszer saját eszközével.</value>
+  </data>
+  <data name="SoftwareUpdates.Installing" xml:space="preserve">
+    <value>Telepítés ({0}) folyamatban…</value>
+  </data>
+  <data name="SoftwareUpdates.NoUpdates" xml:space="preserve">
+    <value>Nincs függőben lévő frissítés.</value>
+  </data>
+  <data name="SoftwareUpdates.RestartPending" xml:space="preserve">
+    <value>A már telepített frissítések befejezéséhez újraindítás szükséges.</value>
+  </data>
+  <data name="SoftwareUpdates.Unsupported" xml:space="preserve">
+    <value>Ezen a rendszeren nem található támogatott frissítésszolgáltatás.</value>
+  </data>
+  <data name="SoftwareUpdates.UpToDate" xml:space="preserve">
+    <value>{0}: a rendszer naprakész.</value>
   </data>
   <data name="Solution.NoProjects" xml:space="preserve">
     <value>Nem található projekt a megoldásban.</value>

@@ -1531,6 +1531,9 @@
   <data name="CmdTitle.0ef49b87" xml:space="preserve">
     <value>Ouvrir avec…</value>
   </data>
+  <data name="CmdTitle.10780280" xml:space="preserve">
+    <value>Mises à jour du système</value>
+  </data>
   <data name="CmdTitle.117e3104" xml:space="preserve">
     <value>Redémarrer en administrateur</value>
   </data>
@@ -2223,6 +2226,9 @@
   </data>
   <data name="CmdTitle.fb657027" xml:space="preserve">
     <value>Aller au chemin</value>
+  </data>
+  <data name="CmdTitle.fb7099ad" xml:space="preserve">
+    <value>Vérifier à nouveau</value>
   </data>
   <data name="CmdTitle.fe9ae39c" xml:space="preserve">
     <value>Exécuter en administrateur</value>
@@ -3591,6 +3597,9 @@
   </data>
   <data name="Dialog.SecureWipe" xml:space="preserve">
     <value>Effacement sécurisé</value>
+  </data>
+  <data name="Dialog.SoftwareUpdates" xml:space="preserve">
+    <value>Mises à jour du système</value>
   </data>
   <data name="Dialog.Solution" xml:space="preserve">
     <value>Solution</value>
@@ -10916,6 +10925,54 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Plusieurs certificats : saisissez dans Clé l’empreinte de celui à utiliser.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
+    <value>Vérifier à nouveau</value>
+  </data>
+  <data name="SoftwareUpdates.CheckDescription" xml:space="preserve">
+    <value>Relire les mises à jour en attente.</value>
+  </data>
+  <data name="SoftwareUpdates.CheckFailed" xml:space="preserve">
+    <value>La vérification a échoué : {0}</value>
+  </data>
+  <data name="SoftwareUpdates.Checking" xml:space="preserve">
+    <value>Recherche de mises à jour…</value>
+  </data>
+  <data name="SoftwareUpdates.CheckingFrom" xml:space="preserve">
+    <value>Recherche de mises à jour pour {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.Command" xml:space="preserve">
+    <value>Mises à jour du système</value>
+  </data>
+  <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
+    <value>Affiche les mises à jour Windows ou Linux en attente et les installe.</value>
+  </data>
+  <data name="SoftwareUpdates.Found" xml:space="preserve">
+    <value>{0} : {1} mise(s) à jour en attente d'installation.</value>
+  </data>
+  <data name="SoftwareUpdates.HintCheck" xml:space="preserve">
+    <value>Vérifier à nouveau</value>
+  </data>
+  <data name="SoftwareUpdates.HintInstall" xml:space="preserve">
+    <value>Installer les mises à jour</value>
+  </data>
+  <data name="SoftwareUpdates.InstallDescription" xml:space="preserve">
+    <value>Installer toutes les mises à jour listées avec l'outil du système.</value>
+  </data>
+  <data name="SoftwareUpdates.Installing" xml:space="preserve">
+    <value>Installation avec {0}…</value>
+  </data>
+  <data name="SoftwareUpdates.NoUpdates" xml:space="preserve">
+    <value>Aucune mise à jour en attente.</value>
+  </data>
+  <data name="SoftwareUpdates.RestartPending" xml:space="preserve">
+    <value>Un redémarrage est nécessaire pour terminer les mises à jour déjà installées.</value>
+  </data>
+  <data name="SoftwareUpdates.Unsupported" xml:space="preserve">
+    <value>Aucun service de mise à jour pris en charge n'a été trouvé sur ce système.</value>
+  </data>
+  <data name="SoftwareUpdates.UpToDate" xml:space="preserve">
+    <value>{0} : le système est à jour.</value>
   </data>
   <data name="Solution.NoProjects" xml:space="preserve">
     <value>Aucun projet trouvé dans la solution.</value>
