@@ -25,7 +25,8 @@ Components the app needs at run time but does not ship are downloaded into the d
 
 The Copilot agent runs in the GitHub Copilot CLI, which is not shipped. The SDK would download a pinned runtime at build time, so the
 project sets `CopilotSkipCliDownload`; the studio starts the CLI the user has installed: the path in the Copilot settings, or `copilot`
-on the PATH. When it cannot be started, the Copilot settings page shows the reason and the chat reports it in its transcript.
+on the PATH. The SDK speaks the CLI's protocol, so the CLI must be the version the SDK targets (1.0.123 for `Microsoft.Copilot.SDK` 2.0.10): an
+older CLI fails the handshake when the chat starts. When it cannot be started, the Copilot settings page shows the reason and the chat reports it in its transcript.
 Signing in is done by the user in the CLI itself; the studio only asks the CLI whether the user is signed in. With the OpenAI-compatible
 model provider (`DevelopmentStudio.Copilot.Provider`) no GitHub account is needed for the models, but the CLI still has to be installed:
 it runs the agent loop, and the model is served by the configured endpoint, such as a local Ollama.
