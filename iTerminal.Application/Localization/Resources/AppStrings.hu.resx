@@ -3209,10 +3209,10 @@
     <value>   (SDK .NET {0})</value>
   </data>
   <data name="DevelopmentStudio.SelectFile" xml:space="preserve">
-    <value>Seleziona un progetto o uno script da aprire.</value>
+    <value>Vigye a kurzort egy projektre vagy szkriptre a böngészőben a megnyitáshoz.</value>
   </data>
   <data name="DevelopmentStudio.SelectItem" xml:space="preserve">
-    <value>Seleziona prima un elemento.</value>
+    <value>Előbb válasszon egy elemet: vigye a kurzort egy megoldásra, projektre vagy szkriptre a böngészőben.</value>
   </data>
   <data name="DevelopmentStudio.SelectToDebug" xml:space="preserve">
     <value>Seleziona un progetto o uno script da sottoporre a debug. Una soluzione non può essere sottoposta a debug.</value>

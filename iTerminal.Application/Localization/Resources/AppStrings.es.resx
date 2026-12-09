@@ -3209,10 +3209,10 @@
     <value>   (SDK .NET {0})</value>
   </data>
   <data name="DevelopmentStudio.SelectFile" xml:space="preserve">
-    <value>Sélectionnez un projet ou un script à ouvrir.</value>
+    <value>Sitúe el cursor sobre un proyecto o un script del explorador para abrirlo.</value>
   </data>
   <data name="DevelopmentStudio.SelectItem" xml:space="preserve">
-    <value>Sélectionnez d'abord un élément.</value>
+    <value>Seleccione primero un elemento: sitúe el cursor sobre una solución, un proyecto o un script del explorador.</value>
   </data>
   <data name="DevelopmentStudio.SelectToDebug" xml:space="preserve">
     <value>Sélectionnez un projet ou un script à déboguer. Une solution ne peut pas être déboguée.</value>

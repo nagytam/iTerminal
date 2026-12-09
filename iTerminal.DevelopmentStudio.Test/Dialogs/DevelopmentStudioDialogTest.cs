@@ -208,6 +208,21 @@ public class DevelopmentStudioDialogTest
         Assert.AreEqual("/src/Site/Site.csproj", mainProgram.Path, "a web project can be the Main program");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AKeyWithNothingUnderTheCursorSaysWhatToDoNext()
+    {
+        var harness = await OpenAsync([]);
+
+        // An empty folder has no row under the cursor: M and Enter both need one, and the status says how to get one.
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.M, 'm'));
+        Assert.IsTrue(harness.Dialog.Status.Contains("Select an item first", StringComparison.Ordinal), harness.Dialog.Status);
+        Assert.IsTrue(harness.Dialog.Status.Contains("move the cursor onto", StringComparison.Ordinal), "the status names the action that selects an item");
+
+        await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+        Assert.IsTrue(harness.Dialog.Status.Contains("Move the cursor onto a project or a script", StringComparison.Ordinal), harness.Dialog.Status);
+    }
+
     /// <summary>A folder with <c>App/App.csproj</c>, a <c>Program.cs</c>, a <c>Properties</c> folder and a nested <c>Lib</c> project.</summary>
     private static string NewProjectFolder()
     {
