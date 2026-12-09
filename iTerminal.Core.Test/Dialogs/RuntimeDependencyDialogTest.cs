@@ -127,8 +127,25 @@ public class RuntimeDependencyDialogTest
         dialog.OnIdle();
         var screen = Render(dialog);
         AssertScreenContains(screen, " 25%");
-        AssertScreenContains(screen, "3.0 of 12.0 MB");
+        AssertScreenContains(screen, "3.0 / 12.0 MB");
         AssertScreenContains(screen, "[");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task WhileInstalling_AProgressBarReplacesTheScrollingOutput()
+    {
+        var service = NewService(RuntimeDependencyState.Missing, busy: true);
+        List<string> log = ["Preparing the download", "150 MB [==========          ] 50% 12s"];
+        service.SetupGet(s => s.Log).Returns(log);
+        var dialog = new RuntimeDependencyDialog(service.Object, TestTheme());
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        var screen = Render(dialog);
+        AssertScreenContains(screen, " 50%");
+        AssertScreenDoesNotContain(screen, "Preparing the download");
+        AssertScreenDoesNotContain(screen, "[==========");
     }
 
     [Timeout(60_000)]

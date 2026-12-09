@@ -325,29 +325,35 @@ public class RuntimeDependencyDialog : Dialog
                 : ($"  {status.Note}", scheme.DisabledForeground));
         }
 
-        // The separator row doubles as the busy indicator: a real bar once a download says how far it is
-        // (the same "Downloading name: 12.3 of 29.2 MB" lines the update dialog reads), else a sweeping block.
+        // While a download or a package manager says how far it is, the bar replaces the scrolling output: the bar row
+        // and the stage it belongs to. Otherwise the separator row is a sweeping block and the last lines scroll.
         IReadOnlyList<string> log = _service.Log;
-        if (_service.IsBusy && UpdateDialog.ParseProgress(log) is { } progress)
+        UpdateDialog.UpdateProgress? progress = _service.IsBusy ? RuntimeDependencyProgress.Parse(log) : null;
+        if (progress is { } shown)
         {
-            (string filled, string empty, string tail) = UpdateDialog.ProgressBar(progress, innerWidth);
+            (string filled, string empty, string tail) = UpdateDialog.ProgressBar(shown, innerWidth);
             rows.Add((filled + empty + tail, Color.DarkYellow));
+            rows.Add((shown.Stage, scheme.Foreground));
+            for (int i = 1; i < LogRows; i++)
+            {
+                rows.Add((string.Empty, scheme.DisabledForeground));
+            }
         }
         else
         {
             rows.Add(_service.IsBusy
                 ? (ProgressBar.BuildIndeterminateBar(Math.Max(1, Math.Min(innerWidth, 40)), (int)(Environment.TickCount64 / 90)), Color.DarkYellow)
                 : (string.Empty, scheme.Foreground));
-        }
 
-        for (int i = Math.Max(0, log.Count - LogRows); i < log.Count; i++)
-        {
-            rows.Add((log[i], scheme.DisabledForeground));
-        }
+            for (int i = Math.Max(0, log.Count - LogRows); i < log.Count; i++)
+            {
+                rows.Add((log[i], scheme.DisabledForeground));
+            }
 
-        for (int i = log.Count; i < LogRows; i++)
-        {
-            rows.Add((string.Empty, scheme.DisabledForeground));
+            for (int i = log.Count; i < LogRows; i++)
+            {
+                rows.Add((string.Empty, scheme.DisabledForeground));
+            }
         }
 
         return rows.Select(row => (row.Text.Length > innerWidth ? row.Text.Cut(innerWidth) : row.Text, row.Color)).ToList();
