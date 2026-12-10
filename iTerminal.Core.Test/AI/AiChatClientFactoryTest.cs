@@ -79,6 +79,44 @@ public class AiChatClientFactoryTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Ollama_WhenTheToolsOverflowTheContext_RetriesWithoutThem()
+    {
+        // Ollama's default context is 4096 tokens: the tool definitions can push even a short message past it (400).
+        var tool = AIFunctionFactory.Create(() => "C:/", "get_current_path", "Get the path");
+        var handler = new ScriptedHandler((HttpStatusCode.BadRequest, """{"error":{"message":"the prompt is longer than the context length"}}"""), (HttpStatusCode.OK, Answer));
+        var client = AiChatClientFactory.Create(new AiOptions { Provider = AiProvider.Ollama, ApiBaseUrl = BaseUrl }, null, new HttpClient(handler));
+
+        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hi")], new ChatOptions { Tools = [tool] });
+
+        Assert.AreEqual(2, handler.Bodies.Count);
+        Assert.IsFalse(Root(handler.Bodies[1]).TryGetProperty("tools", out _), "The retry should carry no tools.");
+        Assert.AreEqual("hello", response.Text);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Ollama_Streaming_WhenTheToolsOverflowTheContext_RetriesWithoutThem()
+    {
+        // The AI bar streams its answers, so the fallback must hold on that path too.
+        const string Chunk = """data: {"id":"1","object":"chat.completion.chunk","created":0,"model":"m","choices":[{"index":0,"delta":{"role":"assistant","content":"hello"},"finish_reason":null}]}""";
+        var tool = AIFunctionFactory.Create(() => "C:/", "get_current_path", "Get the path");
+        var handler = new ScriptedHandler((HttpStatusCode.BadRequest, "{}"), (HttpStatusCode.OK, Chunk + "\n\ndata: [DONE]\n\n"));
+        var client = AiChatClientFactory.Create(new AiOptions { Provider = AiProvider.Ollama, ApiBaseUrl = BaseUrl }, null, new HttpClient(handler));
+
+        var text = new StringBuilder();
+        await foreach (var update in client.GetStreamingResponseAsync([new ChatMessage(ChatRole.User, "hi")], new ChatOptions { Tools = [tool] }))
+        {
+            text.Append(update.Text);
+        }
+
+        Assert.AreEqual(2, handler.Bodies.Count);
+        Assert.IsTrue(Root(handler.Bodies[0]).TryGetProperty("tools", out _), "The first request should carry the tools.");
+        Assert.IsFalse(Root(handler.Bodies[1]).TryGetProperty("tools", out _), "The retry should carry no tools.");
+        Assert.AreEqual("hello", text.ToString());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task OpenAI_ServerErrorWithTools_IsReportedNotRetried()
     {
         var tool = AIFunctionFactory.Create(() => "C:/", "get_current_path", "Get the path");
