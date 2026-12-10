@@ -8,6 +8,10 @@ public enum SyntaxKind
     String,
     Comment,
     Number,
+    /// <summary>A line added by a patch (<c>+text</c>).</summary>
+    Added,
+    /// <summary>A line removed by a patch (<c>-text</c>).</summary>
+    Removed,
 }
 
 /// <summary>A coloured stretch of one line: <c>Start</c> and <c>Length</c> in characters.</summary>
@@ -36,7 +40,8 @@ public sealed class SyntaxLanguage
         bool doubledQuotes = false,
         bool tripleQuotes = false,
         char keyDelimiter = '\0',
-        bool sectionHeaders = false)
+        bool sectionHeaders = false,
+        bool unifiedDiff = false)
     {
         Name = name;
         Keywords = new HashSet<string>(keywords, ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -52,6 +57,7 @@ public sealed class SyntaxLanguage
         TripleQuotes = tripleQuotes;
         KeyDelimiter = keyDelimiter;
         SectionHeaders = sectionHeaders;
+        UnifiedDiff = unifiedDiff;
     }
 
     public string Name { get; }
@@ -86,6 +92,12 @@ public sealed class SyntaxLanguage
 
     /// <summary>Whether a line that starts with <c>[</c> is a section header (<c>[core]</c>), coloured as a keyword.</summary>
     public bool SectionHeaders { get; }
+
+    /// <summary>
+    /// Whether the text is a unified diff or patch: each line is coloured by its first character (<c>+</c> added, <c>-</c>
+    /// removed, <c>@@</c> hunk header, file header lines), and the lines are independent of one another.
+    /// </summary>
+    public bool UnifiedDiff { get; }
 }
 
 /// <summary>
@@ -516,6 +528,20 @@ public static class SyntaxHighlighter
     private static readonly SyntaxLanguage Log = new(
         "Log", ["TRACE", "DEBUG", "INFO", "NOTICE", "WARN", "WARNING", "ERROR", "SEVERE", "CRITICAL", "FATAL", "EXCEPTION"],
         [], null, "\"'", ignoreCase: true);
+
+    /// <summary>
+    /// Unified diffs and patches (git, <c>diff -u</c>): a line is coloured by its first characters. Added and removed lines
+    /// are coloured whole; <c>---</c>/<c>+++</c> file names, <c>@@</c> hunk headers and the git and mail header lines are
+    /// keywords, and <c>\ No newline at end of file</c> is a comment. There are no strings: a patch is text in other languages.
+    /// </summary>
+    private static readonly string[] DiffHeaderPrefixes =
+    [
+        "diff ", "index ", "--- ", "+++ ", "@@", "new file mode", "deleted file mode", "old mode", "new mode", "similarity index",
+        "dissimilarity index", "rename from", "rename to", "copy from", "copy to", "Binary files ", "GIT binary patch",
+        "From ", "From:", "Subject:", "Date:",
+    ];
+
+    private static readonly SyntaxLanguage Diff = new("Diff", [], [], null, "", unifiedDiff: true);
 
     private static readonly SyntaxLanguage DotEnv = new(
         "Dotenv", [], ["#"], null, "\"'", keyDelimiter: '=');
@@ -980,6 +1006,7 @@ public static class SyntaxHighlighter
         [".xml"] = Markup, [".html"] = Markup, [".htm"] = Markup, [".xaml"] = Markup, [".csproj"] = Markup,
         [".props"] = Markup, [".targets"] = Markup, [".svg"] = Markup, [".slnx"] = Markup, [".wxs"] = Markup,
         [".json"] = Json, [".jsonc"] = Json,
+        [".patch"] = Diff, [".diff"] = Diff,
         [".log"] = Log, [".ini"] = Ini, [".conf"] = Ini, [".cfg"] = Ini, [".editorconfig"] = Ini, [".toml"] = Toml, [".yml"] = Yaml,
         [".yaml"] = Yaml, [".env"] = DotEnv, [".properties"] = Properties,
         [".bat"] = Batch, [".cmd"] = Batch,
@@ -987,7 +1014,7 @@ public static class SyntaxHighlighter
 
     /// <summary>Every language built in, for <see cref="iConsole.Services.ISyntaxHighlightingService"/> to list and look up by name.</summary>
     internal static IReadOnlyList<SyntaxLanguage> BuiltInLanguages { get; } =
-        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Latex, BibTex, Mathematica, MatrixMarket, Julia, Gnuplot, SshConfig, EmailHeaders, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql];
+        [CLike, CSharp, Java, C, Cpp, Go, Rust, JavaScript, TypeScript, PowerShell, Python, Ruby, Shell, Yaml, Toml, Ini, DotEnv, Properties, Sql, Markup, Json, Config, Batch, Lua, R, Perl, Php, VisualBasic, FSharp, BuildFile, Log, Cobol, Fortran, Lisp, Prolog, Basic, Modula, Ada, Lean, Latex, BibTex, Mathematica, MatrixMarket, Julia, Gnuplot, SshConfig, EmailHeaders, Assembly, Matlab, Swift, Dart, Pascal, Delphi, TSql, PlSql, PostgreSql, MySql, Diff];
 
     /// <summary>The language for a file name or path, or null when there is none to colour it with.</summary>
     public static SyntaxLanguage? ForFile(string? fileName)
@@ -1018,6 +1045,12 @@ public static class SyntaxHighlighter
     /// </summary>
     public static bool Tokenize(SyntaxLanguage language, string line, bool inBlockComment, List<SyntaxSpan> spans)
     {
+        if (language.UnifiedDiff)
+        {
+            TokenizeDiffLine(line, spans);
+            return false;
+        }
+
         int i = 0;
         int length = line.Length;
         if (!inBlockComment && TryLeadingKey(language, line, spans, out int afterKey))
@@ -1155,6 +1188,36 @@ public static class SyntaxHighlighter
         }
 
         return inBlockComment;
+    }
+
+    /// <summary>Colours one line of a unified diff: a header line as a keyword, an added or removed line whole, and a "no newline" marker as a comment.</summary>
+    private static void TokenizeDiffLine(string line, List<SyntaxSpan> spans)
+    {
+        if (line.Length == 0)
+        {
+            return;
+        }
+
+        if (line.StartsWith('\\'))
+        {
+            spans.Add(new SyntaxSpan(0, line.Length, SyntaxKind.Comment));
+            return;
+        }
+
+        if (DiffHeaderPrefixes.Any(prefix => line.StartsWith(prefix, StringComparison.Ordinal)))
+        {
+            spans.Add(new SyntaxSpan(0, line.Length, SyntaxKind.Keyword));
+            return;
+        }
+
+        if (line[0] == '+')
+        {
+            spans.Add(new SyntaxSpan(0, line.Length, SyntaxKind.Added));
+        }
+        else if (line[0] == '-')
+        {
+            spans.Add(new SyntaxSpan(0, line.Length, SyntaxKind.Removed));
+        }
     }
 
     /// <summary>

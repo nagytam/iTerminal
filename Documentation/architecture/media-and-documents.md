@@ -137,7 +137,8 @@ PDF branch. Binary formats are summarized and never shown as hex; a file the rea
   and times, and the channels, providers, event IDs and levels. `EventLog/BinXmlReader.cs` decodes the binary XML of each
   record; the message text is not resolved.
 
-Gnuplot (`.gp`, `.gnu`, `.gnuplot`, `.plt`), Julia (`.jl`) and mail-header files are syntax-highlighted by
+Gnuplot (`.gp`, `.gnu`, `.gnuplot`, `.plt`), Julia (`.jl`), mail-header files and patches (`.patch`, `.diff`, coloured
+by line: added and removed lines in green and red, hunk and file headers as keywords) are syntax-highlighted by
 `SyntaxHighlighter`. The text extensions for the plain-text extractor include these and the public key, PPK and SPDX
 files. Tests: `iConsole.Formats.Test` (`PacketCaptureSummaryTest`, `PkiContainerSummaryTest`, `SbomSummaryTest`,
 `SshKeySummaryTest`, `MailHeaderSummaryTest`, `RSerializationSummaryTest`, `BibTexSummaryTest`, `EventLogSummaryTest`),

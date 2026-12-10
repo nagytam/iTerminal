@@ -1,3 +1,4 @@
+using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Formats.Services;
@@ -15,7 +16,7 @@ public class SyntaxLanguagesTest
         "x.ini", "x.env", "x.properties", "x.sql", "x.html", "x.json", ".gitignore", "x.bat", "x.lua", "x.r", "x.pl",
         "x.php", "x.vb", "x.fs", "x.rb", "Dockerfile", "x.log", "x.cob", "x.f90", "x.asm", "x.m", "x.swift", "x.dart", "x.pas",
         "x.dpr", "x.tsql", "x.plsql", "x.pgsql", "x.mysql", "x.lisp", "x.pro", "x.bas", "x.m2", "x.adb", "x.lean",
-        "x.tex", "x.bib", "x.wl", "x.mtx", "x.jl", "x.gp", "x.sshconfig", "x.headers",
+        "x.tex", "x.bib", "x.wl", "x.mtx", "x.jl", "x.gp", "x.sshconfig", "x.headers", "x.patch",
     ];
 
     /// <summary>The colour test helper: every span of <paramref name="line"/>, as (text, kind).</summary>
@@ -38,6 +39,47 @@ public class SyntaxLanguagesTest
             service.Languages.Select(l => l.Name).ToList(),
             covered.ToList(),
             "a new language needs a sample file in SampleFiles and a row in ColoursItsOwnRules");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("x.patch", "diff --git a/x.cs b/x.cs", SyntaxKind.Keyword)]
+    [DataRow("x.patch", "index 1a2b3c..4d5e6f 100644", SyntaxKind.Keyword)]
+    [DataRow("x.patch", "--- a/x.cs", SyntaxKind.Keyword)]
+    [DataRow("x.patch", "+++ b/x.cs", SyntaxKind.Keyword)]
+    [DataRow("x.patch", "@@ -1,2 +1,2 @@ class X", SyntaxKind.Keyword)]
+    [DataRow("x.diff", "new file mode 100644", SyntaxKind.Keyword)]
+    [DataRow("x.patch", "+int added = 1;", SyntaxKind.Added)]
+    [DataRow("x.patch", "-int removed = 1;", SyntaxKind.Removed)]
+    [DataRow("x.patch", "\\ No newline at end of file", SyntaxKind.Comment)]
+    public void Diff_ColoursTheWholeLineByItsPrefix(string file, string line, SyntaxKind kind)
+    {
+        Assert.AreEqual("Diff", SyntaxHighlighter.ForFile(file)!.Name);
+        var spans = Spans(file, line);
+
+        Assert.AreEqual(1, spans.Count, "a diff line is one span, the whole line");
+        Assert.AreEqual(line, spans[0].Text);
+        Assert.AreEqual(kind, spans[0].Kind);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Diff_LeavesContextLinesPlain()
+    {
+        Assert.AreEqual(0, Spans("x.patch", " unchanged context").Count);
+        Assert.AreEqual(0, Spans("x.patch", "").Count);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Diff_IsNamedByAliasAndPaletteColoursAddedAndRemoved()
+    {
+        var service = new SyntaxHighlightingService();
+
+        Assert.AreEqual("Diff", service.FindByName("diff")!.Name);
+        Assert.AreEqual("Diff", service.FindByName("patch")!.Name);
+        Assert.AreEqual(SyntaxPalette.Default.Added, SyntaxPalette.Default.ColorOf(SyntaxKind.Added, Color.White));
+        Assert.AreEqual(SyntaxPalette.Default.Removed, SyntaxPalette.Default.ColorOf(SyntaxKind.Removed, Color.White));
     }
 
     [Timeout(60_000)]
