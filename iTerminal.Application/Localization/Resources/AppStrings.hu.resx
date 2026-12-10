@@ -12777,6 +12777,9 @@
   <data name="Update.InstallDescription" xml:space="preserve">
     <value>Az új kiadás letöltése és telepítőjének futtatása.</value>
   </data>
+  <data name="Update.InstallFailed" xml:space="preserve">
+    <value>A frissítés nem települt. Nyomd meg az Entert az újrapróbálkozáshoz.</value>
+  </data>
   <data name="Update.NoInstaller" xml:space="preserve">
     <value>Ehhez a kiadáshoz még nincs Windows-telepítő.</value>
   </data>
@@ -12791,6 +12794,9 @@
   </data>
   <data name="Update.WinGetManaged" xml:space="preserve">
     <value>A WinGet telepítette, és ez frissíti. Futtassa: winget upgrade TamasNagy.iTerminal</value>
+  </data>
+  <data name="Update.Working" xml:space="preserve">
+    <value>Folyamatban...</value>
   </data>
   <data name="UserGroup.ButtonAddToGroup" xml:space="preserve">
     <value>Aggiungi al gruppo</value>

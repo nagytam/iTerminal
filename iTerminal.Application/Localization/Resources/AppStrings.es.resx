@@ -12777,6 +12777,9 @@
   <data name="Update.InstallDescription" xml:space="preserve">
     <value>Descargar la nueva versión y ejecutar su instalador.</value>
   </data>
+  <data name="Update.InstallFailed" xml:space="preserve">
+    <value>La actualización no se ha instalado. Pulse Intro para volver a intentarlo.</value>
+  </data>
   <data name="Update.NoInstaller" xml:space="preserve">
     <value>Esta versión aún no tiene instalador de Windows.</value>
   </data>
@@ -12791,6 +12794,9 @@
   </data>
   <data name="Update.WinGetManaged" xml:space="preserve">
     <value>Instalado con WinGet, que lo actualiza. Ejecute: winget upgrade TamasNagy.iTerminal</value>
+  </data>
+  <data name="Update.Working" xml:space="preserve">
+    <value>Trabajando...</value>
   </data>
   <data name="UserGroup.ButtonAddToGroup" xml:space="preserve">
     <value>Añadir al grupo</value>

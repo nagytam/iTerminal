@@ -55,6 +55,13 @@ public partial class UpdateDialog : FormDialog
 
     private int _shownLogCount = -1;
     private bool _shownBusy;
+    private bool _shownFailed;
+
+    /// <summary>
+    /// True when the last install attempt did not start its installer. It is set on the worker that ran the attempt, so
+    /// it is volatile; <see cref="OnIdle"/> notices the change and redraws.
+    /// </summary>
+    private volatile bool _installFailed;
 
     /// <summary>
     /// Redraws when the service has something new to say. The download runs on a worker and the dialog only reads the
@@ -65,10 +72,12 @@ public partial class UpdateDialog : FormDialog
         base.OnIdle();
         int logCount = _service.Log.Count;
         bool busy = _service.IsBusy;
-        if (logCount != _shownLogCount || busy != _shownBusy)
+        bool failed = _installFailed;
+        if (logCount != _shownLogCount || busy != _shownBusy || failed != _shownFailed)
         {
             _shownLogCount = logCount;
             _shownBusy = busy;
+            _shownFailed = failed;
             StateHasChanged();
         }
     }
@@ -134,6 +143,7 @@ public partial class UpdateDialog : FormDialog
 
         if (_service.CanInstall && _service.Available is not null)
         {
+            _installFailed = false;
             _ = Task.Run(InstallAsync);
         }
         else
@@ -160,6 +170,10 @@ public partial class UpdateDialog : FormDialog
         {
             OnInstallerStarted?.Invoke();
         }
+        else
+        {
+            _installFailed = true;
+        }
     }
 
     /// <summary>What to do instead of an in-app install: WinGet updates its own installs; any other copy is downloaded by hand.</summary>
@@ -174,7 +188,7 @@ public partial class UpdateDialog : FormDialog
         List<(string Text, Color Color)> rows =
         [
             (string.Format(iConsole.Localization.UiText.Get("Update.Available", "iTerminal {0} is available. You have {1}."), latest, _service.CurrentVersion), scheme.Foreground),
-            (InstallText(), scheme.DisabledForeground),
+            (InstallText(), _installFailed ? scheme.Error : scheme.DisabledForeground),
             (string.Empty, scheme.Foreground),
         ];
 
@@ -209,6 +223,7 @@ public partial class UpdateDialog : FormDialog
 
     private string InstallText()
     {
+        if (_installFailed) return iConsole.Localization.UiText.Get("Update.InstallFailed", "The update did not install. Press Enter to try again.");
         if (!_service.CanInstall) return ManualUpdateText();
         return _service.Available?.Installer is null ? NoDownloadText() : ClosesDuringText();
     }
@@ -222,7 +237,9 @@ public partial class UpdateDialog : FormDialog
     }
 
     /// <summary>"Working..." while something runs and nothing can be shown as progress yet; the bar says it all otherwise.</summary>
-    internal string Hint => _service.IsBusy && ParseProgress(_service.Log) is null ? "Working..." : string.Empty;
+    internal string Hint => _service.IsBusy && ParseProgress(_service.Log) is null
+        ? iConsole.Localization.UiText.Get("Update.Working", "Working...")
+        : string.Empty;
 
     /// <summary>How far the download is, read from the service's log: a fraction from 0 to 1 and the words that go beside the bar.</summary>
     internal readonly record struct UpdateProgress(double Fraction, string Label, string Stage = "");
