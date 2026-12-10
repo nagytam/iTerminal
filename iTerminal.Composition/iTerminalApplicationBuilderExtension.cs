@@ -198,6 +198,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddTransient<iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog>();
         services.AddTransient<iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog>();
         services.AddSingleton<iTerminal.Presentation.Model.Calendar.MeetingStore>();
+        services.AddSingleton<iTerminal.Application.Services.NetworkTime.INetworkTimeService, iTerminal.Infrastructure.Services.NetworkTime.UdpNtpService>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Calendar.CalendarDialog>();
         services.AddSingleton<iTerminal.Application.Services.Watch.WatchStore>();
         services.AddSingleton<iTerminal.Application.Services.Watch.WatchTimers>();

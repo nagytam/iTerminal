@@ -57,9 +57,9 @@ public class DialogKeyHintsBatch22Test
     [TestMethod]
     public void Calendar_KeyHints_NameMovingAddingAndDeleting()
     {
-        CalendarDialog dialog = new(new DateTimeProviderService(), new MeetingStore(Mock.Of<ISettingsService>()), TestTheme());
+        CalendarDialog dialog = new(new DateTimeProviderService(), new MeetingStore(Mock.Of<ISettingsService>()), Mock.Of<iTerminal.Application.Services.NetworkTime.INetworkTimeService>(), TestTheme());
 
-        CollectionAssert.IsSubsetOf(new[] { "PageUp/PageDown", "Home", "Enter/Insert/N", "F2", "Delete" }, Keys(dialog.GetKeyHints()));
+        CollectionAssert.IsSubsetOf(new[] { "PageUp/PageDown", "Home", "Enter/Insert/N", "F2", "Delete", "S" }, Keys(dialog.GetKeyHints()));
     }
 
     [Timeout(60_000)]

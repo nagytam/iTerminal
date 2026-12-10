@@ -775,6 +775,24 @@
   <data name="Calendar.NoMeetings" xml:space="preserve">
     <value>Keine Termine an diesem Tag</value>
   </data>
+  <data name="Calendar.NtpChecking" xml:space="preserve">
+    <value>Zeitserver: wird abgefragt…</value>
+  </data>
+  <data name="Calendar.NtpFailed" xml:space="preserve">
+    <value>Zeitserver: keine Antwort (S versucht es erneut)</value>
+  </data>
+  <data name="Calendar.NtpFast" xml:space="preserve">
+    <value>Zeitserver {0}: Uhr {1} s vor</value>
+  </data>
+  <data name="Calendar.NtpInStep" xml:space="preserve">
+    <value>Zeitserver {0}: synchron ({1} s)</value>
+  </data>
+  <data name="Calendar.NtpSlow" xml:space="preserve">
+    <value>Zeitserver {0}: Uhr {1} s nach</value>
+  </data>
+  <data name="Calendar.SyncButton" xml:space="preserve">
+    <value>[ Zeit synchronisieren (S) ]</value>
+  </data>
   <data name="Calendar.Today" xml:space="preserve">
     <value>heute</value>
   </data>
@@ -4956,6 +4974,9 @@
   </data>
   <data name="DialogHint.SwitchWorkspaceByNumber" xml:space="preserve">
     <value>Per Nummer zu einem Arbeitsbereich wechseln</value>
+  </data>
+  <data name="DialogHint.SyncTime" xml:space="preserve">
+    <value>Uhr mit dem Zeitserver synchronisieren</value>
   </data>
   <data name="DialogHint.SynchroniseShowsPlan" xml:space="preserve">
     <value>Synchronisieren: zeigt zuerst den Plan, jede Taste außer Esc bricht ab</value>

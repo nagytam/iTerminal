@@ -799,6 +799,13 @@ public static class SandboxServices
         }
     }
 
+    /// <summary>A time server that agrees with the clock: the calendar's sync never reaches the network.</summary>
+    public sealed class NetworkTime : iTerminal.Application.Services.NetworkTime.INetworkTimeService
+    {
+        public Task<iTerminal.Application.Services.NetworkTime.NetworkTimeSample> QueryAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new iTerminal.Application.Services.NetworkTime.NetworkTimeSample("sandbox", DateTime.UtcNow, TimeSpan.Zero, TimeSpan.FromMilliseconds(20), 2));
+    }
+
     /// <summary>
     /// The time-stamp authority with no network: no token is ever obtained, so entries are kept without one and the
     /// panel and Verify say so. Token handling itself is covered by the unit tests, which answer from memory.

@@ -775,6 +775,24 @@
   <data name="Calendar.NoMeetings" xml:space="preserve">
     <value>Nincs találkozó ezen a napon</value>
   </data>
+  <data name="Calendar.NtpChecking" xml:space="preserve">
+    <value>Időszerver: lekérdezés…</value>
+  </data>
+  <data name="Calendar.NtpFailed" xml:space="preserve">
+    <value>Időszerver: nincs válasz (S újra)</value>
+  </data>
+  <data name="Calendar.NtpFast" xml:space="preserve">
+    <value>Időszerver {0}: az óra {1} mp-cel siet</value>
+  </data>
+  <data name="Calendar.NtpInStep" xml:space="preserve">
+    <value>Időszerver {0}: egyezik ({1} mp)</value>
+  </data>
+  <data name="Calendar.NtpSlow" xml:space="preserve">
+    <value>Időszerver {0}: az óra {1} mp-cel késik</value>
+  </data>
+  <data name="Calendar.SyncButton" xml:space="preserve">
+    <value>[ Idő szinkronizálása (S) ]</value>
+  </data>
   <data name="Calendar.Today" xml:space="preserve">
     <value>ma</value>
   </data>
@@ -4956,6 +4974,9 @@
   </data>
   <data name="DialogHint.SwitchWorkspaceByNumber" xml:space="preserve">
     <value>Váltás munkaterületre a száma alapján</value>
+  </data>
+  <data name="DialogHint.SyncTime" xml:space="preserve">
+    <value>Óra szinkronizálása az időszerverrel</value>
   </data>
   <data name="DialogHint.SynchroniseShowsPlan" xml:space="preserve">
     <value>Szinkronizálás: előbb a tervet mutatja, az Esc kivételével bármely billentyű megszakítja</value>

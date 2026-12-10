@@ -1,6 +1,7 @@
 ﻿using iConsole.Helper;
 using iConsole.Localization;
 using iTerminal.Application.Helper;
+using iTerminal.Application.Services.NetworkTime;
 using iTerminal.Presentation.Helper;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -39,11 +40,33 @@ public class CalendarDialog : Dialog
     /// <summary>The marker sits on the 45th parallel: the system gives the zone's meridian (its UTC offset), not a latitude.</summary>
     private const double MarkerLatitude = 45;
 
+    /// <summary>A clock this far from the time server is drifted: the line says so, in the error colour.</summary>
+    private static readonly TimeSpan DriftThreshold = TimeSpan.FromSeconds(1);
+
+    /// <summary>The clock line, under the meetings' hints: the status on the left, the sync button on the right.</summary>
+    private const int ClockRow = 20;
+
     private readonly IDateTimeProviderService _dateTimeProviderService;
     private Func<TimeZoneInfo> _localTimeZone = () => TimeZoneInfo.Local;
     private readonly MeetingStore _meetings;
+    private readonly INetworkTimeService _networkTime;
     private readonly CalendarModel _calendar;
     private readonly iConsole.Controls.Calendar _grid;
+
+    /// <summary>The last answer of the time server, or null before one has come.</summary>
+    private NetworkTimeSample? _clock;
+
+    /// <summary>True when the last query gave no answer.</summary>
+    private bool _clockFailed;
+
+    /// <summary>True while a query is out: one at a time, so S and the button do nothing until it lands.</summary>
+    private bool _syncing;
+
+    /// <summary>The result of a query, written by its thread and taken by <see cref="OnIdle"/> on the render thread.</summary>
+    private Landed? _landed;
+
+    /// <summary>What a query brought back: the reading, or null when the server gave none.</summary>
+    private sealed record Landed(NetworkTimeSample? Sample);
 
     /// <summary>What is being typed for a new meeting, or null when no entry is open.</summary>
     private string? _entry;
@@ -59,12 +82,13 @@ public class CalendarDialog : Dialog
     private int _meetingCursor;
     private DateOnly _cursorDate;
 
-    public CalendarDialog(IDateTimeProviderService dateTimeProviderService, MeetingStore meetings, IThemeService themeService)
+    public CalendarDialog(IDateTimeProviderService dateTimeProviderService, MeetingStore meetings, INetworkTimeService networkTime, IThemeService themeService)
         : base(nameof(CalendarDialog), themeService)
     {
         Title = iConsole.Localization.UiText.Get("Dialog.Calendar", "Calendar");
         _dateTimeProviderService = dateTimeProviderService;
         _meetings = meetings;
+        _networkTime = networkTime;
         _calendar = new CalendarModel(Today());
         _cursorDate = _calendar.SelectedDate;
 
@@ -113,6 +137,52 @@ public class CalendarDialog : Dialog
         _confirmingDelete = false;
         SyncCursorToSelectedDate();
         await base.ShowAsync();
+
+        // Every opening asks the time server again: the clock may have moved since the last one.
+        StartSync();
+    }
+
+    /// <summary>
+    /// Asks the time server on a background thread. The answer is taken by <see cref="OnIdle"/>, so the dialog never waits
+    /// for the network and never changes its state from another thread.
+    /// </summary>
+    private void StartSync()
+    {
+        if (_syncing)
+        {
+            return;
+        }
+
+        _syncing = true;
+        _ = Task.Run(async () =>
+        {
+            Landed landed;
+            try
+            {
+                landed = new Landed(await _networkTime.QueryAsync());
+            }
+            catch (Exception)
+            {
+                // Any failure reads as no answer; the line says so and S asks again.
+                landed = new Landed(null);
+            }
+
+            Interlocked.Exchange(ref _landed, landed);
+        });
+        StateHasChanged();
+    }
+
+    public override void OnIdle()
+    {
+        if (Interlocked.Exchange(ref _landed, null) is { } landed)
+        {
+            _syncing = false;
+            _clock = landed.Sample ?? _clock;
+            _clockFailed = landed.Sample is null;
+            StateHasChanged();
+        }
+
+        base.OnIdle();
     }
 
     /// <summary>Month and day names follow the language the user chose, not the one the process runs in.</summary>
@@ -157,6 +227,7 @@ public class CalendarDialog : Dialog
         yield return ("Enter/Insert/N", UiText.Get("DialogHint.AddMeeting", "Add a meeting"));
         yield return ("F2", UiText.Get("DialogHint.EditChosenMeeting", "Edit the chosen meeting"));
         yield return ("Delete", UiText.Get("DialogHint.DeleteChosenMeetingAsks", "Delete the chosen meeting (asks first)"));
+        yield return ("S", UiText.Get("DialogHint.SyncTime", "Sync the clock with the time server"));
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -237,6 +308,12 @@ public class CalendarDialog : Dialog
         if (plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'e')
         {
             EditHighlightedMeeting();
+            return true;
+        }
+
+        if (plain && char.ToLowerInvariant(keyEvent.KeyChar) == 's')
+        {
+            StartSync();
             return true;
         }
 
@@ -362,6 +439,12 @@ public class CalendarDialog : Dialog
     /// </summary>
     public override async Task<bool> HandleMouseEventAsync(MouseEvent mouseEvent)
     {
+        if (mouseEvent.LeftClicked && IsOverSyncButton(mouseEvent.Position))
+        {
+            StartSync();
+            return true;
+        }
+
         if (_entry is null && !_confirmingDelete && IsOverMeetings(mouseEvent.Position))
         {
             if (mouseEvent.WheelDelta != 0)
@@ -489,7 +572,73 @@ public class CalendarDialog : Dialog
         DrawSelectedDay(buffer, iw, colorScheme);
         DrawTimeZone(buffer, iw, colorScheme);
         DrawMeetings(buffer, iw, colorScheme);
+        DrawClock(buffer, iw, ih, colorScheme);
         DrawHints(buffer, iw, ih, colorScheme);
+    }
+
+    /// <summary>
+    /// The clock against the time server: the offset, in red once it is a second or more out, and the sync button on the right.
+    /// The line is left out on a dialog too short for it, rather than drawn over the hints.
+    /// </summary>
+    private void DrawClock(IBuffer buffer, int iw, int ih, ColorScheme colorScheme)
+    {
+        if (ClockRow >= ih - HintRows)
+        {
+            return;
+        }
+
+        string button = SyncButtonText;
+        int buttonX = iw - 1 - button.Length;
+        Put(buffer, buttonX, ClockRow, button.Length, button, colorScheme.SelectedFocusedForeground, colorScheme.Background);
+
+        string server = _clock?.Server ?? string.Empty;
+        string text;
+        var foreground = colorScheme.Foreground;
+        if (_syncing || (_clock is null && !_clockFailed))
+        {
+            text = iConsole.Localization.UiText.Get("Calendar.NtpChecking", "Time server: checking…");
+            foreground = colorScheme.DisabledForeground;
+        }
+        else if (_clock is null || _clockFailed)
+        {
+            text = iConsole.Localization.UiText.Get("Calendar.NtpFailed", "Time server: no answer (S tries again)");
+            foreground = colorScheme.DisabledForeground;
+        }
+        else
+        {
+            // Offset = server time − local clock: negative means the local clock is ahead.
+            TimeSpan offset = _clock.Offset;
+            string seconds = Math.Abs(offset.TotalSeconds).ToString("0.00", LanguageCulture);
+            if (offset.Duration() < DriftThreshold)
+            {
+                text = string.Format(iConsole.Localization.UiText.Get("Calendar.NtpInStep", "Time server {0}: in step ({1} s)"), server, seconds);
+            }
+            else
+            {
+                text = string.Format(
+                    offset < TimeSpan.Zero
+                        ? iConsole.Localization.UiText.Get("Calendar.NtpFast", "Time server {0}: clock {1} s fast")
+                        : iConsole.Localization.UiText.Get("Calendar.NtpSlow", "Time server {0}: clock {1} s slow"),
+                    server,
+                    seconds);
+                foreground = colorScheme.Error;
+            }
+        }
+
+        Put(buffer, 1, ClockRow, buttonX - 2, text, foreground, colorScheme.Background);
+    }
+
+    private string SyncButtonText => iConsole.Localization.UiText.Get("Calendar.SyncButton", "[ Sync time (S) ]");
+
+    /// <summary>A click on the sync button, which is drawn on the clock line at the right.</summary>
+    private bool IsOverSyncButton(Position position)
+    {
+        int iw = (int)ViewSize.Width - 2;
+        string button = SyncButtonText;
+        long row = position.Y - (AbsolutePosition.Y + 1 + ClockRow);
+        long column = position.X - (AbsolutePosition.X + 1);
+        long start = iw - 1 - button.Length;
+        return row == 0 && column >= start && column < start + button.Length;
     }
 
     /// <summary>

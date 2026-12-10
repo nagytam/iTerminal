@@ -1,6 +1,9 @@
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.NetworkTime;
 using iTerminal.Presentation.Model.Calendar;
 using iTerminal.Presentation.Dialogs.Calendar;
+using iConsole.Controls;
+using iConsole.Test.Core;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Services;
@@ -28,7 +31,27 @@ public class CalendarDialogTest
         public required MeetingStore Meetings { get; init; }
     }
 
-    private static Fixture Create(DateTime? now = null)
+    /// <summary>A time server that answers from memory: each query returns the next offset, or throws when it is told to.</summary>
+    private sealed class FakeNetworkTime(params TimeSpan?[] offsets) : INetworkTimeService
+    {
+        private int _next;
+
+        public int Queries { get; private set; }
+
+        public Task<NetworkTimeSample> QueryAsync(CancellationToken cancellationToken = default)
+        {
+            Queries++;
+            TimeSpan? offset = offsets.Length == 0 ? TimeSpan.Zero : offsets[Math.Min(_next++, offsets.Length - 1)];
+            if (offset is null)
+            {
+                throw new NetworkTimeException("time.example did not answer within 4 seconds");
+            }
+
+            return Task.FromResult(new NetworkTimeSample("time.example", DateTime.UtcNow, offset.Value, TimeSpan.FromMilliseconds(20), 2));
+        }
+    }
+
+    private static Fixture Create(DateTime? now = null, INetworkTimeService? networkTime = null)
     {
         var dateTime = new Mock<IDateTimeProviderService>();
         dateTime.Setup(d => d.Now).Returns(now ?? Now);
@@ -36,9 +59,22 @@ public class CalendarDialogTest
         var meetings = new MeetingStore(settings.Object);
         return new Fixture
         {
-            Dialog = new CalendarDialog(dateTime.Object, meetings, TestTheme()),
+            Dialog = new CalendarDialog(dateTime.Object, meetings, networkTime ?? new FakeNetworkTime(), TestTheme()),
             Meetings = meetings,
         };
+    }
+
+    /// <summary>Lets the query's answer land on the render thread, then returns what the dialog draws.</summary>
+    private static async Task<ScreenBuffer> ScreenAfterSyncAsync(Fixture fixture, Control root, string expected)
+    {
+        ScreenBuffer screen = Render(root);
+        await WaitUntilAsync(() =>
+        {
+            fixture.Dialog.OnIdle();
+            screen = Render(root);
+            return screen.Contains(expected);
+        }, $"expected the clock line to show \"{expected}\"");
+        return screen;
     }
 
     private static async Task TypeAsync(CalendarDialog dialog, string text)
@@ -495,5 +531,72 @@ public class CalendarDialogTest
         AssertScreenContains(screen, "Time zone: Test zone");
         AssertScreenContains(screen, "UTC+01:00");
         AssertScreenContains(screen, "●", "expected the map's marker");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task OpeningAsksTheTimeServerAndAClockWithinASecondIsInStep()
+    {
+        var time = new FakeNetworkTime(TimeSpan.FromSeconds(0.25));
+        var fixture = Create(networkTime: time);
+
+        var root = await ShowAsync(fixture.Dialog);
+        await ScreenAfterSyncAsync(fixture, root, "in step (0.25 s)");
+
+        Assert.AreEqual(1, time.Queries);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AClockAGlanceAheadIsShownAsFastInTheErrorColour()
+    {
+        var fixture = Create(networkTime: new FakeNetworkTime(TimeSpan.FromSeconds(-2.5)));
+
+        var root = await ShowAsync(fixture.Dialog);
+        var screen = await ScreenAfterSyncAsync(fixture, root, "clock 2.50 s fast");
+
+        AssertScreenContains(screen, "[ Sync time (S) ]", "expected the sync button");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AClockBehindIsShownAsSlow()
+    {
+        var fixture = Create(networkTime: new FakeNetworkTime(TimeSpan.FromSeconds(3)));
+
+        var root = await ShowAsync(fixture.Dialog);
+        await ScreenAfterSyncAsync(fixture, root, "clock 3.00 s slow");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ANoAnswerSaysSoAndSTriesAgain()
+    {
+        var time = new FakeNetworkTime(null, TimeSpan.Zero);
+        var fixture = Create(networkTime: time);
+
+        var root = await ShowAsync(fixture.Dialog);
+        await ScreenAfterSyncAsync(fixture, root, "no answer (S tries again)");
+
+        await fixture.Dialog.HandleKeyEventAsync(Char('s'));
+        await ScreenAfterSyncAsync(fixture, root, "in step (0.00 s)");
+
+        Assert.AreEqual(2, time.Queries, "S asks the server again");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TypingSInTheEntryDoesNotAskTheServer()
+    {
+        var time = new FakeNetworkTime();
+        var fixture = Create(networkTime: time);
+        var root = await ShowAsync(fixture.Dialog);
+        await ScreenAfterSyncAsync(fixture, root, "in step");
+
+        await fixture.Dialog.HandleKeyEventAsync(Char('n'));
+        await TypeAsync(fixture.Dialog, "s");
+
+        Assert.AreEqual("s", fixture.Dialog.EntryForTest);
+        Assert.AreEqual(1, time.Queries);
     }
 }
