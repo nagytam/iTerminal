@@ -193,8 +193,11 @@ public class SystemSamplerTest
         Assert.AreNotEqual(ProbeState.Ok, first.CpuModel.State, "the first pass does not wait for identity");
 
         _probes.IdentityGate.Set();
+        // Wait for the answer itself, not for a fixed number of passes: the identity read runs on its own thread and may
+        // lag behind the passes on a loaded runner.
         SystemSnapshot latest = first;
-        for (int pass = 0; pass < 20 && latest.CpuModel.State != ProbeState.Ok; pass++)
+        DateTime deadline = DateTime.UtcNow.AddSeconds(15);
+        while (latest.CpuModel.State != ProbeState.Ok && DateTime.UtcNow < deadline)
         {
             await _clock.ReleaseAsync();
             latest = await NextSnapshotAsync(latest);
