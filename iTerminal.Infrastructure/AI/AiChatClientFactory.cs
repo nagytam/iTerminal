@@ -1,5 +1,6 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using iTerminal.Application.AI;
@@ -88,8 +89,14 @@ public static class AiChatClientFactory
     }
 
     /// <summary>
-    /// Some Ollama model templates (qwen3.5 at the time of writing) fail to render tool definitions and answer 500.
-    /// Such a request is sent again without tools, so the assistant still answers, just without tool calling.
+    /// Two Ollama refusals are answered by sending the request again without tools, so the assistant still answers,
+    /// just without tool calling:
+    /// <list type="bullet">
+    /// <item>500: some model templates (qwen3.5 at the time of writing) fail to render tool definitions.</item>
+    /// <item>400: the tool definitions push the prompt past the server's context length (Ollama's default is 4096
+    /// tokens, and the OpenAI-compatible endpoint cannot raise it per request), so even a short message is refused.</item>
+    /// </list>
+    /// The streaming path, which the AI bar uses, gets the same fallback as the one-shot path.
     /// </summary>
     internal sealed class ToolFallbackChatClient(IChatClient inner) : DelegatingChatClient(inner)
     {
@@ -102,13 +109,63 @@ public static class AiChatClientFactory
             {
                 return await base.GetResponseAsync(messages, options, cancellationToken);
             }
-            catch (ClientResultException exception) when (exception.Status == 500 && options?.Tools is { Count: > 0 })
+            catch (ClientResultException exception) when (IsRefusedWithTools(exception, options))
             {
-                ChatOptions withoutTools = options.Clone();
-                withoutTools.Tools = null;
-                withoutTools.ToolMode = null;
-                return await base.GetResponseAsync(messages, withoutTools, cancellationToken);
+                return await base.GetResponseAsync(messages, WithoutTools(options), cancellationToken);
             }
+        }
+
+        public override async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            // The refusal arrives on the first read, before any text, so only that first read is guarded.
+            await using IAsyncEnumerator<ChatResponseUpdate> updates =
+                base.GetStreamingResponseAsync(messages, options, cancellationToken).GetAsyncEnumerator(cancellationToken);
+
+            bool retry = false;
+            bool started = false;
+            try
+            {
+                started = await updates.MoveNextAsync();
+            }
+            catch (ClientResultException exception) when (IsRefusedWithTools(exception, options))
+            {
+                retry = true;
+            }
+
+            if (retry)
+            {
+                await foreach (ChatResponseUpdate update in base.GetStreamingResponseAsync(messages, WithoutTools(options), cancellationToken))
+                {
+                    yield return update;
+                }
+
+                yield break;
+            }
+
+            while (started)
+            {
+                yield return updates.Current;
+                started = await updates.MoveNextAsync();
+            }
+        }
+
+        private static bool IsRefusedWithTools(ClientResultException exception, ChatOptions? options) =>
+            exception.Status is 400 or 500 && options?.Tools is { Count: > 0 };
+
+        private static ChatOptions? WithoutTools(ChatOptions? options)
+        {
+            if (options is null)
+            {
+                return null;
+            }
+
+            ChatOptions withoutTools = options.Clone();
+            withoutTools.Tools = null;
+            withoutTools.ToolMode = null;
+            return withoutTools;
         }
     }
 
