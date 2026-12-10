@@ -39,6 +39,69 @@ public static partial class LinuxUpdateParser
     }
 
     /// <summary>
+    /// The names <c>apt-get -s upgrade</c> would install: its "Inst" lines, one per package. A listed package missing here
+    /// is one the real upgrade leaves alone (a phased rollout, or kept back).
+    /// </summary>
+    public static HashSet<string> ParseAptSimulatedInstalls(string output)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string line in Lines(output))
+        {
+            if (!line.StartsWith("Inst ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string[] fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (fields.Length >= 2)
+            {
+                names.Add(fields[1]);
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// The packages whose candidate version is a phased rollout, from <c>apt-cache policy</c>. Each package block starts
+    /// with "name:" at the line start, and its first version line is the candidate; "(phased N%)" marks a rollout that
+    /// has not reached every system yet.
+    /// </summary>
+    public static HashSet<string> ParseAptPolicyPhased(string output)
+    {
+        var phased = new HashSet<string>(StringComparer.Ordinal);
+        string? package = null;
+        bool expectCandidate = false;
+        foreach (string raw in Lines(output))
+        {
+            if (!char.IsWhiteSpace(raw[0]) && raw.EndsWith(':'))
+            {
+                package = raw[..^1];
+                expectCandidate = false;
+                continue;
+            }
+
+            string line = raw.Trim();
+            if (line.StartsWith("Version table:", StringComparison.Ordinal))
+            {
+                expectCandidate = package is not null;
+                continue;
+            }
+
+            if (expectCandidate && line.Length > 0)
+            {
+                expectCandidate = false;
+                if (package is not null && line.Contains("(phased", StringComparison.Ordinal))
+                {
+                    phased.Add(package);
+                }
+            }
+        }
+
+        return phased;
+    }
+
+    /// <summary>
     /// The output of <c>dnf --quiet check-update</c>: "name.arch  version  repository" per package. A name too long for
     /// the column wraps onto the next line, which then holds the version and the repository. The listing ends at
     /// "Obsoleting Packages", whose indented lines are not upgrades.

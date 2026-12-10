@@ -127,6 +127,25 @@ public class SoftwareUpdatesDialogTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Open_SaysUpToDateWhenOnlyDeferredUpdatesAreLeft()
+    {
+        var deferred = new DeferredUpdate(new SoftwareUpdate("apt", "3.3.3ubuntu0.1", "3.3.3ubuntu0.2", "APT"), PhasedRollout: true);
+        var service = new FakeSoftwareUpdateService
+        {
+            NextCheck = new SoftwareUpdateCheck(true, [], string.Empty, false) { Deferred = [deferred] },
+        };
+
+        (SoftwareUpdatesDialog dialog, Control root) = await OpenAsync(service);
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Enter));
+
+        StringAssert.Contains(dialog.Headline, "up to date");
+        Assert.AreEqual(0, dialog.Updates.Count);
+        Assert.AreEqual(0, service.InstallCalls);
+        AssertScreenContains(Render(root), "1 more are not installed by the upgrade yet");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Open_SaysSoWhenTheServiceIsNotSupported()
     {
         var service = new FakeSoftwareUpdateService { IsSupported = false };

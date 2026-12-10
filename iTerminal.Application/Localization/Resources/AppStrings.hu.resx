@@ -10953,6 +10953,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>A függőben lévő Windows- vagy Linux-frissítések megjelenítése és telepítése.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} további még nincs telepítve a frissítés által (fokozatos kiadás vagy visszatartva).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0}: {1} frissítés vár telepítésre.</value>
   </data>

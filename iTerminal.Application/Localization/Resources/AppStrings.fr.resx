@@ -10953,6 +10953,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>Affiche les mises à jour Windows ou Linux en attente et les installe.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} autres ne sont pas encore installées par la mise à niveau (déploiement progressif ou retenues).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0} : {1} mise(s) à jour en attente d'installation.</value>
   </data>

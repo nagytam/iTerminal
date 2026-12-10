@@ -156,9 +156,47 @@ public sealed class LinuxSoftwareUpdateService(ConsoleOwnership consoleOwnership
     {
         // Reads the lists apt downloaded last time; "Install updates" refreshes them with apt-get update first.
         PackageManagerProcess.ProcessResult result = await PackageManagerProcess.RunCaptureAsync("apt", CheckTimeout, cancellationToken, "list", "--upgradable");
-        return result.Success
-            ? new SoftwareUpdateCheck(true, LinuxUpdateParser.ParseApt(result.StandardOutput), string.Empty, false)
-            : Failed(result);
+        if (!result.Success)
+        {
+            return Failed(result);
+        }
+
+        IReadOnlyList<SoftwareUpdate> listed = LinuxUpdateParser.ParseApt(result.StandardOutput);
+        return await SplitAptDeferredAsync(listed, cancellationToken);
+    }
+
+    /// <summary>
+    /// <c>apt list --upgradable</c> also lists what <c>apt-get upgrade</c> leaves alone: packages of a phased rollout that
+    /// has not reached this system, and packages the upgrade keeps back. A simulated upgrade (changes nothing) names what
+    /// it would install; the rest is deferred, and the phased ones are told apart by <c>apt-cache policy</c>. When the
+    /// simulation cannot run, every listed package stays in the list.
+    /// </summary>
+    private static async Task<SoftwareUpdateCheck> SplitAptDeferredAsync(IReadOnlyList<SoftwareUpdate> listed, CancellationToken cancellationToken)
+    {
+        PackageManagerProcess.ProcessResult simulation = await PackageManagerProcess.RunCaptureAsync("apt-get", CheckTimeout, cancellationToken, "-s", "upgrade");
+        if (!simulation.Success)
+        {
+            return new SoftwareUpdateCheck(true, listed, string.Empty, false);
+        }
+
+        HashSet<string> installed = LinuxUpdateParser.ParseAptSimulatedInstalls(simulation.StandardOutput);
+        List<SoftwareUpdate> waiting = listed.Where(update => installed.Contains(update.Name)).ToList();
+        List<SoftwareUpdate> notTaken = listed.Where(update => !installed.Contains(update.Name)).ToList();
+        if (notTaken.Count == 0)
+        {
+            return new SoftwareUpdateCheck(true, waiting, string.Empty, false);
+        }
+
+        HashSet<string> phased = [];
+        PackageManagerProcess.ProcessResult policy = await PackageManagerProcess.RunCaptureAsync(
+            "apt-cache", CheckTimeout, cancellationToken, [.. new[] { "policy" }, .. notTaken.Select(update => update.Name)]);
+        if (policy.Success)
+        {
+            phased = LinuxUpdateParser.ParseAptPolicyPhased(policy.StandardOutput);
+        }
+
+        List<DeferredUpdate> deferred = notTaken.Select(update => new DeferredUpdate(update, phased.Contains(update.Name))).ToList();
+        return new SoftwareUpdateCheck(true, waiting, string.Empty, false) { Deferred = deferred };
     }
 
     private static async Task<SoftwareUpdateCheck> CheckDnfAsync(CancellationToken cancellationToken)

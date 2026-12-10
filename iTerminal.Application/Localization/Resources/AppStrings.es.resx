@@ -10953,6 +10953,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>Muestra las actualizaciones pendientes de Windows o Linux y las instala.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} más aún no los instala la actualización (despliegue gradual o retenidos).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0}: {1} actualización(es) pendiente(s) de instalar.</value>
   </data>

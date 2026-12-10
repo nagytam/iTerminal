@@ -11163,6 +11163,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>Show the pending Windows or Linux updates and install them.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} more are not installed by the upgrade yet (a phased rollout or kept back).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0}: {1} update(s) waiting to be installed.</value>
   </data>

@@ -14,8 +14,19 @@ public sealed record SoftwareUpdate(string Name, string CurrentVersion, string N
 /// <param name="RestartPending">True when an update that was already installed still needs a restart to finish.</param>
 public sealed record SoftwareUpdateCheck(bool Success, IReadOnlyList<SoftwareUpdate> Updates, string Error, bool RestartPending)
 {
+    /// <summary>
+    /// Listed by the source but not installed by the install step yet: a phased rollout that has not reached this system,
+    /// or a package the upgrade keeps back. They are not in <see cref="Updates"/>, so they do not count as waiting.
+    /// </summary>
+    public IReadOnlyList<DeferredUpdate> Deferred { get; init; } = [];
+
     public static SoftwareUpdateCheck Fail(string error) => new(false, [], error, false);
 }
+
+/// <summary>An update the source lists that the install does not take yet, and why.</summary>
+/// <param name="Update">The package as the source lists it.</param>
+/// <param name="PhasedRollout">True for a phased rollout that has not reached this system; false when the upgrade keeps it back.</param>
+public sealed record DeferredUpdate(SoftwareUpdate Update, bool PhasedRollout);
 
 /// <summary>The outcome of starting the installation of the pending updates.</summary>
 /// <param name="Success">True when the installation ran and finished without an error (or, on Windows, was started).</param>

@@ -33,6 +33,7 @@ public class SoftwareUpdatesDialog : Dialog
         string Headline,
         string RestartNote,
         IReadOnlyList<SoftwareUpdate> Updates,
+        IReadOnlyList<DeferredUpdate> Deferred,
         string Result,
         bool ResultIsError);
 
@@ -63,7 +64,7 @@ public class SoftwareUpdatesDialog : Dialog
     {
         _service = service;
         Title = UiText.Get("Dialog.SoftwareUpdates", "Software updates");
-        _state = new State(false, false, string.Empty, string.Empty, [], string.Empty, false);
+        _state = new State(false, false, string.Empty, string.Empty, [], [], string.Empty, false);
         _shown = _state;
 
         _listBox = new UpdateListBox(new ListBoxModel<SoftwareUpdate>(_items), themeService);
@@ -215,6 +216,7 @@ public class SoftwareUpdatesDialog : Dialog
             Checking = true,
             Headline = string.Format(UiText.Get("SoftwareUpdates.CheckingFrom", "Checking {0} for updates…"), _service.DisplayName),
             Updates = [],
+            Deferred = [],
         });
         CheckTask = Task.Run(() => CheckAsync(generation));
     }
@@ -258,6 +260,7 @@ public class SoftwareUpdatesDialog : Dialog
                 Headline = HeadlineFor(_service.DisplayName, check),
                 RestartNote = check.RestartPending ? UiText.Get("SoftwareUpdates.RestartPending", "A restart is needed to finish the updates already installed.") : string.Empty,
                 Updates = check.Updates,
+                Deferred = check.Deferred,
             };
         }
     }
@@ -311,6 +314,10 @@ public class SoftwareUpdatesDialog : Dialog
             : string.Format(UiText.Get("SoftwareUpdates.Found", "{0}: {1} update(s) waiting to be installed."), displayName, check.Updates.Count);
     }
 
+    /// <summary>The line for updates the source lists that the install does not take yet (a phased rollout or kept back).</summary>
+    internal static string DeferredNote(IReadOnlyList<DeferredUpdate> deferred) =>
+        string.Format(UiText.Get("SoftwareUpdates.Deferred", "{0} more are not installed by the upgrade yet (a phased rollout or kept back)."), deferred.Count);
+
     /// <summary>One list row: the name, the version change when the source reports one, and where it comes from.</summary>
     internal static string FormatRow(SoftwareUpdate update)
     {
@@ -335,7 +342,8 @@ public class SoftwareUpdatesDialog : Dialog
 
         ColorScheme colorScheme = ThemeService.CurrentColorScheme;
         WriteRow(buffer, colorScheme, innerWidth, 1, _shown.Headline, colorScheme.Foreground);
-        WriteRow(buffer, colorScheme, innerWidth, 2, _shown.RestartNote, Color.Yellow);
+        string note = string.Join("  ", new[] { _shown.RestartNote, _shown.Deferred.Count > 0 ? DeferredNote(_shown.Deferred) : string.Empty }.Where(text => text.Length > 0));
+        WriteRow(buffer, colorScheme, innerWidth, 2, note, _shown.RestartNote.Length > 0 ? Color.Yellow : colorScheme.DisabledForeground);
         WriteRow(buffer, colorScheme, innerWidth, height - 4, _shown.Result, _shown.ResultIsError ? Color.Red : colorScheme.DisabledForeground);
     }
 
