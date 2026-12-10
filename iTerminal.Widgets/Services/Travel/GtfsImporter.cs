@@ -17,7 +17,11 @@ public sealed record GtfsImportSummary(int Stops, int Routes, int Trips, int Sto
 /// </summary>
 public static class GtfsImporter
 {
-    public static GtfsImportSummary Import(string zipPath, string databasePath, DateTimeOffset importedAt)
+    /// <summary>The GTFS tables the import reads; their sizes are the total the reading progress is measured against.</summary>
+    private static readonly string[] ReadTables = ["agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt", "calendar.txt", "calendar_dates.txt"];
+
+    /// <summary>Imports the zip into the database. <paramref name="progress"/> gets the reading and indexing steps as they happen.</summary>
+    public static GtfsImportSummary Import(string zipPath, string databasePath, DateTimeOffset importedAt, IProgress<GtfsImportProgress>? progress = null)
     {
         string partial = databasePath + ".partial";
         File.Delete(partial);
@@ -28,16 +32,18 @@ public static class GtfsImporter
             using (SqliteConnection connection = Open(partial, readOnly: false))
             {
                 CreateSchema(connection);
+                var reading = new ReadProgress(progress, ReadTables.Sum(name => FindEntry(zip, name)?.Length ?? 0));
                 using SqliteTransaction transaction = connection.BeginTransaction();
-                int stops = ReadStops(zip, connection, transaction);
-                int routes = ReadRoutes(zip, connection, transaction);
-                int trips = ReadTrips(zip, connection, transaction);
-                int stopTimes = ReadStopTimes(zip, connection, transaction);
-                ReadCalendar(zip, connection, transaction);
-                ReadCalendarDates(zip, connection, transaction);
-                ReadAgencyTimeZone(zip, connection, transaction);
+                int stops = ReadStops(zip, connection, transaction, reading);
+                int routes = ReadRoutes(zip, connection, transaction, reading);
+                int trips = ReadTrips(zip, connection, transaction, reading);
+                int stopTimes = ReadStopTimes(zip, connection, transaction, reading);
+                ReadCalendar(zip, connection, transaction, reading);
+                ReadCalendarDates(zip, connection, transaction, reading);
+                ReadAgencyTimeZone(zip, connection, transaction, reading);
                 transaction.Commit();
 
+                progress?.Report(new GtfsImportProgress(TravelImportPhase.Indexing, string.Empty, 0, 0));
                 using SqliteCommand indexes = connection.CreateCommand();
                 indexes.CommandText = """
                     CREATE INDEX stop_times_by_stop ON stop_times(stop_id, departure);
@@ -103,7 +109,7 @@ public static class GtfsImporter
         command.ExecuteNonQuery();
     }
 
-    private static int ReadStops(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static int ReadStops(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -114,7 +120,7 @@ public static class GtfsImporter
         SqliteParameter longitude = insert.Parameters.Add("$lon", SqliteType.Real);
 
         int count = 0;
-        ReadTable(zip, "stops.txt", required: true, row =>
+        ReadTable(zip, reading, "stops.txt", required: true, row =>
         {
             if (!double.TryParse(row["stop_lat"], NumberStyles.Float, CultureInfo.InvariantCulture, out double lat)
                 || !double.TryParse(row["stop_lon"], NumberStyles.Float, CultureInfo.InvariantCulture, out double lon))
@@ -132,7 +138,7 @@ public static class GtfsImporter
         return count;
     }
 
-    private static int ReadRoutes(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static int ReadRoutes(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -142,7 +148,7 @@ public static class GtfsImporter
         SqliteParameter longName = insert.Parameters.Add("$long", SqliteType.Text);
 
         int count = 0;
-        ReadTable(zip, "routes.txt", required: false, row =>
+        ReadTable(zip, reading, "routes.txt", required: false, row =>
         {
             id.Value = row["route_id"];
             shortName.Value = row["route_short_name"];
@@ -153,7 +159,7 @@ public static class GtfsImporter
         return count;
     }
 
-    private static int ReadTrips(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static int ReadTrips(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -164,7 +170,7 @@ public static class GtfsImporter
         SqliteParameter headsign = insert.Parameters.Add("$headsign", SqliteType.Text);
 
         int count = 0;
-        ReadTable(zip, "trips.txt", required: true, row =>
+        ReadTable(zip, reading, "trips.txt", required: true, row =>
         {
             id.Value = row["trip_id"];
             route.Value = row["route_id"];
@@ -176,7 +182,7 @@ public static class GtfsImporter
         return count;
     }
 
-    private static int ReadStopTimes(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static int ReadStopTimes(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -187,7 +193,7 @@ public static class GtfsImporter
         SqliteParameter departure = insert.Parameters.Add("$dep", SqliteType.Integer);
 
         int count = 0;
-        ReadTable(zip, "stop_times.txt", required: true, row =>
+        ReadTable(zip, reading, "stop_times.txt", required: true, row =>
         {
             // A stop the trip only passes through has no departure time of its own; the timetable does not list it.
             int? seconds = ParseTime(row["departure_time"]);
@@ -206,7 +212,7 @@ public static class GtfsImporter
         return count;
     }
 
-    private static void ReadCalendar(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static void ReadCalendar(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -216,7 +222,7 @@ public static class GtfsImporter
         SqliteParameter start = insert.Parameters.Add("$start", SqliteType.Text);
         SqliteParameter end = insert.Parameters.Add("$end", SqliteType.Text);
 
-        ReadTable(zip, "calendar.txt", required: false, row =>
+        ReadTable(zip, reading, "calendar.txt", required: false, row =>
         {
             // One bit per weekday, Monday = 1 … Sunday = 64, the same bits SQL tests against the day of the week.
             int mask = 0;
@@ -236,7 +242,7 @@ public static class GtfsImporter
         });
     }
 
-    private static void ReadCalendarDates(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static void ReadCalendarDates(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         using SqliteCommand insert = connection.CreateCommand();
         insert.Transaction = transaction;
@@ -245,7 +251,7 @@ public static class GtfsImporter
         SqliteParameter date = insert.Parameters.Add("$date", SqliteType.Text);
         SqliteParameter exception = insert.Parameters.Add("$exception", SqliteType.Integer);
 
-        ReadTable(zip, "calendar_dates.txt", required: false, row =>
+        ReadTable(zip, reading, "calendar_dates.txt", required: false, row =>
         {
             if (!int.TryParse(row["exception_type"], NumberStyles.None, CultureInfo.InvariantCulture, out int type) || type is not (1 or 2))
             {
@@ -263,10 +269,10 @@ public static class GtfsImporter
     /// The agency's time zone (agency.txt). Stop times are on that clock, so a Swiss timetable read on a machine set to another
     /// zone must still be read on the Swiss clock. An absent or unknown zone is stored empty, and the reader uses the machine's.
     /// </summary>
-    private static void ReadAgencyTimeZone(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction)
+    private static void ReadAgencyTimeZone(ZipArchive zip, SqliteConnection connection, SqliteTransaction transaction, ReadProgress reading)
     {
         string zone = string.Empty;
-        ReadTable(zip, "agency.txt", required: false, row =>
+        ReadTable(zip, reading, "agency.txt", required: false, row =>
         {
             if (zone.Length == 0)
             {
@@ -284,9 +290,9 @@ public static class GtfsImporter
     private static readonly string[] GtfsDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
     /// <summary>Calls <paramref name="onRow"/> for every record of a table in the zip; a missing required table is an error.</summary>
-    private static void ReadTable(ZipArchive zip, string fileName, bool required, Action<GtfsRow> onRow)
+    private static void ReadTable(ZipArchive zip, ReadProgress reading, string fileName, bool required, Action<GtfsRow> onRow)
     {
-        ZipArchiveEntry? entry = zip.Entries.FirstOrDefault(candidate => string.Equals(Path.GetFileName(candidate.FullName), fileName, StringComparison.OrdinalIgnoreCase));
+        ZipArchiveEntry? entry = FindEntry(zip, fileName);
         if (entry is null)
         {
             if (required)
@@ -297,11 +303,15 @@ public static class GtfsImporter
             return;
         }
 
-        foreach (GtfsRow row in GtfsCsv.Read(entry.Open()))
+        using Stream stream = reading.Open(entry, fileName);
+        foreach (GtfsRow row in GtfsCsv.Read(stream))
         {
             onRow(row);
         }
     }
+
+    private static ZipArchiveEntry? FindEntry(ZipArchive zip, string fileName) =>
+        zip.Entries.FirstOrDefault(candidate => string.Equals(Path.GetFileName(candidate.FullName), fileName, StringComparison.OrdinalIgnoreCase));
 
     private static void TryDelete(string path)
     {
@@ -312,6 +322,83 @@ public static class GtfsImporter
         catch (IOException)
         {
             // Left behind; the next import deletes it before writing.
+        }
+    }
+}
+
+/// <summary>
+/// Counts the bytes of the GTFS tables read, against the size of all of them, and reports them. A report is made every megabyte
+/// and when a table ends, so a 4 GB table does not flood the callback.
+/// </summary>
+internal sealed class ReadProgress(IProgress<GtfsImportProgress>? progress, long total)
+{
+    private const long ReportEvery = 1 << 20;
+    private long _finished;
+    private long _reported = -1;
+
+    public Stream Open(ZipArchiveEntry entry, string table)
+    {
+        long read = 0;
+        return new CountingStream(entry.Open(), count =>
+        {
+            read = count;
+            if (_finished + read - Math.Max(_reported, 0) >= ReportEvery)
+            {
+                Report(table, _finished + read);
+            }
+        }, () =>
+        {
+            _finished += entry.Length;
+            Report(table, _finished);
+        });
+    }
+
+    private void Report(string table, long done)
+    {
+        _reported = done;
+        progress?.Report(new GtfsImportProgress(TravelImportPhase.Reading, table, done, total));
+    }
+
+    /// <summary>Passes reads through and tells the number of bytes read so far; <paramref name="onEnd"/> runs when the stream is disposed.</summary>
+    private sealed class CountingStream(Stream inner, Action<long> onRead, Action onEnd) : Stream
+    {
+        private long _count;
+        private bool _ended;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            int read = inner.Read(buffer, offset, count);
+            _count += read;
+            onRead(_count);
+            return read;
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            // The reader disposes the stream and the table reader disposes it again: the end is reported once.
+            if (disposing && !_ended)
+            {
+                _ended = true;
+                inner.Dispose();
+                onEnd();
+            }
+
+            base.Dispose(disposing);
         }
     }
 }

@@ -12396,8 +12396,23 @@
   <data name="Travel.Hints" xml:space="preserve">
     <value>F5:domicile  F6:lieu  F7:arrêt  Entrée:chercher/départs  F8:mettre à jour  Échap:fermer</value>
   </data>
+  <data name="Travel.ImportBusy" xml:space="preserve">
+    <value>Un horaire est déjà en cours d'importation.</value>
+  </data>
+  <data name="Travel.ImportDownloading" xml:space="preserve">
+    <value>{0} : téléchargement {1} % ({2} sur {3} Mo)</value>
+  </data>
+  <data name="Travel.ImportDownloadingUnknown" xml:space="preserve">
+    <value>{0} : téléchargement, {1} Mo jusqu'ici</value>
+  </data>
   <data name="Travel.ImportFailed" xml:space="preserve">
     <value>{0} n'a pas pu être importé : {1}</value>
+  </data>
+  <data name="Travel.ImportIndexing" xml:space="preserve">
+    <value>{0} : construction des index…</value>
+  </data>
+  <data name="Travel.ImportReading" xml:space="preserve">
+    <value>{0} : lecture de {1}, {2} %</value>
   </data>
   <data name="Travel.Imported" xml:space="preserve">
     <value>{0} : {1} arrêts, {2} courses importés.</value>

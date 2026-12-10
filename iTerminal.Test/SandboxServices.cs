@@ -1057,7 +1057,7 @@ public static class SandboxServices
     /// </summary>
     public sealed class TravelDownloader : Widgets.Services.Travel.IGtfsDownloader
     {
-        public Task DownloadAsync(string source, string destination, CancellationToken cancellationToken = default) =>
+        public Task DownloadAsync(string source, string destination, IProgress<Widgets.Services.Travel.GtfsImportProgress>? progress = null, CancellationToken cancellationToken = default) =>
             Task.FromException(new InvalidOperationException("timetable downloads are off in the test sandbox"));
     }
 

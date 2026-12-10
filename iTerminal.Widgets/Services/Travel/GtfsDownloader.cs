@@ -9,9 +9,9 @@ public interface IGtfsDownloader
 {
     /// <summary>
     /// Writes the zip of <paramref name="source"/> to <paramref name="destination"/>. The source is a local file (copied), a
-    /// zip address, or a page whose GTFS zip link is followed.
+    /// zip address, or a page whose GTFS zip link is followed. <paramref name="progress"/> gets the bytes written so far.
     /// </summary>
-    Task DownloadAsync(string source, string destination, CancellationToken cancellationToken = default);
+    Task DownloadAsync(string source, string destination, IProgress<GtfsImportProgress>? progress = null, CancellationToken cancellationToken = default);
 }
 
 public sealed class GtfsDownloader : IGtfsDownloader, IDisposable
@@ -32,7 +32,7 @@ public sealed class GtfsDownloader : IGtfsDownloader, IDisposable
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(WebFetcher.UserAgent);
     }
 
-    public async Task DownloadAsync(string source, string destination, CancellationToken cancellationToken = default)
+    public async Task DownloadAsync(string source, string destination, IProgress<GtfsImportProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         if (File.Exists(source))
         {
@@ -45,7 +45,7 @@ public sealed class GtfsDownloader : IGtfsDownloader, IDisposable
             throw new InvalidDataException($"The timetable source \"{source}\" is neither a file nor a web address.");
         }
 
-        await GetToFileAsync(uri, destination, cancellationToken);
+        await GetToFileAsync(uri, destination, progress, cancellationToken);
         if (IsZip(destination))
         {
             return;
@@ -59,7 +59,7 @@ public sealed class GtfsDownloader : IGtfsDownloader, IDisposable
             throw new InvalidDataException($"The page {uri} links to no GTFS zip.");
         }
 
-        await GetToFileAsync(new Uri(uri, WebUtility.HtmlDecode(link.Groups[1].Value)), destination, cancellationToken);
+        await GetToFileAsync(new Uri(uri, WebUtility.HtmlDecode(link.Groups[1].Value)), destination, progress, cancellationToken);
         if (!IsZip(destination))
         {
             throw new InvalidDataException($"The link on {uri} is not a zip file.");
@@ -68,13 +68,22 @@ public sealed class GtfsDownloader : IGtfsDownloader, IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    private async Task GetToFileAsync(Uri uri, string destination, CancellationToken cancellationToken)
+    private async Task GetToFileAsync(Uri uri, string destination, IProgress<GtfsImportProgress>? progress, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
+        long total = response.Content.Headers.ContentLength ?? 0;
         await using Stream content = await response.Content.ReadAsStreamAsync(cancellationToken);
         await using FileStream file = File.Create(destination);
-        await content.CopyToAsync(file, cancellationToken);
+        byte[] buffer = new byte[81920];
+        long done = 0;
+        int read;
+        while ((read = await content.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            done += read;
+            progress?.Report(new GtfsImportProgress(TravelImportPhase.Downloading, string.Empty, done, total));
+        }
     }
 
     /// <summary>A zip starts with the bytes <c>PK</c>.</summary>

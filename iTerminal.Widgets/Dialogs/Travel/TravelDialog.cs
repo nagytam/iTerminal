@@ -16,8 +16,10 @@ namespace iTerminal.Widgets.Dialogs.Travel;
 /// Tools > Timetables: the next departures from a stop, found three ways. F5 takes the stops near the home place (the one
 /// Weather keeps); F6 searches a place and takes the stops near its first match; F7 searches a stop by name. Enter on the
 /// query box finds stops by name first and falls back to the place search (F6) when no stop is named so. Enter on a stop
-/// on the left shows its departures on the right. F8 downloads and imports the configured timetables. Above the panes, the
-/// Sources list shows every timetable catalog in effect, marked downloaded or available.
+/// on the left shows its departures on the right. The first opening imports the configured timetables not yet imported, and
+/// F8 downloads and imports all of them again; an import runs in the background, its progress on the status line, and closing
+/// the dialog does not stop it. Above the panes, the Sources list shows every timetable catalog in effect, marked downloaded
+/// or available.
 ///
 /// <para>Nothing here waits on the disk or the network: each lookup runs on a background task and parks its outcome until
 /// the next idle pass applies it. Only the newest request may land, and closing cancels the one in flight.</para>
@@ -113,6 +115,8 @@ public class TravelDialog : SplitPaneDialog
     private string _rightTitle = string.Empty;
     private string _status = string.Empty;
     private bool _statusIsError;
+    private TravelImportStatus? _shownImport;
+    private string? _shownImportText;
 
     public TravelDialog(
         ITravelService travel,
@@ -191,8 +195,12 @@ public class TravelDialog : SplitPaneDialog
         if (_travel.Feeds.Count == 0)
         {
             SetStatus(UiText.Get("Travel.NoFeeds", "No timetable is configured. Add one in the Travel.Feeds setting."), isError: true);
+            return;
         }
-        else if (!_travel.Feeds.Any(_travel.IsImported))
+
+        // The first opening imports the timetables not yet imported. The run belongs to the service, so it goes on when the dialog closes.
+        _travel.StartAutoLoad();
+        if (!ShowImportStatus() && !_travel.Feeds.Any(_travel.IsImported))
         {
             SetStatus(string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.NoTimetable", "No timetable is imported yet. Press F8 to download {0}."), _travel.Feeds[0].Name), isError: false);
         }
@@ -394,7 +402,7 @@ public class TravelDialog : SplitPaneDialog
             });
     }
 
-    /// <summary>F8: downloads and imports every configured timetable, one after the other, reporting each.</summary>
+    /// <summary>F8: imports every configured timetable again, in the background; the status line shows the progress.</summary>
     internal void StartUpdate()
     {
         IReadOnlyList<TravelFeed> feeds = _travel.Feeds;
@@ -404,29 +412,13 @@ public class TravelDialog : SplitPaneDialog
             return;
         }
 
-        int generation = BeginRequest(string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.Downloading", "Downloading {0}…"), feeds[0].Name));
-        CancellationToken token = _cancellation!.Token;
-
-        RequestTask = Task.Run(async () =>
+        if (!_travel.StartImport(feeds))
         {
-            foreach (TravelFeed feed in feeds)
-            {
-                try
-                {
-                    GtfsImportSummary summary = await _travel.ImportAsync(feed, token);
-                    Land(new Outcome(generation, OutcomeKind.Message, Text: string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.Imported", "{0}: {1} stops, {2} trips imported."), feed.Name, summary.Stops, summary.Trips)));
-                }
-                catch (OperationCanceledException)
-                {
-                    Land(new Outcome(generation, OutcomeKind.Message, Text: UiText.Get("Msg.Cancelled", "Cancelled.")));
-                    return;
-                }
-                catch (Exception exception)
-                {
-                    Land(new Outcome(generation, OutcomeKind.Message, Text: string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.ImportFailed", "{0} could not be imported: {1}"), feed.Name, exception.Message), IsError: true));
-                }
-            }
-        }, CancellationToken.None);
+            SetStatus(UiText.Get("Travel.ImportBusy", "A timetable is already being imported."), isError: false);
+            return;
+        }
+
+        ShowImportStatus();
     }
 
     private static Outcome StopsOutcome(IReadOnlyList<TravelStop> stops, string title, string noneText) =>
@@ -504,7 +496,70 @@ public class TravelDialog : SplitPaneDialog
         {
             Apply(outcome);
         }
+
+        ShowImportStatus();
     }
+
+    /// <summary>
+    /// Shows the status of the import run on the status line when its text has changed, and refreshes the Sources list with it,
+    /// so a timetable reads "downloaded" as soon as it is in place. Returns false when no run has started in this session.
+    /// </summary>
+    private bool ShowImportStatus()
+    {
+        TravelImportStatus? status = _travel.ImportStatus;
+        if (status is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(status, _shownImport))
+        {
+            return true;
+        }
+
+        _shownImport = status;
+        (string text, bool isError) = ImportStatusText(status);
+        if (text == _shownImportText)
+        {
+            return true;
+        }
+
+        _shownImportText = text;
+        RefreshSources();
+        SetStatus(text, isError);
+        return true;
+    }
+
+    /// <summary>The status line of an import: its progress while it runs, then its summary, or the error that stopped it.</summary>
+    internal static (string Text, bool IsError) ImportStatusText(TravelImportStatus status)
+    {
+        string name = status.Feed.Name;
+        if (status.Error is { } error)
+        {
+            return (string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.ImportFailed", "{0} could not be imported: {1}"), name, error), true);
+        }
+
+        if (status.Summary is { } summary)
+        {
+            return (string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.Imported", "{0}: {1} stops, {2} trips imported."), name, summary.Stops, summary.Trips), false);
+        }
+
+        GtfsImportProgress progress = status.Progress ?? new GtfsImportProgress(TravelImportPhase.Downloading, string.Empty, 0, 0);
+        int percent = progress.Total > 0 ? (int)Math.Min(100, progress.Done * 100 / progress.Total) : 0;
+        string text = progress.Phase switch
+        {
+            TravelImportPhase.Downloading when progress.Total > 0 => string.Format(CultureInfo.CurrentCulture,
+                UiText.Get("Travel.ImportDownloading", "{0}: downloading {1}% ({2} of {3} MB)"), name, percent, Megabytes(progress.Done), Megabytes(progress.Total)),
+            TravelImportPhase.Downloading => string.Format(CultureInfo.CurrentCulture,
+                UiText.Get("Travel.ImportDownloadingUnknown", "{0}: downloading, {1} MB so far"), name, Megabytes(progress.Done)),
+            TravelImportPhase.Reading => string.Format(CultureInfo.CurrentCulture,
+                UiText.Get("Travel.ImportReading", "{0}: reading {1}, {2}%"), name, progress.Table, percent),
+            _ => string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.ImportIndexing", "{0}: building the indexes…"), name),
+        };
+        return (text, false);
+    }
+
+    private static string Megabytes(long bytes) => (bytes / 1048576.0).ToString("0.0", CultureInfo.CurrentCulture);
 
     private void Apply(Outcome outcome)
     {

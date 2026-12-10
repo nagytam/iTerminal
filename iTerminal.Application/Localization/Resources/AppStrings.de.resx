@@ -12460,8 +12460,23 @@
   <data name="Travel.Hints" xml:space="preserve">
     <value>F5:Zuhause  F6:Ort  F7:Haltestelle  Enter:suchen/Abfahrten  F8:aktualisieren  Esc:schließen</value>
   </data>
+  <data name="Travel.ImportBusy" xml:space="preserve">
+    <value>Ein Fahrplan wird bereits importiert.</value>
+  </data>
+  <data name="Travel.ImportDownloading" xml:space="preserve">
+    <value>{0}: wird heruntergeladen, {1} % ({2} von {3} MB)</value>
+  </data>
+  <data name="Travel.ImportDownloadingUnknown" xml:space="preserve">
+    <value>{0}: wird heruntergeladen, bisher {1} MB</value>
+  </data>
   <data name="Travel.ImportFailed" xml:space="preserve">
     <value>{0} konnte nicht importiert werden: {1}</value>
+  </data>
+  <data name="Travel.ImportIndexing" xml:space="preserve">
+    <value>{0}: Indizes werden aufgebaut…</value>
+  </data>
+  <data name="Travel.ImportReading" xml:space="preserve">
+    <value>{0}: {1} wird gelesen, {2} %</value>
   </data>
   <data name="Travel.Imported" xml:space="preserve">
     <value>{0}: {1} Haltestellen, {2} Fahrten importiert.</value>
