@@ -775,6 +775,24 @@
   <data name="Calendar.NoMeetings" xml:space="preserve">
     <value>Nessuna riunione in questo giorno</value>
   </data>
+  <data name="Calendar.NtpChecking" xml:space="preserve">
+    <value>Server orario: verifica in corso…</value>
+  </data>
+  <data name="Calendar.NtpFailed" xml:space="preserve">
+    <value>Server orario: nessuna risposta (S per riprovare)</value>
+  </data>
+  <data name="Calendar.NtpFast" xml:space="preserve">
+    <value>Server orario {0}: orologio avanti di {1} s</value>
+  </data>
+  <data name="Calendar.NtpInStep" xml:space="preserve">
+    <value>Server orario {0}: in orario ({1} s)</value>
+  </data>
+  <data name="Calendar.NtpSlow" xml:space="preserve">
+    <value>Server orario {0}: orologio indietro di {1} s</value>
+  </data>
+  <data name="Calendar.SyncButton" xml:space="preserve">
+    <value>[ Sincronizza ora (S) ]</value>
+  </data>
   <data name="Calendar.Today" xml:space="preserve">
     <value>oggi</value>
   </data>
@@ -4956,6 +4974,9 @@
   </data>
   <data name="DialogHint.SwitchWorkspaceByNumber" xml:space="preserve">
     <value>Passa a un'area di lavoro dal suo numero</value>
+  </data>
+  <data name="DialogHint.SyncTime" xml:space="preserve">
+    <value>Sincronizza l’orologio con il server orario</value>
   </data>
   <data name="DialogHint.SynchroniseShowsPlan" xml:space="preserve">
     <value>Sincronizza: mostra prima il piano, qualsiasi tasto tranne Esc lo annulla</value>

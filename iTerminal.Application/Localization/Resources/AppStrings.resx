@@ -775,6 +775,24 @@
   <data name="Calendar.NoMeetings" xml:space="preserve">
     <value>No meetings on this day</value>
   </data>
+  <data name="Calendar.NtpChecking" xml:space="preserve">
+    <value>Time server: checking…</value>
+  </data>
+  <data name="Calendar.NtpFailed" xml:space="preserve">
+    <value>Time server: no answer (S tries again)</value>
+  </data>
+  <data name="Calendar.NtpFast" xml:space="preserve">
+    <value>Time server {0}: clock {1} s fast</value>
+  </data>
+  <data name="Calendar.NtpInStep" xml:space="preserve">
+    <value>Time server {0}: in step ({1} s)</value>
+  </data>
+  <data name="Calendar.NtpSlow" xml:space="preserve">
+    <value>Time server {0}: clock {1} s slow</value>
+  </data>
+  <data name="Calendar.SyncButton" xml:space="preserve">
+    <value>[ Sync time (S) ]</value>
+  </data>
   <data name="Calendar.Today" xml:space="preserve">
     <value>today</value>
   </data>
@@ -5102,6 +5120,9 @@
   </data>
   <data name="DialogHint.SwitchWorkspaceByNumber" xml:space="preserve">
     <value>Switch to a workspace by its number</value>
+  </data>
+  <data name="DialogHint.SyncTime" xml:space="preserve">
+    <value>Sync the clock with the time server</value>
   </data>
   <data name="DialogHint.SynchroniseShowsPlan" xml:space="preserve">
     <value>Synchronise: shows the plan first, any key but Esc cancels it</value>
