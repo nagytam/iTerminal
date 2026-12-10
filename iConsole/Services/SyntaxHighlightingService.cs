@@ -4,7 +4,7 @@ using iConsole.Helper;
 namespace iConsole.Services;
 
 /// <summary>The colour each kind of source text is drawn in.</summary>
-public sealed record SyntaxPalette(Color Keyword, Color String, Color Comment, Color Number)
+public sealed record SyntaxPalette(Color Keyword, Color String, Color Comment, Color Number, Color Added = Color.Green, Color Removed = Color.Red)
 {
     /// <summary>The colours the viewer and editor have always used.</summary>
     public static SyntaxPalette Default { get; } = new(Color.Cyan, Color.Green, Color.Gray, Color.Magenta);
@@ -18,6 +18,8 @@ public sealed record SyntaxPalette(Color Keyword, Color String, Color Comment, C
             SyntaxKind.String => String,
             SyntaxKind.Comment => Comment,
             SyntaxKind.Number => Number,
+            SyntaxKind.Added => Added,
+            SyntaxKind.Removed => Removed,
             _ => plain,
         };
     }
@@ -79,6 +81,7 @@ public sealed class SyntaxHighlightingService : ISyntaxHighlightingService
         ["latex"] = ".tex", ["bibtex"] = ".bib", ["bib"] = ".bib", ["mathematica"] = ".nb", ["wolfram"] = ".wl",
         ["wolfram language"] = ".wl", ["matrix market"] = ".mtx", ["mtx"] = ".mtx",
         ["julia"] = ".jl", ["gnuplot"] = ".gp", ["gp"] = ".gp", ["ssh"] = ".sshconfig", ["ssh config"] = ".sshconfig",
+        ["diff"] = ".diff", ["unified diff"] = ".diff", ["patch"] = ".patch",
         ["openssh"] = ".sshconfig", ["email headers"] = ".headers", ["mail headers"] = ".headers",
     };
 
