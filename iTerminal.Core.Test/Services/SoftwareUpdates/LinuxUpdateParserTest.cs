@@ -37,6 +37,50 @@ public class LinuxUpdateParserTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void ParseAptSimulatedInstalls_NamesOnlyThePackagesTheUpgradeWouldInstall()
+    {
+        const string output = """
+            Reading package lists...
+            Calculating upgrade...
+            Inst bash [5.1-6] (5.1-6ubuntu1.1 Ubuntu:22.04/jammy-updates [amd64]) []
+            Conf bash (5.1-6ubuntu1.1 Ubuntu:22.04/jammy-updates [amd64])
+            Inst libc6 [2.35-0ubuntu3.7] (2.35-0ubuntu3.8 Ubuntu:22.04/jammy-updates [amd64])
+            0 upgraded, 2 newly installed, 0 to remove and 27 not upgraded.
+            """;
+
+        HashSet<string> installed = LinuxUpdateParser.ParseAptSimulatedInstalls(output);
+
+        CollectionAssert.AreEquivalent(new[] { "bash", "libc6" }, installed.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ParseAptPolicyPhased_FindsTheCandidatesOfAPhasedRollout()
+    {
+        const string output = """
+            apt:
+              Installed: 3.3.3ubuntu0.1
+              Candidate: 3.3.3ubuntu0.2
+              Version table:
+                 3.3.3ubuntu0.2 500 (phased 30%)
+                    500 http://archive.ubuntu.com/ubuntu stonking-updates/main amd64 Packages
+             *** 3.3.3ubuntu0.1 500
+                    500 http://archive.ubuntu.com/ubuntu stonking-security/main amd64 Packages
+            bash:
+              Installed: 5.1-6
+              Candidate: 5.1-7
+              Version table:
+                 5.1-7 500
+                    500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+            """;
+
+        HashSet<string> phased = LinuxUpdateParser.ParseAptPolicyPhased(output);
+
+        CollectionAssert.AreEqual(new[] { "apt" }, phased.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void ParseApt_IsEmptyWhenNothingIsUpgradable()
     {
         Assert.AreEqual(0, LinuxUpdateParser.ParseApt("Listing...\n").Count);

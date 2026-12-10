@@ -10953,6 +10953,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>Mostra gli aggiornamenti Windows o Linux in attesa e li installa.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} altri non sono ancora installati dall'aggiornamento (distribuzione graduale o trattenuti).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0}: {1} aggiornamento/i in attesa di installazione.</value>
   </data>

@@ -11017,6 +11017,9 @@
   <data name="SoftwareUpdates.CommandDescription" xml:space="preserve">
     <value>Zeigt die ausstehenden Windows- oder Linux-Updates an und installiert sie.</value>
   </data>
+  <data name="SoftwareUpdates.Deferred" xml:space="preserve">
+    <value>{0} weitere werden vom Upgrade noch nicht installiert (ausgerollt oder zurückgehalten).</value>
+  </data>
   <data name="SoftwareUpdates.Found" xml:space="preserve">
     <value>{0}: {1} Update(s) warten auf die Installation.</value>
   </data>
