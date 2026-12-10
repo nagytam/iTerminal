@@ -220,10 +220,33 @@ public class GtfsImporterTest
         Assert.AreEqual("ch", nearest[0].FeedId);
     }
 
+    [TestMethod]
+    public void ImportReportsTheReadingUpToTheSizeOfTheTablesAndTheIndexes()
+    {
+        string zip = WriteFeed(_directory);
+        var recorder = new ProgressRecorder();
+
+        GtfsImporter.Import(zip, Path.Combine(_directory, "ch.sqlite"), DateTimeOffset.UnixEpoch, recorder);
+
+        GtfsImportProgress lastRead = recorder.Reports.Last(report => report.Phase == TravelImportPhase.Reading);
+        Assert.AreEqual(lastRead.Total, lastRead.Done, "the last report of the reading is the size of the tables");
+        Assert.IsTrue(lastRead.Total > 0, "the total is the size of the tables read");
+        Assert.IsTrue(recorder.Reports.Any(report => report.Phase == TravelImportPhase.Reading && report.Table == "stops.txt"), "the stops table is reported by name");
+        Assert.IsTrue(recorder.Reports.Any(report => report.Phase == TravelImportPhase.Indexing), "the indexes are reported");
+        Assert.IsTrue(recorder.Reports.All(report => report.Done <= report.Total || report.Total == 0), "progress never passes its total");
+    }
+
+    private sealed class ProgressRecorder : IProgress<GtfsImportProgress>
+    {
+        public List<GtfsImportProgress> Reports { get; } = [];
+
+        public void Report(GtfsImportProgress value) => Reports.Add(value);
+    }
+
     /// <summary>Copies a local zip instead of downloading it: no test reaches the network.</summary>
     private sealed class CopyingDownloader(string zip) : IGtfsDownloader
     {
-        public Task DownloadAsync(string source, string destination, CancellationToken cancellationToken = default)
+        public Task DownloadAsync(string source, string destination, IProgress<GtfsImportProgress>? progress = null, CancellationToken cancellationToken = default)
         {
             File.Copy(zip, destination, overwrite: true);
             return Task.CompletedTask;

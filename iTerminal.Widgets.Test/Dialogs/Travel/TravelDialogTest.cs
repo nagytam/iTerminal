@@ -174,15 +174,45 @@ public class TravelDialogTest
     public async Task AnImportMarksItsSourceDownloaded()
     {
         Harness harness = Create(imported: false);
-        harness.Travel.Setup(service => service.ImportAsync(Swiss, It.IsAny<CancellationToken>()))
+        harness.Travel.Setup(service => service.StartImport(It.IsAny<IReadOnlyList<TravelFeed>>()))
             .Callback(() => harness.Travel.Setup(service => service.IsImported(Swiss)).Returns(true))
-            .ReturnsAsync(new GtfsImportSummary(10, 2, 30, 300, DateTimeOffset.UnixEpoch));
+            .Returns(true);
+        harness.Travel.SetupGet(service => service.ImportStatus)
+            .Returns(new TravelImportStatus(Swiss, null, new GtfsImportSummary(10, 2, 30, 300, DateTimeOffset.UnixEpoch), null));
 
         await harness.Dialog.HandleKeyEventAsync(Key(ConsoleKey.F8));
-        await harness.Dialog.RequestTask;
-        harness.Dialog.ApplyPendingForTest();
 
         StringAssert.Contains(harness.Dialog.Sources.ListModel.ListItems[0].Value, "downloaded");
+        StringAssert.Contains(harness.Dialog.Status, "10 stops");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheFirstOpeningAutoLoadsAndShowsItsProgress()
+    {
+        Harness harness = Create(imported: false);
+        harness.Travel.Setup(service => service.StartAutoLoad()).Returns(true);
+        harness.Travel.SetupGet(service => service.ImportStatus)
+            .Returns(new TravelImportStatus(Swiss, new GtfsImportProgress(TravelImportPhase.Reading, "stop_times.txt", 50, 100), null, null));
+
+        await harness.Dialog.OnInitializeAsync();
+
+        harness.Travel.Verify(service => service.StartAutoLoad(), Times.Once);
+        StringAssert.Contains(harness.Dialog.Status, "reading stop_times.txt, 50%");
+    }
+
+    [TestMethod]
+    public void TheDownloadLineShowsItsPercentageAndAnErrorIsShownAsOne()
+    {
+        var downloading = new TravelImportStatus(Swiss, new GtfsImportProgress(TravelImportPhase.Downloading, string.Empty, 150L * 1048576, 300L * 1048576), null, null);
+        (string text, bool isError) = TravelDialog.ImportStatusText(downloading);
+        StringAssert.Contains(text, "downloading 50%");
+        Assert.IsFalse(isError);
+
+        var failed = new TravelImportStatus(Swiss, null, null, "no network");
+        (string failedText, bool failedIsError) = TravelDialog.ImportStatusText(failed);
+        StringAssert.Contains(failedText, "no network");
+        Assert.IsTrue(failedIsError);
     }
 
     [TestMethod]
