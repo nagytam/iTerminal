@@ -13149,8 +13149,8 @@
   <data name="VirtualMachineManager.NoneSelected" xml:space="preserve">
     <value>Nessuna macchina virtuale selezionata.</value>
   </data>
-  <data name="VirtualMachineManager.NotAvailable" xml:space="preserve">
-    <value>Non è possibile per {0} nello stato attuale.</value>
+  <data name="VirtualMachineManager.NotAvailableInState" xml:space="preserve">
+    <value>{0} è {1}, quindi non è possibile.</value>
   </data>
   <data name="VirtualMachineManager.Reading" xml:space="preserve">
     <value> Lettura delle macchine virtuali…</value>

@@ -317,7 +317,7 @@ public class VirtualMachineManagerDialog : Dialog
     {
         if (!VirtualMachineActions.IsAvailable(machine, action))
         {
-            SetStatus(string.Format(UiText.Get("VirtualMachineManager.NotAvailable", "That is not possible for {0} in its current state."), machine.Name), isError: true);
+            SetStatus(string.Format(UiText.Get("VirtualMachineManager.NotAvailableInState", "{0} is {1}, so that is not possible."), machine.Name, machine.StateText), isError: true);
             return;
         }
 
@@ -510,8 +510,9 @@ public class VirtualMachineManagerDialog : Dialog
 
         if (keyEvent.ConsoleKey == ConsoleKey.Enter && !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift)
         {
-            // Enter starts the machine under the cursor when it is shut off, and does nothing otherwise.
-            if (SelectedMachine is { } entered && VirtualMachineActions.IsAvailable(entered, VirtualMachineAction.Start))
+            // Enter starts the machine under the cursor when it is shut off. On any other machine it changes nothing,
+            // but Request says why in the status line, so the key never looks broken.
+            if (SelectedMachine is { } entered)
             {
                 Request(entered, VirtualMachineAction.Start);
             }
