@@ -1,4 +1,6 @@
 using iTerminal.Widgets.Services;
+using iTerminal.Widgets.Services.Weather;
+using System.Globalization;
 using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -9,7 +11,7 @@ using iConsole.Services;
 namespace iTerminal.Widgets.Controls.MenuBar;
 
 /// <summary>The current temperature in the menu bar, marked the same way as the quotes when it is from the cache.</summary>
-public class WeatherIndicator(WeatherService weatherService, IThemeService themeService) : iConsole.Controls.Control(themeService)
+public class WeatherIndicator(WeatherService weatherService, IThemeService themeService) : iConsole.Controls.Control(themeService), IHoverPanelSource
 {
     private WeatherService _weatherService { get; set; } = weatherService;
 
@@ -17,6 +19,30 @@ public class WeatherIndicator(WeatherService weatherService, IThemeService theme
     {
         await base.OnInitializeAsync();
         StartAutoRefresh();
+    }
+
+    /// <summary>The place, the temperature, the conditions and when they were read.</summary>
+    public iConsole.Controls.Control CreateHoverPanel()
+    {
+        var weather = _weatherService.CurrentWeather;
+        if (weather is null)
+        {
+            return new HoverInfoPanel([UiText.Get("Hover.Unavailable", "Not available yet.")], ThemeService);
+        }
+
+        List<string> lines =
+        [
+            string.Format(UiText.Get("Hover.Place", "Place: {0}"), weather.LocationName),
+            string.Format(UiText.Get("Hover.Temperature", "Temperature: {0} °C"), weather.TemperatureC.ToString("0.#", CultureInfo.CurrentCulture)),
+            string.Format(UiText.Get("Hover.Condition", "Conditions: {0}"), WmoWeather.Describe(weather.WeatherCode)),
+            string.Format(UiText.Get("Hover.Updated", "Updated: {0}"), weather.SourceDateTime.ToString("g", CultureInfo.CurrentCulture)),
+        ];
+        if (_weatherService.IsFromCache)
+        {
+            lines.Add(UiText.Get("Hover.FromCache", "From the cache."));
+        }
+
+        return new HoverInfoPanel(lines, ThemeService);
     }
 
     /// <summary>The text to draw, fitted to <paramref name="width"/>.</summary>

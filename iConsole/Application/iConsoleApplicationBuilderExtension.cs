@@ -124,6 +124,8 @@ public static class iConsoleApplicationBuilderExtension
         services.AddSingleton<IUserActivityService, UserActivityService>();
         services.AddSingleton<IToolTipService, ToolTipService>();
         services.AddTransient<ToolTipHost>();
+        // Hover panels: a widget that implements IHoverPanelSource opens its panel (details and controls) when the pointer rests on it.
+        services.AddTransient<HoverPanelHost>();
         // Popovers: one open at a time, placed on screen. Context menus open through it.
         services.AddSingleton<IPopoverService, PopoverService>();
         services.AddTransient<ContextMenu>();

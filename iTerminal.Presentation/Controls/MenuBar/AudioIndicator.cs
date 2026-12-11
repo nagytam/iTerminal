@@ -21,7 +21,7 @@ public class AudioIndicator(
     IMusicPlayerService musicPlayerService,
     AudioMenuState audioMenuState,
     ISettingsService settingsService,
-    IThemeService themeService) : iConsole.Controls.Control(themeService)
+    IThemeService themeService) : iConsole.Controls.Control(themeService), IHoverPanelSource
 {
     internal const int MuteWidth = 8;
     internal const int OutputWidth = 10;
@@ -46,6 +46,22 @@ public class AudioIndicator(
 
         string text = Fit(mute, MuteWidth) + new string(' ', Separator) + Fit(output, OutputWidth) + new string(' ', Separator) + Fit(input, InputWidth);
         return text.ExpandRight(width);
+    }
+
+    /// <summary>Whether the output is muted, and the output and input devices in use, in full.</summary>
+    public iConsole.Controls.Control CreateHoverPanel()
+    {
+        List<string> lines =
+        [
+            string.Format(UiText.Get("Hover.Audio.Output", "Output: {0}"), NameOf(_audioMenuState.Outputs, _musicPlayerService.DeviceId)),
+            string.Format(UiText.Get("Hover.Audio.Input", "Input: {0}"), NameOf(_audioMenuState.Inputs, _settingsService.Get(Settings.MicrophoneInputDeviceId))),
+        ];
+        if (_musicPlayerService.IsMuted)
+        {
+            lines.Add(UiText.Get("Hover.Audio.Muted", "The output is muted."));
+        }
+
+        return new iConsole.Controls.HoverInfoPanel(lines, ThemeService);
     }
 
     /// <summary>The name of the device chosen by <paramref name="selectedId"/>; the default entry when none is chosen or the chosen one is gone.</summary>

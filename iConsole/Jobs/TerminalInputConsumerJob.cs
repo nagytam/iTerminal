@@ -72,6 +72,9 @@ public class TerminalInputConsumerJob(
 
     public async Task<bool> HandleMouseEventAsync(MouseEvent mouseEvent)
     {
+        // Hover panels follow every pointer event, clicks included, so they stay open while the user clicks inside them.
+        _toolTipService?.NoteLastPosition(mouseEvent.Position);
+
         // Tooltips follow the pointer; anything that is not a hover (a click, a drag, a wheel turn) hides them.
         if (mouseEvent.IsHover)
         {
