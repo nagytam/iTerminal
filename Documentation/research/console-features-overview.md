@@ -990,3 +990,50 @@ Searched again on a detached checkout of `main` at commit `839b5bf3`. The items 
 - Item 132 (reorderable list): the playing-queue move is on `main`, not only on the feature branch. `MoveInMusicPlaylistCommand` (`iTerminal.Core/Commands/Music/MoveInMusicPlaylistCommand.cs`) came in with commit `59bb1662` on 2026-11-30. Status stays Partly, because `ListBox<T>` and `VirtualListBox<T>` still have no reorder.
 - Item 133 (reusable diff view): Partly, as recorded. The diff drawing is a private nested class `DiffView` in `iTerminal.Core/Dialogs/FileDiffDialog.cs` (line 528), so it is still outside `iConsole`.
 - Item 136 (find in a log view): built, confirmed by the 2026-12-02 pull.
+
+#### Survey 13: Nushell, PureBasic, Xojo, Wolfram Language, J, Jai, ReScript, Inko, AutoIt, Liberty BASIC, Chipmunk BASIC, Ceylon, GNU Smalltalk, Squeak, Io, Factor and Hack
+
+Survey 13, dated 2026-12-11: no library in a language that no survey covers was found with a maintained terminal widget set, so no library was surveyed from an uncovered language and no item was added. The brief named no libraries, so the scope was the languages no survey covers. Fourteen searches (standard mode; Factor and Hack shared one, Liberty BASIC and Chipmunk BASIC shared one, GNU Smalltalk and Squeak shared one) and one page fetch (the PureBasic lead) covered seventeen languages. The extended mode was not used, because no result was thin enough to need a fresh search. The basis is search snippets and the one page fetched, not the docs and README of each library and not run-time behaviour; no README was read for any library in this survey. "Not found" means a grep of `iConsole/` and `iTerminal.Core/` (`--include=*.cs`) on branch `chore/upgrade-nuget-packages` at commit `11af4df9`; those two trees had no uncommitted changes at the start of the run.
+
+No new item. Each candidate below was searched, and none is a maintained terminal widget library in an uncovered language.
+
+Considered and skipped (Survey 13):
+
+- Nushell: no terminal widget library found. The results were Rust crates (`tui-widgets` and `tui`, from [docs.rs](https://docs.rs/crate/tui-widgets)), and Rust is covered. Search only.
+- PureBasic: no text-mode widget library for PureBasic found; its console mode has no widgets, and a forum thread asks for console gadgets with no finished answer. The one lead, "the very uncool console widget library" on [SourceForge](https://sourceforge.net/p/theveryuncool/code), is MIT-licensed C++ with Boost (C++ is covered), and its latest revision (r10) is dated 5 May 2008, so it is abandoned. It was read, and its features were not checked against iConsole because the language is covered and the project is abandoned.
+- Xojo: no library found. The Xojo documentation covers console applications with `Print`, `Input` and the standard stream classes only. One forum reply says a ready-made library probably does not exist and that escape sequences can be written by hand; this is one opinion, not an authoritative source ([forum thread](https://forum.xojo.com/t/tui-in-xojo/46712), search snippet, **unverified**).
+- Wolfram Language: GUIKit is a graphical widget package, and its own page says its functions are superseded by the built-in interface functions ([GUIKit widgets](https://reference.wolfram.com/language/GUIKit/guide/Widgets.html), search snippet, **unverified**). No text-mode package was found.
+- J: no library found. The results were Jexer and Lanterna (Java), tview and tui-go (Go); all three languages are covered. Search only.
+- Jai: no library found. The results were libraries in other languages. Search only.
+- ReScript: rescript-ink and reason-ink are bindings to Ink, a JavaScript library that the Ink row of the comparison in `ui-framework.md` already covers. The npm page of rescript-ink reports version 1.3.0 under MIT ([npm](https://www.npmjs.com/package/rescript-ink), search snippet, **unverified**).
+- Inko: no library found; the results named other languages. Search only.
+- AutoIt: the 2007 forum library draws a status console inside an AutoIt window, not in a terminal, and Console.au3 on the Google Code archive is a WinAPI wrapper, not a widget set. Both are abandoned ([AutoIt forum](https://www.autoitscript.com/forum/topic/37626-a-console-library-100-written-in-autoit/), search snippet, **unverified**).
+- Liberty BASIC and Chipmunk BASIC: Liberty BASIC's buttons, menus and windows are graphical, its text windows are plain, and the product is commercial and Windows-focused (search snippet, **unverified**). No text-mode widget library was found for Chipmunk BASIC.
+- Ceylon: no library found; the results named other languages. Search only.
+- GNU Smalltalk and Squeak: GNU Smalltalk's widget classes (BLOX) are graphical, Squeak's MVC and Morphic are graphical, and the Squeak Shell is a prototype ([GNU Smalltalk libraries](https://www.gnu.org/s/smalltalk/manual-libs/gst-libs.pdf), search snippet, **unverified**). No terminal widget set was found.
+- Io: no library found. The small C library named in the results (termio) is in a covered language and was not read.
+- Factor: its built-in UI is a graphical gadget tree (labels, buttons, tables, panes), and the handbook section on the UI does not show a terminal backend ([Factor UI article](https://docs.factorcode.org/content/article-ui.html), search snippet, **unverified**).
+- Hack (HHVM): no results about a Hack terminal library.
+
+Already covered (Survey 13 candidates):
+
+- rnk (Rust, with built-in Table, Progress and Spinner) and the Ink forks (tuir, deno-ink): Table and Spinner are built (`iConsole/Controls/Spinner.cs`; `Table<T>` in `iConsole/Controls/`). Ink itself is in the comparison in `ui-framework.md`, which has no item number for its inline mode.
+- tui-widgets (Rust, a widget collection for Ratatui that lists tui-popup and tui-scrollview): the popover service (older comparison item 6) and `ScrollView` are built.
+
+#### Suggested order for Survey 13
+
+No new items, so there is nothing to rank.
+
+#### Status after the pull of 2026-12-11
+
+Searched again on branch `chore/upgrade-nuget-packages` at commit `11af4df9`. The items below changed, or an older record disagrees with the source; the others were searched and have not changed.
+
+- Older comparison item 1 (wide characters) and the "Suggested improvements" item 1 in `ui-framework.md` say "not found". They are now partly built: `TextWidth` (`iConsole/Display/TextWidth.cs`) gives the columns of East Asian Wide and Fullwidth characters and common emoji, stores a wide character with a continuation cell, and is used by `ConxelString`, `BufferLayer`, `AnsiRenderer` and the two console drivers. Grapheme clusters are not handled: a combining mark is dropped, and the width table is not the full Unicode one.
+- Older comparison item 8 (window title) and the window-title row of the gap table in `ui-framework.md` ("Window title (OSC 0/2) and title stack: Not found") are out of date. `TerminalTitleService` (`iConsole/Services/TerminalTitleService.cs`) sets the title with OSC 2 and restores the saved one; the sequences are in `TerminalSequences.cs`.
+- Item 146 (alternate screen buffer) is still missing for the application. The term `1049` now matches `iConsole/Emulation/TerminalEmulator.Sequences.cs` (line 254), which switches the embedded pane's own emulator buffer for the child's output, not the screen of iConsole. The drivers still call `Console.Clear()`.
+- Older comparison items 2 and 3 (bracketed paste, colour depth detection) are still not found. The terms searched were `?2004`, `BracketedPaste`, `PasteEvent`, `COLORTERM`, `Quantiz`, `ColorDepth` and OSC 10 and 11.
+- Item 147 (hot-key marker in a caption) is still Partly. `HotKeyChar` is set in code on `Button`, `CheckBox`, `TextBox`, `Tab`, `ComboBox` and `NumericUpDown`, and captions are not parsed for `&`.
+- Item 143 (indent and dedent helpers) is still Partly. Block indent and outdent exist in the editor (`TextEditorControl.Indent(bool outdent)`, `iConsole/Controls/Editors/TextEditorControl.cs`, line 221); the string helpers still have neither.
+- Item 141 (undo in a single-line field) is still Partly: `Undo()` and `Redo()` are only in `TextEditorControl.cs`.
+- Item 149 (colour picker) is still Partly: `ColorPicker` still offers only the sixteen console colours.
+- Items 134, 135, 138, 139, 140, 142, 144, 148, 151, 152 and 153 are still Missing. Terms searched with no relevant match: `MetricTile`, `DataProfile`, `EditableList`, `NodeLink`, `NodeGraph`, `GroupedTable` (item 134 to 140 and 144); `CrashBanner`, `UnhandledException` (142); `Crosshair`, `Zoom` (138); `FindControl`, `GetControlByName` (148, where `FindByName` is only the syntax highlighter); `Circle`, `Ellipse`, `Triangle` (151, where `CursorShape` is the only shape type); `Thumbnail` (152, where the hits are video preview decoding and recipes).

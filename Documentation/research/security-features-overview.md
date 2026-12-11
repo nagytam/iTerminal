@@ -1258,3 +1258,111 @@ These are the new items only, ranked by value to iTerminal.
 - Extended attributes and alternate data streams: security-tools section 2 (Have), `iTerminal.Core/Services/Streams/StreamAttributeService.cs`.
 - Sigstore and Rekor: items 38 and 65.
 - DMARC: items 13 and 72.
+
+### Survey 13: secret scanner engines, controlled folder access, FIPS mode status, ChaCha20-Poly1305, SLH-DSA, restic repositories and RFC 9421 message signatures
+
+Surveyed on 2026-12-11 on branch `chore/upgrade-nuget-packages` at commit `11af4df9`. Topics: the gitleaks and Betterleaks secret scanners, Microsoft Defender controlled folder access, the Windows FIPS policy, the ChaCha20-Poly1305 AEAD, the SLH-DSA signature standard, the restic repository format and the RFC 9421 HTTP message signatures. Hayabusa, a Sigma-based event-log hunting tool, was checked against item 8 and is not a new item. The basis is official documentation (project repositories and release pages, Microsoft Learn, the RFC Editor, NIST and the restic documentation), not run-time behaviour. "Not found" means a case-insensitive grep of `*.cs` across the repository at that commit, which covers `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/`, `iTerminal.Application/` and `iTerminal.Security/`. The working tree had uncommitted changes from other work when the search ran; the search read them and they were not reviewed.
+
+**Secrets**
+
+87. **Secret scanner engine (gitleaks, or its successor Betterleaks).**
+    - Missing: nothing in the repository scans files or git history for secret-shaped text. The only key-header patterns are PEM labels in the certificate viewer, the SSH key summary and the signing code, and none of them is a scanner.
+    - Fits: a service in `iTerminal.Application` that runs an installed gitleaks in directory mode through `IExternalProcessRunner`, reads its JSON report back and masks every matched value. The binary is an on-demand runtime dependency that follows `Documentation/architecture/runtime-dependencies.md`. This is the engine for the secret scanner of security-tools 3.4.
+    - Seen in: the gitleaks README (MIT licence; scan modes for git history, directories and stdin; a `.gitleaks.toml` config; a baseline option; JSON, CSV, JUnit and SARIF output; a notice that the project is feature complete, gets security fixes only, and that its maintainer is moving to Betterleaks) ([gitleaks](https://github.com/gitleaks/gitleaks)). The gitleaks releases page marks v8.30.1 as Latest, published 21 March, with no year on the page ([releases](https://github.com/gitleaks/gitleaks/releases/latest)). The Betterleaks README (MIT licence; install routes; benchmarks against gitleaks v8.30.1 using v2.0.0-rc.16; maintained by the people who made gitleaks, including its original author; no release is listed in the capture) ([betterleaks](https://github.com/betterleaks/betterleaks)).
+    - Size: not estimated. Effort note: the runtime-dependency decision comes first. A managed scanner would avoid the dependency, and that choice is the maintainer's (security-tools section 7).
+    - Not found: `gitleaks`, `betterleaks`, `secret.?scan`, `SecretPattern`, `api.?key.?pattern`, `PRIVATE KEY-----`. The last matches only PEM labels in `iConsole.Formats/Certificates/CertificateReader.cs`, `iConsole.Formats/Ssh/SshKeySummary.cs` and `iTerminal.Application/Services/Signing/SignatureService.cs`.
+    - Unverified: the year of gitleaks v8.30.1; whether Betterleaks has a stable release (the capture lists none); the word "successor", which the Betterleaks README does not use, although secondary articles do.
+
+**Hardening**
+
+88. **Controlled folder access status (Windows, read-only).**
+    - Missing: nothing reads whether Microsoft Defender's controlled folder access is off, in audit mode or on, so the user cannot see whether a protected folder refuses writes from apps that are not on its allowed list.
+    - Fits: a read in `iTerminal.Application/Services/Defender/`, beside `DefenderScanService`, which already finds `MpCmdRun.exe`. The mode is a row in Properties (items 24 and 86 share that place) or a line in the Defender dialog. Any change stays a command the user runs. The read runs on a background task, never on a key handler.
+    - Seen in: Microsoft Learn, "Configure controlled folder access" (updated 5 December 2026): five modes from 0 (disabled, the default) to 4 (audit disk modification only); `Get-MpPreference` shows the mode; `Set-MpPreference` overwrites the protected-folder and allowed-app lists, while `Add-MpPreference` and `Remove-MpPreference` change one entry; the Windows Security app offers only on and off ([controlled folder access](https://learn.microsoft.com/en-us/defender-endpoint/controlled-folder-access-configure), [customise page](https://learn.microsoft.com/defender-endpoint/customize-controlled-folders)).
+    - Size: not estimated. Effort note: Windows only, and it reuses the locator of item 86.
+    - Not found: `ControlledFolder`, `controlled folder`, `EnableControlledFolderAccess`, `AttackSurface`, `attack surface`. The Defender search finds only `DefenderScanService` and its locator.
+    - Unverified: whether a standard account can read the mode without elevation (the page's elevated-prompt note covers the Set commands).
+
+89. **FIPS mode status (Windows policy and the Linux kernel flag), read-only.**
+    - Missing: nothing shows whether the operating system runs in FIPS-approved mode, so a user who works under that rule cannot see it in the app.
+    - Fits: a read-only status line, shown in Properties or a security status row, with the value read from the Windows policy and, on Linux, from the kernel flag. The app never sets the policy. The page's warning applies: the setting can stop connections to peers that lack the approved algorithms.
+    - Seen in: Microsoft Learn, "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing" (updated 27 April 2026; the copy fetched is the Windows 10 page, which also lists Windows 11): values Enabled, Disabled and Not defined; the location is Security Options; the page describes the effects on EFS, BitLocker and TLS ([policy](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/system-cryptography-use-fips-compliant-algorithms-for-encryption-hashing-and-signing)).
+    - Size: not estimated.
+    - Not found: `FipsAlgorithmPolicy`, `AllowOnlyFipsAlgorithms`, `fips_enabled`, `FIPS mode`, `FIPS 140`. None.
+    - Unverified: the registry path `Lsa\FipsAlgorithmPolicy\Enabled`, which a third-party guide gives and the Microsoft page does not; the Linux kernel flag (not checked); the `CryptoConfig` property that a third-party guide names (not checked).
+
+**Encryption**
+
+90. **ChaCha20-Poly1305 as a second cipher for `.enc` files.**
+    - Missing: `FileEncryptionService` reads and writes only AES-256-GCM, so no file can use the second AEAD and the header has no cipher field.
+    - Fits: `iTerminal.Application/Services/Encryption/FileEncryptionService.cs` (the `AesGcm` uses at lines 152 and 231), with a cipher field in the header. Existing `.enc` files stay readable as AES-256-GCM. The gain is interoperability and a path on hardware without AES acceleration; it is not stronger than AES-256-GCM. The format change needs an update to `Documentation/architecture/file-operations.md`.
+    - Seen in: RFC 8439, "ChaCha20 and Poly1305 for IETF Protocols" (June 2018, Informational): the AEAD construction with a 256-bit key, a 96-bit nonce and a 128-bit tag ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)). Microsoft Learn, the .NET 11 `ChaCha20Poly1305` class (updated 1 July 2026): a sealed class with `Encrypt`, `Decrypt` and an `IsSupported` property that depends on the platform; the page excludes browser, iOS and tvOS ([ChaCha20Poly1305](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.chacha20poly1305)).
+    - Size: not estimated. Effort note: a format change, and the choice of a second cipher is the maintainer's.
+    - Not found: `ChaCha`, `Poly1305`, `XChaCha`, `libsodium`. Only `AesGcm` matches, in `FileEncryptionService.cs` and `PasswordCrypto.cs`.
+    - Unverified: the value of `IsSupported` on Windows and Linux (the page does not list it); XChaCha20 (not in RFC 8439, not researched).
+
+**Signatures and provenance**
+
+91. **SLH-DSA signatures (FIPS 205) beside ML-DSA.**
+    - Missing: `SignatureService` supports ML-DSA (item 3, built) and no hash-based scheme. No code names SLH-DSA.
+    - Fits: a further algorithm branch in `iTerminal.Application/Services/Signing/SignatureService.cs`, using the PEM handling that item 3 added. The result types are in `iTerminal.Security/Signing/SignatureTypes.cs`.
+    - Seen in: NIST FIPS 205, "Stateless Hash-Based Digital Signature Standard", published 13 August 2024, DOI 10.6028/NIST.FIPS.205 ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)). The page names no parameter sets and gives no signature sizes. The stateful scheme in SP 800-208 is a different standard and is out of scope.
+    - Size: not estimated. Signatures are large, according to a search summary of a NIST presentation (unverified).
+    - Not found: `SlhDsa`, `SLH-DSA`, `SPHINCS`, `FIPS 205`. Only the ML-DSA names match, in `SignatureService.cs` and `SignatureServiceTest.cs`.
+    - Unverified: whether .NET 11 has an SLH-DSA class and whether it is supported on each target (not checked); the signature sizes.
+
+**Backup**
+
+92. **restic repository header inspector (read-only).**
+    - Missing: nothing reads a restic repository, so a backup folder shows no format version, no key files and no key-derivation parameters.
+    - Fits: a pure parser in `iConsole.Formats`, beside the age header reader (item 75). It reads `config` and the JSON files in `keys`, which need no password, and checks that each stored file name equals the lowercase SHA-256 of its content, except `config`. The output is a list of facts in the F3 viewer. It never decrypts.
+    - Seen in: restic documentation, "100 references" (stable): repository formats 1 and 2 (the example uses 2); data is AES-256 in CTR mode with a Poly1305-AES MAC; key files are JSON with scrypt parameters and a salt, and hostname and username are stored in plain text; most file names are the SHA-256 of their content, and `config` is the exception; files are written once ([restic docs](https://restic.readthedocs.io/en/stable/100_references.html)). Release: restic v0.20.0, published 19 November 2026, marked Latest ([releases](https://github.com/restic/restic/releases/latest)).
+    - Size: not estimated.
+    - Not found: `restic`, `kopia`, `\bborg\b`, `backup repo`, `pack file`. The word `backup` matches editor and archive code only, and none of that code reads a repository.
+    - Unverified: restic's licence (the releases page fetched does not state it); whether format 2 is unchanged in v0.20.0 (the page covers older notes).
+
+**Web requests**
+
+93. **RFC 9421 HTTP message signature reader (read-only), then signing.**
+    - Missing: nothing reads or writes `Signature-Input` or `Signature` headers. `AwsSignatureV4.cs` signs S3 requests with a different scheme, and the HAR viewer shows headers but not signature parameters.
+    - Fits: a reader in `iConsole.Formats/Har/`, beside `HarDocumentParser`, that lists for each HAR entry the signature label, the covered components and the parameters. Verification needs a key, which comes from the vault and never from a URL. Signing would follow the request builder of security-tools 3.3.
+    - Seen in: RFC 9421, "HTTP Message Signatures" (February 2024, Proposed Standard): the two header fields, an optional `Accept-Signature` field, components taken from header fields and derived values, the optional parameters `created`, `expires`, `nonce`, `alg`, `keyid` and `tag`, and a recommendation (not a requirement) to include `created` ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)).
+    - Size: not estimated.
+    - Not found: `Signature-Input`, `Accept-Signature`, `RFC 9421`, `HttpMessageSign`, `RequestBuilder`. The term `message.?signature` matches only the mail header name `ARC-Message-Signature` in `iConsole/Helper/SyntaxHighlighter.cs`.
+    - Unverified: the verification section of the RFC, which the fetch read only in part, so a required parameter there is not ruled out.
+
+#### Status after the pull of 2026-12-11
+
+- No status change. Items 3, 20 and 22 stay Built: `SignatureService` is now at `iTerminal.Application/Services/Signing/SignatureService.cs`, `SecurityHeaderGrader` at `iTerminal.Security/Headers/SecurityHeaderGrader.cs` and `OpenPgpSignatureReader` at `iTerminal.Security/OpenPgp/OpenPgpSignatureReader.cs`.
+- Path moves, status unchanged: `iTerminal.Core/Services/Defender/` no longer exists. `DefenderScanService` is at `iTerminal.Application/Services/Defender/DefenderScanService.cs`, so the "Fits" path of item 86 is stale. The signing and streams services follow the same move (`iTerminal.Application/Services/Streams/StreamAttributeService.cs`). Item 86 stays Missing: `CheckExclusion` and `MpPreference` match nothing.
+- Item 8 (Sigma rules over event logs) stays Missing: `sigma` matches nothing in `*.cs`. The F3 event-log summary (`iConsole.Formats/EventLog/EventLogSummary.cs`) is not a rule engine.
+
+**Suggested order (survey 13)**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. Secret scanner engine (87): the most requested item in security-tools 3.4; the engine and its install are the first decisions.
+2. Controlled folder access status (88): read-only, and it reuses the locator of item 86.
+3. restic repository header inspector (92): a pure parser that needs no password.
+4. RFC 9421 reader (93): a pure reader beside the HAR viewer.
+5. FIPS mode status (89): read-only, with little day-to-day use.
+6. ChaCha20-Poly1305 option (90): a format change with little gain over AES-256-GCM.
+7. SLH-DSA (91): after the .NET support is checked.
+
+**Already covered, or considered and not added (survey 13)**
+
+- Hayabusa (Sigma-based Windows event-log hunting): item 8. The README gives the licence as RPL 1.5, with the rules under DRL 1.1; release v4.5.2 was published 8 December 2026 and is marked Latest; it writes CSV, JSON and JSONL timelines ([Hayabusa](https://github.com/Yamato-Security/hayabusa), [releases](https://github.com/Yamato-Security/hayabusa/releases/latest)).
+- Betterleaks: item 87, not a separate item.
+- Chainsaw: item 8 covers the rule format; not researched.
+- ML-DSA signatures: item 3 (built). The age header: item 75.
+- HPKE (RFC 9180): not researched; it overlaps item 74.
+- AWS SigV4 signing of S3 requests: present in `iTerminal.Infrastructure/Services/Cloud/AwsSignatureV4.cs`, a different scheme from item 93.
+- Defender exclusions: item 86. Defender malware scan: Have (security-tools section 2).
+- Defender attack surface reduction rules: not researched; the sibling of item 88.
+- Luhn and IBAN checks for personal data: not added. The search gave secondary sources only, and the ISO 13616 text was not read. Left for a later survey.
+- Semgrep and CodeQL: code analysis tools, not a file-manager feature. CodeQL output is SARIF (item 25).
+- Encrypted Client Hello: not researched; it would refine the TLS inspector (security-tools 3.3).
+
+**Totals after survey 13**
+
+93 items. Built: 3 (items 3, 20 and 22). Partly: 18. Missing: 72, of which items 87 to 93 are new.
