@@ -93,6 +93,20 @@ public class VirtualMachineManagerDialogTest
         Assert.AreEqual(0, service.Calls.Count);
     }
 
+    // Reverted (Enter does nothing silently on a running machine): the status line stays empty and this fails.
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EnterOnARunningMachineSaysWhyNothingHappened()
+    {
+        var service = new FakeService(Running);
+        var dialog = await OpenAsync(service);
+
+        await Press(dialog, '\r', ConsoleKey.Enter);
+
+        StringAssert.Contains(dialog.Status, "web is running");
+        StringAssert.Contains(dialog.Status, "not possible");
+    }
+
     // Reverted (D runs without asking): the shutdown happens before the answer and this fails.
     [Timeout(60_000)]
     [TestMethod]

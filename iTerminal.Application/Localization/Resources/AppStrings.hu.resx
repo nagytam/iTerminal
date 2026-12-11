@@ -13149,8 +13149,8 @@
   <data name="VirtualMachineManager.NoneSelected" xml:space="preserve">
     <value>Nincs kijelölt virtuális gép.</value>
   </data>
-  <data name="VirtualMachineManager.NotAvailable" xml:space="preserve">
-    <value>Ez a(z) {0} jelenlegi állapotában nem lehetséges.</value>
+  <data name="VirtualMachineManager.NotAvailableInState" xml:space="preserve">
+    <value>{0} állapotban van ({1}), ezt így nem lehet végrehajtani.</value>
   </data>
   <data name="VirtualMachineManager.Reading" xml:space="preserve">
     <value> A virtuális gépek beolvasása…</value>
