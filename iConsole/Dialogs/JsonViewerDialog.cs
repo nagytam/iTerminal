@@ -26,6 +26,7 @@ public class JsonViewerDialog : Dialog
     private readonly IContentModelService _contentModelService;
     private readonly IFileToTextConverterService _fileToTextConverterService;
     private readonly IJsonValidator _jsonValidator;
+    private readonly IJsonTree _jsonTree;
     private readonly TreeView _treeView;
     private readonly TextViewerControl _textViewerControl;
     private readonly Label _statusLabel;
@@ -38,12 +39,14 @@ public class JsonViewerDialog : Dialog
         IContentModelService contentModelService,
         IFileToTextConverterService fileToTextConverterService,
         IJsonValidator jsonValidator,
+        IJsonTree jsonTree,
         IThemeService themeService)
         : base(nameof(JsonViewerDialog), themeService)
     {
         _contentModelService = contentModelService;
         _fileToTextConverterService = fileToTextConverterService;
         _jsonValidator = jsonValidator;
+        _jsonTree = jsonTree;
         // The tree is added first: a dialog gives the keyboard to its first focusable control, and the tree is where it starts.
         _treeView = new TreeView(new HierarchicalItemModel(null, string.Empty), themeService);
         _textViewerControl = new TextViewerControl(false, themeService);
@@ -95,10 +98,10 @@ public class JsonViewerDialog : Dialog
         Attach(root);
     }
 
-    private static JsonNodeItem Parse(byte[] content)
+    private JsonNodeItem Parse(byte[] content)
     {
-        using JsonDocument document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = JsonTree.MaxDepth });
-        return JsonTree.Build(document);
+        using JsonDocument document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = JsonLimits.MaxDepth });
+        return _jsonTree.Build(document);
     }
 
     /// <summary>Puts a parsed document in the view, with the root and its first level open.</summary>

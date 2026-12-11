@@ -47,9 +47,14 @@ public static class FileFormatsServiceCollectionExtension
         services.AddSingleton<ICsvDocumentParser, CsvDocumentParser>();
         services.AddSingleton<IDbfDocumentParser, DbfDocumentParser>();
         services.AddSingleton<IHarDocumentParser, HarDocumentParser>();
+        services.AddSingleton<IHarEntryDetailsBuilder, HarEntryDetailsBuilder>();
+        services.AddSingleton<ITableExporter, TableExporter>();
+        services.AddSingleton<IJsonTree, JsonTreeBuilder>();
         services.AddSingleton<IJsonValidator, JsonValidator>();
         services.AddSingleton<IXmlDocumentParser, XmlDocumentParser>();
         services.AddSingleton<IXmlValidator, XmlValidator>();
+        services.AddSingleton<IXmlTreeBuilder, XmlTreeBuilder>();
+        services.AddSingleton<IXmlQueryRunner, XmlQueryRunner>();
         services.AddSingleton<IXpsDocumentReader, XpsDocumentReader>();
         services.AddSingleton<XpsTextReader>();
         services.AddSingleton<IMarkdownParser, MarkdownParser>();
@@ -59,6 +64,8 @@ public static class FileFormatsServiceCollectionExtension
         services.AddTransient<IHdfFileReader, Hdf5FileReader>();
         services.AddTransient<IParquetFileReader, ParquetFileReader>();
         services.AddTransient<ISqliteDatabaseReader, SqliteDatabaseReader>();
+        services.AddSingleton<ISqlQueryArrayFactory, SqlQueryArrayFactory>();
+        services.AddSingleton<IHdfGridArrayFactory, HdfGridArrayFactory>();
         return services;
     }
 }

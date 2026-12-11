@@ -29,6 +29,7 @@ public abstract class DataTreeViewerDialog : Dialog
     private readonly TreeView _treeView;
     private readonly TextViewerControl _textViewerControl;
     private readonly Label _statusLabel;
+    private readonly IJsonTree _jsonTree;
     private bool _textMode;
     private bool _textLoaded;
 
@@ -36,11 +37,13 @@ public abstract class DataTreeViewerDialog : Dialog
         string name,
         IContentModelService contentModelService,
         IFileToTextConverterService fileToTextConverterService,
+        IJsonTree jsonTree,
         IThemeService themeService)
         : base(name, themeService)
     {
         _contentModelService = contentModelService;
         _fileToTextConverterService = fileToTextConverterService;
+        _jsonTree = jsonTree;
         // The tree is added first: a dialog gives the keyboard to its first focusable control, and the tree is where it starts.
         _treeView = new TreeView(new HierarchicalItemModel(null, string.Empty), themeService);
         _textViewerControl = new TextViewerControl(false, themeService);
@@ -90,7 +93,7 @@ public abstract class DataTreeViewerDialog : Dialog
         {
             // The parser may reject any text, whatever exception it throws, and the viewer shows the message rather than failing.
             JsonNode? node = await Task.Run(() => ParseText(text));
-            Attach(StructuredTree.ToDocument(node));
+            Attach(_jsonTree.ToDocument(node));
         }
         catch (Exception exception)
         {
@@ -103,7 +106,7 @@ public abstract class DataTreeViewerDialog : Dialog
     private void Attach(System.Text.Json.JsonDocument document)
     {
         using System.Text.Json.JsonDocument owned = document;
-        JsonNodeItem root = JsonTree.Build(owned);
+        JsonNodeItem root = _jsonTree.Build(owned);
         Root = root;
         root.IsOpened = true;
         foreach (IHierarchicalItemModel child in root.Children.AsSnapshot())
@@ -259,8 +262,9 @@ public class YamlViewerDialog(
     IContentModelService contentModelService,
     IFileToTextConverterService fileToTextConverterService,
     IStructuredDocumentParser structuredDocumentParser,
+    IJsonTree jsonTree,
     IThemeService themeService)
-    : DataTreeViewerDialog(nameof(YamlViewerDialog), contentModelService, fileToTextConverterService, themeService)
+    : DataTreeViewerDialog(nameof(YamlViewerDialog), contentModelService, fileToTextConverterService, jsonTree, themeService)
 {
     protected override string FormatName => "YAML";
 
@@ -272,8 +276,9 @@ public class TomlViewerDialog(
     IContentModelService contentModelService,
     IFileToTextConverterService fileToTextConverterService,
     IStructuredDocumentParser structuredDocumentParser,
+    IJsonTree jsonTree,
     IThemeService themeService)
-    : DataTreeViewerDialog(nameof(TomlViewerDialog), contentModelService, fileToTextConverterService, themeService)
+    : DataTreeViewerDialog(nameof(TomlViewerDialog), contentModelService, fileToTextConverterService, jsonTree, themeService)
 {
     protected override string FormatName => "TOML";
 

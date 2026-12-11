@@ -1,3 +1,4 @@
+using iConsole.Formats.Structured;
 using System.Text.Json.Nodes;
 using iConsole.Json;
 using iConsole.Structured;
@@ -27,7 +28,7 @@ public static class TomlDocumentReader
             throw new FormatException("the file holds too many values");
         }
 
-        if (depth > JsonTree.MaxDepth)
+        if (depth > JsonLimits.MaxDepth)
         {
             throw new FormatException("the file nests too deeply");
         }

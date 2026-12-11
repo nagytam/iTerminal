@@ -1,6 +1,7 @@
 using iConsole.Tabular;
+using iConsole.Sqlite;
 
-namespace iConsole.Sqlite;
+namespace iConsole.Formats.Sqlite;
 
 /// <summary>
 /// The result of one <c>SELECT</c> read as a two-axis array. The rows are not held: each block the view asks for is a query over the
@@ -11,7 +12,7 @@ namespace iConsole.Sqlite;
 /// The statement is wrapped as a subquery, so it must be a <c>SELECT</c> or a <c>WITH</c>; the reader's write guards still check the
 /// wrapped statement. Each block re-runs the statement, so a slow query is paid for once per block read.
 /// </remarks>
-public sealed class SqlQueryArray(ISqliteDatabaseReader reader, string path, string select) : IGridArraySource
+public sealed class SqlQueryArray(ISqliteDatabaseReader reader, string path, string select) : ISqlQueryArray
 {
     private IReadOnlyList<long> _shape = [0, 0];
     private IReadOnlyList<string> _columnNames = [];

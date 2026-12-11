@@ -1,6 +1,7 @@
+using iConsole.Formats.Csv;
 using iConsole.Csv;
 
-namespace iConsole.Test.Csv;
+namespace iConsole.Formats.Test.Csv;
 
 [TestClass]
 public class CsvExportTest

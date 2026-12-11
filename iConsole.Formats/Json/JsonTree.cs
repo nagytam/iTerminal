@@ -1,14 +1,9 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using iConsole.Model;
+using iConsole.Json;
 
-namespace iConsole.Json;
-
-/// <summary>
-/// A node of a JSON document shown in a <see cref="iConsole.Controls.TreeView"/>: an object, an array, or a value. An
-/// object or an array with contents has children; a value, or an empty object or array, is a leaf.
-/// </summary>
-public class JsonNodeItem(JsonNodeItem? parent, string name) : HierarchicalItemModel(parent, name);
+namespace iConsole.Formats.Json;
 
 /// <summary>Builds the tree of a parsed JSON document. Each row reads as the JSON does: <c>"key": value</c>, <c>[0]: value</c>.</summary>
 public static class JsonTree

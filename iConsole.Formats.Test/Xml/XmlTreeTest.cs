@@ -1,8 +1,9 @@
 using iConsole.Model;
+using iConsole.Formats.Xml;
 using iConsole.Xml;
 using System.Xml.Linq;
 
-namespace iConsole.Test.Xml;
+namespace iConsole.Formats.Test.Xml;
 
 [TestClass]
 public class XmlTreeTest

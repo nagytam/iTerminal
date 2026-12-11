@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace iConsole.Har;
+namespace iConsole.Formats.Har;
 
 /// <summary>Reads named properties from a HAR entry's JSON without throwing: a missing or differently typed value reads as empty.</summary>
 public static class HarJson

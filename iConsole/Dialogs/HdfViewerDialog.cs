@@ -40,6 +40,7 @@ public class HdfViewerDialog : Dialog
     private const string CloseActionView = " [X]";
 
     private readonly IHdfFileReader _reader;
+    private readonly IHdfGridArrayFactory _hdfGridArrayFactory;
     private readonly ComboBox<HdfDatasetInfo> _picker;
     private readonly CsvGrid _grid;
     private readonly Label _sliceLabel;
@@ -68,6 +69,7 @@ public class HdfViewerDialog : Dialog
 
     public HdfViewerDialog(
         IHdfFileReader reader,
+        IHdfGridArrayFactory hdfGridArrayFactory,
         IBeepService beepService,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
@@ -75,6 +77,7 @@ public class HdfViewerDialog : Dialog
         : base(nameof(HdfViewerDialog), themeService)
     {
         _reader = reader;
+        _hdfGridArrayFactory = hdfGridArrayFactory;
         _drafter = new GridQueryDrafter(queryAssistant ?? new UnavailableGridQueryAssistant());
         // The picker is added first: a dialog gives the keyboard to its first focusable control, and the dataset is where a person starts.
         _picker = new ComboBox<HdfDatasetInfo>(themeService)
@@ -463,7 +466,7 @@ public class HdfViewerDialog : Dialog
     private void SelectCurrent()
     {
         _current = _picker.SelectedItem;
-        _view = _current is null || Url is null ? null : GridArrayView.Open(new HdfGridArray(_reader, Url.Path, _current));
+        _view = _current is null || Url is null ? null : GridArrayView.Open(_hdfGridArrayFactory.Create(_reader, Url.Path, _current));
         _activeDimension = 0;
         UpdateSliceText();
         StartSlice();

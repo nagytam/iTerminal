@@ -66,7 +66,7 @@ public class HdfViewerDialogTest
     }
 
     private static HdfViewerDialog CreateDialog(FakeReader reader, IGridQueryAssistant? assistant = null) =>
-        new(reader, Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant) { Url = new Url("file:///data/sample.h5") };
+        new(reader, new iConsole.Formats.Hdf.HdfGridArrayFactory(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant) { Url = new Url("file:///data/sample.h5") };
 
     private static async Task LandListAsync(HdfViewerDialog dialog)
     {
@@ -428,7 +428,7 @@ public class HdfViewerDialogTest
     [TestMethod]
     public async Task WithoutAFileThereIsNothingToShow()
     {
-        var dialog = new HdfViewerDialog(new FakeReader(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService());
+        var dialog = new HdfViewerDialog(new FakeReader(), new iConsole.Formats.Hdf.HdfGridArrayFactory(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService());
 
         await dialog.OnInitializeAsync();
 

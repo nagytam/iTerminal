@@ -2,24 +2,15 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using iConsole.Model;
+using iConsole.Xml;
 
-namespace iConsole.Xml;
-
-/// <summary>
-/// A node of an XML tree shown in a <see cref="iConsole.Controls.TreeView"/>: an element, a run of text, a comment or a
-/// processing instruction. The document itself is the root node.
-/// </summary>
-public class XmlNodeItem(XmlNodeItem? parent, string name, XObject? node) : HierarchicalItemModel(parent, name)
-{
-    /// <summary>The XML node this item shows; null for the document itself.</summary>
-    public XObject? Node { get; } = node;
-}
+namespace iConsole.Formats.Xml;
 
 /// <summary>
 /// The XML document as a tree of <see cref="XmlNodeItem"/>s, with an index from each XML node to its item so that a
 /// query result can be shown at its place in the tree.
 /// </summary>
-public sealed class XmlTree
+public sealed class XmlTree : IXmlTree
 {
     /// <summary>Longest text shown on one node; a longer run is cut with an ellipsis.</summary>
     public const int MaxTextLength = 120;

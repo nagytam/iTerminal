@@ -36,6 +36,7 @@ public class HarViewerDialog : Dialog
     private readonly IContentModelService _contentModelService;
     private readonly IFileToTextConverterService _fileToTextConverterService;
     private readonly IHarDocumentParser _harDocumentParser;
+    private readonly IHarEntryDetailsBuilder _harEntryDetailsBuilder;
     private readonly CsvGrid _grid;
     private readonly TextViewerControl _detailsControl;
     private readonly TextViewerControl _textControl;
@@ -48,12 +49,14 @@ public class HarViewerDialog : Dialog
         IContentModelService contentModelService,
         IFileToTextConverterService fileToTextConverterService,
         IHarDocumentParser harDocumentParser,
+        IHarEntryDetailsBuilder harEntryDetailsBuilder,
         IThemeService themeService)
         : base(nameof(HarViewerDialog), themeService)
     {
         _contentModelService = contentModelService;
         _fileToTextConverterService = fileToTextConverterService;
         _harDocumentParser = harDocumentParser;
+        _harEntryDetailsBuilder = harEntryDetailsBuilder;
         _grid = new CsvGrid(themeService) { EmptyText = UiText.Get("Har.Grid.Empty", "The file has no requests") };
         _detailsControl = new TextViewerControl(false, themeService) { IsVisible = false };
         _textControl = new TextViewerControl(false, themeService) { IsVisible = false };
@@ -129,7 +132,7 @@ public class HarViewerDialog : Dialog
         }
 
         HarEntry entry = _document.Entries[_grid.CursorRow];
-        _detailsControl.TextModel.Lines.ReplaceAll(HarEntryDetails.Build(entry));
+        _detailsControl.TextModel.Lines.ReplaceAll(_harEntryDetailsBuilder.Build(entry));
         _detailsControl.TextModel.TriggerPropertyChanged();
         SetMode(ViewMode.Details);
     }

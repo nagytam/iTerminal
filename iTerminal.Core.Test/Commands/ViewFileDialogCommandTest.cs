@@ -558,7 +558,7 @@ public class ViewFileDialogCommandTest
             Mock.Of<IContentModelService>(),
             Mock.Of<IFileToTextConverterService>(),
             new iConsole.Formats.Xml.XmlDocumentParser(),
-            new iConsole.Formats.Xml.XmlValidator(),
+            new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), new iConsole.Formats.Xml.XmlValidator(),
             Mock.Of<IBeepService>(),
             new DateTimeProviderService(),
             themeService);
@@ -592,6 +592,7 @@ public class ViewFileDialogCommandTest
             Mock.Of<IContentModelService>(),
             Mock.Of<IFileToTextConverterService>(),
             new iConsole.Formats.Json.JsonValidator(),
+            new iConsole.Formats.Json.JsonTreeBuilder(),
             themeService);
         var path = Path.Combine(Path.GetTempPath(), $"ViewCommandTest_{Guid.NewGuid():N}.json");
         File.WriteAllText(path, "{}");
@@ -625,6 +626,7 @@ public class ViewFileDialogCommandTest
             Mock.Of<IContentModelService>(),
             Mock.Of<IFileToTextConverterService>(),
             new iConsole.Formats.Csv.CsvDocumentParser(),
+            new iConsole.Formats.Csv.TableExporter(),
             Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(),
             themeService,
@@ -657,6 +659,7 @@ public class ViewFileDialogCommandTest
         var themeService = CreateThemeService();
         var sqliteDialog = new iConsole.Dialogs.SqliteViewerDialog(
             Mock.Of<iConsole.Sqlite.ISqliteDatabaseReader>(),
+            new iConsole.Formats.Sqlite.SqlQueryArrayFactory(),
             Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(),
             themeService);
@@ -688,6 +691,7 @@ public class ViewFileDialogCommandTest
         var themeService = CreateThemeService();
         var sqliteDialog = new iConsole.Dialogs.SqliteViewerDialog(
             Mock.Of<iConsole.Sqlite.ISqliteDatabaseReader>(),
+            new iConsole.Formats.Sqlite.SqlQueryArrayFactory(),
             Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(),
             themeService);
@@ -721,6 +725,7 @@ public class ViewFileDialogCommandTest
         var themeService = CreateThemeService();
         var sqliteDialog = new iConsole.Dialogs.SqliteViewerDialog(
             Mock.Of<iConsole.Sqlite.ISqliteDatabaseReader>(),
+            new iConsole.Formats.Sqlite.SqlQueryArrayFactory(),
             Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(),
             themeService);
@@ -802,14 +807,14 @@ public class ViewFileDialogCommandTest
     }
 
     private static iConsole.Dialogs.HdfViewerDialog CreateHdfDialog(IThemeService themeService) =>
-        new(Mock.Of<iConsole.Hdf.IHdfFileReader>(), Mock.Of<iConsole.Services.IBeepService>(), Mock.Of<iConsole.Services.IDateTimeProviderService>(), themeService);
+        new(Mock.Of<iConsole.Hdf.IHdfFileReader>(), new iConsole.Formats.Hdf.HdfGridArrayFactory(), Mock.Of<iConsole.Services.IBeepService>(), Mock.Of<iConsole.Services.IDateTimeProviderService>(), themeService);
 
     [TestMethod]
     [Timeout(60_000)]
     public void ExecuteAsync_WithAHarFile_PointsTheHarViewerAtIt()
     {
         var themeService = CreateThemeService();
-        var harDialog = new iConsole.Dialogs.HarViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Har.HarDocumentParser(), themeService);
+        var harDialog = new iConsole.Dialogs.HarViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Har.HarDocumentParser(), new iConsole.Formats.Har.HarEntryDetailsBuilder(), themeService);
         var path = Path.Combine(Path.GetTempPath(), $"ViewCommandTest_{Guid.NewGuid():N}.har");
         File.WriteAllText(path, """{"log":{"entries":[]}}""");
 
@@ -1377,7 +1382,7 @@ public class ViewFileDialogCommandTest
     public void ExecuteAsync_WithAYamlFile_PointsTheYamlViewerAtIt(string extension)
     {
         var themeService = CreateThemeService();
-        var yamlDialog = new iConsole.Dialogs.YamlViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.StructuredDocumentParser(), themeService);
+        var yamlDialog = new iConsole.Dialogs.YamlViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.StructuredDocumentParser(), new iConsole.Formats.Json.JsonTreeBuilder(), themeService);
         var path = Path.Combine(Path.GetTempPath(), $"ViewCommandTest_{Guid.NewGuid():N}.{extension}");
         File.WriteAllText(path, "a: 1\n");
 
@@ -1400,7 +1405,7 @@ public class ViewFileDialogCommandTest
     public void ExecuteAsync_WithATomlFile_PointsTheTomlViewerAtIt()
     {
         var themeService = CreateThemeService();
-        var tomlDialog = new iConsole.Dialogs.TomlViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.StructuredDocumentParser(), themeService);
+        var tomlDialog = new iConsole.Dialogs.TomlViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.StructuredDocumentParser(), new iConsole.Formats.Json.JsonTreeBuilder(), themeService);
         var path = Path.Combine(Path.GetTempPath(), $"ViewCommandTest_{Guid.NewGuid():N}.toml");
         File.WriteAllText(path, "a = 1\n");
 

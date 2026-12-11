@@ -1,7 +1,7 @@
 using iConsole.Formats.Har;
 using iConsole.Har;
 
-namespace iConsole.Test.Har;
+namespace iConsole.Formats.Test.Har;
 
 [TestClass]
 public class HarEntryDetailsTest

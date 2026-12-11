@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using iConsole.Json;
 
-namespace iConsole.Structured;
+namespace iConsole.Formats.Structured;
 
 /// <summary>
 /// The common end of the YAML and TOML viewers. Both read their file into a <see cref="JsonNode"/> tree, and this turns that
@@ -14,7 +14,7 @@ public static class StructuredTree
     /// <summary>The most values read from one file. An alias that repeats a large block (a "billion laughs") is cut here.</summary>
     public const int MaxNodes = 200_000;
 
-    /// <summary>A document of the given tree. The tree must already be within <see cref="JsonTree.MaxDepth"/> and <see cref="MaxNodes"/>.</summary>
+    /// <summary>A document of the given tree. The tree must already be within <see cref="JsonLimits.MaxDepth"/> and <see cref="MaxNodes"/>.</summary>
     public static JsonDocument ToDocument(JsonNode? node) =>
-        JsonDocument.Parse(node?.ToJsonString() ?? "null", new JsonDocumentOptions { MaxDepth = JsonTree.MaxDepth });
+        JsonDocument.Parse(node?.ToJsonString() ?? "null", new JsonDocumentOptions { MaxDepth = JsonLimits.MaxDepth });
 }

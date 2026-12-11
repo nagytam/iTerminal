@@ -2,22 +2,9 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Xml;
+using iConsole.Csv;
 
-namespace iConsole.Csv;
-
-/// <summary>The formats the table viewers export rows in. CSV comes first, so Enter in the format prompt picks it.</summary>
-public enum TableExportFormat
-{
-    Csv,
-    Json,
-    Xml,
-}
-
-/// <summary>
-/// A format as a choice in the format prompt. It is a reference type on purpose: a cancelled selection comes back as null, and an enum
-/// would come back as its default value (CSV) instead.
-/// </summary>
-internal sealed record TableExportChoice(TableExportFormat Format);
+namespace iConsole.Formats.Csv;
 
 /// <summary>
 /// Writes rows as CSV, JSON or XML. CSV is <see cref="CsvExport"/>, unchanged. JSON is an array of objects keyed by the column names.

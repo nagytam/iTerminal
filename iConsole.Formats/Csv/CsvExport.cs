@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace iConsole.Csv;
+namespace iConsole.Formats.Csv;
 
 /// <summary>
 /// Writes rows as CSV (RFC 4180): a header record, then one record per row, comma-separated, each record ending in CRLF. A value

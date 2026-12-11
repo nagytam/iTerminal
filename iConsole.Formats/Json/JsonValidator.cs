@@ -14,7 +14,7 @@ public sealed class JsonValidator : IJsonValidator
     {
         try
         {
-            using JsonDocument document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = JsonTree.MaxDepth });
+            using JsonDocument document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = JsonLimits.MaxDepth });
             return null;
         }
         catch (JsonException exception)
