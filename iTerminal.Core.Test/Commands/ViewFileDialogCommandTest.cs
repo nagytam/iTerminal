@@ -1423,7 +1423,7 @@ public class ViewFileDialogCommandTest
     public void ExecuteAsync_WithADbfFile_PointsTheDbfViewerAtIt()
     {
         var themeService = CreateThemeService();
-        var dbfDialog = new iConsole.Dialogs.DbfViewerDialog(Mock.Of<IContentModelService>(), themeService);
+        var dbfDialog = new iConsole.Dialogs.DbfViewerDialog(Mock.Of<IContentModelService>(), Mock.Of<iConsole.Dbf.IDbfDocumentParser>(), themeService);
         var path = Path.Combine(Path.GetTempPath(), $"ViewCommandTest_{Guid.NewGuid():N}.dbf");
         File.WriteAllBytes(path, new byte[64]);
 

@@ -1,17 +1,20 @@
 using System.Text;
 using iConsole.Dbf;
+using iConsole.Formats.Dbf;
 using iConsole.Test.Common;
 
-namespace iConsole.Test.Dbf;
+namespace iConsole.Formats.Test.Dbf;
 
 [TestClass]
-public class DbfDocumentTest
+public class DbfDocumentParserTest
 {
+    private static readonly DbfDocumentParser Parser = new();
+
     [Timeout(60_000)]
     [TestMethod]
     public void Parse_TheExampleTableReadsItsFieldsAndLiveRecords()
     {
-        DbfDocument document = DbfDocument.Parse(SampleFiles.Bytes("example.dbf"));
+        DbfDocument document = Parser.Parse(SampleFiles.Bytes("example.dbf"));
 
         Assert.AreEqual(3, document.Version);
         Assert.AreEqual(new DateOnly(2026, 3, 5), document.LastUpdated);
@@ -26,7 +29,7 @@ public class DbfDocumentTest
     [TestMethod]
     public void Parse_EachTypeReadsAsText()
     {
-        DbfDocument document = DbfDocument.Parse(SampleFiles.Bytes("example.dbf"));
+        DbfDocument document = Parser.Parse(SampleFiles.Bytes("example.dbf"));
 
         string[] first = document.Rows[0];
         Assert.AreEqual("Pécs office", first[0], "a character field keeps its accents and loses its trailing spaces");
@@ -49,7 +52,7 @@ public class DbfDocumentTest
     [TestMethod]
     public void Parse_TooShortToHoldAHeaderIsRefused()
     {
-        Assert.ThrowsExactly<FormatException>(() => DbfDocument.Parse(new byte[10]));
+        Assert.ThrowsExactly<FormatException>(() => Parser.Parse(new byte[10]));
     }
 
     [Timeout(60_000)]
@@ -60,7 +63,7 @@ public class DbfDocumentTest
         bytes[8] = 0xFF;
         bytes[9] = 0xFF;
 
-        Assert.ThrowsExactly<FormatException>(() => DbfDocument.Parse(bytes));
+        Assert.ThrowsExactly<FormatException>(() => Parser.Parse(bytes));
     }
 
     [Timeout(60_000)]
@@ -71,7 +74,7 @@ public class DbfDocumentTest
         bytes[8] = 33;
         bytes[10] = 1;
 
-        Assert.ThrowsExactly<FormatException>(() => DbfDocument.Parse(bytes));
+        Assert.ThrowsExactly<FormatException>(() => Parser.Parse(bytes));
     }
 
     [Timeout(60_000)]
@@ -83,7 +86,7 @@ public class DbfDocumentTest
         int recordLength = BitConverter.ToUInt16(full, 10);
         byte[] cut = full[..(headerLength + recordLength + 5)];
 
-        DbfDocument document = DbfDocument.Parse(cut);
+        DbfDocument document = Parser.Parse(cut);
 
         Assert.AreEqual(1, document.Rows.Count, "only the first record is whole");
     }
@@ -94,7 +97,7 @@ public class DbfDocumentTest
     {
         byte[] bytes = BuildTable('Q', 4, "1234");
 
-        DbfDocument document = DbfDocument.Parse(bytes);
+        DbfDocument document = Parser.Parse(bytes);
 
         Assert.AreEqual("[Q]", document.Rows[0][0]);
     }

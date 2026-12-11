@@ -1,4 +1,6 @@
+using iConsole.Dbf;
 using iConsole.Dialogs;
+using iConsole.Formats.Dbf;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Model;
@@ -20,7 +22,7 @@ public class DbfViewerDialogTest
         fileSystem.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
-        return new DbfViewerDialog(models.Object, new ThemeService()) { Url = document };
+        return new DbfViewerDialog(models.Object, new DbfDocumentParser(), new ThemeService()) { Url = document };
     }
 
     [Timeout(60_000)]

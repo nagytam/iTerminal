@@ -21,13 +21,15 @@ public class DbfViewerDialog : Dialog
     private const string CloseActionView = " [X]";
 
     private readonly IContentModelService _contentModelService;
+    private readonly IDbfDocumentParser _parser;
     private readonly CsvGrid _grid;
     private readonly Label _statusLabel;
 
-    public DbfViewerDialog(IContentModelService contentModelService, IThemeService themeService)
+    public DbfViewerDialog(IContentModelService contentModelService, IDbfDocumentParser parser, IThemeService themeService)
         : base(nameof(DbfViewerDialog), themeService)
     {
         _contentModelService = contentModelService;
+        _parser = parser;
         _grid = new CsvGrid(themeService) { EmptyText = UiText.Get("Dbf.Grid.Empty", "The table has no records") };
         _statusLabel = new Label(string.Empty, themeService);
         AddControl(_grid);
@@ -63,7 +65,7 @@ public class DbfViewerDialog : Dialog
         try
         {
             // The parse is in bytes, so a large table runs on a worker and the grid is filled on this thread.
-            DbfDocument document = await Task.Run(() => DbfDocument.Parse(content));
+            DbfDocument document = await Task.Run(() => _parser.Parse(content));
             Document = document;
             _grid.SetData(document.Fields.Select(field => field.Name).ToList(), document.Rows);
             _statusLabel.Text = StatusText(document);
