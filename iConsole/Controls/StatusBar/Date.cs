@@ -84,7 +84,7 @@ public sealed class Date : StatusBarItem, IDisposable
 
     private bool UpdateText(DateTime now)
     {
-        var text = now.ToString(Format);
+        var text = FormatText(now);
         if (text != Text)
         {
             Text = text;
@@ -93,6 +93,19 @@ public sealed class Date : StatusBarItem, IDisposable
         }
 
         return false;
+    }
+
+    /// <summary>Formats the time with <see cref="Format"/>; a format the runtime refuses (such as a lone space) shows the default one instead of breaking the draw.</summary>
+    private string FormatText(DateTime now)
+    {
+        try
+        {
+            return now.ToString(Format);
+        }
+        catch (FormatException)
+        {
+            return now.ToString(DefaultFormat);
+        }
     }
 
     #region IDisposable

@@ -161,6 +161,9 @@ public class ClipboardAndDriveActionsTest
         var root = dialog.SelectedDrive!.DriveInfo!.Name;
 
         await _app.PressAsync("e");
+        // A drive no panel shows is not removable here, so E asks first: y says yes.
+        await _app.WaitForTextAsync("y:yes");
+        await _app.PressAsync("y");
 
         await _app.WaitUntilAsync(() => Drives.Calls.Contains($"eject {root}"), $"an eject of {root}");
         await _app.WaitUntilAsync(() => dialog.Status.Contains("removed safely"), "the status to say so");
