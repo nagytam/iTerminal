@@ -1,6 +1,7 @@
 ﻿using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Display;
+using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Services;
 
@@ -95,7 +96,7 @@ public class DatePopUpWindow : PopUpWindow
             Label("Date", "Date:") + " " + localNow.ToString("yyyy-MM-dd"),
             Label("Time", "Time:") + " " + localNow.ToString("HH:mm:ss"),
             Label("TimeZone", "Time zone:") + " " + zone.DisplayName,
-            string.Format(UiText.Get(TitleKey + ".UtcOffset", "UTC offset: {0} ({1})"), FormatOffset(offset), dstState),
+            string.Format(UiText.Get(TitleKey + ".UtcOffset", "UTC offset: {0} ({1})"), TimeZoneHelper.FormatOffset(offset), dstState),
             Label("DateUtc", "Date (UTC):") + " " + utcNow.ToString("yyyy-MM-dd"),
             Label("TimeUtc", "Time (UTC):") + " " + utcNow.ToString("HH:mm:ss"),
             string.Empty,
@@ -126,11 +127,4 @@ public class DatePopUpWindow : PopUpWindow
 
     private static string Label(string name, string english) =>
         UiText.Get(TitleKey + "." + name, english);
-
-    private static string FormatOffset(TimeSpan offset)
-    {
-        string sign = offset < TimeSpan.Zero ? "-" : "+";
-        TimeSpan magnitude = offset.Duration();
-        return $"{sign}{(int)magnitude.TotalHours:00}:{magnitude.Minutes:00}";
-    }
 }

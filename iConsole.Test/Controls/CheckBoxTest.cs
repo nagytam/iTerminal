@@ -58,6 +58,29 @@ public class CheckBoxTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ClickOnTheCheckBoxRowTogglesItAndNeighbouringRowsDoNot()
+    {
+        var mockThemeService = new Mock<IThemeService>();
+        var checkBox = new CheckBox(mockThemeService.Object)
+        {
+            Label = "Label",
+            IsChecked = false,
+            Position = new Position(4, 5),
+            ViewSize = new Size(25, 1)
+        };
+
+        await checkBox.HandleMouseEventAsync(new MouseEvent { Position = new Position(6, 4), LeftClicked = true });
+        Assert.IsFalse(checkBox.IsChecked, "The row above must not toggle the box.");
+
+        await checkBox.HandleMouseEventAsync(new MouseEvent { Position = new Position(6, 6), LeftClicked = true });
+        Assert.IsFalse(checkBox.IsChecked, "The row below must not toggle the box.");
+
+        await checkBox.HandleMouseEventAsync(new MouseEvent { Position = new Position(6, 5), LeftClicked = true });
+        Assert.IsTrue(checkBox.IsChecked, "A click on the box's own row must toggle it.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task ReadOnlyCheckBoxIgnoresClick()
     {
         var mockThemeService = new Mock<IThemeService>();

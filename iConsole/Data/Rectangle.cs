@@ -32,8 +32,9 @@ public class Rectangle
 
     public bool Contains(Position position)
     {
-        return (Position.X <= position.X) && (Position.X + Size.Width >= position.X) &&
-               (Position.Y <= position.Y) && (Position.Y + Size.Height >= position.Y);
+        // The far edge is outside the rectangle: a rectangle of height 1 at row 5 covers row 5 only, not row 6.
+        return (Position.X <= position.X) && (position.X < Position.X + Size.Width) &&
+               (Position.Y <= position.Y) && (position.Y < Position.Y + Size.Height);
     }
 
     public void Crop(Position position, Size size)
