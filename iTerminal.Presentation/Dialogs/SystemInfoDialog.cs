@@ -8,6 +8,7 @@ using iConsole.Display;
 using iConsole.Dialogs;
 using iConsole.Localization;
 using iConsole.Services;
+using iTerminal.Application.Helper;
 using iTerminal.Application.Services.SystemInfo;
 
 namespace iTerminal.Presentation.Dialogs;
@@ -284,7 +285,7 @@ public class SystemInfoDialog : Dialog
         sb.AppendLine(Header("SysInfo.Section.Hardware", "Hardware"));
         sb.AppendLine($"  {Label("SysInfo.Label.MachineName", "Machine Name")}: {Environment.MachineName}");
         sb.AppendLine($"  {Label("SysInfo.Label.ProcessArch", "Process Arch")}: {RuntimeInformation.ProcessArchitecture}");
-        sb.AppendLine($"  {Label("SysInfo.Label.Process64Bit", "64-bit Process")}: {Environment.Is64BitProcess}");
+        sb.AppendLine($"  {Label("SysInfo.Label.Process64Bit", "64-bit Process")}: {(Environment.Is64BitProcess ? Text("SysInfo.Value.True", "True") : Text("SysInfo.Value.False", "False"))}");
         sb.AppendLine();
 
         sb.AppendLine(Header("SysInfo.Section.Cpu", "Processor"));
@@ -414,7 +415,7 @@ public class SystemInfoDialog : Dialog
         {
             foreach (InterfaceReading nic in interfaces)
             {
-                sb.AppendLine($"  {Fit(nic.Name, 30)}  {Label("SysInfo.Label.Type", "Type")}: {Fit(nic.Type, 18)}  {Label("SysInfo.Label.Status", "Status")}: {nic.Status}");
+                sb.AppendLine($"  {Fit(nic.Name, 30)}  {Label("SysInfo.Label.Type", "Type")}: {Fit(nic.Type, 18)}  {Label("SysInfo.Label.Status", "Status")}: {StatusWord(nic.Status)}");
                 foreach (string address in nic.Addresses)
                 {
                     // Under the name column, so the Address label lines up with the Type label above it.
@@ -463,6 +464,14 @@ public class SystemInfoDialog : Dialog
         return sb.ToString();
     }
 
+    /// <summary>The status word of an interface, in the chosen language; a name that is not an operational status is shown as it is.</summary>
+    private static string StatusWord(string status) =>
+        Enum.TryParse<System.Net.NetworkInformation.OperationalStatus>(status, out var value) ? NetworkStatusText.Of(value) : status;
+
+    /// <summary>The drive type as a word, in the chosen language; a name that is not a drive type is shown as it is.</summary>
+    private static string KindWord(string kind) =>
+        Enum.TryParse<System.IO.DriveType>(kind, out var value) ? DriveTypeText.Of(value) : kind;
+
     private string DriveLine(NamedProbe<DriveReading> drive)
     {
         if (drive.Value.State != ProbeState.Ok || drive.Value.Value is not { } d)
@@ -472,11 +481,11 @@ public class SystemInfoDialog : Dialog
 
         if (!d.IsReady)
         {
-            return $"  {d.Name,-6} {d.DriveType,-10} ({Text("SysInfo.State.NotReady", "not ready")})";
+            return $"  {d.Name,-6} {KindWord(d.DriveType),-10} ({Text("SysInfo.State.NotReady", "not ready")})";
         }
 
         double used = d.TotalBytes - d.FreeBytes;
-        return $"  {d.Name,-6} {d.DriveType,-10} {d.Format,-8}  " +
+        return $"  {d.Name,-6} {KindWord(d.DriveType),-10} {d.Format,-8}  " +
                $"{Text("SysInfo.Label.Total", "Total")}: {Gigabytes(d.TotalBytes)}  " +
                $"{Text("SysInfo.Label.Used", "Used")}: {Gigabytes(used)}  " +
                $"{Text("SysInfo.Label.Free", "Free")}: {Gigabytes(d.FreeBytes)}  " +

@@ -5068,6 +5068,12 @@
   <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
     <value>Choisissez un lecteur à relire.</value>
   </data>
+  <data name="Disk.Status.ConfirmEject" xml:space="preserve">
+    <value>Éjecter {0} ?  y:oui  n:non</value>
+  </data>
+  <data name="Disk.Status.ConfirmEjectInUse" xml:space="preserve">
+    <value>{0} est ouvert dans un panneau. L'éjecter ?  y:oui  n:non</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>Un lecteur cloud n'a pas de support à éjecter.</value>
   </data>
@@ -5167,11 +5173,23 @@
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Lecteur mémoire (vit dans ce programme et est enregistré dans sa base de données)</value>
   </data>
+  <data name="DiskMgr.NoDrives" xml:space="preserve">
+    <value>Aucun lecteur trouvé.</value>
+  </data>
   <data name="DiskMgr.NoLabel" xml:space="preserve">
     <value>(sans nom)</value>
   </data>
+  <data name="DiskMgr.NoMatch" xml:space="preserve">
+    <value>Aucun lecteur ne correspond au filtre.</value>
+  </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Non prêt (pas de support, ou verrouillé)</value>
+  </data>
+  <data name="DiskMgr.Reading" xml:space="preserve">
+    <value>Lecture des lecteurs…</value>
+  </data>
+  <data name="DiskMgr.ReadingDetails" xml:space="preserve">
+    <value>Lecture...</value>
   </data>
   <data name="DiskMgr.Shown" xml:space="preserve">
     <value>{0} lecteurs sur {1}, {2}</value>
@@ -5187,6 +5205,9 @@
   </data>
   <data name="DiskMgr.Used" xml:space="preserve">
     <value>Utilisé</value>
+  </data>
+  <data name="DiskMgr.Working" xml:space="preserve">
+    <value>Traitement en cours...</value>
   </data>
   <data name="DiskUsage.ByName" xml:space="preserve">
     <value>PAR NOM</value>
@@ -7506,6 +7527,9 @@
   <data name="Hint.ConfirmDelete" xml:space="preserve">
     <value>y supprimer  toute autre touche annule</value>
   </data>
+  <data name="Hint.MoveItem" xml:space="preserve">
+    <value>Déplacer l'élément sous le curseur</value>
+  </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Entrée:appliquer</value>
   </data>
@@ -9232,6 +9256,27 @@
   </data>
   <data name="Net.ShareRequired" xml:space="preserve">
     <value>Un nom de partage est requis.</value>
+  </data>
+  <data name="NetStatus.Dormant" xml:space="preserve">
+    <value>En veille</value>
+  </data>
+  <data name="NetStatus.Down" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="NetStatus.LowerLayerDown" xml:space="preserve">
+    <value>Couche inférieure inactive</value>
+  </data>
+  <data name="NetStatus.NotPresent" xml:space="preserve">
+    <value>Absent</value>
+  </data>
+  <data name="NetStatus.Testing" xml:space="preserve">
+    <value>Test en cours</value>
+  </data>
+  <data name="NetStatus.Unknown" xml:space="preserve">
+    <value>Inconnu</value>
+  </data>
+  <data name="NetStatus.Up" xml:space="preserve">
+    <value>Active</value>
   </data>
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Description</value>
@@ -11681,6 +11726,12 @@
   </data>
   <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
     <value>Charge graphique</value>
+  </data>
+  <data name="SysInfo.Value.False" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="SysInfo.Value.True" xml:space="preserve">
+    <value>Oui</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>La description a été enregistrée.</value>

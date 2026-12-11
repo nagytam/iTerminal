@@ -151,7 +151,11 @@ public class DiskManagerActionsTest
         using Rig rig = await OpenAsync(RealDrive());
         rig.Drives.Setup(d => d.EjectAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(gate.Task);
 
-        Task first = rig.Dialog.EjectAsync();
+        // A fixed drive asks first, so the first eject starts when the user answers y.
+        await rig.Dialog.EjectAsync();
+        StringAssert.Contains(rig.Dialog.Status, "y:yes");
+        await rig.Dialog.HandleKeyEventAsync(Key(ConsoleKey.Y, 'y'));
+        Task first = rig.Dialog.PendingOperation;
         StringAssert.Contains(rig.Dialog.Status, "Ejecting");
 
         // The second request answers with the first one's task, which is not over: it is not awaited.
