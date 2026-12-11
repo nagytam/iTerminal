@@ -10808,6 +10808,15 @@
   <data name="Search.Line" xml:space="preserve">
     <value>Riga {0}: {1}</value>
   </data>
+  <data name="Settings.AudioHint" xml:space="preserve">
+    <value>La musica suona sull’uscita; l’input vocale registra dall’ingresso.</value>
+  </data>
+  <data name="Settings.AudioInput" xml:space="preserve">
+    <value>Dispositivo di ingresso (microfono):</value>
+  </data>
+  <data name="Settings.AudioOutput" xml:space="preserve">
+    <value>Dispositivo di uscita (musica):</value>
+  </data>
   <data name="Settings.BgHint" xml:space="preserve">
     <value>Si applica al prossimo avvio di iTerminal. Gli avvii ritardati avvengono dopo {0} s, o prima se la funzione viene aperta.</value>
   </data>
@@ -10889,6 +10898,9 @@
   </data>
   <data name="SettingsPage.Theme" xml:space="preserve">
     <value>Tema colori: gestione temi (Alt+F6).</value>
+  </data>
+  <data name="SettingsTab.Audio" xml:space="preserve">
+    <value>9-Audio </value>
   </data>
   <data name="SettingsTab.Background" xml:space="preserve">
     <value>7-Sfondo</value>

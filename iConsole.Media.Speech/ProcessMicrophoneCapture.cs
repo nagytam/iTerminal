@@ -34,9 +34,20 @@ internal sealed class ProcessMicrophoneCapture(IReadOnlyList<RecorderCommand> ca
     /// The default source is named explicitly: without <c>--device</c> parecord fails at once with "Stream error: No such
     /// entity" on PipeWire systems, while <c>@DEFAULT_SOURCE@</c>, the server's own alias for the default microphone, records.
     /// </summary>
-    internal const string ParecordArguments = "--device=@DEFAULT_SOURCE@ --raw --format=s16le --rate=16000 --channels=1 --latency-msec=100";
+    internal const string ParecordArguments = "--device=@DEFAULT_SOURCE@ " + ParecordFormat;
+
+    private const string ParecordFormat = "--raw --format=s16le --rate=16000 --channels=1 --latency-msec=100";
 
     internal const string ArecordArguments = "-q -t raw -f S16_LE -r 16000 -c 1";
+
+    /// <summary>parecord recording from the source the user chose in the settings (a PulseAudio source name).</summary>
+    internal static string ParecordArgumentsFor(string device) => $"--device=\"{Unquoted(device)}\" {ParecordFormat}";
+
+    /// <summary>arecord recording from the device the user chose in the settings (an ALSA name, or a PulseAudio source through the pulse plug-in).</summary>
+    internal static string ArecordArgumentsFor(string device) => $"{ArecordArguments} -D \"{Unquoted(device)}\"";
+
+    /// <summary>A device name cannot carry a quote into the command line; the names this application lists never have one.</summary>
+    private static string Unquoted(string device) => device.Replace("\"", string.Empty, StringComparison.Ordinal);
 
     internal static string FfmpegArguments(string device) =>
         $"-hide_banner -loglevel error -nostdin -f avfoundation -i \"{device}\" -ar 16000 -ac 1 -f s16le -";

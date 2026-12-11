@@ -20,12 +20,19 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
 
     private readonly PcmBuffer _buffer = new();
     private readonly Lock _gate = new();
+    private readonly int _device;
     private IntPtr _handle;
     private IntPtr[] _headers = [];
     private IntPtr[] _data = [];
     private AutoResetEvent? _signal;
     private Thread? _reader;
     private volatile bool _running;
+
+    /// <param name="deviceId">The waveIn device index chosen in the settings; empty or not a number means the default input.</param>
+    public WinMmMicrophoneCapture(string? deviceId = null)
+    {
+        _device = int.TryParse(deviceId, out int index) && index >= 0 ? index : WaveMapper;
+    }
 
     public void Start()
     {
@@ -48,9 +55,20 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
                 Size = 0,
             };
 
-            #pragma warning disable S3869 // The Win32 API requires the raw handle; the wait handle stays alive for the call.
-            int result = waveInOpen(out _handle, WaveMapper, ref format, _signal.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, CallbackEvent);
-            #pragma warning restore S3869
+            // A remembered device that has gone (unplugged since) falls back to the default input, as the output does.
+            int[] candidates = _device == WaveMapper ? [WaveMapper] : [_device, WaveMapper];
+            int result = 1;
+            foreach (int candidate in candidates)
+            {
+                #pragma warning disable S3869 // The Win32 API requires the raw handle; the wait handle stays alive for the call.
+                result = waveInOpen(out _handle, candidate, ref format, _signal.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, CallbackEvent);
+                #pragma warning restore S3869
+                if (result == 0)
+                {
+                    break;
+                }
+            }
+
             if (result != 0)
             {
                 ReleaseSignal();

@@ -10872,6 +10872,15 @@
   <data name="Search.Line" xml:space="preserve">
     <value>Zeile {0}: {1}</value>
   </data>
+  <data name="Settings.AudioHint" xml:space="preserve">
+    <value>Musik spielt über den Ausgang ab; die Spracheingabe nimmt vom Eingang auf.</value>
+  </data>
+  <data name="Settings.AudioInput" xml:space="preserve">
+    <value>Eingabegerät (Mikrofon):</value>
+  </data>
+  <data name="Settings.AudioOutput" xml:space="preserve">
+    <value>Ausgabegerät (Musik):</value>
+  </data>
   <data name="Settings.BgHint" xml:space="preserve">
     <value>Gilt ab dem nächsten Start von iTerminal. Verzögerte Starts nach {0} s, oder früher, wenn die Funktion geöffnet wird.</value>
   </data>
@@ -10953,6 +10962,9 @@
   </data>
   <data name="SettingsPage.Theme" xml:space="preserve">
     <value>Farbschema: Designverwaltung (Alt+F6).</value>
+  </data>
+  <data name="SettingsTab.Audio" xml:space="preserve">
+    <value>9-Audio </value>
   </data>
   <data name="SettingsTab.Background" xml:space="preserve">
     <value>7-Hintergrund</value>
