@@ -6,7 +6,27 @@ public sealed class ToolTipService : IToolTipService
 {
     private readonly Lock _gate = new();
     private Position? _pointerPosition;
+    private Position? _lastPosition;
     private long _version;
+
+    public Position? LastPosition
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _lastPosition;
+            }
+        }
+    }
+
+    public void NoteLastPosition(Position position)
+    {
+        lock (_gate)
+        {
+            _lastPosition = new Position(position.X, position.Y);
+        }
+    }
 
     public Position? PointerPosition
     {

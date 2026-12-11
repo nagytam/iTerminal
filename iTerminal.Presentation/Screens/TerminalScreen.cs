@@ -47,6 +47,7 @@ public class TerminalScreen : iConsole.Screens.Screen
         ToastHost? toastHost = null,
         RuntimeDependencyDialog? runtimeDependencyDialog = null,
         ToolTipHost? toolTipHost = null,
+        HoverPanelHost? hoverPanelHost = null,
         iConsole.Graphics.SixelOverlay? sixelOverlay = null,
         IDatabaseLocation? databaseLocation = null,
         ScreenSavers.ScreenSaverOverlay? screenSaverOverlay = null)
@@ -87,6 +88,11 @@ public class TerminalScreen : iConsole.Screens.Screen
         if (toolTipHost is not null)
         {
             AddControl(toolTipHost);
+        }
+        // Hover panels after the tooltips, so a panel is drawn over a tip.
+        if (hoverPanelHost is not null)
+        {
+            AddControl(hoverPanelHost);
         }
         // Last of all: the screen saver covers everything, and while it runs it is the control that takes the keys.
         if (screenSaverOverlay is not null)

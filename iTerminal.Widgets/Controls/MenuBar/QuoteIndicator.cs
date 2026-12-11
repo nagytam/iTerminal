@@ -5,6 +5,8 @@ using iConsole.Controls;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
+using System.Globalization;
+using iConsole.Localization;
 
 namespace iTerminal.Widgets.Controls.MenuBar;
 
@@ -13,7 +15,7 @@ namespace iTerminal.Widgets.Controls.MenuBar;
 /// the direction of the last move, and a "[cached]" marker while the value is the one from the last
 /// session rather than a fresh fetch.
 /// </summary>
-public class QuoteIndicator(string instrumentName, OnlineQuoteService onlineQuoteService, IThemeService themeService) : iConsole.Controls.Control(themeService)
+public class QuoteIndicator(string instrumentName, OnlineQuoteService onlineQuoteService, IThemeService themeService) : iConsole.Controls.Control(themeService), iConsole.Controls.IHoverPanelSource
 {
     /// <summary>The marker both menu-bar indicators put in front of a value from the cache.</summary>
     internal const string CachedMarker = "[cached]";
@@ -53,6 +55,40 @@ public class QuoteIndicator(string instrumentName, OnlineQuoteService onlineQuot
     {
         await base.OnInitializeAsync();
         StartAutoRefresh();
+    }
+
+    /// <summary>The instrument, its last value, the change from the value before it, and when it was read.</summary>
+    public iConsole.Controls.Control CreateHoverPanel()
+    {
+        var instrument = GetInstrument();
+        var lastValue = instrument?.InstrumentValues.FirstOrDefault();
+        if (instrument is null || lastValue is null)
+        {
+            return new iConsole.Controls.HoverInfoPanel([_instrumentName, UiText.Get("Hover.Unavailable", "Not available yet.")], ThemeService);
+        }
+
+        List<string> lines =
+        [
+            $"{instrument.Name} ({instrument.Currency})",
+            string.Format(UiText.Get("Hover.Quote.Last", "Last: {0}"), lastValue.Value.ToString("N2", CultureInfo.CurrentCulture)),
+        ];
+
+        var previousValue = instrument.InstrumentValues.FirstOrDefault(v => v.Value != lastValue.Value);
+        if (previousValue is not null && previousValue.Value != 0)
+        {
+            decimal change = lastValue.Value - previousValue.Value;
+            decimal percent = change / previousValue.Value * 100;
+            string text = string.Format(CultureInfo.CurrentCulture, "{0:+0.00;-0.00} ({1:+0.00;-0.00}%)", change, percent);
+            lines.Add(string.Format(UiText.Get("Hover.Quote.Change", "Change: {0}"), text));
+        }
+
+        lines.Add(string.Format(UiText.Get("Hover.Updated", "Updated: {0}"), lastValue.ValueDateTime.ToString("g", CultureInfo.CurrentCulture)));
+        if (_onlineQuoteService.IsFromCache)
+        {
+            lines.Add(UiText.Get("Hover.FromCache", "From the cache."));
+        }
+
+        return new iConsole.Controls.HoverInfoPanel(lines, ThemeService);
     }
 
     /// <summary>

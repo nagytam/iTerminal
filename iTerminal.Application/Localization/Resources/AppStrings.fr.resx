@@ -7734,6 +7734,60 @@
     <value>Échap:fermer  Tab:champ suivant  Maj-Tab:champ précédent</value>
     <comment>Shown on the hot key bar when a dialog has the focus, after the dialog title.</comment>
   </data>
+  <data name="Hover.Audio.Input" xml:space="preserve">
+    <value>Entrée: {0}</value>
+  </data>
+  <data name="Hover.Audio.Muted" xml:space="preserve">
+    <value>La sortie est muette.</value>
+  </data>
+  <data name="Hover.Audio.Output" xml:space="preserve">
+    <value>Sortie: {0}</value>
+  </data>
+  <data name="Hover.Condition" xml:space="preserve">
+    <value>Conditions: {0}</value>
+  </data>
+  <data name="Hover.FromCache" xml:space="preserve">
+    <value>Depuis le cache.</value>
+  </data>
+  <data name="Hover.Online.Explain.Checking" xml:space="preserve">
+    <value>Vérification de la connexion.</value>
+  </data>
+  <data name="Hover.Online.Explain.Offline" xml:space="preserve">
+    <value>Aucune connexion Internet trouvée.</value>
+  </data>
+  <data name="Hover.Online.Explain.Online" xml:space="preserve">
+    <value>Internet est accessible.</value>
+  </data>
+  <data name="Hover.Online.Header" xml:space="preserve">
+    <value>Connexion Internet</value>
+  </data>
+  <data name="Hover.Place" xml:space="preserve">
+    <value>Lieu: {0}</value>
+  </data>
+  <data name="Hover.Quote.Change" xml:space="preserve">
+    <value>Variation: {0}</value>
+  </data>
+  <data name="Hover.Quote.Last" xml:space="preserve">
+    <value>Dernier cours: {0}</value>
+  </data>
+  <data name="Hover.Tasks.Header" xml:space="preserve">
+    <value>Tâches en cours</value>
+  </data>
+  <data name="Hover.Tasks.None" xml:space="preserve">
+    <value>Aucune tâche en cours.</value>
+  </data>
+  <data name="Hover.Temperature" xml:space="preserve">
+    <value>Température: {0} °C</value>
+  </data>
+  <data name="Hover.Unavailable" xml:space="preserve">
+    <value>Pas encore disponible.</value>
+  </data>
+  <data name="Hover.Updated" xml:space="preserve">
+    <value>Mis à jour: {0}</value>
+  </data>
+  <data name="Hover.Week" xml:space="preserve">
+    <value>Semaine {0}</value>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Appareils connectés</value>
   </data>
