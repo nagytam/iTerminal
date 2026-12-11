@@ -1001,6 +1001,18 @@ public class Control : INotifyPropertyChanged, IControl
     /// </summary>
     public virtual IEnumerable<(string Key, string Description)> GetKeyHints() => [];
 
+    /// <summary>Raised when the pointer comes to rest on this control, from <see cref="HoverPanelHost"/>.</summary>
+    public event EventHandler? OnHoverStart;
+
+    /// <summary>Raised when the pointer leaves this control and its hover panel, from <see cref="HoverPanelHost"/>.</summary>
+    public event EventHandler? OnHoverStop;
+
+    /// <summary>Raises <see cref="OnHoverStart"/>.</summary>
+    public void RaiseHoverStart() => OnHoverStart?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raises <see cref="OnHoverStop"/>.</summary>
+    public void RaiseHoverStop() => OnHoverStop?.Invoke(this, EventArgs.Empty);
+
     #region Idle
     public virtual void OnIdle()
     {

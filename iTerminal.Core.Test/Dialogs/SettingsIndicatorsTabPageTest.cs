@@ -20,7 +20,7 @@ public class SettingsIndicatorsTabPageTest
     {
         var page = new SettingsIndicatorsTabPage(new SettingsService(), TestTheme());
 
-        foreach (string key in new[] { Settings.IsDateIndicatorEnabled, Settings.IsTimeIndicatorEnabled, Settings.IsOnlineIndicatorEnabled, Settings.IsAudioIndicatorEnabled, Settings.IsBatteryIndicatorEnabled, Settings.IsTaskIndicatorEnabled, Settings.IsMusicIndicatorEnabled, Settings.IsEthereumIndicatorEnabled, Settings.IsBitcoinIndicatorEnabled, Settings.IsWeatherIndicatorEnabled })
+        foreach (string key in new[] { Settings.IsDateIndicatorEnabled, Settings.IsTimeIndicatorEnabled, Settings.IsOnlineIndicatorEnabled, Settings.IsAudioIndicatorEnabled, Settings.IsBatteryIndicatorEnabled, Settings.IsTaskIndicatorEnabled, Settings.IsEthereumIndicatorEnabled, Settings.IsBitcoinIndicatorEnabled, Settings.IsWeatherIndicatorEnabled })
         {
             Assert.IsTrue(page.IsEnabled(key), key);
         }
@@ -81,7 +81,7 @@ public class SettingsIndicatorsTabPageTest
 
         var positions = page.Controls.AsSnapshot().Select(c => ((int)c.Position.X, (int)c.Position.Y)).ToList();
         CollectionAssert.AreEquivalent(
-            Enumerable.Range(0, 5).SelectMany(row => new[] { (0, row), (20, row) }).ToList(),
+            Enumerable.Range(0, 4).SelectMany(row => new[] { (0, row), (20, row) }).Append((0, 4)).ToList(),
             positions);
     }
 }

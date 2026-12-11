@@ -4,6 +4,7 @@ using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
+using iConsole.Localization;
 using iConsole.Services;
 
 namespace iTerminal.Widgets.Controls.MenuBar;
@@ -13,7 +14,7 @@ namespace iTerminal.Widgets.Controls.MenuBar;
 /// installed layout; the label follows the layout whenever the screen repaints, so a switch made with the keyboard
 /// shows at once too.
 /// </summary>
-public class KeyboardLayoutIndicator(IKeyboardLayoutService keyboardLayouts, IThemeService themeService) : iConsole.Controls.Control(themeService)
+public class KeyboardLayoutIndicator(IKeyboardLayoutService keyboardLayouts, IThemeService themeService) : iConsole.Controls.Control(themeService), IHoverPanelSource
 {
     /// <summary>The columns the label takes: the brackets and a language name such as <c>EN-US</c>.</summary>
     internal const int Width = 8;
@@ -63,6 +64,18 @@ public class KeyboardLayoutIndicator(IKeyboardLayoutService keyboardLayouts, ITh
         }
 
         return isHandled;
+    }
+
+    /// <summary>The input language in use, and the click that switches it.</summary>
+    public Control CreateHoverPanel()
+    {
+        KeyboardLayout? active = keyboardLayouts.Active();
+        string name = active?.Name ?? "----";
+        return new HoverInfoPanel(
+        [
+            string.Format(UiText.Get("Hover.Keyboard.Layout", "Input language: {0}"), name),
+            UiText.Get("Hover.Keyboard.Switch", "Click to switch to the next layout."),
+        ], ThemeService);
     }
 
     public override void Draw(IBuffer buffer)

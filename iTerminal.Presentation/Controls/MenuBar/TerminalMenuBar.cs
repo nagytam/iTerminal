@@ -32,16 +32,11 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
     private iConsole.Controls.StatusBar.StatusBar _statusBarTopRight { get; set; }
     private iConsole.Controls.StatusBar.TaskStatus _taskStatus { get; set; }
     private OnlineIndicator _online { get; set; }
-    private MusicIndicator? _music { get; set; }
-    private IMusicPlayerService? _musicPlayer { get; set; }
     private BatteryIndicator? _battery { get; set; }
     private BatteryStatusService? _batteryStatus { get; set; }
     private AudioIndicator? _audio { get; set; }
     private bool _isBatteryAvailable;
     private Date _clock { get; set; }
-
-    /// <summary>Whether music or radio was playing at the last layout or idle pass; a change lays the bar out again.</summary>
-    private bool _isMusicPlaying;
 
     private bool _isOnlineIndicatorEnabled = true;
     private bool _isDateEnabled = true;
@@ -49,7 +44,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
     private bool _isBatteryEnabled = true;
     private bool _isAudioEnabled = true;
     private bool _isTaskEnabled = true;
-    private bool _isMusicEnabled = true;
     private readonly ILocalizer? _localizer;
     private volatile bool _languageChanged;
     private readonly IReadOnlyList<IMenuBarIndicator> _indicators = [];
@@ -381,16 +375,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
 
         if (musicPlayerService is not null && audioMenuState is not null)
         {
-            _audio = new AudioIndicator(musicPlayerService, audioMenuState, settingsService, themeService) { IsVisible = false };
+            _audio = new AudioIndicator(musicPlayerService, audioMenuState, settingsService, taskManager, themeService) { IsVisible = false };
             AddControl(_audio);
-        }
-
-        if (musicPlayerService is not null)
-        {
-            _musicPlayer = musicPlayerService;
-            // Hidden until playback starts: the bar shows it from layout, not on its own.
-            _music = new MusicIndicator(musicPlayerService, taskManager, themeService) { IsVisible = false };
-            AddControl(_music);
         }
     }
 
@@ -410,7 +396,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         changed |= Assign(ref _isBatteryEnabled, ReadSwitch(Settings.IsBatteryIndicatorEnabled));
         changed |= Assign(ref _isAudioEnabled, ReadSwitch(Settings.IsAudioIndicatorEnabled));
         changed |= Assign(ref _isTaskEnabled, ReadSwitch(Settings.IsTaskIndicatorEnabled));
-        changed |= Assign(ref _isMusicEnabled, ReadSwitch(Settings.IsMusicIndicatorEnabled));
 
         // The feature indicators (weather, quotes) report their own switches.
         bool[] states = _indicators.Select(indicator => indicator.IsEnabled).ToArray();
@@ -452,9 +437,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             LocalizeMenus();
         }
 
-        // The widget and the budget depend on whether anything plays, so a change re-lays the bar out at once.
-        bool musicChanged = IsMusicPlayingChanged();
-
         // The battery's reading arrives in the background, and a machine with a battery shows the widget only once it has.
         bool batteryChanged = _batteryStatus is not null && _isBatteryAvailable != _batteryStatus.IsAvailable;
         if (batteryChanged)
@@ -462,29 +444,11 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             _isBatteryAvailable = _batteryStatus!.IsAvailable;
         }
 
-        if (ReadIndicatorSettings() || languageChanged || musicChanged || batteryChanged)
+        if (ReadIndicatorSettings() || languageChanged || batteryChanged)
         {
             OnInitializeLayout();
             GetRootControl()?.Refresh();
         }
-    }
-
-    /// <summary>True when playback started or stopped since the last call. The player has no event the bar can use from its pump thread, so this polls on the UI thread.</summary>
-    private bool IsMusicPlayingChanged()
-    {
-        if (_musicPlayer is null)
-        {
-            return false;
-        }
-
-        bool isPlaying = _musicPlayer.State != PlaybackState.Stopped;
-        if (isPlaying == _isMusicPlaying)
-        {
-            return false;
-        }
-
-        _isMusicPlaying = isPlaying;
-        return true;
     }
 
     /// <summary>Shows every menu and entry in the localizer's language; the menu titles change width, so the bar lays out again.</summary>
@@ -503,7 +467,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
 
     internal IReadOnlyList<IMenuBarIndicator> IndicatorsForTest => _indicators;
     internal bool IsOnlineIndicatorShownForTest => _online.IsVisible;
-    internal bool IsMusicIndicatorShownForTest => _music?.IsVisible ?? false;
     internal bool IsBatteryIndicatorShownForTest => _battery?.IsVisible ?? false;
     internal bool IsAudioIndicatorShownForTest => _audio?.IsVisible ?? false;
     internal bool IsClockShownForTest => _statusBarTopRight.IsVisible;
@@ -574,18 +537,6 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         TryPlace(_audio, _isAudioEnabled, AudioIndicator.Width);
         TryPlace(_battery, _isBatteryEnabled && (_batteryStatus?.IsAvailable ?? false), BatteryIndicatorWidth);
         TryPlace(_taskStatus, _isTaskEnabled, TaskIndicatorWidth);
-
-        // Placed before Quotes and Weather, so when the bar is short those two give way first. Reserved only
-        // while something plays: a Stopped player leaves its room to the quotes and weather.
-        if (_music is not null)
-        {
-            if (_musicPlayer is not null)
-            {
-                _isMusicPlaying = _musicPlayer.State != PlaybackState.Stopped;
-            }
-
-            TryPlace(_music, _isMusicEnabled && _isMusicPlaying, MusicIndicator.Width);
-        }
 
         // The feature indicators, in Order: each goes in whole, with all its parts, or not at all.
         foreach (IMenuBarIndicator indicator in _indicators)

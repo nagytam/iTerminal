@@ -35,6 +35,45 @@ public class HoverPanelHostTest
         return (root, source, host);
     }
 
+    [TestMethod]
+    public void FindSource_FindsASourceDrawnOutsideItsParentsRectangle()
+    {
+        // The menu bar is 5 wide, but its right-hand indicator sits at columns 10 to 19, past the bar's own edge.
+        var root = new Control(_theme) { ViewSize = new Size(60, 20) };
+        var bar = new Control(_theme) { ViewSize = new Size(5, 1) };
+        var indicator = new Source(_theme) { Position = new Position(10, 0), ViewSize = new Size(10, 1) };
+        bar.AddControl(indicator);
+        root.AddControl(bar);
+
+        Assert.AreSame(indicator, HoverPanelHost.FindSource(root, new Position(12, 0)));
+        Assert.IsNull(HoverPanelHost.FindSource(root, new Position(30, 0)));
+    }
+
+    [TestMethod]
+    public void EnteringAndLeavingASource_RaisesOnHoverStartAndOnHoverStop()
+    {
+        var (_, source, host) = CreateRoot();
+        int starts = 0;
+        int stops = 0;
+        source.OnHoverStart += (_, _) => starts++;
+        source.OnHoverStop += (_, _) => stops++;
+
+        _pointer.NoteLastPosition(new Position(4, 0));
+        host.Synchronize();
+        Assert.AreEqual(1, starts, "the pointer came to the source");
+        Assert.AreEqual(0, stops);
+
+        _time.Advance(host.Delay);
+        host.Synchronize();
+        Assert.IsTrue(host.IsShowing);
+        Assert.AreEqual(1, starts, "the panel opening is not a second start");
+
+        _pointer.NoteLastPosition(new Position(40, 15));
+        host.Synchronize();
+        Assert.IsFalse(host.IsShowing);
+        Assert.AreEqual(1, stops, "the pointer left the source and its panel");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public void RestingOnASource_OpensThePanelOnlyAfterTheDelay()
