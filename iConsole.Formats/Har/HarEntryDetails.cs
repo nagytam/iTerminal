@@ -3,8 +3,9 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using iConsole.Localization;
+using iConsole.Har;
 
-namespace iConsole.Har;
+namespace iConsole.Formats.Har;
 
 /// <summary>
 /// The text of one HAR entry as the viewer shows it: the request line, the status and timings, the query string, the request

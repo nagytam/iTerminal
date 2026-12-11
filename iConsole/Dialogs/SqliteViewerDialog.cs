@@ -31,6 +31,7 @@ public class SqliteViewerDialog : Dialog
     private const string CloseActionView = " [X]";
 
     private readonly ISqliteDatabaseReader _reader;
+    private readonly ISqlQueryArrayFactory _sqlQueryArrayFactory;
     private readonly TextBox _queryBox;
     private readonly CsvGrid _grid;
     private readonly TextViewerControl _textViewerControl;
@@ -42,7 +43,7 @@ public class SqliteViewerDialog : Dialog
     private int _pendingGeneration;
     private CancellationTokenSource? _cancellation;
     private Task<SqlTable>? _query;
-    private SqlQueryArray? _resultArray;
+    private ISqlQueryArray? _resultArray;
     private ResultHolder? _pendingHolder;
     private Task<GridQueryResult>? _gridQuery;
     private CancellationTokenSource? _gridCancellation;
@@ -52,13 +53,14 @@ public class SqliteViewerDialog : Dialog
     /// <summary>Carries the array a query reads from its worker thread back to the idle pass, which takes it once the query has landed.</summary>
     private sealed class ResultHolder
     {
-        public SqlQueryArray? Array { get; set; }
+        public ISqlQueryArray? Array { get; set; }
     }
     private readonly GridQueryDrafter _drafter;
     private readonly GridQueryCompletionModel _completion;
 
     public SqliteViewerDialog(
         ISqliteDatabaseReader reader,
+        ISqlQueryArrayFactory sqlQueryArrayFactory,
         IBeepService beepService,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
@@ -66,6 +68,7 @@ public class SqliteViewerDialog : Dialog
         : base(nameof(SqliteViewerDialog), themeService)
     {
         _reader = reader;
+        _sqlQueryArrayFactory = sqlQueryArrayFactory;
         _drafter = new GridQueryDrafter(queryAssistant ?? new UnavailableGridQueryAssistant());
         // The query line is added first: a dialog gives the keyboard to its first focusable control, and the query is where a person starts.
         _queryBox = new TextBox(beepService, dateTimeProviderService, themeService)
@@ -191,7 +194,7 @@ public class SqliteViewerDialog : Dialog
             return await _reader.QueryAsync(path, sql, MaxRows, token);
         }
 
-        var array = new SqlQueryArray(_reader, path, sql);
+        ISqlQueryArray array = _sqlQueryArrayFactory.Create(_reader, path, sql);
         await array.InitializeAsync(token);
         holder.Array = array;
         GridTable window = await GridArrayView.Open(array).MaterializeAsync(MaxRows, int.MaxValue, int.MaxValue, token, withRowNumbers: false);

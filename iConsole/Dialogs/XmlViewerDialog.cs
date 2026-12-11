@@ -26,6 +26,8 @@ public class XmlViewerDialog : Dialog
     private readonly IContentModelService _contentModelService;
     private readonly IFileToTextConverterService _fileToTextConverterService;
     private readonly IXmlDocumentParser _xmlDocumentParser;
+    private readonly IXmlTreeBuilder _xmlTreeBuilder;
+    private readonly IXmlQueryRunner _xmlQueryRunner;
     private readonly IXmlValidator _xmlValidator;
     private readonly TextBox _xpathBox;
     private readonly TreeView _treeView;
@@ -33,7 +35,7 @@ public class XmlViewerDialog : Dialog
     private readonly ListBoxModel<XmlXPathResult> _resultsModel;
     private readonly TextViewerControl _textViewerControl;
     private readonly Label _statusLabel;
-    private XmlTree? _tree;
+    private IXmlTree? _tree;
     private bool _textMode;
     private bool _textLoaded;
     private Task<XmlXPathOutcome>? _query;
@@ -44,6 +46,8 @@ public class XmlViewerDialog : Dialog
         IContentModelService contentModelService,
         IFileToTextConverterService fileToTextConverterService,
         IXmlDocumentParser xmlDocumentParser,
+        IXmlTreeBuilder xmlTreeBuilder,
+        IXmlQueryRunner xmlQueryRunner,
         IXmlValidator xmlValidator,
         IBeepService beepService,
         IDateTimeProviderService dateTimeProviderService,
@@ -53,6 +57,8 @@ public class XmlViewerDialog : Dialog
         _contentModelService = contentModelService;
         _fileToTextConverterService = fileToTextConverterService;
         _xmlDocumentParser = xmlDocumentParser;
+        _xmlTreeBuilder = xmlTreeBuilder;
+        _xmlQueryRunner = xmlQueryRunner;
         _xmlValidator = xmlValidator;
         _xpathBox = new TextBox(beepService, dateTimeProviderService, themeService)
         {
@@ -76,7 +82,7 @@ public class XmlViewerDialog : Dialog
     public Url? Url { get; set; }
 
     /// <summary>The parsed document, or null while it loads or when it is not well-formed.</summary>
-    public XmlTree? Tree => _tree;
+    public IXmlTree? Tree => _tree;
 
     /// <summary>True while the file's text is shown instead of the tree (F4 toggles).</summary>
     public bool IsTextMode => _textMode;
@@ -108,7 +114,7 @@ public class XmlViewerDialog : Dialog
 
         try
         {
-            XmlTree tree = await Task.Run(() => XmlTree.Build(_xmlDocumentParser.Parse(content)));
+            IXmlTree tree = await Task.Run(() => _xmlTreeBuilder.Build(_xmlDocumentParser.Parse(content)));
             Attach(tree);
         }
         catch (XmlException exception)
@@ -120,7 +126,7 @@ public class XmlViewerDialog : Dialog
     }
 
     /// <summary>Puts a parsed tree in the view, with its document and the first two levels open.</summary>
-    private void Attach(XmlTree tree)
+    private void Attach(IXmlTree tree)
     {
         _tree = tree;
         tree.Root.IsOpened = true;
@@ -131,7 +137,7 @@ public class XmlViewerDialog : Dialog
 
         tree.Root.IsFocused = true;
         _treeView.Root = tree.Root;
-        _statusLabel.Text = string.Format(UiText.Get("Xml.NodeCount", "{0} · {1:N0} nodes"), XmlTree.Tag(tree.Document.Root!), tree.Document.Root!.DescendantNodes().Count());
+        _statusLabel.Text = string.Format(UiText.Get("Xml.NodeCount", "{0} · {1:N0} nodes"), _xmlTreeBuilder.Tag(tree.Document.Root!), tree.Document.Root!.DescendantNodes().Count());
         StateHasChanged();
     }
 
@@ -214,8 +220,8 @@ public class XmlViewerDialog : Dialog
             return Task.CompletedTask;
         }
 
-        XmlTree tree = _tree;
-        _query = Task.Run(() => XmlXPathQuery.Run(tree, expression));
+        IXmlTree tree = _tree;
+        _query = Task.Run(() => _xmlQueryRunner.Run(tree, expression));
         _statusLabel.Text = UiText.Get("Viewer.RunningQuery", "Running the query…");
         return _query;
     }

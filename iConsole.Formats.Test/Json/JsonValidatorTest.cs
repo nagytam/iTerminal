@@ -52,7 +52,7 @@ public class JsonValidatorTest
     [TestMethod]
     public void ANestingTooDeep_IsReportedNotCrashed()
     {
-        string deep = new string('[', JsonTree.MaxDepth + 1) + new string(']', JsonTree.MaxDepth + 1);
+        string deep = new string('[', JsonLimits.MaxDepth + 1) + new string(']', JsonLimits.MaxDepth + 1);
 
         Assert.IsNotNull(new JsonValidator().Validate(Utf8(deep)));
     }

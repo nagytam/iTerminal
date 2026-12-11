@@ -53,7 +53,7 @@ public class SqliteViewerDialogTest
     }
 
     private static SqliteViewerDialog CreateDialog(FakeReader reader, IGridQueryAssistant? assistant = null) =>
-        new(reader, Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant)
+        new(reader, new iConsole.Formats.Sqlite.SqlQueryArrayFactory(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant)
         {
             Url = new Url("file:///data/app.db"),
         };

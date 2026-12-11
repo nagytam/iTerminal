@@ -33,6 +33,7 @@ public class CsvViewerDialog : Dialog
     private readonly IContentModelService _contentModelService;
     private readonly IFileToTextConverterService _fileToTextConverterService;
     private readonly ICsvDocumentParser _csvDocumentParser;
+    private readonly ITableExporter _tableExporter;
     private readonly IPromptService _promptService;
     private readonly GridQueryDrafter _drafter;
     private readonly TextBox _queryBox;
@@ -61,6 +62,7 @@ public class CsvViewerDialog : Dialog
         IContentModelService contentModelService,
         IFileToTextConverterService fileToTextConverterService,
         ICsvDocumentParser csvDocumentParser,
+        ITableExporter tableExporter,
         IBeepService beepService,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
@@ -72,6 +74,7 @@ public class CsvViewerDialog : Dialog
         _contentModelService = contentModelService;
         _fileToTextConverterService = fileToTextConverterService;
         _csvDocumentParser = csvDocumentParser;
+        _tableExporter = tableExporter;
         _promptService = promptService;
         // The query line is added first: a dialog gives the keyboard to its first focusable control, and the query is where a person starts.
         _queryBox = new TextBox(beepService, dateTimeProviderService, themeService)
@@ -544,7 +547,7 @@ public class CsvViewerDialog : Dialog
         }
 
         TableExportFormat format = chosen.Format;
-        string defaultName = Path.GetFileNameWithoutExtension(Url.Name) + "-export" + TableExport.Extension(format);
+        string defaultName = Path.GetFileNameWithoutExtension(Url.Name) + "-export" + _tableExporter.Extension(format);
         string? answer = await _promptService.AskAsync(
             new TextPrompt<string>(UiText.Get("Csv.Export.Ask", "Save the rows as")) { DefaultValue = defaultName }.Validate(ValidFileName), CancellationToken.None);
         if (answer is null)
@@ -554,7 +557,7 @@ public class CsvViewerDialog : Dialog
             return;
         }
 
-        string name = TableExport.WithExtension(answer.Trim(), format);
+        string name = _tableExporter.WithExtension(answer.Trim(), format);
         if (ValidFileName(name) is { } problem)
         {
             _statusLabel.Text = problem;
@@ -582,7 +585,7 @@ public class CsvViewerDialog : Dialog
             : _grid.Rows;
         try
         {
-            string text = await Task.Run(() => TableExport.Build(format, headers, rows), CancellationToken.None);
+            string text = await Task.Run(() => _tableExporter.Build(format, headers, rows), CancellationToken.None);
             byte[] bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text);
             await fileSystem.WriteFileAsync(target, new MemoryStream(bytes), CancellationToken.None);
             string status = string.Format(UiText.Get("Csv.Export.Done", "Exported {0:N0} row(s) to {1}"), rows.Count, name);

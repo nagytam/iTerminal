@@ -45,7 +45,7 @@ public class ViewerParserSeamTest
         Mock<ICsvDocumentParser> parser = new();
         parser.Setup(p => p.Parse(It.IsAny<string>(), It.IsAny<char?>(), It.IsAny<bool>()))
             .Returns(new CsvDocument(["Fake"], [["a"], ["b"], ["c"]], ',', false));
-        var dialog = new CsvViewerDialog(Models("real,file\n1,2\n"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object,
+        var dialog = new CsvViewerDialog(Models("real,file\n1,2\n"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, Mock.Of<ITableExporter>(),
             Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), Mock.Of<IPromptService>()) { Url = Document };
 
         await dialog.OnInitializeAsync();
@@ -62,7 +62,7 @@ public class ViewerParserSeamTest
         Mock<IHarDocumentParser> parser = new();
         parser.Setup(p => p.Parse(It.IsAny<string>()))
             .Returns(new HarDocument([new HarEntry(1, "FAKE", "https://fake.test/", 418, "Teapot", "text/plain", null, 1, string.Empty, default)], false));
-        var dialog = new HarViewerDialog(Models("{\"log\":{\"entries\":[]}}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, new ThemeService()) { Url = Document };
+        var dialog = new HarViewerDialog(Models("{\"log\":{\"entries\":[]}}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, Mock.Of<IHarEntryDetailsBuilder>(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();
 
@@ -78,7 +78,7 @@ public class ViewerParserSeamTest
         parser.Setup(p => p.Parse(It.IsAny<byte[]>())).Returns(new XDocument(new XElement("fake-root")));
         Mock<IXmlValidator> validator = new();
         validator.Setup(v => v.Validate(It.IsAny<byte[]>(), It.IsAny<string?>())).Returns([]);
-        var dialog = new XmlViewerDialog(Models("<real/>"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, validator.Object,
+        var dialog = new XmlViewerDialog(Models("<real/>"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), validator.Object,
             Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();
@@ -93,7 +93,7 @@ public class ViewerParserSeamTest
     {
         Mock<IJsonValidator> validator = new();
         validator.Setup(v => v.Validate(It.IsAny<byte[]>())).Returns(new JsonValidationIssue(3, 4, "FAKE VERDICT"));
-        var dialog = new JsonViewerDialog(Models("{}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), validator.Object, new ThemeService()) { Url = Document };
+        var dialog = new JsonViewerDialog(Models("{}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), validator.Object, new iConsole.Formats.Json.JsonTreeBuilder(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();
 

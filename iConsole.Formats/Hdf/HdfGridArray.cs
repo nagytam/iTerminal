@@ -1,6 +1,7 @@
 using iConsole.Tabular;
+using iConsole.Hdf;
 
-namespace iConsole.Hdf;
+namespace iConsole.Formats.Hdf;
 
 /// <summary>One dataset of an HDF5 file as a grid array: its shape, its compound fields, and its blocks read through the reader.</summary>
 public sealed class HdfGridArray(IHdfFileReader reader, string path, HdfDatasetInfo dataset) : IGridArraySource

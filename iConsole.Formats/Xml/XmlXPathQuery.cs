@@ -3,20 +3,9 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.XPath;
+using iConsole.Xml;
 
-namespace iConsole.Xml;
-
-/// <summary>One node or value an XPath expression selected: where it is, the tree item to jump to, and its value.</summary>
-public sealed record XmlXPathResult(XmlNodeItem? Node, string Path, string Value)
-{
-    public override string ToString() => Value.Length == 0 ? Path : $"{Path} = {Value}";
-}
-
-/// <summary>What a query gave: the first results, how many there were in all, and the error when it did not run.</summary>
-public sealed record XmlXPathOutcome(IReadOnlyList<XmlXPathResult> Results, int Total, string? Error)
-{
-    public static XmlXPathOutcome Empty { get; } = new([], 0, null);
-}
+namespace iConsole.Formats.Xml;
 
 /// <summary>
 /// Runs an XPath 1.0 expression against an XML tree. A node-set gives one result per node, up to
@@ -27,7 +16,7 @@ public static class XmlXPathQuery
 {
     public const int MaxResults = 500;
 
-    public static XmlXPathOutcome Run(XmlTree tree, string expression)
+    public static XmlXPathOutcome Run(IXmlTree tree, string expression)
     {
         if (string.IsNullOrWhiteSpace(expression))
         {
@@ -86,7 +75,7 @@ public static class XmlXPathQuery
         return manager;
     }
 
-    private static XmlXPathResult? Describe(XmlTree tree, object selected) => selected switch
+    private static XmlXPathResult? Describe(IXmlTree tree, object selected) => selected switch
     {
         XDocument => new XmlXPathResult(tree.Root, "/", string.Empty),
         XElement element => Result(tree, element, PathOf(element), XmlTree.Shorten(element.Value)),
@@ -98,13 +87,13 @@ public static class XmlXPathQuery
     };
 
     /// <summary>A result at the tree item of the node it belongs to; attributes and text are shown at their element.</summary>
-    private static XmlXPathResult Result(XmlTree tree, XObject owner, string path, string value)
+    private static XmlXPathResult Result(IXmlTree tree, XObject owner, string path, string value)
     {
         XmlNodeItem? node = tree.ItemFor(owner) ?? (owner is XElement element ? AncestorItem(tree, element) : null);
         return new XmlXPathResult(node, path, value);
     }
 
-    private static XmlNodeItem? AncestorItem(XmlTree tree, XElement element)
+    private static XmlNodeItem? AncestorItem(IXmlTree tree, XElement element)
     {
         for (XElement? current = element.Parent; current is not null; current = current.Parent)
         {

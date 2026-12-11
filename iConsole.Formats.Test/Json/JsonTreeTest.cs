@@ -1,7 +1,8 @@
 using System.Text.Json;
+using iConsole.Formats.Json;
 using iConsole.Json;
 
-namespace iConsole.Test.Json;
+namespace iConsole.Formats.Test.Json;
 
 [TestClass]
 public class JsonTreeTest
