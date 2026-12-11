@@ -30,6 +30,8 @@ public static class Settings
 
     public const string MusicVolume = nameof(MusicVolume);
     public const string MusicOutputDeviceId = nameof(MusicOutputDeviceId);
+    /// <summary>The microphone voice input records from. Empty means the system default input.</summary>
+    public const string MicrophoneInputDeviceId = nameof(MicrophoneInputDeviceId);
     public const string MusicRepeatMode = nameof(MusicRepeatMode);
     public const string MusicShuffle = nameof(MusicShuffle);
     public const string MusicMuted = nameof(MusicMuted);

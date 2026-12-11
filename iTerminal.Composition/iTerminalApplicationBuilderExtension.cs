@@ -274,6 +274,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IAudioOutputBackend, iConsole.Media.Audio.Sinks.PulseAudioOutputBackend>();
         services.AddSingleton<IAudioOutputBackend, iConsole.Media.Audio.Sinks.AplayAudioOutputBackend>();
         services.AddSingleton<iTerminal.Application.Services.Music.IAudioDeviceService, iTerminal.Infrastructure.Services.Music.AudioDeviceService>();
+        services.AddSingleton<iTerminal.Application.Services.Music.IAudioInputDeviceService, iTerminal.Infrastructure.Services.Music.AudioInputDeviceService>();
         services.AddSingleton<iTerminal.Application.Services.Music.IPlaylistService>(_ =>
             new iTerminal.Infrastructure.Services.Music.PlaylistService(Path.Combine(databaseDirectory, "playlists")));
         // The playing queue is session state, so it goes in the database next to the music index —
@@ -752,7 +753,10 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IRuntimeDependency>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
         services.AddSingleton<IWhisperModelLocator>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
         services.AddSingleton<iConsole.Media.Speech.ISpeechRecognizer, iConsole.Media.Speech.WhisperRecognizer>();
-        services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory>(_ => new iConsole.Media.Speech.MicrophoneCaptureFactory(GitRuntimeDependency.FindOnPath));
+        // The microphone the user chose in the Audio settings tab; read on each recording, so a change applies to the next one.
+        services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory>(sp => new iConsole.Media.Speech.MicrophoneCaptureFactory(
+            GitRuntimeDependency.FindOnPath,
+            () => sp.GetRequiredService<ISettingsService>().Get(Settings.MicrophoneInputDeviceId)));
         services.AddSingleton<iTerminal.Application.Speech.ISpeechToTextService, iTerminal.Infrastructure.Speech.SpeechToTextService>();
 
         services.AddSingleton<IRuntimeDependencyService, RuntimeDependencyService>();

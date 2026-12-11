@@ -10808,6 +10808,15 @@
   <data name="Search.Line" xml:space="preserve">
     <value>{0}. sor: {1}</value>
   </data>
+  <data name="Settings.AudioHint" xml:space="preserve">
+    <value>A zene a kimeneten szól; a hangbevitel a bemenetről vesz fel.</value>
+  </data>
+  <data name="Settings.AudioInput" xml:space="preserve">
+    <value>Bemeneti eszköz (mikrofon):</value>
+  </data>
+  <data name="Settings.AudioOutput" xml:space="preserve">
+    <value>Kimeneti eszköz (zene):</value>
+  </data>
   <data name="Settings.BgHint" xml:space="preserve">
     <value>Az iTerminal következő indításakor lép érvénybe. A késleltetett indítás {0} s után történik, vagy korábban, ha megnyitja a funkciót.</value>
   </data>
@@ -10889,6 +10898,9 @@
   </data>
   <data name="SettingsPage.Theme" xml:space="preserve">
     <value>Színtéma: Témakezelő (Alt+F6).</value>
+  </data>
+  <data name="SettingsTab.Audio" xml:space="preserve">
+    <value>9-Hang </value>
   </data>
   <data name="SettingsTab.Background" xml:space="preserve">
     <value>7-Háttér</value>

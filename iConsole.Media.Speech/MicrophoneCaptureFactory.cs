@@ -5,17 +5,21 @@ namespace iConsole.Media.Speech;
 /// <summary>
 /// The recorder of this system: waveIn on Windows, <c>parecord</c> (then <c>arecord</c>) on Linux, and the ffmpeg
 /// that is a runtime dependency anyway on macOS. Choosing finds programs on the PATH and opens nothing.
+///
+/// <para><paramref name="selectedDevice"/> is read on each <see cref="Create"/>, so the input the user picks in the settings
+/// applies to the next recording. macOS records from its default input whatever is chosen.</para>
 /// </summary>
-public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath) : IMicrophoneCaptureFactory
+public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath, Func<string?>? selectedDevice = null) : IMicrophoneCaptureFactory
 {
     public IMicrophoneCapture Create()
     {
+        string? device = selectedDevice?.Invoke();
         if (OperatingSystem.IsWindows())
         {
-            return new WinMmMicrophoneCapture();
+            return new WinMmMicrophoneCapture(device);
         }
 
-        List<RecorderCommand> commands = OperatingSystem.IsMacOS() ? MacRecorders() : LinuxCommands(findOnPath);
+        List<RecorderCommand> commands = OperatingSystem.IsMacOS() ? MacRecorders() : LinuxCommands(findOnPath, device);
         if (commands.Count == 0)
         {
             throw new SpeechException(OperatingSystem.IsMacOS()
@@ -31,20 +35,31 @@ public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath) :
     internal List<RecorderCommand> MacRecorders() =>
         MacCommands(program => findOnPath(program) ?? FindIn(program, "/opt/homebrew/bin", "/usr/local/bin"));
 
-    internal static List<RecorderCommand> LinuxCommands(Func<string, string?> find)
+    /// <param name="device">The source the user chose, or empty for the default. The default recorders follow the chosen one, so a
+    /// source that has gone (unplugged since) still records from the default input.</param>
+    internal static List<RecorderCommand> LinuxCommands(Func<string, string?> find, string? device = null)
     {
         List<RecorderCommand> commands = [];
+        if (!string.IsNullOrEmpty(device))
+        {
+            AddLinuxRecorders(commands, find, ProcessMicrophoneCapture.ParecordArgumentsFor(device), ProcessMicrophoneCapture.ArecordArgumentsFor(device));
+        }
+
+        AddLinuxRecorders(commands, find, ProcessMicrophoneCapture.ParecordArguments, ProcessMicrophoneCapture.ArecordArguments);
+        return commands;
+    }
+
+    private static void AddLinuxRecorders(List<RecorderCommand> commands, Func<string, string?> find, string parecordArguments, string arecordArguments)
+    {
         if (find("parecord") is { } parecord)
         {
-            commands.Add(new RecorderCommand(parecord, ProcessMicrophoneCapture.ParecordArguments));
+            commands.Add(new RecorderCommand(parecord, parecordArguments));
         }
 
         if (find("arecord") is { } arecord)
         {
-            commands.Add(new RecorderCommand(arecord, ProcessMicrophoneCapture.ArecordArguments));
+            commands.Add(new RecorderCommand(arecord, arecordArguments));
         }
-
-        return commands;
     }
 
     internal static List<RecorderCommand> MacCommands(Func<string, string?> find)

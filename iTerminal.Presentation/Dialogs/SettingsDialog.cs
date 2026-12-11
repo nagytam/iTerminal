@@ -19,7 +19,9 @@ public class SettingsDialog : Dialog
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
         iConsole.Interfaces.IContentModelService? contentModelService = null,
-        iTerminal.Application.Services.Music.IMusicPlayerService? musicPlayerService = null
+        iTerminal.Application.Services.Music.IMusicPlayerService? musicPlayerService = null,
+        iTerminal.Application.Services.Music.IAudioDeviceService? audioDeviceService = null,
+        iTerminal.Application.Services.Music.IAudioInputDeviceService? audioInputDeviceService = null
         )
         : base(nameof(SettingsDialog), themeService)
     {
@@ -45,6 +47,8 @@ public class SettingsDialog : Dialog
         _tab.AddTabPage(tabPageBackground);
         var tabPageScreenSaver = new SettingsScreenSaverTabPage(settingsService, themeService);
         _tab.AddTabPage(tabPageScreenSaver);
+        var tabPageAudio = new SettingsAudioTabPage(settingsService, themeService, audioDeviceService, audioInputDeviceService, musicPlayerService);
+        _tab.AddTabPage(tabPageAudio);
     }
 
     public override void OnInitializeLayout()
