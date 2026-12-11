@@ -7916,6 +7916,10 @@
     <value>Enter:send  Up/Down:earlier questions  Esc:cancel  Alt-F1:voice  Ctrl-F2:model  Ctrl-B:next bar  Ctrl-Shift-F:switch</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="HotKey.Hints.Dialog" xml:space="preserve">
+    <value>Esc:close  Tab:next field  Shift-Tab:previous field</value>
+    <comment>Shown on the hot key bar when a dialog has the focus, after the dialog title.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Connected devices</value>
   </data>

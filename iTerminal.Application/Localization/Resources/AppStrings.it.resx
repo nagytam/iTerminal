@@ -7706,6 +7706,10 @@
     <value>Invio:invia  Su/Giù:domande precedenti  Esc:annulla  Alt-F1:voce  Ctrl-F2:modello  Ctrl-B:barra successiva  Ctrl-Shift-F:cambia</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="HotKey.Hints.Dialog" xml:space="preserve">
+    <value>Esc:chiudi  Tab:campo successivo  Maiusc-Tab:campo precedente</value>
+    <comment>Shown on the hot key bar when a dialog has the focus, after the dialog title.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Dispositivi connessi</value>
   </data>

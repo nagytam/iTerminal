@@ -122,4 +122,31 @@ public class FilePanelFocusTest
         panel.SetFocus();
         Assert.IsNull(FilePanelFocus.NonPanelFocusKind(panel));
     }
+
+    [TestMethod]
+    public void DialogFocused_FocusedDialogIsTheDialogTheFocusIsIn()
+    {
+        var theme = Theme();
+        var root = new Window(theme);
+        var dialog = new iConsole.Dialogs.Dialog("Test", theme) { IsVisible = true };
+        root.AddControl(dialog);
+        var field = Focusable(theme);
+        dialog.AddControl(field);
+        field.SetFocus();
+
+        Assert.AreSame(dialog, FilePanelFocus.FocusedDialog(field));
+        Assert.IsNull(FilePanelFocus.NonPanelFocusKind(field));
+    }
+
+    [TestMethod]
+    public void NoDialogFocused_FocusedDialogIsNull()
+    {
+        var theme = Theme();
+        var root = new Window(theme);
+        var panel = Focusable(theme);
+        root.AddControl(panel);
+        panel.SetFocus();
+
+        Assert.IsNull(FilePanelFocus.FocusedDialog(panel));
+    }
 }
