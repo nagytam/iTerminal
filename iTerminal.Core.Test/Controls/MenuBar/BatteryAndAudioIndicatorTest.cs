@@ -82,11 +82,28 @@ public class BatteryAndAudioIndicatorTest
         audio.Report([new AudioDevice(string.Empty, "Default", "WinMM"), new AudioDevice("usb", "USB headset", "WinMM")], []);
         var player = new Mock<iTerminal.Application.Services.Music.IMusicPlayerService>();
         var settings = new iTerminal.Infrastructure.Services.SettingsService();
-        var indicator = new iTerminal.Presentation.Controls.MenuBar.AudioIndicator(player.Object, audio, settings, TestTheme());
+        var indicator = new iTerminal.Presentation.Controls.MenuBar.AudioIndicator(player.Object, audio, settings, new iConsole.Tasks.TaskManager(), TestTheme());
 
         indicator.NextOutput();
 
         player.Verify(p => p.SetDevice("usb"), Times.Once);
         Assert.AreEqual("usb", settings.Get(iTerminal.Domain.Data.Settings.MusicOutputDeviceId));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TheAudioWidgetStartsWithStopAndKeepsItsRegionsOnOneLine()
+    {
+        var audio = new AudioMenuState();
+        audio.Report([new AudioDevice(string.Empty, "Default", "WinMM")], [new AudioDevice(string.Empty, "Mic", "WinMM")]);
+        var player = new Mock<iTerminal.Application.Services.Music.IMusicPlayerService>();
+        var settings = new iTerminal.Infrastructure.Services.SettingsService();
+        using var tasks = new iConsole.Tasks.TaskManager();
+        var indicator = new iTerminal.Presentation.Controls.MenuBar.AudioIndicator(player.Object, audio, settings, tasks, TestTheme());
+
+        string text = indicator.Describe(iTerminal.Presentation.Controls.MenuBar.AudioIndicator.Width);
+
+        Assert.AreEqual(iTerminal.Presentation.Controls.MenuBar.AudioIndicator.Width, text.Length);
+        Assert.IsTrue(text.StartsWith("Stop "), text);
     }
 }

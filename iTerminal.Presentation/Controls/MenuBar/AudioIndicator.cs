@@ -5,46 +5,61 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Services;
+using iConsole.Tasks;
 using iConsole.Media.Audio;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Music;
 using iTerminal.Domain.Data;
+using iTerminal.Presentation.Tasks;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
 
 /// <summary>
-/// The audio widget in the menu bar: Mute or Unmute for the player's output, then the output device and the input
-/// (microphone) device in use. A click on Mute toggles the mute; a click on a device name moves to the next device of
-/// its list, the same choice the Audio settings tab makes, and it is saved at once.
+/// The audio widget in the menu bar: Stop for the player, Mute or Unmute for its output, then the output device and the
+/// input (microphone) device in use. A click on Stop stops the playback (this widget replaces the music widget); a click
+/// on Mute toggles the mute; a click on a device name moves to the next device of its list, the same choice the Audio
+/// settings tab makes, and it is saved at once.
 /// </summary>
 public class AudioIndicator(
     IMusicPlayerService musicPlayerService,
     AudioMenuState audioMenuState,
     ISettingsService settingsService,
-    IThemeService themeService) : iConsole.Controls.Control(themeService), IHoverPanelSource
+    TaskManager taskManager,
+    IThemeService themeService) : iConsole.Controls.Control(themeService), iConsole.Controls.IHoverPanelSource
 {
+    internal const int StopWidth = 6;
     internal const int MuteWidth = 8;
     internal const int OutputWidth = 10;
     internal const int InputWidth = 8;
     internal const int Separator = 1;
 
-    /// <summary>The whole widget: Mute, a separator, the output device, a separator and the input device.</summary>
-    public const int Width = MuteWidth + Separator + OutputWidth + Separator + InputWidth;
+    // Where each region starts, counted from the left edge of the widget.
+    private const int MuteStart = StopWidth + Separator;
+    private const int OutputStart = MuteStart + MuteWidth + Separator;
+    private const int InputStart = OutputStart + OutputWidth + Separator;
+
+    /// <summary>The whole widget: Stop, Mute, the output device and the input device, each region separated by a space.</summary>
+    public const int Width = StopWidth + Separator + MuteWidth + Separator + OutputWidth + Separator + InputWidth;
 
     private readonly IMusicPlayerService _musicPlayerService = musicPlayerService;
     private readonly AudioMenuState _audioMenuState = audioMenuState;
     private readonly ISettingsService _settingsService = settingsService;
+    private readonly TaskManager _taskManager = taskManager;
 
     /// <summary>The text to draw, fitted to <paramref name="width"/>: each region keeps its own width, so a change of name does not move the rest.</summary>
     internal string Describe(int width)
     {
+        string stop = UiText.Get("Indicator.Stop", "Stop");
         string mute = _musicPlayerService.IsMuted
             ? UiText.Get("Indicator.Unmute", "Unmute")
             : UiText.Get("Indicator.Mute", "Mute");
         string output = NameOf(_audioMenuState.Outputs, _musicPlayerService.DeviceId);
         string input = NameOf(_audioMenuState.Inputs, _settingsService.Get(Settings.MicrophoneInputDeviceId));
 
-        string text = Fit(mute, MuteWidth) + new string(' ', Separator) + Fit(output, OutputWidth) + new string(' ', Separator) + Fit(input, InputWidth);
+        string text = Fit(stop, StopWidth) + new string(' ', Separator)
+            + Fit(mute, MuteWidth) + new string(' ', Separator)
+            + Fit(output, OutputWidth) + new string(' ', Separator)
+            + Fit(input, InputWidth);
         return text.ExpandRight(width);
     }
 
@@ -81,15 +96,19 @@ public class AudioIndicator(
         }
 
         int column = (int)(mouseEvent.Position.X - AbsolutePosition.X);
-        if (column < MuteWidth)
+        if (column < MuteStart)
+        {
+            await _taskManager.Add(new MusicStopTask(_musicPlayerService));
+        }
+        else if (column < OutputStart)
         {
             _musicPlayerService.IsMuted = !_musicPlayerService.IsMuted;
         }
-        else if (column >= MuteWidth + Separator && column < MuteWidth + Separator + OutputWidth)
+        else if (column < InputStart)
         {
             NextOutput();
         }
-        else if (column >= MuteWidth + Separator + OutputWidth + Separator)
+        else
         {
             NextInput();
         }

@@ -7743,11 +7743,41 @@
   <data name="Hover.Audio.Output" xml:space="preserve">
     <value>Kimenet: {0}</value>
   </data>
+  <data name="Hover.Battery.Charge" xml:space="preserve">
+    <value>Töltöttség: {0}</value>
+  </data>
+  <data name="Hover.Battery.Charging" xml:space="preserve">
+    <value>Töltés</value>
+  </data>
+  <data name="Hover.Battery.Discharging" xml:space="preserve">
+    <value>Akkumulátor</value>
+  </data>
+  <data name="Hover.Battery.Full" xml:space="preserve">
+    <value>Teljesen feltöltve</value>
+  </data>
+  <data name="Hover.Battery.NotCharging" xml:space="preserve">
+    <value>Nem tölt</value>
+  </data>
+  <data name="Hover.Battery.Unknown" xml:space="preserve">
+    <value>Még nincs adat.</value>
+  </data>
   <data name="Hover.Condition" xml:space="preserve">
     <value>Állapot: {0}</value>
   </data>
   <data name="Hover.FromCache" xml:space="preserve">
     <value>A gyorsítótárból.</value>
+  </data>
+  <data name="Hover.Keyboard.Layout" xml:space="preserve">
+    <value>Beviteli nyelv: {0}</value>
+  </data>
+  <data name="Hover.Keyboard.Switch" xml:space="preserve">
+    <value>Kattintson a következő kiosztásra váltáshoz.</value>
+  </data>
+  <data name="Hover.Music.Idle" xml:space="preserve">
+    <value>Nincs lejátszás.</value>
+  </data>
+  <data name="Hover.Music.Playing" xml:space="preserve">
+    <value>Lejátszás: {0}</value>
   </data>
   <data name="Hover.Online.Explain.Checking" xml:space="preserve">
     <value>Kapcsolat ellenőrzése.</value>

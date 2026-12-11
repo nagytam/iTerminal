@@ -105,7 +105,9 @@ public class ToolTipHost : Control
         var children = control.Controls.AsSnapshot();
         for (var i = children.Count - 1; i >= 0; i--)
         {
-            if (children[i] is Control child && child.IsVisible && child.AbsoluteBoundRect.Contains(position))
+            // Every visible child is searched, not only those whose rectangle holds the pointer: a child can draw outside its
+            // parent's rectangle (the menu bar's right-hand indicators sit past the end of the bar's own width).
+            if (children[i] is Control child && child.IsVisible)
             {
                 var deeper = FindTarget(child, position);
                 if (deeper is not null)

@@ -13,7 +13,6 @@ public static class Settings
     public const string IsTimeIndicatorEnabled = nameof(IsTimeIndicatorEnabled);
     public const string IsBatteryIndicatorEnabled = nameof(IsBatteryIndicatorEnabled);
     public const string IsTaskIndicatorEnabled = nameof(IsTaskIndicatorEnabled);
-    public const string IsMusicIndicatorEnabled = nameof(IsMusicIndicatorEnabled);
     public const string IsAudioIndicatorEnabled = nameof(IsAudioIndicatorEnabled);
 
     /// <summary>Prefix of the start mode of each configurable background service: <c>BackgroundStart.&lt;service&gt;</c>, one of <c>Immediately</c>, <c>Delayed</c>, <c>OnDemand</c>.</summary>

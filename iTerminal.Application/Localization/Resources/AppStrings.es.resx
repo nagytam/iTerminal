@@ -7743,11 +7743,41 @@
   <data name="Hover.Audio.Output" xml:space="preserve">
     <value>Salida: {0}</value>
   </data>
+  <data name="Hover.Battery.Charge" xml:space="preserve">
+    <value>Carga: {0}</value>
+  </data>
+  <data name="Hover.Battery.Charging" xml:space="preserve">
+    <value>Cargando</value>
+  </data>
+  <data name="Hover.Battery.Discharging" xml:space="preserve">
+    <value>Con batería</value>
+  </data>
+  <data name="Hover.Battery.Full" xml:space="preserve">
+    <value>Totalmente cargada</value>
+  </data>
+  <data name="Hover.Battery.NotCharging" xml:space="preserve">
+    <value>No carga</value>
+  </data>
+  <data name="Hover.Battery.Unknown" xml:space="preserve">
+    <value>Aún no hay lectura.</value>
+  </data>
   <data name="Hover.Condition" xml:space="preserve">
     <value>Estado: {0}</value>
   </data>
   <data name="Hover.FromCache" xml:space="preserve">
     <value>Desde la caché.</value>
+  </data>
+  <data name="Hover.Keyboard.Layout" xml:space="preserve">
+    <value>Idioma de entrada: {0}</value>
+  </data>
+  <data name="Hover.Keyboard.Switch" xml:space="preserve">
+    <value>Haga clic para cambiar a la siguiente distribución.</value>
+  </data>
+  <data name="Hover.Music.Idle" xml:space="preserve">
+    <value>No se reproduce nada.</value>
+  </data>
+  <data name="Hover.Music.Playing" xml:space="preserve">
+    <value>Reproduciendo: {0}</value>
   </data>
   <data name="Hover.Online.Explain.Checking" xml:space="preserve">
     <value>Comprobando la conexión.</value>

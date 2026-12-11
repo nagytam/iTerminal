@@ -32,7 +32,6 @@ public class SettingsIndicatorsTabPage : TabPage
         AddSwitch(Settings.IsAudioIndicatorEnabled, "Field.EnableAudio", "Enable audio selector");
         AddSwitch(Settings.IsBatteryIndicatorEnabled, "Field.EnableBattery", "Enable battery");
         AddSwitch(Settings.IsTaskIndicatorEnabled, "Field.EnableTasks", "Enable task status");
-        AddSwitch(Settings.IsMusicIndicatorEnabled, "Field.EnableMusic", "Enable music indicator");
         AddSwitch(Settings.IsEthereumIndicatorEnabled, "Field.EnableEthereum", "Enable Ethereum quote", Settings.IsQuotesIndicatorEnabled);
         AddSwitch(Settings.IsBitcoinIndicatorEnabled, "Field.EnableBitcoin", "Enable Bitcoin quote", Settings.IsQuotesIndicatorEnabled);
         AddSwitch(Settings.IsWeatherIndicatorEnabled, "Field.EnableWeather", "Enable weather");

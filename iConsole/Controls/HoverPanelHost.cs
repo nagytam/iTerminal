@@ -81,8 +81,11 @@ public class HoverPanelHost : Control
             var found = pointer is { } at ? FindSource(root, at) : null;
             if (found != _candidate)
             {
+                // The pointer left the old source (no panel is open while a candidate is being searched) and came to rest on the new one.
+                _candidate?.RaiseHoverStop();
                 _candidate = found;
                 _candidateSinceMilliseconds = _timeProvider.MonotonicMilliseconds;
+                found?.RaiseHoverStart();
             }
         }
 
@@ -107,7 +110,9 @@ public class HoverPanelHost : Control
         var children = control.Controls.AsSnapshot();
         for (var i = children.Count - 1; i >= 0; i--)
         {
-            if (children[i] is Control child && child.IsVisible && child.AbsoluteBoundRect.Contains(position))
+            // Every visible child is searched, not only those whose rectangle holds the pointer: a child can draw outside its
+            // parent's rectangle (the menu bar's right-hand indicators sit past the end of the bar's own width).
+            if (children[i] is Control child && child.IsVisible)
             {
                 var deeper = FindSource(child, position);
                 if (deeper is not null)
@@ -149,6 +154,7 @@ public class HoverPanelHost : Control
     private void Close()
     {
         var panel = _panel;
+        var owner = _owner;
         _panel = null;
         _owner = null;
         _candidate = null;
@@ -156,5 +162,6 @@ public class HoverPanelHost : Control
         // The pointer may come back to the spot it left from: the next idle pass searches again rather than trust the old answer.
         _searchedAt = null;
         panel?.Close();
+        owner?.RaiseHoverStop();
     }
 }
