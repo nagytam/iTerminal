@@ -1,5 +1,6 @@
 using iConsole.Certificates;
 using iConsole.Csv;
+using iConsole.Dbf;
 using iConsole.Formats.Application;
 using iConsole.Har;
 using iConsole.Json;
@@ -24,7 +25,7 @@ public class FileFormatsRegistrationTest
 
         Type[] interfaces =
         [
-            typeof(ICertificateReader), typeof(ICsvDocumentParser), typeof(IHarDocumentParser), typeof(IJsonValidator),
+            typeof(ICertificateReader), typeof(ICsvDocumentParser), typeof(IDbfDocumentParser), typeof(IHarDocumentParser), typeof(IJsonValidator),
             typeof(IXmlDocumentParser), typeof(IXmlValidator), typeof(IXpsDocumentReader), typeof(IMarkdownParser),
         ];
         foreach (Type interfaceType in interfaces)

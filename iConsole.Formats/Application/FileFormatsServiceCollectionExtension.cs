@@ -1,6 +1,8 @@
 using iConsole.Certificates;
 using iConsole.Formats.Certificates;
 using iConsole.Csv;
+using iConsole.Dbf;
+using iConsole.Formats.Dbf;
 using iConsole.Formats.Csv;
 using iConsole.Executables;
 using iConsole.Formats.Executables;
@@ -43,6 +45,7 @@ public static class FileFormatsServiceCollectionExtension
         // The readers and parsers behind the viewers. They hold no state, so one instance serves every viewer.
         services.AddSingleton<ICertificateReader, CertificateReader>();
         services.AddSingleton<ICsvDocumentParser, CsvDocumentParser>();
+        services.AddSingleton<IDbfDocumentParser, DbfDocumentParser>();
         services.AddSingleton<IHarDocumentParser, HarDocumentParser>();
         services.AddSingleton<IJsonValidator, JsonValidator>();
         services.AddSingleton<IXmlDocumentParser, XmlDocumentParser>();
