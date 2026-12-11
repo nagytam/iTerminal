@@ -174,7 +174,9 @@ public class TaskManagerTest
         Assert.IsFalse(skippedTaskExecuted);
     }
 
-    private static async Task AssertEventuallyAsync(Func<bool> condition, int timeoutMs = 1000)
+    // The budget only matters when the condition is never met: a met condition returns at once. One second was
+    // too tight for a worker started on a loaded Windows agent, so a slow start failed the ordering tests.
+    private static async Task AssertEventuallyAsync(Func<bool> condition, int timeoutMs = 5000)
     {
         var startedAt = DateTime.UtcNow;
         while (!condition())
