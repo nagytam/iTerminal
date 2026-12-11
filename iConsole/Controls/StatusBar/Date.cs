@@ -1,9 +1,11 @@
-﻿using iConsole.Data;
+﻿using System.Globalization;
+using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 
 namespace iConsole.Controls.StatusBar;
 
-public sealed class Date : StatusBarItem, IDisposable
+public sealed class Date : StatusBarItem, IDisposable, IHoverPanelSource
 {
     // Increase interval to reduce cross-thread UI updates during tests and heavy IO operations.
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
@@ -44,6 +46,18 @@ public sealed class Date : StatusBarItem, IDisposable
         {
             // Deliberately ignored: the failure leaves nothing to undo, so the operation is best effort.
         }
+    }
+
+    /// <summary>The date in full, the time and the week of the year.</summary>
+    public Control CreateHoverPanel()
+    {
+        var now = _dateTimeProviderService.Now;
+        return new HoverInfoPanel(
+        [
+            now.ToString("D", CultureInfo.CurrentCulture),
+            now.ToString("T", CultureInfo.CurrentCulture),
+            string.Format(UiText.Get("Hover.Week", "Week {0}"), ISOWeek.GetWeekOfYear(now)),
+        ], ThemeService);
     }
 
     public override void OnIdle()

@@ -176,7 +176,22 @@ public class TerminalMenuBarTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task WhileMusicPlaysTheMusicWidgetIsShown()
+    public async Task TheVolumeWidgetIsShownWhileStopped()
+    {
+        // The microphone and the output device are chosen from the widget, so it is there whether or not anything plays.
+        var player = MusicPlayer(() => PlaybackState.Stopped);
+        var (bar, _, taskManager) = Create(width: 200, player: player.Object);
+        using var _ = taskManager;
+        await bar.OnInitializeAsync();
+
+        bar.OnInitializeLayout();
+
+        Assert.IsTrue(bar.IsVolumeIndicatorShownForTest);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheVolumeWidgetIsShownWhilePlayingToo()
     {
         var player = MusicPlayer(() => PlaybackState.Playing);
         var (bar, _, taskManager) = Create(width: 200, player: player.Object);
@@ -185,60 +200,37 @@ public class TerminalMenuBarTest
 
         bar.OnInitializeLayout();
 
-        Assert.IsTrue(bar.IsMusicIndicatorShownForTest);
+        Assert.IsTrue(bar.IsVolumeIndicatorShownForTest);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task WhileStoppedTheMusicWidgetIsHidden()
+    public void WithoutAPlayerTheVolumeWidgetIsHidden()
     {
-        var player = MusicPlayer(() => PlaybackState.Stopped);
-        var (bar, _, taskManager) = Create(width: 200, player: player.Object);
+        var (bar, _, taskManager) = Create(width: 200, player: null);
         using var _ = taskManager;
-        await bar.OnInitializeAsync();
 
         bar.OnInitializeLayout();
 
-        Assert.IsFalse(bar.IsMusicIndicatorShownForTest);
+        Assert.IsFalse(bar.IsVolumeIndicatorShownForTest);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task StartingAndStoppingPlaybackLaysTheBarOutAgain()
+    public void TheVolumeWidgetTakesRoomFromTheQuotesFirst()
     {
-        var state = PlaybackState.Stopped;
-        var player = MusicPlayer(() => state);
-        var (bar, _, taskManager) = Create(width: 200, player: player.Object);
-        using var _ = taskManager;
-        await bar.OnInitializeAsync();
-        bar.OnInitializeLayout();
-        Assert.IsFalse(bar.IsMusicIndicatorShownForTest);
-
-        state = PlaybackState.Playing;
-        bar.OnIdle();
-        Assert.IsTrue(bar.IsMusicIndicatorShownForTest, "the idle pass sees playback start and lays the bar out");
-
-        state = PlaybackState.Stopped;
-        bar.OnIdle();
-        Assert.IsFalse(bar.IsMusicIndicatorShownForTest, "and sees it stop");
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void WhilePlayingTheWidgetTakesRoomFromTheQuotesFirst()
-    {
-        // The narrowest bar that shows the quotes while stopped: music needs its room from them. Showing the quotes gets
-        // only more likely as the bar widens, so a binary search finds that width in a few bars instead of a linear scan of up to 220.
+        // The narrowest bar that shows the quotes without a player. Showing the quotes gets only more likely as the bar
+        // widens, so a binary search finds that width in a few bars instead of a linear scan of up to 220.
         bool ShowsQuotes(int candidate)
         {
-            var (bar, _, taskManager) = Create(candidate, player: MusicPlayer(() => PlaybackState.Stopped).Object);
+            var (bar, _, taskManager) = Create(candidate);
             using var _ = taskManager;
             bar.OnInitializeLayout();
             return Shown<QuoteMenuBarIndicator>(bar);
         }
 
         const int widest = 260;
-        Assert.IsTrue(ShowsQuotes(widest), "some bar width shows the quotes while stopped");
+        Assert.IsTrue(ShowsQuotes(widest), "some bar width shows the quotes without a player");
         int low = 40, high = widest;
         while (low < high)
         {
@@ -254,10 +246,10 @@ public class TerminalMenuBarTest
         }
         int width = low;
 
-        var (playing, _, playingTasks) = Create(width, player: MusicPlayer(() => PlaybackState.Playing).Object);
-        using var __ = playingTasks;
-        playing.OnInitializeLayout();
+        var (withVolume, _, volumeTasks) = Create(width, player: MusicPlayer(() => PlaybackState.Stopped).Object);
+        using var __ = volumeTasks;
+        withVolume.OnInitializeLayout();
 
-        Assert.IsFalse(Shown<QuoteMenuBarIndicator>(playing), "the quotes give way to the music widget");
+        Assert.IsFalse(Shown<QuoteMenuBarIndicator>(withVolume), "the quotes give way to the volume widget");
     }
 }

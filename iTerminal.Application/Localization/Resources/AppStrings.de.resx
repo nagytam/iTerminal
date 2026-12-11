@@ -7770,6 +7770,51 @@
     <value>Enter:senden  Auf/Ab:frühere Fragen  Esc:abbrechen  Alt-F1:Sprache  Ctrl-F2:Modell  Ctrl-B:nächste Leiste  Ctrl-Shift-F:wechseln</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="Hover.Condition" xml:space="preserve">
+    <value>Wetter: {0}</value>
+  </data>
+  <data name="Hover.FromCache" xml:space="preserve">
+    <value>Aus dem Zwischenspeicher.</value>
+  </data>
+  <data name="Hover.Online.Explain.Checking" xml:space="preserve">
+    <value>Verbindung wird geprüft.</value>
+  </data>
+  <data name="Hover.Online.Explain.Offline" xml:space="preserve">
+    <value>Es wurde keine Internetverbindung gefunden.</value>
+  </data>
+  <data name="Hover.Online.Explain.Online" xml:space="preserve">
+    <value>Das Internet ist erreichbar.</value>
+  </data>
+  <data name="Hover.Online.Header" xml:space="preserve">
+    <value>Internetverbindung</value>
+  </data>
+  <data name="Hover.Place" xml:space="preserve">
+    <value>Ort: {0}</value>
+  </data>
+  <data name="Hover.Quote.Change" xml:space="preserve">
+    <value>Änderung: {0}</value>
+  </data>
+  <data name="Hover.Quote.Last" xml:space="preserve">
+    <value>Letzter Kurs: {0}</value>
+  </data>
+  <data name="Hover.Tasks.Header" xml:space="preserve">
+    <value>Laufende Aufgaben</value>
+  </data>
+  <data name="Hover.Tasks.None" xml:space="preserve">
+    <value>Keine Aufgabe läuft.</value>
+  </data>
+  <data name="Hover.Temperature" xml:space="preserve">
+    <value>Temperatur: {0} °C</value>
+  </data>
+  <data name="Hover.Unavailable" xml:space="preserve">
+    <value>Noch nicht verfügbar.</value>
+  </data>
+  <data name="Hover.Updated" xml:space="preserve">
+    <value>Aktualisiert: {0}</value>
+  </data>
+  <data name="Hover.Week" xml:space="preserve">
+    <value>KW {0}</value>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Verbundene Geräte</value>
   </data>
@@ -13299,6 +13344,24 @@
   </data>
   <data name="Voice.Transcribing" xml:space="preserve">
     <value>Erkennung läuft…</value>
+  </data>
+  <data name="Volume.Microphone" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="Volume.Muted" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="Volume.NoAudio" xml:space="preserve">
+    <value>Kein Audio</value>
+  </data>
+  <data name="Volume.OutputDevice" xml:space="preserve">
+    <value>Ausgabegerät</value>
+  </data>
+  <data name="Volume.Short" xml:space="preserve">
+    <value>Lautst. {0}%</value>
+  </data>
+  <data name="Volume.SystemDefault" xml:space="preserve">
+    <value>Systemstandard</value>
   </data>
   <data name="Watch.AddAlarm" xml:space="preserve">
     <value>Wecker hinzufügen</value>

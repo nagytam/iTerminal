@@ -20,12 +20,35 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
 
     private readonly PcmBuffer _buffer = new();
     private readonly Lock _gate = new();
+    private readonly string? _deviceName;
     private IntPtr _handle;
     private IntPtr[] _headers = [];
     private IntPtr[] _data = [];
     private AutoResetEvent? _signal;
     private Thread? _reader;
     private volatile bool _running;
+
+    /// <param name="deviceName">The microphone the user chose, by name. Missing or no longer plugged in, the system default records.</param>
+    public WinMmMicrophoneCapture(string? deviceName = null)
+    {
+        _deviceName = deviceName;
+    }
+
+    /// <summary>The recording devices, numbered as waveIn numbers them.</summary>
+    internal static IReadOnlyList<MicrophoneDevice> Devices()
+    {
+        int count = waveInGetNumDevs();
+        List<MicrophoneDevice> devices = [];
+        for (int index = 0; index < count; index++)
+        {
+            if (waveInGetDevCapsW((UIntPtr)index, out WaveInCaps caps, Marshal.SizeOf<WaveInCaps>()) == 0)
+            {
+                devices.Add(new MicrophoneDevice(index, caps.Name.TrimEnd('\0')));
+            }
+        }
+
+        return devices;
+    }
 
     public void Start()
     {
@@ -35,6 +58,9 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
             {
                 throw new SpeechException(UiText.Get("Voice.NoMicrophone", "No microphone was found."));
             }
+
+            // The chosen microphone when it is still there; otherwise the system default, as before the choice existed.
+            int deviceIndex = MicrophoneDevices.IndexOf(_deviceName, Devices()) ?? WaveMapper;
 
             _signal = new AutoResetEvent(false);
             var format = new WaveFormatEx
@@ -49,7 +75,7 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
             };
 
             #pragma warning disable S3869 // The Win32 API requires the raw handle; the wait handle stays alive for the call.
-            int result = waveInOpen(out _handle, WaveMapper, ref format, _signal.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, CallbackEvent);
+            int result = waveInOpen(out _handle, deviceIndex, ref format, _signal.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, CallbackEvent);
             #pragma warning restore S3869
             if (result != 0)
             {
@@ -221,6 +247,20 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
         public short Size;
     }
 
+    /// <summary>WAVEINCAPSW: the device's name and capabilities, as waveInGetDevCapsW fills them in.</summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal struct WaveInCaps
+    {
+        public ushort ManufacturerId;
+        public ushort ProductId;
+        public uint DriverVersion;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string Name;
+        public uint Formats;
+        public ushort Channels;
+        public ushort Reserved;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct WaveHeader
     {
@@ -236,6 +276,9 @@ internal sealed class WinMmMicrophoneCapture : IMicrophoneCapture
 
     [DllImport("winmm.dll")]
     private static extern int waveInGetNumDevs();
+
+    [DllImport("winmm.dll", CharSet = CharSet.Unicode, EntryPoint = "waveInGetDevCapsW")]
+    private static extern int waveInGetDevCapsW(UIntPtr deviceId, out WaveInCaps caps, int size);
 
     [DllImport("winmm.dll")]
     private static extern int waveInOpen(out IntPtr handle, int deviceId, ref WaveFormatEx format, IntPtr callback, IntPtr instance, int flags);

@@ -752,7 +752,11 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IRuntimeDependency>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
         services.AddSingleton<IWhisperModelLocator>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
         services.AddSingleton<iConsole.Media.Speech.ISpeechRecognizer, iConsole.Media.Speech.WhisperRecognizer>();
-        services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory>(_ => new iConsole.Media.Speech.MicrophoneCaptureFactory(GitRuntimeDependency.FindOnPath));
+        // The microphone the user chose (Volume widget, hover panel) is read on each recording, so a change applies to the next one.
+        services.AddSingleton<iTerminal.Application.Services.Voice.IMicrophoneDeviceService, iTerminal.Infrastructure.Services.Voice.MicrophoneDeviceService>();
+        services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory>(sp => new iConsole.Media.Speech.MicrophoneCaptureFactory(
+            GitRuntimeDependency.FindOnPath,
+            () => sp.GetRequiredService<iTerminal.Application.Services.Voice.IMicrophoneDeviceService>().SelectedName));
         services.AddSingleton<iTerminal.Application.Speech.ISpeechToTextService, iTerminal.Infrastructure.Speech.SpeechToTextService>();
 
         services.AddSingleton<IRuntimeDependencyService, RuntimeDependencyService>();

@@ -15,6 +15,7 @@ using iTerminal.Domain.Model;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Music;
+using iTerminal.Application.Services.Voice;
 using iTerminal.Application.Services.Remote;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
@@ -29,11 +30,7 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
     private iConsole.Controls.StatusBar.StatusBar _statusBarTopRight { get; set; }
     private iConsole.Controls.StatusBar.TaskStatus _taskStatus { get; set; }
     private OnlineIndicator _online { get; set; }
-    private MusicIndicator? _music { get; set; }
-    private IMusicPlayerService? _musicPlayer { get; set; }
-
-    /// <summary>Whether music or radio was playing at the last layout or idle pass; a change lays the bar out again.</summary>
-    private bool _isMusicPlaying;
+    private VolumeIndicator? _volume { get; set; }
 
     private bool _isOnlineIndicatorEnabled = true;
     private readonly ILocalizer? _localizer;
@@ -169,6 +166,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         iConsole.Viewers.FileEditorRegistry? fileEditors = null,
         InternetConnectivityService? connectivityService = null,
         IMusicPlayerService? musicPlayerService = null,
+        IAudioDeviceService? audioDeviceService = null,
+        IMicrophoneDeviceService? microphoneDeviceService = null,
         iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog? fileTransferDialog = null,
         IEnumerable<IMenuBarIndicator>? indicators = null,
         iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog? voiceRecorderDialog = null,
@@ -356,10 +355,9 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
 
         if (musicPlayerService is not null)
         {
-            _musicPlayer = musicPlayerService;
-            // Hidden until playback starts: the bar shows it from layout, not on its own.
-            _music = new MusicIndicator(musicPlayerService, taskManager, themeService) { IsVisible = false };
-            AddControl(_music);
+            // Hidden until layout places it: the bar shows it from layout, not on its own.
+            _volume = new VolumeIndicator(musicPlayerService, audioDeviceService, microphoneDeviceService, taskManager, themeService) { IsVisible = false };
+            AddControl(_volume);
         }
     }
 
@@ -408,32 +406,11 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             LocalizeMenus();
         }
 
-        // The widget and the budget depend on whether anything plays, so a change re-lays the bar out at once.
-        bool musicChanged = IsMusicPlayingChanged();
-
-        if (ReadIndicatorSettings() || languageChanged || musicChanged)
+        if (ReadIndicatorSettings() || languageChanged)
         {
             OnInitializeLayout();
             GetRootControl()?.Refresh();
         }
-    }
-
-    /// <summary>True when playback started or stopped since the last call. The player has no event the bar can use from its pump thread, so this polls on the UI thread.</summary>
-    private bool IsMusicPlayingChanged()
-    {
-        if (_musicPlayer is null)
-        {
-            return false;
-        }
-
-        bool isPlaying = _musicPlayer.State != PlaybackState.Stopped;
-        if (isPlaying == _isMusicPlaying)
-        {
-            return false;
-        }
-
-        _isMusicPlaying = isPlaying;
-        return true;
     }
 
     /// <summary>Shows every menu and entry in the localizer's language; the menu titles change width, so the bar lays out again.</summary>
@@ -452,7 +429,7 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
 
     internal IReadOnlyList<IMenuBarIndicator> IndicatorsForTest => _indicators;
     internal bool IsOnlineIndicatorShownForTest => _online.IsVisible;
-    internal bool IsMusicIndicatorShownForTest => _music?.IsVisible ?? false;
+    internal bool IsVolumeIndicatorShownForTest => _volume?.IsVisible ?? false;
 
     public override void OnInitializeLayout()
     {
@@ -499,22 +476,17 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             _taskStatus.IsVisible = false;
         }
 
-        // Placed before Quotes and Weather, so when the bar is short those two give way first. Reserved only
-        // while something plays: a Stopped player leaves its room to the quotes and weather.
-        if (_music is not null)
+        // Placed before Quotes and Weather, so when the bar is short those two give way first. The volume widget is there
+        // whenever there is a player, so its level and the microphone are one click or one rest away even when nothing plays.
+        if (_volume is not null)
         {
-            if (_musicPlayer is not null)
+            if (remainingForOptionalIndicators >= VolumeIndicator.Width)
             {
-                _isMusicPlaying = _musicPlayer.State != PlaybackState.Stopped;
-            }
-
-            if (_isMusicPlaying && remainingForOptionalIndicators >= MusicIndicator.Width)
-            {
-                PlaceIndicator(_music, MusicIndicator.Width);
+                PlaceIndicator(_volume, VolumeIndicator.Width);
             }
             else
             {
-                _music.IsVisible = false;
+                _volume.IsVisible = false;
             }
         }
 

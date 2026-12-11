@@ -6,13 +6,14 @@ namespace iConsole.Media.Speech;
 /// The recorder of this system: waveIn on Windows, <c>parecord</c> (then <c>arecord</c>) on Linux, and the ffmpeg
 /// that is a runtime dependency anyway on macOS. Choosing finds programs on the PATH and opens nothing.
 /// </summary>
-public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath) : IMicrophoneCaptureFactory
+/// <param name="selectedDevice">Read on each recording: the name of the microphone the user chose, or null for the system default.</param>
+public sealed class MicrophoneCaptureFactory(Func<string, string?> findOnPath, Func<string?>? selectedDevice = null) : IMicrophoneCaptureFactory
 {
     public IMicrophoneCapture Create()
     {
         if (OperatingSystem.IsWindows())
         {
-            return new WinMmMicrophoneCapture();
+            return new WinMmMicrophoneCapture(selectedDevice?.Invoke());
         }
 
         List<RecorderCommand> commands = OperatingSystem.IsMacOS() ? MacRecorders() : LinuxCommands(findOnPath);

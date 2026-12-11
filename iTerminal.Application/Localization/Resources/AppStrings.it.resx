@@ -7706,6 +7706,51 @@
     <value>Invio:invia  Su/Giù:domande precedenti  Esc:annulla  Alt-F1:voce  Ctrl-F2:modello  Ctrl-B:barra successiva  Ctrl-Shift-F:cambia</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="Hover.Condition" xml:space="preserve">
+    <value>Condizioni: {0}</value>
+  </data>
+  <data name="Hover.FromCache" xml:space="preserve">
+    <value>Dalla cache.</value>
+  </data>
+  <data name="Hover.Online.Explain.Checking" xml:space="preserve">
+    <value>Verifica della connessione in corso.</value>
+  </data>
+  <data name="Hover.Online.Explain.Offline" xml:space="preserve">
+    <value>Nessuna connessione Internet trovata.</value>
+  </data>
+  <data name="Hover.Online.Explain.Online" xml:space="preserve">
+    <value>Internet è raggiungibile.</value>
+  </data>
+  <data name="Hover.Online.Header" xml:space="preserve">
+    <value>Connessione Internet</value>
+  </data>
+  <data name="Hover.Place" xml:space="preserve">
+    <value>Luogo: {0}</value>
+  </data>
+  <data name="Hover.Quote.Change" xml:space="preserve">
+    <value>Variazione: {0}</value>
+  </data>
+  <data name="Hover.Quote.Last" xml:space="preserve">
+    <value>Ultimo: {0}</value>
+  </data>
+  <data name="Hover.Tasks.Header" xml:space="preserve">
+    <value>Attività in corso</value>
+  </data>
+  <data name="Hover.Tasks.None" xml:space="preserve">
+    <value>Nessuna attività in corso.</value>
+  </data>
+  <data name="Hover.Temperature" xml:space="preserve">
+    <value>Temperatura: {0} °C</value>
+  </data>
+  <data name="Hover.Unavailable" xml:space="preserve">
+    <value>Non ancora disponibile.</value>
+  </data>
+  <data name="Hover.Updated" xml:space="preserve">
+    <value>Aggiornato: {0}</value>
+  </data>
+  <data name="Hover.Week" xml:space="preserve">
+    <value>Settimana {0}</value>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Dispositivi connessi</value>
   </data>
@@ -13235,6 +13280,24 @@
   </data>
   <data name="Voice.Transcribing" xml:space="preserve">
     <value>trascrizione…</value>
+  </data>
+  <data name="Volume.Microphone" xml:space="preserve">
+    <value>Microfono</value>
+  </data>
+  <data name="Volume.Muted" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Volume.NoAudio" xml:space="preserve">
+    <value>Nessun audio</value>
+  </data>
+  <data name="Volume.OutputDevice" xml:space="preserve">
+    <value>Uscita audio</value>
+  </data>
+  <data name="Volume.Short" xml:space="preserve">
+    <value>Vol {0}%</value>
+  </data>
+  <data name="Volume.SystemDefault" xml:space="preserve">
+    <value>Predefinito di sistema</value>
   </data>
   <data name="Watch.AddAlarm" xml:space="preserve">
     <value>Aggiungi una sveglia</value>

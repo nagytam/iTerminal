@@ -14,6 +14,15 @@ public interface IToolTipService
     /// <summary>Changes whenever the pointer moves, is dismissed, or is reported again, so a reader can tell that something happened.</summary>
     long Version { get; }
 
+    /// <summary>
+    /// Where the pointer was at the last mouse event of any kind, a click included. Unlike <see cref="PointerPosition"/> a click
+    /// does not clear it, so a hover panel the user clicks inside can tell that the pointer is still on it.
+    /// </summary>
+    Position? LastPosition { get; }
+
+    /// <summary>The input consumer reports every mouse event's position here, before it is dispatched.</summary>
+    void NoteLastPosition(Position position);
+
     /// <summary>The pointer moved with no button held.</summary>
     void ReportPointer(Position position);
 
