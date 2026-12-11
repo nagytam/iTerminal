@@ -19,6 +19,11 @@ public static class Settings
     /// <summary>Prefix of the start mode of each configurable background service: <c>BackgroundStart.&lt;service&gt;</c>, one of <c>Immediately</c>, <c>Delayed</c>, <c>OnDemand</c>.</summary>
     public const string BackgroundStartPrefix = "BackgroundStart.";
     public const string IsWeatherIndicatorEnabled = nameof(IsWeatherIndicatorEnabled);
+
+    /// <summary>
+    /// The keyboard input language shown in the menu bar. On by default; a click switches the focused window to the next installed layout.
+    /// </summary>
+    public const string IsKeyboardLayoutIndicatorEnabled = nameof(IsKeyboardLayoutIndicatorEnabled);
     public const string IsOnlineIndicatorEnabled = nameof(IsOnlineIndicatorEnabled);
     public const string NetworkConnectionProfiles = nameof(NetworkConnectionProfiles);
 

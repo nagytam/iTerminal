@@ -152,6 +152,9 @@ public static class WidgetsApplicationBuilderExtension
             "Bitcoin", Settings.IsBitcoinIndicatorEnabled, 11, 18,
             provider.GetRequiredService<OnlineQuoteService>(), provider.GetRequiredService<ISettingsService>(), provider.GetRequiredService<IThemeService>()));
         services.AddSingleton<IMenuBarIndicator, WeatherMenuBarIndicator>();
+        // The keyboard input language, shown by default (Windows only): a click switches to the next installed layout.
+        services.AddSingleton<iTerminal.Widgets.Services.KeyboardLayout.IKeyboardLayoutService, iTerminal.Widgets.Services.KeyboardLayout.KeyboardLayoutService>();
+        services.AddSingleton<IMenuBarIndicator, KeyboardLayoutMenuBarIndicator>();
 
         // The key map may bind this project's commands by name, so its assembly is scanned with Core's.
         services.AddSingleton<ICommandAssemblyContribution>(new WidgetsCommandAssembly(typeof(WidgetsApplicationBuilderExtension).Assembly));
