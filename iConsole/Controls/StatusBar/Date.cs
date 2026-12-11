@@ -8,9 +8,29 @@ public sealed class Date : StatusBarItem, IDisposable
     // Increase interval to reduce cross-thread UI updates during tests and heavy IO operations.
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>The format of the text when none is set: the date and the time, to the second.</summary>
+    public const string DefaultFormat = "yyyy-MM-dd HH:mm:ss";
+
     private readonly IDateTimeProviderService _dateTimeProviderService;
     private readonly Timer _timer;
     private volatile bool _isDisposed;
+    private string _format = DefaultFormat;
+
+    /// <summary>The custom date format of the text, such as <c>yyyy-MM-dd</c> for the date alone. Changing it redraws the text at once.</summary>
+    public string Format
+    {
+        get => _format;
+        set
+        {
+            if (_format == value)
+            {
+                return;
+            }
+
+            _format = value;
+            _ = UpdateText(_dateTimeProviderService.Now);
+        }
+    }
 
     public Date(IThemeService themeService, IDateTimeProviderService dateTimeProviderService)
         : base(themeService)
@@ -64,7 +84,7 @@ public sealed class Date : StatusBarItem, IDisposable
 
     private bool UpdateText(DateTime now)
     {
-        var text = $"{now:yyyy-MM-dd HH:mm:ss}";
+        var text = now.ToString(Format);
         if (text != Text)
         {
             Text = text;

@@ -1,4 +1,4 @@
-using iConsole.Controls;
+﻿using iConsole.Controls;
 using iConsole.Controls.Tabs;
 using iConsole.Data;
 using iConsole.Dialogs;
@@ -35,8 +35,8 @@ public class SettingsDialog : Dialog
         _tab.AddTabPage(tabPageGlobal);
         var tabPageNetwork = new SettingsNetworkTabPage(themeService);
         _tab.AddTabPage(tabPageNetwork);
-        var tabPageQuotes = new SettingsQuotesTabPage(settingsService, themeService);
-        _tab.AddTabPage(tabPageQuotes);
+        var tabPageIndicators = new SettingsIndicatorsTabPage(settingsService, themeService);
+        _tab.AddTabPage(tabPageIndicators);
         var tabPageMusic = new SettingsMusicTabPage(settingsService, beepService, dateTimeProviderService, themeService, musicPlayerService);
         _tab.AddTabPage(tabPageMusic);
         var tabPageDocuments = new SettingsDocumentsTabPage(settingsService, beepService, dateTimeProviderService, themeService);

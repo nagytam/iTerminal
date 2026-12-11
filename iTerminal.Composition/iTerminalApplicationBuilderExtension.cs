@@ -1,4 +1,4 @@
-using iTerminal.Application.Extensions;
+﻿using iTerminal.Application.Extensions;
 using iTerminal.Infrastructure.Logger;
 using iTerminal.Infrastructure.Hosting;
 using iTerminal.Application.Hosting;
@@ -514,6 +514,11 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IJob, FolderIndexJob>();
         services.AddSingleton<iTerminal.Application.Services.InternetConnectivityService>();
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.InternetConnectivityJob>();
+        // The menu bar's battery and audio widgets: each job keeps a stored state the bar reads on its idle pass.
+        services.AddSingleton<iTerminal.Application.Services.Battery.BatteryStatusService>();
+        services.AddSingleton<IJob, iTerminal.Presentation.Jobs.BatteryJob>();
+        services.AddSingleton<iTerminal.Application.Services.Music.AudioMenuState>();
+        services.AddSingleton<IJob, iTerminal.Presentation.Jobs.AudioDeviceJob>();
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.ToDoReminderJob>();
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.CalendarIdentityJob>();
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.WatchAlarmJob>();
