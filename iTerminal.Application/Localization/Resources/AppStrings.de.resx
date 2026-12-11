@@ -7794,6 +7794,10 @@
     <value>Enter:senden  Auf/Ab:frühere Fragen  Esc:abbrechen  Alt-F1:Sprache  Ctrl-F2:Modell  Ctrl-B:nächste Leiste  Ctrl-Shift-F:wechseln</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="HotKey.Hints.Dialog" xml:space="preserve">
+    <value>Esc:schließen  Tab:nächstes Feld  Umschalt-Tab:vorheriges Feld</value>
+    <comment>Shown on the hot key bar when a dialog has the focus, after the dialog title.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Verbundene Geräte</value>
   </data>

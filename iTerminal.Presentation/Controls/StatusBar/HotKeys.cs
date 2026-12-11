@@ -551,6 +551,23 @@ public class HotKeys : StatusBarItem
         return _localizer is not null && _localizer.TryGet(key, out string translated) ? translated : english;
     }
 
+    /// <summary>The dialog's title in brackets, the way the area names are shown.</summary>
+    private static string DialogTitle(iConsole.Dialogs.Dialog dialog) => "[" + dialog.Title + "]";
+
+    /// <summary>
+    /// The keys every dialog answers (Esc closes it, Tab moves between its controls), then the dialog's own keys from
+    /// <see cref="iConsole.Controls.Control.GetKeyHints"/>, the same list the F1 help shows. The row is cut from the right, so the
+    /// common keys come first.
+    /// </summary>
+    private string DialogHints(iConsole.Dialogs.Dialog dialog)
+    {
+        var common = _localizer is not null && _localizer.TryGet("HotKey.Hints.Dialog", out string translated)
+            ? translated
+            : "Esc:close  Tab:next field  Shift-Tab:previous field";
+        var own = dialog.GetKeyHints().Distinct().Select(hint => hint.Key + ":" + hint.Description);
+        return string.Join("  ", [common, .. own]);
+    }
+
     /// <summary>The English title each button was built with, "F5-Copy": what a missing translation falls back to.</summary>
     private readonly Dictionary<Button, string> _sourceTitles = [];
 
@@ -611,11 +628,17 @@ public class HotKeys : StatusBarItem
 
         // With the AI chat, a shell or the terminal panel focused, the bar names that area first, and hides the file-panel buttons.
         var focusKind = FilePanelFocus.NonPanelFocusKind(this);
+        // An open dialog that has the focus names itself and offers its own keys in the same place. The file-panel buttons
+        // stay: a file command still acts on the last panel while a dialog is up, so their keys work and must be shown.
+        var focusedDialog = focusKind is null ? FilePanelFocus.FocusedDialog(this) : null;
+        var hasLabel = focusKind is not null || focusedDialog is not null;
         uint indicatorWidth = 0;
-        if (focusKind is not null)
+        if (hasLabel)
         {
             // The name, then the keys of that area, cut to the room the row has so the date button stays on the right.
-            var full = FocusKindTitle(focusKind) + "  " + FocusKindHints(focusKind);
+            var full = focusKind is not null
+                ? FocusKindTitle(focusKind) + "  " + FocusKindHints(focusKind)
+                : DialogTitle(focusedDialog!) + "  " + DialogHints(focusedDialog!);
             var title = budget == uint.MaxValue || full.Length <= budget ? full : full[..(int)budget];
             indicatorWidth = (uint)title.Length;
             budget = budget > indicatorWidth ? budget - indicatorWidth : 0;
@@ -632,9 +655,9 @@ public class HotKeys : StatusBarItem
                 _focusKindLabel.Position = new Position(0, 0);
             }
         }
-        if (_focusKindLabel.IsVisible != (focusKind is not null))
+        if (_focusKindLabel.IsVisible != hasLabel)
         {
-            _focusKindLabel.IsVisible = focusKind is not null;
+            _focusKindLabel.IsVisible = hasLabel;
         }
 
         // Each button's visibility is decided first and set once. Setting it twice per layout —

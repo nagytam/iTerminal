@@ -7730,6 +7730,10 @@
     <value>Enter:küldés  Fel/Le:korábbi kérdések  Esc:megszakítás  Alt-F1:hang  Ctrl-F2:modell  Ctrl-B:következő sáv  Ctrl-Shift-F:váltás</value>
     <comment>Shown on the hot key bar when the AI chat has the focus, after the area name.</comment>
   </data>
+  <data name="HotKey.Hints.Dialog" xml:space="preserve">
+    <value>Esc:bezárás  Tab:következő mező  Shift-Tab:előző mező</value>
+    <comment>Shown on the hot key bar when a dialog has the focus, after the dialog title.</comment>
+  </data>
   <data name="IPhone.Connected" xml:space="preserve">
     <value>Csatlakoztatott eszközök</value>
   </data>

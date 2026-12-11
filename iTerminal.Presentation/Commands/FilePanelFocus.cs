@@ -39,6 +39,28 @@ public static class FilePanelFocus
     }
 
     /// <summary>
+    /// The dialog that holds the focus, the innermost one when dialogs are nested; null when none does. The hot key
+    /// bar uses it to name the dialog and offer its keys while it is open.
+    /// </summary>
+    public static iConsole.Dialogs.Dialog? FocusedDialog(IControl? from)
+    {
+        if (from is null)
+        {
+            return null;
+        }
+
+        var control = from.GetRootControl().GetFocusedControl();
+        for (; control is not null; control = control.Parent)
+        {
+            if (control is iConsole.Dialogs.Dialog dialog)
+            {
+                return dialog;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
     /// The kind of area that has the focus when it is not a file panel: the AI chat, the embedded shell or the terminal
     /// panel. Null when a file panel, a menu or a dialog has the focus.
     /// </summary>
