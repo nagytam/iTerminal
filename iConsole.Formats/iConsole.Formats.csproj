@@ -24,7 +24,7 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageReference Include="Svg.Skia" Version="5.2.5" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
-    <PackageReference Include="Tomlyn" Version="2.11.1" />
+    <PackageReference Include="Tomlyn" Version="2.11.2" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
     <!-- The HDF5 viewer (F3): PureHDF is fully managed. -->
     <PackageReference Include="PureHDF" Version="2.2.0" />
