@@ -118,12 +118,15 @@ public class NetworkBrowserDialogTest
         var completion = dialog.ShareTextBoxForTest.AutoCompletion!.CompletionModel;
 
         completion.UpdateMatchingValues("pu");
+        await WaitForMatchesAsync(() => completion.MatchingValues, "Public");
         CollectionAssert.AreEqual(new[] { "Public" }, completion.MatchingValues.ToList());
 
         completion.UpdateMatchingValues("se");
+        await WaitForMatchesAsync(() => completion.MatchingValues, "Users");
         CollectionAssert.AreEqual(new[] { "Users" }, completion.MatchingValues.ToList());
 
         completion.UpdateMatchingValues(string.Empty);
+        await WaitForMatchesAsync(() => completion.MatchingValues, "Public", "Users");
         CollectionAssert.AreEqual(new[] { "Public", "Users" }, completion.MatchingValues.OrderBy(v => v).ToList());
 
         // The same host and credentials are listed once, however many keystrokes ask.
@@ -144,6 +147,7 @@ public class NetworkBrowserDialogTest
         var completion = dialog.ShareTextBoxForTest.AutoCompletion!.CompletionModel;
         completion.UpdateMatchingValues("d");
 
+        await WaitForMatchesAsync(() => completion.MatchingValues, "Docs");
         CollectionAssert.AreEqual(new[] { "Docs" }, completion.MatchingValues.ToList());
         discovery.Verify(s => s.ListSharesWithLoginAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -228,6 +232,14 @@ public class NetworkBrowserDialogTest
     /// <summary>Polls (rather than a fixed delay) until <paramref name="condition"/> is true, so
     /// tests that synchronize with a background <c>Task.Run</c> stay reliable under heavy
     /// parallel test-run load instead of racing a fixed <c>Task.Delay</c>.</summary>
+    /// <summary>
+    /// Waits for the share box's matches to settle on <paramref name="expected"/> (order ignored). A completion that a
+    /// newer update overtook publishes its matches later, on the background task, so an assertion made straight
+    /// after the call can read an empty list.
+    /// </summary>
+    private static Task WaitForMatchesAsync(Func<IEnumerable<string>> matches, params string[] expected) =>
+        WaitUntilAsync(() => matches().OrderBy(v => v, StringComparer.Ordinal).SequenceEqual(expected.OrderBy(v => v, StringComparer.Ordinal)));
+
     private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)
     {
         var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
