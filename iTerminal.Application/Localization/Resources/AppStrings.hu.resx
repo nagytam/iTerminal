@@ -5068,6 +5068,12 @@
   <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
     <value>Válasszon meghajtót az újraolvasáshoz.</value>
   </data>
+  <data name="Disk.Status.ConfirmEject" xml:space="preserve">
+    <value>Kiadja ezt: {0}?  y:igen  n:nem</value>
+  </data>
+  <data name="Disk.Status.ConfirmEjectInUse" xml:space="preserve">
+    <value>{0} egy panelben meg van nyitva. Kiadja?  y:igen  n:nem</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>A felhőmeghajtóban nincs kiadható adathordozó.</value>
   </data>
@@ -5167,11 +5173,23 @@
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Memóriameghajtó (ebben a programban él, és az adatbázisába mentődik)</value>
   </data>
+  <data name="DiskMgr.NoDrives" xml:space="preserve">
+    <value>Nincs meghajtó.</value>
+  </data>
   <data name="DiskMgr.NoLabel" xml:space="preserve">
     <value>(nincs címke)</value>
   </data>
+  <data name="DiskMgr.NoMatch" xml:space="preserve">
+    <value>Egy meghajtó sem felel meg a szűrőnek.</value>
+  </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Nem kész (nincs adathordozó, vagy zárolt)</value>
+  </data>
+  <data name="DiskMgr.Reading" xml:space="preserve">
+    <value>Meghajtók olvasása…</value>
+  </data>
+  <data name="DiskMgr.ReadingDetails" xml:space="preserve">
+    <value>Olvasás...</value>
   </data>
   <data name="DiskMgr.Shown" xml:space="preserve">
     <value>{0} / {1} meghajtó, {2}</value>
@@ -5187,6 +5205,9 @@
   </data>
   <data name="DiskMgr.Used" xml:space="preserve">
     <value>Foglalt</value>
+  </data>
+  <data name="DiskMgr.Working" xml:space="preserve">
+    <value>Dolgozom...</value>
   </data>
   <data name="DiskUsage.ByName" xml:space="preserve">
     <value>NÉV SZERINT</value>
@@ -7506,6 +7527,9 @@
   <data name="Hint.ConfirmDelete" xml:space="preserve">
     <value>y töröl  bármely más billentyű mégse</value>
   </data>
+  <data name="Hint.MoveItem" xml:space="preserve">
+    <value>A kurzor alatti elem mozgatása</value>
+  </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Enter:alkalmaz</value>
   </data>
@@ -9232,6 +9256,27 @@
   </data>
   <data name="Net.ShareRequired" xml:space="preserve">
     <value>Meg kell adni a megosztás nevét.</value>
+  </data>
+  <data name="NetStatus.Dormant" xml:space="preserve">
+    <value>Nyugalmi</value>
+  </data>
+  <data name="NetStatus.Down" xml:space="preserve">
+    <value>Lent</value>
+  </data>
+  <data name="NetStatus.LowerLayerDown" xml:space="preserve">
+    <value>Alsóbb réteg lent</value>
+  </data>
+  <data name="NetStatus.NotPresent" xml:space="preserve">
+    <value>Nincs jelen</value>
+  </data>
+  <data name="NetStatus.Testing" xml:space="preserve">
+    <value>Vizsgálat</value>
+  </data>
+  <data name="NetStatus.Unknown" xml:space="preserve">
+    <value>Ismeretlen</value>
+  </data>
+  <data name="NetStatus.Up" xml:space="preserve">
+    <value>Fent</value>
   </data>
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Leírás</value>
@@ -11681,6 +11726,12 @@
   </data>
   <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
     <value>Grafikus terhelés</value>
+  </data>
+  <data name="SysInfo.Value.False" xml:space="preserve">
+    <value>Nem</value>
+  </data>
+  <data name="SysInfo.Value.True" xml:space="preserve">
+    <value>Igen</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>A leírás elmentve.</value>

@@ -64,6 +64,13 @@ public class ListBox<T> : Control
     public bool ScrollsHorizontally { get; set; }
 
     /// <summary>
+    /// Whether Ctrl+Up and Ctrl+Down move the item under the cursor one row up or down, and the cursor follows it. The order is
+    /// kept in the model's <see cref="IListBoxModel{T}.Items"/>, so the new order survives a refresh. Off by default: a list
+    /// whose order is not the user's to change keeps Ctrl+Up and Ctrl+Down for the dialog.
+    /// </summary>
+    public bool Reorderable { get; set; }
+
+    /// <summary>
     /// Drawn on the first row, in the disabled colours, while the list has no items — so an empty
     /// list says so instead of looking like a panel that has not finished loading. Empty by default.
     /// </summary>
@@ -172,6 +179,36 @@ public class ListBox<T> : Control
         {
             yield return ("Letters", UiText.Get("Hint.JumpToLetter", "Jump to the next item that starts with them"));
         }
+        if (Reorderable)
+        {
+            yield return ("Ctrl+Up/Down", UiText.Get("Hint.MoveItem", "Move the item under the cursor"));
+        }
+    }
+
+    /// <summary>
+    /// Moves the item under the cursor one row <paramref name="step"/> (-1 up, 1 down) and keeps the cursor on it. At the first
+    /// or the last row nothing moves. The moved item swaps with the row beside it in the model's order.
+    /// </summary>
+    public bool MoveCursorItem(int step)
+    {
+        var cursor = (int)ScrollableModel.CursorPosition.Y;
+        var target = cursor + step;
+        var rows = ListModel.ListItems;
+        if (!Reorderable || !IsEnabled || cursor < 0 || cursor >= rows.Count || target < 0 || target >= rows.Count)
+        {
+            return false;
+        }
+
+        if (!ListModel.MoveItemPast(rows[cursor].Item, rows[target].Item))
+        {
+            return false;
+        }
+
+        UpdateModel();
+        ScrollableModel.CursorPosition.Y = target;
+        ScrollableModel.ScrollToVisibleVertical();
+        StateHasChanged();
+        return true;
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -183,6 +220,14 @@ public class ListBox<T> : Control
             var step = keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -HorizontalStep : HorizontalStep;
             ScrollableModel.ScrollPosition.X = Math.Clamp(ScrollableModel.ScrollPosition.X + step, 0, MaxHorizontalOffset());
             StateHasChanged();
+            return true;
+        }
+
+        if (!isHandled && Reorderable && IsFocused && IsEnabled && keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift
+            && keyEvent.ConsoleKey is ConsoleKey.UpArrow or ConsoleKey.DownArrow)
+        {
+            // Ctrl+Up and Ctrl+Down take the key whether or not the item could move, so the dialog never sees it.
+            MoveCursorItem(keyEvent.ConsoleKey == ConsoleKey.DownArrow ? 1 : -1);
             return true;
         }
 

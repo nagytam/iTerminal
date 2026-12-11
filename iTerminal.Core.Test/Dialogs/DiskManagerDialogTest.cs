@@ -6,6 +6,7 @@ using iConsole.Data;
 using iConsole.Tasks;
 using iTerminal.Core.Data;
 using iTerminal.Core.Dialogs;
+using System.Linq;
 using iTerminal.Core.Model;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
@@ -298,5 +299,91 @@ public class DiskManagerDialogTest
         StringAssert.Contains(dialog.Status, "not set up");
         content.Verify(c => c.SetUrlAsync(Moq.It.IsAny<Url>()), Moq.Times.Never);
         Assert.IsTrue(root.Controls.AsSnapshot().Contains(dialog));
+    }
+
+    private static Moq.Mock<iTerminal.Application.Services.Drives.IDriveActionsService> EjectingDrives()
+    {
+        var drives = new Moq.Mock<iTerminal.Application.Services.Drives.IDriveActionsService>();
+        drives.Setup(d => d.EjectAsync(Moq.It.IsAny<string>(), Moq.It.IsAny<CancellationToken>()))
+            .Returns(Task.FromResult(new iTerminal.Application.Services.Drives.DriveActionResult(true, "Ejected")));
+        return drives;
+    }
+
+    private static int EjectCalls(Moq.Mock<iTerminal.Application.Services.Drives.IDriveActionsService> drives) =>
+        drives.Invocations.Count(i => i.Method.Name == nameof(iTerminal.Application.Services.Drives.IDriveActionsService.EjectAsync));
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EjectOfAFixedDrive_AsksFirst_AndOnlyYEjects()
+    {
+        using var taskManager = new TaskManager();
+        var root = Path.GetPathRoot(Path.GetTempPath())!;
+        var info = new System.IO.DriveInfo(root);
+        if (info.DriveType == System.IO.DriveType.Removable)
+        {
+            Assert.Inconclusive("the temporary folder is on a removable drive, which ejects without a question");
+        }
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = root, Url = new Url(root), DriveInfo = info });
+        var drives = EjectingDrives();
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), drives.Object);
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.E, 'E'));
+        dialog.OnIdle();
+
+        StringAssert.Contains(dialog.Status, "y:yes");
+        Assert.AreEqual(0, EjectCalls(drives), "a fixed drive must not be ejected before y");
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Y, 'y'));
+        await WaitUntilAsync(() => EjectCalls(drives) == 1, "the eject to run after y");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AnEjectQuestion_IsAnsweredNoByN_AndEjectsNothing()
+    {
+        using var taskManager = new TaskManager();
+        var root = Path.GetPathRoot(Path.GetTempPath())!;
+        var info = new System.IO.DriveInfo(root);
+        if (info.DriveType == System.IO.DriveType.Removable)
+        {
+            Assert.Inconclusive("the temporary folder is on a removable drive, which ejects without a question");
+        }
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(new Drive { Name = root, Url = new Url(root), DriveInfo = info });
+        var drives = EjectingDrives();
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), drives.Object);
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.E, 'E'));
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.N, 'n'));
+        dialog.OnIdle();
+
+        Assert.AreEqual(string.Empty, dialog.Status);
+        Assert.IsFalse(dialog.IsOverlayOpen, "the question is gone after n");
+        Assert.AreEqual(0, EjectCalls(drives));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AMessage_IsClearedByTheNextKey()
+    {
+        using var taskManager = new TaskManager();
+        var model = new DriveInfoModel { IsLoaded = true };
+        model.Drives.Add(CloudRow());
+        var dialog = new DiskManagerDialog(taskManager, model, TestTheme(), Moq.Mock.Of<iConsole.Services.IBeepService>(), new iConsole.Services.DateTimeProviderService(), Moq.Mock.Of<iTerminal.Application.Services.Drives.IDriveActionsService>());
+        await ShowAsync(dialog);
+        dialog.OnIdle();
+        await dialog.EjectAsync();
+        dialog.OnIdle();
+        StringAssert.Contains(dialog.Status, "A cloud drive has no media to eject.");
+
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.DownArrow));
+        dialog.OnIdle();
+
+        Assert.AreEqual(string.Empty, dialog.Status);
     }
 }

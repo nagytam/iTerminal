@@ -10,6 +10,7 @@ using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
 using iConsole.Tasks;
+using iTerminal.Application.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Domain.Model;
 using System.Globalization;
@@ -276,7 +277,7 @@ public class NetworkManagerDialog : Dialog
         _table.Columns.Clear();
         _table.Columns.Add(new ColumnDefinition<NetworkInterfaceDetails>(UiText.Get("Network.Column.Name", "Name"), nameWidth, n => n.Name));
         _table.Columns.Add(new ColumnDefinition<NetworkInterfaceDetails>(UiText.Get("Network.Column.Status", "Status"), StatusColumnWidth,
-            n => n.Status.ToString()));
+            n => NetworkStatusText.Of(n.Status)));
         _table.Columns.Add(new ColumnDefinition<NetworkInterfaceDetails>(UiText.Get("Network.Column.Ipv4", "IPv4"), AddressColumnWidth,
             n => n.Ipv4Address ?? "-"));
         _table.Columns.Add(new ColumnDefinition<NetworkInterfaceDetails>(UiText.Get("Network.Column.Description", "Description"), descriptionWidth,
@@ -345,7 +346,7 @@ public class NetworkManagerDialog : Dialog
     private IEnumerable<NetworkInterfaceDetails> Sorted(IEnumerable<NetworkInterfaceDetails> networks) => _sortColumn switch
     {
         NameColumn => Order(networks, n => n.Name, StringComparer.CurrentCultureIgnoreCase),
-        StatusColumn => Order(networks, n => n.Status.ToString(), StringComparer.CurrentCultureIgnoreCase),
+        StatusColumn => Order(networks, n => NetworkStatusText.Of(n.Status), StringComparer.CurrentCultureIgnoreCase),
         AddressColumn => Order(networks, n => n.Ipv4SortKey()),
         _ => Order(networks, n => n.Description, StringComparer.CurrentCultureIgnoreCase),
     };

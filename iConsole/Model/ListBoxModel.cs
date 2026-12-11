@@ -73,6 +73,22 @@ public class ListBoxModel<T> : IListBoxModel<T>, INotifyPropertyChanged
         OnPropertyChanged(nameof(HasPendingUpdate));
     }
 
+    public bool MoveItemPast(T item, T neighbour)
+    {
+        var items = _items;
+        var from = items.IndexOf(item);
+        var to = items.IndexOf(neighbour);
+        if (from < 0 || to < 0 || from == to)
+        {
+            return false;
+        }
+
+        // Removing the item shifts the neighbour by one when the item was before it, so moving to the neighbour's index
+        // puts the item after the neighbour in that case, and before it in the other. Both are the side the neighbour is on.
+        items.Move(from, to);
+        return true;
+    }
+
     public void UpdateListItems()
     {
         lock (_updateLock)

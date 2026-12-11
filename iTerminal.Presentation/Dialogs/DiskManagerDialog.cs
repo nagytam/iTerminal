@@ -64,9 +64,10 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
     /// <summary>A volume this full is drawn in red: nearly no room is left on it.</summary>
     private const double FullFraction = 0.9;
 
-    private const string ReadingText = " Reading the drives…";
-    private const string NoneText = " No drives found.";
-    private const string NoMatchText = " No drive matches the filter.";
+    // Read on each use, so a language change shows in the empty text on the next rebuild.
+    private static string ReadingText => " " + UiText.Get("DiskMgr.Reading", "Reading the drives…");
+    private static string NoneText => " " + UiText.Get("DiskMgr.NoDrives", "No drives found.");
+    private static string NoMatchText => " " + UiText.Get("DiskMgr.NoMatch", "No drive matches the filter.");
 
     /// <summary>The table's columns, in the order they are drawn.</summary>
     internal enum DriveColumn { Drive, Label, Type, FileSystem, Total, Free, Used }
@@ -108,6 +109,9 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
     private IReadOnlyList<InfoLines.Line> _detailLines = [];
     private string _status = string.Empty;
     private bool _statusIsError;
+
+    /// <summary>The root of the drive an eject question is asked about, while the summary line waits for y or n.</summary>
+    private string? _pendingEject;
     private volatile bool _isBusy;
 
     public DiskManagerDialog(
@@ -450,11 +454,17 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
         SetStatus(string.Empty, isError: false);
     }
 
-    /// <summary>Esc takes the filter away first; the dialog closes on the next Esc.</summary>
-    public bool IsOverlayOpen => _filter.Text.Length > 0;
+    /// <summary>Esc takes an eject question away first, then the filter; the dialog closes on the next Esc.</summary>
+    public bool IsOverlayOpen => _pendingEject is not null || _filter.Text.Length > 0;
 
     public void CloseOverlay()
     {
+        if (_pendingEject is not null)
+        {
+            _pendingEject = null;
+            SetStatus(string.Empty, isError: false);
+            return;
+        }
         _filter.Text = string.Empty;
         _viewChanged = true;
     }
@@ -477,8 +487,11 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
         }
 
         _shownRoot = root;
+        // A message and an eject question were about the drive the cursor has left: the cursor on another drive clears them.
+        _pendingEject = null;
+        SetStatus(string.Empty, isError: false);
         var generation = Interlocked.Increment(ref _detailsGeneration);
-        _detailLines = drive is null ? [] : [new InfoLines.Line("Reading...")];
+        _detailLines = drive is null ? [] : [new InfoLines.Line(UiText.Get("DiskMgr.ReadingDetails", "Reading..."))];
         _detailsChanged = false;
         _details.Lines = BuildLines();
         if (drive is null)
@@ -588,7 +601,7 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
         }
         else if (_isBusy)
         {
-            text = "Working...";
+            text = UiText.Get("DiskMgr.Working", "Working...");
             color = ThemeService.CurrentColorScheme.Foreground;
         }
         else
@@ -630,6 +643,28 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         // While the filter has focus, typing belongs to it. The keys that move over the list still reach the table.
+        if (_pendingEject is { } question)
+        {
+            // An eject question takes y as yes. Any other key is no: the question goes, and n or Esc stop there.
+            _pendingEject = null;
+            if (IsPlainLetter(keyEvent, 'Y'))
+            {
+                _ = RunEjectAsync(question);
+                return true;
+            }
+
+            SetStatus(string.Empty, isError: false);
+            if (keyEvent.ConsoleKey == ConsoleKey.Escape || IsPlainLetter(keyEvent, 'N'))
+            {
+                return true;
+            }
+        }
+        else if (_status.Length > 0)
+        {
+            // A message stays until the next key, so it can be read; the key that follows clears it.
+            SetStatus(string.Empty, isError: false);
+        }
+
         if (_filter.IsFocused)
         {
             if (keyEvent.ConsoleKey == ConsoleKey.Enter && !keyEvent.Control && !keyEvent.Alt)
@@ -724,15 +759,54 @@ public class DiskManagerDialog : Dialog, ITransientOverlayHost
         }
 
         var drive = SelectedDrive;
-
         var root = RootOf(drive);
+
+        // A removable drive that no panel shows is ejected at once: nothing is lost, and it can be put back in. Any other drive
+        // (a fixed or network one, or a drive a panel is reading) is asked about first, because a stray key must not unmount it.
+        if (drive.DriveInfo?.DriveType == DriveType.Removable && !IsOpenInPanel(root))
+        {
+            return RunEjectAsync(root);
+        }
+
+        _pendingEject = root;
+        SetStatus(IsOpenInPanel(root)
+            ? Say("Disk.Status.ConfirmEjectInUse", "{0} is open in a panel. Eject it?  y:yes  n:no", root)
+            : Say("Disk.Status.ConfirmEject", "Eject {0}?  y:yes  n:no", root), isError: false);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Whether a panel shows the drive: its root is the start of a folder a panel has open.</summary>
+    private bool IsOpenInPanel(string root) =>
+        (_contentModelService?.ContentModels ?? [])
+            .Select(m => m.Url)
+            .Any(u => u is not null && u.ContainerType == ContainerType.FileSystem && u.Path.StartsWith(root, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsPlainLetter(KeyEvent keyEvent, char letter) =>
+        !keyEvent.Alt && !keyEvent.Control && char.ToUpperInvariant(keyEvent.KeyChar) == letter;
+
+    /// <summary>Ejects <paramref name="root"/> on a background task, once the user has said yes or the drive needed no question.</summary>
+    private Task RunEjectAsync(string root)
+    {
+        if (_driveActions is null)
+        {
+            SetStatus(Say("Disk.Status.EjectNotHere", "Ejecting is not available here."), isError: true);
+            return Task.CompletedTask;
+        }
+
+        if (_isBusy)
+        {
+            SetStatus(Say("Common.StillWorking", "Still working on the last request."), isError: true);
+            return PendingOperation;
+        }
+
+        var actions = _driveActions;
         _isBusy = true;
         SetStatus(Say("Disk.Status.Ejecting", "Ejecting {0}…", root), isError: false);
         PendingOperation = Task.Run(async () =>
         {
             try
             {
-                var result = await _driveActions.EjectAsync(root);
+                var result = await actions.EjectAsync(root);
                 SetStatus(result.Message, !result.Success);
                 _notifications?.Notify(UiText.Get("Notify.Eject", "Eject"), result.Message, result.Success ? NotificationSeverity.Success : NotificationSeverity.Error);
             }

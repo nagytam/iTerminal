@@ -5214,6 +5214,12 @@
   <data name="Disk.Status.ChooseRefresh" xml:space="preserve">
     <value>Choose a drive to read again.</value>
   </data>
+  <data name="Disk.Status.ConfirmEject" xml:space="preserve">
+    <value>Eject {0}?  y:yes  n:no</value>
+  </data>
+  <data name="Disk.Status.ConfirmEjectInUse" xml:space="preserve">
+    <value>{0} is open in a panel. Eject it?  y:yes  n:no</value>
+  </data>
   <data name="Disk.Status.EjectCloud" xml:space="preserve">
     <value>A cloud drive has no media to eject.</value>
   </data>
@@ -5313,11 +5319,23 @@
   <data name="DiskMgr.MemoryDrive" xml:space="preserve">
     <value>Memory drive (lives in this program and is saved to its database)</value>
   </data>
+  <data name="DiskMgr.NoDrives" xml:space="preserve">
+    <value>No drives found.</value>
+  </data>
   <data name="DiskMgr.NoLabel" xml:space="preserve">
     <value>(no label)</value>
   </data>
+  <data name="DiskMgr.NoMatch" xml:space="preserve">
+    <value>No drive matches the filter.</value>
+  </data>
   <data name="DiskMgr.NotReady" xml:space="preserve">
     <value>Not ready (no media, or locked)</value>
+  </data>
+  <data name="DiskMgr.Reading" xml:space="preserve">
+    <value>Reading the drives…</value>
+  </data>
+  <data name="DiskMgr.ReadingDetails" xml:space="preserve">
+    <value>Reading...</value>
   </data>
   <data name="DiskMgr.Shown" xml:space="preserve">
     <value>{0} of {1} drives, {2}</value>
@@ -5333,6 +5351,9 @@
   </data>
   <data name="DiskMgr.Used" xml:space="preserve">
     <value>Used</value>
+  </data>
+  <data name="DiskMgr.Working" xml:space="preserve">
+    <value>Working...</value>
   </data>
   <data name="DiskUsage.ByName" xml:space="preserve">
     <value>BY NAME</value>
@@ -7716,6 +7737,9 @@
   <data name="Hint.ConfirmDelete" xml:space="preserve">
     <value>y delete  any other key cancels</value>
   </data>
+  <data name="Hint.MoveItem" xml:space="preserve">
+    <value>Move the item under the cursor</value>
+  </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Enter:apply</value>
   </data>
@@ -9442,6 +9466,27 @@
   </data>
   <data name="Net.ShareRequired" xml:space="preserve">
     <value>A share name is required.</value>
+  </data>
+  <data name="NetStatus.Dormant" xml:space="preserve">
+    <value>Dormant</value>
+  </data>
+  <data name="NetStatus.Down" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="NetStatus.LowerLayerDown" xml:space="preserve">
+    <value>LowerLayerDown</value>
+  </data>
+  <data name="NetStatus.NotPresent" xml:space="preserve">
+    <value>NotPresent</value>
+  </data>
+  <data name="NetStatus.Testing" xml:space="preserve">
+    <value>Testing</value>
+  </data>
+  <data name="NetStatus.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="NetStatus.Up" xml:space="preserve">
+    <value>Up</value>
   </data>
   <data name="Network.Column.Description" xml:space="preserve">
     <value>Description</value>
@@ -11891,6 +11936,12 @@
   </data>
   <data name="SysInfo.Summary.GpuLoad" xml:space="preserve">
     <value>Graphics load</value>
+  </data>
+  <data name="SysInfo.Value.False" xml:space="preserve">
+    <value>False</value>
+  </data>
+  <data name="SysInfo.Value.True" xml:space="preserve">
+    <value>True</value>
   </data>
   <data name="SysSet.DescSaved" xml:space="preserve">
     <value>The description was saved.</value>
