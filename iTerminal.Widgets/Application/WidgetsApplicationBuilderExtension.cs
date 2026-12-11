@@ -1,7 +1,9 @@
-using iTerminal.Application.Services.RuntimeDependencies;
+﻿using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Application.Services;
 using iTerminal.Application.Extensions;
 using iTerminal.Widgets.Services;
+using iTerminal.Domain.Data;
+using iConsole.Services;
 using System.Reflection;
 using iConsole.Commands;
 using iConsole.Jobs;
@@ -142,7 +144,13 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.Map.MapDialog>("map", "maps"));
         services.AddSingleton<IOpenableDialogContribution>(new OpenableWidgetDialog<iTerminal.Widgets.Dialogs.YouTube.YouTubeDialog>("youtube", "videos"));
 
-        services.AddSingleton<IMenuBarIndicator, QuoteMenuBarIndicator>();
+        // Ethereum is placed first, so it sits right of Bitcoin, as the two did when they shared one indicator.
+        services.AddSingleton<IMenuBarIndicator>(provider => new QuoteMenuBarIndicator(
+            "Ethereum", Settings.IsEthereumIndicatorEnabled, 10, 17,
+            provider.GetRequiredService<OnlineQuoteService>(), provider.GetRequiredService<ISettingsService>(), provider.GetRequiredService<IThemeService>()));
+        services.AddSingleton<IMenuBarIndicator>(provider => new QuoteMenuBarIndicator(
+            "Bitcoin", Settings.IsBitcoinIndicatorEnabled, 11, 18,
+            provider.GetRequiredService<OnlineQuoteService>(), provider.GetRequiredService<ISettingsService>(), provider.GetRequiredService<IThemeService>()));
         services.AddSingleton<IMenuBarIndicator, WeatherMenuBarIndicator>();
 
         // The key map may bind this project's commands by name, so its assembly is scanned with Core's.

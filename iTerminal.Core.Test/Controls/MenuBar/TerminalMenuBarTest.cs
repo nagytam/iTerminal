@@ -1,5 +1,8 @@
-using iTerminal.Presentation.Model;
+﻿using iTerminal.Presentation.Model;
 using iTerminal.Domain.Data;
+using iTerminal.Application.Services.Battery;
+using iTerminal.Application.Services.SystemInfo;
+using iConsole.Media.Audio;
 using iTerminal.Presentation.Controls.MenuBar;
 using iTerminal.Infrastructure.Services;
 using iTerminal.Domain.Data.Music;
@@ -28,7 +31,7 @@ namespace iTerminal.Core.Controls.MenuBar.Test;
 [TestClass]
 public class TerminalMenuBarTest
 {
-    private static (TerminalMenuBar Bar, SettingsService Settings, TaskManager TaskManager) Create(int width = 200, InternetConnectivityService? connectivity = null, IMusicPlayerService? player = null)
+    private static (TerminalMenuBar Bar, SettingsService Settings, TaskManager TaskManager) Create(int width = 200, InternetConnectivityService? connectivity = null, IMusicPlayerService? player = null, BatteryStatusService? battery = null, AudioMenuState? audio = null)
     {
         var settings = new SettingsService();
         var taskManager = new TaskManager();
@@ -41,8 +44,13 @@ public class TerminalMenuBarTest
             null!, null!, null!,
             null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!,
             null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, connectivityService: connectivity, musicPlayerService: player,
-            indicators: [new QuoteMenuBarIndicator(new OnlineQuoteService(), settings, TestTheme()), new WeatherMenuBarIndicator(new WeatherService(), settings, TestTheme())]);
+            null!, null!, connectivityService: connectivity, musicPlayerService: player, batteryStatusService: battery, audioMenuState: audio,
+            indicators:
+            [
+                new QuoteMenuBarIndicator("Ethereum", Settings.IsEthereumIndicatorEnabled, 10, 17, new OnlineQuoteService(), settings, TestTheme()),
+                new QuoteMenuBarIndicator("Bitcoin", Settings.IsBitcoinIndicatorEnabled, 11, 18, new OnlineQuoteService(), settings, TestTheme()),
+                new WeatherMenuBarIndicator(new WeatherService(), settings, TestTheme()),
+            ]);
 
         var parent = new Control(TestTheme()) { ViewSize = new Size(width, 40) };
         parent.AddControl(bar);
@@ -52,6 +60,9 @@ public class TerminalMenuBarTest
 
     private static bool Shown<TIndicator>(TerminalMenuBar bar) where TIndicator : IMenuBarIndicator =>
         bar.IndicatorsForTest.OfType<TIndicator>().Single().Parts.All(part => part.Control.IsVisible);
+
+    private static bool ShownQuote(TerminalMenuBar bar, string instrument) =>
+        bar.IndicatorsForTest.OfType<QuoteMenuBarIndicator>().Single(indicator => indicator.InstrumentName == instrument).Parts.All(part => part.Control.IsVisible);
 
     [Timeout(60_000)]
     [TestMethod]
@@ -63,7 +74,8 @@ public class TerminalMenuBarTest
 
         bar.OnInitializeLayout();
 
-        Assert.IsTrue(Shown<QuoteMenuBarIndicator>(bar));
+        Assert.IsTrue(ShownQuote(bar, "Bitcoin"));
+        Assert.IsTrue(ShownQuote(bar, "Ethereum"));
         Assert.IsTrue(Shown<WeatherMenuBarIndicator>(bar));
     }
 
@@ -77,7 +89,8 @@ public class TerminalMenuBarTest
 
         bar.OnInitializeLayout();
 
-        Assert.IsFalse(Shown<QuoteMenuBarIndicator>(bar));
+        Assert.IsFalse(ShownQuote(bar, "Bitcoin"));
+        Assert.IsFalse(ShownQuote(bar, "Ethereum"));
         Assert.IsFalse(Shown<WeatherMenuBarIndicator>(bar));
     }
 
@@ -87,13 +100,79 @@ public class TerminalMenuBarTest
     {
         var (bar, settings, taskManager) = Create();
         using var _ = taskManager;
-        settings.Set(Settings.IsQuotesIndicatorEnabled, bool.FalseString);
+        settings.Set(Settings.IsBitcoinIndicatorEnabled, bool.FalseString);
         await bar.OnInitializeAsync();
 
         bar.OnInitializeLayout();
 
-        Assert.IsFalse(Shown<QuoteMenuBarIndicator>(bar));
+        Assert.IsFalse(ShownQuote(bar, "Bitcoin"));
+        Assert.IsTrue(ShownQuote(bar, "Ethereum"));
         Assert.IsTrue(Shown<WeatherMenuBarIndicator>(bar));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheClockShowsTheDateAndTheTimeOnlyWhenTheirSwitchesAreOn()
+    {
+        var (bar, settings, taskManager) = Create();
+        using var _ = taskManager;
+        await bar.OnInitializeAsync();
+
+        bar.OnInitializeLayout();
+        Assert.IsTrue(bar.IsClockShownForTest);
+        Assert.AreEqual("yyyy-MM-dd HH:mm:ss", bar.ClockFormatForTest);
+
+        settings.Set(Settings.IsDateIndicatorEnabled, bool.FalseString);
+        bar.OnIdle();
+        Assert.AreEqual("HH:mm:ss", bar.ClockFormatForTest);
+
+        settings.Set(Settings.IsDateIndicatorEnabled, bool.TrueString);
+        settings.Set(Settings.IsTimeIndicatorEnabled, bool.FalseString);
+        bar.OnIdle();
+        Assert.AreEqual("yyyy-MM-dd", bar.ClockFormatForTest);
+
+        settings.Set(Settings.IsDateIndicatorEnabled, bool.FalseString);
+        bar.OnIdle();
+        Assert.IsFalse(bar.IsClockShownForTest);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheBatteryIsShownOnlyOnAMachineWithOneAndWhileItsSwitchIsOn()
+    {
+        var battery = new BatteryStatusService();
+        var (bar, settings, taskManager) = Create(battery: battery);
+        using var _ = taskManager;
+        await bar.OnInitializeAsync();
+
+        bar.OnInitializeLayout();
+        Assert.IsFalse(bar.IsBatteryIndicatorShownForTest, "no battery on this machine");
+
+        battery.Report(new BatteryReading(BatteryStatus.Discharging, 80, null, null, null, null, null, null, null, null, null));
+        bar.OnIdle();
+        Assert.IsTrue(bar.IsBatteryIndicatorShownForTest);
+
+        settings.Set(Settings.IsBatteryIndicatorEnabled, bool.FalseString);
+        bar.OnIdle();
+        Assert.IsFalse(bar.IsBatteryIndicatorShownForTest);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheAudioWidgetIsOnByDefaultAndFollowsItsSwitch()
+    {
+        var audio = new AudioMenuState();
+        audio.Report([new AudioDevice(string.Empty, "Default", "WinMM")], [new AudioDevice(string.Empty, "Default", "WinMM")]);
+        var (bar, settings, taskManager) = Create(player: Mock.Of<IMusicPlayerService>(), audio: audio);
+        using var _ = taskManager;
+        await bar.OnInitializeAsync();
+
+        bar.OnInitializeLayout();
+        Assert.IsTrue(bar.IsAudioIndicatorShownForTest);
+
+        settings.Set(Settings.IsAudioIndicatorEnabled, bool.FalseString);
+        bar.OnIdle();
+        Assert.IsFalse(bar.IsAudioIndicatorShownForTest);
     }
 
     [Timeout(60_000)]
@@ -234,7 +313,7 @@ public class TerminalMenuBarTest
             var (bar, _, taskManager) = Create(candidate, player: MusicPlayer(() => PlaybackState.Stopped).Object);
             using var _ = taskManager;
             bar.OnInitializeLayout();
-            return Shown<QuoteMenuBarIndicator>(bar);
+            return ShownQuote(bar, "Bitcoin") && ShownQuote(bar, "Ethereum");
         }
 
         const int widest = 260;
@@ -258,6 +337,7 @@ public class TerminalMenuBarTest
         using var __ = playingTasks;
         playing.OnInitializeLayout();
 
-        Assert.IsFalse(Shown<QuoteMenuBarIndicator>(playing), "the quotes give way to the music widget");
+        // Each quote is placed on its own now: the second one (Bitcoin) gives way to the music widget.
+        Assert.IsFalse(ShownQuote(playing, "Bitcoin"), "the quotes give way to the music widget");
     }
 }

@@ -6,24 +6,35 @@ using iConsole.Services;
 
 namespace iTerminal.Widgets.Controls.MenuBar;
 
-/// <summary>The Ethereum and Bitcoin quote indicators, shown together while the quotes indicator setting is on.</summary>
+/// <summary>One instrument's quote in the menu bar (Bitcoin or Ethereum), shown while its own switch is on.</summary>
 public sealed class QuoteMenuBarIndicator : IMenuBarIndicator
 {
     private readonly ISettingsService _settingsService;
+    private readonly string _settingKey;
 
-    public QuoteMenuBarIndicator(OnlineQuoteService onlineQuoteService, ISettingsService settingsService, IThemeService themeService)
+    public QuoteMenuBarIndicator(
+        string instrumentName,
+        string settingKey,
+        int order,
+        int width,
+        OnlineQuoteService onlineQuoteService,
+        ISettingsService settingsService,
+        IThemeService themeService)
     {
+        InstrumentName = instrumentName;
+        Order = order;
+        _settingKey = settingKey;
         _settingsService = settingsService;
-        Parts =
-        [
-            new MenuBarIndicatorPart(new QuoteIndicator("Ethereum", onlineQuoteService, themeService), 17),
-            new MenuBarIndicatorPart(new QuoteIndicator("Bitcoin", onlineQuoteService, themeService), 18),
-        ];
+        Parts = [new MenuBarIndicatorPart(new QuoteIndicator(instrumentName, onlineQuoteService, themeService), width)];
     }
 
-    public int Order => 10;
+    /// <summary>The instrument this indicator shows, as the quote service names it.</summary>
+    public string InstrumentName { get; }
 
-    public bool IsEnabled => _settingsService.GetAsBool(Settings.IsQuotesIndicatorEnabled, true) ?? true;
+    public int Order { get; }
+
+    /// <summary>The instrument's own switch; the former switch of both quotes is the fallback while it is unwritten.</summary>
+    public bool IsEnabled => MenuBarIndicatorSettings.IsEnabled(_settingsService, _settingKey, true, Settings.IsQuotesIndicatorEnabled);
 
     public IReadOnlyList<MenuBarIndicatorPart> Parts { get; }
 }

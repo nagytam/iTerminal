@@ -15,15 +15,18 @@ using iTerminal.Domain.Model;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Music;
+using iTerminal.Application.Services.Battery;
 using iTerminal.Application.Services.Remote;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
 
 public class TerminalMenuBar : iConsole.Controls.MenuBar
 {
-    private const int DateTimeWidth = 19;
     private const int TaskIndicatorWidth = 10;
     private const int OnlineIndicatorWidth = 10;
+    private const int BatteryIndicatorWidth = 10;
+    private const string DateFormat = "yyyy-MM-dd";
+    private const string TimeFormat = "HH:mm:ss";
 
     private ISettingsService _settingsService { get; set; }
     private iConsole.Controls.StatusBar.StatusBar _statusBarTopRight { get; set; }
@@ -31,11 +34,22 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
     private OnlineIndicator _online { get; set; }
     private MusicIndicator? _music { get; set; }
     private IMusicPlayerService? _musicPlayer { get; set; }
+    private BatteryIndicator? _battery { get; set; }
+    private BatteryStatusService? _batteryStatus { get; set; }
+    private AudioIndicator? _audio { get; set; }
+    private bool _isBatteryAvailable;
+    private Date _clock { get; set; }
 
     /// <summary>Whether music or radio was playing at the last layout or idle pass; a change lays the bar out again.</summary>
     private bool _isMusicPlaying;
 
     private bool _isOnlineIndicatorEnabled = true;
+    private bool _isDateEnabled = true;
+    private bool _isTimeEnabled = true;
+    private bool _isBatteryEnabled = true;
+    private bool _isAudioEnabled = true;
+    private bool _isTaskEnabled = true;
+    private bool _isMusicEnabled = true;
     private readonly ILocalizer? _localizer;
     private volatile bool _languageChanged;
     private readonly IReadOnlyList<IMenuBarIndicator> _indicators = [];
@@ -169,6 +183,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         iConsole.Viewers.FileEditorRegistry? fileEditors = null,
         InternetConnectivityService? connectivityService = null,
         IMusicPlayerService? musicPlayerService = null,
+        BatteryStatusService? batteryStatusService = null,
+        AudioMenuState? audioMenuState = null,
         iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog? fileTransferDialog = null,
         IEnumerable<IMenuBarIndicator>? indicators = null,
         iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog? voiceRecorderDialog = null,
@@ -336,7 +352,8 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         }
 
         _statusBarTopRight = new iConsole.Controls.StatusBar.StatusBar(themeService);
-        _statusBarTopRight.AddControl(new Date(themeService, dateTimeProviderService));
+        _clock = new Date(themeService, dateTimeProviderService);
+        _statusBarTopRight.AddControl(_clock);
         AddControl(_statusBarTopRight);
 
         _taskStatus = new iConsole.Controls.StatusBar.TaskStatus(taskManager, themeService);
@@ -354,6 +371,20 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         _online = new OnlineIndicator(connectivityService ?? new InternetConnectivityService(), themeService);
         AddControl(_online);
 
+        // Hidden until the first read, and on a machine with no battery; the bar shows it only when a reading is there.
+        if (batteryStatusService is not null)
+        {
+            _batteryStatus = batteryStatusService;
+            _battery = new BatteryIndicator(batteryStatusService, themeService) { IsVisible = false };
+            AddControl(_battery);
+        }
+
+        if (musicPlayerService is not null && audioMenuState is not null)
+        {
+            _audio = new AudioIndicator(musicPlayerService, audioMenuState, settingsService, themeService) { IsVisible = false };
+            AddControl(_audio);
+        }
+
         if (musicPlayerService is not null)
         {
             _musicPlayer = musicPlayerService;
@@ -369,17 +400,17 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         return base.OnInitializeAsync();
     }
 
-    /// <summary>Reads the two indicator switches; true when either changed.</summary>
+    /// <summary>Reads the widget switches; true when any changed.</summary>
     private bool ReadIndicatorSettings()
     {
-        var changed = false;
-
-        bool? isOnlineIndicatorEnabled = _settingsService.GetAsBool(Settings.IsOnlineIndicatorEnabled, true);
-        if (isOnlineIndicatorEnabled is not null && isOnlineIndicatorEnabled.Value != _isOnlineIndicatorEnabled)
-        {
-            _isOnlineIndicatorEnabled = isOnlineIndicatorEnabled.Value;
-            changed = true;
-        }
+        bool changed = false;
+        changed |= Assign(ref _isOnlineIndicatorEnabled, ReadSwitch(Settings.IsOnlineIndicatorEnabled));
+        changed |= Assign(ref _isDateEnabled, ReadSwitch(Settings.IsDateIndicatorEnabled));
+        changed |= Assign(ref _isTimeEnabled, ReadSwitch(Settings.IsTimeIndicatorEnabled));
+        changed |= Assign(ref _isBatteryEnabled, ReadSwitch(Settings.IsBatteryIndicatorEnabled));
+        changed |= Assign(ref _isAudioEnabled, ReadSwitch(Settings.IsAudioIndicatorEnabled));
+        changed |= Assign(ref _isTaskEnabled, ReadSwitch(Settings.IsTaskIndicatorEnabled));
+        changed |= Assign(ref _isMusicEnabled, ReadSwitch(Settings.IsMusicIndicatorEnabled));
 
         // The feature indicators (weather, quotes) report their own switches.
         bool[] states = _indicators.Select(indicator => indicator.IsEnabled).ToArray();
@@ -390,6 +421,19 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         }
 
         return changed;
+    }
+
+    private bool ReadSwitch(string key) => MenuBarIndicatorSettings.IsEnabled(_settingsService, key);
+
+    private static bool Assign(ref bool field, bool value)
+    {
+        if (field == value)
+        {
+            return false;
+        }
+
+        field = value;
+        return true;
     }
 
     /// <summary>
@@ -411,7 +455,14 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
         // The widget and the budget depend on whether anything plays, so a change re-lays the bar out at once.
         bool musicChanged = IsMusicPlayingChanged();
 
-        if (ReadIndicatorSettings() || languageChanged || musicChanged)
+        // The battery's reading arrives in the background, and a machine with a battery shows the widget only once it has.
+        bool batteryChanged = _batteryStatus is not null && _isBatteryAvailable != _batteryStatus.IsAvailable;
+        if (batteryChanged)
+        {
+            _isBatteryAvailable = _batteryStatus!.IsAvailable;
+        }
+
+        if (ReadIndicatorSettings() || languageChanged || musicChanged || batteryChanged)
         {
             OnInitializeLayout();
             GetRootControl()?.Refresh();
@@ -453,23 +504,43 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
     internal IReadOnlyList<IMenuBarIndicator> IndicatorsForTest => _indicators;
     internal bool IsOnlineIndicatorShownForTest => _online.IsVisible;
     internal bool IsMusicIndicatorShownForTest => _music?.IsVisible ?? false;
+    internal bool IsBatteryIndicatorShownForTest => _battery?.IsVisible ?? false;
+    internal bool IsAudioIndicatorShownForTest => _audio?.IsVisible ?? false;
+    internal bool IsClockShownForTest => _statusBarTopRight.IsVisible;
+    internal string ClockFormatForTest => _clock.Format;
+
+    /// <summary>The clock's format for the Date and Time switches: both, one of them, or none (null: no clock).</summary>
+    internal string? ClockFormat => (_isDateEnabled, _isTimeEnabled) switch
+    {
+        (true, true) => Date.DefaultFormat,
+        (true, false) => DateFormat,
+        (false, true) => TimeFormat,
+        _ => null,
+    };
 
     public override void OnInitializeLayout()
     {
         base.OnInitializeLayout();
 
         long totalWidth = ViewSize.Width;
-        long dateWidth = Math.Min(DateTimeWidth, totalWidth);
         long preferredMenuWidth = MenuItems.Any()
             ? MenuItems.Sum(item => item.Text.Length) + (MenuItems.Count - 1)
             : 1;
 
-        long remainingForOptionalIndicators = totalWidth - dateWidth - preferredMenuWidth;
-        long rightCursor = totalWidth - dateWidth;
+        // The clock is whatever the Date and Time switches leave: the date and the time, one of them, or no clock at all.
+        string? clockFormat = ClockFormat;
+        long clockWidth = clockFormat is null ? 0 : Math.Min(DateTime.UnixEpoch.ToString(clockFormat).Length, totalWidth);
+        if (clockFormat is not null)
+        {
+            _clock.Format = clockFormat;
+        }
 
-        _statusBarTopRight.IsVisible = true;
-        _statusBarTopRight.Position = new Position(Math.Max(totalWidth - dateWidth, 0), 0);
-        _statusBarTopRight.ViewSize = new Size(dateWidth, 1);
+        long remainingForOptionalIndicators = totalWidth - clockWidth - preferredMenuWidth;
+        long rightCursor = totalWidth - clockWidth;
+
+        _statusBarTopRight.IsVisible = clockWidth > 0;
+        _statusBarTopRight.Position = new Position(Math.Max(totalWidth - clockWidth, 0), 0);
+        _statusBarTopRight.ViewSize = new Size(clockWidth, 1);
 
         void PlaceIndicator(iConsole.Controls.Control indicator, long width)
         {
@@ -480,24 +551,29 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
             remainingForOptionalIndicators -= width;
         }
 
-        // Next to the clock, so the connection state reads with the time.
-        if (_isOnlineIndicatorEnabled && remainingForOptionalIndicators >= OnlineIndicatorWidth)
+        // Each widget goes in when its switch is on and there is room; otherwise it is hidden and leaves its room to the others.
+        void TryPlace(iConsole.Controls.Control? indicator, bool isWanted, long width)
         {
-            PlaceIndicator(_online, OnlineIndicatorWidth);
-        }
-        else
-        {
-            _online.IsVisible = false;
+            if (indicator is null)
+            {
+                return;
+            }
+
+            if (isWanted && remainingForOptionalIndicators >= width)
+            {
+                PlaceIndicator(indicator, width);
+            }
+            else
+            {
+                indicator.IsVisible = false;
+            }
         }
 
-        if (remainingForOptionalIndicators >= TaskIndicatorWidth)
-        {
-            PlaceIndicator(_taskStatus, TaskIndicatorWidth);
-        }
-        else
-        {
-            _taskStatus.IsVisible = false;
-        }
+        // Placed right to left, next to the clock: the connection state reads with the time.
+        TryPlace(_online, _isOnlineIndicatorEnabled, OnlineIndicatorWidth);
+        TryPlace(_audio, _isAudioEnabled, AudioIndicator.Width);
+        TryPlace(_battery, _isBatteryEnabled && (_batteryStatus?.IsAvailable ?? false), BatteryIndicatorWidth);
+        TryPlace(_taskStatus, _isTaskEnabled, TaskIndicatorWidth);
 
         // Placed before Quotes and Weather, so when the bar is short those two give way first. Reserved only
         // while something plays: a Stopped player leaves its room to the quotes and weather.
@@ -508,14 +584,7 @@ public class TerminalMenuBar : iConsole.Controls.MenuBar
                 _isMusicPlaying = _musicPlayer.State != PlaybackState.Stopped;
             }
 
-            if (_isMusicPlaying && remainingForOptionalIndicators >= MusicIndicator.Width)
-            {
-                PlaceIndicator(_music, MusicIndicator.Width);
-            }
-            else
-            {
-                _music.IsVisible = false;
-            }
+            TryPlace(_music, _isMusicEnabled && _isMusicPlaying, MusicIndicator.Width);
         }
 
         // The feature indicators, in Order: each goes in whole, with all its parts, or not at all.

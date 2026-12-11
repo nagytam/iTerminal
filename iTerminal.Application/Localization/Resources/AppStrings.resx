@@ -6114,11 +6114,35 @@
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Each archive into a folder of its own</value>
   </data>
+  <data name="Field.EnableAudio" xml:space="preserve">
+    <value>Enable audio selector</value>
+  </data>
+  <data name="Field.EnableBattery" xml:space="preserve">
+    <value>Enable battery</value>
+  </data>
+  <data name="Field.EnableBitcoin" xml:space="preserve">
+    <value>Enable Bitcoin quote</value>
+  </data>
+  <data name="Field.EnableDate" xml:space="preserve">
+    <value>Enable date</value>
+  </data>
+  <data name="Field.EnableEthereum" xml:space="preserve">
+    <value>Enable Ethereum quote</value>
+  </data>
+  <data name="Field.EnableMusic" xml:space="preserve">
+    <value>Enable music indicator</value>
+  </data>
   <data name="Field.EnableOnline" xml:space="preserve">
     <value>Enable online status</value>
   </data>
   <data name="Field.EnableQuotes" xml:space="preserve">
     <value>Enable quotes</value>
+  </data>
+  <data name="Field.EnableTasks" xml:space="preserve">
+    <value>Enable task status</value>
+  </data>
+  <data name="Field.EnableTime" xml:space="preserve">
+    <value>Enable time</value>
   </data>
   <data name="Field.EnableWeather" xml:space="preserve">
     <value>Enable weather</value>
@@ -8024,8 +8048,14 @@
   <data name="ImgInfo.Text" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="Indicator.Battery" xml:space="preserve">
+    <value>Bat</value>
+  </data>
   <data name="Indicator.Checking" xml:space="preserve">
     <value>Checking</value>
+  </data>
+  <data name="Indicator.DefaultDevice" xml:space="preserve">
+    <value>Default</value>
   </data>
   <data name="Indicator.Mute" xml:space="preserve">
     <value>Mute</value>

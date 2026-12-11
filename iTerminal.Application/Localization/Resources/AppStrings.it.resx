@@ -5968,11 +5968,35 @@
   <data name="Field.EachArchiveOwnFolder" xml:space="preserve">
     <value>Ogni archivio in una cartella propria</value>
   </data>
+  <data name="Field.EnableAudio" xml:space="preserve">
+    <value>Mostra selettore audio</value>
+  </data>
+  <data name="Field.EnableBattery" xml:space="preserve">
+    <value>Mostra batteria</value>
+  </data>
+  <data name="Field.EnableBitcoin" xml:space="preserve">
+    <value>Mostra quotazione Bitcoin</value>
+  </data>
+  <data name="Field.EnableDate" xml:space="preserve">
+    <value>Mostra data</value>
+  </data>
+  <data name="Field.EnableEthereum" xml:space="preserve">
+    <value>Mostra quotazione Ethereum</value>
+  </data>
+  <data name="Field.EnableMusic" xml:space="preserve">
+    <value>Mostra indicatore musica</value>
+  </data>
   <data name="Field.EnableOnline" xml:space="preserve">
     <value>Abilita lo stato online</value>
   </data>
   <data name="Field.EnableQuotes" xml:space="preserve">
     <value>Abilita le quotazioni</value>
+  </data>
+  <data name="Field.EnableTasks" xml:space="preserve">
+    <value>Mostra stato attività</value>
+  </data>
+  <data name="Field.EnableTime" xml:space="preserve">
+    <value>Mostra ora</value>
   </data>
   <data name="Field.EnableWeather" xml:space="preserve">
     <value>Abilita il meteo</value>
@@ -7814,8 +7838,14 @@
   <data name="ImgInfo.Text" xml:space="preserve">
     <value>Testo</value>
   </data>
+  <data name="Indicator.Battery" xml:space="preserve">
+    <value>Bat</value>
+  </data>
   <data name="Indicator.Checking" xml:space="preserve">
     <value>Verifica</value>
+  </data>
+  <data name="Indicator.DefaultDevice" xml:space="preserve">
+    <value>Predef.</value>
   </data>
   <data name="Indicator.Mute" xml:space="preserve">
     <value>Muto</value>

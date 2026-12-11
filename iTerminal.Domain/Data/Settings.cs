@@ -2,7 +2,19 @@
 
 public static class Settings
 {
+    /// <summary>
+    /// The former switch of both quote indicators. Still read as the fallback of the Bitcoin and Ethereum switches, so a
+    /// choice made before each had its own switch keeps applying; the Indicators page no longer writes it.
+    /// </summary>
     public const string IsQuotesIndicatorEnabled = nameof(IsQuotesIndicatorEnabled);
+    public const string IsBitcoinIndicatorEnabled = nameof(IsBitcoinIndicatorEnabled);
+    public const string IsEthereumIndicatorEnabled = nameof(IsEthereumIndicatorEnabled);
+    public const string IsDateIndicatorEnabled = nameof(IsDateIndicatorEnabled);
+    public const string IsTimeIndicatorEnabled = nameof(IsTimeIndicatorEnabled);
+    public const string IsBatteryIndicatorEnabled = nameof(IsBatteryIndicatorEnabled);
+    public const string IsTaskIndicatorEnabled = nameof(IsTaskIndicatorEnabled);
+    public const string IsMusicIndicatorEnabled = nameof(IsMusicIndicatorEnabled);
+    public const string IsAudioIndicatorEnabled = nameof(IsAudioIndicatorEnabled);
 
     /// <summary>Prefix of the start mode of each configurable background service: <c>BackgroundStart.&lt;service&gt;</c>, one of <c>Immediately</c>, <c>Delayed</c>, <c>OnDemand</c>.</summary>
     public const string BackgroundStartPrefix = "BackgroundStart.";
