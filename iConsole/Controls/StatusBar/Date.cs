@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using iConsole.Data;
+using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Services;
 
@@ -68,15 +69,22 @@ public sealed class Date : StatusBarItem, IDisposable, IHoverPanelSource
         }
     }
 
-    /// <summary>The date in full, the time and the week of the year.</summary>
+    /// <summary>The date in full, the time, the week of the year, and the system's time zone with its UTC offset.</summary>
     public Control CreateHoverPanel()
     {
         var now = _dateTimeProviderService.Now;
+        TimeZoneInfo zone = TimeZoneInfo.Local;
+        TimeSpan offset = zone.GetUtcOffset(now);
+        string dstState = UiText.Get(
+            zone.IsDaylightSavingTime(now) ? "Dialog.DateTimeTimeZone.SummerTime" : "Dialog.DateTimeTimeZone.StandardTime",
+            zone.IsDaylightSavingTime(now) ? "summer time" : "standard time");
         return new HoverInfoPanel(
         [
             now.ToString("D", CultureInfo.CurrentCulture),
             now.ToString("T", CultureInfo.CurrentCulture),
             string.Format(UiText.Get("Hover.Week", "Week {0}"), ISOWeek.GetWeekOfYear(now)),
+            UiText.Get("Dialog.DateTimeTimeZone.TimeZone", "Time zone:") + " " + zone.DisplayName,
+            string.Format(UiText.Get("Dialog.DateTimeTimeZone.UtcOffset", "UTC offset: {0} ({1})"), TimeZoneHelper.FormatOffset(offset), dstState),
         ], ThemeService);
     }
 

@@ -73,6 +73,21 @@ public class RectangleTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void RectangleDoesNotContainItsFarEdge()
+    {
+        var rect = new Rectangle(10, 10, 20, 20);
+        Assert.IsFalse(rect.Contains(new Position(30, 15)), "The column just past the width is outside.");
+        Assert.IsFalse(rect.Contains(new Position(15, 30)), "The row just past the height is outside.");
+        Assert.IsFalse(rect.Contains(new Position(30, 30)));
+
+        var row = new Rectangle(4, 5, 25, 1);
+        Assert.IsTrue(row.Contains(new Position(6, 5)));
+        Assert.IsFalse(row.Contains(new Position(6, 4)));
+        Assert.IsFalse(row.Contains(new Position(6, 6)));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void RectangleCropWithPositionAndSize()
     {
         var r1 = new Rectangle(new Position(11, 22), new Size(33, 44));
