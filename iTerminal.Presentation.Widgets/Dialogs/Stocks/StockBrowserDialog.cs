@@ -1,4 +1,3 @@
-﻿using iTerminal.Presentation.Dialogs;
 using iConsole.Localization;
 using System.Globalization;
 using iConsole.Buffers;
@@ -10,6 +9,7 @@ using iConsole.Helper;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Presentation.Widgets.Services.Stocks;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Widgets.Dialogs.Stocks;
 

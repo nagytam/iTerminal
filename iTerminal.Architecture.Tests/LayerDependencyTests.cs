@@ -50,19 +50,11 @@ public class LayerDependencyTests
             "The rule engine did not report a violation for a known dependency.");
     }
 
+    /// <summary>One test case per layer, taken from the table, so a layer added to the table is checked without a new row here.</summary>
+    public static IEnumerable<object[]> LayerRows => ArchitectureDefinition.Layers.Select(layer => new object[] { layer });
+
     [TestMethod]
-    [DataRow(ArchitectureDefinition.Framework)]
-    [DataRow(ArchitectureDefinition.Library)]
-    [DataRow(ArchitectureDefinition.Domain)]
-    [DataRow(ArchitectureDefinition.Application)]
-    [DataRow(ArchitectureDefinition.Infrastructure)]
-    [DataRow(ArchitectureDefinition.Presentation)]
-    [DataRow(ArchitectureDefinition.Dialogs)]
-    [DataRow(ArchitectureDefinition.Widgets)]
-    [DataRow(ArchitectureDefinition.Workloads)]
-    [DataRow(ArchitectureDefinition.Copilot)]
-    [DataRow(ArchitectureDefinition.DevelopmentStudio)]
-    [DataRow(ArchitectureDefinition.Composition)]
+    [DynamicData(nameof(LayerRows))]
     public void LayerDependsOnlyOnTheLayersItMay(string layer)
     {
         string members = ArchitectureDefinition.ExactNames(ArchitectureDefinition.AssembliesIn(layer));

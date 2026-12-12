@@ -1,4 +1,3 @@
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Services;
 using iConsole.Localization;
 using iConsole.Buffers;
@@ -9,6 +8,7 @@ using iConsole.Helper;
 using iConsole.Services;
 using iTerminal.Presentation.Widgets.Services.Currency;
 using System.Globalization;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Widgets.Dialogs.CurrencyConverter;
 

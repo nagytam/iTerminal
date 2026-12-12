@@ -14,6 +14,7 @@ using iTerminal.Domain.Model.Network;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs;
 

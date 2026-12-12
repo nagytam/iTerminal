@@ -6,6 +6,7 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
 using iTerminal.Presentation.Model.Calculator;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.Calculator;
 

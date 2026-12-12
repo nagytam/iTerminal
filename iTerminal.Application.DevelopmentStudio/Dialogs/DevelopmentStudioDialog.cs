@@ -29,6 +29,7 @@ using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Specs;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;
 

@@ -4,6 +4,7 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Test.Core;
 using iTerminal.Core.Dialogs;
+using iTerminal.Presentation.Controls;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs;

@@ -5,12 +5,11 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
 
-namespace iTerminal.Presentation.Dialogs;
+namespace iTerminal.Presentation.Controls;
 
 /// <summary>
 /// Base for full-screen, modal split-pane dialogs (a list/section column on the left, a detail
-/// pane on the right) such as <see cref="Git.GitClientDialog"/> and
-/// the Development studio (in iTerminal.Application.DevelopmentStudio). Centralises the shared header/footer chrome — the
+/// pane on the right) such as the Git client, the Development studio and the online widgets. Centralises the shared header/footer chrome — the
 /// section-header bands and single-line writes — that surrounds their composed
 /// <see cref="iConsole.Controls.ListBox{T}"/> content, so the dialogs render consistently and
 /// stay in step with the active theme.

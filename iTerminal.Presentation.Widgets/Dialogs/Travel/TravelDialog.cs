@@ -1,5 +1,4 @@
 using System.Globalization;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Widgets.Services.Travel;
 using iTerminal.Presentation.Widgets.Services.Weather;
 using iConsole.Buffers;
@@ -9,6 +8,7 @@ using iConsole.Display;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Widgets.Dialogs.Travel;
 

@@ -9,6 +9,7 @@ using iConsole.Helper;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Presentation.Model.UnitConverter;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.UnitConverter;
 

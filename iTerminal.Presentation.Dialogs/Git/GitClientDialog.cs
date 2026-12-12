@@ -9,6 +9,7 @@ using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Domain.Model.Git;
 using iTerminal.Application.Services.Git;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.Git;
 

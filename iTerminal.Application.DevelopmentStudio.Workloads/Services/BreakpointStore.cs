@@ -1,8 +1,4 @@
-using iTerminal.Domain.Data;
-using iTerminal.Infrastructure.Data;
-using System.Data.Common;
-using Microsoft.EntityFrameworkCore;
-using Serilog;
+using iTerminal.Application.Services.Development;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
@@ -15,11 +11,13 @@ namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 /// the changes were made, so a key handler never waits on the database. The rows are read once, in the background, when the
 /// store is created; a change made before that read finishes is kept over the row it would have replaced.
 /// </para>
+/// <para>
+/// The storage is behind <see cref="IBreakpointRepository"/>, so this store knows no database type.
+/// </para>
 /// </summary>
 public sealed class BreakpointStore
 {
-    private readonly IDbContextFactory<iTerminalDbContext> _dbContextFactory;
-    private readonly ILogger? _logger;
+    private readonly IBreakpointRepository _repository;
     private readonly Dictionary<string, SortedSet<int>> _byFile = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The breakpoints the user changed since the store was created, as <c>path|line</c>. A row read later must not undo them.</summary>
@@ -30,11 +28,10 @@ public sealed class BreakpointStore
     /// <summary>The last row write queued. Every write waits for the one before it, so the database ends with the last change.</summary>
     private Task _writes = Task.CompletedTask;
 
-    public BreakpointStore(IDbContextFactory<iTerminalDbContext> dbContextFactory, ILogger? logger = null)
+    public BreakpointStore(IBreakpointRepository repository)
     {
-        ArgumentNullException.ThrowIfNull(dbContextFactory);
-        _dbContextFactory = dbContextFactory;
-        _logger = logger;
+        ArgumentNullException.ThrowIfNull(repository);
+        _repository = repository;
         Loaded = Task.Run(LoadAsync);
     }
 
@@ -130,7 +127,7 @@ public sealed class BreakpointStore
             }
 
             _byFile.Clear();
-            _writes = _writes.ContinueWith(_ => DeleteAll(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            _writes = _writes.ContinueWith(_ => _repository.DeleteAllAsync(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
         }
     }
 
@@ -138,69 +135,24 @@ public sealed class BreakpointStore
 
     /// <summary>Queues the row write for a change, behind the writes already queued. The caller holds the lock.</summary>
     private void QueueWrite(string path, int line, bool set) =>
-        _writes = _writes.ContinueWith(_ => Write(path, line, set), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
-
-    private void Write(string path, int line, bool set)
-    {
-        try
-        {
-            using iTerminalDbContext context = _dbContextFactory.CreateDbContext();
-            if (set)
-            {
-                if (context.DevelopmentBreakpoints.Find(path, line) is null)
-                {
-                    context.DevelopmentBreakpoints.Add(new DevelopmentBreakpointEntry { Path = path, Line = line });
-                    context.SaveChanges();
-                }
-            }
-            else
-            {
-                context.DevelopmentBreakpoints.Where(entry => entry.Path == path && entry.Line == line).ExecuteDelete();
-            }
-        }
-        catch (Exception exception) when (exception is DbUpdateException or DbException or InvalidOperationException or IOException)
-        {
-            _logger?.Warning(exception, "Could not save the breakpoint at {Path}:{Line}", path, line);
-        }
-    }
-
-    private void DeleteAll()
-    {
-        try
-        {
-            using iTerminalDbContext context = _dbContextFactory.CreateDbContext();
-            context.DevelopmentBreakpoints.ExecuteDelete();
-        }
-        catch (Exception exception) when (exception is DbUpdateException or DbException or InvalidOperationException or IOException)
-        {
-            _logger?.Warning(exception, "Could not clear the saved breakpoints");
-        }
-    }
+        _writes = _writes.ContinueWith(_ => _repository.SaveAsync(path, line, set), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
 
     private async Task LoadAsync()
     {
-        try
+        IReadOnlyList<(string Path, int Line)> rows = await _repository.LoadAsync();
+        lock (_lock)
         {
-            await using iTerminalDbContext context = await _dbContextFactory.CreateDbContextAsync();
-            List<DevelopmentBreakpointEntry> rows = await context.DevelopmentBreakpoints.AsNoTracking().ToListAsync();
-            lock (_lock)
+            foreach ((string path, int line) in rows)
             {
-                foreach (DevelopmentBreakpointEntry row in rows)
+                if (line < 1 || _changed.Contains(KeyOf(path, line))) continue;
+                if (!_byFile.TryGetValue(path, out SortedSet<int>? lines))
                 {
-                    if (row.Line < 1 || _changed.Contains(KeyOf(row.Path, row.Line))) continue;
-                    if (!_byFile.TryGetValue(row.Path, out SortedSet<int>? lines))
-                    {
-                        lines = [];
-                        _byFile[row.Path] = lines;
-                    }
-
-                    lines.Add(row.Line);
+                    lines = [];
+                    _byFile[path] = lines;
                 }
+
+                lines.Add(line);
             }
-        }
-        catch (Exception exception) when (exception is DbUpdateException or DbException or InvalidOperationException or IOException)
-        {
-            _logger?.Warning(exception, "Could not read the saved breakpoints");
         }
     }
 }

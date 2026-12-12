@@ -1,4 +1,3 @@
-using iTerminal.Presentation.Dialogs;
 using System.Globalization;
 using iConsole.Buffers;
 using iConsole.Controls;
@@ -9,6 +8,7 @@ using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Presentation.Widgets.Services.Weather;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Widgets.Dialogs.Weather;
 
