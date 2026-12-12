@@ -399,7 +399,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
     - **Risk of the change:** the AI tool tests assert the reply text and need the new wording. The catalog gathers commands from the controls on screen, so a dialog whose command is not on any screen is not offered (today's switch can open it).
 
 39. **The three media projects have no registration extension; `AddiTerminal` registers their types one by one** — **Low**, kind: consistency.
-    - **Where:** [FileFormatsServiceCollectionExtension.cs:39](../../iConsole.Formats/Application/FileFormatsServiceCollectionExtension.cs) (`AddFileFormats`, called from `AddiTerminal` at [iTerminalApplicationBuilderExtension.cs:64](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)). Against that: the audio sinks at `:250` to `:252` (their order is the fallback order), the video decoder factories at `:273` and `:274`, and the speech recognizer and microphone at `:699` and `:700`. All come from projects split out in #792, #796 and #797.
+    - **Where:** [FileFormatsServiceCollectionExtension.cs:39](../../iTerminal.Application.Formats/Application/FileFormatsServiceCollectionExtension.cs) (`AddFileFormats`, called from `AddiTerminal` at [iTerminalApplicationBuilderExtension.cs:64](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)). Against that: the audio sinks at `:250` to `:252` (their order is the fallback order), the video decoder factories at `:273` and `:274`, and the speech recognizer and microphone at `:699` and `:700`. All come from projects split out in #792, #796 and #797.
     - **Problem:** the projects are meant to be reusable beside `iConsole`, but another host must copy decisions that belong to them, such as the sink order. Principle: consistency with the framework (the format project solved the same problem one way, the media projects another).
     - **Improvement:** `AddAudioOutput()` in `iConsole.Media.Audio`, `AddVideoDecoders()` in `iConsole.Media.Video` and `AddSpeech(Func<string, string?> findOnPath)` in `iConsole.Media.Speech`, called from `AddiTerminal` in place of the lines.
     - **Effort:** S.
@@ -456,7 +456,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 - The studio split left more behind: the SDK manager, the solution service, the .NET models and the breakpoint table, about 1 500 lines that only the studio uses (finding 69).
 - The tests do not follow the product's direction: `iTerminal.Core.Test` references `iTerminal.Widgets`, and `iTerminal.Widgets.Test` and now `iTerminal.DevelopmentStudio.Test` reference `iTerminal.Core.Test` (finding 38).
 - New in this section on 2026-12-02 (moved from "Dependencies and packages"): two studio-only types sit in the shared workload layer and its namespaces do not name its assembly (finding 76), and three pages describe the split without Rust (finding 77).
-- Still open, unchanged in substance: no test builds the real container (finding 18), five dialogs hand-write the worker-to-UI hand-off (finding 19), the converter interface mixes routing with conversion (finding 20; 21 `iConsole.Test` files still use `iConsole.Formats`), the version is read in two places (finding 27), and the WinGet hint is decided in three places (finding 28).
+- Still open, unchanged in substance: no test builds the real container (finding 18), five dialogs hand-write the worker-to-UI hand-off (finding 19), the converter interface mixes routing with conversion (finding 20; 21 `iConsole.Test` files still use `iTerminal.Application.Formats`), the version is read in two places (finding 27), and the WinGet hint is decided in three places (finding 28).
 
 **Findings**
 
@@ -520,15 +520,15 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
     - **Effort:** M (the primitive is S; each dialog is S).
     - **Risk of the change:** a dialog that relied on a side effect of its own lock may change order. The five dialog test classes (`PrintDialogTest`, `StreamsDialogTest`, `TorrentManagerDialogTest`, `BluetoothDeviceManagerDialogTest`, `ToDoListDialogTest`) await `PendingOperation` and would show it.
 
-20. **`IFileToTextConverterService` mixes extension routing with conversion, so two fakes forward to the real converter, and `iConsole.Test` depends on `iConsole.Formats`** — **Low**, kind: interface, testability.
+20. **`IFileToTextConverterService` mixes extension routing with conversion, so two fakes forward to the real converter, and `iConsole.Test` depends on `iTerminal.Application.Formats`** — **Low**, kind: interface, testability.
     - **Where:**
       - [iConsole/Services/IFileToTextConverterService.cs:32](../../iConsole/Services/IFileToTextConverterService.cs) to `:41`: four predicates.
       - Five call sites: [FileViewerDialog.cs:342](../../iConsole/Dialogs/FileViewerDialog.cs), `:503`, `:523`, `:603`, and [TextFileEditorDialog.cs:646](../../iConsole/Dialogs/TextFileEditorDialog.cs).
       - The two fakes that forward the predicates to the real converter: [FileViewerDialogDisassemblyTest.cs:17](../../iConsole.Test/Dialogs/FileViewerDialogDisassemblyTest.cs) and [FileViewerDialogPdfSignaturesTest.cs:22](../../iConsole.Test/Dialogs/FileViewerDialogPdfSignaturesTest.cs).
       - [iConsole.Test/iConsole.Test.csproj:30](../../iConsole.Test/iConsole.Test.csproj) (the reference) and `:40` (fixtures linked from the other test project).
-      - 21 files in `iConsole.Test` use an `iConsole.Formats.*` namespace (15 at the last pass; #802 moved more readers).
+      - 21 files in `iConsole.Test` use an `iTerminal.Application.Formats.*` namespace (15 at the last pass; #802 moved more readers).
       - `TextFileEditorDialogTest` now uses a mock ([TextFileEditorDialogTest.cs:18](../../iConsole.Test/Dialogs/TextFileEditorDialogTest.cs)), so that part of the earlier finding no longer applies.
-    - **Problem:** the predicates are lookups in extension tables and need no format package. On the interface, though, every fake must implement them, and the only way to get them right is to call the production class. So the `iConsole` tests need `iConsole.Formats` and its packages, which the seam was meant to avoid. Principle: interface segregation.
+    - **Problem:** the predicates are lookups in extension tables and need no format package. On the interface, though, every fake must implement them, and the only way to get them right is to call the production class. So the `iConsole` tests need `iTerminal.Application.Formats` and its packages, which the seam was meant to avoid. Principle: interface segregation.
     - **Improvement:** move the extension tables the predicates read into `iConsole` as a static `ViewerFileKinds` class, following the existing `*FileTypes` classes there, and call it from the two dialogs:
 
       ```csharp
@@ -547,7 +547,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       }
       ```
 
-      The converter keeps using the same tables. The two fakes lose their forwarding lines. The tests in the 21 files that need the real readers either move to `iConsole.Formats.Test` or get a fake, so the `iConsole.Formats` reference can leave `iConsole.Test.csproj`. Callers: 5 in two dialogs; implementations: 3 (one real, two fakes). It removes interface members, so any implementer outside this solution breaks (none is known in this repository).
+      The converter keeps using the same tables. The two fakes lose their forwarding lines. The tests in the 21 files that need the real readers either move to `iTerminal.Application.Formats.Test` or get a fake, so the `iTerminal.Application.Formats` reference can leave `iConsole.Test.csproj`. Callers: 5 in two dialogs; implementations: 3 (one real, two fakes). It removes interface members, so any implementer outside this solution breaks (none is known in this repository).
     - **Effort:** S for the interface; M with the 21 test files.
     - **Risk of the change:** a table that differs between the static class and the converter would show a wrong code-page switch or a missing disassembly. `FileViewerDialogDisassemblyTest`, `FileViewerDialogPdfSignaturesTest`, `TextFileEditorDialogTest` and `FileToTextConverterServiceFixtureTest` cover each predicate.
 
@@ -581,7 +581,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 38. **Test projects reference each other and the layer above them, and the shared test helper pulls the video stack into every test** — **Low**, kind: layering, testability.
     - **Where:**
       - [iConsole.Test.Core/iConsole.Test.Core.csproj:16](../../iConsole.Test.Core/iConsole.Test.Core.csproj) references `iConsole.Media.Video` for one fake ([FakeVideoDecoder.cs:1](../../iConsole.Test.Core/Video/FakeVideoDecoder.cs)), used by four tests in `iTerminal.Core.Test/Dialogs/Video` and one in `iConsole.Media.Video.Test`.
-      - So every project that uses the helper (`iConsole.Test`, `iConsole.Formats.Test`, `iConsole.Media.Audio.Test`, `iTerminal.Core.Test`, `iTerminal.Test`) also builds `iConsole.Media.Video`, `iConsole.Formats` with SkiaSharp's natives, and `iConsole.Media.Audio`.
+      - So every project that uses the helper (`iConsole.Test`, `iTerminal.Application.Formats.Test`, `iConsole.Media.Audio.Test`, `iTerminal.Core.Test`, `iTerminal.Test`) also builds `iConsole.Media.Video`, `iTerminal.Application.Formats` with SkiaSharp's natives, and `iConsole.Media.Audio`.
       - [iTerminal.Core.Test/iTerminal.Core.Test.csproj:34](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references the test project `iTerminal.Core.Games.Test` for one helper, `ChessTest.FromFen` ([GamesDialogTest.cs:279](../../iTerminal.Core.Test/Dialogs/Games/GamesDialogTest.cs)).
       - New since #822: [iTerminal.Core.Test.csproj:37](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references `iTerminal.Widgets`, the layer above `iTerminal.Core`, so that the menu and key-hint tests can build widget dialogs (6 files) and so that `InstantiateAllTypesTest`, which loads every `i*.dll` in its output folder ([InstantiateAllTypesTest.cs:35](../../iTerminal.Core.Test/Generated/InstantiateAllTypesTest.cs)), sees the widget types. [iTerminal.Widgets.Test.csproj:30](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) references the test project `iTerminal.Core.Test` for `UiTestHelper` (19 of its 49 files). New since 2026-11-24: [iTerminal.DevelopmentStudio.Test.csproj:30](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj) does the same, for `UiTestHelper` in 5 of its 29 files.
     - **Problem:** the helper project for the framework's tests sits above a media project, so the `iConsole` tests cannot be built without layers that `CLAUDE.md` places above `iConsole`, and a change in the video project rebuilds every test project. The Core tests now build only with the widgets present, so the rule "`iTerminal.Core` never references `iTerminal.Widgets`" holds for the product and not for its tests, and a Core test can come to depend on a widget without anyone noticing. A test project that references another one copies its test assembly into its output; whether the runner then runs those tests twice was not checked (**unverified**). Principle: dependency direction, applied to the tests.
@@ -595,7 +595,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
       - They are the only `iConsole.Controls` use in the six workload projects. The project comment ([iTerminal.DevelopmentStudio.Workloads.csproj:10](../../iTerminal.DevelopmentStudio.Workloads/iTerminal.DevelopmentStudio.Workloads.csproj)) describes the layer as "the model, the toolchain and workload contracts ... and the parsers every language uses".
       - The shared project declares `iTerminal.DevelopmentStudio.Model` (11 files) and `iTerminal.DevelopmentStudio.Services` (12 files). The studio project declares `iTerminal.DevelopmentStudio.Workloads` for its registry ([iTerminal.DevelopmentStudio/Workloads/DevelopmentWorkloads.cs:9](../../iTerminal.DevelopmentStudio/Workloads/DevelopmentWorkloads.cs)), the same namespace that [IDevelopmentWorkload.cs](../../iTerminal.DevelopmentStudio.Workloads/IDevelopmentWorkload.cs) uses in the shared project. The language projects use `iTerminal.DevelopmentStudio.Workloads.<Language>`, which matches their assembly names.
       - [iTerminal.DevelopmentStudio.Workloads.DotNet.csproj:14](../../iTerminal.DevelopmentStudio.Workloads.DotNet/iTerminal.DevelopmentStudio.Workloads.DotNet.csproj) references `iTerminal.Core` directly, which it already gets through the shared project. The other four language projects do not.
-    - **Problem:** a UI layout type in the language layer makes every workload compile against `iConsole.Controls`. It also puts a dialog concern where a new language's author looks for contracts. A namespace that does not name its assembly is the shape finding 21 removed from `iConsole.Formats`: `using iTerminal.DevelopmentStudio.Services;` (now 40 files, 2 of them in the Copilot project of #923) does not say which project holds the type. Principle: dependency direction (the layer below holds only what the layers above share) and consistency with finding 21.
+    - **Problem:** a UI layout type in the language layer makes every workload compile against `iConsole.Controls`. It also puts a dialog concern where a new language's author looks for contracts. A namespace that does not name its assembly is the shape finding 21 removed from `iTerminal.Application.Formats`: `using iTerminal.DevelopmentStudio.Services;` (now 40 files, 2 of them in the Copilot project of #923) does not say which project holds the type. Principle: dependency direction (the layer below holds only what the layers above share) and consistency with finding 21.
     - **Improvement:**
       - Step 1 (S): move `StudioPanelLayout.cs` and `StudioSettings.cs` into `iTerminal.DevelopmentStudio` (`Model/` and `Services/`), keeping their namespaces, so no `using` changes. Drop the redundant `iTerminal.Core` reference from the .NET workload, or give it a comment that says why it is there.
       - Step 2 (M, optional, its own pull request): rename the shared project's namespaces to `iTerminal.DevelopmentStudio.Workloads.Model` and `.Services` (about 90 files with a `using`, all inside the studio projects and their tests), or write down in `dialogs.md` that the shared layer keeps the studio's historical namespaces.
@@ -617,13 +617,13 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 **What works well**
 
 - The edges are the right ones:
-  - `iConsole.Formats` → `iConsole` only ([iConsole.Formats.csproj:38](../../iConsole.Formats/iConsole.Formats.csproj));
-  - `iConsole.Media.Video` → `iConsole.Formats` and `iConsole.Media.Audio`, as `CLAUDE.md` states ([iConsole.Media.Video.csproj:16](../../iConsole.Media.Video/iConsole.Media.Video.csproj) and `:17`);
+  - `iTerminal.Application.Formats` → `iConsole` only ([iTerminal.Application.Formats.csproj:38](../../iTerminal.Application.Formats/iTerminal.Application.Formats.csproj));
+  - `iConsole.Media.Video` → `iTerminal.Application.Formats` and `iConsole.Media.Audio`, as `CLAUDE.md` states ([iConsole.Media.Video.csproj:16](../../iConsole.Media.Video/iConsole.Media.Video.csproj) and `:17`);
   - `iTerminal.Core` → all of them;
   - `iTerminal.Widgets` → `iTerminal.Core` only, and `iTerminal.Security` → `iConsole` only;
   - `iTerminal` reaches them through `iTerminal.Core`, and references `iTerminal.Widgets` itself.
 - Each new project says in its project file what it holds and why it is separate, and each has its own test project. For example, [iTerminal.Core.Games.csproj:9](../../iTerminal.Core.Games/iTerminal.Core.Games.csproj) says a change to a game rebuilds that project and its tests, not the whole of `iTerminal.Core`.
-- The namespace is the layer: implementations in `iConsole.Formats.*` and `iConsole.Media.*`, contracts in `iConsole.*`. A layering test can be written against namespaces.
+- The namespace is the layer: implementations in `iTerminal.Application.Formats.*` and `iConsole.Media.*`, contracts in `iConsole.*`. A layering test can be written against namespaces.
 - The seams are small and owned by the consumer: `IStructuredDocumentParser`, `IExecutableDisassembler` (with "blocking file I/O: the caller runs it on a worker thread" in the type), `IVideoDecoderFactory`, `ISpeechRecognizer` and `IMicrophoneCaptureFactory`.
 - The widget split was done through contracts that Core owns (`iTerminal.Core.Extensions`), not by Core learning the widgets' types, and the `InternalsVisibleTo` comment asks for the list of shared internals to stay short; it is two types.
 - #788 put the WinGet decision where it can be tested (`UpdateService.KindFor` takes the registry answer as a `bool`), and `--help` returns before any service, database or terminal is touched.
@@ -775,7 +775,7 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
     - **Risk of the change:** a local `.deb` built without `-p:Version` gets version `0.0.0.0`, which dpkg accepts.
 
 25. **`OpenMcdf` is held at 3.3.0 for a known defect that is recorded only in commit messages** — **Low**, kind: dependency, documentation.
-    - **Where:** [iConsole.Formats/iConsole.Formats.csproj:21](../../iConsole.Formats/iConsole.Formats.csproj) has no comment, while the references beside it each have one. The reason is in the message of `74982a77` (#777): 3.4.0 throws "Commit or revert the changes to a transacted storage before consolidating it" when the `.msg` and legacy Office readers dispose their read-only storage. #880's message says it again ("3.4.0 breaks MSG reading"). `dotnet list --outdated` still reports 3.4.0 as the latest.
+    - **Where:** [iTerminal.Application.Formats/iTerminal.Application.Formats.csproj:21](../../iTerminal.Application.Formats/iTerminal.Application.Formats.csproj) has no comment, while the references beside it each have one. The reason is in the message of `74982a77` (#777): 3.4.0 throws "Commit or revert the changes to a transacted storage before consolidating it" when the `.msg` and legacy Office readers dispose their read-only storage. #880's message says it again ("3.4.0 breaks MSG reading"). `dotnet list --outdated` still reports 3.4.0 as the latest.
     - **Problem:** the next update pass, by hand or by automation (finding 6), sees an outdated package and no reason not to take it. Principle: a pin says why.
     - **Improvement:** add an XML comment above the reference with the error text, the two readers, and the condition for lifting the pin: a release after 3.4.0 that disposes a read-only storage without committing, checked with the `.msg`, `.doc`, `.xls` and `.ppt` fixtures.
     - **Effort:** S.
@@ -803,21 +803,21 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Microsoft.Extensions.Hosting | iConsole | 11.0.0 | 11.0.0 | No | MIT | none | 14 | Keep (the host builder) |
 | Microsoft.FeatureManagement | iConsole | 4.8.0 | 4.8.0 | No | MIT | none | 0 | Remove (finding 9) |
-| HtmlAgilityPack | iConsole.Formats | 1.13.1 | 1.13.1 | No | MIT | none | 2 | Keep |
-| Iced | iConsole.Formats | 1.22.0 | 1.22.0 | No | MIT | none | 1 | Keep |
-| JetDatabaseReader | iConsole.Formats | 3.0.0 | 3.0.0 | No | MIT | none | 1 | Keep |
-| DocumentFormat.OpenXml | iConsole.Formats | 3.5.1 | 3.5.1 | No | MIT | none | 5 | Keep |
-| OpenMcdf | iConsole.Formats | 3.3.0 | 3.4.0 | No | MPL-2.0 | none | 3 | Hold, write the reason down (finding 25) |
-| PdfPig | iConsole.Formats | 0.1.16 | 0.1.16 | No | Apache-2.0 | none | 1 | Keep |
-| SkiaSharp | iConsole.Formats | 4.158.0 | 4.159.0 | No | MIT | none | 19 | Update with its natives in its own pull request; the decoder and image tests verify it |
-| SkiaSharp.NativeAssets.Linux.NoDependencies | iConsole.Formats | 4.158.0 | 4.159.0 | No | MIT | none | native | Update together with SkiaSharp |
-| Svg.Skia | iConsole.Formats | 5.2.4 | 5.2.4 | No | MIT | none | 1 | Keep |
-| System.Security.Cryptography.Pkcs | iConsole.Formats | 11.0.0 | 11.0.0 | No | MIT | none | 5 | Keep |
-| Tomlyn | iConsole.Formats | 2.11.1 | 2.11.1 | No | BSD-2-Clause | none | 2 | Keep |
-| YamlDotNet | iConsole.Formats | 18.1.0 | 18.1.0 | No | MIT | none | 2 | Keep |
-| PureHDF | iConsole.Formats | 2.2.0 | 2.2.0 | No | MIT | none | 2 | Keep; 3.0.0-beta.1 exists, watch it |
-| Parquet.Net | iConsole.Formats | 6.1.0 | 6.1.0 | No | MIT | none | 3 | Keep |
-| Microsoft.Data.Sqlite | iConsole.Formats, iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 13 | Keep in both (the comment says why); centralize (finding 5) |
+| HtmlAgilityPack | iTerminal.Application.Formats | 1.13.1 | 1.13.1 | No | MIT | none | 2 | Keep |
+| Iced | iTerminal.Application.Formats | 1.22.0 | 1.22.0 | No | MIT | none | 1 | Keep |
+| JetDatabaseReader | iTerminal.Application.Formats | 3.0.0 | 3.0.0 | No | MIT | none | 1 | Keep |
+| DocumentFormat.OpenXml | iTerminal.Application.Formats | 3.5.1 | 3.5.1 | No | MIT | none | 5 | Keep |
+| OpenMcdf | iTerminal.Application.Formats | 3.3.0 | 3.4.0 | No | MPL-2.0 | none | 3 | Hold, write the reason down (finding 25) |
+| PdfPig | iTerminal.Application.Formats | 0.1.16 | 0.1.16 | No | Apache-2.0 | none | 1 | Keep |
+| SkiaSharp | iTerminal.Application.Formats | 4.158.0 | 4.159.0 | No | MIT | none | 19 | Update with its natives in its own pull request; the decoder and image tests verify it |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | iTerminal.Application.Formats | 4.158.0 | 4.159.0 | No | MIT | none | native | Update together with SkiaSharp |
+| Svg.Skia | iTerminal.Application.Formats | 5.2.4 | 5.2.4 | No | MIT | none | 1 | Keep |
+| System.Security.Cryptography.Pkcs | iTerminal.Application.Formats | 11.0.0 | 11.0.0 | No | MIT | none | 5 | Keep |
+| Tomlyn | iTerminal.Application.Formats | 2.11.1 | 2.11.1 | No | BSD-2-Clause | none | 2 | Keep |
+| YamlDotNet | iTerminal.Application.Formats | 18.1.0 | 18.1.0 | No | MIT | none | 2 | Keep |
+| PureHDF | iTerminal.Application.Formats | 2.2.0 | 2.2.0 | No | MIT | none | 2 | Keep; 3.0.0-beta.1 exists, watch it |
+| Parquet.Net | iTerminal.Application.Formats | 6.1.0 | 6.1.0 | No | MIT | none | 3 | Keep |
+| Microsoft.Data.Sqlite | iTerminal.Application.Formats, iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 13 | Keep in both (the comment says why); centralize (finding 5) |
 | NLayer | iConsole.Media.Audio | 3.0.1 | 3.0.1 | No | MIT | none | 1 | Keep |
 | Whisper.net | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT (licence file) | none | 1 | Keep |
 | Whisper.net.Runtime | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT | none | native | Keep |
@@ -869,7 +869,7 @@ Which check found what:
 - `global.json` and the workflows agree on the SDK, and a missing SDK has a script that installs it (#887).
 - The Playwright references are on one version (1.65.1 in all four projects), so the driver the tests use is the one the app installs. The library is shipped and its 130 MB driver is not ([iTerminal.Core/iTerminal.Core.csproj:28](../../iTerminal.Core/iTerminal.Core.csproj)).
 - The Whisper model is pinned by commit URL, size and SHA-256 and written through `VerifiedDownload`, and every GitHub download refuses an asset without a published digest ([GitHubReleaseFeed.cs:46](../../iTerminal.Core/Services/RuntimeDependencies/GitHubReleaseFeed.cs)).
-- Each native-heavy package has one owner, and each project file says why: `iConsole.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer.
+- Each native-heavy package has one owner, and each project file says why: `iTerminal.Application.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer.
 - Every one of the 43 C# project files targets `net11.0`, and the Microsoft packages that move with the runtime are on 11.0.0 or its first patch. The NuGet audit is not silenced anywhere (no `NuGetAuditMode`, `NuGetAuditLevel` or `NoWarn` for `NU1901` to `NU1904`).
 
 **Research cross-reference**
@@ -1524,8 +1524,8 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
   - The user's own command text is not quoted; it stays the user's shell text.
   - Verification: `SshCommandsTest` covers the quoting, the dashed and the spaced names, and the copy and move flags. Not run: an SSH server, so the remote behaviour is confirmed by the strings only.
 - **Finding 10 (`iTerminal.Core` references the Windows input plug-in)** — resolved in #805 (`8724e369`): the `ProjectReference` to `iConsole.Inputs.Windows` is removed from `iTerminal.Core.csproj`. Nothing in `iTerminal.Core` used it. Verification: `dotnet build iTerminal.slnx` succeeds (0 errors, 12 warnings); the test suites and the end-to-end suite were not run.
-- **Finding 24 (`Svg.Skia` repeated in `iTerminal.Core`)** — resolved in #805 (`8724e369`), with the first option. The `Svg.Skia` line is removed from `iTerminal.Core.csproj`, with a comment that SkiaSharp and Svg.Skia arrive through `iConsole.Media.Video` and `iConsole.Formats`, which own their versions and natives. The version stays 5.2.3 in `iConsole.Formats`. Verification: the solution build succeeds; the decoder tests were not run.
-- **Finding 26 (unused `ZXing.Net` in `iConsole.Formats.Test`)** — resolved in #805 (`8724e369`): the `PackageReference` is removed from `iConsole.Formats.Test.csproj`. Verification: the solution build succeeds; the tests were not run.
+- **Finding 24 (`Svg.Skia` repeated in `iTerminal.Core`)** — resolved in #805 (`8724e369`), with the first option. The `Svg.Skia` line is removed from `iTerminal.Core.csproj`, with a comment that SkiaSharp and Svg.Skia arrive through `iConsole.Media.Video` and `iTerminal.Application.Formats`, which own their versions and natives. The version stays 5.2.3 in `iTerminal.Application.Formats`. Verification: the solution build succeeds; the decoder tests were not run.
+- **Finding 26 (unused `ZXing.Net` in `iTerminal.Application.Formats.Test`)** — resolved in #805 (`8724e369`): the `PackageReference` is removed from `iTerminal.Application.Formats.Test.csproj`. Verification: the solution build succeeds; the tests were not run.
 - **Finding 16 (one "stays inside the folder" check for archives)** — resolved in #803 (`8cedca9a`). `iTerminal.Core/Helper/ArchivePaths.Inside` is the single check, and `ArchiveExtractionService` (the former `SafePath`), `ReleaseArchive` and `UpdateService` (which still throws on a refused entry) all call it; both libraries are kept.
   - The rule is the `ArchiveExtractionService` rule: backslashes are separators, leading slashes are dropped (the entry stays inside), names with a colon are refused, and case is ignored on Windows only.
   - Behaviour changes on the two BCL extractors: a case-only folder difference on Linux now counts as a different folder (the update check was looser), and a colon in a release entry name is refused on Linux too.
@@ -1543,10 +1543,10 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
   - The `LaunchOptions` XML comment and `build-and-packaging.md` now give the true reason.
   - Left as it is, and documented on that page: `iConsoleApplication.CreateBuilder(string[] args)` does not read `args`.
   - Not checked at run time: whether the warning stays visible once the interface takes over the screen (**unverified**).
-- **Finding 21 (namespaces of `iConsole.Formats`)** — resolved in #787: the format implementations moved from `iConsole.*` to `iConsole.Formats.*`, and their tests to `iConsole.Formats.Test.*`. The contracts that `iConsole` declares keep their namespaces, so a `using iConsole.Services;` now names the assembly that holds it.
-- **Finding 17 (format implementations in two homes)** — resolved in #781: the Parquet, HDF5 and SQLite readers, the executable analyzer with its PE, ELF and Mach-O parsers, and their packages moved from `iTerminal.Core` to `iConsole.Formats`. Their tests moved to `iConsole.Formats.Test`, and their registrations into `AddFileFormats`. #802 later moved the remaining readers and parsers.
+- **Finding 21 (namespaces of `iTerminal.Application.Formats`)** — resolved in #787: the format implementations moved from `iConsole.*` to `iTerminal.Application.Formats.*`, and their tests to `iTerminal.Application.Formats.Test.*`. The contracts that `iConsole` declares keep their namespaces, so a `using iConsole.Services;` now names the assembly that holds it.
+- **Finding 17 (format implementations in two homes)** — resolved in #781: the Parquet, HDF5 and SQLite readers, the executable analyzer with its PE, ELF and Mach-O parsers, and their packages moved from `iTerminal.Core` to `iTerminal.Application.Formats`. Their tests moved to `iTerminal.Application.Formats.Test`, and their registrations into `AddFileFormats`. #802 later moved the remaining readers and parsers.
 - **Finding 1 (`Svg.Skia` at two major versions)** — resolved by finding 8: `Svg.Skia` is 5.2.3 everywhere, and since #805 it is in one project file.
-- **Finding 8 (`iConsole` carries the file-format packages)** — resolved in #779: the format readers, renderers, converter and their packages moved to `iConsole.Formats`, and their unit tests to `iConsole.Formats.Test`. `iConsole` keeps only the interfaces its dialogs use, and the readers of formats with no third-party package (Csv, Dbf, Har, Json, Xml, Markdown and the XPS document model).
+- **Finding 8 (`iConsole` carries the file-format packages)** — resolved in #779: the format readers, renderers, converter and their packages moved to `iTerminal.Application.Formats`, and their unit tests to `iTerminal.Application.Formats.Test`. `iConsole` keeps only the interfaces its dialogs use, and the readers of formats with no third-party package (Csv, Dbf, Har, Json, Xml, Markdown and the XPS document model).
 - **Finding 11 (patch and minor updates waiting)** — resolved in #777: `coverlet.collector` 10.1.1, `Microsoft.Extensions.AI` and `.OpenAI` 11.0.1, `SSH.NET` 2026.0.1, `SkiaSharp` and its Linux natives 4.157.0, and `Tomlyn` 2.11.1. `OpenMcdf` stays at 3.3.0 on purpose (finding 25).
 - **Finding 12 (Playwright 1.65 makes every user download the driver again)** — resolved in #777: both references are on 1.65.1 together.
-- **Finding 13 (YamlDotNet two major versions behind)** — resolved in #777: 18.1.0, now in `iConsole.Formats`.
+- **Finding 13 (YamlDotNet two major versions behind)** — resolved in #777: 18.1.0, now in `iTerminal.Application.Formats`.

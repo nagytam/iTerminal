@@ -8,7 +8,7 @@ using iConsole.Controls.Viewers;
 using iConsole.Data;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Formats.Json;
+using iTerminal.Application.Formats.Json;
 using iConsole.Layouts;
 using iConsole.Model;
 using iConsole.Services;

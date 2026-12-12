@@ -315,14 +315,14 @@ The P1 build number (25.1 s) was an incremental build and is not comparable.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `iConsole.Test` | 5 073 (0 skipped) | 48.8, 49.9, 25.3 | 48.8 | 39.0 | 143 | 9.8 | 19 / 1 |
 | `iTerminal.Core.Test` | 6 421 (46 not executed) | 26.2, 28.7, 27.1 | 27.1 | 16.7 | 414 | 10.4 | 62 / 0 |
-| `iConsole.Formats.Test` | 576 (0 skipped) | 12.4, 12.5, 11.9 | 12.4 | 3.0 | 87 | 9.4 | 8 / 0 |
+| `iTerminal.Application.Formats.Test` | 576 (0 skipped) | 12.4, 12.5, 11.9 | 12.4 | 3.0 | 87 | 9.4 | 8 / 0 |
 | `iConsole.Media.Audio.Test` | 40 (0 skipped) | 20.5, 20.0, 20.1 | 20.1 | 12.3 | 12 | 7.7 | 1 / 1 |
 | `iConsole.Media.Speech.Test` | 27 (1 skipped) | 17.4, 27.3, 15.1 | 17.4 | 6.5 | 6 | 10.9 | 2 / 0 |
 | `iConsole.Media.Video.Test` | 114 (1 skipped) | 20.3, 21.0, 20.8 | 20.8 | 11.7 | 11 | 9.1 | 0 / 0 |
 | `iConsole.Inputs.Posix.Test` | 7 (1 skipped) | 9.9, 9.8, 9.8 | 9.8 | 0.4 | 0 | 9.4 | 0 / 0 |
 | `iTerminal.Core.Games.Test` | 164 (0 skipped) | 12.3, 12.3, 12.3 | 12.3 | 3.2 | 24 | 9.1 | 7 / 0 |
 
-`iTerminal.Core.Games.Test` is new since P1 (the game engines and their tests moved out of `iTerminal.Core.Test`, which is why that project's sum fell from 543 s to 414 s and its span from 21.8 s to 16.7 s). `iConsole.Formats.Test` is new too (the format readers moved out of `iConsole.Test`). The `iConsole.Test` span without the race of finding 14 is 13.2 s (run 3). The Speech wall of 27.3 s in run 2 is a spread I cannot explain (the test span of that run was 6.4 s); it is one of three runs.
+`iTerminal.Core.Games.Test` is new since P1 (the game engines and their tests moved out of `iTerminal.Core.Test`, which is why that project's sum fell from 543 s to 414 s and its span from 21.8 s to 16.7 s). `iTerminal.Application.Formats.Test` is new too (the format readers moved out of `iConsole.Test`). The `iConsole.Test` span without the race of finding 14 is 13.2 s (run 3). The Speech wall of 27.3 s in run 2 is a spread I cannot explain (the test span of that run was 6.4 s); it is one of three runs.
 
 #### Slowest ten tests, `iConsole.Test` (median of 3 runs)
 
@@ -367,8 +367,8 @@ Slowest classes (run 1): `LocalShellSessionTest` 40.1 s (16 tests), `ProcessMana
 | `TheComputerNeverLosesAtTicTacToe` | `iTerminal.Core.Games.Test` | 2.51 | 3 |
 | `UndoTakesBackBothMovesAgainstTheComputer` | `iTerminal.Core.Games.Test` | 2.08 | 3 |
 | `TheComputerAnswersTheOpeningWithinItsTimeBudget` | `iTerminal.Core.Games.Test` | 2.08 | 3 |
-| `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iConsole.Formats.Test` | 1.92 | 3 |
-| `ConvertFile_Pdf_ContainsExpectedText` | `iConsole.Formats.Test` | 1.91 | 3 |
+| `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.92 | 3 |
+| `ConvertFile_Pdf_ContainsExpectedText` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
 | `EachFfmpegBitmap_DecodesThroughFfmpeg (".ppm")` | `iConsole.Media.Video.Test` | 0.98 | 3 |
 
 #### Start-up of the app
@@ -500,7 +500,7 @@ Same machine class as P1. "Open" means the measurement and the source still show
 | 5 temporary SQLite databases take 2.5 to 2.8 s per test | per-test cost | **Cause revised, still open.** The slow tests (3.0 s `CacheServiceTest`, 2.9 s `TerminalScreenTest`) all start 1.2 to 2.1 s after the first test and end together; the other 23 tests of `CacheServiceTest` take under 0.2 s ([CacheServiceTest.cs:27](../../iTerminal.Core.Test/Services/CacheServiceTest.cs) `EnsureCreated`). So it is a one-time cost of the first EF model build in the process that the first wave of workers waits for, not a cost per test. A shared template database would save less than P1 estimated; warming EF on a background task in `AssemblyInitialize` ([TestAssemblySetup.cs:19](../../iTerminal.Core.Test/TestAssemblySetup.cs)) while other tests start would shorten the wave (**estimate** 0 to 1 s of the 16.7 s span). `new SettingsService()` (a temporary database, [SettingsService.cs:29](../../iTerminal.Core/Services/SettingsService.cs)) is used 127 times in 47 test files. |
 | 6 `DriveInfoJob` reads the mount table | 548 opens in 20 s | **Open, not re-measured.** The pass is unchanged at [DriveInfoJob.cs:97](../../iTerminal.Core/Jobs/DriveInfoJob.cs) (`WaitOne(5000)`) and now reads one more value per drive (`UsedFraction`). |
 | 7 TicTacToe test 7.3 s | 7.32 s | **Moved, smaller.** The test is now in `iTerminal.Core.Games.Test` and takes 2.51 s; the search is still unmemoized (not changed by a fix that I can see in the log). |
-| 8 PDF signature tests make RSA keys | 10.7 s + 4.5 s | **Open.** `PdfSignatureReaderTest` now lives in `iConsole.Formats.Test` (34 tests, 11.5 s); the two `FileToTextConverter` PDF tests are the slowest there at 1.9 s. |
+| 8 PDF signature tests make RSA keys | 10.7 s + 4.5 s | **Open.** `PdfSignatureReaderTest` now lives in `iTerminal.Application.Formats.Test` (34 tests, 11.5 s); the two `FileToTextConverter` PDF tests are the slowest there at 1.9 s. |
 | 9 fixed waits in follow, `DateTimer`, `NotificationJob` tests | 1.1 to 2.3 s each | **Open.** `FileViewerFollowTest` 6 tests 6.9 s, `DateTimerTest` 1.50 s twice, `NotificationJobTest` 1.29 s. |
 | 10 OAuth poll interval | 4.06 s | **Open.** 4.12 s. |
 | 11 `RecordingTest` sleeps 3.5 s | 3.91 s | **Open.** 3.91 s; it is now in `iConsole.Media.Speech.Test` ([RecordingTest.cs:209](../../iConsole.Media.Speech.Test/RecordingTest.cs), `Thread.Sleep(3500)`). |
@@ -513,7 +513,7 @@ Same machine class as P1. "Open" means the measurement and the source still show
 - Shutdown takes 0.16 to 0.25 s (6 starts), against the five seconds jobs get.
 - The cached tables survive a start on the same folder: schema stamp, file inode, file size and rows were unchanged.
 - Start-up already starts the EF warm-up and three slow singletons in parallel; `database-warmed` is at 2.8 to 3.1 s, before the first frame.
-- The big test projects are parallel and their tests are short: 6 421 tests in `iTerminal.Core.Test` have no test over 5 s and a 16.7 s span; `iConsole.Formats.Test` runs 576 tests in a 3.0 s span.
+- The big test projects are parallel and their tests are short: 6 421 tests in `iTerminal.Core.Test` have no test over 5 s and a 16.7 s span; `iTerminal.Application.Formats.Test` runs 576 tests in a 3.0 s span.
 - Resident set at idle is flat between runs (225 to 227 MB) and threads stay at 45 to 47.
 
 ### Suggested order
@@ -527,7 +527,7 @@ Same machine class as P1. "Open" means the measurement and the source still show
 All commands run from the repository root; put traces, TRX files and scripts in a scratch folder outside the repository. Nothing generated is committed.
 
 1. Build once: `dotnet build iTerminal.slnx -c Release` and `dotnet build iConsole.Inputs.Posix.Test/iConsole.Inputs.Posix.Test.csproj -c Release` (it is not in the solution build).
-2. Tests: for each of `iConsole.Test`, `iTerminal.Core.Test`, `iConsole.Formats.Test`, `iConsole.Media.Audio.Test`, `iConsole.Media.Speech.Test`, `iConsole.Media.Video.Test`, `iConsole.Inputs.Posix.Test` and `iTerminal.Core.Games.Test`, three times one after another: `dotnet test <project>/<project>.csproj -c Release --no-build --logger "trx;LogFileName=<project>_<n>.trx" --results-directory <scratch>/trx`, timed with `date` before and after. A short Python script (run with `python3 -I`) reads each TRX: for every `UnitTestResult` it takes `testName`, `duration`, `outcome`, `startTime`, `endTime`, maps `testId` to the class through `UnitTest/TestMethod@className`, and prints the count, the sum, the span from the first start to the last end, the number over 1 s and 5 s, the ten slowest tests by median across the three runs and the five slowest classes. "Fixed" is the median wall-clock minus the median span. To see whether slow tests are one wave, print each slow test's start offset from the first start.
+2. Tests: for each of `iConsole.Test`, `iTerminal.Core.Test`, `iTerminal.Application.Formats.Test`, `iConsole.Media.Audio.Test`, `iConsole.Media.Speech.Test`, `iConsole.Media.Video.Test`, `iConsole.Inputs.Posix.Test` and `iTerminal.Core.Games.Test`, three times one after another: `dotnet test <project>/<project>.csproj -c Release --no-build --logger "trx;LogFileName=<project>_<n>.trx" --results-directory <scratch>/trx`, timed with `date` before and after. A short Python script (run with `python3 -I`) reads each TRX: for every `UnitTestResult` it takes `testName`, `duration`, `outcome`, `startTime`, `endTime`, maps `testId` to the class through `UnitTest/TestMethod@className`, and prints the count, the sum, the span from the first start to the last end, the number over 1 s and 5 s, the ten slowest tests by median across the three runs and the five slowest classes. "Fixed" is the median wall-clock minus the median span. To see whether slow tests are one wave, print each slow test's start offset from the first start.
 3. The app: a Python harness opens a pseudo terminal (`pty.openpty`, window 120 x 40 through `TIOCSWINSZ`) and starts `bwrap --bind / / --dev-bind /dev /dev --unshare-net --die-with-parent dotnet iTerminal/bin/Release/net11.0/iTerminal.dll` in a new session, with `DataDirectory=<scratch>/data`, `HOME=<scratch>/home`, `XDG_CONFIG_HOME`, `ITERMINAL_STARTUP_TRACE=<scratch>/trace.txt` and `TERM=xterm-256color`. A reader thread counts the bytes read and stamps the first byte. On a cold start the dependency dialog is closed by sending `s` as soon as the text `skip version` appears in the output (it appears 10.6 to 10.9 s after the spawn; a fixed 9 s wait is too early and leaves the dialog up, which then swallows F10).
 4. Start-up: read the trace file (name;milliseconds per line, written at the first frame); cold = a new data folder, warm = the same folder again, three pairs. Idle: 4 s after the dialog closes and another 15 s later, read `utime + stime` from `/proc/<pid>/stat` and the per-thread times from `/proc/<pid>/task/*/stat` over 20 s, and divide the bytes read by the window; `VmRSS` and `Threads` from `/proc/<pid>/status`. Find the .NET pid with `pgrep -P <bwrap pid> dotnet`. Shutdown: send F10 (`ESC [ 2 1 ~`) and poll for the process exit every 5 ms.
 5. Child processes: start the app again on the same folder, wait 12 s, and run `strace -f -tt -e trace=execve -p <dotnet pid>` for up to 20 s (use `pgrep -x dotnet`; a pid taken from `pgrep -f` can be the wrapper).
@@ -570,7 +570,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | `iTerminal.Widgets.Test` | 513 (3) | 12.9, 13.2, 13.1 | 13.1 | 3.3 | 33 | 9.8 | 0 / 0 |
 | `iConsole.Media.Speech.Test` | 26 (1) | 13.4, 13.5, 13.4 | 13.4 | 4.3 | 9 | 9.1 | 3 / 0 |
 | `iTerminal.Core.Games.Test` | 164 (0) | 12.5, 12.5, 12.4 | 12.5 | 3.3 | 25 | 9.2 | 7 / 0 |
-| `iConsole.Formats.Test` | 598 (0) | 12.6, 12.2, 11.9 | 12.2 | 3.0 | 89 | 9.2 | 8 / 0 |
+| `iTerminal.Application.Formats.Test` | 598 (0) | 12.6, 12.2, 11.9 | 12.2 | 3.0 | 89 | 9.2 | 8 / 0 |
 | `iConsole.Inputs.Posix.Test` | 6 (1) | 10.2, 23.7, 11.6 | 11.6 | 0.4 | 0 | 11.2 | 0 / 0 |
 | `iConsole.Media.Video.Test` | 113 (1) | 11.0, 11.5, 10.2 | 11.0 | 1.7 | 30 | 9.2 | 17 / 0 |
 | `iTerminal.Security.Test` | 71 (0) | 9.9, 9.9, 9.9 | 9.9 | 0.6 | 0 | 9.3 | 0 / 0 |
@@ -620,7 +620,7 @@ Slowest classes (run 1): `LocalShellSessionTest` 42.2 s, `ProcessManagerDialogTe
 | `InstantiatePublicTypesFromLocalAssemblies` | `iTerminal.DevelopmentStudio.Test` | 3.07 | 3 |
 | `TheComputerNeverLosesAtTicTacToe` | `iTerminal.Core.Games.Test` | 2.64 | 3 |
 | `UndoTakesBackBothMovesAgainstTheComputer` | `iTerminal.Core.Games.Test` | 2.08 | 3 |
-| `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iConsole.Formats.Test` | 1.91 | 3 |
+| `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
 | `ToggleSetsThenRemovesABreakpoint` | `iTerminal.DevelopmentStudio.Test` | 1.82 | 3 |
 | `TheHeifSamples_DecodeThroughFfmpeg ("example.heif")` | `iConsole.Media.Video.Test` | 1.27 | 3 |
 | `SavingForOfflineStoresTheViewAndTwoZoomsIn` | `iTerminal.Widgets.Test` | 0.74 | 3 |

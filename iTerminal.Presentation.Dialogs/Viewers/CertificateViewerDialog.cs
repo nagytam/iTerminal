@@ -1,7 +1,7 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using System.Globalization;
-using iConsole.Formats.Certificates;
+using iTerminal.Application.Formats.Certificates;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;

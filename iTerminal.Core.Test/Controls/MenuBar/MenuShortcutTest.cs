@@ -69,7 +69,7 @@ public class MenuShortcutTest
             var contentModelService = new Mock<IContentModelService>();
             contentModelService.Setup(s => s.FocusedFileUrl).Returns(new Url(path));
             contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
-            var certificateDialog = new iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog(theme, Mock.Of<iConsole.Services.INotificationService>(), new iConsole.Formats.Certificates.CertificateReader());
+            var certificateDialog = new iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog(theme, Mock.Of<iConsole.Services.INotificationService>(), new iTerminal.Application.Formats.Certificates.CertificateReader());
             var fileViewerDialog = new iConsole.Dialogs.FileViewerDialog(
                 contentModelService: Mock.Of<IContentModelService>(),
                 fileToTextConverterService: Mock.Of<iConsole.Services.IFileToTextConverterService>(),

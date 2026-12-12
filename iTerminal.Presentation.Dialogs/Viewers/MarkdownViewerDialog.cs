@@ -8,7 +8,7 @@ using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Layouts;
 using iConsole.Localization;
-using iConsole.Formats.Markdown;
+using iTerminal.Application.Formats.Markdown;
 using iConsole.Services;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;

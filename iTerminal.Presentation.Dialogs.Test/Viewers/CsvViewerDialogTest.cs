@@ -1,6 +1,6 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
-using iConsole.Formats.Csv;
+using iTerminal.Application.Formats.Csv;
 using iConsole.Tabular;
 using iConsole.Data;
 using iConsole.Dialogs;
@@ -27,7 +27,7 @@ public class CsvViewerDialogTest
         fileSystem.Setup(f => f.ReadFileAsync(document, It.IsAny<CancellationToken>())).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
-        return new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Csv.CsvDocumentParser(), new iConsole.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
+        return new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iTerminal.Application.Formats.Csv.CsvDocumentParser(), new iTerminal.Application.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(), new ThemeService(), Mock.Of<IPromptService>(), assistant) { Url = document };
     }
 
@@ -320,7 +320,7 @@ public class CsvViewerDialogTest
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns((IContentModel?)null);
         models.Setup(m => m.GetLastContentModel()).Returns(panel.Object);
-        var dialog = new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Csv.CsvDocumentParser(), new iConsole.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
+        var dialog = new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iTerminal.Application.Formats.Csv.CsvDocumentParser(), new iTerminal.Application.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(), new ThemeService(), Mock.Of<IPromptService>()) { Url = document };
 
         await dialog.OnInitializeAsync();

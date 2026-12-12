@@ -1,7 +1,7 @@
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 
 namespace iConsole.Test.Helper;
 

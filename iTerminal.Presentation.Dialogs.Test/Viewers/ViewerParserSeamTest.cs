@@ -1,19 +1,19 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
 using System.Xml.Linq;
-using iConsole.Formats.Certificates;
-using iConsole.Formats.Csv;
+using iTerminal.Application.Formats.Certificates;
+using iTerminal.Application.Formats.Csv;
 using iConsole.Data;
 using iConsole.Dialogs;
-using iConsole.Formats.Har;
+using iTerminal.Application.Formats.Har;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Formats.Json;
-using iConsole.Formats.Markdown;
+using iTerminal.Application.Formats.Json;
+using iTerminal.Application.Formats.Markdown;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Xml;
-using iConsole.Formats.Xps;
+using iTerminal.Application.Formats.Xml;
+using iTerminal.Application.Formats.Xps;
 using Moq;
 
 namespace iTerminal.Presentation.Dialogs.Test.Viewers;
@@ -79,7 +79,7 @@ public class ViewerParserSeamTest
         parser.Setup(p => p.Parse(It.IsAny<byte[]>())).Returns(new XDocument(new XElement("fake-root")));
         Mock<IXmlValidator> validator = new();
         validator.Setup(v => v.Validate(It.IsAny<byte[]>(), It.IsAny<string?>())).Returns([]);
-        var dialog = new XmlViewerDialog(Models("<real/>"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), validator.Object,
+        var dialog = new XmlViewerDialog(Models("<real/>"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), parser.Object, new iTerminal.Application.Formats.Xml.XmlTreeBuilder(), new iTerminal.Application.Formats.Xml.XmlQueryRunner(), validator.Object,
             Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();
@@ -94,7 +94,7 @@ public class ViewerParserSeamTest
     {
         Mock<IJsonValidator> validator = new();
         validator.Setup(v => v.Validate(It.IsAny<byte[]>())).Returns(new JsonValidationIssue(3, 4, "FAKE VERDICT"));
-        var dialog = new JsonViewerDialog(Models("{}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), validator.Object, new iConsole.Formats.Json.JsonTreeBuilder(), new ThemeService()) { Url = Document };
+        var dialog = new JsonViewerDialog(Models("{}"u8.ToArray()).Object, Mock.Of<IFileToTextConverterService>(), validator.Object, new iTerminal.Application.Formats.Json.JsonTreeBuilder(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();
 

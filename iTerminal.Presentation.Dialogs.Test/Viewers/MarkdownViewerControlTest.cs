@@ -1,4 +1,4 @@
-using iConsole.Formats.Markdown;
+using iTerminal.Application.Formats.Markdown;
 using iConsole.Controls;
 using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Data;

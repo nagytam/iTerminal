@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
 using System.Text.Json;
-using iConsole.Formats.Csv;
+using iTerminal.Application.Formats.Csv;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Interfaces;
@@ -42,7 +42,7 @@ public class CsvViewerExportTest
         // CSV is the first choice, so the existing export tests keep writing CSV.
         prompts.Setup(p => p.SelectAsync(It.IsAny<SelectionPrompt<TableExportChoice>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TableExportChoice(TableExportFormat.Csv));
-        var dialog = new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Csv.CsvDocumentParser(), new iConsole.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
+        var dialog = new CsvViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iTerminal.Application.Formats.Csv.CsvDocumentParser(), new iTerminal.Application.Formats.Csv.TableExporter(), Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(), new ThemeService(), prompts.Object) { Url = document };
         return new Fixture { Dialog = dialog, FileSystem = fileSystem, Prompts = prompts };
     }

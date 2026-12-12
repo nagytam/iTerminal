@@ -1,9 +1,9 @@
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Helper;
-using iConsole.Formats.Markdown;
+using iTerminal.Application.Formats.Markdown;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using iConsole.Test.Core;
 
 namespace iConsole.Test.Controls;

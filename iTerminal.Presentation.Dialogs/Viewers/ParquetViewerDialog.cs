@@ -7,7 +7,7 @@ using iConsole.Interfaces;
 using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Model;
-using iConsole.Formats.Parquet;
+using iTerminal.Application.Formats.Parquet;
 using iConsole.Services;
 using iConsole.Tabular;
 

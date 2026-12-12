@@ -6,7 +6,7 @@ using iConsole.Dialogs;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Xml;
+using iTerminal.Application.Formats.Xml;
 using Moq;
 
 namespace iTerminal.Presentation.Dialogs.Test.Viewers;
@@ -28,8 +28,8 @@ public class XmlViewerDialogTest
         return new XmlViewerDialog(
             models.Object,
             converter.Object,
-            new iConsole.Formats.Xml.XmlDocumentParser(),
-            new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), new iConsole.Formats.Xml.XmlValidator(),
+            new iTerminal.Application.Formats.Xml.XmlDocumentParser(),
+            new iTerminal.Application.Formats.Xml.XmlTreeBuilder(), new iTerminal.Application.Formats.Xml.XmlQueryRunner(), new iTerminal.Application.Formats.Xml.XmlValidator(),
             Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(),
             new ThemeService())
@@ -271,7 +271,7 @@ public class XmlViewerDialogTest
             fileSystem.Setup(f => f.ReadFileAsync(url)).ReturnsAsync(file.Object);
             Mock<IContentModelService> models = new();
             models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
-            XmlViewerDialog dialog = new(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Xml.XmlDocumentParser(), new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), new iConsole.Formats.Xml.XmlValidator(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService()) { Url = url };
+            XmlViewerDialog dialog = new(models.Object, Mock.Of<IFileToTextConverterService>(), new iTerminal.Application.Formats.Xml.XmlDocumentParser(), new iTerminal.Application.Formats.Xml.XmlTreeBuilder(), new iTerminal.Application.Formats.Xml.XmlQueryRunner(), new iTerminal.Application.Formats.Xml.XmlValidator(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService()) { Url = url };
             await dialog.OnInitializeAsync();
             await dialog.ShowAsync();
             dialog.OnInitializeLayout();
@@ -321,7 +321,7 @@ public class XmlViewerDialogTest
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns((IContentModel?)null);
         models.Setup(m => m.GetLastContentModel()).Returns(panel.Object);
-        var dialog = new XmlViewerDialog(models.Object, new Mock<IFileToTextConverterService>().Object, new iConsole.Formats.Xml.XmlDocumentParser(), new iConsole.Formats.Xml.XmlTreeBuilder(), new iConsole.Formats.Xml.XmlQueryRunner(), new iConsole.Formats.Xml.XmlValidator(), Mock.Of<IBeepService>(),
+        var dialog = new XmlViewerDialog(models.Object, new Mock<IFileToTextConverterService>().Object, new iTerminal.Application.Formats.Xml.XmlDocumentParser(), new iTerminal.Application.Formats.Xml.XmlTreeBuilder(), new iTerminal.Application.Formats.Xml.XmlQueryRunner(), new iTerminal.Application.Formats.Xml.XmlValidator(), Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(), new ThemeService()) { Url = Document };
 
         await dialog.OnInitializeAsync();

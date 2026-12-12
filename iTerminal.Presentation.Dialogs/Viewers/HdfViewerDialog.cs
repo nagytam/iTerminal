@@ -4,7 +4,7 @@ using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Helper;
-using iConsole.Formats.Hdf;
+using iTerminal.Application.Formats.Hdf;
 using iConsole.Interfaces;
 using iConsole.Layouts;
 using iConsole.Localization;

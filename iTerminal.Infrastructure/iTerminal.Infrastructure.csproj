@@ -39,7 +39,7 @@
     <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
     <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
-    <ProjectReference Include="..\iConsole.Formats\iConsole.Formats.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
     <ProjectReference Include="..\iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
     <ProjectReference Include="..\iConsole.Media.Speech\iConsole.Media.Speech.csproj" />
     <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />

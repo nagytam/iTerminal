@@ -5,7 +5,7 @@ using iConsole.Tabular;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;
-using iConsole.Formats.Csv;
+using iTerminal.Application.Formats.Csv;
 using iConsole.Data;
 using iConsole.Helper;
 using iConsole.Interfaces;
