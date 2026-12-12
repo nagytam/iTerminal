@@ -295,8 +295,8 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Music.IMusicMetadataService, iTerminal.Infrastructure.Services.Music.MusicMetadataService>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog>();
         // F3 on a video or a picture. Both decode through ffmpeg; the factory holds no state.
-        services.AddSingleton<iConsole.Media.Video.FfmpegVideoDecoderFactory>();
-        services.AddSingleton<iConsole.Media.Video.IVideoDecoderFactory, iConsole.Media.Video.PictureVideoDecoderFactory>();
+        services.AddSingleton<iTerminal.Application.Media.Video.FfmpegVideoDecoderFactory>();
+        services.AddSingleton<iTerminal.Application.Media.Video.IVideoDecoderFactory, iTerminal.Application.Media.Video.PictureVideoDecoderFactory>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Video.VideoFileViewerDialog>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog>();
         services.AddTransient<XmlViewerDialog>();

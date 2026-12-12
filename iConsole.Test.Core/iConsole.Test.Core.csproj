@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
-    <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Media.Video\iTerminal.Application.Media.Video.csproj" />
   </ItemGroup>
 
 </Project>
