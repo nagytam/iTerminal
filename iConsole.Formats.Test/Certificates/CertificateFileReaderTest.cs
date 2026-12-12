@@ -1,5 +1,4 @@
 using iConsole.Formats.Certificates;
-using iConsole.Certificates;
 
 namespace iConsole.Formats.Test.Certificates;
 

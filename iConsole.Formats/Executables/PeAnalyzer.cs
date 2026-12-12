@@ -1,5 +1,4 @@
 using System.Reflection.PortableExecutable;
-using iConsole.Executables;
 using iConsole.Formats.Executables;
 
 namespace iConsole.Formats.Executables;

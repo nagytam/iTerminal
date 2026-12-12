@@ -1,6 +1,5 @@
 using iConsole.Formats.Har;
 using System.Text.Json;
-using iConsole.Har;
 
 namespace iConsole.Formats.Test.Har;
 

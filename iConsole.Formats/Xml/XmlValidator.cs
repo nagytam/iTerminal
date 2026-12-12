@@ -1,6 +1,6 @@
 using System.Xml;
 using System.Xml.Schema;
-using iConsole.Xml;
+using iConsole.Formats.Xml;
 
 namespace iConsole.Formats.Xml;
 

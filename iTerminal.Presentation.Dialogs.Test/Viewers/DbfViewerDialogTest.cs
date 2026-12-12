@@ -1,7 +1,6 @@
 using iTerminal.Presentation.Dialogs.Viewers;
-using iConsole.Dbf;
-using iConsole.Dialogs;
 using iConsole.Formats.Dbf;
+using iConsole.Dialogs;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Model;

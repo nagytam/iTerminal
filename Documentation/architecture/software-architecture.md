@@ -20,7 +20,7 @@ iTerminal                    host: Program.cs, starts the app
 The framework libraries sit beneath all of them and know nothing about iTerminal:
 
 - `iConsole`: the terminal UI framework (controls, commands, jobs, rendering, key routing, services).
-- `iConsole.Formats`: file-format readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …).
+- `iConsole.Formats`: file-format models, readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …).
 - `iConsole.Media.Audio`, `iConsole.Media.Speech`, `iConsole.Media.Video`: decoders, recorders and output sinks.
 - `iConsole.Inputs.Posix`, `iConsole.Inputs.Windows`: the platform keyboard and mouse input, selected at start-up.
 

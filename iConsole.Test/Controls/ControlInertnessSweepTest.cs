@@ -133,13 +133,13 @@ public class ControlInertnessSweepTest
     /// <summary>Focusable controls whose focus shows as the text cursor or as a highlight that is always drawn: the buffer does not change.</summary>
     private static readonly HashSet<string> FocusShownElsewhere =
     [
-        "Calendar", "FilePicker", "LiveTable", "ActionButton", "ListBox`1", "LogView", "PasswordBox", "PopupListView", "ScrollView", "SearchBox", "Table`1", "TextBox", "MarkdownViewerControl",
+        "Calendar", "FilePicker", "LiveTable", "ActionButton", "ListBox`1", "LogView", "PasswordBox", "PopupListView", "ScrollView", "SearchBox", "Table`1", "TextBox",
     ];
 
     /// <summary>Controls that cannot be disabled by IsEnabled (a button follows its command) or that have nothing of their own to grey.</summary>
     private static readonly HashSet<string> DisabledShownElsewhere =
     [
-        "ActionButton", "Button", "CancelButton", "CancelDialogButton", "CloseButton", "ColorPicker", "FilePicker", "LiveTable", "ListBox`1", "LogView", "PopupListView", "ScrollView", "Table`1", "MarkdownViewerControl",
+        "ActionButton", "Button", "CancelButton", "CancelDialogButton", "CloseButton", "ColorPicker", "FilePicker", "LiveTable", "ListBox`1", "LogView", "PopupListView", "ScrollView", "Table`1",
     ];
 
     /// <summary>Controls sized by what they hold, or containers that draw only their children: they do not fill a rectangle of their own.</summary>
@@ -162,7 +162,6 @@ public class ControlInertnessSweepTest
         ["RadioGroup`1"] = c => ((RadioGroup<string>)c).SetItems(["one", "two"]),
         ["SegmentedControl"] = c => ((SegmentedControl)c).Options = ["Day", "Week"],
         ["Toolbar"] = c => ((Toolbar)c).Items = [new ToolbarItem("Open"), new ToolbarItem("Save")],
-        ["MarkdownViewerControl"] = c => ((iConsole.Controls.Viewers.MarkdownViewerControl)c).SetDocument("# Title\n\ntext", new iConsole.Formats.Markdown.MarkdownParser().Parse("# Title\n\ntext")),
         ["TextBox"] = c => ((TextBox)c).Text = "abc",
         ["SearchBox"] = c => ((SearchBox)c).Text = "abc",
         ["PasswordBox"] = c => ((PasswordBox)c).Text = "abc",

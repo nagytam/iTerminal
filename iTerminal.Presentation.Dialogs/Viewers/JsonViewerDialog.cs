@@ -1,7 +1,6 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using System.Text.Json;
-using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Localization;
 using iConsole.Controls.Buttons;
@@ -9,7 +8,7 @@ using iConsole.Controls.Viewers;
 using iConsole.Data;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Layouts;
 using iConsole.Model;
 using iConsole.Services;

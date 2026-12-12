@@ -1,5 +1,4 @@
 using iConsole.Formats.Har;
-using iConsole.Har;
 
 namespace iConsole.Formats.Test.Har;
 

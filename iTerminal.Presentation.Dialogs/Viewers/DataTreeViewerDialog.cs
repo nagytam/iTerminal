@@ -1,14 +1,13 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using System.Text.Json.Nodes;
-using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;
 using iConsole.Data;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Model;

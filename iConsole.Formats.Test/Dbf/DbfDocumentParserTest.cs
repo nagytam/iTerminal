@@ -1,5 +1,4 @@
 using System.Text;
-using iConsole.Dbf;
 using iConsole.Formats.Dbf;
 using iConsole.Test.Common;
 

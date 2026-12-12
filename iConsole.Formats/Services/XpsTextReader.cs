@@ -1,4 +1,4 @@
-using iConsole.Xps;
+using iConsole.Formats.Xps;
 
 namespace iConsole.Formats.Services;
 

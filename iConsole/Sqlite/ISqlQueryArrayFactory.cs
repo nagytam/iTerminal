@@ -1,7 +1,0 @@
-namespace iConsole.Sqlite;
-
-/// <summary>Makes the array of a query's result over a database. The implementation lives in iConsole.Formats.</summary>
-public interface ISqlQueryArrayFactory
-{
-    ISqlQueryArray Create(ISqliteDatabaseReader reader, string path, string select);
-}

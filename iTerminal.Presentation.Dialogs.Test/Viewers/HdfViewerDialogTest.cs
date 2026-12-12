@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Data;
 using iConsole.Dialogs;
-using iConsole.Hdf;
+using iConsole.Formats.Hdf;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tabular;

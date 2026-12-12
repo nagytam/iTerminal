@@ -1,5 +1,4 @@
 using iConsole.Formats.Xml;
-using iConsole.Xml;
 using System.Xml.Linq;
 
 namespace iConsole.Formats.Test.Xml;

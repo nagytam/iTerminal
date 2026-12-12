@@ -6,10 +6,10 @@ using iConsole.Dialogs;
 using iConsole.Extensions;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Services;
 using iConsole.Test.Core;
-using iConsole.Xml;
+using iConsole.Formats.Xml;
 using Moq;
 
 namespace iConsole.Test.Controls;

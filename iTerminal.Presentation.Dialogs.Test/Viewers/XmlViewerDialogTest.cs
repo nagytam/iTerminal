@@ -6,7 +6,7 @@ using iConsole.Dialogs;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Xml;
+using iConsole.Formats.Xml;
 using Moq;
 
 namespace iTerminal.Presentation.Dialogs.Test.Viewers;

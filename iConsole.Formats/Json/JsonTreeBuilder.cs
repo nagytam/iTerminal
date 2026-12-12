@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Formats.Structured;
 
 namespace iConsole.Formats.Json;

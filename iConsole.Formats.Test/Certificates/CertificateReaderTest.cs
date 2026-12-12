@@ -3,7 +3,6 @@ using iConsole.Test.Core.Certificates;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using iConsole.Certificates;
 
 namespace iConsole.Formats.Test.Certificates;
 

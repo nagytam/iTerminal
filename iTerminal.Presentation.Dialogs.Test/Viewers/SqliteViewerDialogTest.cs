@@ -6,7 +6,7 @@ using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Sqlite;
+using iConsole.Formats.Sqlite;
 using iConsole.Tabular;
 using iConsole.Test.Tabular;
 using Moq;

@@ -1,5 +1,4 @@
 using iConsole.Formats.Csv;
-using iConsole.Csv;
 
 namespace iConsole.Formats.Test.Csv;
 

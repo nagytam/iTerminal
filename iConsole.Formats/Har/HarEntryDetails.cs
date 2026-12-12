@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using iConsole.Localization;
-using iConsole.Har;
+using iConsole.Formats.Har;
 
 namespace iConsole.Formats.Har;
 

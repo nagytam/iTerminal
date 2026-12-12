@@ -1,7 +1,6 @@
 using iConsole.Formats.Xps;
 using System.IO.Compression;
 using System.Text;
-using iConsole.Xps;
 
 namespace iConsole.Formats.Test.Xps;
 

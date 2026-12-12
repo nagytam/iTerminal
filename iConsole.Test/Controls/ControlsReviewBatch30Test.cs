@@ -1,7 +1,7 @@
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Helper;
-using iConsole.Markdown;
+using iConsole.Formats.Markdown;
 using iConsole.Services;
 using iConsole.Formats.Services;
 using iConsole.Test.Core;

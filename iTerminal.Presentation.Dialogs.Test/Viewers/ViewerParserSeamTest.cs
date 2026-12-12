@@ -1,19 +1,19 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
 using System.Xml.Linq;
-using iConsole.Certificates;
-using iConsole.Csv;
+using iConsole.Formats.Certificates;
+using iConsole.Formats.Csv;
 using iConsole.Data;
 using iConsole.Dialogs;
-using iConsole.Har;
+using iConsole.Formats.Har;
 using iConsole.Helper;
 using iConsole.Interfaces;
-using iConsole.Json;
-using iConsole.Markdown;
+using iConsole.Formats.Json;
+using iConsole.Formats.Markdown;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Xml;
-using iConsole.Xps;
+using iConsole.Formats.Xml;
+using iConsole.Formats.Xps;
 using Moq;
 
 namespace iTerminal.Presentation.Dialogs.Test.Viewers;
