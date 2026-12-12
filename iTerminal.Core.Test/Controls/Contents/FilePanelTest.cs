@@ -32,6 +32,7 @@ public class FilePanelTest
     public static void ReleaseAbandonedWatchers(TestContext _) => WatcherReclaim.ReleaseAbandonedWatchers();
 
     private sealed class TestContentBrowser(IThemeService themeService) : ContentBrowser(
+        dialogCommands: LenientDialogCommands.Factory(),
         name: "TestBrowser",
         contentModelService: Mock.Of<IContentModelService>(),
         terminalModel: new Mock<iTerminal.Presentation.Model.TerminalModel>(
@@ -423,12 +424,7 @@ public class FilePanelTest
                 Mock.Of<IContentModelService>(), null).Object;
 
             var themeService = new ThemeService();
-            var contentBrowser = new ContentBrowser(
-                name:                "LeftPanel",
-                contentModelService: contentModelService.Object,
-                terminalModel:       terminalModel,
-                taskManager:         taskManager,
-                themeService:        themeService);
+            var contentBrowser = new ContentBrowser(LenientDialogCommands.Factory(), name:                "LeftPanel", contentModelService: contentModelService.Object, terminalModel:       terminalModel, taskManager:         taskManager, themeService:        themeService);
 
             var itemInformation = new TestItemInformation(themeService);
 

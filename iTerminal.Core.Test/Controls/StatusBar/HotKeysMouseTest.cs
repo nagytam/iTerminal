@@ -1,4 +1,5 @@
-﻿using iTerminal.Application.Services;
+using iTerminal.Core.Test.Helper;
+using iTerminal.Application.Services;
 using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
@@ -19,8 +20,7 @@ public class HotKeysMouseTest
 {
     /// <summary>Exposes the modifier state the bar otherwise reads from the physical keyboard.</summary>
     private sealed class TestHotKeys() : HotKeys(
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+        LenientDialogCommands.Factory(), null!, null!, null!, null!, null!, null!, null!, null!, null!,
         NullSettingsService.Instance, null!, TestTheme(), null!, null!, null!, null!)
     {
         public void Hold(bool shift = false)

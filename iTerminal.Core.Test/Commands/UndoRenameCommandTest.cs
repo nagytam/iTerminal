@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Commands;
 using iTerminal.Application.Services;
 using iConsole.Data;
@@ -217,9 +218,7 @@ public class UndoRenameCommandTest
     [TestMethod]
     public void TheEditMenu_OffersUndoRenameOrMove_BoundToCtrlZ()
     {
-        var edit = new iTerminal.Presentation.Controls.MenuBar.EditMenuItem(
-            Mock.Of<IContentModelService>(), null!, null!, null!, null!, iTerminal.Core.Test.Helper.UiTestHelper.TestTheme(),
-            renameUndoService: new RenameUndoService());
+        var edit = new iTerminal.Presentation.Controls.MenuBar.EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!), Mock.Of<IContentModelService>(), iTerminal.Core.Test.Helper.UiTestHelper.TestTheme(), renameUndoService: new RenameUndoService());
 
         var entry = edit.Controls.AsSnapshot().OfType<iConsole.Controls.MenuItem>().Single(m => m.Text.StartsWith("Undo rename or move", StringComparison.Ordinal));
 

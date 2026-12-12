@@ -24,6 +24,7 @@
     <ProjectReference Include="..\iTerminal.Composition\iTerminal.Composition.csproj" />
     <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
     <ProjectReference Include="..\iTerminal.Widgets\iTerminal.Widgets.csproj" />
     <ProjectReference Include="..\iTerminal.DevelopmentStudio\iTerminal.DevelopmentStudio.csproj" />
   </ItemGroup>

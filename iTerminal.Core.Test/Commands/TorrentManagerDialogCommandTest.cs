@@ -3,7 +3,6 @@ using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Test.Dialogs.Torrents;
 using Moq;
 
 namespace iTerminal.Core.Test.Commands;
@@ -15,7 +14,7 @@ public class TorrentManagerDialogCommandTest
     [TestMethod]
     public void ItIsBoundToCtrlShiftF1()
     {
-        var dialog = new TorrentManagerDialog(new TorrentManagerDialogTest.FakeTorrents(), Mock.Of<IContentModelService>(),
+        var dialog = new TorrentManagerDialog(Mock.Of<iTerminal.Application.Services.Torrents.ITorrentService>(), Mock.Of<IContentModelService>(),
             iTerminal.Core.Test.Helper.UiTestHelper.TestTheme());
 
         var command = new TorrentManagerDialogCommand(dialog);

@@ -1,9 +1,10 @@
+using iTerminal.Core.Test.Dialogs;
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Controls.MenuBar;
 using iConsole.Controls;
 using iConsole.Interfaces;
 using iConsole.Tasks;
 using iTerminal.Core.Controls.MenuBar;
-using iTerminal.Core.Dialogs.Test;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
@@ -14,16 +15,16 @@ namespace iTerminal.Core.Test.Controls.MenuBar;
 public class EditMenuMultiRenameTest
 {
     private static IReadOnlyList<string> EntryTexts(EditMenuItem menu) =>
-        [.. menu.Controls.AsSnapshot().OfType<MenuItem>().Select(item => item.Text)];
+        [.. menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Select(item => item.Text)];
 
     [Timeout(60_000)]
     [TestMethod]
     public void TheEditMenuOffersMultiRenameWhenItsDialogIsGiven()
     {
         var service = Mock.Of<IContentModelService>();
-        var dialog = MultiRenameDialogTest.NewDialog(new TaskManager(), service);
+        var dialog = MultiRenameDialogHarness.NewDialog(new TaskManager(), service);
 
-        var menu = new EditMenuItem(service, null!, null!, null!, null!, TestTheme(), multiRenameDialog: dialog);
+        var menu = new EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, dialog), service, TestTheme());
 
         CollectionAssert.Contains(EntryTexts(menu).ToList(), "Multi-rename");
     }
@@ -33,9 +34,9 @@ public class EditMenuMultiRenameTest
     public void TheEntryFollowsRenameAndNamesNoShortcut()
     {
         var service = Mock.Of<IContentModelService>();
-        var dialog = MultiRenameDialogTest.NewDialog(new TaskManager(), service);
+        var dialog = MultiRenameDialogHarness.NewDialog(new TaskManager(), service);
 
-        var texts = EntryTexts(new EditMenuItem(service, null!, null!, null!, null!, TestTheme(), multiRenameDialog: dialog)).ToList();
+        var texts = EntryTexts(new EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, dialog), service, TestTheme())).ToList();
 
         Assert.AreEqual("Multi-rename", texts[texts.IndexOf("Rename\tF6") + 1]);
         Assert.IsFalse(texts.Single(text => text == "Multi-rename").Contains('\t'));
@@ -43,12 +44,14 @@ public class EditMenuMultiRenameTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void WithoutTheDialogTheEntryIsAbsent()
+    public void WithoutTheDialogTheEntryHasNoCommand()
     {
         var service = Mock.Of<IContentModelService>();
 
-        var menu = new EditMenuItem(service, null!, null!, null!, null!, TestTheme());
+        var menu = new EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!), service, TestTheme());
 
-        CollectionAssert.DoesNotContain(EntryTexts(menu).ToList(), "Multi-rename");
+        // The entry is listed, but its command is not runnable: no dialog was given for it.
+        var multiRename = menu.Controls.AsSnapshot().OfType<MenuItem>().Single(item => item.Text == "Multi-rename");
+        Assert.IsFalse(multiRename.Commands.Any(command => command.Title.Length > 0));
     }
 }

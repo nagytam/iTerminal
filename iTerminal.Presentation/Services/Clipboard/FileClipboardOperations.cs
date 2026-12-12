@@ -35,12 +35,8 @@ namespace iTerminal.Presentation.Services.Clipboard;
 /// </summary>
 public class FileClipboardOperations(
     IFileClipboardService clipboard,
-    IContentModelService contentModelService,
     FileSystemResolver fileSystemResolver,
-    TaskManager taskManager,
-    ProgressWindowFactory progressWindowFactory,
-    IErrorPromptService errorPromptService,
-    IConflictPromptService conflictPromptService,
+    IFilePasteRunner pasteRunner,
     INotificationService notificationService,
     ILogger logger)
 {
@@ -132,10 +128,7 @@ public class FileClipboardOperations(
             return;
         }
 
-        var transfer = content.IsCut
-            ? (TransferCommand)new MoveCommand(taskManager, progressWindowFactory, errorPromptService, conflictPromptService, fileSystemResolver, contentModelService)
-            : new CopyCommand(taskManager, progressWindowFactory, errorPromptService, conflictPromptService, fileSystemResolver, contentModelService);
-        await transfer.StartAsync(host, plan.Sources, plan.Targets, model.Url, FileConflictMode.Legacy);
+        await pasteRunner.StartAsync(content.IsCut, host, plan.Sources, plan.Targets, model.Url);
 
         if (plan.Skipped.Count > 0)
         {

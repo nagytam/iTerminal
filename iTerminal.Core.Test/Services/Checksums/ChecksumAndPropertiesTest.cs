@@ -3,7 +3,6 @@ using iTerminal.Application.Services.Properties;
 using iTerminal.Application.Services.Checksums;
 using iConsole.Data;
 using iConsole.Interfaces;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Test.Services.Links;
 using Moq;
 using System.Security.Cryptography;

@@ -3,7 +3,6 @@ using System.Reflection;
 using iConsole.Controls.Buttons;
 using iConsole.Dialogs;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs;
 
 namespace iTerminal.Core.Test.Commands;
 

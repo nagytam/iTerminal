@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Jobs;
 using iTerminal.Application.Services.BackgroundStart;
 using iTerminal.Application.Services.Updates;
@@ -26,7 +27,7 @@ public class UpdateCheckJobTest
     public async Task WhereNothingCanBeInstalled_ANewReleaseIsOnlyAToast()
     {
         var notifications = new Mock<INotificationService>();
-        var job = new UpdateCheckJob(Updates(canInstall: false).Object, notifications.Object, Mock.Of<IServiceProvider>(), TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
+        var job = new UpdateCheckJob(Updates(canInstall: false).Object, notifications.Object, LenientDialogCommands.Factory(), TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
 
         await job.OfferAsync(openDialog: true);
         await job.OfferAsync(openDialog: false);
@@ -41,7 +42,7 @@ public class UpdateCheckJobTest
         Mock<IUpdateService> updates = Updates(canInstall: false);
         updates.SetupGet(u => u.IsSkipped).Returns(true);
         var notifications = new Mock<INotificationService>();
-        var job = new UpdateCheckJob(updates.Object, notifications.Object, Mock.Of<IServiceProvider>(), TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
+        var job = new UpdateCheckJob(updates.Object, notifications.Object, LenientDialogCommands.Factory(), TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
 
         await job.OfferAsync(openDialog: true);
 

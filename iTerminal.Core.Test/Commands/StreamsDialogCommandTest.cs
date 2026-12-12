@@ -4,7 +4,6 @@ using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Test.Helper;
 using Moq;
 

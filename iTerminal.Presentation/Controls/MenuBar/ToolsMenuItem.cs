@@ -1,91 +1,34 @@
+using iTerminal.Presentation.Services.DialogCommands;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Services;
 using iTerminal.Presentation.Commands;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Extensions;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
 
 public class ToolsMenuItem : MenuItem
 {
-    public ToolsMenuItem(
-        TerminalDialog terminalDialog,
-        DiskManagerDialog diskManagerDialog,
-        NetworkManagerDialog networkManagerDialog,
-        IPhoneBrowserDialog iPhoneBrowserDialog,
-        iConsole.Interfaces.IContentModelService contentModelService,
-        ThemeManagerDialog themeManagerDialog,
-        SettingsDialog settingsDialog,
-        TaskManagerDialog taskManagerDialog,
-        ProcessManagerDialog processManagerDialog,
-        SystemInfoDialog systemInfoDialog,
-        IThemeService themeService,
-        iTerminal.Presentation.Dialogs.Documents.DocumentManagerDialog? documentManagerDialog = null,
-        NetworkBrowserDialog? networkBrowserDialog = null,
-        iTerminal.Presentation.Dialogs.PackageManager.PackageManagerDialog? packageManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog? calculatorDialog = null,
-        iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog? unitConverterDialog = null,
-        iTerminal.Presentation.Dialogs.Calendar.CalendarDialog? calendarDialog = null,
-        iTerminal.Presentation.Dialogs.Watch.WatchDialog? watchDialog = null,
-        iTerminal.Presentation.Dialogs.ToDo.ToDoListDialog? toDoListDialog = null,
-        iTerminal.Presentation.Dialogs.Mail.MailDialog? mailDialog = null,
-        iTerminal.Presentation.Dialogs.PasswordManager.PasswordManagerDialog? passwordManagerDialog = null,
-        iTerminal.Application.Services.ISettingsService? settingsService = null,
-        iTerminal.Presentation.Dialogs.RuntimeDependencyDialog? runtimeDependencyDialog = null,
-        DiskUsageDialog? diskUsageDialog = null,
-        iTerminal.Application.Services.Elevation.IElevationService? elevationService = null,
-        INotificationService? notificationService = null,
-        DuplicateFinderDialog? duplicateFinderDialog = null,
-        SystemSettingsDialog? systemSettingsDialog = null,
-        iTerminal.Presentation.Dialogs.Web.WebBrowserDialog? webBrowserDialog = null,
-        iTerminal.Presentation.Dialogs.Remote.RemoteConnectionManagerDialog? remoteConnectionManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Workspaces.WorkspaceManagerDialog? workspaceManagerDialog = null,
-        LanguageDialog? languageDialog = null,
-        iTerminal.Presentation.Dialogs.Torrents.TorrentManagerDialog? torrentManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Contacts.ContactManagerDialog? contactManagerDialog = null,
-        iTerminal.Presentation.Dialogs.EnvVars.EnvironmentVariablesDialog? environmentVariablesDialog = null,
-        iTerminal.Presentation.Dialogs.Benchmark.PerformanceBenchmarkDialog? performanceBenchmarkDialog = null,
-        iTerminal.Presentation.Dialogs.Games.TicTacToeDialog? ticTacToeDialog = null,
-        iTerminal.Presentation.Dialogs.Games.ChessDialog? chessDialog = null,
-        iTerminal.Presentation.Dialogs.Games.GoDialog? goDialog = null,
-        iTerminal.Presentation.Dialogs.Games.NineMensMorrisDialog? nineMensMorrisDialog = null,
-        iTerminal.Presentation.Dialogs.Games.SnakeDialog? snakeDialog = null,
-        iTerminal.Presentation.Dialogs.Games.TetrisDialog? tetrisDialog = null,
-        iTerminal.Presentation.Dialogs.Games.RiskDialog? riskDialog = null,
-        iTerminal.Presentation.Dialogs.Bluetooth.BluetoothDeviceManagerDialog? bluetoothDeviceManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Games.JassDialog? jassDialog = null,
-        iTerminal.Presentation.Dialogs.UsersAndGroups.UserGroupManagerDialog? userGroupManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Scanning.ScannerDialog? scannerDialog = null,
-        iTerminal.Presentation.Dialogs.NetworkTools.NetworkToolsDialog? networkToolsDialog = null,
-        iTerminal.Presentation.Dialogs.Plugins.PluginManagerDialog? pluginManagerDialog = null,
-        iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog? fileTransferDialog = null,
-        iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog? voiceRecorderDialog = null,
-        iTerminal.Presentation.Dialogs.Recipes.RecipeManagerDialog? recipeManagerDialog = null,
-        IEnumerable<IToolsMenuContribution>? widgetContributions = null,
-        iTerminal.Presentation.Dialogs.SoftwareUpdates.SoftwareUpdatesDialog? softwareUpdatesDialog = null)
+    public ToolsMenuItem(IDialogCommandScope dialogs, iConsole.Interfaces.IContentModelService contentModelService, IThemeService themeService, iTerminal.Application.Services.ISettingsService? settingsService = null, iTerminal.Application.Services.Elevation.IElevationService? elevationService = null, INotificationService? notificationService = null, IEnumerable<IToolsMenuContribution>? widgetContributions = null)
         : base("Tools", null, [], themeService)
     {
         HotKeyChar = 'T';
 
-        AddMenuItem(new MenuItem("Terminal\tF2",          new TerminalDialogCommand(terminalDialog), [], themeService));
+        AddMenuItem(new MenuItem("Terminal\tF2",          dialogs.Command(DialogCommandKind.TerminalDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
-        AddMenuItem(new MenuItem("Disk Manager\tAlt+F9", new DiskManagerDialogCommand(diskManagerDialog), [], themeService));
-        AddMenuItem(new MenuItem("Network Manager\tCtrl+F5",   new NetworkManagerDialogCommand(networkManagerDialog), [], themeService));
-        AddMenuItem(new MenuItem("iPhone Browser\tAlt+F11",      new IPhoneBrowserDialogCommand(iPhoneBrowserDialog), [], themeService));
+        AddMenuItem(new MenuItem("Disk Manager\tAlt+F9", dialogs.Command(DialogCommandKind.DiskManagerDialog), [], themeService));
+        AddMenuItem(new MenuItem("Network Manager\tCtrl+F5",   dialogs.Command(DialogCommandKind.NetworkManagerDialog), [], themeService));
+        AddMenuItem(new MenuItem("iPhone Browser\tAlt+F11",      dialogs.Command(DialogCommandKind.IPhoneBrowserDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
-        AddMenuItem(new MenuItem("Settings\tShift+F8",         new SettingsDialogCommand(settingsDialog), [], themeService));
+        AddMenuItem(new MenuItem("Settings\tShift+F8",         dialogs.Command(DialogCommandKind.SettingsDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
-        AddMenuItem(new MenuItem("Task Manager\tF9",           new TaskManagerDialogCommand(taskManagerDialog), [], themeService));
-        AddMenuItem(new MenuItem("Process Manager\tAlt+F12", new ProcessManagerDialogCommand(processManagerDialog), [], themeService));
+        AddMenuItem(new MenuItem("Task Manager\tF9",           dialogs.Command(DialogCommandKind.TaskManagerDialog), [], themeService));
+        AddMenuItem(new MenuItem("Process Manager\tAlt+F12", dialogs.Command(DialogCommandKind.ProcessManagerDialog), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
-        if (scannerDialog is not null)
-        {
-            AddMenuItem(new MenuItem("Scan…\tCtrl+Shift+I", new iTerminal.Presentation.Commands.ScannerDialogCommand(scannerDialog, contentModelService), [], themeService));
-        }
+        AddMenuItem(new MenuItem("Scan…\tCtrl+Shift+I", dialogs.Command(DialogCommandKind.ScannerDialog, contentModelService), [], themeService));
 
-        AddMenuItem(new MenuItem("System Info\tCtrl+F11",      new SystemInfoDialogCommand(systemInfoDialog), [], themeService));
+        AddMenuItem(new MenuItem("System Info\tCtrl+F11",      dialogs.Command(DialogCommandKind.SystemInfoDialog), [], themeService));
 
         // The app's larger features were reachable only through hot keys nothing listed — no menu
         // led to the Git client, the document search or the calculator. Their labels are built
@@ -94,44 +37,44 @@ public class ToolsMenuItem : MenuItem
         // Both chords (Ctrl+Shift+M and Ctrl+F7) come from the command, so the label cannot drift from them.
         // The video and radio players follow it from the widgets.
         groups["media"].Add(new iTerminal.Presentation.Commands.Music.MusicPanelsCommand(contentModelService));
-        if (voiceRecorderDialog is not null) groups["media"].Add(new VoiceRecorderDialogCommand(voiceRecorderDialog));
-        if (documentManagerDialog is not null) groups["files"].Add(new DocumentManagerDialogCommand(documentManagerDialog));
-        if (networkBrowserDialog is not null) groups["net"].Add(new NetworkBrowserDialogCommand(networkBrowserDialog));
-        if (networkToolsDialog is not null) groups["net"].Add(new NetworkToolsDialogCommand(networkToolsDialog));
-        if (fileTransferDialog is not null) groups["net"].Add(new FileTransferDialogCommand(fileTransferDialog, contentModelService));
-        if (packageManagerDialog is not null) groups["files"].Add(new PackageManagerDialogCommand(packageManagerDialog));
-        if (calculatorDialog is not null) groups["office"].Add(new CalculatorDialogCommand(calculatorDialog));
-        if (userGroupManagerDialog is not null && UserGroupManagerDialogCommand.IsSupported) groups["sys"].Add(new UserGroupManagerDialogCommand(userGroupManagerDialog));
-        if (unitConverterDialog is not null) groups["office"].Add(new UnitConverterDialogCommand(unitConverterDialog));
-        if (calendarDialog is not null) groups["office"].Add(new CalendarDialogCommand(calendarDialog));
-        if (watchDialog is not null) groups["office"].Add(new WatchDialogCommand(watchDialog));
-        if (toDoListDialog is not null) groups["office"].Add(new ToDoListDialogCommand(toDoListDialog));
-        if (mailDialog is not null) groups["net"].Add(new MailDialogCommand(mailDialog));
-        if (webBrowserDialog is not null) groups["net"].Add(new WebBrowserDialogCommand(webBrowserDialog));
-        if (torrentManagerDialog is not null) groups["net"].Add(new TorrentManagerDialogCommand(torrentManagerDialog));
-        if (contactManagerDialog is not null) groups["office"].Add(new ContactManagerDialogCommand(contactManagerDialog));
-        if (environmentVariablesDialog is not null) groups["sys"].Add(new EnvironmentVariablesDialogCommand(environmentVariablesDialog));
-        if (performanceBenchmarkDialog is not null) groups["sys"].Add(new PerformanceBenchmarkDialogCommand(performanceBenchmarkDialog));
-        if (ticTacToeDialog is not null) groups["games"].Add(new TicTacToeDialogCommand(ticTacToeDialog));
-        if (chessDialog is not null) groups["games"].Add(new ChessDialogCommand(chessDialog));
-        if (goDialog is not null) groups["games"].Add(new GoDialogCommand(goDialog));
-        if (nineMensMorrisDialog is not null) groups["games"].Add(new NineMensMorrisDialogCommand(nineMensMorrisDialog));
-        if (snakeDialog is not null) groups["games"].Add(new SnakeDialogCommand(snakeDialog));
-        if (tetrisDialog is not null) groups["games"].Add(new TetrisDialogCommand(tetrisDialog));
-        if (riskDialog is not null) groups["games"].Add(new RiskDialogCommand(riskDialog));
-        if (jassDialog is not null) groups["games"].Add(new JassDialogCommand(jassDialog));
-        if (bluetoothDeviceManagerDialog is not null) groups["sys"].Add(new BluetoothDeviceManagerDialogCommand(bluetoothDeviceManagerDialog));
-        if (remoteConnectionManagerDialog is not null) groups["net"].Add(new RemoteConnectionManagerDialogCommand(remoteConnectionManagerDialog));
-        if (workspaceManagerDialog is not null) groups["sys"].Add(new WorkspaceManagerDialogCommand(workspaceManagerDialog));
-        if (languageDialog is not null) groups["sys"].Add(new LanguageDialogCommand(languageDialog));
-        if (pluginManagerDialog is not null) groups["sys"].Add(new PluginManagerDialogCommand(pluginManagerDialog));
-        if (passwordManagerDialog is not null) groups["office"].Add(new PasswordManagerDialogCommand(passwordManagerDialog));
-        if (recipeManagerDialog is not null) groups["office"].Add(new RecipeManagerDialogCommand(recipeManagerDialog));
-        if (systemSettingsDialog is not null) groups["sys"].Add(new SystemSettingsDialogCommand(systemSettingsDialog));
-        if (runtimeDependencyDialog is not null) groups["sys"].Add(new RuntimeDependencyDialogCommand(runtimeDependencyDialog));
-        if (softwareUpdatesDialog is not null) groups["sys"].Add(new SoftwareUpdatesCommand(softwareUpdatesDialog));
-        if (diskUsageDialog is not null) groups["files"].Add(new DiskUsageDialogCommand(diskUsageDialog, contentModelService));
-        if (duplicateFinderDialog is not null) groups["files"].Add(new DuplicateFinderDialogCommand(duplicateFinderDialog, contentModelService));
+        groups["media"].Add(dialogs.Command(DialogCommandKind.VoiceRecorderDialog));
+        groups["files"].Add(dialogs.Command(DialogCommandKind.DocumentManagerDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.NetworkBrowserDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.NetworkToolsDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.FileTransferDialog, contentModelService));
+        groups["files"].Add(dialogs.Command(DialogCommandKind.PackageManagerDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.CalculatorDialog));
+        if (dialogs.Supports(DialogCommandKind.UserGroupManagerDialog)) groups["sys"].Add(dialogs.Command(DialogCommandKind.UserGroupManagerDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.UnitConverterDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.CalendarDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.WatchDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.ToDoListDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.MailDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.WebBrowserDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.TorrentManagerDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.ContactManagerDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.EnvironmentVariablesDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.PerformanceBenchmarkDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.TicTacToeDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.ChessDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.GoDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.NineMensMorrisDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.SnakeDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.TetrisDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.RiskDialog));
+        groups["games"].Add(dialogs.Command(DialogCommandKind.JassDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.BluetoothDeviceManagerDialog));
+        groups["net"].Add(dialogs.Command(DialogCommandKind.RemoteConnectionManagerDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.WorkspaceManagerDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.LanguageDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.PluginManagerDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.PasswordManagerDialog));
+        groups["office"].Add(dialogs.Command(DialogCommandKind.RecipeManagerDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.SystemSettingsDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.RuntimeDependencyDialog));
+        groups["sys"].Add(dialogs.Command(DialogCommandKind.SoftwareUpdates));
+        groups["files"].Add(dialogs.Command(DialogCommandKind.DiskUsageDialog, contentModelService));
+        groups["files"].Add(dialogs.Command(DialogCommandKind.DuplicateFinderDialog, contentModelService));
         // Entries that features outside this assembly add (the online information widgets). They follow the entries above in their submenu.
         foreach (IToolsMenuContribution contribution in widgetContributions ?? [])
         {
@@ -167,7 +110,7 @@ public class ToolsMenuItem : MenuItem
             // always shown, so the Menu.ThemeManager translations still apply.
             if (key == "sys")
             {
-                entries.Add(new MenuItem("Theme Manager\tAlt+F6", new ThemeManagerDialogCommand(themeManagerDialog), [], themeService));
+                entries.Add(new MenuItem("Theme Manager\tAlt+F6", dialogs.Command(DialogCommandKind.ThemeManagerDialog), [], themeService));
             }
 
             foreach (iConsole.Commands.ICommand command in group)

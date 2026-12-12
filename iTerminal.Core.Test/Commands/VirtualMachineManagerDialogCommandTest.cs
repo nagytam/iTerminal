@@ -1,7 +1,6 @@
 using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace iTerminal.Core.Commands.Test;

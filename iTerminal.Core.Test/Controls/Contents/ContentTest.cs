@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 #pragma warning disable MSTEST0032 // These tests pin a constant's value on purpose.
 using iTerminal.Presentation.Model;
 using iTerminal.Application.Services;
@@ -50,19 +51,12 @@ public class ContentTest
         var settingsService = new Mock<ISettingsService>();
         settingsService.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
 
-        var factory = new FilePanelFactory(
-            taskManager,
-            mockService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            Mock.Of<ILogger>(),
-            themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, mockService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, Mock.Of<ILogger>(), themeService);
 
         var aiModel = new AiChatModel();
         var aiService = new Mock<IAiChatService>();
         var aiModelDialog = new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, themeService);
-        var aiPromptBar = new AiPromptBar(aiModel, aiService.Object, aiModelDialog, Mock.Of<IDateTimeProviderService>(), themeService);
+        var aiPromptBar = new AiPromptBar(aiModel, aiService.Object, LenientDialogCommands.Factory(aiModelDialog), Mock.Of<IDateTimeProviderService>(), themeService);
         var terminalPanel = new TerminalPanel(terminalModel, mockService.Object, themeService);
         var aiOptions = Options.Create(new AiOptions { BarHeight = barHeight });
 

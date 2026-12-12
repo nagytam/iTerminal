@@ -6,7 +6,6 @@ using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Validations;
 using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

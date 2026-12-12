@@ -1,4 +1,5 @@
-﻿using iConsole.Buffers;
+using iTerminal.Presentation.Services.DialogCommands;
+using iConsole.Buffers;
 using iConsole.Commands;using iConsole.Controls.Buttons;
 using iConsole.Controls.PopUpWindows;
 using iConsole.Data;
@@ -31,9 +32,8 @@ public class TerminalStatusBar : iConsole.Controls.StatusBar.StatusBar
     {
         Name = nameof(TerminalStatusBar);
         _hotKeys = hotKeys ?? new HotKeys(
-            // 29 leading dialog/service dependencies are irrelevant to the null-object fallback.
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+            // The dependencies the fallback does not use are null: it has no dialogs, no services and no hot keys of its own.
+            InertDialogCommandFactory.Instance, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             NullSettingsService.Instance, null!, themeService, null!, null!, null!, null!);
         _datePopUpWindow = datePopUpWindow ?? new DatePopUpWindow(themeService);
 

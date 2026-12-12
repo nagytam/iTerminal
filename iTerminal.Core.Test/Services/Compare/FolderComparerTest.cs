@@ -5,7 +5,6 @@ using iTerminal.Presentation.Services.Compare;
 using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
 using iTerminal.Core.Test.Helper;
 

@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 using iConsole.Controls;
 using iConsole.Dialogs;
 using iConsole.Interfaces;
@@ -14,30 +15,12 @@ namespace iTerminal.Presentation.Controls.MenuBar;
 
 public class NavigateMenuItem : MenuItem
 {
-    public NavigateMenuItem(
-        IContentModelService contentModelService,
-        FolderHistoryService folderHistoryService,
-        DriveInfoModel driveInfoModel,
-        FolderIndexModel folderIndexModel,
-        IBeepService beepService,
-        IDateTimeProviderService dateTimeProviderService,
-        ISettingsService settingsService,
-        IFrequentExecutionGuardService frequentExecutionGuardService,
-        INetworkDiscoveryService networkDiscoveryService,
-        INetworkProfileService networkProfileService,
-        IRemoteConnectionService remoteConnectionService,
-        IPasswordManager passwordManager,
-        IPromptService promptService,
-        Content content,
-        IThemeService themeService,
-        HelpDialog? helpDialog = null,
-        InteractiveShellCommand? shellCommand = null,
-        iTerminal.Presentation.Dialogs.SortDialog? sortDialog = null)
+    public NavigateMenuItem(IDialogCommandScope dialogs, IContentModelService contentModelService, FolderHistoryService folderHistoryService, DriveInfoModel driveInfoModel, FolderIndexModel folderIndexModel, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, ISettingsService settingsService, IFrequentExecutionGuardService frequentExecutionGuardService, INetworkDiscoveryService networkDiscoveryService, INetworkProfileService networkProfileService, IRemoteConnectionService remoteConnectionService, IPasswordManager passwordManager, IPromptService promptService, Content content, IThemeService themeService, HelpDialog? helpDialog = null, InteractiveShellCommand? shellCommand = null)
         : base("Navigate", null, [], themeService)
     {
         HotKeyChar = 'N';
 
-        var folderSelectorCommand = new FolderSelectorDialogCommand(
+        var folderSelectorCommand = dialogs.Command(DialogCommandKind.FolderSelectorDialog, 
             contentModelService,
             folderHistoryService,
             driveInfoModel,
@@ -59,10 +42,7 @@ public class NavigateMenuItem : MenuItem
         AddMenuItem(new MenuItem("Zoom Panel\tCtrl+Shift+Z", new iTerminal.Presentation.Commands.TogglePanelZoomCommand(content), [], themeService));
         AddMenuItem(new MenuItem("Same Folder in Other Panel\tCtrl+Shift+D", new iTerminal.Presentation.Commands.SameFolderInOtherPanelCommand(contentModelService), [], themeService));
         AddMenuItem(new MenuItem("Show Hidden Files\tCtrl+Shift+S", new iTerminal.Presentation.Commands.ToggleHiddenFilesCommand(contentModelService, settingsService), [], themeService));
-        if (sortDialog is not null)
-        {
-            AddMenuItem(new MenuItem("Sort By…\tShift+F11", new SortDialogCommand(sortDialog, contentModelService), [], themeService));
-        }
+        AddMenuItem(new MenuItem("Sort By…\tShift+F11", dialogs.Command(DialogCommandKind.SortDialog, contentModelService), [], themeService));
         AddMenuItem(new MenuItem("-", null, [], themeService));
         AddMenuItem(new MenuItem("Git History\tCtrl+F6", new iTerminal.Presentation.Commands.Drives.GitDriveCommand(contentModelService), [], themeService));
         AddMenuItem(new MenuItem("Recycle Bin\tCtrl+F8", new iTerminal.Presentation.Commands.Drives.RecycleDriveCommand(contentModelService), [], themeService));

@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
 using iTerminal.Presentation.Controls.Contents;
@@ -46,13 +47,7 @@ public class HelpDialogIntegrationTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService,
-            helpDialog: dialog);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService, helpDialog: dialog);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -77,12 +72,7 @@ public class HelpDialogIntegrationTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -108,13 +98,7 @@ public class HelpDialogIntegrationTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService,
-            helpDialog: dialog);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService, helpDialog: dialog);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -149,15 +133,7 @@ public class HelpDialogIntegrationTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService,
-            helpDialog: dialog);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService, helpDialog: dialog);
 
         var panel = factory.Create("PanelWithHelpDialog");
 
@@ -177,14 +153,7 @@ public class HelpDialogIntegrationTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
 
         var panel = factory.Create("PanelWithoutHelpDialog");
 
@@ -205,15 +174,7 @@ public class HelpDialogIntegrationTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService,
-            helpDialog: dialog);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService, helpDialog: dialog);
 
         var panel = factory.Create("HelpPanel");
 

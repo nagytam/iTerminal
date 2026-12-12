@@ -13,7 +13,6 @@ using System.Resources;
 using iConsole.Interfaces;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Core.Dialogs;
 using iTerminal.Widgets.Dialogs.Map;
 using iTerminal.Widgets.Dialogs.Stocks;
 using iTerminal.Core.Services;

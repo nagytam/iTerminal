@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls;
 using iTerminal.Core.Test.Controls.MenuBar;
@@ -14,7 +15,7 @@ public class NavigateMenuItemTest
     {
         var menu = MenuShortcutTest.Menus().Single(m => m.Text == "Navigate");
 
-        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>()
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle)
             .Where(m => m.Text != "-")
             .Select(m => m.Text.Split('\t')[0])
             .ToArray();

@@ -7,7 +7,6 @@ using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Network;
 using iTerminal.Core.Services;
 using Moq;

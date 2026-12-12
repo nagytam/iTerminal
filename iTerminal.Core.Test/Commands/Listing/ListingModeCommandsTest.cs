@@ -58,7 +58,7 @@ public class ListingModeCommandsTest
         model.SetUrl(new Url(Path.GetTempPath()));
         var taskManager = new Mock<TaskManager>(MockBehavior.Loose).Object;
         var terminalModel = new Mock<TerminalModel>(MockBehavior.Loose, taskManager, service.Object, null).Object;
-        var browser = new ContentBrowser("Panel", service.Object, terminalModel, taskManager, UiTestHelper.TestTheme())
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), "Panel", service.Object, terminalModel, taskManager, UiTestHelper.TestTheme())
         {
             Position = new Position(0, 0),
             ViewSize = new Size(80, 4),

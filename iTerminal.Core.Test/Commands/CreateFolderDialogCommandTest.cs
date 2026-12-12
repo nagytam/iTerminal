@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Commands;
@@ -10,7 +11,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -130,13 +130,7 @@ public class CreateFolderDialogCommandTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService,
-            createFolderDialog: dialog);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(dialog), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
 
         // Provide a ContentModel so OnInitializeCommands doesn't throw.
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
@@ -162,12 +156,7 @@ public class CreateFolderDialogCommandTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -198,15 +187,7 @@ public class CreateFolderDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService,
-            dialog);
+        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(LenientDialogCommands.Factory(dialog), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
 
         var panel = factory.Create("PanelWithDialog");
 
@@ -226,14 +207,7 @@ public class CreateFolderDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService);
+        var factory = new iTerminal.Presentation.Factories.FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
 
         var panel = factory.Create("PanelWithoutDialog");
 

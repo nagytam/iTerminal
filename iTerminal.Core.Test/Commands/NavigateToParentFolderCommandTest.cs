@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Commands;
@@ -156,12 +157,7 @@ public class NavigateToParentFolderCommandTest
                 Mock.Of<iConsole.Tasks.TaskManager>(),
                 Mock.Of<IContentModelService>(), null).Object;
 
-            var browser = new ContentBrowser(
-                name:                 "LeftPanel",
-                contentModelService:  realContentModelService.Object,
-                terminalModel:        terminalModel,
-                taskManager:          taskManager,
-                themeService:         new ThemeService());
+            var browser = new ContentBrowser(LenientDialogCommands.Factory(), name:                 "LeftPanel", contentModelService:  realContentModelService.Object, terminalModel:        terminalModel, taskManager:          taskManager, themeService:         new ThemeService());
 
             browser.ContentModel = contentModel;
             browser.ViewSize     = new iConsole.Data.Size(80, 20);

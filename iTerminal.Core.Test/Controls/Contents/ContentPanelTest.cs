@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Application.Services;
 using iConsole.Data;
@@ -13,6 +14,7 @@ namespace iTerminal.Core.Test.Controls.Contents;
 public class ContentPanelTest
 {
     private sealed class TestContentBrowser(IThemeService themeService) : ContentBrowser(
+        dialogCommands: LenientDialogCommands.Factory(),
         name: "TestBrowser",
         contentModelService: Mock.Of<IContentModelService>(),
         terminalModel: new Mock<iTerminal.Presentation.Model.TerminalModel>(

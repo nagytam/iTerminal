@@ -1,4 +1,5 @@
-﻿using iTerminal.Presentation.Model;
+using iTerminal.Core.Test.Helper;
+using iTerminal.Presentation.Model;
 using iTerminal.Domain.Data;
 using iTerminal.Application.Services.Battery;
 using iTerminal.Application.Services.SystemInfo;
@@ -38,14 +39,7 @@ public class TerminalMenuBarTest
         var guard = new Mock<IFrequentExecutionGuardService>();
         guard.Setup(g => g.Execute(It.IsAny<Action>())).Callback<Action>(a => a());
 
-        var bar = new TerminalMenuBar(
-            TestTheme(), Mock.Of<IContentModelService>(), settings, taskManager,
-            null!, null!, null!, null!, null!,
-            null!, null!, null!,
-            null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!,
-            null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, connectivityService: connectivity, musicPlayerService: player, batteryStatusService: battery, audioMenuState: audio,
-            indicators:
+        var bar = new TerminalMenuBar(LenientDialogCommands.Factory(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!), TestTheme(), Mock.Of<IContentModelService>(), settings, taskManager, null!, null!, null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!, null!, connectivityService: connectivity, musicPlayerService: player, batteryStatusService: battery, audioMenuState: audio, indicators:
             [
                 new QuoteMenuBarIndicator("Ethereum", Settings.IsEthereumIndicatorEnabled, 10, 17, new OnlineQuoteService(), settings, TestTheme()),
                 new QuoteMenuBarIndicator("Bitcoin", Settings.IsBitcoinIndicatorEnabled, 11, 18, new OnlineQuoteService(), settings, TestTheme()),
@@ -240,7 +234,7 @@ public class TerminalMenuBarTest
         var (bar, _, taskManager) = Create();
         using var _ = taskManager;
 
-        var menus = bar.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
+        var menus = bar.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Select(m => m.Text).ToList();
 
         // Development always has an entry: the Docker containers drive needs only the content model.
         CollectionAssert.AreEqual(new[] { "File", "Edit", "Navigate", "Tools", "Development", "Help" }, menus);

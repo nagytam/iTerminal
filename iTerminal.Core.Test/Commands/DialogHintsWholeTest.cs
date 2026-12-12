@@ -258,10 +258,13 @@ public class DialogHintsWholeTest
     [Timeout(120_000)]
     public async Task EveryFocusableControlOfADialog_CanBeReachedWithTab()
     {
+        // The table viewers use Tab as their own switch between the query box and the grid ("Tab:grid" on the status line),
+        // so the grid and the action buttons are reached by that switch and Esc, not by Tab through every control.
+        HashSet<Type> tabSwitchesTheGrid = [typeof(iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog), typeof(iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog), typeof(iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog), typeof(iTerminal.Presentation.Dialogs.Viewers.SqliteViewerDialog)];
         List<string> unreachable = [];
         int checkedDialogs = 0;
         foreach (Type type in typeof(iTerminal.Presentation.Dialogs.SortDialog).Assembly.GetExportedTypes()
-            .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
+            .Where(t => typeof(Dialog).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition && !tabSwitchesTheGrid.Contains(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
             if (Resolve(type, 0) is not Dialog dialog)

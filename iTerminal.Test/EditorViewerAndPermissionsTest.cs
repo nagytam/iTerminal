@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs.Viewers;
 using System.IO.Compression;
 using Parquet.Serialization;
 
@@ -137,13 +138,13 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("hu.csv");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.CsvViewerDialog, "the CSV viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog, "the CSV viewer to open");
 
         Assert.IsTrue(await _app.PressAsync("Shift+F8"));
-        Assert.IsTrue(_app.Driver.FocusedModal is iConsole.Dialogs.CsvViewerDialog, "Shift+F8 is the settings chord outside this dialog");
+        Assert.IsTrue(_app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog, "Shift+F8 is the settings chord outside this dialog");
 
         Assert.IsTrue(await _app.PressAsync("F8"));
-        Assert.IsTrue(_app.Driver.FocusedModal is iConsole.Dialogs.CsvViewerDialog, "F8 is Delete in the panels");
+        Assert.IsTrue(_app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog, "F8 is Delete in the panels");
         Assert.IsTrue(File.Exists(Path.Combine(_app.LeftRoot, "hu.csv")));
     }
 
@@ -153,7 +154,7 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("hu.csv");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.CsvViewerDialog, "the CSV viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog, "the CSV viewer to open");
         await _app.WaitForTextAsync("alma");
 
         Assert.IsTrue(await _app.PressAsync("F2"));
@@ -194,11 +195,11 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("shop.sqlite");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.SqliteViewerDialog, "the SQLite viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.SqliteViewerDialog, "the SQLite viewer to open");
         await _app.WaitForTextAsync("people");
 
         Assert.IsTrue(await _app.PressAsync("F4"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.SqliteViewerDialog { IsTextMode: true }, "the text output");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.SqliteViewerDialog { IsTextMode: true }, "the text output");
     }
 
     /// <summary>
@@ -215,7 +216,7 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("cube.h5");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.HdfViewerDialog, "the HDF5 viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog, "the HDF5 viewer to open");
         await _app.WaitForTextAsync("/cube  float64 [3 × 4 × 5]");
         await _app.WaitForTextAsync("index 1 of 3");
         await WaitForGridAsync("34", present: true);
@@ -236,9 +237,9 @@ public class EditorViewerAndPermissionsTest
         await WaitForGridAsync("234", present: false);
 
         // The viewer is still the modal, and Esc closes it.
-        Assert.IsTrue(_app.Driver.FocusedModal is iConsole.Dialogs.HdfViewerDialog);
+        Assert.IsTrue(_app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog);
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.HdfViewerDialog, "the HDF5 viewer to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog, "the HDF5 viewer to close");
     }
 
     [Timeout(120_000)]
@@ -247,15 +248,15 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("table.parquet");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.ParquetViewerDialog, "the Parquet viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog, "the Parquet viewer to open");
         await _app.WaitForTextAsync("2 rows, 3 columns");
         await WaitForGridAsync("Id (int64)", present: true);
         await WaitForGridAsync("alpha", present: true);
 
         // The viewer is still the modal, and Esc closes it.
-        Assert.IsTrue(_app.Driver.FocusedModal is iConsole.Dialogs.ParquetViewerDialog);
+        Assert.IsTrue(_app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog);
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.ParquetViewerDialog, "the Parquet viewer to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog, "the Parquet viewer to close");
     }
 
     [Timeout(120_000)]
@@ -264,12 +265,12 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("server.pem");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.CertificateViewerDialog, "the certificate viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog, "the certificate viewer to open");
         await _app.WaitForTextAsync("Subject: CN=e2e.test");
         await _app.WaitForTextAsync("Certificate 1 of 1");
 
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.CertificateViewerDialog, "the certificate viewer to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog, "the certificate viewer to close");
     }
 
     [Timeout(120_000)]
@@ -291,7 +292,7 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("report.xps");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.XpsViewerDialog, "the XPS viewer to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.XpsViewerDialog, "the XPS viewer to open");
         await _app.WaitForTextAsync("First page");
         await _app.WaitForTextAsync("Page 1 of 2");
 
@@ -303,7 +304,7 @@ public class EditorViewerAndPermissionsTest
         await _app.WaitForTextAsync("First page");
 
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.XpsViewerDialog, "the XPS viewer to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.XpsViewerDialog, "the XPS viewer to close");
     }
 
     [Timeout(120_000)]
@@ -312,15 +313,15 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("tool.elf");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.ExecutableAnalysisDialog, "the executable analysis to open");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the executable analysis to open");
         await _app.WaitForTextAsync("ELF64 little-endian, x86-64, 64 bytes");
         await _app.WaitForTextAsync("Hardening");
         await _app.WaitForTextAsync("Stack canary");
 
         Assert.IsTrue(await _app.PressAsync("Down"));
-        Assert.IsTrue(_app.Driver.FocusedModal is iConsole.Dialogs.ExecutableAnalysisDialog, "the grid keeps the keys inside the dialog");
+        Assert.IsTrue(_app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the grid keeps the keys inside the dialog");
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.ExecutableAnalysisDialog, "the analysis to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the analysis to close");
     }
 
     [Timeout(120_000)]
@@ -329,8 +330,8 @@ public class EditorViewerAndPermissionsTest
     {
         await _app.SelectEntryAsync("tool.elf");
         Assert.IsTrue(await _app.PressAsync("F3"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iConsole.Dialogs.ExecutableAnalysisDialog, "the executable analysis to open");
-        var dialog = (iConsole.Dialogs.ExecutableAnalysisDialog)_app.Driver.FocusedModal!;
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the executable analysis to open");
+        var dialog = (iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog)_app.Driver.FocusedModal!;
         await _app.WaitForTextAsync("Hardening");
 
         Assert.IsTrue(await _app.PressAsync("F5"));
@@ -342,7 +343,7 @@ public class EditorViewerAndPermissionsTest
         Assert.IsFalse(dialog.IsShowingListing, "F5 again shows the analysis grid");
         await _app.WaitForTextAsync("Hardening");
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.ExecutableAnalysisDialog, "the analysis to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the analysis to close");
     }
 
     [Timeout(120_000)]
@@ -352,13 +353,13 @@ public class EditorViewerAndPermissionsTest
         await _app.SelectEntryAsync("broken.exe");
         Assert.IsTrue(await _app.PressAsync("F3"));
         await _app.WaitUntilAsync(
-            () => _app.Driver.FocusedModal is iConsole.Dialogs.ExecutableAnalysisDialog { Report: null } dialog
+            () => _app.Driver.FocusedModal is iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog { Report: null } dialog
                 && dialog.Status.Length > 0
                 && !dialog.Status.StartsWith("Reading", StringComparison.Ordinal),
             "the analysis to report a failure");
 
         Assert.IsTrue(await _app.PressAsync("Esc"));
-        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iConsole.Dialogs.ExecutableAnalysisDialog, "the analysis to close");
+        await _app.WaitUntilAsync(() => _app.Driver.FocusedModal is not iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog, "the analysis to close");
     }
 
     [TestMethod]

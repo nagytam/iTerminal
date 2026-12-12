@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using iTerminal.Domain.Model.Git;
 using iTerminal.Application.Services;
@@ -11,8 +12,6 @@ using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Presentation.Controls.StatusBar;
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.Git;
 using iTerminal.Core.Services;
 using Moq;
 using iTerminal.Core.Test.Dialogs;
@@ -57,10 +56,7 @@ public class RealHotKeysRoutingTest
         // The real HotKeys, built positionally exactly as TerminalStatusBar's fallback does. Only
         // the dialog under test and the services HotKeys dereferences need to be real.
         var gitSyncDialog = gitService is null ? null : new GitSyncDialog(gitService, contentModelService.Object, themeService);
-        var hotKeys = new HotKeys(
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, iPhoneDialog, null!, null!, null!, null!, null!, null!,
-            contentModelService.Object, null!, null!, null!, null!, null!, NullSettingsService.Instance, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, gitService: gitService, gitSyncDialog: gitSyncDialog);
+        var hotKeys = new HotKeys(LenientDialogCommands.Factory(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, iPhoneDialog, null!, null!, null!, null!, null!, null!, gitSyncDialog), null!, null!, null!, contentModelService.Object, null!, null!, null!, null!, null!, NullSettingsService.Instance, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, gitService: gitService);
 
         var statusBar = new iConsole.Controls.StatusBar.StatusBar(themeService) { ViewSize = new Size(120, 1) };
         statusBar.AddControl(hotKeys);
@@ -266,6 +262,8 @@ public class RealHotKeysRoutingTest
 
         var sync = withGit.HotKeys.Controls.AsSnapshot().OfType<Button>().Single(b => b.Title == "Ctrl-Shift-G-Sync");
         Assert.AreEqual(new iConsole.Data.Key(ConsoleKey.G, true, false, true), sync.Commands.First().Key);
-        Assert.IsFalse(without.HotKeys.Controls.AsSnapshot().OfType<Button>().Any(b => b.Title == "Ctrl-Shift-G-Sync"));
+        // Without a git service the sync command has no dialog to run.
+        var withoutSync = without.HotKeys.Controls.AsSnapshot().OfType<Button>().Single(b => b.Title == "Ctrl-Shift-G-Sync");
+        Assert.IsFalse(withoutSync.Commands.First().CanExecute());
     }
 }

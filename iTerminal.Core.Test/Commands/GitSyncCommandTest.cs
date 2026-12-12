@@ -4,7 +4,6 @@ using iTerminal.Presentation.Commands;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs.Git;
 using iConsole.Data;
 using iConsole.Display;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

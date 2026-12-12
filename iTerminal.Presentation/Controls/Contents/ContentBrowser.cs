@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 ﻿using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Controls;
@@ -17,7 +18,6 @@ using iTerminal.Presentation.Commands.Marks;
 using iTerminal.Presentation.Commands.Music;
 using iTerminal.Presentation.Controls.Lenses;
 using iTerminal.Presentation.Controls.Terminals;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Model;
 using iTerminal.Domain.Model;
 using iTerminal.Presentation.Model.ContentModels;
@@ -31,63 +31,21 @@ namespace iTerminal.Presentation.Controls.Contents;
 
 public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
 {
+    private readonly IDialogCommandScope dialogs;
     private TerminalModel _terminalModel { get; set; }
     private TaskManager _taskManager { get; set; }
     public IContentModelService ContentModelService { get; set; }
     public IContentModel? ContentModel { get; set; }
     private ScrollBar ScrollBar { get; set; }
     private IReadOnlyList<IContentLens> _contentLenses { get; set; }
-    private CreateFolderDialog? _createFolderDialog { get; set; }
-    private CopyDialog? _copyDialog { get; set; }
-    private DeleteDialog? _deleteDialog { get; set; }
-    private MoveDialog? _moveDialog { get; set; }
     private TextFileEditorDialog? _textFileEditorDialog { get; set; }
     private HelpDialog? _helpDialog { get; set; }
     private FileViewerDialog? _fileViewerDialog { get; set; }
     private iTerminal.Application.Extensions.ISolutionDialogFactory? _solutionDialogFactory { get; set; }
-    private iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog? _musicFileViewerDialog { get; set; }
-    private iTerminal.Presentation.Dialogs.Video.VideoFileViewerDialog? _videoFileViewerDialog { get; set; }
-    private iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog? _imageFileViewerDialog { get; set; }
-    private XmlViewerDialog? _xmlViewerDialog { get; set; }
-    private JsonViewerDialog? _jsonViewerDialog { get; set; }
-    private CsvViewerDialog? _csvViewerDialog { get; set; }
-    private SqliteViewerDialog? _sqliteViewerDialog { get; set; }
-    private iConsole.Dialogs.HdfViewerDialog? _hdfViewerDialog { get; set; }
-    private iConsole.Dialogs.ExecutableAnalysisDialog? _executableAnalysisDialog { get; set; }
-    private iConsole.Dialogs.XpsViewerDialog? _xpsViewerDialog { get; set; }
-    private iConsole.Dialogs.CertificateViewerDialog? _certificateViewerDialog { get; set; }
-    private iConsole.Dialogs.HarViewerDialog? _harViewerDialog { get; set; }
-    private iConsole.Dialogs.ParquetViewerDialog? _parquetViewerDialog { get; set; }
-    private iConsole.Dialogs.MarkdownViewerDialog? _markdownViewerDialog { get; set; }
-    private iConsole.Dialogs.YamlViewerDialog? _yamlViewerDialog { get; set; }
-    private iConsole.Dialogs.TomlViewerDialog? _tomlViewerDialog { get; set; }
-    private iConsole.Dialogs.DbfViewerDialog? _dbfViewerDialog { get; set; }
-    private iTerminal.Presentation.Dialogs.Web.WebBrowserDialog? _webBrowserDialog { get; set; }
-    private MarkPatternDialog? _markPatternDialog { get; set; }
-    private MarkPatternDialog? _unmarkPatternDialog { get; set; }
-    private CompressDialog? _compressDialog { get; set; }
-    private ExtractDialog? _extractDialog { get; set; }
     private iTerminal.Application.Services.FileAssociations.FileAssociationRunner? _fileAssociations { get; set; }
-    private TerminalDialog? _terminalDialog { get; set; }
-    private OpenWithDialog? _openWithDialog { get; set; }
-    private OpenWithDialog? _editWithDialog { get; set; }
-    private CreateLinkDialog? _createLinkDialog { get; set; }
-    private EditLinkDialog? _editLinkDialog { get; set; }
-    private PropertiesDialog? _propertiesDialog { get; set; }
-    private ChecksumDialog? _checksumDialog { get; set; }
     private FileSystemResolver? _fileSystemResolver { get; set; }
-    private SortDialog? _sortDialog { get; set; }
-    private UserMenuDialog? _userMenuDialog { get; set; }
-    private FileDiffDialog? _fileDiffDialog { get; set; }
     private iTerminal.Presentation.Services.Clipboard.FileClipboardOperations? _clipboard { get; set; }
     private readonly iTerminal.Application.Services.RenameUndoService? _renameUndo;
-    private DiskImageDialog? _diskImageDialog { get; set; }
-    private SecureWipeDialog? _secureWipeDialog { get; set; }
-    private FileEncryptionDialog? _fileEncryptionDialog { get; set; }
-    private SignatureDialog? _signatureDialog { get; set; }
-    private HashManifestDialog? _hashManifestDialog { get; set; }
-    private PrintDialog? _printDialog { get; set; }
-    private StreamsDialog? _streamsDialog { get; set; }
     private iTerminal.Application.Services.Defender.IMalwareScanService? _malwareScanService { get; set; }
     private INotificationService? _notificationService { get; set; }
     private iTerminal.Application.Services.Evidence.IEvidenceNotebookService? _evidenceNotebookService { get; set; }
@@ -98,83 +56,13 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
     private IPopoverService? _popoverService { get; set; }
     private Serilog.ILogger? _focusLogger { get; set; }
     private iTerminal.Application.Services.Git.IGitService? _gitService { get; set; }
-    private iTerminal.Presentation.Dialogs.Git.GitSyncDialog? _gitSyncDialog { get; set; }
     private readonly iConsole.Viewers.FileViewerRegistry? _fileViewers;
     private readonly iConsole.Viewers.FileEditorRegistry? _fileEditors;
 
-    public ContentBrowser(
-        string name,
-        IContentModelService contentModelService,
-        TerminalModel terminalModel,
-        TaskManager taskManager,
-        IThemeService themeService,
-        CreateFolderDialog? createFolderDialog = null,
-        CopyDialog? copyDialog = null,
-        DeleteDialog? deleteDialog = null,
-        MoveDialog? moveDialog = null,
-        TextFileEditorDialog? textFileEditorDialog = null,
-        HelpDialog? helpDialog = null,
-        FileViewerDialog? fileViewerDialog = null,
-        iTerminal.Application.Extensions.ISolutionDialogFactory? solutionDialogFactory = null,
-        IEnumerable<IContentLens>? contentLenses = null,
-        iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog? musicFileViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Video.VideoFileViewerDialog? videoFileViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog? imageFileViewerDialog = null,
-        XmlViewerDialog? xmlViewerDialog = null,
-        JsonViewerDialog? jsonViewerDialog = null,
-        MarkPatternDialog? markPatternDialog = null,
-        MarkPatternDialog? unmarkPatternDialog = null,
-        CompressDialog? compressDialog = null,
-        ExtractDialog? extractDialog = null,
-        iTerminal.Application.Services.FileAssociations.FileAssociationRunner? fileAssociations = null,
-        OpenWithDialog? openWithDialog = null,
-        OpenWithDialog? editWithDialog = null,
-        TerminalDialog? terminalDialog = null,
-        CreateLinkDialog? createLinkDialog = null,
-        PropertiesDialog? propertiesDialog = null,
-        ChecksumDialog? checksumDialog = null,
-        FileSystemResolver? fileSystemResolver = null,
-        SortDialog? sortDialog = null,
-        UserMenuDialog? userMenuDialog = null,
-        FileDiffDialog? fileDiffDialog = null,
-        iTerminal.Presentation.Services.Clipboard.FileClipboardOperations? clipboardOperations = null,
-        DiskImageDialog? diskImageDialog = null,
-        SecureWipeDialog? secureWipeDialog = null,
-        SignatureDialog? signatureDialog = null,
-        iTerminal.Application.Services.Defender.IMalwareScanService? malwareScanService = null,
-        INotificationService? notificationService = null,
-        EditLinkDialog? editLinkDialog = null,
-        iTerminal.Application.Services.Git.IGitService? gitService = null,
-        CsvViewerDialog? csvViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Web.WebBrowserDialog? webBrowserDialog = null,
-        PrintDialog? printDialog = null,
-        SqliteViewerDialog? sqliteViewerDialog = null,
-        HashManifestDialog? hashManifestDialog = null,
-        iConsole.Dialogs.HdfViewerDialog? hdfViewerDialog = null,
-        StreamsDialog? streamsDialog = null,
-        iConsole.Dialogs.ExecutableAnalysisDialog? executableAnalysisDialog = null,
-        FileEncryptionDialog? fileEncryptionDialog = null,
-        iConsole.Dialogs.XpsViewerDialog? xpsViewerDialog = null,
-        iConsole.Dialogs.CertificateViewerDialog? certificateViewerDialog = null,
-        iConsole.Dialogs.HarViewerDialog? harViewerDialog = null,
-        iConsole.Dialogs.ParquetViewerDialog? parquetViewerDialog = null,
-        iConsole.Dialogs.MarkdownViewerDialog? markdownViewerDialog = null,
-        iConsole.Dialogs.YamlViewerDialog? yamlViewerDialog = null,
-        iConsole.Dialogs.TomlViewerDialog? tomlViewerDialog = null,
-        iConsole.Dialogs.DbfViewerDialog? dbfViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Git.GitSyncDialog? gitSyncDialog = null,
-        iTerminal.Application.Services.RenameUndoService? renameUndoService = null,
-        iConsole.Viewers.FileViewerRegistry? fileViewers = null,
-        iConsole.Viewers.FileEditorRegistry? fileEditors = null,
-        iTerminal.Application.Services.Evidence.IEvidenceNotebookService? evidenceNotebookService = null,
-        iTerminal.Application.Services.ISettingsService? evidenceSettingsService = null,
-        iConsole.Services.IPromptService? promptService = null,
-        iConsole.Services.ITextClipboardService? textClipboard = null,
-        iConsole.Media.Speech.IMicrophoneCaptureFactory? microphoneCaptureFactory = null,
-        IPopoverService? popoverService = null,
-        Serilog.ILogger? focusLogger = null)
+    public ContentBrowser(IDialogCommandFactory dialogCommands, string name, IContentModelService contentModelService, TerminalModel terminalModel, TaskManager taskManager, IThemeService themeService, TextFileEditorDialog? textFileEditorDialog = null, HelpDialog? helpDialog = null, FileViewerDialog? fileViewerDialog = null, iTerminal.Application.Extensions.ISolutionDialogFactory? solutionDialogFactory = null, IEnumerable<IContentLens>? contentLenses = null, iTerminal.Application.Services.FileAssociations.FileAssociationRunner? fileAssociations = null, FileSystemResolver? fileSystemResolver = null, iTerminal.Presentation.Services.Clipboard.FileClipboardOperations? clipboardOperations = null, iTerminal.Application.Services.Defender.IMalwareScanService? malwareScanService = null, INotificationService? notificationService = null, iTerminal.Application.Services.Git.IGitService? gitService = null, iTerminal.Application.Services.RenameUndoService? renameUndoService = null, iConsole.Viewers.FileViewerRegistry? fileViewers = null, iConsole.Viewers.FileEditorRegistry? fileEditors = null, iTerminal.Application.Services.Evidence.IEvidenceNotebookService? evidenceNotebookService = null, iTerminal.Application.Services.ISettingsService? evidenceSettingsService = null, iConsole.Services.IPromptService? promptService = null, iConsole.Services.ITextClipboardService? textClipboard = null, iConsole.Media.Speech.IMicrophoneCaptureFactory? microphoneCaptureFactory = null, IPopoverService? popoverService = null, Serilog.ILogger? focusLogger = null)
         : base(themeService)
     {
+        dialogs = dialogCommands.CreateScope();
         _popoverService = popoverService;
         _focusLogger = focusLogger;
         _evidenceNotebookService = evidenceNotebookService;
@@ -184,67 +72,23 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         _microphoneCaptureFactory = microphoneCaptureFactory;
         _fileViewers = fileViewers;
         _fileEditors = fileEditors;
-        _webBrowserDialog = webBrowserDialog;
         _gitService = gitService;
-        _gitSyncDialog = gitSyncDialog;
-        _csvViewerDialog = csvViewerDialog;
-        _sqliteViewerDialog = sqliteViewerDialog;
-        _hdfViewerDialog = hdfViewerDialog;
-        _executableAnalysisDialog = executableAnalysisDialog;
-        _xpsViewerDialog = xpsViewerDialog;
-        _certificateViewerDialog = certificateViewerDialog;
-        _harViewerDialog = harViewerDialog;
-        _parquetViewerDialog = parquetViewerDialog;
-        _markdownViewerDialog = markdownViewerDialog;
-        _yamlViewerDialog = yamlViewerDialog;
-        _tomlViewerDialog = tomlViewerDialog;
-        _dbfViewerDialog = dbfViewerDialog;
-        _editLinkDialog = editLinkDialog;
         _malwareScanService = malwareScanService;
         _notificationService = notificationService;
-        _diskImageDialog = diskImageDialog;
-        _secureWipeDialog = secureWipeDialog;
-        _fileEncryptionDialog = fileEncryptionDialog;
-        _signatureDialog = signatureDialog;
-        _hashManifestDialog = hashManifestDialog;
-        _printDialog = printDialog;
-        _streamsDialog = streamsDialog;
         _clipboard = clipboardOperations;
         _renameUndo = renameUndoService;
-        _fileDiffDialog = fileDiffDialog;
         Name = name;
-        _sortDialog = sortDialog;
-        _userMenuDialog = userMenuDialog;
-        _propertiesDialog = propertiesDialog;
-        _checksumDialog = checksumDialog;
         _fileSystemResolver = fileSystemResolver;
-        _createLinkDialog = createLinkDialog;
         _fileAssociations = fileAssociations;
-        _openWithDialog = openWithDialog;
-        _editWithDialog = editWithDialog;
-        _terminalDialog = terminalDialog;
         ContentModelService = contentModelService ?? NullContentModelService.Instance;
         ContentModelService.ModelChanged += OnContentModelServiceModelChanged;
         _terminalModel = terminalModel ?? new TerminalModel(new iConsole.Tasks.TaskManager(), NullContentModelService.Instance);
         _taskManager = taskManager ?? new TaskManager();
         _contentLenses = contentLenses?.ToArray() ?? [];
-        _createFolderDialog = createFolderDialog;
-        _copyDialog = copyDialog;
-        _deleteDialog = deleteDialog;
-        _moveDialog = moveDialog;
         _textFileEditorDialog = textFileEditorDialog;
         _helpDialog = helpDialog;
         _fileViewerDialog = fileViewerDialog;
         _solutionDialogFactory = solutionDialogFactory;
-        _musicFileViewerDialog = musicFileViewerDialog;
-        _videoFileViewerDialog = videoFileViewerDialog;
-        _imageFileViewerDialog = imageFileViewerDialog;
-        _xmlViewerDialog = xmlViewerDialog;
-        _jsonViewerDialog = jsonViewerDialog;
-        _markPatternDialog = markPatternDialog;
-        _unmarkPatternDialog = unmarkPatternDialog;
-        _compressDialog = compressDialog;
-        _extractDialog = extractDialog;
         ViewSize = new Size(0, 0);
         CanFocus = true;
         ScrollBar = new ScrollBar(themeService);
@@ -329,14 +173,8 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         AddCommand(new iTerminal.Presentation.Commands.Listing.ToggleLongListingCommand(ContentModelService, this));
         AddCommand(new iTerminal.Presentation.Commands.Listing.ToggleInfoListingCommand(ContentModelService, this));
         AddCommand(new InvertMarksCommand(ContentModelService, ContentModel));
-        if (_markPatternDialog is not null)
-        {
-            AddCommand(new MarkByPatternDialogCommand(_markPatternDialog, ContentModelService, marking: true, ContentModel));
-        }
-        if (_unmarkPatternDialog is not null)
-        {
-            AddCommand(new MarkByPatternDialogCommand(_unmarkPatternDialog, ContentModelService, marking: false, ContentModel));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.MarkByPatternDialog, ContentModelService, true, ContentModel));
+        AddCommand(dialogs.Command(DialogCommandKind.MarkByPatternDialog, ContentModelService, false, ContentModel));
 
         // The system clipboard: Ctrl+C/X/V as in Explorer, with the CUA twins for a terminal that keeps
         // one of them for itself. Each declines on ".." and where there is nothing to act on, which
@@ -394,121 +232,52 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         {
             AddCommand(new OpenWithSystemDefaultCommand(ContentModelService, _fileAssociations));
         }
-        if (_createFolderDialog is not null)
-        {
-            AddCommand(new CreateFolderDialogCommand(_createFolderDialog, ContentModelService));
-        }
-        if (_copyDialog is not null)
-        {
-            AddCommand(new CopyDialogCommand(_copyDialog, ContentModelService, _notificationService));
-        }
-        if (_createLinkDialog is not null)
-        {
-            AddCommand(new CreateLinkDialogCommand(_createLinkDialog, ContentModelService));
-        }
-        if (_editLinkDialog is not null)
-        {
-            AddCommand(new EditLinkDialogCommand(_editLinkDialog, ContentModelService));
-        }
-        if (_diskImageDialog is not null)
-        {
-            AddCommand(new MountDiskImageDialogCommand(_diskImageDialog, ContentModelService));
-        }
-        if (_userMenuDialog is not null)
-        {
-            AddCommand(new UserMenuDialogCommand(_userMenuDialog, ContentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.CreateFolderDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.CopyDialog, ContentModelService, _notificationService));
+        AddCommand(dialogs.Command(DialogCommandKind.CreateLinkDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.EditLinkDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.MountDiskImageDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.UserMenuDialog, ContentModelService));
 
-        if (_sortDialog is not null)
-        {
-            AddCommand(new SortDialogCommand(_sortDialog, ContentModelService));
-        }
-        if (_propertiesDialog is not null)
-        {
-            AddCommand(new PropertiesDialogCommand(_propertiesDialog, ContentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.SortDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.PropertiesDialog, ContentModelService));
 
         if (_popoverService is not null)
         {
             // The Menu key: what the right mouse button does, for a keyboard.
             AddCommand(new PanelContextMenuCommand(ContentModelService, this));
         }
-        if (_checksumDialog is not null)
-        {
-            AddCommand(new ChecksumDialogCommand(_checksumDialog, ContentModelService, _fileSystemResolver));
-        }
-        if (_secureWipeDialog is not null)
-        {
-            AddCommand(new SecureWipeDialogCommand(_secureWipeDialog, ContentModelService));
-        }
-        if (_fileEncryptionDialog is not null)
-        {
-            AddCommand(new FileEncryptionDialogCommand(_fileEncryptionDialog, ContentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.ChecksumDialog, ContentModelService, _fileSystemResolver));
+        AddCommand(dialogs.Command(DialogCommandKind.SecureWipeDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.FileEncryptionDialog, ContentModelService));
         if (_malwareScanService is { IsAvailable: true })
         {
             AddCommand(new ScanWithDefenderCommand(ContentModelService, _malwareScanService, _notificationService));
         }
-        if (_hashManifestDialog is not null)
-        {
-            AddCommand(new HashManifestDialogCommand(_hashManifestDialog, ContentModelService, _fileSystemResolver));
-        }
-        if (_signatureDialog is not null)
-        {
-            AddCommand(new SignatureDialogCommand(_signatureDialog, ContentModelService));
-        }
-        if (_printDialog is not null)
-        {
-            AddCommand(new PrintDialogCommand(_printDialog, ContentModelService));
-        }
-        if (_streamsDialog is not null)
-        {
-            AddCommand(new StreamsDialogCommand(_streamsDialog, ContentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.HashManifestDialog, ContentModelService, _fileSystemResolver));
+        AddCommand(dialogs.Command(DialogCommandKind.SignatureDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.PrintDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.StreamsDialog, ContentModelService));
         if (_gitService is not null)
         {
             AddCommand(new GitPullRebaseCommand(ContentModelService, _gitService, _notificationService));
-            if (_gitSyncDialog is not null)
-            {
-                AddCommand(new GitSyncCommand(_gitSyncDialog, ContentModelService));
-            }
+            AddCommand(dialogs.Command(DialogCommandKind.GitSync, ContentModelService));
         }
-        if (_fileDiffDialog is not null)
-        {
-            AddCommand(new DiffFilesDialogCommand(_fileDiffDialog, ContentModelService, _fileSystemResolver));
-        }
-        if (_deleteDialog is not null)
-        {
-            AddCommand(new DeleteDialogCommand(_deleteDialog, ContentModelService, _notificationService));
-        }
-        if (_moveDialog is not null)
-        {
-            AddCommand(new MoveDialogCommand(_moveDialog, ContentModelService, _notificationService));
-        }
-        if (_compressDialog is not null)
-        {
-            AddCommand(new CompressDialogCommand(_compressDialog, ContentModelService));
-        }
-        if (_extractDialog is not null)
-        {
-            AddCommand(new ExtractDialogCommand(_extractDialog, ContentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.DiffFilesDialog, ContentModelService, _fileSystemResolver));
+        AddCommand(dialogs.Command(DialogCommandKind.DeleteDialog, ContentModelService, _notificationService));
+        AddCommand(dialogs.Command(DialogCommandKind.MoveDialog, ContentModelService, _notificationService));
+        AddCommand(dialogs.Command(DialogCommandKind.CompressDialog, ContentModelService));
+        AddCommand(dialogs.Command(DialogCommandKind.ExtractDialog, ContentModelService));
         if (_fileViewerDialog is not null)
         {
-            AddCommand(new ViewFileDialogCommand(_fileViewerDialog, ContentModelService, _solutionDialogFactory, _musicFileViewerDialog, _videoFileViewerDialog, _imageFileViewerDialog, _xmlViewerDialog, _jsonViewerDialog, _csvViewerDialog, _webBrowserDialog, sqliteViewerDialog: _sqliteViewerDialog, hdfViewerDialog: _hdfViewerDialog, executableAnalysisDialog: _executableAnalysisDialog, xpsViewerDialog: _xpsViewerDialog, certificateViewerDialog: _certificateViewerDialog, harViewerDialog: _harViewerDialog, parquetViewerDialog: _parquetViewerDialog, markdownViewerDialog: _markdownViewerDialog, yamlViewerDialog: _yamlViewerDialog, tomlViewerDialog: _tomlViewerDialog, dbfViewerDialog: _dbfViewerDialog, fileViewers: _fileViewers));
+            AddCommand(dialogs.Command(DialogCommandKind.ViewFileDialog, _fileViewerDialog, ContentModelService, _solutionDialogFactory, _fileViewers));
         }
         if (_textFileEditorDialog is not null)
         {
             AddCommand(new EditTextFileDialogCommand(_textFileEditorDialog, ContentModelService, _fileAssociations, _fileEditors));
         }
-        if (_openWithDialog is not null)
-        {
-            AddCommand(new OpenWithDialogCommand(_openWithDialog, ContentModelService, iTerminal.Application.Services.FileAssociations.FileAssociationKind.Open));
-        }
-        if (_editWithDialog is not null)
-        {
-            AddCommand(new OpenWithDialogCommand(_editWithDialog, ContentModelService, iTerminal.Application.Services.FileAssociations.FileAssociationKind.Edit, _textFileEditorDialog));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.OpenWithDialog, ContentModelService, iTerminal.Application.Services.FileAssociations.FileAssociationKind.Open));
+        AddCommand(dialogs.Command(DialogCommandKind.OpenWithDialog, ContentModelService, iTerminal.Application.Services.FileAssociations.FileAssociationKind.Edit, _textFileEditorDialog));
         if (_helpDialog is not null)
         {
             AddCommand(new HelpDialogCommand(_helpDialog));
@@ -1322,11 +1091,7 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
     /// Opens the terminal dialog on the command a panel has just started. A fresh dialog each time, as the other
     /// dialog commands get one: the instance this panel was built with would keep the language it had at start-up.
     /// </summary>
-    private Task ShowTerminalDialogAsync()
-    {
-        var dialog = DialogRefresh.Services?.GetService<TerminalDialog>() ?? _terminalDialog;
-        return dialog is null ? Task.CompletedTask : ShowDialogAsync(dialog);
-    }
+    private Task ShowTerminalDialogAsync() => dialogs.Command(DialogCommandKind.TerminalDialog).RunAsync(null).ContinueWith(_ => { }, TaskScheduler.Default);
 
     /// <summary>The keys that still work while Info is on: navigation without modifiers, Tab, F1, F10, the Brief toggle and the menu hot keys.</summary>
     private static bool IsInfoPassThroughKey(KeyEvent keyEvent)

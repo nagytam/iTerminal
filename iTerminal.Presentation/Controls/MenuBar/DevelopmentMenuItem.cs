@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Interfaces;
@@ -5,8 +6,6 @@ using iConsole.Services;
 using iTerminal.Application.Extensions;
 using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Commands.Drives;
-using iTerminal.Presentation.Dialogs;
-using iTerminal.Presentation.Dialogs.Git;
 
 namespace iTerminal.Presentation.Controls.MenuBar;
 
@@ -18,20 +17,12 @@ namespace iTerminal.Presentation.Controls.MenuBar;
 /// </summary>
 public class DevelopmentMenuItem : MenuItem
 {
-    public DevelopmentMenuItem(
-        IThemeService themeService,
-        VirtualMachineManagerDialog? virtualMachineManagerDialog = null,
-        IEnumerable<IDevelopmentMenuContribution>? contributions = null,
-        GitClientDialog? gitClientDialog = null,
-        IContentModelService? contentModelService = null)
+    public DevelopmentMenuItem(IDialogCommandScope dialogs, IThemeService themeService, IEnumerable<IDevelopmentMenuContribution>? contributions = null, IContentModelService? contentModelService = null)
         : base("Development", null, [], themeService)
     {
         HotKeyChar = 'D';
 
-        if (gitClientDialog is not null)
-        {
-            AddMenuItem(CreateEntry(new GitClientDialogCommand(gitClientDialog), themeService));
-        }
+        AddMenuItem(CreateEntry(dialogs.Command(DialogCommandKind.GitClientDialog), themeService));
 
         if (contentModelService is not null)
         {
@@ -48,10 +39,10 @@ public class DevelopmentMenuItem : MenuItem
             }
         }
 
-        if (virtualMachineManagerDialog is not null && VirtualMachineManagerDialogCommand.IsSupported)
+        if (dialogs.Supports(DialogCommandKind.VirtualMachineManagerDialog))
         {
             AddGroupRule(themeService);
-            AddMenuItem(CreateEntry(new VirtualMachineManagerDialogCommand(virtualMachineManagerDialog), themeService));
+            AddMenuItem(CreateEntry(dialogs.Command(DialogCommandKind.VirtualMachineManagerDialog), themeService));
         }
     }
 

@@ -2077,6 +2077,9 @@
   <data name="CmdTitle.c1aade82" xml:space="preserve">
     <value>Scacchi</value>
   </data>
+  <data name="CmdTitle.c1c1009d" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
   <data name="CmdTitle.c2028759" xml:space="preserve">
     <value>Tetris</value>
   </data>
@@ -2199,6 +2202,9 @@
   </data>
   <data name="CmdTitle.e95ea540" xml:space="preserve">
     <value>Seleziona a sinistra</value>
+  </data>
+  <data name="CmdTitle.e981ddae" xml:space="preserve">
+    <value>Avviso</value>
   </data>
   <data name="CmdTitle.ea1c510d" xml:space="preserve">
     <value>Scansiona</value>
