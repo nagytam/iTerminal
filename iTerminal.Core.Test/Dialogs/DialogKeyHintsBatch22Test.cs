@@ -18,7 +18,7 @@ using iTerminal.Widgets.Dialogs.Stocks;
 using iTerminal.Core.Services;
 using iTerminal.Widgets.Services.Map;
 using iTerminal.Widgets.Services.Stocks;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

@@ -47,7 +47,7 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 ### P3. Parallel test projects and an injectable `aplay` timeout  (Revision)
 
 - **Why**: Video, Audio and Speech test projects run serially; one test waits out a real 5 s timeout.
-- **Evidence**: profiling findings 15 and 16. Source: no `Parallelize` in `iConsole.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` or `iTerminal.Application.Media.Speech.Test` (grep found only two `[DoNotParallelize]` in Audio); `iTerminal.Application.Media.Audio/Sinks/AplayAudioSink.cs:286` has `WaitForExit(5000)`.
+- **Evidence**: profiling findings 15 and 16. Source: no `Parallelize` in `iTerminal.Application.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` or `iTerminal.Application.Media.Speech.Test` (grep found only two `[DoNotParallelize]` in Audio); `iTerminal.Application.Media.Audio/Sinks/AplayAudioSink.cs:286` has `WaitForExit(5000)`.
 - **Where**: the three `AssemblyInfo.cs` files (or equivalent), `AplayAudioOutputBackend` constructor, `AplayAudioOutputBackendTest.cs`.
 - **Slice**: Video project first with `Parallelize(Workers = 0, Scope = MethodLevel)`; then the optional timeout parameter (default 5 s) used with 200 ms in the test. Audio and Speech parallelism only if the tests use their own temp files.
 - **Risks**: test independence unverified; ffmpeg process count on small CI runners.

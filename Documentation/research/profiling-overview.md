@@ -290,7 +290,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 ### Summary
 
 - `BlockingCompletionModelTest.AnOpeningUpdateThatFinishesAfterAKeystrokeDoesNotCloseTheList` took 32.2 s in 2 of 3 runs and 0.2 s in the third, and stretched `iConsole.Test` from a 13.2 s test span to 39.0 s (wall 48.8 s against 25.3 s). It is a race in the test's own model, which waits out a 30 s gate (finding 14). In P1 this class took no such time.
-- `iConsole.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` and `iTerminal.Application.Media.Speech.Test` run their tests one after another (no `Parallelize` attribute): the sum of test durations equals the span (11 s against 11.7 s for Video, 12 s against 12.3 s for Audio). One test in the Audio project waits out a real 5 s process timeout and takes 5.85 s of its 12.3 s span (findings 15 and 16).
+- `iTerminal.Application.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` and `iTerminal.Application.Media.Speech.Test` run their tests one after another (no `Parallelize` attribute): the sum of test durations equals the span (11 s against 11.7 s for Video, 12 s against 12.3 s for Audio). One test in the Audio project waits out a real 5 s process timeout and takes 5.85 s of its 12.3 s span (findings 15 and 16).
 - The idle app still uses 29.3 % of one core warm (27.4 to 31.3 %) and writes 7.3 kB/s with nothing happening, and 43 to 46 % of one core once a 10 001-entry folder is shown (findings 1 and 17). `git rev-parse` still starts every 3 s (finding 3).
 - Start-up to the first frame takes 5.67 s cold and 5.06 s warm (medians of 3), 0.3 s less than in P1; about 3 s of it lies between `run` and `db-init-start`. Shutdown takes 0.22 s.
 - Every project still pays 8 to 11 s of fixed cost before the first test: 7 tests take 9.8 s wall for 0.4 s of tests (finding 2). All 12 373 tests that ran passed; 46 of 6 421 in `iTerminal.Core.Test` and 3 in other projects did not execute.
@@ -318,7 +318,7 @@ The P1 build number (25.1 s) was an incremental build and is not comparable.
 | `iTerminal.Application.Formats.Test` | 576 (0 skipped) | 12.4, 12.5, 11.9 | 12.4 | 3.0 | 87 | 9.4 | 8 / 0 |
 | `iTerminal.Application.Media.Audio.Test` | 40 (0 skipped) | 20.5, 20.0, 20.1 | 20.1 | 12.3 | 12 | 7.7 | 1 / 1 |
 | `iTerminal.Application.Media.Speech.Test` | 27 (1 skipped) | 17.4, 27.3, 15.1 | 17.4 | 6.5 | 6 | 10.9 | 2 / 0 |
-| `iConsole.Media.Video.Test` | 114 (1 skipped) | 20.3, 21.0, 20.8 | 20.8 | 11.7 | 11 | 9.1 | 0 / 0 |
+| `iTerminal.Application.Media.Video.Test` | 114 (1 skipped) | 20.3, 21.0, 20.8 | 20.8 | 11.7 | 11 | 9.1 | 0 / 0 |
 | `iConsole.Inputs.Posix.Test` | 7 (1 skipped) | 9.9, 9.8, 9.8 | 9.8 | 0.4 | 0 | 9.4 | 0 / 0 |
 | `iTerminal.Core.Games.Test` | 164 (0 skipped) | 12.3, 12.3, 12.3 | 12.3 | 3.2 | 24 | 9.1 | 7 / 0 |
 
@@ -369,7 +369,7 @@ Slowest classes (run 1): `LocalShellSessionTest` 40.1 s (16 tests), `ProcessMana
 | `TheComputerAnswersTheOpeningWithinItsTimeBudget` | `iTerminal.Core.Games.Test` | 2.08 | 3 |
 | `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.92 | 3 |
 | `ConvertFile_Pdf_ContainsExpectedText` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
-| `EachFfmpegBitmap_DecodesThroughFfmpeg (".ppm")` | `iConsole.Media.Video.Test` | 0.98 | 3 |
+| `EachFfmpegBitmap_DecodesThroughFfmpeg (".ppm")` | `iTerminal.Application.Media.Video.Test` | 0.98 | 3 |
 
 #### Start-up of the app
 
@@ -451,8 +451,8 @@ Numbers continue from P1 (the last was 13).
     - Expected gain: `iConsole.Test` span from 39 s to about 13 s and wall-clock from 49 s to about 25 s in the runs that hit it (**estimate**, from run 3); a flaky 32 s wait is removed from CI as well.
     - Effort: S.
 
-15. **Three test projects run their tests one after another** - Impact: **High** for `iConsole.Media.Video.Test` (9 s of 20.8 s), **Medium** for the other two. Area: test.
-    - Evidence: no `[assembly: Parallelize]` in `iConsole.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` or `iTerminal.Application.Media.Speech.Test` (the other five test projects have it in `AssemblyInfo.cs`, for example [iConsole.Test/AssemblyInfo.cs:5](../../iConsole.Test/AssemblyInfo.cs)). The sum of test durations equals the span: Video 11 s against 11.7 s, Audio 12 s against 12.3 s, Speech 6 s against 6.5 s (3 runs). Video has 114 tests, most of them 0.35 to 1 s each (an ffmpeg process per file, for example `FfmpegBitmapFormatsTest`), and no `[DoNotParallelize]` in the project.
+15. **Three test projects run their tests one after another** - Impact: **High** for `iTerminal.Application.Media.Video.Test` (9 s of 20.8 s), **Medium** for the other two. Area: test.
+    - Evidence: no `[assembly: Parallelize]` in `iTerminal.Application.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` or `iTerminal.Application.Media.Speech.Test` (the other five test projects have it in `AssemblyInfo.cs`, for example [iConsole.Test/AssemblyInfo.cs:5](../../iConsole.Test/AssemblyInfo.cs)). The sum of test durations equals the span: Video 11 s against 11.7 s, Audio 12 s against 12.3 s, Speech 6 s against 6.5 s (3 runs). Video has 114 tests, most of them 0.35 to 1 s each (an ffmpeg process per file, for example `FfmpegBitmapFormatsTest`), and no `[DoNotParallelize]` in the project.
     - Cause: MSTest runs methods serially unless the assembly asks for parallel execution.
     - Improvement: add the same `Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)` attribute that `iConsole.Test` has to the Video project, and check that its tests use their own temporary files; in the Audio project the two `[DoNotParallelize]` classes ([AplayAudioOutputBackendTest.cs:12](../../iTerminal.Application.Media.Audio.Test/AplayAudioOutputBackendTest.cs), [AudioDecoderFactoryTest.cs:8](../../iTerminal.Application.Media.Audio.Test/AudioDecoderFactoryTest.cs)) stay serial and the rest parallel. These are unit tests that each start their own ffmpeg process, not the end-to-end suite.
     - Expected gain: Video span from 11.7 s to about 1 to 2 s on 48 CPUs, so wall-clock from 20.8 s to about 11 s (**estimate**: 114 tests of at most 1 s on up to 48 workers); Audio and Speech 2 to 6 s each. On a CI runner with 4 CPUs the gain is a quarter of that.
@@ -527,7 +527,7 @@ Same machine class as P1. "Open" means the measurement and the source still show
 All commands run from the repository root; put traces, TRX files and scripts in a scratch folder outside the repository. Nothing generated is committed.
 
 1. Build once: `dotnet build iTerminal.slnx -c Release` and `dotnet build iConsole.Inputs.Posix.Test/iConsole.Inputs.Posix.Test.csproj -c Release` (it is not in the solution build).
-2. Tests: for each of `iConsole.Test`, `iTerminal.Core.Test`, `iTerminal.Application.Formats.Test`, `iTerminal.Application.Media.Audio.Test`, `iTerminal.Application.Media.Speech.Test`, `iConsole.Media.Video.Test`, `iConsole.Inputs.Posix.Test` and `iTerminal.Core.Games.Test`, three times one after another: `dotnet test <project>/<project>.csproj -c Release --no-build --logger "trx;LogFileName=<project>_<n>.trx" --results-directory <scratch>/trx`, timed with `date` before and after. A short Python script (run with `python3 -I`) reads each TRX: for every `UnitTestResult` it takes `testName`, `duration`, `outcome`, `startTime`, `endTime`, maps `testId` to the class through `UnitTest/TestMethod@className`, and prints the count, the sum, the span from the first start to the last end, the number over 1 s and 5 s, the ten slowest tests by median across the three runs and the five slowest classes. "Fixed" is the median wall-clock minus the median span. To see whether slow tests are one wave, print each slow test's start offset from the first start.
+2. Tests: for each of `iConsole.Test`, `iTerminal.Core.Test`, `iTerminal.Application.Formats.Test`, `iTerminal.Application.Media.Audio.Test`, `iTerminal.Application.Media.Speech.Test`, `iTerminal.Application.Media.Video.Test`, `iConsole.Inputs.Posix.Test` and `iTerminal.Core.Games.Test`, three times one after another: `dotnet test <project>/<project>.csproj -c Release --no-build --logger "trx;LogFileName=<project>_<n>.trx" --results-directory <scratch>/trx`, timed with `date` before and after. A short Python script (run with `python3 -I`) reads each TRX: for every `UnitTestResult` it takes `testName`, `duration`, `outcome`, `startTime`, `endTime`, maps `testId` to the class through `UnitTest/TestMethod@className`, and prints the count, the sum, the span from the first start to the last end, the number over 1 s and 5 s, the ten slowest tests by median across the three runs and the five slowest classes. "Fixed" is the median wall-clock minus the median span. To see whether slow tests are one wave, print each slow test's start offset from the first start.
 3. The app: a Python harness opens a pseudo terminal (`pty.openpty`, window 120 x 40 through `TIOCSWINSZ`) and starts `bwrap --bind / / --dev-bind /dev /dev --unshare-net --die-with-parent dotnet iTerminal/bin/Release/net11.0/iTerminal.dll` in a new session, with `DataDirectory=<scratch>/data`, `HOME=<scratch>/home`, `XDG_CONFIG_HOME`, `ITERMINAL_STARTUP_TRACE=<scratch>/trace.txt` and `TERM=xterm-256color`. A reader thread counts the bytes read and stamps the first byte. On a cold start the dependency dialog is closed by sending `s` as soon as the text `skip version` appears in the output (it appears 10.6 to 10.9 s after the spawn; a fixed 9 s wait is too early and leaves the dialog up, which then swallows F10).
 4. Start-up: read the trace file (name;milliseconds per line, written at the first frame); cold = a new data folder, warm = the same folder again, three pairs. Idle: 4 s after the dialog closes and another 15 s later, read `utime + stime` from `/proc/<pid>/stat` and the per-thread times from `/proc/<pid>/task/*/stat` over 20 s, and divide the bytes read by the window; `VmRSS` and `Threads` from `/proc/<pid>/status`. Find the .NET pid with `pgrep -P <bwrap pid> dotnet`. Shutdown: send F10 (`ESC [ 2 1 ~`) and poll for the process exit every 5 ms.
 5. Child processes: start the app again on the same folder, wait 12 s, and run `strace -f -tt -e trace=execve -p <dotnet pid>` for up to 20 s (use `pgrep -x dotnet`; a pid taken from `pgrep -f` can be the wrapper).
@@ -572,7 +572,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | `iTerminal.Core.Games.Test` | 164 (0) | 12.5, 12.5, 12.4 | 12.5 | 3.3 | 25 | 9.2 | 7 / 0 |
 | `iTerminal.Application.Formats.Test` | 598 (0) | 12.6, 12.2, 11.9 | 12.2 | 3.0 | 89 | 9.2 | 8 / 0 |
 | `iConsole.Inputs.Posix.Test` | 6 (1) | 10.2, 23.7, 11.6 | 11.6 | 0.4 | 0 | 11.2 | 0 / 0 |
-| `iConsole.Media.Video.Test` | 113 (1) | 11.0, 11.5, 10.2 | 11.0 | 1.7 | 30 | 9.2 | 17 / 0 |
+| `iTerminal.Application.Media.Video.Test` | 113 (1) | 11.0, 11.5, 10.2 | 11.0 | 1.7 | 30 | 9.2 | 17 / 0 |
 | `iTerminal.Security.Test` | 71 (0) | 9.9, 9.9, 9.9 | 9.9 | 0.6 | 0 | 9.3 | 0 / 0 |
 
 In total 12 900 tests passed and 57 did not run (all in the table above); the sum of the median wall-clocks is 199 s. `iTerminal.Widgets.Test`, `iTerminal.Security.Test` and `iTerminal.DevelopmentStudio.Test` are new since P2. The 23.7 s wall of `iConsole.Inputs.Posix.Test` in run 2 has a test span of 0.9 s, so the extra 13 s was host start-up; I cannot explain it and it is one of three runs. `iTerminal.Core.Test` has 6 163 tests against 6 421 in P2 because the Security, Widgets and Development studio tests moved into their own projects.
@@ -622,7 +622,7 @@ Slowest classes (run 1): `LocalShellSessionTest` 42.2 s, `ProcessManagerDialogTe
 | `UndoTakesBackBothMovesAgainstTheComputer` | `iTerminal.Core.Games.Test` | 2.08 | 3 |
 | `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
 | `ToggleSetsThenRemovesABreakpoint` | `iTerminal.DevelopmentStudio.Test` | 1.82 | 3 |
-| `TheHeifSamples_DecodeThroughFfmpeg ("example.heif")` | `iConsole.Media.Video.Test` | 1.27 | 3 |
+| `TheHeifSamples_DecodeThroughFfmpeg ("example.heif")` | `iTerminal.Application.Media.Video.Test` | 1.27 | 3 |
 | `SavingForOfflineStoresTheViewAndTwoZoomsIn` | `iTerminal.Widgets.Test` | 0.74 | 3 |
 | `ExecuteAsync_OnNonLinux_CompletesWithoutReadingInput` | `iConsole.Inputs.Posix.Test` | 0.10 | 3 |
 

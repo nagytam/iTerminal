@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Video;
 using iConsole.Data;
 using iConsole.Services;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 using Moq;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
