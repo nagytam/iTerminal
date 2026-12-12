@@ -179,6 +179,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory, iTerminal.Presentation.Services.DialogCommands.DialogCommandFactory>();
         services.AddDbContextFactory<iTerminalDbContext>((provider, options) =>
             options.UseSqlite(provider.GetRequiredService<DatabaseLocation>().ConnectionString));
+        services.AddSingleton<iTerminal.Application.Services.Development.IBreakpointRepository, DevelopmentBreakpointRepository>();
         services.AddScoped<ICacheService, CacheService>();
         services.AddHostedService<DatabaseInitializationHostedService>();
         services.AddHostedService<iTerminal.Presentation.Commands.DialogRefreshHostedService>();

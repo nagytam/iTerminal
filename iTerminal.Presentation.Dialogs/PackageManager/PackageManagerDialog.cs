@@ -8,6 +8,7 @@ using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Domain.Model.PackageManager;
 using iTerminal.Application.Services.PackageManager;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.PackageManager;
 

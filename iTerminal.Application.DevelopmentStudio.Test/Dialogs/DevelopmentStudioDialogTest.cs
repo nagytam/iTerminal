@@ -1,3 +1,4 @@
+using iTerminal.Infrastructure.Data;
 using iTerminal.Domain.Model.Dotnet;
 using ScreenBuffer = iConsole.Test.Core.ScreenBuffer;
 using iConsole.Controls;
@@ -43,7 +44,7 @@ public class DevelopmentStudioDialogTest
     {
         dotnet ??= new FakeDotnetSolutionService { Solution = TwoProjects, Sdks = [new DotnetSdk("9.0.100", "/sdk/9")] };
         runner ??= new FakeProcessRunner();
-        var breakpoints = new BreakpointStore(new TestDatabase());
+        var breakpoints = new BreakpointStore(new DevelopmentBreakpointRepository(new TestDatabase()));
         var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner(items), runner, new DevelopmentWorkloads(), breakpoints, mainProgram ?? new MainProgramStore(), dotnet, TestTheme(), server ?? new CSharpLanguageServer(new FakeLanguageServer()), SyntaxHighlightingService.Default, new FakeSdkManager(), settings ?? SettingsWithAutoBuild(false), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
         {
             Folder = "/src",

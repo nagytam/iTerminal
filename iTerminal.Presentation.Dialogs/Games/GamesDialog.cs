@@ -5,6 +5,7 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.Games;
 

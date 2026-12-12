@@ -1,3 +1,4 @@
+using iTerminal.Infrastructure.Data;
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.Application.DevelopmentStudio.Dialogs;
@@ -26,7 +27,7 @@ public class DevelopmentStudioDocumentExplorerTest
     private static async Task<DevelopmentStudioDialog> OpenAsync(string folder)
     {
         var project = new DevelopmentProject("App", DevelopmentLanguage.DotNet, DevelopmentProjectKind.DotNetProject, Path.Combine(folder, "App", "App.csproj"));
-        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner([project]), new FakeProcessRunner(), new DevelopmentWorkloads(), new BreakpointStore(new TestDatabase()),
+        var dialog = new DevelopmentStudioDialog(new FakeWorkspaceScanner([project]), new FakeProcessRunner(), new DevelopmentWorkloads(), new BreakpointStore(new DevelopmentBreakpointRepository(new TestDatabase())),
             new MainProgramStore(), new FakeDotnetSolutionService { Sdks = [] }, TestTheme(), new CSharpLanguageServer(new FakeLanguageServer()), iConsole.Services.SyntaxHighlightingService.Default, new FakeSdkManager(), new FakeSettingsService(), new FakeNuGetPackageService(), new FakePromptService(), new CopilotSessionManager(new SdkCopilotRuntime(), new GitWorktreeService(new FakeProcessRunner()), new FakeSettingsService()), new GitWorktreeService(new FakeProcessRunner()), new SdkCopilotRuntime(), new Moq.Mock<IBeepService>().Object, new DateTimeProviderService())
         {
             Folder = folder,

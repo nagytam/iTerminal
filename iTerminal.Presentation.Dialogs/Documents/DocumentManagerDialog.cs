@@ -9,6 +9,7 @@ using iConsole.Model;
 using iConsole.Services;
 using iTerminal.Domain.Data.Documents;
 using iTerminal.Application.Services.Documents;
+using iTerminal.Presentation.Controls;
 
 namespace iTerminal.Presentation.Dialogs.Documents;
 

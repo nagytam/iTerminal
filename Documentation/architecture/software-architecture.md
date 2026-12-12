@@ -43,7 +43,7 @@ Feature modules sit beside the layers and register themselves through their own 
 | `iTerminal.Presentation.Dialogs` | The application's own dialogs, their commands and the command factory that builds them, and the F3 format viewers (CSV, DBF, HDF5, JSON, XML, YAML, TOML, Parquet, SQLite, Markdown, XPS, HAR, certificates, executables). Presentation never references it; it references Presentation for the base classes and contracts | iConsole, iTerminal.Presentation |
 | `iTerminal.Presentation.Widgets` | Online information widgets: weather, stocks, currency, encyclopedia, translator, YouTube, radio, map, market terminal | Infrastructure, Presentation |
 | `iTerminal.Application.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
-| `iTerminal.Application.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Infrastructure, Presentation |
+| `iTerminal.Application.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Presentation (and Application through it) |
 | `iTerminal.Application.DevelopmentStudio.Copilot` | Copilot chat: SDK adapter, sessions, approvals, git worktrees per session | Presentation, Workloads |
 | `iTerminal.Application.Games` | Board and card game engines | iConsole |
 | `iTerminal.Security` | File-disguise detection, name analysis, OpenPGP and signature verdicts | iConsole |
@@ -95,7 +95,9 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 - Reusable primitives belong in `iConsole*`. App behaviour belongs in the `iTerminal` layers.
 - Logging in the `iTerminal` layers uses `Serilog.ILogger`.
 - Tests may reach any project, but production code may not depend on test code.
-- The layer rules above are enforced by `iTerminal.Architecture.Tests` (ArchUnitNET). `ArchitectureDefinition.cs` classifies each project into a layer and lists the layers it may depend on; `LayerDependencyTests` checks the code against that table. A new project must be added to the table.
+- The layer rules above are enforced by `iTerminal.Architecture.Tests` (ArchUnitNET). `ArchitectureDefinition.cs` classifies each project into a layer and lists the layers it may depend on. `LayerDependencyTests` checks the code (type dependencies) against that table, one case per layer. `ProjectStructureTests` checks the declared structure: every production project in `iTerminal.slnx` must be classified (or listed in `Unlayered` with a reason), every table entry must be a solution project, and each project file's `ProjectReference`s must follow the table. A project reference that the code does not use still couples the build, so the type rules alone are not enough. A new project must be added to the table.
+- Widgets may reach Infrastructure, and Widgets may not reach the Dialogs project. The shared dialog base `SplitPaneDialog` lives in `iTerminal.Presentation/Controls`, which is why no Widgets dialog needs Dialogs.
+- Workloads does not reach Infrastructure. The breakpoints are stored through `IBreakpointRepository` (Application), implemented by `DevelopmentBreakpointRepository` (Infrastructure) and registered in Composition.
 
 ## Testing seams
 
@@ -104,7 +106,7 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 
 ## Known debt
 
-- `iTerminal.Presentation.Widgets` and `iTerminal.Application.DevelopmentStudio.Workloads` reference `iTerminal.Infrastructure` directly. They used it through Presentation before the split.
+- `iTerminal.Presentation.Widgets` references `iTerminal.Infrastructure` directly (for its HTTP and OS adapters). It used it through Presentation before the split. The table in `ArchitectureDefinition.cs` allows it, and that is the only such exception.
 - `iTerminal.Core.Test` keeps its name from before the split.
 - `ContentModelService` throws when a music, Docker or archive service is not supplied. Production always supplies them through the container.
 - Several subsystem documents still name `iTerminal.Core`; their file paths need updating when they are next touched.
