@@ -6,7 +6,7 @@ using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;
 using iConsole.Data;
-using iConsole.Formats.Har;
+using iTerminal.Application.Formats.Har;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Layouts;

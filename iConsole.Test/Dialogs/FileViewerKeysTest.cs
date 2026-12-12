@@ -4,7 +4,7 @@ using iConsole.Dialogs;
 using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using Moq;
 
 namespace iConsole.Test.Dialogs;
@@ -31,7 +31,7 @@ public class FileViewerKeysTest
         model.Setup(m => m.ReadFileAsync(url)).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(model.Object);
-        FileViewerDialog dialog = new(models.Object, new FileToTextConverterService(new iConsole.Formats.Services.XpsTextReader(new iConsole.Formats.Xps.XpsDocumentReader())), Mock.Of<IBeepService>(),
+        FileViewerDialog dialog = new(models.Object, new FileToTextConverterService(new iTerminal.Application.Formats.Services.XpsTextReader(new iTerminal.Application.Formats.Xps.XpsDocumentReader())), Mock.Of<IBeepService>(),
             Mock.Of<IDateTimeProviderService>(), Theme()) { Url = url };
         Control root = new Window(Theme()) { ViewSize = new Size(100, 30) };
         await root.ShowDialogAsync(dialog);

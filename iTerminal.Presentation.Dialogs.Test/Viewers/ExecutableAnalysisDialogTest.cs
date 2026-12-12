@@ -2,9 +2,9 @@ using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Dialogs;
-using iConsole.Formats.Executables;
+using iTerminal.Application.Formats.Executables;
 using iConsole.Services;
-using iConsole.Formats.Services.Disassembly;
+using iTerminal.Application.Formats.Services.Disassembly;
 
 namespace iTerminal.Presentation.Dialogs.Test.Viewers;
 

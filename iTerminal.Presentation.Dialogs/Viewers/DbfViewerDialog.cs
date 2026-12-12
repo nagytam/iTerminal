@@ -3,7 +3,7 @@ using iConsole.Dialogs;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
-using iConsole.Formats.Dbf;
+using iTerminal.Application.Formats.Dbf;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Layouts;

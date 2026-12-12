@@ -7,7 +7,7 @@ using iConsole.Dialogs;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using iTerminal.Application.Services.Updates;
 
 namespace iTerminal.Presentation.Dialogs;

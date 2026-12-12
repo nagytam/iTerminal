@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("iConsole.Test")]
-[assembly: InternalsVisibleTo("iConsole.Formats.Test")]
+[assembly: InternalsVisibleTo("iTerminal.Application.Formats.Test")]

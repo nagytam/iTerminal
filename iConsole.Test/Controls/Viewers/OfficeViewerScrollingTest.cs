@@ -5,7 +5,7 @@ using iConsole.Controls.Viewers;
 using iConsole.Data;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using iConsole.Test.Services;
 using Moq;
 using S = DocumentFormat.OpenXml.Spreadsheet;
@@ -76,7 +76,7 @@ public class OfficeViewerScrollingTest
         Window parent = new(theme) { ViewSize = new Size(100, 30) };
         TextViewerControl viewer = new(false, theme) { Parent = parent, ViewSize = new Size(100, 30) };
 
-        await new FileToTextConverterService(new iConsole.Formats.Services.XpsTextReader(new iConsole.Formats.Xps.XpsDocumentReader())).ReadFileAsync(new Url(path), new LocalFileSystemAdapter(), viewer.TextModel);
+        await new FileToTextConverterService(new iTerminal.Application.Formats.Services.XpsTextReader(new iTerminal.Application.Formats.Xps.XpsDocumentReader())).ReadFileAsync(new Url(path), new LocalFileSystemAdapter(), viewer.TextModel);
         Assert.IsTrue(viewer.TextModel.Lines.Count > 100, "document should be taller than the view");
         viewer.OnInitializeLayout();
 

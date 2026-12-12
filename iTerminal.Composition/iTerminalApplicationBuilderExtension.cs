@@ -4,7 +4,7 @@ using iTerminal.Infrastructure.Logger;
 using iTerminal.Infrastructure.Hosting;
 using iTerminal.Application.Hosting;
 using iConsole.Dialogs;
-using iConsole.Formats.Application;
+using iTerminal.Application.Formats.Application;
 using iConsole.Interfaces;
 using iConsole.Jobs;
 using iConsole.Services;
@@ -63,7 +63,7 @@ public static class iTerminalApplicationBuilderExtension
 
     public static IServiceCollection AddiTerminal(this IServiceCollection services, IConfiguration? configuration = null)
     {
-        // The file-format services (converter, YAML/TOML parser, executable disassembler) come from iConsole.Formats.
+        // The file-format services (converter, YAML/TOML parser, executable disassembler) come from iTerminal.Application.Formats.
         services.AddFileFormats();
         string databaseDirectory = ResolveDataDirectory(configuration);
         Directory.CreateDirectory(databaseDirectory);

@@ -3,7 +3,7 @@ using iConsole.Interfaces;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using iConsole.Test.Services;
 using Moq;
 
@@ -87,7 +87,7 @@ public class BinaryViewerLanguageTest
             Mock<IFileSystem> fileSystem = new();
             fileSystem.Setup(fs => fs.ExistsFile(accessUrl)).Returns(true);
             fileSystem.Setup(fs => fs.ExistsFileAsync(accessUrl, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-            FileToTextConverterService service = new(new iConsole.Formats.Services.XpsTextReader(new iConsole.Formats.Xps.XpsDocumentReader()));
+            FileToTextConverterService service = new(new iTerminal.Application.Formats.Services.XpsTextReader(new iTerminal.Application.Formats.Xps.XpsDocumentReader()));
             foreach (LanguageInfo language in Localizer.SupportedLanguages)
             {
                 Localizer localizer = new();

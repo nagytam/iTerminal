@@ -33,7 +33,7 @@ public class HarViewerDialogTest
         fileSystem.Setup(f => f.ReadFileAsync(document)).ReturnsAsync(file.Object);
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
-        return new HarViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iConsole.Formats.Har.HarDocumentParser(), new iConsole.Formats.Har.HarEntryDetailsBuilder(), new ThemeService()) { Url = document };
+        return new HarViewerDialog(models.Object, Mock.Of<IFileToTextConverterService>(), new iTerminal.Application.Formats.Har.HarDocumentParser(), new iTerminal.Application.Formats.Har.HarEntryDetailsBuilder(), new ThemeService()) { Url = document };
     }
 
     private static KeyEvent Key(ConsoleKey key) => new('\0', key, false, false, false);

@@ -10,7 +10,7 @@ using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Xps;
+using iTerminal.Application.Formats.Xps;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;
 

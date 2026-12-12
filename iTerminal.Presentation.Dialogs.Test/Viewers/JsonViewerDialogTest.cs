@@ -3,7 +3,7 @@ using System.Text;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Interfaces;
-using iConsole.Formats.Json;
+using iTerminal.Application.Formats.Json;
 using iConsole.Model;
 using iConsole.Services;
 using Moq;
@@ -24,7 +24,7 @@ public class JsonViewerDialogTest
         Mock<IContentModelService> models = new();
         models.Setup(m => m.GetFocusedModel()).Returns(fileSystem.Object);
         converter = new Mock<IFileToTextConverterService>();
-        return new JsonViewerDialog(models.Object, converter.Object, new iConsole.Formats.Json.JsonValidator(), new iConsole.Formats.Json.JsonTreeBuilder(), new ThemeService()) { Url = Document };
+        return new JsonViewerDialog(models.Object, converter.Object, new iTerminal.Application.Formats.Json.JsonValidator(), new iTerminal.Application.Formats.Json.JsonTreeBuilder(), new ThemeService()) { Url = Document };
     }
 
     [Timeout(60_000)]

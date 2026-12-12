@@ -6,7 +6,7 @@ using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Sqlite;
+using iTerminal.Application.Formats.Sqlite;
 using iConsole.Tabular;
 using iConsole.Test.Tabular;
 using Moq;
@@ -54,7 +54,7 @@ public class SqliteViewerDialogTest
     }
 
     private static SqliteViewerDialog CreateDialog(FakeReader reader, IGridQueryAssistant? assistant = null) =>
-        new(reader, new iConsole.Formats.Sqlite.SqlQueryArrayFactory(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant)
+        new(reader, new iTerminal.Application.Formats.Sqlite.SqlQueryArrayFactory(), Mock.Of<IBeepService>(), Mock.Of<IDateTimeProviderService>(), new ThemeService(), assistant)
         {
             Url = new Url("file:///data/app.db"),
         };

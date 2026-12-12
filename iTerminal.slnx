@@ -2,8 +2,8 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="iConsole.Formats.Test\iConsole.Formats.Test.csproj" />
-  <Project Path="iConsole.Formats\iConsole.Formats.csproj" />
+  <Project Path="iTerminal.Application.Formats.Test\iTerminal.Application.Formats.Test.csproj" />
+  <Project Path="iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
   <Project Path="iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
   <Project Path="iConsole.Media.Audio.Test\iConsole.Media.Audio.Test.csproj" />
   <Project Path="iConsole.Media.Speech\iConsole.Media.Speech.csproj" />

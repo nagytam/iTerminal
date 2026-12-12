@@ -9,7 +9,7 @@ using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Sqlite;
+using iTerminal.Application.Formats.Sqlite;
 using iConsole.Tabular;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;

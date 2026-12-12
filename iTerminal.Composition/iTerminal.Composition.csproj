@@ -13,7 +13,7 @@
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
-    <ProjectReference Include="..\iConsole.Formats\iConsole.Formats.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
     <ProjectReference Include="..\iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
     <ProjectReference Include="..\iConsole.Media.Speech\iConsole.Media.Speech.csproj" />
     <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />

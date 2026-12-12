@@ -33,7 +33,7 @@ Each proposal is one slice that can be delivered as one `/incremental-improvemen
 
 ## Round 1: 2026-11-22 everything
 
-Scope: all research overviews (console, security, AI, architecture, design review, profiling, promotion), the QA overview, and the source. Branch searched: `docs/compare-console-survey-6`, commit `b9b81269`. "Not found" lists case-insensitive `*.cs` greps over `iConsole/`, `iConsole.Formats/` and `iTerminal.Core/` that returned no file. The research documents were read for their rankings and item numbers; each proposal below was re-checked against the source where a search term is given. Items marked **unverified** rest on a research or QA document and were not re-read in the source.
+Scope: all research overviews (console, security, AI, architecture, design review, profiling, promotion), the QA overview, and the source. Branch searched: `docs/compare-console-survey-6`, commit `b9b81269`. "Not found" lists case-insensitive `*.cs` greps over `iConsole/`, `iTerminal.Application.Formats/` and `iTerminal.Core/` that returned no file. The research documents were read for their rankings and item numbers; each proposal below was re-checked against the source where a search term is given. Items marked **unverified** rest on a research or QA document and were not re-read in the source.
 
 ### P2. Remove the 30 s race in `BlockingCompletionModelTest`  (Revision)
 
@@ -104,7 +104,7 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 - **Why**: a `.lnk` file is a common malware carrier; the user can see its target and arguments without running it.
 - **Evidence**: security survey 1 item 5 (ranked first). Not in source.
-- **Where**: `iConsole.Formats` (pure parser behind `IFileToTextConverterService` or the F3 viewer registry).
+- **Where**: `iTerminal.Application.Formats` (pure parser behind `IFileToTextConverterService` or the F3 viewer registry).
 - **Slice**: read target, arguments, working directory, icon path and timestamps from the Shell Link header; read-only text view. Leaves out resolving the target.
 - **Risks**: parser on untrusted bytes must bound every length; fuzz-style tests.
 - **Size**: M.
@@ -114,7 +114,7 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 - **Why**: an email's SPF, DKIM and DMARC verdicts are in a header the mail viewer shows raw or not at all.
 - **Evidence**: security survey 2 item 13 (second in its ranking). Not in source.
-- **Where**: the existing `.eml` reader in `iConsole.Formats` and the Mail dialog.
+- **Where**: the existing `.eml` reader in `iTerminal.Application.Formats` and the Mail dialog.
 - **Slice**: a pure parser of the header and one summary line; no DNS lookup.
 - **Risks**: spoofed headers should be labelled "claimed by the receiving server".
 - **Size**: S.
@@ -196,7 +196,7 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 ## Round 2: 2026-11-29 everything
 
-Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architecture seventh pass, dev survey 5) and the source. Branch searched: `docs/review-agents-refresh`, commit `eb72e733`. "Not found" lists case-insensitive greps of `*.cs`, `*.csproj` and `*.props` over `iConsole/`, `iConsole.Formats/`, `iTerminal.Core/` and `iTerminal.DevelopmentStudio*/` that returned no file. Round 1 proposals are unchanged; none was found built.
+Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architecture seventh pass, dev survey 5) and the source. Branch searched: `docs/review-agents-refresh`, commit `eb72e733`. "Not found" lists case-insensitive greps of `*.cs`, `*.csproj` and `*.props` over `iConsole/`, `iTerminal.Application.Formats/`, `iTerminal.Core/` and `iTerminal.DevelopmentStudio*/` that returned no file. Round 1 proposals are unchanged; none was found built.
 
 ### P16. Run to cursor in the debugger  (New)
 
@@ -221,7 +221,7 @@ Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architectur
 
 - **Why**: a user cannot see the architecture, size or licence of a local model file.
 - **Evidence**: AI item 55 (survey 11), items 24 and 52 for the licence label and signatures.
-- **Where**: a `Gguf` header reader in `iConsole.Formats/` behind an `iConsole` interface; `AiModelDialog` shows the result.
+- **Where**: a `Gguf` header reader in `iTerminal.Application.Formats/` behind an `iConsole` interface; `AiModelDialog` shows the result.
 - **Slice**: read the magic, version and metadata pairs only, never the tensors; show them in the F3 viewer or the dialog. The safetensors check (item 56) is left out.
 - **Risks**: untrusted input, so bound every length and count; six `.resx` files; a unit test with a crafted short file.
 - **Size**: S.

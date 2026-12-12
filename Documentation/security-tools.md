@@ -60,12 +60,12 @@ how the existing VirusTotal lookup already works (see `Documentation/architectur
 | **Have** Password manager | Encrypted vault for credentials, used by the remote drives and the cloud drives | Ctrl+Shift+X | `Services/PasswordManager.cs`, `Services/PasswordCrypto.cs`, `Data/VaultEntry.cs` |
 | **Have** Host identity | SSH host keys (SHA-256) and FTPS certificates are trusted on first use and refused when they change | `known_hosts.json` in the data folder | `Services/TrustedHostStore.cs` |
 | **Have** Network tools | Ping, traceroute, DNS and reverse DNS, whois, TCP port check, HTTP headers, subnet scan | Network tools dialog | `Services/NetworkTools/` |
-| **Have** Executable analysis | PE, ELF and Mach-O headers, section entropy and packer hints, Authenticode certificates | Viewer on a binary (F3) | `iConsole.Formats/Executables/` |
-| **Have** Disassembly | Native x86/x64 linear sweep (Iced) and managed IL | Viewer on a binary or assembly | `iConsole.Formats/Services/Disassembly/` |
+| **Have** Executable analysis | PE, ELF and Mach-O headers, section entropy and packer hints, Authenticode certificates | Viewer on a binary (F3) | `iTerminal.Application.Formats/Executables/` |
+| **Have** Disassembly | Native x86/x64 linear sweep (Iced) and managed IL | Viewer on a binary or assembly | `iTerminal.Application.Formats/Services/Disassembly/` |
 | **Have** Hex view | Hex mode in the F3 viewer, toggled with F4, with go-to offset | F3, then F4 | `iConsole/Controls/HexViewer.cs` |
 | **Have** Binary diff | Byte comparison of two files | Compare dialogs | `Dialogs/BinaryDiffView.cs` |
 | **Have** File disguise check | Magic bytes compared with the extension | Automatic note | `Services/Security/FileDisguiseChecker.cs` |
-| **Have** Certificate viewer | X.509 files (PEM, DER, PKCS#7 and others) | F3 | `iConsole.Formats/Certificates/` |
+| **Have** Certificate viewer | X.509 files (PEM, DER, PKCS#7 and others) | F3 | `iTerminal.Application.Formats/Certificates/` |
 | **Have** Metadata strip | Removes EXIF and document metadata from copies | Strip metadata dialog | `Dialogs/StripMetadataDialog.cs` |
 | **Have** Alternate data streams | Lists and reads NTFS streams, including `Zone.Identifier` | Streams dialog | `Services/Streams/` |
 | **Have** Access control | Windows ACLs and Unix permission editing | Access control dialog | `Services/AccessControl/` |
@@ -74,7 +74,7 @@ how the existing VirusTotal lookup already works (see `Documentation/architectur
 | **Have** Process and network managers | Running processes and network connections | Task and network manager dialogs | `Dialogs/ProcessManagerDialog.cs`, `Dialogs/NetworkManagerDialog.cs` |
 | **Have** Hash manifest | Writes and reads a list of file hashes for a folder | Hash manifest dialog | `Dialogs/HashManifestDialog.cs` |
 | **Have** Duplicate finder | Identical files found by size, then partial and full SHA-256 | Ctrl+Shift+F7 family | `Services/Duplicates/` |
-| **Have** HTTP archive and certificate views | HAR files and certificate details | HAR viewer, F3 | `iConsole.Formats/Har/`, `iTerminal.Presentation.Dialogs/Viewers/HarViewerDialog.cs` |
+| **Have** HTTP archive and certificate views | HAR files and certificate details | HAR viewer, F3 | `iTerminal.Application.Formats/Har/`, `iTerminal.Presentation.Dialogs/Viewers/HarViewerDialog.cs` |
 | **Have** Log highlighting | Colour for log files | F3 viewer | `iConsole/Helper/LogHighlighting.cs` |
 | **Have** Recycle bin and Trash | Restore and delete-for-good through the real bin | Ctrl+F8 drive | `Model/ContentModels/ContentModelRecycleDrive.cs` |
 | **Have** Link-safe deletes | A recursive delete never walks through a symbolic link into another folder | F8 | `Documentation/architecture/file-operations.md` |

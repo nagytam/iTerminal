@@ -11,7 +11,7 @@ using iConsole.Layouts;
 using iConsole.Helper;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Formats.Xml;
+using iTerminal.Application.Formats.Xml;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;
 

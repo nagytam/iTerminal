@@ -6,7 +6,7 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Services;
-using iConsole.Formats.Services;
+using iTerminal.Application.Formats.Services;
 using iTerminal.Presentation.Controls;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;

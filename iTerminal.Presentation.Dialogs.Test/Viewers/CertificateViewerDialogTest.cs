@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Test.Core.Certificates;
 using System.Text;
-using iConsole.Formats.Certificates;
+using iTerminal.Application.Formats.Certificates;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Model;
@@ -41,7 +41,7 @@ public class CertificateViewerDialogTest
     private static (CertificateViewerDialog Dialog, Mock<INotificationService> Notifications) Create()
     {
         Mock<INotificationService> notifications = new();
-        CertificateViewerDialog dialog = new(new ThemeService(), notifications.Object, new iConsole.Formats.Certificates.CertificateReader()) { Clock = () => CertificateTestData.Now };
+        CertificateViewerDialog dialog = new(new ThemeService(), notifications.Object, new iTerminal.Application.Formats.Certificates.CertificateReader()) { Clock = () => CertificateTestData.Now };
         return (dialog, notifications);
     }
 

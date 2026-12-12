@@ -5,7 +5,7 @@ using iConsole.Data;
 using iConsole.Diagnostics;
 using iConsole.Display;
 using iConsole.Localization;
-using iConsole.Formats.Markdown;
+using iTerminal.Application.Formats.Markdown;
 using iConsole.Model;
 using iConsole.Services;
 using iConsole.Test.Core;
