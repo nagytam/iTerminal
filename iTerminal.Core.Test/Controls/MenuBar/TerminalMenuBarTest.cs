@@ -3,7 +3,7 @@ using iTerminal.Presentation.Model;
 using iTerminal.Domain.Data;
 using iTerminal.Application.Services.Battery;
 using iTerminal.Application.Services.SystemInfo;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iTerminal.Presentation.Controls.MenuBar;
 using iTerminal.Infrastructure.Services;
 using iTerminal.Domain.Data.Music;

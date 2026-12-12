@@ -11,7 +11,7 @@ using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Evidence;
 using iTerminal.Application.Speech;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 
 namespace iTerminal.Presentation.Commands.Evidence;
 
@@ -453,7 +453,7 @@ public class AddEvidenceCommand(
         {
             capture = microphoneCaptureFactory.Create();
         }
-        catch (iConsole.Media.Speech.SpeechException exception)
+        catch (iTerminal.Application.Media.Speech.SpeechException exception)
         {
             Notify(UiText.Get("Evidence.Voice.Unavailable", "No recording"), exception.Message, NotificationSeverity.Error);
             return;
@@ -465,7 +465,7 @@ public class AddEvidenceCommand(
             {
                 await Task.Run(capture.Start);
             }
-            catch (iConsole.Media.Speech.SpeechException exception)
+            catch (iTerminal.Application.Media.Speech.SpeechException exception)
             {
                 Notify(UiText.Get("Evidence.Voice.Unavailable", "No recording"), exception.Message, NotificationSeverity.Error);
                 return;

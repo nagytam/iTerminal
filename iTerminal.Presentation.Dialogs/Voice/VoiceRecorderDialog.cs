@@ -4,7 +4,7 @@ using iConsole.Display;
 using iConsole.Dialogs;
 using iConsole.Helper;
 using iConsole.Localization;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using iConsole.Services;
 using iTerminal.Application.Services.Voice;
 using System.Diagnostics;

@@ -1,5 +1,5 @@
-using iConsole.Media.Audio;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Audio;
+using iTerminal.Application.Media.Speech;
 using iTerminal.Application.Services.Music;
 
 namespace iTerminal.Infrastructure.Services.Music;

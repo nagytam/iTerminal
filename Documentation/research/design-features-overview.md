@@ -228,7 +228,7 @@ Scope: the UI-facing features that landed on `main` after the first design revie
     - Effort: M.
 
 18. **Voice recording: the prompt does not move, and the 60 second limit is silent** - Severity: **Medium**. Kind: usability (feedback).
-    - Where: [EvidenceCommands.cs:471](../../iTerminal.Presentation/Commands/Evidence/EvidenceCommands.cs) to `:482` (static text "Recording since HH:mm:ss"), [iConsole.Media.Speech/PcmBuffer.cs:13](../../iConsole.Media.Speech/PcmBuffer.cs) (bytes past `Pcm.MaxBytes` are dropped), [Pcm.cs:10](../../iConsole.Media.Speech/Pcm.cs) (`MaxSeconds = 60`).
+    - Where: [EvidenceCommands.cs:471](../../iTerminal.Presentation/Commands/Evidence/EvidenceCommands.cs) to `:482` (static text "Recording since HH:mm:ss"), [iTerminal.Application.Media.Speech/PcmBuffer.cs:13](../../iTerminal.Application.Media.Speech/PcmBuffer.cs) (bytes past `Pcm.MaxBytes` are dropped), [Pcm.cs:10](../../iTerminal.Application.Media.Speech/Pcm.cs) (`MaxSeconds = 60`).
     - Problem: the microphone is live behind a text prompt that shows a start time, not an elapsed time or a level. After 60 seconds the buffer stops growing, but the prompt still says "recording", so a speaker keeps talking into nothing. Heuristic: Feedback and visibility of status, Error prevention.
     - Improvement: show elapsed seconds and "of 60" in the prompt text (the voice input in the AI bar already shows a live state; reuse its label), and end the prompt with a message when the cap is reached.
     - Effort: S to M. **Unverified**: how often the prompt text is redrawn was not traced.

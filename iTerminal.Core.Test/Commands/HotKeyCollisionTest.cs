@@ -111,7 +111,7 @@ public class HotKeyCollisionTest
             Mock.Of<iConsole.Services.IPromptService>(),
             Mock.Of<iTerminal.Application.Services.ISettingsService>(),
             Mock.Of<iConsole.Services.ITextClipboardService>(),
-            Mock.Of<iConsole.Media.Speech.IMicrophoneCaptureFactory>(),
+            Mock.Of<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory>(),
             null!);
 
         Assert.AreEqual(new Key(ConsoleKey.X, true, false, true), passwords.Key);

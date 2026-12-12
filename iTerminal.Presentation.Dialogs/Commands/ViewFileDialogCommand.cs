@@ -19,7 +19,7 @@ using iTerminal.Application.Formats.Xml;
 using iTerminal.Application.Formats.Xps;
 using iConsole.Interfaces;
 using iConsole.Viewers;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iTerminal.Application.Extensions;
 using iTerminal.Presentation.Dialogs.Music;
 using iTerminal.Presentation.Dialogs.Video;

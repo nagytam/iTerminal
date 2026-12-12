@@ -1,4 +1,4 @@
-﻿using iConsole.Media.Audio;
+﻿using iTerminal.Application.Media.Audio;
 using iTerminal.Application.Services.Battery;
 using iTerminal.Application.Services.Music;
 using iTerminal.Application.Services.SystemInfo;

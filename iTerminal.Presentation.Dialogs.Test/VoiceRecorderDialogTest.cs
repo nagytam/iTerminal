@@ -2,7 +2,7 @@ using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Dialogs.Voice;
 using iTerminal.Application.Services.Voice;
 using iConsole.Data;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 
 namespace iTerminal.Core.Test.Dialogs;

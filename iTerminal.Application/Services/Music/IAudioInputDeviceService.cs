@@ -1,4 +1,4 @@
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 
 namespace iTerminal.Application.Services.Music;
 

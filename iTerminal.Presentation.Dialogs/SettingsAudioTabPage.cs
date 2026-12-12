@@ -2,7 +2,7 @@ using iConsole.Controls;
 using iConsole.Controls.Tabs;
 using iConsole.Data;
 using iConsole.Localization;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iConsole.Services;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Music;

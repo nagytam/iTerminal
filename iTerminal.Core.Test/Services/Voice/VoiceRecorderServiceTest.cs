@@ -1,6 +1,6 @@
 using iTerminal.Infrastructure.Services.Voice;
 using iTerminal.Application.Services.Voice;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using System.Text;
 
 namespace iTerminal.Core.Test.Services.Voice;

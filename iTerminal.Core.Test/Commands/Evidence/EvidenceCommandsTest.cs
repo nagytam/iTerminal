@@ -1,7 +1,7 @@
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Commands.Evidence;
 using iTerminal.Application.Services.Evidence;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.Core.Model.ContentModels;

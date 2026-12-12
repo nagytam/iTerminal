@@ -1,5 +1,5 @@
 using iTerminal.Application.Services;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iTerminal.Widgets.Model.Radio;
 using iTerminal.Core.Services;
 using Moq;
