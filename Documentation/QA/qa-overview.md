@@ -46,7 +46,7 @@ Coverage per project, line and branch rates of the assembly under test, from the
 | `iTerminal.Application.Formats.Test` | `iTerminal.Application.Formats` | 87.2% | 75.3% | 576 / 0 |
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.5% | 68.7% | 6346 / 54 (2 tests failed under the collector, 0 in a rerun without it; the names were not captured) |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.3% | 164 / 0 |
-| `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.5% | 76.7% | 113 / 1 |
+| `iTerminal.Application.Media.Video.Test` | `iTerminal.Application.Media.Video` | 89.5% | 76.7% | 113 / 1 |
 | `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.7% | 37.1% | 26 / 1 |
 | `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 31.2% | 27.0% | 38 / 0 |
 | `iTerminal.Test` (end-to-end) | all | not measured | not measured | CI: 481 to 483 passed, 1 to 2 skipped of 484 |
@@ -62,7 +62,7 @@ Untested source types (no test file with the type's name, and no mention of the 
 | `iTerminal.Core.Games` | 12 | 1 | 683 | `ChessEngine.cs` |
 | `iTerminal.Application.Media.Audio` | 13 | 9 | 1 521 | Sinks 4 (`WinMmAudioSink`, `PulseAudioSink`, `AplayAudioSink`, `AudioOutputBackends`) |
 | `iTerminal.Application.Media.Speech` | 11 | 3 | 37 | interfaces only |
-| `iConsole.Media.Video` | 18 | 3 | 95 | small types |
+| `iTerminal.Application.Media.Video` | 18 | 3 | 95 | small types |
 | `iConsole.Inputs.Posix` | 3 | 1 | 49 | `Interop/LinuxStdin.cs` |
 | `iConsole.Inputs.Windows` | 12 | 3 | 740 | `Data/VKey.cs` (730 lines of constants) |
 
@@ -141,7 +141,7 @@ Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reas
 
 ### What is in good shape
 
-- `iConsole` is covered at 91.5% lines and 83.5% branches by 5 073 tests that run in about 45 s; `iTerminal.Core.Games` 89.7%, `iConsole.Media.Video` 89.5%, `iTerminal.Application.Formats` 87.2%.
+- `iConsole` is covered at 91.5% lines and 83.5% branches by 5 073 tests that run in about 45 s; `iTerminal.Core.Games` 89.7%, `iTerminal.Application.Media.Video` 89.5%, `iTerminal.Application.Formats` 87.2%.
 - Localization: 3 860 `AppStrings` keys and 727 `Strings` keys are identical and sorted in all six languages.
 - No `[Ignore]` without a reason (6 of 6 have one), no `__` key written to `Settings` by the code in `iTerminal.Core` and `iConsole` (grep for a `Set`/`Save` call with a `"__` literal found none).
 - The 18 one-line empty `catch { }` blocks in `iTerminal.Core` are all best-effort cleanup (`process.Kill`, `Disconnect`, `Dispose`, deleting a pid file); none hides a failure from the user.
@@ -206,7 +206,7 @@ Build warnings by project, unique warnings per project, with the split by analyz
 | `iTerminal.Application.Formats` | 67 | 66 | 1 | 0 | 0 |
 | `iTerminal.Core.Games` | 45 | 45 | 0 | 0 | 0 |
 | `iTerminal.Application.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
-| `iConsole.Media.Video` | 16 | 16 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Video` | 16 | 16 | 0 | 0 | 0 |
 | `iConsole.Inputs.Windows` | 15 | 15 | 0 | 0 | 0 |
 | `iConsole.Inputs.Posix` | 9 | 9 | 0 | 0 | 0 |
 | `iTerminal.Application.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
@@ -340,7 +340,7 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iTerminal.Application.Formats.Test` | `iTerminal.Application.Formats` | 87.2% | 75.3% | 576 / 0 | 87.2% |
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.4% | 68.6% | 6374 / 54, 1 failed under the collector (fixed in #827) | 82.5% |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.3% | 164 / 0 | 89.7% |
-| `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.5% | 76.7% | 113 / 1 | 89.5% |
+| `iTerminal.Application.Media.Video.Test` | `iTerminal.Application.Media.Video` | 89.5% | 76.7% | 113 / 1 | 89.5% |
 | `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.7% | 37.1% | 26 / 1 | 48.7% |
 | `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 36.1% | 32.5% | 40 / 0 | 31.2% |
 | `iTerminal.Test` (end-to-end) | all | not measured | not measured | CI run 44983162486 (head of `main`): green | not measured |
@@ -358,7 +358,7 @@ Untested source types by name pairing (no `<Name>Test.cs` and no mention of the 
 | `iTerminal.Core.Games` | 12 | 1 | 683 | `ChessEngine.cs` |
 | `iTerminal.Application.Media.Audio` | 13 | 8 | 1,532 | Sinks 4 (`WinMmAudioSink` 497 lines, `PulseAudioSink` 403, `AplayAudioSink` 311) |
 | `iTerminal.Application.Media.Speech` | 11 | 2 | 34 | interfaces |
-| `iConsole.Media.Video` | 18 | 2 | 92 | small types |
+| `iTerminal.Application.Media.Video` | 18 | 2 | 92 | small types |
 | `iConsole.Inputs.Posix` | 3 | 2 | 76 | `LinuxStdin.cs` |
 | `iConsole.Inputs.Windows` | 12 | 2 | 736 | `VKey.cs` (730 lines of constants) |
 
@@ -373,7 +373,7 @@ Build warnings, Release, `dotnet build iTerminal.slnx -c Release --no-incrementa
 | `iTerminal.Application.Formats` | 67 | 66 | 1 | 0 | 0 |
 | `iTerminal.Core.Games` | 45 | 45 | 0 | 0 | 0 |
 | `iTerminal.Application.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
-| `iConsole.Media.Video` | 16 | 16 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Video` | 16 | 16 | 0 | 0 | 0 |
 | `iConsole.Inputs.Windows` | 15 | 15 | 0 | 0 | 0 |
 | `iConsole.Inputs.Posix` | 9 | 9 | 0 | 0 | 0 |
 | `iTerminal.Application.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
@@ -440,7 +440,7 @@ Suppressions: 7 `#pragma warning disable` (all in test code; 5 carry a reason, 2
 
 ### What is in good shape
 
-- `iConsole` 91.4% lines and 83.5% branches over 5,073 tests in about 40 s; `iTerminal.Core.Games` 89.7%, `iConsole.Media.Video` 89.5%, `iTerminal.Application.Formats` 87.2%.
+- `iConsole` 91.4% lines and 83.5% branches over 5,073 tests in about 40 s; `iTerminal.Core.Games` 89.7%, `iTerminal.Application.Media.Video` 89.5%, `iTerminal.Application.Formats` 87.2%.
 - Files that Q1 listed as untested are in fact well covered: `ContentModelFolderTransferTask` 98%, `ReleaseArchive` 95%, `FolderCopyPipeline` 89%, `RecycleBinStores` 80%.
 - Build warnings fell by 33 since Q2: the disposal rule `S2930` (34) and `CS0108` are at zero. No `CS8602` and no `S####` in a test project.
 - Head of `main` is green; no build error, infrastructure failure or job timeout in 50 runs. No `[Ignore]` without a reason.
@@ -530,7 +530,7 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iTerminal.DevelopmentStudio.Test` | `iTerminal.DevelopmentStudio` | 79.7% | 64.3% | 222 / 0 | not measured |
 | `iTerminal.Security.Test` | `iTerminal.Security` | 71.0% | 65.8% | 71 / 0 | not measured |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.2% | 164 / 0 | 89.7% |
-| `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.0% | 77.1% | 113 / 1 | 89.5% |
+| `iTerminal.Application.Media.Video.Test` | `iTerminal.Application.Media.Video` | 89.0% | 77.1% | 113 / 1 | 89.5% |
 | `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.9% | 37.7% | 26 / 1 | 48.7% |
 | `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 36.7% | 32.7% | 40 / 0 | 36.1% |
 | `iConsole.Inputs.Posix.Test`, `iConsole.Inputs.Windows.Test` | n/a | not measured | not measured | the projects have no `coverlet.collector` reference | not measured |
@@ -552,7 +552,7 @@ Untested source types by name pairing (no test file named after the type and no 
 | `iTerminal.Widgets` | 67 | 13 | 315 | Commands 5, Services 5 (models and menu indicators) |
 | `iTerminal.Security` | 6 | 2 | 155 | `Signing/SignatureParser.cs` 106, `SignatureTypes.cs` 49 |
 | `iTerminal.Application.Media.Audio` | 12 | 8 | 1,535 | Sinks 4 (`WinMmAudioSink` 499, `PulseAudioSink` 398, `AplayAudioSink` 316) |
-| `iConsole.Media.Video` | 17 | 2 | 104 | `BitmapStillDecoder.cs`, `StillFrame.cs` |
+| `iTerminal.Application.Media.Video` | 17 | 2 | 104 | `BitmapStillDecoder.cs`, `StillFrame.cs` |
 | `iTerminal.Application.Media.Speech` | 10 | 0 | 0 | none |
 
 End-to-end coverage: `iTerminal.Test` holds 363 `[TestMethod]` in about 60 files. Features documented in `Documentation/architecture/*.md` with no match in `iTerminal.Test` (grep by feature name): the **Development studio** (`DevelopmentStudioDialog`, F3 on a `.sln`; the host only registers it in `TerminalApp.cs:206` and stubs the language servers in `SandboxServices.cs:25`), the **screen saver** (QA-13, 0 matches), MTP drives (0) and the TWAIN scanner (0).
@@ -663,7 +663,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 ### What is in good shape
 
 - The build is nearly clean: 54 unique warnings in 17 projects (Q3: 1,805), 1 compiler warning, no `S2486`, `S5332` or `S1172` left unsuppressed, no `S####` in a test project.
-- `iConsole` is at 91.8% lines and 84.0% branches over 5,035 tests in about 40 s; `iTerminal.Core.Games` 89.7%, `iConsole.Media.Video` 89.0%, `iTerminal.Application.Formats` 87.2%.
+- `iConsole` is at 91.8% lines and 84.0% branches over 5,035 tests in about 40 s; `iTerminal.Core.Games` 89.7%, `iTerminal.Application.Media.Video` 89.0%, `iTerminal.Application.Formats` 87.2%.
 - The failures of the window were found by the suite itself, and both were fixed or are isolated: the DotnetSdk test is fixed in #897 and the head of `main` is green on both jobs (46235440235; Linux 8.6 min, Windows 16.6 min).
 - Only 2 distinct failing tests in 8 red runs; no build error, infrastructure failure or timeout in the window. No `[Ignore]` was added in the window.
 - Resources: the six `.resx` files are in step (4,238 entries each).

@@ -4,7 +4,7 @@ using iTerminal.Presentation.Dialogs;
 using System.Resources;
 using iConsole.Localization;
 using iTerminal.Core.Model.Validations;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 
 namespace iTerminal.Core.Test.Commands;
 

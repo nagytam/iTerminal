@@ -20,8 +20,9 @@ iTerminal                    host: Program.cs, starts the app
 The framework libraries sit beneath all of them and know nothing about iTerminal:
 
 - `iConsole`: the terminal UI framework (controls, commands, jobs, rendering, key routing, services).
-- `iTerminal.Application.Formats`: file-format models, readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …). It is named for the application layer but references only `iConsole`. `iConsole.Media.Video` also references it, which inverts the rule that `iConsole` never depends on iTerminal; the reference is there for the format packages only.
-- `iTerminal.Application.Media.Audio`, `iTerminal.Application.Media.Speech`, `iConsole.Media.Video`: decoders, recorders and output sinks.
+- `iTerminal.Application.Formats`: file-format models, readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …). It is named for the application layer but references only `iConsole`.
+- `iTerminal.Application.Media.Audio`, `iTerminal.Application.Media.Speech`: decoders, recorders and output sinks.
+- `iTerminal.Application.Media.Video`: the video and picture decoders behind the F3 viewers. It sits in the application layer beside `iTerminal.Application.Formats`, which it references for the format packages (SkiaSharp, Svg.Skia) only.
 - `iConsole.Inputs.Posix`, `iConsole.Inputs.Windows`: the platform keyboard and mouse input, selected at start-up.
 
 ## Projects

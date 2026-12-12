@@ -322,7 +322,7 @@ extracts text from every file an extractor understands, and stores both the meta
   re-embedding, model change, removal, no model, failing model), `DocumentManagerDialogTest` (Shift+Alt+F6) and
   `DialogsTest.ShiftAltF6SwitchesTheDocumentManagerToMeaningSearchAndSaysWhenItIsOff` in the real app.
 
-### The F3 video and image viewers (`iConsole.Media.Video/`, `iTerminal.Core/Dialogs/Video/`)
+### The F3 video and image viewers (`iTerminal.Application.Media.Video/`, `iTerminal.Core/Dialogs/Video/`)
 F3 on a video (`VideoFileTypes`) opens `VideoFileViewerDialog`; F3 on a picture (`ImageFileTypes`) opens `ImageFileViewerDialog`. Both draw the picture as ASCII art, both need a real local file and ffmpeg/ffprobe on PATH, and `ViewFileDialogCommand` routes video ahead of audio because `.mp4` and `.webm` are in the audio list too.
 
 - **The image viewer draws a real bitmap where the terminal can (Sixel).** Both viewers fall back to ASCII art; only `ImageFileViewerDialog` (and the splash emblem) use Sixel. See "Sixel pictures" in [ui-framework.md](ui-framework.md).

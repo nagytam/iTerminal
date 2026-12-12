@@ -7,7 +7,7 @@ using iConsole.Dialogs;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 
 namespace iTerminal.Presentation.Dialogs.Video;
 

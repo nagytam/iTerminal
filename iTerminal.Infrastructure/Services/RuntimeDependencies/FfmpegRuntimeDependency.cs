@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using iTerminal.Application.Media.Audio.Decoders;
 using iTerminal.Application.Services.PackageManager;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 using iTerminal.Application.Services.RuntimeDependencies;
 
 namespace iTerminal.Infrastructure.Services.RuntimeDependencies;
