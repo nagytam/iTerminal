@@ -1,8 +1,8 @@
 using iTerminal.Application.Services.Dotnet;
 using System.Text.RegularExpressions;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>Scans a folder tree (bounded in depth and in file count) for the items the Development Studio can run.</summary>
 public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService dotnetSolutionService) : IDevelopmentWorkspaceScanner

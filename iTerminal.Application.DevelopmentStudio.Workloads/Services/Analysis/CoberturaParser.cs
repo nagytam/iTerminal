@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services.Analysis;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
 
 /// <summary>
 /// Reads Cobertura XML, the format coverlet (<c>dotnet test --collect:"XPlat Code Coverage"</c>) and coverage.py

@@ -1,8 +1,8 @@
 using iTerminal.Domain.Model.Dotnet;
 using iTerminal.Application.Services.Sdk;
 using iTerminal.Application.Services.Dotnet;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 namespace iTerminal.Application.DevelopmentStudio.Test;
 

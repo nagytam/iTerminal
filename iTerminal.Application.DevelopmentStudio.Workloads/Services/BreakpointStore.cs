@@ -4,7 +4,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// The breakpoints the user has set, by file and line (1-based), kept in the database so they survive a restart. The debugger

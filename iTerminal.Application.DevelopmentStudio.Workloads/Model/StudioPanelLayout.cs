@@ -1,7 +1,7 @@
 using System.Globalization;
 using iConsole.Controls;
 
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>The panels of the Development studio. Each one can be docked to any edge or to the centre.</summary>
 public enum StudioPanelKind

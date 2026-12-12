@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>
 /// A command the Development Studio runs: the executable, its arguments, the working folder and, when set, the variables it

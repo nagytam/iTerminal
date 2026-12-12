@@ -6,7 +6,7 @@ using iConsole.Services;
 using iTerminal.Application.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Application.DevelopmentStudio.Copilot.Settings;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;
 

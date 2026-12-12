@@ -1,4 +1,3 @@
-using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 

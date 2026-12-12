@@ -1,6 +1,6 @@
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>Runs a <see cref="ProcessCommand"/> and streams its output lines; the build, run, clean and test commands go through it.</summary>
 public interface IDevelopmentProcessRunner

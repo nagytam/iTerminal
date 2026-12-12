@@ -1,8 +1,7 @@
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
-using iTerminal.Application.DevelopmentStudio.Workloads.PowerShell;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.PowerShell;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.Test;
 
 [TestClass]
 public class PowerShellToolchainTest

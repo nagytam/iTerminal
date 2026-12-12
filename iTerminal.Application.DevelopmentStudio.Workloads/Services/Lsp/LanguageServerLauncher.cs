@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace iTerminal.Application.DevelopmentStudio.Services.Lsp;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 
 /// <summary>A language server process the launcher started: its standard input and output carry the protocol.</summary>
 public interface ILanguageServerProcess

@@ -1,6 +1,6 @@
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// Reads the names of the tests a listing run prints, without running them. VSTest (<c>dotnet test --list-tests</c>) prints the

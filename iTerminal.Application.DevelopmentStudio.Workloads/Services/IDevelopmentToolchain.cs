@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>How to start the debug adapter for a language: the adapter speaks the Debug Adapter Protocol on its standard input and output.</summary>
 /// <param name="FileName">The adapter executable.</param>

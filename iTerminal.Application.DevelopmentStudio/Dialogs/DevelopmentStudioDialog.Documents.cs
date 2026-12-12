@@ -1,6 +1,6 @@
 using iConsole.Display;
 using iConsole.Localization;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Documentation;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;

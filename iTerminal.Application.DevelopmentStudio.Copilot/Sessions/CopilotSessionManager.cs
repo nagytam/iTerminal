@@ -1,5 +1,4 @@
 using iTerminal.Application.Services;
-using iTerminal.Application.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Application.DevelopmentStudio.Copilot.Settings;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;

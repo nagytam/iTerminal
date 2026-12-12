@@ -1,5 +1,5 @@
 using iConsole.Controls;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Model;
 

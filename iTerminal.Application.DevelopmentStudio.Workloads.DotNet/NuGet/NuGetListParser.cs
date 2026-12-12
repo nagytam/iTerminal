@@ -1,6 +1,5 @@
 using System.Text.Json;
 using iConsole.Localization;
-using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 

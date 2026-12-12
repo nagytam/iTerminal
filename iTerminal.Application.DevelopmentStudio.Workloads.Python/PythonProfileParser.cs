@@ -1,5 +1,5 @@
 using System.Globalization;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.Python;
 

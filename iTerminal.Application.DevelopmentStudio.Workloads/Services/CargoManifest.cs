@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// What a <c>Cargo.toml</c> says that the studio needs: the package name (null for a virtual workspace, which has no package to

@@ -2,10 +2,9 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services.Lsp;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.Lsp;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.Lsp;
 
 /// <summary>
 /// Runs one test at a time. Each test starts a fake server on pipes and waits up to 20 s for it in the background; in the

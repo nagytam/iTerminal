@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace iTerminal.Application.DevelopmentStudio.Services.Dap;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap;
 
 /// <summary>An event the adapter sent (<c>stopped</c>, <c>output</c>, <c>terminated</c>, ...).</summary>
 public sealed record DapEvent(string Name, JsonElement Body);

@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using iTerminal.Application.DevelopmentStudio.Model;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Specs;
 

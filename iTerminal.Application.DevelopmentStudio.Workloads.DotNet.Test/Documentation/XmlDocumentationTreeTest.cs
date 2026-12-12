@@ -1,6 +1,6 @@
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Documentation;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.Documentation;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.Documentation;
 
 [TestClass]
 public class XmlDocumentationTreeTest

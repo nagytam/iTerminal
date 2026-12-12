@@ -3,8 +3,8 @@ using System.Diagnostics;
 using System.Globalization;
 using iConsole.Display;
 using iConsole.Localization;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;

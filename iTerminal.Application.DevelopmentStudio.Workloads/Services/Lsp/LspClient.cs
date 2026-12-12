@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace iTerminal.Application.DevelopmentStudio.Services.Lsp;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 
 /// <summary>A request the server refused, or a response it could not give. The message is the server's own text.</summary>
 public sealed class LspException(string message) : Exception(message);

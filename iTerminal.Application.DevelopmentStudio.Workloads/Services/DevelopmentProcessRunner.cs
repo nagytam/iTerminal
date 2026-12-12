@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// Runs commands with redirected output. Cancelling kills the whole process tree, so a build node or a test host left

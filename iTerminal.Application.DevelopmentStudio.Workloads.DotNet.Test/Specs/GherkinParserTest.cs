@@ -1,7 +1,6 @@
-using iTerminal.Application.DevelopmentStudio.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Specs;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.Specs;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.Specs;
 
 [TestClass]
 public class GherkinParserTest

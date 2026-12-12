@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Services.Dap;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 
