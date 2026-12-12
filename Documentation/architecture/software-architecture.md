@@ -95,6 +95,7 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 - Reusable primitives belong in `iConsole*`. App behaviour belongs in the `iTerminal` layers.
 - Logging in the `iTerminal` layers uses `Serilog.ILogger`.
 - Tests may reach any project, but production code may not depend on test code.
+- The layer rules above are enforced by `iTerminal.Architecture.Tests` (ArchUnitNET). `ArchitectureDefinition.cs` classifies each project into a layer and lists the layers it may depend on; `LayerDependencyTests` checks the code against that table. A new project must be added to the table.
 
 ## Testing seams
 

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+
+    <!-- Same as the other unit test projects: dynamic PGO costs more than it gains on tests that run each path once. -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="TngTech.ArchUnitNET" Version="0.13.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The architecture is loaded from the assemblies of every project it constrains, so each one is referenced here. -->
+    <ProjectReference Include="..\iConsole\iConsole.csproj" />
+    <ProjectReference Include="..\iConsole.Inputs.Posix\iConsole.Inputs.Posix.csproj" />
+    <ProjectReference Include="..\iConsole.Inputs.Windows\iConsole.Inputs.Windows.csproj" />
+    <ProjectReference Include="..\iTerminal.Security\iTerminal.Security.csproj" />
+    <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Media.Audio\iTerminal.Application.Media.Audio.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Media.Speech\iTerminal.Application.Media.Speech.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Media.Video\iTerminal.Application.Media.Video.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Games\iTerminal.Application.Games.csproj" />
+    <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
+    <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio\iTerminal.Application.DevelopmentStudio.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Copilot\iTerminal.Application.DevelopmentStudio.Copilot.csproj" />
+    <ProjectReference Include="..\iTerminal.Composition\iTerminal.Composition.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+</Project>

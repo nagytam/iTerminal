@@ -70,5 +70,6 @@
     <BuildDependency Project="iConsole.Test.Core\iConsole.Test.Core.csproj" />
     <BuildDependency Project="iTerminal.Presentation\iTerminal.Presentation.csproj" />
   </Project>
+  <Project Path="iTerminal.Architecture.Tests\iTerminal.Architecture.Tests.csproj" />
   <Project Path="iTerminal\iTerminal.csproj" />
 </Solution>
