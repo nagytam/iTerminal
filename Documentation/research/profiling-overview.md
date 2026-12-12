@@ -567,7 +567,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | `iTerminal.Core.Test` | 6 112 (51) | 27.4, 27.5, 26.7 | 27.4 | 15.5 | 436 | 11.9 | 62 / 0 |
 | `iTerminal.DevelopmentStudio.Test` | 222 (0) | 21.2, 21.0, 21.0 | 21.0 | 11.5 | 11 | 9.5 | 2 / 0 |
 | `iTerminal.Application.Media.Audio.Test` | 40 (0) | 16.1, 16.2, 16.2 | 16.2 | 7.0 | 22 | 9.2 | 1 / 1 |
-| `iTerminal.Widgets.Test` | 513 (3) | 12.9, 13.2, 13.1 | 13.1 | 3.3 | 33 | 9.8 | 0 / 0 |
+| `iTerminal.Presentation.Widgets.Test` | 513 (3) | 12.9, 13.2, 13.1 | 13.1 | 3.3 | 33 | 9.8 | 0 / 0 |
 | `iTerminal.Application.Media.Speech.Test` | 26 (1) | 13.4, 13.5, 13.4 | 13.4 | 4.3 | 9 | 9.1 | 3 / 0 |
 | `iTerminal.Application.Games.Test` | 164 (0) | 12.5, 12.5, 12.4 | 12.5 | 3.3 | 25 | 9.2 | 7 / 0 |
 | `iTerminal.Application.Formats.Test` | 598 (0) | 12.6, 12.2, 11.9 | 12.2 | 3.0 | 89 | 9.2 | 8 / 0 |
@@ -575,7 +575,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | `iTerminal.Application.Media.Video.Test` | 113 (1) | 11.0, 11.5, 10.2 | 11.0 | 1.7 | 30 | 9.2 | 17 / 0 |
 | `iTerminal.Security.Test` | 71 (0) | 9.9, 9.9, 9.9 | 9.9 | 0.6 | 0 | 9.3 | 0 / 0 |
 
-In total 12 900 tests passed and 57 did not run (all in the table above); the sum of the median wall-clocks is 199 s. `iTerminal.Widgets.Test`, `iTerminal.Security.Test` and `iTerminal.DevelopmentStudio.Test` are new since P2. The 23.7 s wall of `iConsole.Inputs.Posix.Test` in run 2 has a test span of 0.9 s, so the extra 13 s was host start-up; I cannot explain it and it is one of three runs. `iTerminal.Core.Test` has 6 163 tests against 6 421 in P2 because the Security, Widgets and Development studio tests moved into their own projects.
+In total 12 900 tests passed and 57 did not run (all in the table above); the sum of the median wall-clocks is 199 s. `iTerminal.Presentation.Widgets.Test`, `iTerminal.Security.Test` and `iTerminal.DevelopmentStudio.Test` are new since P2. The 23.7 s wall of `iConsole.Inputs.Posix.Test` in run 2 has a test span of 0.9 s, so the extra 13 s was host start-up; I cannot explain it and it is one of three runs. `iTerminal.Core.Test` has 6 163 tests against 6 421 in P2 because the Security, Widgets and Development studio tests moved into their own projects.
 
 #### Slowest ten tests, `iConsole.Test` (median of 3 runs)
 
@@ -623,7 +623,7 @@ Slowest classes (run 1): `LocalShellSessionTest` 42.2 s, `ProcessManagerDialogTe
 | `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
 | `ToggleSetsThenRemovesABreakpoint` | `iTerminal.DevelopmentStudio.Test` | 1.82 | 3 |
 | `TheHeifSamples_DecodeThroughFfmpeg ("example.heif")` | `iTerminal.Application.Media.Video.Test` | 1.27 | 3 |
-| `SavingForOfflineStoresTheViewAndTwoZoomsIn` | `iTerminal.Widgets.Test` | 0.74 | 3 |
+| `SavingForOfflineStoresTheViewAndTwoZoomsIn` | `iTerminal.Presentation.Widgets.Test` | 0.74 | 3 |
 | `ExecuteAsync_OnNonLinux_CompletesWithoutReadingInput` | `iConsole.Inputs.Posix.Test` | 0.10 | 3 |
 
 #### Start-up of the app
@@ -701,7 +701,7 @@ The three cached folders are the start folder, its parent and `big/` (10 001 ent
 Numbers continue from P2 (the last was 19).
 
 20. **`iTerminal.DevelopmentStudio.Test` runs its tests one after another** - Impact: **High** (its 11 s of test time is the whole 11.5 s span, 55 % of the 21.0 s wall-clock). Area: test.
-    - Evidence: no `Parallelize` attribute in the project (it has no `AssemblyInfo.cs`; the `iTerminal.Widgets.Test` has one at [AssemblyInfo.cs:5](../../iTerminal.Widgets.Test/AssemblyInfo.cs)); the sum of test durations (11, 11, 11 s) equals the span (11.8, 11.5, 11.5 s) in 3 runs, and the wall-clock is 21.2, 21.0, 21.0 s. `git grep DoNotParallelize` finds nothing in the project, and the project's `TestDatabase` already gives every test its own file copied from a shared template ([TestDatabase.cs:17](../../iTerminal.DevelopmentStudio.Test/TestDatabase.cs)).
+    - Evidence: no `Parallelize` attribute in the project (it has no `AssemblyInfo.cs`; the `iTerminal.Presentation.Widgets.Test` has one at [AssemblyInfo.cs:5](../../iTerminal.Presentation.Widgets.Test/AssemblyInfo.cs)); the sum of test durations (11, 11, 11 s) equals the span (11.8, 11.5, 11.5 s) in 3 runs, and the wall-clock is 21.2, 21.0, 21.0 s. `git grep DoNotParallelize` finds nothing in the project, and the project's `TestDatabase` already gives every test its own file copied from a shared template ([TestDatabase.cs:17](../../iTerminal.DevelopmentStudio.Test/TestDatabase.cs)).
     - Cause: MSTest runs methods serially unless the assembly asks otherwise (the same cause as P2 finding 15 for the three media projects).
     - Improvement: add an `AssemblyInfo.cs` with `[assembly: Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)]`, as in the Widgets project, and check that the tests with a language-server or process fake use their own temp folders.
     - Expected gain: span from 11.5 s to about 3 s (the longest test is `InstantiateAllTypesTest` at 3.07 s), so wall-clock from 21 s to about 12 s (**estimate**; 222 tests, none over 3.1 s, on up to 48 workers). On a 4-CPU runner the gain is about a quarter of that.

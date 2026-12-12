@@ -7,9 +7,9 @@ using iTerminal.Application.Services.KeyBindings;
 using iTerminal.Application.Services;
 using iConsole.Interfaces;
 using iConsole.Jobs;
-using iTerminal.Widgets.Application;
+using iTerminal.Presentation.Widgets.Application;
 using iTerminal.DevelopmentStudio.Application;
-using iTerminal.Widgets.Jobs;
+using iTerminal.Presentation.Widgets.Jobs;
 using iConsole.Test.Core.Automation;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
@@ -241,7 +241,7 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer, SandboxServices.LlamaCppServer>();
                 services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.ILlamaCppRuntimeDependency, SandboxServices.LlamaCppRuntime>();
                 services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, SandboxServices.Sdks>();
-                services.AddSingleton<Widgets.Services.Stocks.IStockQuoteProvider, SandboxServices.StockQuotes>();
+                services.AddSingleton<Presentation.Widgets.Services.Stocks.IStockQuoteProvider, SandboxServices.StockQuotes>();
                 // Evidence entries are time-stamped by no authority: no request leaves the sandbox.
                 services.AddSingleton<iTerminal.Application.Services.Timestamps.ITimestampAuthority, SandboxServices.TimestampAuthority>();
                 services.AddSingleton<iTerminal.Application.Services.NetworkTime.INetworkTimeService, SandboxServices.NetworkTime>();
@@ -250,29 +250,29 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddSingleton<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory, SandboxServices.Microphone>();
                 // Neither the translation API nor the local model is asked: both providers give way to one that answers at once.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
-                    .RemoveAll<Widgets.Services.Translation.ITranslationProvider>(services);
-                services.AddSingleton<Widgets.Services.Translation.ITranslationProvider, SandboxServices.Translation>();
+                    .RemoveAll<Presentation.Widgets.Services.Translation.ITranslationProvider>(services);
+                services.AddSingleton<Presentation.Widgets.Services.Translation.ITranslationProvider, SandboxServices.Translation>();
                 // AI queries in the file viewers: the model is not asked, a fixed draft answers at once, so no run reaches an AI provider.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
                     .RemoveAll<iConsole.Tabular.IGridQueryAssistant>(services);
                 services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, SandboxServices.GridQueryAssistant>();
-                services.AddSingleton<Widgets.Services.Currency.ICurrencyRateProvider, SandboxServices.CurrencyRates>();
+                services.AddSingleton<Presentation.Widgets.Services.Currency.ICurrencyRateProvider, SandboxServices.CurrencyRates>();
                 // Tools > Weather: the forecast and the place search are answered from a fixed table, so no run reaches Open-Meteo.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
-                    .RemoveAll<Widgets.Services.Weather.IForecastProvider>(services);
-                services.AddSingleton<Widgets.Services.Weather.IForecastProvider, SandboxServices.WeatherForecasts>();
-                services.AddSingleton<Widgets.Services.Encyclopedia.IEncyclopediaProvider, SandboxServices.Encyclopedia>();
+                    .RemoveAll<Presentation.Widgets.Services.Weather.IForecastProvider>(services);
+                services.AddSingleton<Presentation.Widgets.Services.Weather.IForecastProvider, SandboxServices.WeatherForecasts>();
+                services.AddSingleton<Presentation.Widgets.Services.Encyclopedia.IEncyclopediaProvider, SandboxServices.Encyclopedia>();
                 // Tools > Timetables: F8 would download the national timetable, so the sandbox refuses the download and no run reaches the network.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
-                    .RemoveAll<Widgets.Services.Travel.IGtfsDownloader>(services);
-                services.AddSingleton<Widgets.Services.Travel.IGtfsDownloader, SandboxServices.TravelDownloader>();
+                    .RemoveAll<Presentation.Widgets.Services.Travel.IGtfsDownloader>(services);
+                services.AddSingleton<Presentation.Widgets.Services.Travel.IGtfsDownloader, SandboxServices.TravelDownloader>();
                 // The network tools would ping, resolve and query whois for the typed target: a fixed answer stands in, so no run reaches the network.
                 services.AddSingleton<iTerminal.Application.Services.NetworkTools.INetworkToolService, SandboxServices.NetworkToolRunner>();
                 // The file transfer would bind a port on the LAN and serve the selection: a fixed share stands in, so no run listens on a socket.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
                     .RemoveAll<iTerminal.Application.Services.Sharing.IFileShareService>(services);
                 services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareService, SandboxServices.FileShareStub>();
-                services.AddSingleton<Widgets.Services.YouTube.IYouTubeService, SandboxServices.YouTube>();
+                services.AddSingleton<Presentation.Widgets.Services.YouTube.IYouTubeService, SandboxServices.YouTube>();
                 // The benchmark's probes read the disk and the network: each one gives a fixed figure, so no run measures this machine.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
                     .RemoveAll<iTerminal.Application.Services.Benchmark.IBenchmarkProbe>(services);
