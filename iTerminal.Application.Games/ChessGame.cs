@@ -1,6 +1,6 @@
 using iConsole.Display;
 
-namespace iTerminal.Core.Games;
+namespace iTerminal.Application.Games;
 
 /// <summary>
 /// Chess with the whole rulebook: check, checkmate, stalemate, castling, en passant, promotion (you choose the piece),

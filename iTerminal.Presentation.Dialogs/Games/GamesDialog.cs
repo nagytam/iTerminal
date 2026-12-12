@@ -1,4 +1,4 @@
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Data;

@@ -1,6 +1,6 @@
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 
-namespace iTerminal.Core.Games.Test;
+namespace iTerminal.Application.Games.Test;
 
 /// <summary>
 /// Full games between a random-legal-move person and the computer. The computer's planned move must always exist while the

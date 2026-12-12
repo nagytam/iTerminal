@@ -1,6 +1,6 @@
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 
-namespace iTerminal.Core.Games.Test;
+namespace iTerminal.Application.Games.Test;
 
 /// <summary>
 /// Checks the rules against facts that do not depend on the games' own code paths: chess move counts from known positions

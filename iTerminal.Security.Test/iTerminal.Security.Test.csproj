@@ -8,7 +8,7 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
 
-    <!-- Same as iTerminal.Core.Games.Test: dynamic PGO costs more than it gains on tests that run each path once. -->
+    <!-- Same as iTerminal.Application.Games.Test: dynamic PGO costs more than it gains on tests that run each path once. -->
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 

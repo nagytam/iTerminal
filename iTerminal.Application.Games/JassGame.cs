@@ -1,7 +1,7 @@
 using iConsole.Display;
 using iConsole.Localization;
 
-namespace iTerminal.Core.Games;
+namespace iTerminal.Application.Games;
 
 internal enum JassSuit
 {
