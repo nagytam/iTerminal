@@ -22,11 +22,11 @@ public static class SandboxServices
     /// empty, so typing <c>C:\</c> or <c>/</c> in a path box never reads the machine's own folders.
     /// </summary>
     /// <summary>Reports no language server, so a test that opens a .cs file never starts csharp-ls.</summary>
-    public sealed class LanguageServers : iTerminal.DevelopmentStudio.Services.Lsp.ILanguageServerLauncher
+    public sealed class LanguageServers : iTerminal.Application.DevelopmentStudio.Services.Lsp.ILanguageServerLauncher
     {
         public string? Locate() => null;
 
-        public iTerminal.DevelopmentStudio.Services.Lsp.ILanguageServerProcess? Launch(string fileName, string workingDirectory) => null;
+        public iTerminal.Application.DevelopmentStudio.Services.Lsp.ILanguageServerProcess? Launch(string fileName, string workingDirectory) => null;
     }
 
     /// <summary>Installs nothing and lists nothing: the Development studio's SDK manager never reaches the publishers or the runtimes folder from a test.</summary>

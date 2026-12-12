@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    Java workload: Maven, Gradle, javac and the java source launcher, with the JDK the studio chooses. Its tests are in iTerminal.Application.DevelopmentStudio.Workloads.Java.Test.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

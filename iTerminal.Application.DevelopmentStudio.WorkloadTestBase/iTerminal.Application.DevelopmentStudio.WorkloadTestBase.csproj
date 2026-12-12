@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    The support code the workload test projects share: the base class of their test classes (temporary folders) and the fake
+    language server they drive the C# language server with. Not a test project itself, so the test runner does not load it.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

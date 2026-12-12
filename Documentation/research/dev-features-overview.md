@@ -1,6 +1,6 @@
 # Development IDE features compared with the Development studio
 
-This document compares Visual Studio, Visual Studio Code and Eclipse with the iTerminal Development studio (`iTerminal.DevelopmentStudio`, Tools > Development studio, F3 on a `.sln` or `.slnx`). The IDEs are the reference; the Development studio is the comparison target. It proposes; it does not decide what gets built. Item numbers are unique across the whole document and are never reused.
+This document compares Visual Studio, Visual Studio Code and Eclipse with the iTerminal Development studio (`iTerminal.Application.DevelopmentStudio`, Tools > Development studio, F3 on a `.sln` or `.slnx`). The IDEs are the reference; the Development studio is the comparison target. It proposes; it does not decide what gets built. Item numbers are unique across the whole document and are never reused.
 
 ## Already at or ahead of the IDEs
 
@@ -38,7 +38,7 @@ This document compares Visual Studio, Visual Studio Code and Eclipse with the iT
 
 #### Survey 1: Visual Studio, Visual Studio Code and Eclipse: debugging, tasks and launch, testing, navigation
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com; Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org (pages carry no version or date). Surveyed on 2026-11-26 at branch `docs/compare-dev-ide-features`, commit `fdea1d4c` (cut from `main`). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com; Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org (pages carry no version or date). Surveyed on 2026-11-26 at branch `docs/compare-dev-ide-features`, commit `fdea1d4c` (cut from `main`). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists.
 
 Sources (every IDE named under "Seen in" appears here):
 
@@ -121,18 +121,18 @@ Features considered and skipped: data breakpoints (VS Code; adapter-dependent, a
 
 #### Status after the pull of 2026-11-28
 
-Re-checked against branch `main`, commit `4b2323ea`, by a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/`. Survey 1 is not edited; these lines supersede its statements.
+Re-checked against branch `main`, commit `4b2323ea`, by a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/`. Survey 1 is not edited; these lines supersede its statements.
 
 - Item 25 (keep breakpoints between sessions): **built**. `BreakpointStore` now takes an `IDbContextFactory<iTerminalDbContext>` and loads its rows in the background (`Loaded`, `PendingWrites`); the survey 1 text calling it an in-memory singleton is out of date.
 - Item 26 (edit the line in the studio): **built**. The source panel is `StudioSourceEditor`, a `TextEditorControl` subclass; `SaveSource` (Ctrl+S) writes the file.
 - Item 23 (symbol navigation): **partly changed**. The "studio ships no language server" premise no longer holds: `LspClient`, `CSharpLanguageServer` and `LanguageServerLauncher` exist, but only `textDocument/didOpen`, `didChange` and `publishDiagnostics` are used. Still not found: `definition`, `references`, `documentSymbol`, `rename`, `hover`, `completion`, `codeAction`. The item stays missing, and its "not applicable" label should read "needs requests on the existing client".
 - Item 22 (go to line in the studio): unchanged. The editor control's hint list names F5 for Go to line (`TextEditorControl`), but F5 is the studio's debug key and `IsEditorKey` excludes it, so the studio does not reach it. Not found in the studio: `GoToLine`.
 - Item 27 (build configurations): **built** on branch `feature/devstudio-build-configuration`. `D` switches Debug and Release; every .NET command passes `-c`; Release refuses to debug (`DotNetToolchain.Configuration`, `Model/BuildConfiguration.cs`). Still missing: a custom configuration name, and a Configuration Manager that maps configurations to projects.
-- Items 1 to 21, 24: unchanged; the terms listed in survey 1 still find nothing in `iTerminal.DevelopmentStudio/`.
+- Items 1 to 21, 24: unchanged; the terms listed in survey 1 still find nothing in `iTerminal.Application.DevelopmentStudio/`.
 
 #### Survey 2: Visual Studio, Visual Studio Code and Eclipse: configurations and startup, editor actions, tasks, version control
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com; Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org (pages carry no version or date). Surveyed on 2026-11-28 at branch `main`, commit `4b2323ea`, edited in the working tree because the user asked for no branch switch. "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com; Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org (pages carry no version or date). Surveyed on 2026-11-28 at branch `main`, commit `4b2323ea`, edited in the working tree because the user asked for no branch switch. "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists.
 
 Sources (every IDE named under "Seen in" appears here; rows marked unverified come from a search result only):
 
@@ -202,7 +202,7 @@ Features considered and skipped: Docker Compose launch profiles (VS; needs a con
 
 #### Survey 3: PyCharm: Python environments, run configurations, packages, tests, inspections, tools
 
-Basis: the official documentation, not run-time behaviour. PyCharm from www.jetbrains.com/help/pycharm (the pages show "PyCharm 2026.3 Help" with page dates between 2026-02-13 and 2026-11-17; the Professional edition is named where a page says so). Surveyed on 2026-11-28 at branch `feature/devstudio-menu-bar`, commit `f40c66ec`, edited in the working tree (no branch switch, no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 42 are not repeated: where PyCharm offers what an earlier item already covers, the item number is given instead.
+Basis: the official documentation, not run-time behaviour. PyCharm from www.jetbrains.com/help/pycharm (the pages show "PyCharm 2026.3 Help" with page dates between 2026-02-13 and 2026-11-17; the Professional edition is named where a page says so). Surveyed on 2026-11-28 at branch `feature/devstudio-menu-bar`, commit `f40c66ec`, edited in the working tree (no branch switch, no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 42 are not repeated: where PyCharm offers what an earlier item already covers, the item number is given instead.
 
 Sources (every IDE named under "Seen in" appears here; rows marked unverified come from a search result only):
 
@@ -284,7 +284,7 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 
 #### Survey 4: Visual Studio Code, Eclipse and PyCharm: bookmarks, symbol outline, working sets, local history, workspace trust, Java build tools
 
-Basis: the official documentation, not run-time behaviour. Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, except the Java page, dated 2021-12-10 and therefore possibly out of date), Eclipse from help.eclipse.org ("latest" Platform User Guide pages, which show no date or version), PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Visual Studio was searched for call hierarchy and code metrics (learn.microsoft.com) but no page was read, so nothing in this survey is "seen in" Visual Studio. Surveyed on 2026-11-28 at branch `fix/screen-saver-keys`, commit `7ce9b55a`, edited in the working tree (no branch switch, no commit). "Not found" means a case-insensitive grep of `*.cs` (and `*.resx` for user-visible names) in `iTerminal.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing. Item numbers continue after item 60.
+Basis: the official documentation, not run-time behaviour. Visual Studio Code from code.visualstudio.com (pages dated 2026-11-25, except the Java page, dated 2021-12-10 and therefore possibly out of date), Eclipse from help.eclipse.org ("latest" Platform User Guide pages, which show no date or version), PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Visual Studio was searched for call hierarchy and code metrics (learn.microsoft.com) but no page was read, so nothing in this survey is "seen in" Visual Studio. Surveyed on 2026-11-28 at branch `fix/screen-saver-keys`, commit `7ce9b55a`, edited in the working tree (no branch switch, no commit). "Not found" means a case-insensitive grep of `*.cs` (and `*.resx` for user-visible names) in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` on that commit found nothing. Item numbers continue after item 60.
 
 Sources (rows marked unverified come from a search result only):
 
@@ -304,7 +304,7 @@ Features considered and skipped: AI agent restrictions in Workspace Trust (cover
 
 **Navigation**
 
-61. **Bookmarks across files, in lists.** Mark a line (or a file) and jump back from a list; the IDEs keep named or numbered marks. Seen in PyCharm (verified), Eclipse (a Bookmarks view, unverified beyond the mention). Partly present: `TextEditorControl` has `ToggleBookmark` and `GoToBookmark` (Ctrl+F2 and F9) for the lines of one open file, and `_bookmarks` is cleared on reload. Not found in `iTerminal.DevelopmentStudio/`: `Bookmark`, `BookmarkStore`. Missing: a list over files, persistence between sessions, numbered marks. Related to item 25 (`BreakpointStore` already persists lines), which suggests the same storage.
+61. **Bookmarks across files, in lists.** Mark a line (or a file) and jump back from a list; the IDEs keep named or numbered marks. Seen in PyCharm (verified), Eclipse (a Bookmarks view, unverified beyond the mention). Partly present: `TextEditorControl` has `ToggleBookmark` and `GoToBookmark` (Ctrl+F2 and F9) for the lines of one open file, and `_bookmarks` is cleared on reload. Not found in `iTerminal.Application.DevelopmentStudio/`: `Bookmark`, `BookmarkStore`. Missing: a list over files, persistence between sessions, numbered marks. Related to item 25 (`BreakpointStore` already persists lines), which suggests the same storage.
 62. **Symbols of the open file (outline, Go to Symbol) and a breadcrumb of the current symbol.** Seen in VS Code (verified: Go to Symbol, breadcrumbs; no separate Outline page). Not found: `DocumentSymbol`, `documentSymbol`, `GoToSymbol`, `Outline` as a panel (the hits for `Outline` are a text-style resource and a map drawing). `Breadcrumb` in `iConsole/Controls` is a path control, not a symbol one. Needs a request on `LspClient`; same dependency as item 23, but it is the smallest of those requests because it needs no cross-file index.
 
 **Solution and projects**
@@ -319,7 +319,7 @@ Features considered and skipped: AI agent restrictions in Workspace Trust (cover
 
 **Settings and safety**
 
-67. **Workspace trust: ask before the studio builds or runs code of an unknown folder.** Seen in VS Code (verified). Not found in `iTerminal.DevelopmentStudio/`: `Trust`, `Untrusted`, `WorkspaceTrust`; `TrustedHostStore` in `iTerminal.Core` trusts SSH hosts, not folders. Building a project runs its own scripts (MSBuild targets, `setup.py`, Gradle and Maven plugins) and `DevelopmentProcessRunner` starts them without a prompt. **Fit: medium**: a console tool opens unknown folders quickly and the opening of a solution already starts the scanner and language server.
+67. **Workspace trust: ask before the studio builds or runs code of an unknown folder.** Seen in VS Code (verified). Not found in `iTerminal.Application.DevelopmentStudio/`: `Trust`, `Untrusted`, `WorkspaceTrust`; `TrustedHostStore` in `iTerminal.Core` trusts SSH hosts, not folders. Building a project runs its own scripts (MSBuild targets, `setup.py`, Gradle and Maven plugins) and `DevelopmentProcessRunner` starts them without a prompt. **Fit: medium**: a console tool opens unknown folders quickly and the opening of a solution already starts the scanner and language server.
 
 **Improvement opportunities**
 
@@ -345,7 +345,7 @@ Features considered and skipped: AI agent restrictions in Workspace Trust (cover
 
 #### Status after the pull of 2026-11-28 (survey 4)
 
-Re-checked at branch `fix/screen-saver-keys`, commit `7ce9b55a`, by grep of `*.cs` in `iTerminal.DevelopmentStudio/`. Earlier text is not edited.
+Re-checked at branch `fix/screen-saver-keys`, commit `7ce9b55a`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`. Earlier text is not edited.
 
 - Items 1 to 3, 14 to 17, 22, 24: unchanged; `Condition`, `HitCount`, `Logpoint`, `RepeatLast`, `LastRun`, `RerunFailed`, `TestFilter`, `GoToLine`, `NextError` still find nothing.
 - Item 23: unchanged from the earlier status; only `didChange`, `didOpen` and `publishDiagnostics` are used, and `definition` finds nothing.
@@ -353,7 +353,7 @@ Re-checked at branch `fix/screen-saver-keys`, commit `7ce9b55a`, by grep of `*.c
 
 #### Survey 5: Visual Studio, Visual Studio Code, Eclipse and PyCharm: debugger stepping and execution control
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (the navigation page carries ms.date 2026-10-13); Visual Studio Code from code.visualstudio.com (page dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-11-29 at branch `docs/review-agents-refresh`, commit `eb72e733`, edited in the working tree (no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects) on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 69 are not repeated: item 4 (exception breakpoints), 5 (function breakpoints), 9 (choose a frame) and 10 (debug console) already cover other debugger features that the pages repeat. Item numbers continue after item 69.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (the navigation page carries ms.date 2026-10-13); Visual Studio Code from code.visualstudio.com (page dated 2026-11-25, no product version shown); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-11-29 at branch `docs/review-agents-refresh`, commit `eb72e733`, edited in the working tree (no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*` (the studio and its workload projects) on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 69 are not repeated: item 4 (exception breakpoints), 5 (function breakpoints), 9 (choose a frame) and 10 (debug console) already cover other debugger features that the pages repeat. Item numbers continue after item 69.
 
 Sources (rows marked unverified come from a search result only):
 
@@ -400,7 +400,7 @@ Features considered and skipped: Run to Click and Force Run to Click (VS; hover 
 
 #### Status after the pull of 2026-11-29
 
-Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
 - Item 43 (choose the Python interpreter and virtual environment): **built**. `PythonEnvironment` finds a `pyvenv.cfg` environment under `.venv`, `venv` or `env` in the project folder and up to `MaxAncestors` folders above it, then `VIRTUAL_ENV`, then the base interpreter; `PythonToolchainTest` checks that every command uses it. Not found: `conda`, `poetry`, `.python-version`; item 45 (switch from the status line) is not found (`SelectInterpreter`).
 - Item 53 (static analysis for Python): **built**. `PythonWorkload` returns a `ruff` command from `Analyze` and parses `file:line:col: CODE message` as warnings. Related, not compared with the IDEs here: PSScriptAnalyzer for PowerShell (`PowerShellWorkload`) and `cargo clippy` for Rust (`RustToolchain`). Item 60 (Build for Python): unchanged; the documentation comment still names `py_compile` as the build.
@@ -408,11 +408,11 @@ Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of
 - Item 15 (per-test discovery): **partly built**. `ListTests` on the toolchain, `TestDiscoveryParser` and `DiscoverTestsAsync` keep the test names per project for the Test Explorer. Still not found: `TestResult`, duration, message, `trx`; item 15's "missing: individual test rows" is out of date for the names only.
 - Item 8 (attach to a running process): unchanged. `DebugSession.Attach` takes an adapter process that is already running; it is not an attach to a debuggee, and `"attach"` is not sent as a DAP request.
 - Items 1 to 3, 9, 10, 14, 16, 17, 22, 44, 46, 47, 48, 50, 52: unchanged; `hitCondition`, `logMessage`, `frameId` from the top frame only, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `ensurepip`, `requirements.txt`, `RedirectStandardInput` (in the process runner) still find nothing relevant.
-- Survey 1's "Already at or ahead" list says four languages; the studio now has Rust too (`iTerminal.DevelopmentStudio.Workloads.Rust`: cargo, rustc, clippy, llvm-cov, lldb-dap). `CLAUDE.md` already names Rust; the "Already at or ahead" section above is not edited.
+- Survey 1's "Already at or ahead" list says four languages; the studio now has Rust too (`iTerminal.Application.DevelopmentStudio.Workloads.Rust`: cargo, rustc, clippy, llvm-cov, lldb-dap). `CLAUDE.md` already names Rust; the "Already at or ahead" section above is not edited.
 
 #### Survey 6: Visual Studio, Visual Studio Code, Eclipse and PyCharm: variable inspection, Hot Reload, profiling, containers and remote hosts, key bindings
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (ms.date shown per row); Visual Studio Code from code.visualstudio.com (pages show 12/2/2026, no product version); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-02 on commit `4af5bc13` of the branch `docs/architecture-review-whole-repository` (the request named `main`; the branch checked out was not `main`, so no new branch was cut and nothing is committed). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects), with `iTerminal.Core/` and `iConsole/` where a term is general, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated. Item numbers continue after item 77.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (ms.date shown per row); Visual Studio Code from code.visualstudio.com (pages show 12/2/2026, no product version); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-02 on commit `4af5bc13` of the branch `docs/architecture-review-whole-repository` (the request named `main`; the branch checked out was not `main`, so no new branch was cut and nothing is committed). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*` (the studio and its workload projects), with `iTerminal.Core/` and `iConsole/` where a term is general, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated. Item numbers continue after item 77.
 
 Sources (rows marked unverified come from a search result only):
 
@@ -476,7 +476,7 @@ Features considered and skipped: Object IDs and `ac` format specifiers in the Wa
 
 #### Status after the pull of 2026-12-02
 
-Re-checked at branch `docs/architecture-review-whole-repository`, commit `4af5bc13`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+Re-checked at branch `docs/architecture-review-whole-repository`, commit `4af5bc13`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
 - Item 27 (build configurations): **partly built**. `BuildConfiguration` (Debug, Release), `StudioConfigurationSettingsTabPage` and `StudioSettings.BuildConfigurationKey` exist, and `DotNetWorkload` reads it. Only the two named configurations exist (no custom one); item 29 (batch build) is not found (`BatchBuild`).
 - Items 15 and 16 (per-test discovery, test filter): **partly built**. `DevelopmentStudioDialog.BuildTestTree` and `TestNode` build a test tree from the discovered names (commit 3eaad5bf). Still not found: `TestFilter`, `RerunFailed`, `.trx`; `TestResult` appears only as a folder name to skip in `DevelopmentWorkspaceScanner`.
@@ -484,7 +484,7 @@ Re-checked at branch `docs/architecture-review-whole-repository`, commit `4af5bc
 
 #### Survey 7: Visual Studio, Visual Studio Code, Eclipse and PyCharm: hot reload, watch values, package vulnerabilities, search in the solution, key customization
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08, and the NuGet audit page ms.date 2025-10-01, updated 2026-07-07); Visual Studio Code from code.visualstudio.com (pages dated 2026-12-02, no product version shown); Eclipse from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-07 at a detached checkout of `main`, commit `839b5bf3`, edited in the working tree (no branch created, no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects), plus `iTerminal.Core/` and `iConsole/` where named, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated; item numbers continue after item 77.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08, and the NuGet audit page ms.date 2025-10-01, updated 2026-07-07); Visual Studio Code from code.visualstudio.com (pages dated 2026-12-02, no product version shown); Eclipse from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm. Surveyed on 2026-12-07 at a detached checkout of `main`, commit `839b5bf3`, edited in the working tree (no branch created, no commit). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*` (the studio and its workload projects), plus `iTerminal.Core/` and `iConsole/` where named, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 77 are not repeated; item numbers continue after item 77.
 
 Sources (rows marked unverified come from a search result only):
 
@@ -514,7 +514,7 @@ Features considered and skipped: Dev Containers (VS Code; needs a container tool
 
 **Navigation**
 
-95. **Find in the solution's files, with a results list and a replace.** Search text in the solution or one project, filter by file mask with exclusion, open a hit at its line, and replace over the same hits. Seen in PyCharm (verified), Eclipse (File Search verified; replace unverified). Partly present: `FindFilesDialog` (`iTerminal.Core/Dialogs/Search/`, F7 in the file manager) searches a folder for a name and a Containing text and lists hits, outside the studio. Not found in `iTerminal.DevelopmentStudio*`: `FindFilesDialog`, `FindInFiles`, `SearchText`. Not found in `FindFilesDialog`: a replace (no `Replace` outside `ReplaceAll` of a list). Missing: a search from inside the studio that scopes to the solution and opens a hit in the source panel. **Fit: high**: the file manager already has the search, so the work is a call from the studio with the solution's folders as the scope.
+95. **Find in the solution's files, with a results list and a replace.** Search text in the solution or one project, filter by file mask with exclusion, open a hit at its line, and replace over the same hits. Seen in PyCharm (verified), Eclipse (File Search verified; replace unverified). Partly present: `FindFilesDialog` (`iTerminal.Core/Dialogs/Search/`, F7 in the file manager) searches a folder for a name and a Containing text and lists hits, outside the studio. Not found in `iTerminal.Application.DevelopmentStudio*`: `FindFilesDialog`, `FindInFiles`, `SearchText`. Not found in `FindFilesDialog`: a replace (no `Replace` outside `ReplaceAll` of a list). Missing: a search from inside the studio that scopes to the solution and opens a hit in the source panel. **Fit: high**: the file manager already has the search, so the work is a call from the studio with the solution's folders as the scope.
 
 **Improvement opportunities**
 
@@ -541,16 +541,16 @@ Features considered and skipped: Dev Containers (VS Code; needs a container tool
 
 #### Status after the pull of 2026-12-07
 
-Re-checked at a detached checkout of `main`, commit `839b5bf3`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+Re-checked at a detached checkout of `main`, commit `839b5bf3`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
 - Item 13 (run tests after every build): **built in effect**. `DevelopmentStudioDialog.AutoBuild.cs` builds then tests in the background on open, on save and on refresh, controlled by `StudioSettings.AutoBuildTestKey`. The survey 2 text "not found: `RunTestsAfterBuild`" is out of date by name only.
-- Items 1 to 3, 14, 16, 17, 22: unchanged; `hitCondition`, `logMessage`, `RepeatLast`, `RerunFailed`, `TestFilter`, `GoToLine` still find nothing in `iTerminal.DevelopmentStudio*`.
+- Items 1 to 3, 14, 16, 17, 22: unchanged; `hitCondition`, `logMessage`, `RepeatLast`, `RerunFailed`, `TestFilter`, `GoToLine` still find nothing in `iTerminal.Application.DevelopmentStudio*`.
 - Breakpoint `condition` and `logMessage` fields (items 1 and 3): still not found outside tests.
 - Item 8 (attach), 30 (`FormatDocument`), 36 (`TaskList`): not re-searched this run.
 
 #### Survey 8: Visual Studio, Visual Studio Code, Eclipse and PyCharm: breakpoint kinds, disassembly, continuous testing, navigation history, hierarchies
 
-Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08); Visual Studio Code from code.visualstudio.com (pages dated 12/9/2026, no product version shown); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm (the pages show 12 November 2026, 22 September 2026 and 02 June 2025); the Debug Adapter Protocol specification from microsoft.github.io (no version shown). Surveyed on 2026-12-11 at branch `chore/upgrade-nuget-packages`, commit `11af4df9` (the working tree has unrelated changes to package versions; no branch was cut because the branch is not `main`, and nothing is committed). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.DevelopmentStudio*` (the studio and its workload projects), plus `iTerminal.Core/` and `iConsole/` where named, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 97 are not repeated. Item numbers continue after item 97.
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08); Visual Studio Code from code.visualstudio.com (pages dated 12/9/2026, no product version shown); Eclipse JDT from help.eclipse.org ("latest" pages, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm (the pages show 12 November 2026, 22 September 2026 and 02 June 2025); the Debug Adapter Protocol specification from microsoft.github.io (no version shown). Surveyed on 2026-12-11 at branch `chore/upgrade-nuget-packages`, commit `11af4df9` (the working tree has unrelated changes to package versions; no branch was cut because the branch is not `main`, and nothing is committed). "Not found" means a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*` (the studio and its workload projects), plus `iTerminal.Core/` and `iConsole/` where named, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 97 are not repeated. Item numbers continue after item 97.
 
 Sources (rows marked unverified come from a search result only):
 
@@ -575,7 +575,7 @@ Features considered and skipped: the Memory and Registers windows (VS; native me
 
 98. **Data breakpoints: stop when a value changes.** Seen in VS (verified: managed data breakpoints for .NET Core 3 and later from the Watch or Locals window, with limits: no static variables or struct fields, at most 4 on x86 and x64). The DAP has `dataBreakpointInfo` and `setDataBreakpoints` (verified in the specification). Not found: `dataBreakpoint`, `setDataBreakpoints`, `Watchpoint`, `supportsDataBreakpoints`; `DebugSession` sends only `setBreakpoints` and never reads the adapter's capabilities. Whether netcoredbg, debugpy or lldb-dap advertise the capability was not read (a search result names an lldb-dap change, unverified): **unverified** for each adapter. Needs item 78 first (a variable row to act on). **Fit: low to medium**; the survey 1 note that VS Code data breakpoints are adapter-dependent still holds.
 99. **Temporary breakpoint: stop once, then switch off.** Seen in VS (verified: "disable breakpoint once hit", also "remove once hit" in the 2022 page). Not found: `Temporary`, `OneShot`, `RemoveOnHit`. Partly present: `BreakpointStore` keeps only `(path, line)` and is saved in the `DevelopmentBreakpoints` table, so it has no per-breakpoint flag; item 70 (run to cursor) can use the same flag. Related to items 1, 2, 3 and 7 (the other per-breakpoint settings). **Fit: medium**; one flag and one extra write after a stop.
-100. **Disassembly of the line being debugged.** Seen in VS (verified: Ctrl+Alt+D, assembly with optional code bytes, symbols, source and line numbers; managed code shows JIT output limited to one function; not for script debugging). The DAP lists a `disassemble` request; its definition was not read: **unverified**. Not found in `iTerminal.DevelopmentStudio*`: `disassemble`, `readMemory`, `supportsDisassembleRequest`, `Disassembly`. Partly present outside the studio: `IExecutableDisassembler` (`iConsole/Executables/`), `ExecutableDisassembler` and `ManagedIlDisassembler` (`iTerminal.Application.Formats/Services/Disassembly/`) list the instructions or IL of a built file in the F3 viewer and `ExecutableAnalysisDialog` (F5), but the studio does not call them and they follow no execution pointer. **Fit: low**; see improvement item 108 for the cheap static step.
+100. **Disassembly of the line being debugged.** Seen in VS (verified: Ctrl+Alt+D, assembly with optional code bytes, symbols, source and line numbers; managed code shows JIT output limited to one function; not for script debugging). The DAP lists a `disassemble` request; its definition was not read: **unverified**. Not found in `iTerminal.Application.DevelopmentStudio*`: `disassemble`, `readMemory`, `supportsDisassembleRequest`, `Disassembly`. Partly present outside the studio: `IExecutableDisassembler` (`iConsole/Executables/`), `ExecutableDisassembler` and `ManagedIlDisassembler` (`iTerminal.Application.Formats/Services/Disassembly/`) list the instructions or IL of a built file in the F3 viewer and `ExecutableAnalysisDialog` (F5), but the studio does not call them and they follow no execution pointer. **Fit: low**; see improvement item 108 for the cheap static step.
 
 **Testing**
 
@@ -615,9 +615,9 @@ Features considered and skipped: the Memory and Registers windows (VS; native me
 
 #### Status after the pull of 2026-12-11
 
-Re-checked at branch `chore/upgrade-nuget-packages`, commit `11af4df9`, by grep of `*.cs` in `iTerminal.DevelopmentStudio*`. Earlier text is not edited.
+Re-checked at branch `chore/upgrade-nuget-packages`, commit `11af4df9`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
 - Item 25 (keep breakpoints between sessions): **built**. `BreakpointStore` now writes each change to the `DevelopmentBreakpoints` table in the background and reads the rows at start. The survey 1 text ("an in-memory singleton") is out of date; the survey 2 status already said built.
 - Item 15 (per-test discovery and results): **partly built**. `TestOutputParser` has `TestCaseOutcome` (passed, failed, skipped) and the test rows show it. Not found: message, `.trx`, `Duration` as a field (the test fixtures contain `[1 ms]` text, the parser's use of it was not read).
-- Items 1 to 3, 6, 8, 9, 10, 14, 16, 17, 22, 61, 66, 67, 70, 73, 75, 93: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `"attach"`, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `RunToCursor`, `stepInTargets`, `"threads"`, `vulnerable` still find nothing in `iTerminal.DevelopmentStudio*`.
+- Items 1 to 3, 6, 8, 9, 10, 14, 16, 17, 22, 61, 66, 67, 70, 73, 75, 93: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `"attach"`, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `RunToCursor`, `stepInTargets`, `"threads"`, `vulnerable` still find nothing in `iTerminal.Application.DevelopmentStudio*`.
 - Item 23 and 41: the language server client (`LspClient`, `CSharpLanguageServer`) sends only `initialize`, `didOpen`, `didChange`, `shutdown` and `exit`; no symbol, definition, reference or hierarchy request is sent.

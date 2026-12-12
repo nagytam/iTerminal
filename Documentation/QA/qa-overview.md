@@ -498,7 +498,7 @@ Scope `all`, chosen because the request named none. Branch `docs/qa-all-q4`, cut
 
 - Pipeline: of 15 "Build and test" runs on `main`, 7 passed and 8 failed (53.3%). The longest red streak is 6 runs (run 46177474346 at 18:44 to run 46188486189 at 20:50 on 11-28, about 11.7 h until the green run 46233318674 on 11-29 06:24). Six pull requests were merged while their own "Build and test" run was red (QA-28). The head of `main` (`6e467c64`, run 46235440235) is green.
 - Largest coverage gap: the Development studio (54 source files, one 3,639-line dialog) has no end-to-end scenario and 79.7% line coverage; `DevelopmentProcessRunner.cs` (45 lines) and `LanguageServerLauncher.cs` (41) are at 0%, `NuGetPackageService.cs` (80) at 1%. `iTerminal.Core` is at 82.1% lines and 68.2% branches; `iTerminal.Application.Media.Audio` at 36.7%.
-- Build warnings: 54 unique (Q3: 1,805), 52 of them Sonar, all in `iTerminal.Core` (8) and `iTerminal.DevelopmentStudio` (44). The drop comes from the fix series #840 to #842; the count of `#pragma warning disable` rose from 7 to 178 in the same period, 176 of them with a reason.
+- Build warnings: 54 unique (Q3: 1,805), 52 of them Sonar, all in `iTerminal.Core` (8) and `iTerminal.Application.DevelopmentStudio` (44). The drop comes from the fix series #840 to #842; the count of `#pragma warning disable` rose from 7 to 178 in the same period, 176 of them with a reason.
 - Most serious defect found: a localization key was renamed in code but not in the six `.resx` files (QA-30), so the message falls back to English in every language. The second is a cancelled background build reported as failed (QA-31, unverified).
 
 ### Measurements
@@ -527,7 +527,7 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iTerminal.Application.Formats.Test` | `iTerminal.Application.Formats` | 87.2% | 75.5% | 598 / 0 | 87.2% |
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.1% | 68.2% | 6112 / 51 | 82.4% |
 | `iTerminal.Presentation.Widgets.Test` | `iTerminal.Presentation.Widgets` | 81.9% | 69.4% | 513 / 3 | not measured |
-| `iTerminal.DevelopmentStudio.Test` | `iTerminal.DevelopmentStudio` | 79.7% | 64.3% | 222 / 0 | not measured |
+| `iTerminal.Application.DevelopmentStudio.Test` | `iTerminal.Application.DevelopmentStudio` | 79.7% | 64.3% | 222 / 0 | not measured |
 | `iTerminal.Security.Test` | `iTerminal.Security` | 71.0% | 65.8% | 71 / 0 | not measured |
 | `iTerminal.Application.Games.Test` | `iTerminal.Application.Games` | 89.7% | 83.2% | 164 / 0 | 89.7% |
 | `iTerminal.Application.Media.Video.Test` | `iTerminal.Application.Media.Video` | 89.0% | 77.1% | 113 / 1 | 89.5% |
@@ -538,7 +538,7 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 
 The test counts of `iTerminal.Core.Test` and `iConsole.Test` fell (6,374 to 6,112 passed; 5,073 to 5,035) because the widget and Development studio tests moved to their own projects (for example `SolutionViewerDialogTest.cs` and `MapDialogTest.cs` are removed from `iTerminal.Core.Test`; `[TestMethod]` count in `iTerminal.Core.Test`: 5,637 at `b9b81269`, 5,467 now). Widgets and the studio were not in the Q3 table.
 
-Lowest folders of `iTerminal.Core` (line rate, lines): `Screens` 47% (77), `AI` 66% (1,558), `Commands` 70% (2,825), `Jobs` 71% (658), `Services` 76% (22,624). Largest files by missed lines: `GoogleDriveFileSystemService.cs` 3% (271 lines), `TwainScannerBackend.cs` 3% (235), `OneDriveFileSystemService.cs` 3% (203), `SshFileSystemService.cs` 3% (196), `IPhoneFileSystemService.cs` 6% (199), `AiPanelTools.cs` 68% (509). `iTerminal.DevelopmentStudio` by folder: `Application` 0% (13), `Services` 76% (1,264), `Dialogs` 81% (3,312), `Model` 100% (96); by file: `DevelopmentStudioDialog.cs` 75% (2,050 lines, 514 missed), `NuGetPackageService.cs` 1% (80), `DebugSession.cs` 71% (180), `DevelopmentProcessRunner.cs` 0% (45), `LanguageServerLauncher.cs` 0% (41).
+Lowest folders of `iTerminal.Core` (line rate, lines): `Screens` 47% (77), `AI` 66% (1,558), `Commands` 70% (2,825), `Jobs` 71% (658), `Services` 76% (22,624). Largest files by missed lines: `GoogleDriveFileSystemService.cs` 3% (271 lines), `TwainScannerBackend.cs` 3% (235), `OneDriveFileSystemService.cs` 3% (203), `SshFileSystemService.cs` 3% (196), `IPhoneFileSystemService.cs` 6% (199), `AiPanelTools.cs` 68% (509). `iTerminal.Application.DevelopmentStudio` by folder: `Application` 0% (13), `Services` 76% (1,264), `Dialogs` 81% (3,312), `Model` 100% (96); by file: `DevelopmentStudioDialog.cs` 75% (2,050 lines, 514 missed), `NuGetPackageService.cs` 1% (80), `DebugSession.cs` 71% (180), `DevelopmentProcessRunner.cs` 0% (45), `LanguageServerLauncher.cs` 0% (41).
 
 Untested source types by name pairing (no test file named after the type and no mention of the type name in the paired test project or in `iTerminal.Test`; a proxy that overstates the gap, see the coverage above):
 
@@ -548,7 +548,7 @@ Untested source types by name pairing (no test file named after the type and no 
 | `iTerminal.Application.Formats` | 67 | 24 | 4,205 | Executables 6, Services 5, IWork 3, Fonts 3 |
 | `iTerminal.Core` | 898 | 173 | 13,614 | Commands 67, Services 52, Model 14, Dialogs 11 |
 | `iTerminal.Application.Games` | 11 | 1 | 690 | `ChessEngine.cs` |
-| `iTerminal.DevelopmentStudio` | 53 | 17 | 1,026 | Model 5, Services 5, Dialogs 4 (`LspClient.cs` 200, `NuGetPackageService.cs` 163, `StudioPanel.cs` 117) |
+| `iTerminal.Application.DevelopmentStudio` | 53 | 17 | 1,026 | Model 5, Services 5, Dialogs 4 (`LspClient.cs` 200, `NuGetPackageService.cs` 163, `StudioPanel.cs` 117) |
 | `iTerminal.Presentation.Widgets` | 67 | 13 | 315 | Commands 5, Services 5 (models and menu indicators) |
 | `iTerminal.Security` | 6 | 2 | 155 | `Signing/SignatureParser.cs` 106, `SignatureTypes.cs` 49 |
 | `iTerminal.Application.Media.Audio` | 12 | 8 | 1,535 | Sinks 4 (`WinMmAudioSink` 499, `PulseAudioSink` 398, `AplayAudioSink` 316) |
@@ -563,14 +563,14 @@ Build warnings, Release, `dotnet build iTerminal.slnx -c Release --no-incrementa
 
 | Project | Unique warnings | Sonar (`S####`) | Compiler (`CS####`) | .NET and MSTest analyzers | Other |
 | --- | --- | --- | --- | --- | --- |
-| `iTerminal.DevelopmentStudio` | 44 | 44 | 0 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio` | 44 | 44 | 0 | 0 | 0 |
 | `iTerminal.Core` | 8 | 8 | 0 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.Test` | 1 | 0 | 1 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Test` | 1 | 0 | 1 | 0 | 0 |
 | Installer (`NU1503`) | 1 | 0 | 0 | 0 | 1 |
 | Every other project | 0 | 0 | 0 | 0 | 0 |
 | Total | 54 | 52 | 1 | 0 | 1 |
 
-Against Q3 (1,805 total, 1,793 Sonar) the total fell by 1,751. The 1,000-warning Q3 projects `iTerminal.Core` and `iConsole` are now at 8 and 0. `S2486` (68 in Q3), `CS8604` (QA-17) and the five `MSTEST0044` are at zero. The 44 in `iTerminal.DevelopmentStudio` are in the newest project. Test projects have no `S####` warning, as intended.
+Against Q3 (1,805 total, 1,793 Sonar) the total fell by 1,751. The 1,000-warning Q3 projects `iTerminal.Core` and `iConsole` are now at 8 and 0. `S2486` (68 in Q3), `CS8604` (QA-17) and the five `MSTEST0044` are at zero. The 44 in `iTerminal.Application.DevelopmentStudio` are in the newest project. Test projects have no `S####` warning, as intended.
 
 Top warning codes:
 
@@ -582,7 +582,7 @@ Top warning codes:
 | `S4487`, `S2325`, `S3878` | Sonar | 3 each | 1 | Low to Medium (`S4487` unread private field: `LspClient.cs:27`, `SdkManagerDialog.cs:54`, `DevelopmentStudioDialog.AutoBuild.cs:40`) |
 | `S2930` | Sonar | 2 | 1 | Medium (`CancellationTokenSource` not disposed: `NuGetManagerDialog.cs:106`, `SdkManagerDialog.cs:59`; QA-33) |
 | `S3267` | Sonar | 2 | 2 | Low |
-| `CS8602` | compiler | 1 | `iTerminal.DevelopmentStudio.Test` | Medium (`DevelopmentToolchainsTest.cs:136`, possible null dereference in a test) |
+| `CS8602` | compiler | 1 | `iTerminal.Application.DevelopmentStudio.Test` | Medium (`DevelopmentToolchainsTest.cs:136`, possible null dereference in a test) |
 | `S2365`, `S9422`, `S3220`, `S3871` | Sonar | 1 each | 1 | Low |
 
 Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerminal.Presentation.Widgets` 32, `iConsole` 23, `iTerminal.Application.Games` 13, `iTerminal.Application.Formats` 7, the test projects 7, the rest 14. By code: `S1075` 35 (hard-coded URI), `S5332` 28 (plain `http` or `ftp`), `S101` 17, `S4036` 10 (tool found by PATH), `S2245` 7 (all in games and `DiskProbes.cs:125`, "seeded for repeatable play"), `S2068` 5 ("not a credential"). 176 carry a reason on the line or the line above; 2 do not (`iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351`, `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30`, the same two as Q3, QA-27). 0 `[SuppressMessage]`; one `NoWarn` (`NETSDK1206`, `Directory.Build.props:6`); `.editorconfig` has 1 `dotnet_diagnostic` line. The reasons for `S2068` and `S5332` were read in the list; the `S5332` ones were not checked one by one against the code.
@@ -602,7 +602,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
    - **Severity**: Medium
    - **Category**: localization
    - **Area**: `iTerminal.Core/Dialogs/SystemSettingsDialog.cs`
-   - **Evidence**: `SystemSettingsDialog.cs:222` calls `UiText.Get("SysSettings.EnvUnsupported", ...)`. The six `AppStrings*.resx` files define `SysSet.EnvUnsupported` (for example `AppStrings.resx:10924`, `AppStrings.de.resx:10782`) and no `SysSettings.EnvUnsupported`. `git show 08af62ca` (#840) shows the line changed from `"SysSet.EnvUnsupported"` to `"SysSettings.EnvUnsupported"`. A scan of every literal `UiText.Get("key", ...)` in `iConsole`, `iTerminal.Core`, `iTerminal.Presentation.Widgets` and `iTerminal.DevelopmentStudio` against the neutral `.resx` files found this as the only missing key (the other four hits end in a dot and are prefixes built at run time). `grep EnvUnsupported iTerminal.Core.Test iTerminal.Test` finds no test.
+   - **Evidence**: `SystemSettingsDialog.cs:222` calls `UiText.Get("SysSettings.EnvUnsupported", ...)`. The six `AppStrings*.resx` files define `SysSet.EnvUnsupported` (for example `AppStrings.resx:10924`, `AppStrings.de.resx:10782`) and no `SysSettings.EnvUnsupported`. `git show 08af62ca` (#840) shows the line changed from `"SysSet.EnvUnsupported"` to `"SysSettings.EnvUnsupported"`. A scan of every literal `UiText.Get("key", ...)` in `iConsole`, `iTerminal.Core`, `iTerminal.Presentation.Widgets` and `iTerminal.Application.DevelopmentStudio` against the neutral `.resx` files found this as the only missing key (the other four hits end in a dot and are prefixes built at run time). `grep EnvUnsupported iTerminal.Core.Test iTerminal.Test` finds no test.
    - **Impact**: "Environment variables cannot be changed on this system." is shown in English in German, French, Spanish, Italian and Hungarian. The German, French, Spanish and Hungarian translations exist and are unused.
    - **Suggested fix**: restore the key `SysSet.EnvUnsupported` in `SystemSettingsDialog.cs:222`. Add a test that reads every literal `UiText.Get` key in the source and asserts it is in the neutral resource file.
    - **Test that would catch it**: none; add the key-scan test to `iTerminal.Core.Test/Localization`.
@@ -610,7 +610,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 3. **QA-31 A cancelled background build is reported as a failed build**
    - **Severity**: Medium
    - **Category**: defect
-   - **Area**: `iTerminal.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs`
+   - **Area**: `iTerminal.Application.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs`
    - **Evidence**: `DevelopmentProcessRunner.RunAsync` returns `-1` when its token is cancelled (`DevelopmentProcessRunner.cs`, the `catch (OperationCanceledException)` that returns -1). `BackgroundBuildAndTestAsync` counts `exitCode != 0` as a build failure (`AutoBuild.cs:200`) and, if the cancelled build was the last target, reaches `if (buildFailures > 0)` (line 207) without a `token.ThrowIfCancellationRequested()` in between; it then sets `Build = Failed`, `Discover` and `Tests` to skipped and the status "Background build failed for N item(s)." in red. A pause (`PauseBackground`, line 100) or a newer run (`StartBackgroundBuildAndTest`, line 138) had just set the paused state, or is about to set its own, and the comment at line 253 says a cancelled run leaves the phase to whoever cancelled it. Also `_activities` is a `volatile` field updated by read-modify-write in `SetActivities` (line 420) from the UI thread (`PauseBackground`) and the worker with no lock. **unverified**: not reproduced; the test `AForcedBuildPausesTheBackgroundAndItStartsAgainAfterIt` (`DevelopmentStudioDialogTest.cs:1329`) uses the fake runner, which finishes at once and so never takes this path, and `DevelopmentProcessRunner` itself has 0% coverage.
    - **Impact**: pressing a forced build (B) while the background build runs can leave the menu row showing "Build" as failed and a red "Background build failed" message for a build that was only cancelled, until the next run.
    - **Suggested fix**: after each `RunAsync` call, `token.ThrowIfCancellationRequested()` before counting the exit code; make `SetActivities` take `_stateLock`.
@@ -619,7 +619,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 4. **QA-32 The Development studio has no end-to-end scenario, and its process and server launchers are untested**
    - **Severity**: Medium
    - **Category**: test-gap
-   - **Area**: `iTerminal.DevelopmentStudio`, `iTerminal.Test`
+   - **Area**: `iTerminal.Application.DevelopmentStudio`, `iTerminal.Test`
    - **Evidence**: no file in `iTerminal.Test` opens the studio (`grep -rli "Studio" iTerminal.Test --include=*Test.cs` returns none); `CLAUDE.md` says to test a new hot key in the real app, and the studio added F12 and Ctrl+F/B/G/E/T menu keys (`DevelopmentStudioDialog.cs:625-641`, #885) that are tested only through the dialog harness in `DevelopmentStudio.Test`. Coverage (this run): `DevelopmentStudio` 79.7% lines, `DevelopmentProcessRunner.cs` 0% (45 lines; it starts every build, run and test process, kills the tree on cancel and has a 2 s drain), `LanguageServerLauncher.cs` 0% (41), `NuGetPackageService.cs` 1% (80), `DevelopmentStudioDialog.cs` 75% with 514 missed lines.
    - **Impact**: a hot key swallowed by an outer control (the main window's Ctrl+F, Ctrl+B or Ctrl+T) or a process-handling regression (a hung child after cancel) would pass all the unit tests.
    - **Suggested fix**: one `DevelopmentStudioTest` in `iTerminal.Test` that opens a `.sln` in the sandbox with F3, presses F12 and Ctrl+B, and closes with Ctrl+W; one `DevelopmentProcessRunnerTest` that runs a short child, a failing child, a missing file and a cancelled child.
@@ -637,7 +637,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 6. **QA-33 `CancellationTokenSource` fields are cancelled but never disposed in three studio dialogs**
    - **Severity**: Low
    - **Category**: defect
-   - **Area**: `iTerminal.DevelopmentStudio/Dialogs`
+   - **Area**: `iTerminal.Application.DevelopmentStudio/Dialogs`
    - **Evidence**: warnings `S2930` at `NuGetManagerDialog.cs:106` and `SdkManagerDialog.cs:59`: `_lifetime` is created, `Cancel()` is called on close (`SdkManagerDialog.cs:144`, `NuGetManagerDialog.cs:210`) and `Dispose` is not called. In `DevelopmentStudioDialog.AutoBuild.cs:139-140` each background run assigns a new `_backgroundCts` after `Cancel()` on the old one, which is never disposed. The warning `S4487` also lists `_reader` (`LspClient.cs:27`), `_statusIsError` (`SdkManagerDialog.cs:54`) and a field at `DevelopmentStudioDialog.AutoBuild.cs:40` as written but never read.
    - **Impact**: small; a source without a timer or a wait handle is released by the garbage collector, so no leak was shown. It does hide the wiring of the cancellation and fails the Sonar zero-warning state reached elsewhere.
    - **Suggested fix**: dispose the sources in the dialogs' close path after the last task ends, and delete the three unread fields.
@@ -646,7 +646,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 7. **QA-34 Process and suppression hygiene: 172 new pragmas, two without a reason, and a null dereference in a test**
    - **Severity**: Low
    - **Category**: test-quality
-   - **Area**: `iTerminal.Core.Test`, `iTerminal.DevelopmentStudio.Test`
+   - **Area**: `iTerminal.Core.Test`, `iTerminal.Application.DevelopmentStudio.Test`
    - **Evidence**: `#pragma warning disable` rose from 7 to 178 in one series of changes (#840 to #842); the two without a reason are the Q3 pair in QA-27, unchanged (`NetworkBrowserDialogTest.cs:351`, `MarkableTestModel.cs:30`). `DevelopmentToolchainsTest.cs:136` has a `CS8602` (the only compiler warning in the build).
    - **Impact**: the zero-warning state depends on 176 justified suppressions; the list is long enough that one stale suppression would not be noticed.
    - **Suggested fix**: guard `DevelopmentToolchainsTest.cs:136` (`Assert.IsNotNull` first); add the one-line reasons of QA-27; a test or script that fails when a `#pragma warning disable` has no `//` reason.
@@ -656,7 +656,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 
 - `BackgroundBuildAndTestAsync` records diagnostics under `_stateLock`, only sets flags from the worker (`_errorsStale`, `_showErrorsPending`) and leaves the redraw to the idle pass, as the framework rule asks (`AutoBuild.cs:297-309`). The new run waits for the old one (`await previous`), and the old run's `finally` is the only place that ends the progress bar.
 - `DevelopmentProcessRunner` catches `Win32Exception` and `InvalidOperationException` on start and returns -1 with a message (`DevelopmentProcessRunner.cs:53-57`), so a missing tool does not fault the background task that the next run awaits.
-- Key rules in the studio: plain `M` (not Ctrl+M) at `DevelopmentStudioDialog.cs:692`, no Alt+letter hot key found in `iTerminal.DevelopmentStudio/Dialogs`; the studio's Ctrl+F/B/G/E/T keys come after `IsEditorKey` (line 588), so whether the editor consumes any of them was not checked (it is the reason for QA-32's end-to-end test).
+- Key rules in the studio: plain `M` (not Ctrl+M) at `DevelopmentStudioDialog.cs:692`, no Alt+letter hot key found in `iTerminal.Application.DevelopmentStudio/Dialogs`; the studio's Ctrl+F/B/G/E/T keys come after `IsEditorKey` (line 588), so whether the editor consumes any of them was not checked (it is the reason for QA-32's end-to-end test).
 - Localization: the six `AppStrings*.resx` files each hold 4,238 entries; all literal `UiText.Get` keys of the studio resolve, except the one in QA-30.
 - Sonar warnings in `iConsole`, `iTerminal.Application.Formats`, `iConsole.Media.*`, `iConsole.Inputs.*` and `iTerminal.Application.Games` are at zero, with the suppressions counted above.
 
@@ -721,7 +721,7 @@ Scope `all`, chosen because the request named none; it is a refresh of Q4 taken 
 
 - Pipeline: of 29 "Build and test" runs on `main`, 7 passed, 16 failed and 5 were cancelled (1 in progress). The failure rate over finished runs is 69.6% (16 of 23). The head of `main` is red: the last 9 finished runs before the in-progress one (46242227757 at 08:21 to 46251396878 at 10:15 on 11-29) failed, and `main` has had no green run since 46241006212 (08:06).
 - Three independent causes keep it red: the Development studio's language-server and debug-adapter tests time out on Windows (QA-36), `UpdateCommandLineTest.WithRedirectedOutputTheDownloadIsReportedALineATenth` fails on Windows in every run since it was added (QA-37), and `TabCompletesAFolderTypedInTheMoveDialog` failed again on Linux (QA-38). At least five pull requests were merged with a red check (QA-35, a repeat of QA-28).
-- Build warnings: 64 unique (Q4: 54), 58 of them Sonar, 4 compiler, 1 NuGet, 1 unclassified; 39 of the Sonar warnings are in `iTerminal.DevelopmentStudio`. The new projects add duplicate-using and dispose-pattern warnings (QA-39).
+- Build warnings: 64 unique (Q4: 54), 58 of them Sonar, 4 compiler, 1 NuGet, 1 unclassified; 39 of the Sonar warnings are in `iTerminal.Application.DevelopmentStudio`. The new projects add duplicate-using and dispose-pattern warnings (QA-39).
 - Largest coverage gap: unchanged from Q4 (the studio has no end-to-end scenario, QA-32); not re-measured.
 - Most serious defect: the tests that gate the Development studio are red on Windows and `main` has been red for more than 2 hours.
 
@@ -738,32 +738,32 @@ Failure patterns since Q4's head (runs 46242227757 to 46251396878; all in the Wi
 
 | Pattern | Failed runs | First run | Last run | Class |
 | --- | --- | --- | --- | --- |
-| `LspClient` tests of `iTerminal.DevelopmentStudio.Test` (`AnOpenFileGetsTheDiagnosticsTheServerReportsForIt`, `ASavedFileReachesTheServerWithItsNewTextAndItsDiagnosticsFollow`, `TheFileThatStartsTheServerIsSentAfterInitializeAndOnlyOnce`, `ASaveOfAFileTheServerDoesNotHoldOpenIsNotSent`): "Timed out waiting for the diagnostic to arrive" after 21 to 30 s | 3 | 46242227757 (#901, 08:21) | 46244886538 (#904, 08:55) | Timeout in a test, QA-36 |
+| `LspClient` tests of `iTerminal.Application.DevelopmentStudio.Test` (`AnOpenFileGetsTheDiagnosticsTheServerReportsForIt`, `ASavedFileReachesTheServerWithItsNewTextAndItsDiagnosticsFollow`, `TheFileThatStartsTheServerIsSentAfterInitializeAndOnlyOnce`, `ASaveOfAFileTheServerDoesNotHoldOpenIsNotSent`): "Timed out waiting for the diagnostic to arrive" after 21 to 30 s | 3 | 46242227757 (#901, 08:21) | 46244886538 (#904, 08:55) | Timeout in a test, QA-36 |
 | `DapClientTest.AStoppedEventReachesTheCallback` and `AReverseRequestIsRefusedSoTheAdapterIsNotLeftWaiting`: `System.TimeoutException` at `DapClientTest.cs:93` and `:111`, 28 to 30 s | 5 | 46245094743 (#905, 08:58) | 46251396878 (#912, 10:15) | Timeout in a test, QA-36 |
 | `UpdateCommandLineTest.WithRedirectedOutputTheDownloadIsReportedALineATenth`: "Redirected output has no line to redraw." | 6 | 46244886538 (#904, 08:55) | 46251396878 (#912, 10:15) | Test failure, QA-37 |
 | `TabCompletesAFolderTypedInTheMoveDialog`: "Timed out waiting for Tab to replace the text with the folder." (Linux job 141289722318, end-to-end 1 failed of 487) | 1 | 46244886538 (#904) | 46244886538 | Flaky, QA-38 |
 
 A run can hold more than one pattern (46244886538 holds three, 46245094743 and the four after it hold two). Job IDs read: 141281845272, 141285926029, 141289722318, 141289722531, 141293855609, 141298219520, 141302104587, 141306063308, 141310519238. The five cancelled runs (46242840419, 46245081771, 46250679392, 46251018599, 46251814666) have no verdict; the workflow cancels only pull-request runs in the same group (`.github/workflows/build.yml:12-14`), so these were probably queued runs replaced by a newer push to `main` (unverified).
 
-Coverage: not measured in this run. Reason: the Q4 numbers are from 6 hours earlier and the collector run of ten projects was not needed for the question this run was asked; the Q4 table is the latest measurement. New test projects since then (`iTerminal.DevelopmentStudio.Workloads.Test`, `.DotNet.Test`, `.Python.Test`, `.Java.Test`, `.WorkloadTestBase`) have no number. `iTerminal.Core.Test` now reports 6,169 tests with 68 skipped (Q4: 6,112 passed, 51 skipped); `iTerminal.DevelopmentStudio.Test` 187 to 260 per run as tests move between projects.
+Coverage: not measured in this run. Reason: the Q4 numbers are from 6 hours earlier and the collector run of ten projects was not needed for the question this run was asked; the Q4 table is the latest measurement. New test projects since then (`iTerminal.Application.DevelopmentStudio.Workloads.Test`, `.DotNet.Test`, `.Python.Test`, `.Java.Test`, `.WorkloadTestBase`) have no number. `iTerminal.Core.Test` now reports 6,169 tests with 68 skipped (Q4: 6,112 passed, 51 skipped); `iTerminal.Application.DevelopmentStudio.Test` 187 to 260 per run as tests move between projects.
 
 Build warnings, Release, `--no-incremental`, unique lines (the only error is the known WiX `MSB4057`; `MSB3026` copy retries are excluded, see below):
 
 | Project | Unique warnings | Sonar (`S####`) | Compiler (`CS####`) | Other |
 | --- | --- | --- | --- | --- |
-| `iTerminal.DevelopmentStudio` | 39 | 39 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio` | 39 | 39 | 0 | 0 |
 | `iTerminal.Core` | 8 | 8 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.Workloads` | 3 | 3 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.Workloads.DotNet` | 3 | 3 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.Workloads.Python` | 3 | 3 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.WorkloadTestBase` | 2 | 2 | 0 | 0 |
-| `iTerminal.DevelopmentStudio.Test` | 3 | 0 | 3 | 0 |
-| `iTerminal.DevelopmentStudio.Workloads.Java.Test` | 1 | 0 | 1 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads` | 3 | 3 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.DotNet` | 3 | 3 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Python` | 3 | 3 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio.WorkloadTestBase` | 2 | 2 | 0 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Test` | 3 | 0 | 3 | 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Java.Test` | 1 | 0 | 1 | 0 |
 | Installer (`NU1503`) | 1 | 0 | 0 | 1 |
 | `iTerminal.Specifications.Test` (a long generated-file property line, not a warning code) | 1 | 0 | 0 | 1 |
 | Total | 64 | 58 | 4 | 2 |
 
-The 54 `MSB3026` lines ("Could not copy ... Beginning retry") are file locks from another process building in the same tree during this run; they are not warnings of the code and are not counted. Q4 had 54 unique warnings, 52 Sonar; the new total is 10 higher, mostly the new workload projects. Test projects have no `S####` warning, except `iTerminal.DevelopmentStudio.WorkloadTestBase` (`S3881`, 2 warnings), a test-support project that references the analyzer (the support project is not a `*.Test` project; it is not a defect of the rule that test projects have none).
+The 54 `MSB3026` lines ("Could not copy ... Beginning retry") are file locks from another process building in the same tree during this run; they are not warnings of the code and are not counted. Q4 had 54 unique warnings, 52 Sonar; the new total is 10 higher, mostly the new workload projects. Test projects have no `S####` warning, except `iTerminal.Application.DevelopmentStudio.WorkloadTestBase` (`S3881`, 2 warnings), a test-support project that references the analyzer (the support project is not a `*.Test` project; it is not a defect of the rule that test projects have none).
 
 Top warning codes:
 
@@ -773,7 +773,7 @@ Top warning codes:
 | `S3358` | Sonar | 8 | Low (nested ternary) |
 | `S3267` | Sonar | 5 | Low (Q4: 2) |
 | `S3604` | Sonar | 4 | Low |
-| `S4487`, `S2325`, `S3878` | Sonar | 3 each | `S4487` unread fields: `LspClient.cs:27` (now in `iTerminal.DevelopmentStudio.Workloads/Services/Lsp/`), `SdkManagerDialog.cs:54`, `DevelopmentStudioDialog.AutoBuild.cs:40` |
+| `S4487`, `S2325`, `S3878` | Sonar | 3 each | `S4487` unread fields: `LspClient.cs:27` (now in `iTerminal.Application.DevelopmentStudio.Workloads/Services/Lsp/`), `SdkManagerDialog.cs:54`, `DevelopmentStudioDialog.AutoBuild.cs:40` |
 | `S2930` | Sonar | 2 | Medium (`NuGetManagerDialog.cs:105`, `SdkManagerDialog.cs:59`; QA-33) |
 | `CS0105` | compiler | 3 | Low, new (duplicate `using`: `NuGetManagerDialogTest.cs:3`, `FakeNuGetServices.cs:4`, `JavaToolchainTest.cs:3`) |
 | `S6966`, `S3881`, `S9422`, `S3871`, `S3220`, `S2365` | Sonar | 1 each (`S2365` 2) | `S6966` at `DevelopmentStudioDialog.cs:563` ("Await CancelAsync") and `S3881` at `WorkloadTestBase.cs:7` are new |
@@ -797,7 +797,7 @@ Localization: the six `AppStrings*.resx` files hold 4,251 entries each (Q4: 4,23
 2. **QA-36 The Development studio's `LspClient` and `DapClient` tests time out on Windows, and the serial-run change did not fix it**
    - **Severity**: High
    - **Category**: flaky-test
-   - **Area**: `iTerminal.DevelopmentStudio.Test/Services/Dap`, `.../Lsp`
+   - **Area**: `iTerminal.Application.DevelopmentStudio.Test/Services/Dap`, `.../Lsp`
    - **Evidence**: see the pattern table: language-server tests fail in runs 46242227757, 46243352771, 46244886538 ("Timed out waiting for the diagnostic to arrive", 21 to 30 s); after #905 ("run the C# language server tests one at a time") the `DapClientTest` pair fails in 46245094743, 46247537930, 46248355171, 46249750726 and 46251396878 with `System.TimeoutException` at `DapClientTest.cs:93` and `:111` (`received.Task.WaitAsync(20 s)` and `Task.Run(adapter.ReadRequest).WaitAsync(20 s)`). The first red run is the one for #901 ("run in parallel"); the Linux job passes the same tests in all of these runs. The tests use anonymous pipes (`DapClientTest.cs:7-10`) and the client reads with `ReadAsync` from them (`DapClient.cs:173`, `:188`). **unverified** as to cause: the link to the parallel run (#901) and to blocking anonymous-pipe reads on Windows thread-pool threads is a reading of the timeline, not reproduced (no Windows host).
    - **Impact**: the Windows job is red on every run; developers cannot see the result of the other tests, and 8 distinct tests are dropped from the signal.
    - **Suggested fix**: revert the parallelism of #901 for the studio test project (`[DoNotParallelize]` on the pipe tests) and see whether the failures stop; if they do, replace the anonymous pipes with in-memory duplex streams.
@@ -824,7 +824,7 @@ Localization: the six `AppStrings*.resx` files hold 4,251 entries each (Q4: 4,23
 5. **QA-39 New warnings from the workload split: duplicate usings, an unread field, `CancelAsync`, a dispose pattern**
    - **Severity**: Low
    - **Category**: defect
-   - **Area**: `iTerminal.DevelopmentStudio*`
+   - **Area**: `iTerminal.Application.DevelopmentStudio*`
    - **Evidence**: warning table above: `CS0105` x3, `S6966` at `DevelopmentStudioDialog.cs:563`, `S3881` at `WorkloadTestBase.cs:7`, `CS8602` at `DevelopmentWorkloadsTest.cs:141`; total 64 against 54 in Q4.
    - **Impact**: small; the zero-warning state of the other projects is lost for the studio.
    - **Suggested fix**: remove the duplicate usings, `await CancelAsync()` at line 563, implement `Dispose(bool)` in `WorkloadTestBase`, guard the null in the test.

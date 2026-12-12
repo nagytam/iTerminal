@@ -196,12 +196,12 @@ Scope: all research overviews (console, security, AI, architecture, design revie
 
 ## Round 2: 2026-11-29 everything
 
-Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architecture seventh pass, dev survey 5) and the source. Branch searched: `docs/review-agents-refresh`, commit `eb72e733`. "Not found" lists case-insensitive greps of `*.cs`, `*.csproj` and `*.props` over `iConsole/`, `iTerminal.Application.Formats/`, `iTerminal.Core/` and `iTerminal.DevelopmentStudio*/` that returned no file. Round 1 proposals are unchanged; none was found built.
+Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architecture seventh pass, dev survey 5) and the source. Branch searched: `docs/review-agents-refresh`, commit `eb72e733`. "Not found" lists case-insensitive greps of `*.cs`, `*.csproj` and `*.props` over `iConsole/`, `iTerminal.Application.Formats/`, `iTerminal.Core/` and `iTerminal.Application.DevelopmentStudio*/` that returned no file. Round 1 proposals are unchanged; none was found built.
 
 ### P16. Run to cursor in the debugger  (New)
 
 - **Why**: a user who wants to reach one line has to set a breakpoint and remove it by hand.
-- **Evidence**: dev items 70 and 71 (VS Ctrl+F10, PyCharm Alt+F9); `iTerminal.DevelopmentStudio/` `BreakpointStore` and `DebugSession.SetBreakpointsAsync` (found).
+- **Evidence**: dev items 70 and 71 (VS Ctrl+F10, PyCharm Alt+F9); `iTerminal.Application.DevelopmentStudio/` `BreakpointStore` and `DebugSession.SetBreakpointsAsync` (found).
 - **Where**: `DebugSession`, `BreakpointStore`, the studio's debug key handling and a menu entry.
 - **Slice**: one extra breakpoint line that is removed when hit or when the session ends. The force variant (item 71) is left out.
 - **Risks**: a hot key (function key or Ctrl chord, no Alt+letter); six `.resx` strings; stale-result check on the stop event.
@@ -211,7 +211,7 @@ Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architectur
 ### P17. Python debugging stays in project code by default  (Revision)
 
 - **Why**: F11 on a library call enters library code in the Python debugger, where VS and PyCharm stay in the user's code.
-- **Evidence**: dev item 76; `iTerminal.DevelopmentStudio.Workloads.Python/PythonWorkload.cs:88` (`["justMyCode"] = false`).
+- **Evidence**: dev item 76; `iTerminal.Application.DevelopmentStudio.Workloads.Python/PythonWorkload.cs:88` (`["justMyCode"] = false`).
 - **Where**: `PythonWorkload` debug plan and a studio setting.
 - **Slice**: default `justMyCode` to true, with a setting to turn it off. .NET step filters (item 74) are left out.
 - **Risks**: the choice may be deliberate (item 76 says so); unverified at run time.
@@ -267,8 +267,8 @@ Scope: the research overviews refreshed on 2026-11-29 (AI survey 11, architectur
 ### P23. Two dialog types out of the shared workload layer, and the Rust doc lists  (Revision)
 
 - **Why**: `StudioPanelLayout` and `StudioSettings` make every workload compile against `iConsole.Controls`, and three pages omit Rust.
-- **Evidence**: architecture findings 76 and 77; `iTerminal.DevelopmentStudio.Workloads/Model/StudioPanelLayout.cs`, `.../Services/StudioSettings.cs` (found).
-- **Where**: move both into `iTerminal.DevelopmentStudio` keeping their namespaces; `CLAUDE.md`, `dialogs.md`, `testing.md` list `.Rust` and the workload test projects.
+- **Evidence**: architecture findings 76 and 77; `iTerminal.Application.DevelopmentStudio.Workloads/Model/StudioPanelLayout.cs`, `.../Services/StudioSettings.cs` (found).
+- **Where**: move both into `iTerminal.Application.DevelopmentStudio` keeping their namespaces; `CLAUDE.md`, `dialogs.md`, `testing.md` list `.Rust` and the workload test projects.
 - **Slice**: the move and the text. The namespace rename (step 2) is left out.
 - **Risks**: `InstantiateAllTypesTest` loads assemblies by name; the documentation files named are outside the planner's remit, so the pull request edits them.
 - **Size**: S.

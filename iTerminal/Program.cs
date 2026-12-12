@@ -11,7 +11,7 @@ using iConsole.Desktops;
 using iConsole.Inputs.Posix.Extensions;
 using iConsole.Inputs.Windows.Extensions;
 using iTerminal.Presentation.Widgets.Application;
-using iTerminal.DevelopmentStudio.Application;
+using iTerminal.Application.DevelopmentStudio.Application;
 using Microsoft.Extensions.DependencyInjection;
 
 // A copy restarted with elevated rights is started while the one it replaces is still shutting down.

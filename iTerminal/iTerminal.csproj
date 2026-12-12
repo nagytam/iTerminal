@@ -21,7 +21,7 @@
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
     <ProjectReference Include="..\iTerminal.Composition\iTerminal.Composition.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
-    <ProjectReference Include="..\iTerminal.DevelopmentStudio\iTerminal.DevelopmentStudio.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio\iTerminal.Application.DevelopmentStudio.csproj" />
   </ItemGroup>
 
   <!-- Build/ holds the notice generator (compiled by RoslynCodeTaskFactory, not into the app) and the licence texts. -->

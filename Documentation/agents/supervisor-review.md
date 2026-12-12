@@ -26,7 +26,7 @@ Window: `eb72e733` (tip of the previous review) to `4af5bc13`, 47 commits, plus 
 
 | Theme | Result |
 | --- | --- |
-| Commits by area (`git log --name-only --format= eb72e733..HEAD`, first path segment) | `iTerminal.Core` 168 file touches, `iConsole` 98, `iTerminal.Core.Test` 51, `iConsole.Test` 46, `Documentation` 46, `iTerminal.DevelopmentStudio` 41 (+26 test, 16 Copilot, 9 Workloads), `iTerminal.Test` 6, `.github` 0 |
+| Commits by area (`git log --name-only --format= eb72e733..HEAD`, first path segment) | `iTerminal.Core` 168 file touches, `iConsole` 98, `iTerminal.Core.Test` 51, `iConsole.Test` 46, `Documentation` 46, `iTerminal.Application.DevelopmentStudio` 41 (+26 test, 16 Copilot, 9 Workloads), `iTerminal.Test` 6, `.github` 0 |
 | Themes (`git log --oneline`) | Development studio (Copilot chat, restore step, test tree, hot key bar): about 18 commits (counted by subject prefix, approximate); embedded terminal pane on Linux pty and Windows ConPTY: 7; iConsole event unification (`ValueChanged`, `Submitted`, `Closing`): 5; syntax highlighting, music player, panel sort, text editor: 5 |
 | Repeated hand work | none uncovered at three occurrences |
 | Fixes after features | 4 pipeline-driven fixes: #916 (redirected update output test), #936 (wall-clock limits in two Core tests), #939 (two CI-load flakes), #953 (skip Windows pseudo-terminal output tests) |
@@ -47,7 +47,7 @@ Window: `eb72e733` (tip of the previous review) to `4af5bc13`, 47 commits, plus 
 | --- | --- |
 | Agent models | unchanged: `opus` architect; `sonnet` fixer, integrator, planner, profiler, promoter, qa, researcher-design, researcher-dev-features, supervisor; `haiku` three researchers and janitor |
 | Data model | `git log -p eb72e733..HEAD -- iTerminal.Core/Data` shows one change: two `const string` names added to `MusicLibraryEntry` (`UnknownArtist`, `UnknownAlbum`); no entity, column or index changed, so no hash change is expected |
-| Other | new projects in the window: `iTerminal.DevelopmentStudio.Copilot` and its test project (#923); `iTerminal.slnx` changed once; `fixer.md` and `qa.md` still embed no names for them but `fixer.md` lines 21 and 22 list the test projects (S7) |
+| Other | new projects in the window: `iTerminal.Application.DevelopmentStudio.Copilot` and its test project (#923); `iTerminal.slnx` changed once; `fixer.md` and `qa.md` still embed no names for them but `fixer.md` lines 21 and 22 list the test projects (S7) |
 
 ### Agent audit
 
