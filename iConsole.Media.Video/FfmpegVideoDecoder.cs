@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
-using iConsole.Media.Audio.Decoders;
+using iTerminal.Application.Media.Audio.Decoders;
 
 namespace iConsole.Media.Video;
 

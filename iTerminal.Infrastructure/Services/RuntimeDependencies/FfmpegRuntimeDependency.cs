@@ -1,7 +1,7 @@
 using iConsole.Localization;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
-using iConsole.Media.Audio.Decoders;
+using iTerminal.Application.Media.Audio.Decoders;
 using iTerminal.Application.Services.PackageManager;
 using iConsole.Media.Video;
 using iTerminal.Application.Services.RuntimeDependencies;

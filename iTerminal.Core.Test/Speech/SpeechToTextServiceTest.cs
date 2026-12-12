@@ -1,7 +1,7 @@
 using iTerminal.Application.Speech;
 using iTerminal.Infrastructure.Speech;
 using iConsole.Services;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using Moq;
 
 namespace iTerminal.Core.Test.Speech;

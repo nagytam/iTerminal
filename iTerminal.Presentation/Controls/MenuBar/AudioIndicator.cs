@@ -6,7 +6,7 @@ using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Tasks;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Music;
 using iTerminal.Domain.Data;

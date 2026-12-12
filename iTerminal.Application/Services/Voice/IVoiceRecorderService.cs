@@ -1,5 +1,5 @@
 using iConsole.Localization;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using iTerminal.Application.Services.Evidence;
 using System.Globalization;
 
@@ -16,7 +16,7 @@ public interface IVoiceRecorderService : IDisposable
     bool IsModelInstalled { get; }
 
     /// <summary>Opens the microphone and starts recording. Blocks briefly.</summary>
-    /// <exception cref="iConsole.Media.Speech.SpeechException">There is no microphone, recorder or permission.</exception>
+    /// <exception cref="iTerminal.Application.Media.Speech.SpeechException">There is no microphone, recorder or permission.</exception>
     void Start();
 
     /// <summary>

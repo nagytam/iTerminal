@@ -1,6 +1,6 @@
 using iConsole.Localization;
-using iConsole.Media.Audio;
-using iConsole.Media.Audio.Decoders;
+using iTerminal.Application.Media.Audio;
+using iTerminal.Application.Media.Audio.Decoders;
 using iTerminal.Domain.Data.Music;
 using iTerminal.Application.Services.Music;
 

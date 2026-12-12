@@ -246,8 +246,8 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddSingleton<iTerminal.Application.Services.Timestamps.ITimestampAuthority, SandboxServices.TimestampAuthority>();
                 services.AddSingleton<iTerminal.Application.Services.NetworkTime.INetworkTimeService, SandboxServices.NetworkTime>();
                 // Voice input records from no microphone and recognises with no model: the real service runs on stand-ins.
-                services.AddSingleton<iConsole.Media.Speech.ISpeechRecognizer, SandboxServices.SpeechRecognizer>();
-                services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory, SandboxServices.Microphone>();
+                services.AddSingleton<iTerminal.Application.Media.Speech.ISpeechRecognizer, SandboxServices.SpeechRecognizer>();
+                services.AddSingleton<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory, SandboxServices.Microphone>();
                 // Neither the translation API nor the local model is asked: both providers give way to one that answers at once.
                 Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
                     .RemoveAll<Widgets.Services.Translation.ITranslationProvider>(services);

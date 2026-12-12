@@ -21,7 +21,7 @@ The framework libraries sit beneath all of them and know nothing about iTerminal
 
 - `iConsole`: the terminal UI framework (controls, commands, jobs, rendering, key routing, services).
 - `iTerminal.Application.Formats`: file-format models, readers and renderers, with their third-party packages (SkiaSharp, PdfPig, OpenXml, …). It is named for the application layer but references only `iConsole`. `iConsole.Media.Video` also references it, which inverts the rule that `iConsole` never depends on iTerminal; the reference is there for the format packages only.
-- `iConsole.Media.Audio`, `iConsole.Media.Speech`, `iConsole.Media.Video`: decoders, recorders and output sinks.
+- `iTerminal.Application.Media.Audio`, `iTerminal.Application.Media.Speech`, `iConsole.Media.Video`: decoders, recorders and output sinks.
 - `iConsole.Inputs.Posix`, `iConsole.Inputs.Windows`: the platform keyboard and mouse input, selected at start-up.
 
 ## Projects

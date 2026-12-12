@@ -9,7 +9,7 @@ Scope `all`, chosen because the request named none. Branch `add-sonar-analyzer-q
 ### Summary
 
 - Pipeline: of the last 50 "Build and test" runs on `main`, 15 passed, 19 failed and 16 were cancelled (a failure rate of 38% of all runs, 56% of completed runs). The longest red streak is 12 failed runs with no success in between. The 3 newest completed runs are red. "Release builds" has no run on `main` (it runs on closed pull requests; its last 50 runs all passed).
-- Largest coverage gap: 153 of 908 `iTerminal.Core` source files have no test that mentions their type (11 987 lines), and `iConsole.Media.Audio` is covered at 31.2% lines. 605 of 627 BDD scenarios in `iTerminal.Specifications.Test` are skipped as `@ignore` stubs.
+- Largest coverage gap: 153 of 908 `iTerminal.Core` source files have no test that mentions their type (11 987 lines), and `iTerminal.Application.Media.Audio` is covered at 31.2% lines. 605 of 627 BDD scenarios in `iTerminal.Specifications.Test` are skipped as `@ignore` stubs.
 - Most serious open defect at the time: directory completion failed intermittently in the end-to-end suite. Removed from this document with the fix in #827. A 12-run red streak on one Windows test showed that failing tests were merged repeatedly (the test is fixed; the process point is now written down in `Documentation/architecture/testing.md`).
 
 ### Measurements
@@ -47,8 +47,8 @@ Coverage per project, line and branch rates of the assembly under test, from the
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.5% | 68.7% | 6346 / 54 (2 tests failed under the collector, 0 in a rerun without it; the names were not captured) |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.3% | 164 / 0 |
 | `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.5% | 76.7% | 113 / 1 |
-| `iConsole.Media.Speech.Test` | `iConsole.Media.Speech` | 48.7% | 37.1% | 26 / 1 |
-| `iConsole.Media.Audio.Test` | `iConsole.Media.Audio` | 31.2% | 27.0% | 38 / 0 |
+| `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.7% | 37.1% | 26 / 1 |
+| `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 31.2% | 27.0% | 38 / 0 |
 | `iTerminal.Test` (end-to-end) | all | not measured | not measured | CI: 481 to 483 passed, 1 to 2 skipped of 484 |
 | `iTerminal.Specifications.Test` | all | not measured | not measured | CI: 22 passed, 605 skipped of 627 |
 
@@ -60,15 +60,15 @@ Untested source types (no test file with the type's name, and no mention of the 
 | `iTerminal.Application.Formats` | 66 | 23 | 4 199 | Executables 6, Services 5, IWork 3, Fonts 3 |
 | `iTerminal.Core` | 908 | 153 | 11 987 | Commands 67, Services 42, Dialogs 13, Model 11, Tasks 5, Jobs 3 |
 | `iTerminal.Core.Games` | 12 | 1 | 683 | `ChessEngine.cs` |
-| `iConsole.Media.Audio` | 13 | 9 | 1 521 | Sinks 4 (`WinMmAudioSink`, `PulseAudioSink`, `AplayAudioSink`, `AudioOutputBackends`) |
-| `iConsole.Media.Speech` | 11 | 3 | 37 | interfaces only |
+| `iTerminal.Application.Media.Audio` | 13 | 9 | 1 521 | Sinks 4 (`WinMmAudioSink`, `PulseAudioSink`, `AplayAudioSink`, `AudioOutputBackends`) |
+| `iTerminal.Application.Media.Speech` | 11 | 3 | 37 | interfaces only |
 | `iConsole.Media.Video` | 18 | 3 | 95 | small types |
 | `iConsole.Inputs.Posix` | 3 | 1 | 49 | `Interop/LinuxStdin.cs` |
 | `iConsole.Inputs.Windows` | 12 | 3 | 740 | `Data/VKey.cs` (730 lines of constants) |
 
 The biggest `iTerminal.Core` files with no test that names them: `Services/Scanning/Twain/TwainScannerBackend.cs` 660 lines, `Commands/Evidence/EvidenceCommands.cs` 558, `Services/Cloud/GoogleDriveFileSystemService.cs` 531, `AI/AiPanelTools.ArchivesAndFolders.cs` 520, `Services/Recycle/RecycleBinStores.cs` 452, `Services/Cloud/OneDriveFileSystemService.cs` 447, `Tasks/ContentModelFolderTransferTask.cs` 242, `Tasks/FolderCopyPipeline.cs` 191, `Jobs/CalendarIdentityJob.cs` 41, `Jobs/ToDoReminderJob.cs` 40.
 
-Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reasons are a live Swissquote page and Playwright, a running Ollama, an SSH server, and a 360 MB Playwright download); `Thread.Sleep` in tests 28 (12 in `iConsole.Test`, 12 in `iTerminal.Core.Test`, 2 in `iTerminal.Test`, 2 in `iConsole.Media.Speech.Test`); `Task.Delay` of 1 s or more 13; `Assert.Inconclusive` 120 (101 in `iTerminal.Core.Test`, 8 in `iTerminal.Test`), which CI reports as skipped. Localization: 3 860 keys in each of the six `AppStrings*.resx` files and 727 in each of the six `Strings*.resx`, all sorted, no missing key, no duplicate.
+Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reasons are a live Swissquote page and Playwright, a running Ollama, an SSH server, and a 360 MB Playwright download); `Thread.Sleep` in tests 28 (12 in `iConsole.Test`, 12 in `iTerminal.Core.Test`, 2 in `iTerminal.Test`, 2 in `iTerminal.Application.Media.Speech.Test`); `Task.Delay` of 1 s or more 13; `Assert.Inconclusive` 120 (101 in `iTerminal.Core.Test`, 8 in `iTerminal.Test`), which CI reports as skipped. Localization: 3 860 keys in each of the six `AppStrings*.resx` files and 727 in each of the six `Strings*.resx`, all sorted, no missing key, no duplicate.
 
 ### Quality issues
 
@@ -93,10 +93,10 @@ Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reas
    - **Suggested fix**: profile the Windows suite (the `profiler` agent) before raising any timeout.
    - **Test that would catch it**: none; these tests are the detectors.
 
-3. **QA-9 `iConsole.Media.Audio` is 31.2% covered and its sinks have no tests**
+3. **QA-9 `iTerminal.Application.Media.Audio` is 31.2% covered and its sinks have no tests**
    - **Severity**: Medium
    - **Category**: test-gap
-   - **Area**: `iConsole.Media.Audio/Sinks`
+   - **Area**: `iTerminal.Application.Media.Audio/Sinks`
    - **Evidence**: coverage 31.2% lines, 27.0% branches; `WinMmAudioSink.cs` (497 lines), `PulseAudioSink.cs` (397), `AplayAudioSink.cs` (303), `Decoders/Mp3AudioDecoder.cs` (127) have no test naming them; on the Windows runner 17 to 19 of the 38 to 40 tests in this project are skipped (run 44943515522: 21 passed, 19 skipped). Commit `25ba25f5` ("Probe audio devices on a background task") changed `AplayAudioSink.cs` and `PulseAudioSink.cs` (`gh api` file list), the two sinks with no test.
    - **Impact**: audio playback regressions are found by users.
    - **Suggested fix**: add sink tests against a fake process runner (the `AplayAudioOutputBackendTest` already does this for the backend) and un-skip the tests that need only a decoder.
@@ -190,7 +190,7 @@ Scope `warnings`. Branch `docs/qa-warnings`, from commit `fd0c0d13` on `main`. T
 ### Summary
 
 - The Release build has 1,838 unique warnings. 1,824 (99.3%) come from SonarAnalyzer (`S####`), 5 from the compiler (`CS`), 7 from the .NET and MSTest analyzers (`CA`, `MSTEST`), and 2 have no rule code.
-- The 1,827 warnings in the non-test projects are almost all Sonar. The 9 in the test projects are `iTerminal.Core.Test` (8) and `iConsole.Media.Audio.Test` (1); none of them is from Sonar.
+- The 1,827 warnings in the non-test projects are almost all Sonar. The 9 in the test projects are `iTerminal.Core.Test` (8) and `iTerminal.Application.Media.Audio.Test` (1); none of them is from Sonar.
 - Most warnings are style rules: `S3358` (nested ternary), `S108` (empty block), `S8949` (cancellation token not passed on), `S927` (parameter name differs from base) and `S1905` (redundant cast). These five codes make up 904 of the 1,824 Sonar warnings.
 - The warnings that read as defects are the swallowed-exception rule `S2486` (68) and the compiler warning `CS8604` (1). The disposal rule `S2930` (34) and `CS0108` (1) have since been fixed. They are listed as issues below.
 - No `CS8602` (possible null dereference) warning is in the build. The `S2245` (random number) and `S2068` (`password`) hits were read as false positives: the random numbers are in game code, and the `password` hits are property names.
@@ -205,14 +205,14 @@ Build warnings by project, unique warnings per project, with the split by analyz
 | `iConsole` | 579 | 579 | 0 | 0 | 0 |
 | `iTerminal.Application.Formats` | 67 | 66 | 1 | 0 | 0 |
 | `iTerminal.Core.Games` | 45 | 45 | 0 | 0 | 0 |
-| `iConsole.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
 | `iConsole.Media.Video` | 16 | 16 | 0 | 0 | 0 |
 | `iConsole.Inputs.Windows` | 15 | 15 | 0 | 0 | 0 |
 | `iConsole.Inputs.Posix` | 9 | 9 | 0 | 0 | 0 |
-| `iConsole.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
 | `iTerminal` | 1 | 1 | 0 | 0 | 0 |
 | `iTerminal.Core.Test` | 8 | 0 | 2 | 6 | 0 |
-| `iConsole.Media.Audio.Test` | 1 | 0 | 0 | 1 | 0 |
+| `iTerminal.Application.Media.Audio.Test` | 1 | 0 | 0 | 1 | 0 |
 | Solution and `iTerminal.Specifications.Test` | 2 | 0 | 0 | 0 | 2 |
 | Total | 1,838 | 1,824 | 5 | 7 | 2 |
 
@@ -302,7 +302,7 @@ Scope `all`, chosen because the request named none. Branch `docs/qa-all-q3`, cut
 ### Summary
 
 - Pipeline: of the last 50 "Build and test" runs on `main`, 16 passed, 22 failed and 12 were cancelled (failure rate 57.9% of the 38 completed runs, 44% of all). The longest red streak is 12 runs. The 8 runs since Q1 have 3 failures; the head of `main` (`b9b81269`, run 44983162486) is green. Median duration of successful runs rose from 15.8 min (older 8) to 20.7 min (newest 8).
-- Largest coverage gap: `iTerminal.Core` is at 82.4% lines and 68.6% branches, but `EvidenceCommands.cs` is at 11% (276 lines) and `TwainScannerBackend.cs` at 0% (235 lines); `iConsole.Media.Audio` is at 36.1% lines. The Q1 name-pairing count of untested `iTerminal.Core` files grew from 153 to 173, but coverage shows the pairing overstates the gap (see the status of QA-8).
+- Largest coverage gap: `iTerminal.Core` is at 82.4% lines and 68.6% branches, but `EvidenceCommands.cs` is at 11% (276 lines) and `TwainScannerBackend.cs` at 0% (235 lines); `iTerminal.Application.Media.Audio` is at 36.1% lines. The Q1 name-pairing count of untested `iTerminal.Core` files grew from 153 to 173, but coverage shows the pairing overstates the gap (see the status of QA-8).
 - Build warnings: 1,805 unique (Q2: 1,838), 1,793 of them Sonar. The 34 `S2930` and the `CS0108` of Q2 are gone.
 - Most serious defect found: the new voice recorder shares Ctrl+Shift+X with the password manager (QA-18). A recorder that dies while recording is lost without a message (QA-19) is fixed in #827 and no longer listed.
 
@@ -341,8 +341,8 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.4% | 68.6% | 6374 / 54, 1 failed under the collector (fixed in #827) | 82.5% |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.3% | 164 / 0 | 89.7% |
 | `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.5% | 76.7% | 113 / 1 | 89.5% |
-| `iConsole.Media.Speech.Test` | `iConsole.Media.Speech` | 48.7% | 37.1% | 26 / 1 | 48.7% |
-| `iConsole.Media.Audio.Test` | `iConsole.Media.Audio` | 36.1% | 32.5% | 40 / 0 | 31.2% |
+| `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.7% | 37.1% | 26 / 1 | 48.7% |
+| `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 36.1% | 32.5% | 40 / 0 | 31.2% |
 | `iTerminal.Test` (end-to-end) | all | not measured | not measured | CI run 44983162486 (head of `main`): green | not measured |
 | `iTerminal.Specifications.Test` | all | not measured | not measured | not re-read | not measured |
 
@@ -356,13 +356,13 @@ Untested source types by name pairing (no `<Name>Test.cs` and no mention of the 
 | `iTerminal.Application.Formats` | 66 | 24 | 4,210 | Executables 6, Services 5, IWork 3, Fonts 3 |
 | `iTerminal.Core` | 912 | 173 | 13,764 | Commands 73, Services 52, Dialogs 13, Model 12, Tasks 5 |
 | `iTerminal.Core.Games` | 12 | 1 | 683 | `ChessEngine.cs` |
-| `iConsole.Media.Audio` | 13 | 8 | 1,532 | Sinks 4 (`WinMmAudioSink` 497 lines, `PulseAudioSink` 403, `AplayAudioSink` 311) |
-| `iConsole.Media.Speech` | 11 | 2 | 34 | interfaces |
+| `iTerminal.Application.Media.Audio` | 13 | 8 | 1,532 | Sinks 4 (`WinMmAudioSink` 497 lines, `PulseAudioSink` 403, `AplayAudioSink` 311) |
+| `iTerminal.Application.Media.Speech` | 11 | 2 | 34 | interfaces |
 | `iConsole.Media.Video` | 18 | 2 | 92 | small types |
 | `iConsole.Inputs.Posix` | 3 | 2 | 76 | `LinuxStdin.cs` |
 | `iConsole.Inputs.Windows` | 12 | 2 | 736 | `VKey.cs` (730 lines of constants) |
 
-Test quality counts (grep): `[Ignore]` 6, all in `iTerminal.Core.Test`, each with a reason (live Swissquote page, Ollama, SSH server, a 360 MB Playwright download); `Thread.Sleep` 30 (12 in `iConsole.Test`, 14 in `iTerminal.Core.Test`, 2 in `iTerminal.Test`, 2 in `iConsole.Media.Speech.Test`); `Assert.Inconclusive` 119 (101 in `iTerminal.Core.Test`). Skips are by platform: on the Windows runner 19 of 40 `iConsole.Media.Audio.Test` tests are skipped (job 137083178496).
+Test quality counts (grep): `[Ignore]` 6, all in `iTerminal.Core.Test`, each with a reason (live Swissquote page, Ollama, SSH server, a 360 MB Playwright download); `Thread.Sleep` 30 (12 in `iConsole.Test`, 14 in `iTerminal.Core.Test`, 2 in `iTerminal.Test`, 2 in `iTerminal.Application.Media.Speech.Test`); `Assert.Inconclusive` 119 (101 in `iTerminal.Core.Test`). Skips are by platform: on the Windows runner 19 of 40 `iTerminal.Application.Media.Audio.Test` tests are skipped (job 137083178496).
 
 Build warnings, Release, `dotnet build iTerminal.slnx -c Release --no-incremental`, unique lines (the only errors are the known WiX `MSB4057`):
 
@@ -372,14 +372,14 @@ Build warnings, Release, `dotnet build iTerminal.slnx -c Release --no-incrementa
 | `iConsole` | 577 | 577 | 0 | 0 | 0 |
 | `iTerminal.Application.Formats` | 67 | 66 | 1 | 0 | 0 |
 | `iTerminal.Core.Games` | 45 | 45 | 0 | 0 | 0 |
-| `iConsole.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Audio` | 38 | 38 | 0 | 0 | 0 |
 | `iConsole.Media.Video` | 16 | 16 | 0 | 0 | 0 |
 | `iConsole.Inputs.Windows` | 15 | 15 | 0 | 0 | 0 |
 | `iConsole.Inputs.Posix` | 9 | 9 | 0 | 0 | 0 |
-| `iConsole.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Speech` | 7 | 7 | 0 | 0 | 0 |
 | `iTerminal` | 1 | 1 | 0 | 0 | 0 |
 | `iTerminal.Core.Test` | 8 | 0 | 2 | 6 | 0 |
-| `iConsole.Media.Audio.Test` | 1 | 0 | 0 | 1 | 0 |
+| `iTerminal.Application.Media.Audio.Test` | 1 | 0 | 0 | 1 | 0 |
 | Installer (`NU1503`) | 1 | 0 | 0 | 0 | 1 |
 | Total | 1,805 | 1,793 | 4 | 7 | 1 |
 
@@ -497,7 +497,7 @@ Scope `all`, chosen because the request named none. Branch `docs/qa-all-q4`, cut
 ### Summary
 
 - Pipeline: of 15 "Build and test" runs on `main`, 7 passed and 8 failed (53.3%). The longest red streak is 6 runs (run 46177474346 at 18:44 to run 46188486189 at 20:50 on 11-28, about 11.7 h until the green run 46233318674 on 11-29 06:24). Six pull requests were merged while their own "Build and test" run was red (QA-28). The head of `main` (`6e467c64`, run 46235440235) is green.
-- Largest coverage gap: the Development studio (54 source files, one 3,639-line dialog) has no end-to-end scenario and 79.7% line coverage; `DevelopmentProcessRunner.cs` (45 lines) and `LanguageServerLauncher.cs` (41) are at 0%, `NuGetPackageService.cs` (80) at 1%. `iTerminal.Core` is at 82.1% lines and 68.2% branches; `iConsole.Media.Audio` at 36.7%.
+- Largest coverage gap: the Development studio (54 source files, one 3,639-line dialog) has no end-to-end scenario and 79.7% line coverage; `DevelopmentProcessRunner.cs` (45 lines) and `LanguageServerLauncher.cs` (41) are at 0%, `NuGetPackageService.cs` (80) at 1%. `iTerminal.Core` is at 82.1% lines and 68.2% branches; `iTerminal.Application.Media.Audio` at 36.7%.
 - Build warnings: 54 unique (Q3: 1,805), 52 of them Sonar, all in `iTerminal.Core` (8) and `iTerminal.DevelopmentStudio` (44). The drop comes from the fix series #840 to #842; the count of `#pragma warning disable` rose from 7 to 178 in the same period, 176 of them with a reason.
 - Most serious defect found: a localization key was renamed in code but not in the six `.resx` files (QA-30), so the message falls back to English in every language. The second is a cancelled background build reported as failed (QA-31, unverified).
 
@@ -531,8 +531,8 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iTerminal.Security.Test` | `iTerminal.Security` | 71.0% | 65.8% | 71 / 0 | not measured |
 | `iTerminal.Core.Games.Test` | `iTerminal.Core.Games` | 89.7% | 83.2% | 164 / 0 | 89.7% |
 | `iConsole.Media.Video.Test` | `iConsole.Media.Video` | 89.0% | 77.1% | 113 / 1 | 89.5% |
-| `iConsole.Media.Speech.Test` | `iConsole.Media.Speech` | 48.9% | 37.7% | 26 / 1 | 48.7% |
-| `iConsole.Media.Audio.Test` | `iConsole.Media.Audio` | 36.7% | 32.7% | 40 / 0 | 36.1% |
+| `iTerminal.Application.Media.Speech.Test` | `iTerminal.Application.Media.Speech` | 48.9% | 37.7% | 26 / 1 | 48.7% |
+| `iTerminal.Application.Media.Audio.Test` | `iTerminal.Application.Media.Audio` | 36.7% | 32.7% | 40 / 0 | 36.1% |
 | `iConsole.Inputs.Posix.Test`, `iConsole.Inputs.Windows.Test` | n/a | not measured | not measured | the projects have no `coverlet.collector` reference | not measured |
 | `iTerminal.Test` (end-to-end) | all | not measured | not measured | CI run 46235440235 (head of `main`): green | not measured |
 
@@ -551,9 +551,9 @@ Untested source types by name pairing (no test file named after the type and no 
 | `iTerminal.DevelopmentStudio` | 53 | 17 | 1,026 | Model 5, Services 5, Dialogs 4 (`LspClient.cs` 200, `NuGetPackageService.cs` 163, `StudioPanel.cs` 117) |
 | `iTerminal.Widgets` | 67 | 13 | 315 | Commands 5, Services 5 (models and menu indicators) |
 | `iTerminal.Security` | 6 | 2 | 155 | `Signing/SignatureParser.cs` 106, `SignatureTypes.cs` 49 |
-| `iConsole.Media.Audio` | 12 | 8 | 1,535 | Sinks 4 (`WinMmAudioSink` 499, `PulseAudioSink` 398, `AplayAudioSink` 316) |
+| `iTerminal.Application.Media.Audio` | 12 | 8 | 1,535 | Sinks 4 (`WinMmAudioSink` 499, `PulseAudioSink` 398, `AplayAudioSink` 316) |
 | `iConsole.Media.Video` | 17 | 2 | 104 | `BitmapStillDecoder.cs`, `StillFrame.cs` |
-| `iConsole.Media.Speech` | 10 | 0 | 0 | none |
+| `iTerminal.Application.Media.Speech` | 10 | 0 | 0 | none |
 
 End-to-end coverage: `iTerminal.Test` holds 363 `[TestMethod]` in about 60 files. Features documented in `Documentation/architecture/*.md` with no match in `iTerminal.Test` (grep by feature name): the **Development studio** (`DevelopmentStudioDialog`, F3 on a `.sln`; the host only registers it in `TerminalApp.cs:206` and stubs the language servers in `SandboxServices.cs:25`), the **screen saver** (QA-13, 0 matches), MTP drives (0) and the TWAIN scanner (0).
 

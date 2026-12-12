@@ -401,7 +401,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` (see "Whole 
 39. **The three media projects have no registration extension; `AddiTerminal` registers their types one by one** — **Low**, kind: consistency.
     - **Where:** [FileFormatsServiceCollectionExtension.cs:39](../../iTerminal.Application.Formats/Application/FileFormatsServiceCollectionExtension.cs) (`AddFileFormats`, called from `AddiTerminal` at [iTerminalApplicationBuilderExtension.cs:64](../../iTerminal.Core/Application/iTerminalApplicationBuilderExtension.cs)). Against that: the audio sinks at `:250` to `:252` (their order is the fallback order), the video decoder factories at `:273` and `:274`, and the speech recognizer and microphone at `:699` and `:700`. All come from projects split out in #792, #796 and #797.
     - **Problem:** the projects are meant to be reusable beside `iConsole`, but another host must copy decisions that belong to them, such as the sink order. Principle: consistency with the framework (the format project solved the same problem one way, the media projects another).
-    - **Improvement:** `AddAudioOutput()` in `iConsole.Media.Audio`, `AddVideoDecoders()` in `iConsole.Media.Video` and `AddSpeech(Func<string, string?> findOnPath)` in `iConsole.Media.Speech`, called from `AddiTerminal` in place of the lines.
+    - **Improvement:** `AddAudioOutput()` in `iTerminal.Application.Media.Audio`, `AddVideoDecoders()` in `iConsole.Media.Video` and `AddSpeech(Func<string, string?> findOnPath)` in `iTerminal.Application.Media.Speech`, called from `AddiTerminal` in place of the lines.
     - **Effort:** S.
     - **Risk of the change:** a changed registration order changes which sink is tried first. `iTerminalApplicationBuilderExtensionTest` and `MusicPanelsRegistrationTest` check the registrations.
 
@@ -581,7 +581,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 38. **Test projects reference each other and the layer above them, and the shared test helper pulls the video stack into every test** — **Low**, kind: layering, testability.
     - **Where:**
       - [iConsole.Test.Core/iConsole.Test.Core.csproj:16](../../iConsole.Test.Core/iConsole.Test.Core.csproj) references `iConsole.Media.Video` for one fake ([FakeVideoDecoder.cs:1](../../iConsole.Test.Core/Video/FakeVideoDecoder.cs)), used by four tests in `iTerminal.Core.Test/Dialogs/Video` and one in `iConsole.Media.Video.Test`.
-      - So every project that uses the helper (`iConsole.Test`, `iTerminal.Application.Formats.Test`, `iConsole.Media.Audio.Test`, `iTerminal.Core.Test`, `iTerminal.Test`) also builds `iConsole.Media.Video`, `iTerminal.Application.Formats` with SkiaSharp's natives, and `iConsole.Media.Audio`.
+      - So every project that uses the helper (`iConsole.Test`, `iTerminal.Application.Formats.Test`, `iTerminal.Application.Media.Audio.Test`, `iTerminal.Core.Test`, `iTerminal.Test`) also builds `iConsole.Media.Video`, `iTerminal.Application.Formats` with SkiaSharp's natives, and `iTerminal.Application.Media.Audio`.
       - [iTerminal.Core.Test/iTerminal.Core.Test.csproj:34](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references the test project `iTerminal.Core.Games.Test` for one helper, `ChessTest.FromFen` ([GamesDialogTest.cs:279](../../iTerminal.Core.Test/Dialogs/Games/GamesDialogTest.cs)).
       - New since #822: [iTerminal.Core.Test.csproj:37](../../iTerminal.Core.Test/iTerminal.Core.Test.csproj) references `iTerminal.Widgets`, the layer above `iTerminal.Core`, so that the menu and key-hint tests can build widget dialogs (6 files) and so that `InstantiateAllTypesTest`, which loads every `i*.dll` in its output folder ([InstantiateAllTypesTest.cs:35](../../iTerminal.Core.Test/Generated/InstantiateAllTypesTest.cs)), sees the widget types. [iTerminal.Widgets.Test.csproj:30](../../iTerminal.Widgets.Test/iTerminal.Widgets.Test.csproj) references the test project `iTerminal.Core.Test` for `UiTestHelper` (19 of its 49 files). New since 2026-11-24: [iTerminal.DevelopmentStudio.Test.csproj:30](../../iTerminal.DevelopmentStudio.Test/iTerminal.DevelopmentStudio.Test.csproj) does the same, for `UiTestHelper` in 5 of its 29 files.
     - **Problem:** the helper project for the framework's tests sits above a media project, so the `iConsole` tests cannot be built without layers that `CLAUDE.md` places above `iConsole`, and a change in the video project rebuilds every test project. The Core tests now build only with the widgets present, so the rule "`iTerminal.Core` never references `iTerminal.Widgets`" holds for the product and not for its tests, and a Core test can come to depend on a widget without anyone noticing. A test project that references another one copies its test assembly into its output; whether the runner then runs those tests twice was not checked (**unverified**). Principle: dependency direction, applied to the tests.
@@ -618,7 +618,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 
 - The edges are the right ones:
   - `iTerminal.Application.Formats` → `iConsole` only ([iTerminal.Application.Formats.csproj:38](../../iTerminal.Application.Formats/iTerminal.Application.Formats.csproj));
-  - `iConsole.Media.Video` → `iTerminal.Application.Formats` and `iConsole.Media.Audio`, as `CLAUDE.md` states ([iConsole.Media.Video.csproj:16](../../iConsole.Media.Video/iConsole.Media.Video.csproj) and `:17`);
+  - `iConsole.Media.Video` → `iTerminal.Application.Formats` and `iTerminal.Application.Media.Audio`, as `CLAUDE.md` states ([iConsole.Media.Video.csproj:16](../../iConsole.Media.Video/iConsole.Media.Video.csproj) and `:17`);
   - `iTerminal.Core` → all of them;
   - `iTerminal.Widgets` → `iTerminal.Core` only, and `iTerminal.Security` → `iConsole` only;
   - `iTerminal` reaches them through `iTerminal.Core`, and references `iTerminal.Widgets` itself.
@@ -818,9 +818,9 @@ Not done: no build, no test run, no publish. There is still no `Directory.Packag
 | PureHDF | iTerminal.Application.Formats | 2.2.0 | 2.2.0 | No | MIT | none | 2 | Keep; 3.0.0-beta.1 exists, watch it |
 | Parquet.Net | iTerminal.Application.Formats | 6.1.0 | 6.1.0 | No | MIT | none | 3 | Keep |
 | Microsoft.Data.Sqlite | iTerminal.Application.Formats, iTerminal.Core | 11.0.0 | 11.0.0 | No | MIT | none | 13 | Keep in both (the comment says why); centralize (finding 5) |
-| NLayer | iConsole.Media.Audio | 3.0.1 | 3.0.1 | No | MIT | none | 1 | Keep |
-| Whisper.net | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT (licence file) | none | 1 | Keep |
-| Whisper.net.Runtime | iConsole.Media.Speech | 1.9.1 | 1.9.1 | No | MIT | none | native | Keep |
+| NLayer | iTerminal.Application.Media.Audio | 3.0.1 | 3.0.1 | No | MIT | none | 1 | Keep |
+| Whisper.net | iTerminal.Application.Media.Speech | 1.9.1 | 1.9.1 | No | MIT (licence file) | none | 1 | Keep |
+| Whisper.net.Runtime | iTerminal.Application.Media.Speech | 1.9.1 | 1.9.1 | No | MIT | none | native | Keep |
 | System.CommandLine | iTerminal.Core | 3.0.0 | 3.0.0 | No | MIT | none | 1 | Keep |
 | FluentFTP | iTerminal.Core | 55.1.0 | 55.1.0 | No | MIT | none | 2 | Keep |
 | NfsSharp.Client | iTerminal.Core | 1.4.0 | 1.4.0 | No | MIT | none | 2 | Keep (a small project, so watch its releases) |
@@ -869,7 +869,7 @@ Which check found what:
 - `global.json` and the workflows agree on the SDK, and a missing SDK has a script that installs it (#887).
 - The Playwright references are on one version (1.65.1 in all four projects), so the driver the tests use is the one the app installs. The library is shipped and its 130 MB driver is not ([iTerminal.Core/iTerminal.Core.csproj:28](../../iTerminal.Core/iTerminal.Core.csproj)).
 - The Whisper model is pinned by commit URL, size and SHA-256 and written through `VerifiedDownload`, and every GitHub download refuses an asset without a published digest ([GitHubReleaseFeed.cs:46](../../iTerminal.Core/Services/RuntimeDependencies/GitHubReleaseFeed.cs)).
-- Each native-heavy package has one owner, and each project file says why: `iTerminal.Application.Formats` for SkiaSharp and the format libraries, `iConsole.Media.Speech` for Whisper, `iConsole.Media.Audio` for NLayer.
+- Each native-heavy package has one owner, and each project file says why: `iTerminal.Application.Formats` for SkiaSharp and the format libraries, `iTerminal.Application.Media.Speech` for Whisper, `iTerminal.Application.Media.Audio` for NLayer.
 - Every one of the 43 C# project files targets `net11.0`, and the Microsoft packages that move with the runtime are on 11.0.0 or its first patch. The NuGet audit is not silenced anywhere (no `NuGetAuditMode`, `NuGetAuditLevel` or `NoWarn` for `NU1901` to `NU1904`).
 
 **Research cross-reference**
@@ -1169,7 +1169,7 @@ Method: candidate blocks were found with `grep` on a distinctive line, the bodie
 - The 88 `ShowDialogCommand<T>` subclasses (most are 13 or 14 lines) differ in key, title, description and `CanExecute`, and the base class already holds the shared part. Their construction cost is finding 32.
 - The remote and cloud drive models are already factored: each subclass of `ContentModelRemoteDrive` is 32 to 64 lines and only resolves credentials, and the three cloud services share `HttpFileSystemServiceBase`, including its throttling retry ([HttpFileSystemServiceBase.cs:98](../../iTerminal.Core/Services/Cloud/HttpFileSystemServiceBase.cs)).
 - The two `ProgressStream` classes ([ProgressStream.cs:7](../../iTerminal.Core/Helper/ProgressStream.cs) and the private one in `WebDavFileSystemService`) look alike but count writes and reads respectively; merging them would join two things that change for different reasons.
-- The ffmpeg processes in `iConsole.Media.Audio` and `iConsole.Media.Video` stream for the life of a playback. They are not run-to-completion calls and are outside finding 43.
+- The ffmpeg processes in `iTerminal.Application.Media.Audio` and `iConsole.Media.Video` stream for the life of a playback. They are not run-to-completion calls and are outside finding 43.
 - The three file-name sanitisers ([EvidenceNotebookService.cs:427](../../iTerminal.Core/Services/Evidence/EvidenceNotebookService.cs), [WebBrowserModel.cs:993](../../iTerminal.Core/Model/Web/WebBrowserModel.cs), [RenderingDumpHelper.cs:198](../../iConsole/Helper/RenderingDumpHelper.cs)) differ in what they keep. They are short, and the web copy's caller handles the empty result. Use the evidence copy if a fourth is ever needed.
 - The six `.resx` files and their checklist are guarded by `LocalizationResourcesTest`; the URL-scheme checklist is finding 37.
 

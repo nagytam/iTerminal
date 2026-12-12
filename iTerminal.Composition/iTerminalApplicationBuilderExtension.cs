@@ -11,8 +11,8 @@ using iConsole.Services;
 using iTerminal.Application.AI;
 using iTerminal.Presentation.AI;
 using iTerminal.Infrastructure.AI;
-using iConsole.Media.Audio;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Audio;
+using iTerminal.Application.Media.Speech;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Controls.Lenses;
 using iTerminal.Presentation.Controls.MenuBar;
@@ -271,9 +271,9 @@ public static class iTerminalApplicationBuilderExtension
 
         // Music player. Every output backend is registered; AudioDeviceService probes them at
         // runtime and keeps the first that works on this machine (see IAudioOutputBackend).
-        services.AddSingleton<IAudioOutputBackend, iConsole.Media.Audio.Sinks.WinMmAudioOutputBackend>();
-        services.AddSingleton<IAudioOutputBackend, iConsole.Media.Audio.Sinks.PulseAudioOutputBackend>();
-        services.AddSingleton<IAudioOutputBackend, iConsole.Media.Audio.Sinks.AplayAudioOutputBackend>();
+        services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.WinMmAudioOutputBackend>();
+        services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.PulseAudioOutputBackend>();
+        services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.AplayAudioOutputBackend>();
         services.AddSingleton<iTerminal.Application.Services.Music.IAudioDeviceService, iTerminal.Infrastructure.Services.Music.AudioDeviceService>();
         services.AddSingleton<iTerminal.Application.Services.Music.IAudioInputDeviceService, iTerminal.Infrastructure.Services.Music.AudioInputDeviceService>();
         services.AddSingleton<iTerminal.Application.Services.Music.IPlaylistService>(_ =>
@@ -420,8 +420,8 @@ public static class iTerminalApplicationBuilderExtension
         services.AddTransient<iTerminal.Presentation.Dialogs.Benchmark.PerformanceBenchmarkDialog>();
         // The voice recorder has no hot key; Tools > Media opens it. The recordings go to Documents\iTerminal recordings; the Whisper model is optional (the AI transcription option).
         services.AddSingleton<iTerminal.Application.Services.Voice.IVoiceRecorderService>(sp => new iTerminal.Infrastructure.Services.Voice.VoiceRecorderService(
-            sp.GetRequiredService<iConsole.Media.Speech.IMicrophoneCaptureFactory>(),
-            sp.GetRequiredService<iConsole.Media.Speech.ISpeechRecognizer>(),
+            sp.GetRequiredService<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory>(),
+            sp.GetRequiredService<iTerminal.Application.Media.Speech.ISpeechRecognizer>(),
             () => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "iTerminal recordings")));
         services.AddTransient<iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog>();
         // Tools > Network tools: ping, traceroute, DNS, whois, a port check and web headers. Each one contacts only the target the user typed.
@@ -758,9 +758,9 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton(_ => new WhisperRuntimeDependency(Path.Combine(runtimesDirectory, "whisper")));
         services.AddSingleton<IRuntimeDependency>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
         services.AddSingleton<IWhisperModelLocator>(sp => sp.GetRequiredService<WhisperRuntimeDependency>());
-        services.AddSingleton<iConsole.Media.Speech.ISpeechRecognizer, iConsole.Media.Speech.WhisperRecognizer>();
+        services.AddSingleton<iTerminal.Application.Media.Speech.ISpeechRecognizer, iTerminal.Application.Media.Speech.WhisperRecognizer>();
         // The microphone the user chose in the Audio settings tab; read on each recording, so a change applies to the next one.
-        services.AddSingleton<iConsole.Media.Speech.IMicrophoneCaptureFactory>(sp => new iConsole.Media.Speech.MicrophoneCaptureFactory(
+        services.AddSingleton<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory>(sp => new iTerminal.Application.Media.Speech.MicrophoneCaptureFactory(
             GitRuntimeDependency.FindOnPath,
             () => sp.GetRequiredService<ISettingsService>().Get(Settings.MicrophoneInputDeviceId)));
         services.AddSingleton<iTerminal.Application.Speech.ISpeechToTextService, iTerminal.Infrastructure.Speech.SpeechToTextService>();

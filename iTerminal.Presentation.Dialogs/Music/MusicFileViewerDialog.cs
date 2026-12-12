@@ -7,7 +7,7 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Media.Audio;
+using iTerminal.Application.Media.Audio;
 using iTerminal.Domain.Data.Music;
 using iTerminal.Application.Services.Music;
 

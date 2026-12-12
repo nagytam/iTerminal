@@ -1,5 +1,5 @@
 using iConsole.Localization;
-using iConsole.Media.Speech;
+using iTerminal.Application.Media.Speech;
 using iTerminal.Application.Services.Evidence;
 using System.Globalization;
 using iTerminal.Application.Services.Voice;
