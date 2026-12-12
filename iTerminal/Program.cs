@@ -10,7 +10,7 @@ using iConsole.Application;
 using iConsole.Desktops;
 using iConsole.Inputs.Posix.Extensions;
 using iConsole.Inputs.Windows.Extensions;
-using iTerminal.Widgets.Application;
+using iTerminal.Presentation.Widgets.Application;
 using iTerminal.DevelopmentStudio.Application;
 using Microsoft.Extensions.DependencyInjection;
 

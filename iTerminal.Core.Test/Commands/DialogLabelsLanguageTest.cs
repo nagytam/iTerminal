@@ -41,7 +41,7 @@ public class DialogLabelsLanguageTest
     private static string? LabelOf(string type, string member)
     {
         const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-        Type dialogType = new[] { typeof(RenameDialog).Assembly, typeof(iTerminal.Widgets.Application.WidgetsApplicationBuilderExtension).Assembly }
+        Type dialogType = new[] { typeof(RenameDialog).Assembly, typeof(iTerminal.Presentation.Widgets.Application.WidgetsApplicationBuilderExtension).Assembly }
             .SelectMany(assembly => assembly.GetExportedTypes())
             .Single(t => t.Name == type);
         Dialog? dialog = DialogHintsWholeTest.Resolve(dialogType, 0) as Dialog;
@@ -99,7 +99,7 @@ public class DialogLabelsLanguageTest
             Speak(language.Code);
             foreach ((string type, string member, _, _) in Labels.DistinctBy(l => l.Type))
             {
-                Type dialogType = new[] { typeof(RenameDialog).Assembly, typeof(iTerminal.Widgets.Application.WidgetsApplicationBuilderExtension).Assembly }
+                Type dialogType = new[] { typeof(RenameDialog).Assembly, typeof(iTerminal.Presentation.Widgets.Application.WidgetsApplicationBuilderExtension).Assembly }
                     .SelectMany(assembly => assembly.GetExportedTypes())
                     .Single(t => t.Name == type);
                 Dialog dialog = (Dialog)DialogHintsWholeTest.Resolve(dialogType, 0)!;

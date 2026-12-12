@@ -46,12 +46,12 @@ public class ToolsMenuItemTest
     public void TheTranslatorIsListedWithItsKey()
     {
         var theme = iTerminal.Core.Test.Helper.UiTestHelper.TestTheme();
-        var translator = new iTerminal.Widgets.Dialogs.Translator.TranslatorDialog(
-            Moq.Mock.Of<iTerminal.Widgets.Services.Translation.ITranslationService>(),
+        var translator = new iTerminal.Presentation.Widgets.Dialogs.Translator.TranslatorDialog(
+            Moq.Mock.Of<iTerminal.Presentation.Widgets.Services.Translation.ITranslationService>(),
             Moq.Mock.Of<iTerminal.Application.Services.ISettingsService>(),
-            Microsoft.Extensions.Options.Options.Create(new iTerminal.Widgets.Services.Translation.TranslationOptions()),
+            Microsoft.Extensions.Options.Options.Create(new iTerminal.Presentation.Widgets.Services.Translation.TranslationOptions()),
             theme);
-        var menu = new ToolsMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, null!, null!, null!, null!, null!), Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), theme, widgetContributions: [new iTerminal.Widgets.Application.WidgetToolsMenuEntry("office", new iTerminal.Widgets.Commands.TranslatorDialogCommand(translator))]);
+        var menu = new ToolsMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, null!, null!, null!, null!, null!), Moq.Mock.Of<iConsole.Interfaces.IContentModelService>(), theme, widgetContributions: [new iTerminal.Presentation.Widgets.Application.WidgetToolsMenuEntry("office", new iTerminal.Presentation.Widgets.Commands.TranslatorDialogCommand(translator))]);
 
         var entries = Entries(menu).Select(m => m.Text).ToList();
 

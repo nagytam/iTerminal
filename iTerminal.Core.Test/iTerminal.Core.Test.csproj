@@ -37,8 +37,8 @@
     <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
-    <!-- Cross-cutting tests (the menus, key-hint batches) construct widget dialogs; the widget tests live in iTerminal.Widgets.Test. -->
-    <ProjectReference Include="..\iTerminal.Widgets\iTerminal.Widgets.csproj" />
+    <!-- Cross-cutting tests (the menus, key-hint batches) construct widget dialogs; the widget tests live in iTerminal.Presentation.Widgets.Test. -->
+    <ProjectReference Include="..\iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
   </ItemGroup>
 
   <ItemGroup>

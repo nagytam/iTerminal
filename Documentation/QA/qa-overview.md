@@ -526,7 +526,7 @@ Coverage per project, line and branch rate of the assembly under test (Cobertura
 | `iConsole.Test` | `iConsole` | 91.8% | 84.0% | 5035 / 0 | 91.4% |
 | `iTerminal.Application.Formats.Test` | `iTerminal.Application.Formats` | 87.2% | 75.5% | 598 / 0 | 87.2% |
 | `iTerminal.Core.Test` | `iTerminal.Core` | 82.1% | 68.2% | 6112 / 51 | 82.4% |
-| `iTerminal.Widgets.Test` | `iTerminal.Widgets` | 81.9% | 69.4% | 513 / 3 | not measured |
+| `iTerminal.Presentation.Widgets.Test` | `iTerminal.Presentation.Widgets` | 81.9% | 69.4% | 513 / 3 | not measured |
 | `iTerminal.DevelopmentStudio.Test` | `iTerminal.DevelopmentStudio` | 79.7% | 64.3% | 222 / 0 | not measured |
 | `iTerminal.Security.Test` | `iTerminal.Security` | 71.0% | 65.8% | 71 / 0 | not measured |
 | `iTerminal.Application.Games.Test` | `iTerminal.Application.Games` | 89.7% | 83.2% | 164 / 0 | 89.7% |
@@ -549,7 +549,7 @@ Untested source types by name pairing (no test file named after the type and no 
 | `iTerminal.Core` | 898 | 173 | 13,614 | Commands 67, Services 52, Model 14, Dialogs 11 |
 | `iTerminal.Application.Games` | 11 | 1 | 690 | `ChessEngine.cs` |
 | `iTerminal.DevelopmentStudio` | 53 | 17 | 1,026 | Model 5, Services 5, Dialogs 4 (`LspClient.cs` 200, `NuGetPackageService.cs` 163, `StudioPanel.cs` 117) |
-| `iTerminal.Widgets` | 67 | 13 | 315 | Commands 5, Services 5 (models and menu indicators) |
+| `iTerminal.Presentation.Widgets` | 67 | 13 | 315 | Commands 5, Services 5 (models and menu indicators) |
 | `iTerminal.Security` | 6 | 2 | 155 | `Signing/SignatureParser.cs` 106, `SignatureTypes.cs` 49 |
 | `iTerminal.Application.Media.Audio` | 12 | 8 | 1,535 | Sinks 4 (`WinMmAudioSink` 499, `PulseAudioSink` 398, `AplayAudioSink` 316) |
 | `iTerminal.Application.Media.Video` | 17 | 2 | 104 | `BitmapStillDecoder.cs`, `StillFrame.cs` |
@@ -585,7 +585,7 @@ Top warning codes:
 | `CS8602` | compiler | 1 | `iTerminal.DevelopmentStudio.Test` | Medium (`DevelopmentToolchainsTest.cs:136`, possible null dereference in a test) |
 | `S2365`, `S9422`, `S3220`, `S3871` | Sonar | 1 each | 1 | Low |
 
-Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerminal.Widgets` 32, `iConsole` 23, `iTerminal.Application.Games` 13, `iTerminal.Application.Formats` 7, the test projects 7, the rest 14. By code: `S1075` 35 (hard-coded URI), `S5332` 28 (plain `http` or `ftp`), `S101` 17, `S4036` 10 (tool found by PATH), `S2245` 7 (all in games and `DiskProbes.cs:125`, "seeded for repeatable play"), `S2068` 5 ("not a credential"). 176 carry a reason on the line or the line above; 2 do not (`iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351`, `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30`, the same two as Q3, QA-27). 0 `[SuppressMessage]`; one `NoWarn` (`NETSDK1206`, `Directory.Build.props:6`); `.editorconfig` has 1 `dotnet_diagnostic` line. The reasons for `S2068` and `S5332` were read in the list; the `S5332` ones were not checked one by one against the code.
+Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerminal.Presentation.Widgets` 32, `iConsole` 23, `iTerminal.Application.Games` 13, `iTerminal.Application.Formats` 7, the test projects 7, the rest 14. By code: `S1075` 35 (hard-coded URI), `S5332` 28 (plain `http` or `ftp`), `S101` 17, `S4036` 10 (tool found by PATH), `S2245` 7 (all in games and `DiskProbes.cs:125`, "seeded for repeatable play"), `S2068` 5 ("not a credential"). 176 carry a reason on the line or the line above; 2 do not (`iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351`, `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30`, the same two as Q3, QA-27). 0 `[SuppressMessage]`; one `NoWarn` (`NETSDK1206`, `Directory.Build.props:6`); `.editorconfig` has 1 `dotnet_diagnostic` line. The reasons for `S2068` and `S5332` were read in the list; the `S5332` ones were not checked one by one against the code.
 
 ### Quality issues
 
@@ -602,7 +602,7 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
    - **Severity**: Medium
    - **Category**: localization
    - **Area**: `iTerminal.Core/Dialogs/SystemSettingsDialog.cs`
-   - **Evidence**: `SystemSettingsDialog.cs:222` calls `UiText.Get("SysSettings.EnvUnsupported", ...)`. The six `AppStrings*.resx` files define `SysSet.EnvUnsupported` (for example `AppStrings.resx:10924`, `AppStrings.de.resx:10782`) and no `SysSettings.EnvUnsupported`. `git show 08af62ca` (#840) shows the line changed from `"SysSet.EnvUnsupported"` to `"SysSettings.EnvUnsupported"`. A scan of every literal `UiText.Get("key", ...)` in `iConsole`, `iTerminal.Core`, `iTerminal.Widgets` and `iTerminal.DevelopmentStudio` against the neutral `.resx` files found this as the only missing key (the other four hits end in a dot and are prefixes built at run time). `grep EnvUnsupported iTerminal.Core.Test iTerminal.Test` finds no test.
+   - **Evidence**: `SystemSettingsDialog.cs:222` calls `UiText.Get("SysSettings.EnvUnsupported", ...)`. The six `AppStrings*.resx` files define `SysSet.EnvUnsupported` (for example `AppStrings.resx:10924`, `AppStrings.de.resx:10782`) and no `SysSettings.EnvUnsupported`. `git show 08af62ca` (#840) shows the line changed from `"SysSet.EnvUnsupported"` to `"SysSettings.EnvUnsupported"`. A scan of every literal `UiText.Get("key", ...)` in `iConsole`, `iTerminal.Core`, `iTerminal.Presentation.Widgets` and `iTerminal.DevelopmentStudio` against the neutral `.resx` files found this as the only missing key (the other four hits end in a dot and are prefixes built at run time). `grep EnvUnsupported iTerminal.Core.Test iTerminal.Test` finds no test.
    - **Impact**: "Environment variables cannot be changed on this system." is shown in English in German, French, Spanish, Italian and Hungarian. The German, French, Spanish and Hungarian translations exist and are unused.
    - **Suggested fix**: restore the key `SysSet.EnvUnsupported` in `SystemSettingsDialog.cs:222`. Add a test that reads every literal `UiText.Get` key in the source and asserts it is in the neutral resource file.
    - **Test that would catch it**: none; add the key-scan test to `iTerminal.Core.Test/Localization`.
