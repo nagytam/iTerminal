@@ -3,7 +3,6 @@ using iTerminal.Presentation.Dialogs.ToDo;
 using iTerminal.Presentation.Dialogs;
 using System.Resources;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model.Validations;
 using iConsole.Media.Video;
 

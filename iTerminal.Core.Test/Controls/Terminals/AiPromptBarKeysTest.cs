@@ -1,10 +1,10 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Controls.Terminals;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.Extensions.Options;
@@ -23,7 +23,7 @@ public class AiPromptBarKeysTest
     {
         var theme = TestTheme();
         var model = new AiChatModel { IsAvailable = true, Input = "draft question" };
-        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(model, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var bar = new AiPromptBar(model, Mock.Of<IAiChatService>(), LenientDialogCommands.Factory(new iTerminal.Presentation.Dialogs.AiModelDialog(model, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme)), Mock.Of<IDateTimeProviderService>(), theme);
         return (bar, model);
     }
 

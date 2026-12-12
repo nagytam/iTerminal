@@ -173,9 +173,7 @@ public class FilePanelIntegrationTest
 
             var terminalModel = new TerminalModel(taskManager, contentModelService);
 
-            var factory = new FilePanelFactory(
-                taskManager, contentModelService, terminalModel,
-                memoryCacheService, settingsService, logger, themeService);
+            var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
 
             // Set ViewSize before init so ContentModel.ViewSize is non-zero (required by scroll commands)
             var leftPanel = factory.Create(ContentModelService.Left);

@@ -1,3 +1,5 @@
+using iTerminal.Core.Test.Helper;
+using iTerminal.Presentation.Dialogs.Viewers;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Controls.MenuBar;
@@ -11,7 +13,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iTerminal.Core.Commands;
 using iTerminal.Core.Controls.MenuBar;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Moq;
@@ -38,32 +39,17 @@ public class MenuShortcutTest
         var compression = new iTerminal.Infrastructure.Services.Archives.ArchiveCompressionService(
             new iTerminal.Core.Test.Helper.FakeProcessRunner(),
             new iTerminal.Infrastructure.Services.Archives.SevenZipArchiveWriter(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null));
-        yield return new FileMenuItem(contentModelService, null!, null!, null!, null!, null!, theme,
-            compressDialog: new CompressDialog(contentModelService, compression, null!, null!, Mock.Of<IBeepService>(),
-                new DateTimeProviderService(), theme, null!, null!, null!, null!),
-            extractDialog: new ExtractDialog(contentModelService,
+        yield return new FileMenuItem(LenientDialogCommands.Scope(null!, null!, null!, new CompressDialog(contentModelService, compression, null!, null!, Mock.Of<IBeepService>(),
+                new DateTimeProviderService(), theme, null!, null!, null!, null!), new ExtractDialog(contentModelService,
                 new iTerminal.Infrastructure.Services.Archives.ArchiveExtractionService(new iTerminal.Core.Test.Helper.FakeProcessRunner(), () => null),
-                null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme, null!, null!, null!, null!),
-            openWithDialogFactory: () => new OpenWithDialog(
+                null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme, null!, null!, null!, null!), () => new OpenWithDialog(
                 null!,
                 new FileAssociationDialog(null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-                theme),
-            createLinkDialog: new CreateLinkDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            propertiesDialog: new PropertiesDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            checksumDialog: new ChecksumDialog(null!, null!, null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            printDialog: new PrintDialog(Mock.Of<iTerminal.Application.Services.Printing.IPrintService>(), Mock.Of<ISettingsService>(), theme));
-        yield return new EditMenuItem(contentModelService, null!, null!, null!, null!, theme,
-            new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme),
-            new CompareFoldersDialog(contentModelService, new FileSystemResolver(null!, null!, null!, null!, contentModelService), theme));
-        yield return new NavigateMenuItem(
-            contentModelService, null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(),
-            new SettingsService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!, theme,
-            shellCommand: new iTerminal.Presentation.Commands.InteractiveShellCommand(contentModelService, Mock.Of<iTerminal.Application.Services.Shell.IInteractiveShellService>()),
-            sortDialog: new SortDialog(new SettingsService(), theme));
-        yield return new ToolsMenuItem(null!, null!, null!, null!, contentModelService, null!, null!, null!, null!, null!, theme);
-        yield return new AboutMenuItem(null!, null!, theme,
-            new CommandPaletteDialog(new SettingsService(), Mock.Of<IBeepService>(), new DateTimeProviderService(), theme));
+                theme), new CreateLinkDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme), new PropertiesDialog(null!, contentModelService, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme), new ChecksumDialog(null!, null!, null!, null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), theme), new PrintDialog(Mock.Of<iTerminal.Application.Services.Printing.IPrintService>(), Mock.Of<ISettingsService>(), theme)), contentModelService, null!, null!, theme);
+        yield return new EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme), new MarkPatternDialog(Mock.Of<IBeepService>(), new DateTimeProviderService(), theme), new CompareFoldersDialog(contentModelService, new FileSystemResolver(null!, null!, null!, null!, contentModelService), theme)), contentModelService, theme);
+        yield return new NavigateMenuItem(LenientDialogCommands.Scope(new SortDialog(new SettingsService(), theme)), contentModelService, null!, new DriveInfoModel(), null!, Mock.Of<IBeepService>(), new DateTimeProviderService(), new SettingsService(), guard.Object, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!, null!, null!, theme, shellCommand: new iTerminal.Presentation.Commands.InteractiveShellCommand(contentModelService, Mock.Of<iTerminal.Application.Services.Shell.IInteractiveShellService>()));
+        yield return new ToolsMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!, null!, null!, null!, null!, null!), contentModelService, theme);
+        yield return new AboutMenuItem(LenientDialogCommands.Scope(null!, new CommandPaletteDialog(new SettingsService(), Mock.Of<IBeepService>(), new DateTimeProviderService(), theme)), null!, theme);
     }
 
     /// <summary>File > View on a certificate file opens it in the certificate viewer, not the text viewer.</summary>
@@ -83,12 +69,17 @@ public class MenuShortcutTest
             var contentModelService = new Mock<IContentModelService>();
             contentModelService.Setup(s => s.FocusedFileUrl).Returns(new Url(path));
             contentModelService.Setup(s => s.GetFocusedModel()).Returns(contentModel.Object);
-            var certificateDialog = new iConsole.Dialogs.CertificateViewerDialog(theme, Mock.Of<iConsole.Services.INotificationService>(), new iConsole.Formats.Certificates.CertificateReader());
-            var fileMenu = new FileMenuItem(contentModelService.Object, null!, null!, null!, null!, null!, theme,
-                certificateViewerDialog: certificateDialog);
+            var certificateDialog = new iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog(theme, Mock.Of<iConsole.Services.INotificationService>(), new iConsole.Formats.Certificates.CertificateReader());
+            var fileViewerDialog = new iConsole.Dialogs.FileViewerDialog(
+                contentModelService: Mock.Of<IContentModelService>(),
+                fileToTextConverterService: Mock.Of<iConsole.Services.IFileToTextConverterService>(),
+                beepService: Mock.Of<iConsole.Services.IBeepService>(),
+                dateTimeProviderService: new iConsole.Services.DateTimeProviderService(),
+                themeService: theme);
+            var fileMenu = new FileMenuItem(LenientDialogCommands.Scope(fileViewerDialog, null!, null!, certificateDialog), contentModelService.Object, fileViewerDialog, null!, theme);
             var control = new Mock<iConsole.Controls.IControl>();
 
-            var view = fileMenu.Controls.OfType<MenuItem>().Single(item => item.Text.StartsWith("View", StringComparison.Ordinal));
+            var view = fileMenu.Controls.OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Single(item => item.Text.StartsWith("View", StringComparison.Ordinal));
             var command = (ViewFileDialogCommand)view.Commands.Single();
             command.Control = control.Object;
             await command.RunAsync(null);
@@ -135,16 +126,16 @@ public class MenuShortcutTest
     /// <summary>The entries that run something, including those inside a submenu; a submenu's own title is not one.</summary>
     private static IEnumerable<MenuItem> Entries(MenuItem menu)
     {
-        foreach (MenuItem item in menu.Controls.AsSnapshot().OfType<MenuItem>().Where(m => m.Text != "-"))
+        foreach (MenuItem item in menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.IsSupplied))
         {
-            if (item.Controls.AsSnapshot().OfType<MenuItem>().Any())
+            if (item.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Any())
             {
                 foreach (MenuItem child in Entries(item))
                 {
                     yield return child;
                 }
             }
-            else
+            else if (item.Commands.Count > 0)
             {
                 yield return item;
             }

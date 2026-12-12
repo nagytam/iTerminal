@@ -10,7 +10,6 @@ using iConsole.Services;
 using iConsole.Data;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;

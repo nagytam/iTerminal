@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Dialogs;
 using iTerminal.Presentation.Commands;
 using iTerminal.Application.Rename;
 using iTerminal.Presentation.Tasks;
@@ -10,8 +11,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
-using iTerminal.Core.Dialogs.Test;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Tasks;
 using iTerminal.Core.Test.Helper;
@@ -130,9 +129,9 @@ public class MultiRenameCommandTest
         model.SetMark(model.Row("a.txt"), true);
         model.SetMark(model.Row("b.txt"), true);
         var taskManager = new TaskManager();
-        var dialog = MultiRenameDialogTest.NewDialog(taskManager, MultiRenameDialogTest.ServiceFor(model).Object);
+        var dialog = MultiRenameDialogHarness.NewDialog(taskManager, MultiRenameDialogHarness.ServiceFor(model).Object);
         dialog.Prepare(model, FocusedEntry.ActionableUrls(model));
-        MultiRenameDialogTest.Type(dialog, "[C]_x");
+        MultiRenameDialogHarness.Type(dialog, "[C]_x");
 
         var batches = await PressRenameAndWaitAsync(dialog, taskManager);
 
@@ -153,9 +152,9 @@ public class MultiRenameCommandTest
         var model = MarkableTestModel.Create(_root);
         model.SetMark(model.Row("photos"), true);
         var taskManager = new TaskManager();
-        var dialog = MultiRenameDialogTest.NewDialog(taskManager, MultiRenameDialogTest.ServiceFor(model).Object);
+        var dialog = MultiRenameDialogHarness.NewDialog(taskManager, MultiRenameDialogHarness.ServiceFor(model).Object);
         dialog.Prepare(model, FocusedEntry.ActionableUrls(model));
-        MultiRenameDialogTest.Type(dialog, "[C]_old");
+        MultiRenameDialogHarness.Type(dialog, "[C]_old");
 
         var batches = await PressRenameAndWaitAsync(dialog, taskManager);
 
@@ -173,9 +172,9 @@ public class MultiRenameCommandTest
         model.SetMark(model.Row("a.txt"), true);
         model.SetMark(model.Row("b.txt"), true);
         var taskManager = new TaskManager();
-        var dialog = MultiRenameDialogTest.NewDialog(taskManager, MultiRenameDialogTest.ServiceFor(model).Object);
+        var dialog = MultiRenameDialogHarness.NewDialog(taskManager, MultiRenameDialogHarness.ServiceFor(model).Object);
         dialog.Prepare(model, FocusedEntry.ActionableUrls(model));
-        MultiRenameDialogTest.Type(dialog, "[C]", find: "a", replace: "b");
+        MultiRenameDialogHarness.Type(dialog, "[C]", find: "a", replace: "b");
 
         var batches = await PressRenameAndWaitAsync(dialog, taskManager);
 
@@ -193,9 +192,9 @@ public class MultiRenameCommandTest
         var model = MarkableTestModel.Create(_root);
         model.SetMark(model.Row("a.txt"), true);
         var taskManager = new TaskManager();
-        var dialog = MultiRenameDialogTest.NewDialog(taskManager, MultiRenameDialogTest.ServiceFor(model).Object);
+        var dialog = MultiRenameDialogHarness.NewDialog(taskManager, MultiRenameDialogHarness.ServiceFor(model).Object);
         dialog.Prepare(model, FocusedEntry.ActionableUrls(model));
-        MultiRenameDialogTest.Type(dialog, "[C]_x");
+        MultiRenameDialogHarness.Type(dialog, "[C]_x");
         Assert.AreEqual(1, dialog.OkCount, "planned as Ok before the other program writes the target");
         File.WriteAllText(Path.Combine(_root, "a_x.txt"), "keep");
 
@@ -216,8 +215,8 @@ public class MultiRenameCommandTest
         readOnly.Entries.Add(entry);
         readOnly.SetMark(entry, true);
         readOnly.Update();
-        var service = MultiRenameDialogTest.ServiceFor(readOnly);
-        var command = new MultiRenameDialogCommand(MultiRenameDialogTest.NewDialog(new TaskManager(), service.Object), service.Object);
+        var service = MultiRenameDialogHarness.ServiceFor(readOnly);
+        var command = new MultiRenameDialogCommand(MultiRenameDialogHarness.NewDialog(new TaskManager(), service.Object), service.Object);
 
         Assert.IsFalse(command.CanExecute(), "an archive, a search or a preview cannot take a move");
     }
@@ -228,8 +227,8 @@ public class MultiRenameCommandTest
     {
         var model = MarkableTestModel.Create(_root);
         model.SetMark(model.Row("a.txt"), true);
-        var service = MultiRenameDialogTest.ServiceFor(model);
-        var command = new MultiRenameDialogCommand(MultiRenameDialogTest.NewDialog(new TaskManager(), service.Object), service.Object);
+        var service = MultiRenameDialogHarness.ServiceFor(model);
+        var command = new MultiRenameDialogCommand(MultiRenameDialogHarness.NewDialog(new TaskManager(), service.Object), service.Object);
 
         Assert.IsTrue(command.CanExecute());
     }
@@ -251,9 +250,9 @@ public class MultiRenameCommandTest
         var model = MarkableTestModel.Create(_root);
         model.SetMark(model.Row("a.txt"), true);
         var taskManager = new TaskManager();
-        var dialog = MultiRenameDialogTest.NewDialog(taskManager, MultiRenameDialogTest.ServiceFor(model).Object);
+        var dialog = MultiRenameDialogHarness.NewDialog(taskManager, MultiRenameDialogHarness.ServiceFor(model).Object);
         dialog.Prepare(model, FocusedEntry.ActionableUrls(model));
-        MultiRenameDialogTest.Type(dialog, "[C]", find: "a", replace: "A");
+        MultiRenameDialogHarness.Type(dialog, "[C]", find: "a", replace: "A");
         Assert.AreEqual(RenameStatus.CaseOnly, dialog.Plan.Single().Status);
 
         var batches = await PressRenameAndWaitAsync(dialog, taskManager);

@@ -2,7 +2,6 @@ using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Services.RuntimeDependencies;
 using System.Resources;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs;
 
 namespace iTerminal.Core.Test.Commands;
 

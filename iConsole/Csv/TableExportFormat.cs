@@ -12,4 +12,4 @@ public enum TableExportFormat
 /// A format as a choice in the format prompt. It is a reference type on purpose: a cancelled selection comes back as null, and an enum
 /// would come back as its default value (CSV) instead.
 /// </summary>
-internal sealed record TableExportChoice(TableExportFormat Format);
+public sealed record TableExportChoice(TableExportFormat Format);

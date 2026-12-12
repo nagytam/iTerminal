@@ -1,8 +1,9 @@
+using iConsole.Commands;
+using iTerminal.Presentation.Services.DialogCommands;
 using iTerminal.Application.Services.BackgroundStart;
 using iConsole.Localization;
 using iConsole.Jobs;
 using iConsole.Services;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Services.Updates;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,7 +22,7 @@ namespace iTerminal.Presentation.Jobs;
 public class UpdateCheckJob(
     IUpdateService updates,
     INotificationService notifications,
-    IServiceProvider serviceProvider,
+    IDialogCommandFactory dialogCommands,
     IBackgroundStartService backgroundStart) : Job
 {
     internal static readonly TimeSpan Interval = TimeSpan.FromHours(12);
@@ -107,9 +108,9 @@ public class UpdateCheckJob(
         // Only where the app can install the release itself is there anything to ask; elsewhere a toast says it is out.
         if (openDialog && updates.CanInstall && Desktop?.Screens.FirstOrDefault() is { } screen)
         {
-            var dialog = serviceProvider.GetRequiredService<UpdateDialog>();
-            dialog.OnInstallerStarted = () => Desktop?.CancellationTokenSource.Cancel();
-            await screen.ShowDialogAsync(dialog);
+            ICommand command = dialogCommands.CreateScope().Command(DialogCommandKind.UpdateDialog, (Action)(() => Desktop?.CancellationTokenSource.Cancel()));
+            command.Control = screen;
+            await command.RunAsync(null);
             return;
         }
 

@@ -2,6 +2,7 @@
 using iTerminal.Presentation.Factories;
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Services.Clipboard;
+using iTerminal.Presentation.Dialogs.Clipboard;
 using iTerminal.Application.Services.Clipboard;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -43,14 +44,17 @@ public class FileClipboardTest
         files.Setup(f => f.ExistsFolder(It.IsAny<Url>())).Returns<Url>(u => Directory.Exists(u.Path));
         var models = Mock.Of<IContentModelService>();
         var resolver = new FileSystemResolver(files.Object, null!, null!, null!, models);
-        return new FileClipboardOperations(
-            clipboard ?? new InProcessFileClipboardService(),
-            models,
-            resolver,
+        var paste = new FilePasteRunner(
             new TaskManager(),
             new ProgressWindowFactory(Mock.Of<IThemeService>()),
             Mock.Of<IErrorPromptService>(),
             Mock.Of<IConflictPromptService>(),
+            resolver,
+            models);
+        return new FileClipboardOperations(
+            clipboard ?? new InProcessFileClipboardService(),
+            resolver,
+            paste,
             Mock.Of<INotificationService>(),
             Serilog.Core.Logger.None);
     }

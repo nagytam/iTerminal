@@ -12,7 +12,6 @@ using iTerminal.Application.Services;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Dialogs;
 using iTerminal.Widgets.Dialogs.CurrencyConverter;
 using iTerminal.Widgets.Dialogs.Translator;
 using iTerminal.Core.Model;

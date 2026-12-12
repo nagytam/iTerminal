@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Application.AI;
@@ -5,7 +6,6 @@ using iConsole.Data;
 using iConsole.Services;
 using iConsole.Test.Core;
 using iTerminal.Core.Controls.Terminals;
-using iTerminal.Core.Dialogs;
 using Microsoft.Extensions.Options;
 using Moq;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
@@ -37,7 +37,7 @@ public class AiPromptBarTest
         var dialog = new iTerminal.Presentation.Dialogs.AiModelDialog(model, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme);
         var dateTime = new Mock<IDateTimeProviderService>();
         dateTime.SetupGet(d => d.Now).Returns(DateTime.Now);
-        var bar = new AiPromptBar(model, chat.Object, dialog, dateTime.Object, theme)
+        var bar = new AiPromptBar(model, chat.Object, LenientDialogCommands.Factory(dialog), dateTime.Object, theme)
         {
             ViewSize = new Size(width + 2, height + 2), // the frame takes a cell on each side
         };

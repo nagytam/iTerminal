@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Application.Services;
 using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using System.Resources;
@@ -15,8 +16,7 @@ namespace iTerminal.Core.Controls.StatusBar.Test;
 public class HotKeysLocalizationTest
 {
     private sealed class TestHotKeys(ILocalizer localizer) : HotKeys(
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+        LenientDialogCommands.Factory(), null!, null!, null!, null!, null!, null!, null!, null!, null!,
         NullSettingsService.Instance, null!, TestTheme(), null!, null!, null!, null!, localizer: localizer);
 
     private static Localizer CreateLocalizer() =>

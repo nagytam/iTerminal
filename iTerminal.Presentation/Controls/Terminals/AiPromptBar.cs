@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 using iTerminal.Application.Services.BackgroundStart;
 using iConsole.Localization;
 using iTerminal.Application.Helper;
@@ -13,7 +14,6 @@ using iTerminal.Application.AI;
 using iTerminal.Presentation.AI;
 using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Controls.Contents;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Extensions;
 using iTerminal.Application.Speech;
 using System.ComponentModel;
@@ -68,7 +68,7 @@ public class AiPromptBar : Window, IBottomBar
     public AiPromptBar(
         AiChatModel model,
         IAiChatService chatService,
-        AiModelDialog aiModelDialog,
+        IDialogCommandFactory dialogCommands,
         IDateTimeProviderService dateTimeProviderService,
         IThemeService themeService,
         IBackgroundStartService? backgroundStart = null,
@@ -81,8 +81,8 @@ public class AiPromptBar : Window, IBottomBar
         _model.PropertyChanged += OnModelChanged;
         _wasCollapsed = IsCollapsed;
         CanFocus = true;
-        AddCommand(new AiModelDialogCommand(aiModelDialog));
-        AddCommand(new AiManagerDialogCommand(aiModelDialog));
+        AddCommand(dialogCommands.CreateScope().Command(DialogCommandKind.AiModelDialog));
+        AddCommand(dialogCommands.CreateScope().Command(DialogCommandKind.AiManagerDialog));
         if (_speech is not null)
         {
             _speech.Changed += (_, _) => StateHasChanged();

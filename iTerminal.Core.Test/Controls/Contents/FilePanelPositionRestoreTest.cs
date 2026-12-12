@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
@@ -94,14 +95,7 @@ public class FilePanelPositionRestoreTest
             memoryCacheService,
             logger);
 
-        var factory = new FilePanelFactory(
-            taskManager,
-            contentModelService,
-            new TerminalModel(taskManager, contentModelService),
-            memoryCacheService,
-            _settingsService,
-            logger,
-            themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService, new TerminalModel(taskManager, contentModelService), memoryCacheService, _settingsService, logger, themeService);
 
         FilePanel panel = factory.Create(name);
         panel.ViewSize = new Size(80, 24);

@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Domain.Model.ContentModels;
 using iTerminal.Presentation.Model.ContentModels;
@@ -78,12 +79,7 @@ public class ContentBrowserTest
             taskManager,
             contentModelService, null).Object;
 
-        return new ContentBrowser(
-            name,
-            contentModelService,
-            terminalModel,
-            taskManager,
-            themeService);
+        return new ContentBrowser(LenientDialogCommands.Factory(), name, contentModelService, terminalModel, taskManager, themeService);
     }
 
     private static IThemeService CreateThemeService()
@@ -189,19 +185,7 @@ public class ContentBrowserTest
             taskManager,
             contentModelService, null).Object;
 
-        var sut = new ContentBrowser(
-            "Panel",
-            contentModelService,
-            terminalModel,
-            taskManager,
-            themeService,
-            createFolderDialog: null,
-            copyDialog: null,
-            deleteDialog: null,
-            moveDialog: null,
-            textFileEditorDialog: null,
-            helpDialog: null,
-            fileViewerDialog: null);
+        var sut = new ContentBrowser(LenientDialogCommands.Factory(null, null, null, null), "Panel", contentModelService, terminalModel, taskManager, themeService, textFileEditorDialog: null, helpDialog: null, fileViewerDialog: null);
 
         Assert.IsNotNull(sut);
     }
@@ -474,13 +458,7 @@ public class ContentBrowserTest
             taskManager,
             contentModelService, null).Object;
 
-        var sut = new ContentBrowser(
-            "Panel",
-            contentModelService,
-            terminalModel,
-            taskManager,
-            themeService,
-            contentLenses: [new TestLens("{Git}")]);
+        var sut = new ContentBrowser(LenientDialogCommands.Factory(), "Panel", contentModelService, terminalModel, taskManager, themeService, contentLenses: [new TestLens("{Git}")]);
 
         sut.ViewSize = new Size(30, 5);
 

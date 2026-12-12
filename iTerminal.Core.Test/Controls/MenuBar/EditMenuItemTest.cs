@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Controls;
 using iTerminal.Core.Test.Controls.MenuBar;
@@ -14,11 +15,11 @@ public class EditMenuItemTest
     {
         var menu = MenuShortcutTest.Menus().Single(m => m.Text == "Edit");
 
-        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>()
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle)
             .Where(m => m.Text != "-")
             .Select(m => m.Text.Split('\t')[0])
             .ToArray();
 
-        CollectionAssert.AreEqual(new[] { "Copy Path", "Copy Name", "Context Menu", "Copy Files", "Move", "Rename", "Delete", "Mark", "Mark by Pattern", "Unmark by Pattern", "Invert Marks", "Mark All", "Unmark All", "Compare Folders" }, entries);
+        CollectionAssert.AreEqual(new[] { "Copy Path", "Copy Name", "Context Menu", "Copy Files", "Move", "Rename", "Multi-rename", "Delete", "Mark", "Mark by Pattern", "Unmark by Pattern", "Invert Marks", "Mark All", "Unmark All", "Compare Folders", "Synchronise Folders", "Strip Metadata", "Colour Labels and Tags", "Filter by Label", "Compare Files" }, entries, string.Join(" | ", entries));
     }
 }

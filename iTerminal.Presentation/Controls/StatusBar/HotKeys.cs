@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 ﻿using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Controls;
@@ -12,10 +13,7 @@ using iConsole.Services;
 using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Controls.Terminals;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Application.Extensions;
-using iTerminal.Presentation.Dialogs.Git;
-using iTerminal.Presentation.Dialogs.PackageManager;
 using iTerminal.Presentation.Model;
 using iTerminal.Domain.Model;
 using iTerminal.Presentation.Services;
@@ -31,135 +29,50 @@ public class HotKeys : StatusBarItem
     protected bool IsControlActive { get; set; }
     protected bool IsAltActive { get; set; }
 
-    public HotKeys(
-        TaskManagerDialog taskManagerDialog,
-        ProcessManagerDialog processManagerDialog,
-        FileViewerDialog fileViewerDialog,
-        TextFileEditorDialog textFileEditorDialog,
-        CreateFolderDialog createFolderDialog,
-        CreateFileDialog createFileDialog,
-        DeleteDialog deleteDialog,
-        RenameDialog renameDialog,
-        DiskManagerDialog diskManagerDialog,
-        ThemeManagerDialog themeManagerDialog,
-        CopyDialog copyDialog,
-        HelpDialog helpDialog,
-        TerminalDialog terminalDialog,
-        AboutDialog aboutDialog,
-        SystemInfoDialog systemInfoDialog,
-        NetworkManagerDialog networkManagerDialog,
-        IPhoneBrowserDialog iPhoneBrowserDialog,
-        SettingsDialog settingsDialog,
-        GitClientDialog gitClientDialog,
-        iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog calculatorDialog,
-        iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog unitConverterDialog,
-        PackageManagerDialog packageManagerDialog,
-        iTerminal.Presentation.Dialogs.Documents.DocumentManagerDialog documentManagerDialog,
-        IContentModelService contentModelService,
-        FolderHistoryService folderHistoryService,
-        DriveInfoModel driveInfoModel,
-        FolderIndexModel folderIndexModel,
-        IBeepService beepService,
-        IDateTimeProviderService dateTimeProviderService,
-        ISettingsService settingsService,
-        IFrequentExecutionGuardService frequentExecutionGuardService,
-        IThemeService themeService,
-        INetworkDiscoveryService networkDiscoveryService,
-        INetworkProfileService networkProfileService,
-        IRemoteConnectionService remoteConnectionService,
-        IPasswordManager passwordManager,
-        ISolutionDialogFactory? solutionDialogFactory = null,
-        iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog? musicFileViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Video.VideoFileViewerDialog? videoFileViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog? imageFileViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Web.WebBrowserDialog? webBrowserDialog = null,
-        iConsole.Dialogs.XmlViewerDialog? xmlViewerDialog = null,
-        iConsole.Dialogs.JsonViewerDialog? jsonViewerDialog = null,
-        iConsole.Dialogs.CsvViewerDialog? csvViewerDialog = null,
-        iTerminal.Presentation.Dialogs.Search.FindFilesDialog? findFilesDialog = null,
-        CompressDialog? compressDialog = null,
-        ExtractDialog? extractDialog = null,
-        CommandPaletteDialog? commandPaletteDialog = null,
-        CompareFoldersDialog? compareFoldersDialog = null,
-        iTerminal.Application.Services.FileAssociations.FileAssociationRunner? fileAssociations = null,
-        DiskUsageDialog? diskUsageDialog = null,
-        iTerminal.Application.Services.Elevation.IElevationService? elevationService = null,
-        INotificationService? notificationService = null,
-        DuplicateFinderDialog? duplicateFinderDialog = null,
-        SystemSettingsDialog? systemSettingsDialog = null,
-        LanguageDialog? languageDialog = null,
-        ILocalizer? localizer = null,
-        iTerminal.Presentation.Dialogs.Torrents.TorrentManagerDialog? torrentManagerDialog = null,
-        iTerminal.Presentation.Dialogs.Bluetooth.BluetoothDeviceManagerDialog? bluetoothDeviceManagerDialog = null,
-        VirtualMachineManagerDialog? virtualMachineManagerDialog = null,
-        iConsole.Dialogs.SqliteViewerDialog? sqliteViewerDialog = null,
-        iConsole.Dialogs.HdfViewerDialog? hdfViewerDialog = null,
-        iConsole.Dialogs.ExecutableAnalysisDialog? executableAnalysisDialog = null,
-        iConsole.Dialogs.XpsViewerDialog? xpsViewerDialog = null,
-        iConsole.Dialogs.CertificateViewerDialog? certificateViewerDialog = null,
-        iConsole.Dialogs.HarViewerDialog? harViewerDialog = null,
-        iConsole.Dialogs.ParquetViewerDialog? parquetViewerDialog = null,
-        iConsole.Dialogs.MarkdownViewerDialog? markdownViewerDialog = null,
-        iConsole.Dialogs.YamlViewerDialog? yamlViewerDialog = null,
-        iConsole.Dialogs.TomlViewerDialog? tomlViewerDialog = null,
-        iConsole.Dialogs.DbfViewerDialog? dbfViewerDialog = null,
-        IGitService? gitService = null,
-        iTerminal.Presentation.Dialogs.Git.GitSyncDialog? gitSyncDialog = null,
-        iConsole.Tasks.TaskManager? taskManager = null,
-        IPromptService? promptService = null,
-        iConsole.Viewers.FileViewerRegistry? fileViewers = null,
-        iConsole.Viewers.FileEditorRegistry? fileEditors = null,
-        IEnumerable<IStatusBarHotKey>? extraHotKeys = null)
+    private readonly IDialogCommandScope dialogs;
+    public HotKeys(IDialogCommandFactory dialogCommands, FileViewerDialog fileViewerDialog, TextFileEditorDialog textFileEditorDialog, HelpDialog helpDialog, IContentModelService contentModelService, FolderHistoryService folderHistoryService, DriveInfoModel driveInfoModel, FolderIndexModel folderIndexModel, IBeepService beepService, IDateTimeProviderService dateTimeProviderService, ISettingsService settingsService, IFrequentExecutionGuardService frequentExecutionGuardService, IThemeService themeService, INetworkDiscoveryService networkDiscoveryService, INetworkProfileService networkProfileService, IRemoteConnectionService remoteConnectionService, IPasswordManager passwordManager, ISolutionDialogFactory? solutionDialogFactory = null, iTerminal.Application.Services.FileAssociations.FileAssociationRunner? fileAssociations = null, iTerminal.Application.Services.Elevation.IElevationService? elevationService = null, INotificationService? notificationService = null, ILocalizer? localizer = null, IGitService? gitService = null, iConsole.Tasks.TaskManager? taskManager = null, IPromptService? promptService = null, iConsole.Viewers.FileViewerRegistry? fileViewers = null, iConsole.Viewers.FileEditorRegistry? fileEditors = null, IEnumerable<IStatusBarHotKey>? extraHotKeys = null)
         : base(themeService)
     {
+        dialogs = dialogCommands.CreateScope();
         ViewSize = new Size(1, 1);
 
         var helpDialogCommand = new HelpDialogCommand(helpDialog);
-        var terminalDialogCommand = new TerminalDialogCommand(terminalDialog);
-        var taskManagerDialogCommand = new TaskManagerDialogCommand(taskManagerDialog);
-        var themeManagerDialogCommand = new ThemeManagerDialogCommand(themeManagerDialog);
-        AddCommand(new ProcessManagerDialogCommand(processManagerDialog));
-        if (bluetoothDeviceManagerDialog is not null)
+        var terminalDialogCommand = dialogs.Command(DialogCommandKind.TerminalDialog);
+        var taskManagerDialogCommand = dialogs.Command(DialogCommandKind.TaskManagerDialog);
+        var themeManagerDialogCommand = dialogs.Command(DialogCommandKind.ThemeManagerDialog);
+        AddCommand(dialogs.Command(DialogCommandKind.ProcessManagerDialog));
+        AddCommand(dialogs.Command(DialogCommandKind.BluetoothDeviceManagerDialog));
+        if (dialogs.Supports(DialogCommandKind.VirtualMachineManagerDialog))
         {
-            AddCommand(new BluetoothDeviceManagerDialogCommand(bluetoothDeviceManagerDialog));
+            AddCommand(dialogs.Command(DialogCommandKind.VirtualMachineManagerDialog));
         }
-        if (virtualMachineManagerDialog is not null && VirtualMachineManagerDialogCommand.IsSupported)
-        {
-            AddCommand(new VirtualMachineManagerDialogCommand(virtualMachineManagerDialog));
-        }
-        var screenManagerDialogCommand = new ScreenManagerDialogCommand(themeService);
-        var viewTextFileCommand = new ViewFileDialogCommand(fileViewerDialog, contentModelService, solutionDialogFactory, musicFileViewerDialog, videoFileViewerDialog, imageFileViewerDialog, xmlViewerDialog, jsonViewerDialog, csvViewerDialog, webBrowserDialog, sqliteViewerDialog: sqliteViewerDialog, hdfViewerDialog: hdfViewerDialog, executableAnalysisDialog: executableAnalysisDialog, xpsViewerDialog: xpsViewerDialog, certificateViewerDialog: certificateViewerDialog, harViewerDialog: harViewerDialog, parquetViewerDialog: parquetViewerDialog, markdownViewerDialog: markdownViewerDialog, yamlViewerDialog: yamlViewerDialog, tomlViewerDialog: tomlViewerDialog, dbfViewerDialog: dbfViewerDialog, fileViewers: fileViewers);
+        var screenManagerDialogCommand = dialogs.Command(DialogCommandKind.ScreenManagerDialog, themeService);
+        var viewTextFileCommand = dialogs.Command(DialogCommandKind.ViewFileDialog, fileViewerDialog, contentModelService, solutionDialogFactory, fileViewers);
         var editTextFileCommand = new EditTextFileDialogCommand(textFileEditorDialog, contentModelService, fileAssociations, fileEditors);
-        var createFolderDialogCommand = new CreateFolderDialogCommand(createFolderDialog, contentModelService);
-        var createFileDialogCommand = new CreateFileDialogCommand(createFileDialog, contentModelService);
-        var deleteDialogCommand = new DeleteDialogCommand(deleteDialog, contentModelService, notificationService);
-        var renameDialogCommand = new RenameDialogCommand(renameDialog, contentModelService, notificationService);
-        AddCommand(new DiskManagerDialogCommand(diskManagerDialog));
-        if (diskUsageDialog is not null)
-        {
-            AddCommand(new DiskUsageDialogCommand(diskUsageDialog, contentModelService));
-        }
+        var createFolderDialogCommand = dialogs.Command(DialogCommandKind.CreateFolderDialog, contentModelService);
+        var createFileDialogCommand = dialogs.Command(DialogCommandKind.CreateFileDialog, contentModelService);
+        var deleteDialogCommand = dialogs.Command(DialogCommandKind.DeleteDialog, contentModelService, notificationService);
+        var renameDialogCommand = dialogs.Command(DialogCommandKind.RenameDialog, contentModelService, notificationService);
+        AddCommand(dialogs.Command(DialogCommandKind.DiskManagerDialog));
+        AddCommand(dialogs.Command(DialogCommandKind.DiskUsageDialog, contentModelService));
 
-        if (duplicateFinderDialog is not null)
-        {
-            AddCommand(new DuplicateFinderDialogCommand(duplicateFinderDialog, contentModelService));
-        }
+        AddCommand(dialogs.Command(DialogCommandKind.DuplicateFinderDialog, contentModelService));
 
         if (elevationService is not null)
         {
             AddCommand(new RestartAsAdministratorCommand(elevationService, notificationService));
             AddCommand(new RunAsAdministratorCommand(contentModelService, elevationService, notificationService));
         }
-        AddCommand(new IPhoneBrowserDialogCommand(iPhoneBrowserDialog));
+        AddCommand(dialogs.Command(DialogCommandKind.IPhoneBrowserDialog));
         AddCommand(new iTerminal.Presentation.Commands.Music.MusicPanelsCommand(contentModelService));
         var quitCommand = new QuitWithConfirmationCommand(taskManager, promptService);
-        var copyDialogCommand = new CopyDialogCommand(copyDialog, contentModelService, notificationService);
-        var aboutDialogCommand = new AboutDialogCommand(aboutDialog);
-        var systemInfoDialogCommand = new SystemInfoDialogCommand(systemInfoDialog);
+        var copyDialogCommand = dialogs.Command(DialogCommandKind.CopyDialog, contentModelService, notificationService);
+        var aboutDialogCommand = dialogs.Command(DialogCommandKind.AboutDialog);
+        var systemInfoDialogCommand = dialogs.Command(DialogCommandKind.SystemInfoDialog);
         AddCommand(systemInfoDialogCommand);
-        var networkManagerDialogCommand = new NetworkManagerDialogCommand(networkManagerDialog);
-        var settingsDialogCommand = new SettingsDialogCommand(settingsDialog);
-        var driveSelectorDialogCommand = new FolderSelectorDialogCommand(
+        var networkManagerDialogCommand = dialogs.Command(DialogCommandKind.NetworkManagerDialog);
+        var settingsDialogCommand = dialogs.Command(DialogCommandKind.SettingsDialog);
+        var driveSelectorDialogCommand = dialogs.Command(DialogCommandKind.FolderSelectorDialog, 
             contentModelService,
             folderHistoryService,
             driveInfoModel,
@@ -187,16 +100,13 @@ public class HotKeys : StatusBarItem
             ViewSize = new Size(9, 1)
         };
         AddControl(helpDialogButton);
-        if (commandPaletteDialog is not null)
+        var commandPaletteButton = new Button("Shift-F1-Commands", dialogs.Command(DialogCommandKind.CommandPaletteDialog), themeService)
         {
-            var commandPaletteButton = new Button("Shift-F1-Commands", new CommandPaletteDialogCommand(commandPaletteDialog), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(18, 1),
-                IsVisible = false,
-            };
-            AddControl(commandPaletteButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(18, 1),
+            IsVisible = false,
+        };
+        AddControl(commandPaletteButton);
         var terminalDialogButton = new Button("F2-Terminal", terminalDialogCommand, themeService)
         {
             Position = new Position(9, 0),
@@ -235,7 +145,7 @@ public class HotKeys : StatusBarItem
             ViewSize = new Size(11, 1)
         };
         AddControl(renameDialogButton);
-        var findFilesDialogButton = new Button("F7-Find", new FindFilesDialogCommand(findFilesDialog!), themeService)
+        var findFilesDialogButton = new Button("F7-Find", dialogs.Command(DialogCommandKind.FindFilesDialog), themeService)
         {
             Position = new Position(60, 0),
             ViewSize = new Size(9, 1)
@@ -275,27 +185,21 @@ public class HotKeys : StatusBarItem
         };
         AddControl(createFileDialogButton);
 
-        if (compareFoldersDialog is not null)
+        var compareButton = new Button("Shift-F2-Compare", dialogs.Command(DialogCommandKind.CompareFoldersDialog, contentModelService), themeService)
         {
-            var compareButton = new Button("Shift-F2-Compare", new CompareFoldersDialogCommand(compareFoldersDialog, contentModelService), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(17, 1),
-                IsVisible = false,
-            };
-            AddControl(compareButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(17, 1),
+            IsVisible = false,
+        };
+        AddControl(compareButton);
 
-        if (extractDialog is not null)
+        var extractDialogButton = new Button("Shift-F5-Unpack", dialogs.Command(DialogCommandKind.ExtractDialog, contentModelService), themeService)
         {
-            var extractDialogButton = new Button("Shift-F5-Unpack", new ExtractDialogCommand(extractDialog, contentModelService), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(16, 1),
-                IsVisible = false,
-            };
-            AddControl(extractDialogButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(16, 1),
+            IsVisible = false,
+        };
+        AddControl(extractDialogButton);
 
         var createFolderDialogButton = new Button("Shift-F7-Folder", createFolderDialogCommand, themeService)
         {
@@ -374,7 +278,7 @@ public class HotKeys : StatusBarItem
         };
         AddControl(networkManagerDialogButton);
 
-        var gitClientDialogButton = new Button("Ctrl-G-Git", new GitClientDialogCommand(gitClientDialog), themeService)
+        var gitClientDialogButton = new Button("Ctrl-G-Git", dialogs.Command(DialogCommandKind.GitClientDialog), themeService)
         {
             Position = new Position(56, 0),
             ViewSize = new Size(11, 1),
@@ -383,18 +287,15 @@ public class HotKeys : StatusBarItem
         AddControl(gitClientDialogButton);
 
         // Git sync: opens the sync dialog. Shown in the Ctrl layer only while the focused folder is in a working tree.
-        if (gitSyncDialog is not null)
+        var gitSyncButton = new Button("Ctrl-Shift-G-Sync", dialogs.Command(DialogCommandKind.GitSync, contentModelService), themeService)
         {
-            var gitSyncButton = new Button("Ctrl-Shift-G-Sync", new GitSyncCommand(gitSyncDialog, contentModelService), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(18, 1),
-                IsVisible = false
-            };
-            AddControl(gitSyncButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(18, 1),
+            IsVisible = false
+        };
+        AddControl(gitSyncButton);
 
-        var calculatorDialogButton = new Button("Ctrl-A-Calc", new CalculatorDialogCommand(calculatorDialog), themeService)
+        var calculatorDialogButton = new Button("Ctrl-A-Calc", dialogs.Command(DialogCommandKind.CalculatorDialog), themeService)
         {
             Position = new Position(0, 0),
             ViewSize = new Size(12, 1),
@@ -402,7 +303,7 @@ public class HotKeys : StatusBarItem
         };
         AddControl(calculatorDialogButton);
 
-        var unitConverterDialogButton = new Button("Shift-Alt-F5-Convert", new UnitConverterDialogCommand(unitConverterDialog), themeService)
+        var unitConverterDialogButton = new Button("Shift-Alt-F5-Convert", dialogs.Command(DialogCommandKind.UnitConverterDialog), themeService)
         {
             Position = new Position(0, 0),
             ViewSize = new Size(21, 1),
@@ -410,7 +311,7 @@ public class HotKeys : StatusBarItem
         };
         AddControl(unitConverterDialogButton);
 
-        var packageManagerDialogButton = new Button("Alt-F8-Packages", new PackageManagerDialogCommand(packageManagerDialog), themeService)
+        var packageManagerDialogButton = new Button("Alt-F8-Packages", dialogs.Command(DialogCommandKind.PackageManagerDialog), themeService)
         {
             Position = new Position(0, 0),
             ViewSize = new Size(16, 1),
@@ -418,7 +319,7 @@ public class HotKeys : StatusBarItem
         };
         AddControl(packageManagerDialogButton);
 
-        var documentManagerDialogButton = new Button("Alt-F3-Documents", new DocumentManagerDialogCommand(documentManagerDialog), themeService)
+        var documentManagerDialogButton = new Button("Alt-F3-Documents", dialogs.Command(DialogCommandKind.DocumentManagerDialog), themeService)
         {
             Position = new Position(0, 0),
             ViewSize = new Size(18, 1),
@@ -426,16 +327,13 @@ public class HotKeys : StatusBarItem
         };
         AddControl(documentManagerDialogButton);
 
-        if (compressDialog is not null)
+        var compressDialogButton = new Button("Alt-F5-Pack", dialogs.Command(DialogCommandKind.CompressDialog, contentModelService), themeService)
         {
-            var compressDialogButton = new Button("Alt-F5-Pack", new CompressDialogCommand(compressDialog, contentModelService), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(13, 1),
-                IsVisible = false
-            };
-            AddControl(compressDialogButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(13, 1),
+            IsVisible = false
+        };
+        AddControl(compressDialogButton);
 
         var themeManagerDialogButton = new Button("Alt-F6-Themes", themeManagerDialogCommand, themeService)
         {
@@ -459,38 +357,29 @@ public class HotKeys : StatusBarItem
         };
         AddControl(systemInfoDialogButton);
 
-        if (systemSettingsDialog is not null)
+        var systemSettingsDialogButton = new Button("Shift-Ctrl-F10-SysSet", dialogs.Command(DialogCommandKind.SystemSettingsDialog), themeService)
         {
-            var systemSettingsDialogButton = new Button("Shift-Ctrl-F10-SysSet", new SystemSettingsDialogCommand(systemSettingsDialog), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(17, 1),
-                IsVisible = false
-            };
-            AddControl(systemSettingsDialogButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(17, 1),
+            IsVisible = false
+        };
+        AddControl(systemSettingsDialogButton);
 
-        if (torrentManagerDialog is not null)
+        var torrentManagerDialogButton = new Button("Shift-Ctrl-F1-BitTorrent", dialogs.Command(DialogCommandKind.TorrentManagerDialog), themeService)
         {
-            var torrentManagerDialogButton = new Button("Shift-Ctrl-F1-BitTorrent", new TorrentManagerDialogCommand(torrentManagerDialog), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(24, 1),
-                IsVisible = false
-            };
-            AddControl(torrentManagerDialogButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(24, 1),
+            IsVisible = false
+        };
+        AddControl(torrentManagerDialogButton);
 
-        if (languageDialog is not null)
+        var languageDialogButton = new Button("Shift-Ctrl-F3-Language", dialogs.Command(DialogCommandKind.LanguageDialog), themeService)
         {
-            var languageDialogButton = new Button("Shift-Ctrl-F3-Language", new LanguageDialogCommand(languageDialog), themeService)
-            {
-                Position = new Position(0, 0),
-                ViewSize = new Size(22, 1),
-                IsVisible = false
-            };
-            AddControl(languageDialogButton);
-        }
+            Position = new Position(0, 0),
+            ViewSize = new Size(22, 1),
+            IsVisible = false
+        };
+        AddControl(languageDialogButton);
 
         _localizer = localizer;
         // Hot keys that features outside this assembly add (the online information widgets), after the built-in row.
@@ -678,7 +567,7 @@ public class HotKeys : StatusBarItem
             var match = command?.ActiveKey is Key k
                 && CommandKeyMatchesModifierLayer(k, IsShiftActive, IsControlActive, IsAltActive);
             // The sync has nothing to do outside a working tree, so its key is not offered there.
-            if (match && command is GitSyncCommand sync && !sync.CanExecute())
+            if (match && CommandKindAttribute.KindOf(command) == DialogCommandKind.GitSync && command?.CanExecute() == false)
                 match = false;
             // The container keys act on a container row of a docker panel only; elsewhere the bar would advertise a key that does nothing.
             if (match && command is iTerminal.Presentation.Commands.Docker.DockerContainerCommand container && !container.CanExecute())

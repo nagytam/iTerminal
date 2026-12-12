@@ -39,6 +39,7 @@ Feature modules sit beside the layers and register themselves through their own 
 
 | Project | Role | Depends on |
 | --- | --- | --- |
+| `iTerminal.Presentation.Dialogs` | The application's own dialogs, their commands and the command factory that builds them, and the F3 format viewers (CSV, DBF, HDF5, JSON, XML, YAML, TOML, Parquet, SQLite, Markdown, XPS, HAR, certificates, executables). Presentation never references it; it references Presentation for the base classes and contracts | iConsole, iTerminal.Presentation |
 | `iTerminal.Widgets` | Online information widgets: weather, stocks, currency, encyclopedia, translator, YouTube, radio, map, market terminal | Infrastructure, Presentation |
 | `iTerminal.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
 | `iTerminal.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Infrastructure, Presentation |
@@ -96,7 +97,7 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 
 ## Testing seams
 
-- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Widgets.Test`, `iTerminal.DevelopmentStudio.Test`, `iTerminal.Core.Games.Test`, `iTerminal.Security.Test`.
+- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Presentation.Dialogs.Test` (the dialogs, their commands and the F3 viewers), `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Test.Support` (the helpers and fakes that both test projects share, such as `UiTestHelper`, `LenientDialogCommands` and the folder selector harness; it is not a test project), `iTerminal.Widgets.Test`, `iTerminal.DevelopmentStudio.Test`, `iTerminal.Core.Games.Test`, `iTerminal.Security.Test`.
 - The end-to-end suite replaces anything that would reach outside the sandbox with `SandboxServices` (launchers, recycle bin, network, Docker, MTP, dependencies), so a run never touches the user's machine.
 
 ## Known debt

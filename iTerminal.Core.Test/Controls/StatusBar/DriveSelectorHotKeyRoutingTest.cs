@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
@@ -11,7 +12,6 @@ using iConsole.Inputs;
 using iConsole.Screens;
 using iConsole.Services;
 using iConsole.Tasks;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
@@ -74,7 +74,7 @@ public class DriveSelectorHotKeyRoutingTest
             folderHistory, frequentGuard.Object, memoryCacheService, logger);
 
         var terminalModel = new TerminalModel(taskManager, contentModelService);
-        var factory = new FilePanelFactory(taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
 
         var filePanel = factory.Create(ContentModelService.Left);
         filePanel.ViewSize = new Size(80, 24);
@@ -83,10 +83,7 @@ public class DriveSelectorHotKeyRoutingTest
         var driveInfoModel = new DriveInfoModel();
         var folderIndexModel = new FolderIndexModel();
 
-        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            contentModelService, folderHistory, driveInfoModel, folderIndexModel, Mock.Of<IBeepService>(), new DateTimeProviderService(),
-            settingsService, frequentGuard.Object, themeService, Mock.Of<INetworkDiscoveryService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyNetworkProfiles(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), EmptyPasswordSafe());
+        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(LenientDialogCommands.Factory(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!), null!, null!, null!, contentModelService, folderHistory, driveInfoModel, folderIndexModel, Mock.Of<IBeepService>(), new DateTimeProviderService(), settingsService, frequentGuard.Object, themeService, Mock.Of<INetworkDiscoveryService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyNetworkProfiles(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), EmptyPasswordSafe());
         var statusBar = new iTerminal.Presentation.Controls.StatusBar.TerminalStatusBar(
             new iConsole.Controls.PopUpWindows.DatePopUpWindow(themeService), hotKeys, themeService);
 

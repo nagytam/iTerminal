@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
   </ItemGroup>
 
   <ItemGroup>

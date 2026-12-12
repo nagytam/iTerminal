@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
 using iTerminal.Application.Services;
@@ -28,14 +29,7 @@ public class FilePanelFactoryTest
         var mockThemeService = new Mock<IThemeService>();
         mockThemeService.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
 
-        var factory = new FilePanelFactory(
-            mockTaskManager.Object,
-            mockContentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            mockSettingsService.Object,
-            mockLogger.Object,
-            mockThemeService.Object);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), mockTaskManager.Object, mockContentModelService.Object, terminalModel, memoryCacheService.Object, mockSettingsService.Object, mockLogger.Object, mockThemeService.Object);
 
         Assert.IsNotNull(factory);
     }
@@ -53,14 +47,7 @@ public class FilePanelFactoryTest
         var mockThemeService = new Mock<IThemeService>();
         mockThemeService.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
 
-        var factory = new FilePanelFactory(
-            mockTaskManager.Object,
-            mockContentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            mockSettingsService.Object,
-            mockLogger.Object,
-            mockThemeService.Object);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), mockTaskManager.Object, mockContentModelService.Object, terminalModel, memoryCacheService.Object, mockSettingsService.Object, mockLogger.Object, mockThemeService.Object);
 
         var filePanel = factory.Create("TestPanel");
 
@@ -80,14 +67,7 @@ public class FilePanelFactoryTest
         var mockThemeService = new Mock<IThemeService>();
         mockThemeService.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
 
-        var factory = new FilePanelFactory(
-            mockTaskManager.Object,
-            mockContentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            mockSettingsService.Object,
-            mockLogger.Object,
-            mockThemeService.Object);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), mockTaskManager.Object, mockContentModelService.Object, terminalModel, memoryCacheService.Object, mockSettingsService.Object, mockLogger.Object, mockThemeService.Object);
 
         var filePanel = factory.Create("MyPanel");
 
@@ -107,14 +87,7 @@ public class FilePanelFactoryTest
         var mockThemeService = new Mock<IThemeService>();
         mockThemeService.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
 
-        var factory = new FilePanelFactory(
-            mockTaskManager.Object,
-            mockContentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            mockSettingsService.Object,
-            mockLogger.Object,
-            mockThemeService.Object);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), mockTaskManager.Object, mockContentModelService.Object, terminalModel, memoryCacheService.Object, mockSettingsService.Object, mockLogger.Object, mockThemeService.Object);
 
         factory.Create("TestPanel");
 
@@ -136,14 +109,7 @@ public class FilePanelFactoryTest
         var mockThemeService = new Mock<IThemeService>();
         mockThemeService.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
 
-        var factory = new FilePanelFactory(
-            mockTaskManager.Object,
-            mockContentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            mockSettingsService.Object,
-            mockLogger.Object,
-            mockThemeService.Object);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), mockTaskManager.Object, mockContentModelService.Object, terminalModel, memoryCacheService.Object, mockSettingsService.Object, mockLogger.Object, mockThemeService.Object);
 
         var panel1 = factory.Create("Panel1");
         var panel2 = factory.Create("Panel2");

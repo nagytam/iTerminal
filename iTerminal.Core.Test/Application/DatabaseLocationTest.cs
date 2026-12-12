@@ -4,7 +4,6 @@ using iTerminal.Infrastructure.Data;
 using iTerminal.Domain.Data;
 using iTerminal.Application.Services;
 using iTerminal.Core.Data;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

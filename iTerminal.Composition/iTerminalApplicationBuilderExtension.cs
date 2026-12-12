@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Dialogs.Viewers;
 ﻿using iTerminal.Application.Extensions;
 using iTerminal.Infrastructure.Logger;
 using iTerminal.Infrastructure.Hosting;
@@ -173,7 +174,9 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IFolderIndexCache, FolderIndexCache>();
         // The key map binds commands by name, so the Presentation assembly must be scanned (it was part of iTerminal.Core).
         services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Services.ContentModelService).Assembly));
+        services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Dialogs.AiModelDialog).Assembly));
         services.AddSingleton<IFolderContentsCache, FolderContentsCache>();
+        services.AddSingleton<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory, iTerminal.Presentation.Services.DialogCommands.DialogCommandFactory>();
         services.AddDbContextFactory<iTerminalDbContext>((provider, options) =>
             options.UseSqlite(provider.GetRequiredService<DatabaseLocation>().ConnectionString));
         services.AddScoped<ICacheService, CacheService>();
@@ -221,8 +224,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Web.IWebFetcher, iTerminal.Application.Services.Web.WebFetcher>();
         services.AddSingleton<iTerminal.Application.Services.Web.WebBrowserStore>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Web.WebBrowserDialog>();
-        services.AddSingleton<Func<iTerminal.Presentation.Dialogs.Web.WebBrowserDialog>>(provider =>
-            () => provider.GetRequiredService<iTerminal.Presentation.Dialogs.Web.WebBrowserDialog>());
         // Alt+F2: saved SSH and PowerShell remoting connections, each a keypress from a live session on the lent terminal.
         services.AddSingleton<iTerminal.Application.Services.Remote.IRemoteConnectionService, iTerminal.Application.Services.Remote.RemoteConnectionService>();
         services.AddTransient<iTerminal.Presentation.Dialogs.Remote.RemoteConnectionManagerDialog>();
@@ -300,20 +301,20 @@ public static class iTerminalApplicationBuilderExtension
         services.AddTransient<iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog>();
         services.AddTransient<XmlViewerDialog>();
         services.AddTransient<JsonViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.CsvViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.XpsViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.CertificateViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.SqliteViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.HdfViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.XpsViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.SqliteViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog>();
         // The HAR viewer reads a network log through the file system; it holds no state of its own.
-        services.AddTransient<iConsole.Dialogs.HarViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.ParquetViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.HarViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog>();
         // Markdown, YAML, TOML and dBase viewers: each reads its file through the file system and holds no state of its own.
-        services.AddTransient<iConsole.Dialogs.MarkdownViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.YamlViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.TomlViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.DbfViewerDialog>();
-        services.AddTransient<iConsole.Dialogs.ExecutableAnalysisDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.MarkdownViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.YamlViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.TomlViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.DbfViewerDialog>();
+        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog>();
         // The library index is a singleton so the in-memory copy of the table is shared by the
         // indexing job and every dialog that searches it.
         services.AddSingleton<iTerminal.Application.Services.Music.IMusicLibraryService, iTerminal.Infrastructure.Services.Music.MusicLibraryService>();
@@ -492,7 +493,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.FileAssociations.FileAssociationRunner>();
         services.AddTransient<FileAssociationDialog>();
         services.AddTransient<OpenWithDialog>();
-        services.AddSingleton<Func<OpenWithDialog>>(provider => () => provider.GetRequiredService<OpenWithDialog>());
         services.AddSingleton<FileSystemResolver>();
         services.AddTransient<CompareFoldersDialog>();
         services.AddTransient<SynchronizeFoldersDialog>();
@@ -584,6 +584,7 @@ public static class iTerminalApplicationBuilderExtension
         // The terminal's title follows the folder of the focused panel and is put back when the application stops.
         services.AddSingleton<iConsole.Jobs.IJob, iTerminal.Application.Services.Terminal.TerminalTitleJob>();
         services.AddSingleton<iTerminal.Presentation.Services.Clipboard.FileClipboardOperations>();
+        services.AddSingleton<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner, iTerminal.Presentation.Dialogs.Clipboard.FilePasteRunner>();
         services.AddSingleton<ISettingsService, SettingsService>();
         // The logs the F3 viewer showed lately, for Ctrl+PageUp and Ctrl+PageDown; one list for the whole run.
         services.AddSingleton<iConsole.Services.ILogFileHistory, iTerminal.Application.Services.LogFileHistoryService>();

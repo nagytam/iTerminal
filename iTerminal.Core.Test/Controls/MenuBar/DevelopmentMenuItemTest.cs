@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Controls.MenuBar;
 using iTerminal.Presentation.Commands;
 using iTerminal.Presentation.Dialogs;
@@ -16,9 +17,10 @@ public class DevelopmentMenuItemTest
     [TestMethod]
     public void IsEmptyWithoutAnEntry()
     {
-        var menu = new DevelopmentMenuItem(TestTheme());
+        var menu = new DevelopmentMenuItem(LenientDialogCommands.Scope(), TestTheme());
 
-        Assert.IsFalse(menu.HasEntries);
+        // Every entry is listed, but none has its dialog: no entry has a title.
+        Assert.IsFalse(menu.Controls.AsSnapshot().OfType<MenuItem>().Any(LenientDialogCommands.HasTitle));
     }
 
     [Timeout(60_000)]
@@ -27,19 +29,16 @@ public class DevelopmentMenuItemTest
     {
         var theme = TestTheme();
         var studio = Moq.Mock.Of<iConsole.Commands.ICommand>(c => c.Title == "Development studio");
-        var menu = new DevelopmentMenuItem(
-            theme,
-            new VirtualMachineManagerDialog(Moq.Mock.Of<IVirtualMachineService>(), theme),
-            [new StudioEntry(studio)]);
+        var menu = new DevelopmentMenuItem(LenientDialogCommands.Scope(new VirtualMachineManagerDialog(Moq.Mock.Of<IVirtualMachineService>(), theme)), theme, [new StudioEntry(studio)]);
 
-        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Select(m => m.Text).ToList();
 
         Assert.IsTrue(menu.HasEntries);
         Assert.AreEqual("Development studio", entries[0]);
         if (VirtualMachineManagerDialogCommand.IsSupported)
         {
             // Two entries, a separator between them, and the manager with its key.
-            CollectionAssert.AreEqual(new[] { "Development studio", "-", "Virtual machine manager\tShift+Alt+F9" }, entries);
+            CollectionAssert.AreEqual(new[] { "Development studio", "Virtual machine manager\tShift+Alt+F9" }, entries);
         }
         else
         {
@@ -57,9 +56,9 @@ public class DevelopmentMenuItemTest
         }
 
         var theme = TestTheme();
-        var menu = new DevelopmentMenuItem(theme, new VirtualMachineManagerDialog(Moq.Mock.Of<IVirtualMachineService>(), theme));
+        var menu = new DevelopmentMenuItem(LenientDialogCommands.Scope(new VirtualMachineManagerDialog(Moq.Mock.Of<IVirtualMachineService>(), theme)), theme);
 
-        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Select(m => m.Text).ToList();
 
         Assert.IsTrue(menu.HasEntries);
         Assert.AreEqual(1, entries.Count, string.Join(" | ", entries));
@@ -70,9 +69,9 @@ public class DevelopmentMenuItemTest
     [TestMethod]
     public void ListsTheDockerContainersWithItsKey()
     {
-        var menu = new DevelopmentMenuItem(TestTheme(), contentModelService: Moq.Mock.Of<iConsole.Interfaces.IContentModelService>());
+        var menu = new DevelopmentMenuItem(LenientDialogCommands.Scope(), TestTheme(), contentModelService: Moq.Mock.Of<iConsole.Interfaces.IContentModelService>());
 
-        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Select(m => m.Text).ToList();
+        var entries = menu.Controls.AsSnapshot().OfType<MenuItem>().Where(LenientDialogCommands.HasTitle).Select(m => m.Text).ToList();
 
         Assert.IsTrue(menu.HasEntries);
         Assert.AreEqual(1, entries.Count, string.Join(" | ", entries));

@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
@@ -74,16 +75,14 @@ public class QuitHotKeyRoutingTest
             folderHistory, frequentGuard, memoryCacheService, logger);
 
         var terminalModel = new TerminalModel(taskManager, contentModelService);
-        var factory = new FilePanelFactory(taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
 
         var filePanel = factory.Create(ContentModelService.Left);
         filePanel.ViewSize = new Size(80, 24);
         await filePanel.OnInitializeAsync();
 
         // ── Real status bar / hot keys, wired exactly like TerminalStatusBar's fallback ──
-        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-            contentModelService, folderHistory, null!, null!, null!, null!, settingsService, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!);
+        var hotKeys = new iTerminal.Presentation.Controls.StatusBar.HotKeys(LenientDialogCommands.Factory(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!), null!, null!, null!, contentModelService, folderHistory, null!, null!, null!, null!, settingsService, null!, themeService, Mock.Of<INetworkDiscoveryService>(), Mock.Of<INetworkProfileService>(), iTerminal.Core.Test.Dialogs.FolderSelectorTestHarness.EmptyRemoteConnections(), null!);
         var statusBar = new iTerminal.Presentation.Controls.StatusBar.TerminalStatusBar(
             new iConsole.Controls.PopUpWindows.DatePopUpWindow(themeService), hotKeys, themeService);
 

@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services.DialogCommands;
 using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Interfaces;
@@ -94,10 +95,16 @@ public static class FilePanelFocus
     /// terminal has the focus, and the commands would otherwise act on a panel the user is not in.
     /// </summary>
     public static bool IsFilePanelCommand(object? command) => command is
-        ViewFileDialogCommand or EditTextFileDialogCommand or CopyDialogCommand or RenameDialogCommand
-        or DeleteDialogCommand or FindFilesDialogCommand or CreateFileDialogCommand or CreateFolderDialogCommand
-        or CompareFoldersDialogCommand or ExtractDialogCommand or CompressDialogCommand or GitSyncCommand
-        or Drives.TogglePreviewCommand or Drives.GitDriveCommand or Drives.DockerDriveCommand or Drives.RecycleDriveCommand;
+        EditTextFileDialogCommand or Drives.TogglePreviewCommand or Drives.GitDriveCommand or Drives.DockerDriveCommand or Drives.RecycleDriveCommand
+        || CommandKindAttribute.KindOf(command) is { } kind && FilePanelKinds.Contains(kind);
+
+    private static readonly HashSet<DialogCommandKind> FilePanelKinds =
+    [
+        DialogCommandKind.ViewFileDialog, DialogCommandKind.CopyDialog,
+        DialogCommandKind.RenameDialog, DialogCommandKind.DeleteDialog, DialogCommandKind.FindFilesDialog,
+        DialogCommandKind.CreateFileDialog, DialogCommandKind.CreateFolderDialog, DialogCommandKind.CompareFoldersDialog,
+        DialogCommandKind.ExtractDialog, DialogCommandKind.CompressDialog, DialogCommandKind.GitSync,
+    ];
 
     /// <summary>
     /// The panel a file command acts on, as seen from <paramref name="from"/> (the command's control): null while the

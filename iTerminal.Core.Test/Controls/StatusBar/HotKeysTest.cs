@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using iTerminal.Application.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -19,8 +20,7 @@ public class HotKeysTest
 {
     /// <summary>Exposes the modifier state the bar otherwise reads from the physical keyboard.</summary>
     private sealed class TestHotKeys() : HotKeys(
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+        LenientDialogCommands.Runnable(), null!, null!, null!, null!, null!, null!, null!, null!, null!,
         NullSettingsService.Instance, null!, TestTheme(), null!, null!, null!, null!)
     {
         private (bool Shift, bool Control, bool Alt) _held;

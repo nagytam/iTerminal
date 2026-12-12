@@ -4,7 +4,6 @@ using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Test.Dialogs;
 
 namespace iTerminal.Core.Test.Commands;

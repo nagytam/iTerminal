@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using iConsole.Localization;
-using iTerminal.Core.Dialogs;
 
 namespace iTerminal.Widgets.Test.Commands;
 

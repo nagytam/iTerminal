@@ -3,6 +3,7 @@ using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Interfaces;
 using iTerminal.Presentation.Commands;
+using iTerminal.Presentation.Services.DialogCommands;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Domain.Model.ContentModels;
 using iTerminal.Application.Services.FileAssociations;
@@ -71,28 +72,28 @@ public static class FileContextMenu
         }
 
         // In the order a person scans a menu: look at it, change it, move it, pack it, know about it.
-        AddCommands<ViewFileDialogCommand>(items, snapshot, UiText.Get("Ctx.View", "View"));
+        AddKind(items, snapshot, DialogCommandKind.ViewFileDialog, UiText.Get("Ctx.View", "View"));
         AddCommands<EditTextFileDialogCommand>(items, snapshot, UiText.Get("Ctx.Edit", "Edit"));
-        AddCommands<OpenWithDialogCommand>(items, snapshot, null);
-        AddCommands<DiffFilesDialogCommand>(items, snapshot, UiText.Get("Ctx.CompareFiles", "Compare files"));
-        AddCommands<CopyDialogCommand>(items, snapshot, UiText.Get("Ctx.Copy", "Copy"));
-        AddCommands<MoveDialogCommand>(items, snapshot, UiText.Get("Ctx.Move", "Move"));
-        AddCommands<DeleteDialogCommand>(items, snapshot, UiText.Get("Ctx.Delete", "Delete"));
-        AddCommands<CompressDialogCommand>(items, snapshot, UiText.Get("Ctx.Compress", "Compress"));
-        AddCommands<ExtractDialogCommand>(items, snapshot, UiText.Get("Ctx.Extract", "Extract"));
-        AddCommands<CreateLinkDialogCommand>(items, snapshot, UiText.Get("Ctx.CreateLink", "Create link"));
-        AddCommands<EditLinkDialogCommand>(items, snapshot, UiText.Get("Ctx.EditLink", "Edit link"));
-        AddCommands<ChecksumDialogCommand>(items, snapshot, UiText.Get("Ctx.Checksums", "Checksums"));
-        AddCommands<HashManifestDialogCommand>(items, snapshot, UiText.Get("Ctx.HashManifest", "Hash manifest"));
-        AddCommands<SignatureDialogCommand>(items, snapshot, UiText.Get("Ctx.Signatures", "Signatures"));
+        AddKind(items, snapshot, DialogCommandKind.OpenWithDialog, null);
+        AddKind(items, snapshot, DialogCommandKind.DiffFilesDialog, UiText.Get("Ctx.CompareFiles", "Compare files"));
+        AddKind(items, snapshot, DialogCommandKind.CopyDialog, UiText.Get("Ctx.Copy", "Copy"));
+        AddKind(items, snapshot, DialogCommandKind.MoveDialog, UiText.Get("Ctx.Move", "Move"));
+        AddKind(items, snapshot, DialogCommandKind.DeleteDialog, UiText.Get("Ctx.Delete", "Delete"));
+        AddKind(items, snapshot, DialogCommandKind.CompressDialog, UiText.Get("Ctx.Compress", "Compress"));
+        AddKind(items, snapshot, DialogCommandKind.ExtractDialog, UiText.Get("Ctx.Extract", "Extract"));
+        AddKind(items, snapshot, DialogCommandKind.CreateLinkDialog, UiText.Get("Ctx.CreateLink", "Create link"));
+        AddKind(items, snapshot, DialogCommandKind.EditLinkDialog, UiText.Get("Ctx.EditLink", "Edit link"));
+        AddKind(items, snapshot, DialogCommandKind.ChecksumDialog, UiText.Get("Ctx.Checksums", "Checksums"));
+        AddKind(items, snapshot, DialogCommandKind.HashManifestDialog, UiText.Get("Ctx.HashManifest", "Hash manifest"));
+        AddKind(items, snapshot, DialogCommandKind.SignatureDialog, UiText.Get("Ctx.Signatures", "Signatures"));
         AddPrintCommand(items, snapshot);
-        AddCommands<FileEncryptionDialogCommand>(items, snapshot, UiText.Get("Ctx.EncryptDecrypt", "Encrypt / decrypt"));
-        AddCommands<SecureWipeDialogCommand>(items, snapshot, UiText.Get("Ctx.SecureWipe", "Secure wipe"));
-        AddCommands<StreamsDialogCommand>(items, snapshot, UiText.Get("Ctx.StreamsAndAttributes", "Streams and attributes"));
+        AddKind(items, snapshot, DialogCommandKind.FileEncryptionDialog, UiText.Get("Ctx.EncryptDecrypt", "Encrypt / decrypt"));
+        AddKind(items, snapshot, DialogCommandKind.SecureWipeDialog, UiText.Get("Ctx.SecureWipe", "Secure wipe"));
+        AddKind(items, snapshot, DialogCommandKind.StreamsDialog, UiText.Get("Ctx.StreamsAndAttributes", "Streams and attributes"));
         AddCommands<ScanWithDefenderCommand>(items, snapshot, UiText.Get("Ctx.ScanWithMicrosoftDefender", "Scan with Microsoft Defender"));
         AddCommands<GitPullRebaseCommand>(items, snapshot, null);
-        AddCommands<GitSyncCommand>(items, snapshot, null);
-        AddCommands<PropertiesDialogCommand>(items, snapshot, UiText.Get("Ctx.Properties", "Properties"));
+        AddKind(items, snapshot, DialogCommandKind.GitSync, null);
+        AddKind(items, snapshot, DialogCommandKind.PropertiesDialog, UiText.Get("Ctx.Properties", "Properties"));
 
         // A panel's commands are initialised more than once as its model changes, so the same
         // command can be in the list several times: one row each is enough.
@@ -127,20 +128,34 @@ public static class FileContextMenu
     /// </summary>
     private static void AddPrintCommand(List<(string Title, string Key, Func<Task> Run)> items, List<ICommand> commands)
     {
-        foreach (var command in commands.OfType<PrintDialogCommand>().Where(c => c.HasPrintableFile))
+        foreach (var command in commands.Where(c => CommandKindAttribute.KindOf(c) == DialogCommandKind.PrintDialog && c is IPrintableFileCommand { HasPrintableFile: true }))
         {
             var run = command;
             items.Add((UiText.Get("Menu.Print", "Print"), command.KeyDisplayText, () => run.RunAsync(null)));
         }
     }
 
+    /// <summary>Adds the commands of a kind (see <see cref="CommandKindAttribute"/>) that can run on this row.</summary>
+    private static void AddKind(
+        List<(string Title, string Key, Func<Task> Run)> items,
+        List<ICommand> commands,
+        DialogCommandKind kind,
+        string? title) =>
+        AddRunnable(items, commands.Where(command => CommandKindAttribute.KindOf(command) == kind), title);
+
     private static void AddCommands<TCommand>(
         List<(string Title, string Key, Func<Task> Run)> items,
         List<ICommand> commands,
         string? title)
-        where TCommand : ICommand
+        where TCommand : ICommand =>
+        AddRunnable(items, commands.OfType<TCommand>().Cast<ICommand>(), title);
+
+    private static void AddRunnable(
+        List<(string Title, string Key, Func<Task> Run)> items,
+        IEnumerable<ICommand> matches,
+        string? title)
     {
-        foreach (var command in commands.OfType<TCommand>())
+        foreach (var command in matches)
         {
             bool canExecute;
             try

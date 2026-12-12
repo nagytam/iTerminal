@@ -2,7 +2,6 @@ using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Commands;
 using iConsole.Localization;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
 using iTerminal.Presentation.Commands;
@@ -43,11 +44,10 @@ public class ContentBehaviourTest
         var terminalModel = new TerminalModel(taskManager, contentModelService.Object);
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
-        var factory = new FilePanelFactory(
-            taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), LenientDialogCommands.Factory(new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme)), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = withBar ? new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight })) : null;
         var content = new Content(factory, terminal, contentModelService.Object, theme, bottomBar)
@@ -285,11 +285,10 @@ public class ContentBehaviourTest
         var terminalModel = new TerminalModel(taskManager, contentModelService.Object);
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.Get(It.IsAny<string>())).Returns((string?)null);
-        var factory = new FilePanelFactory(
-            taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService.Object, terminalModel, Mock.Of<IMemoryCacheService>(), settings.Object, Mock.Of<ILogger>(), theme);
 
         var aiModel = new AiChatModel();
-        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme), Mock.Of<IDateTimeProviderService>(), theme);
+        var aiBar = new AiPromptBar(aiModel, Mock.Of<IAiChatService>(), LenientDialogCommands.Factory(new iTerminal.Presentation.Dialogs.AiModelDialog(aiModel, new iTerminal.Core.Test.Helper.FakeAiModelSelection(), [], null, theme)), Mock.Of<IDateTimeProviderService>(), theme);
         var terminal = new TerminalPanel(terminalModel, contentModelService.Object, theme);
         var bottomBar = new AiBottomBarContribution(aiBar, Options.Create(new AiOptions { BarHeight = BarHeight }));
 

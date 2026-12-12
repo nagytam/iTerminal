@@ -5,7 +5,6 @@ using iTerminal.Application.Services;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Core.Data;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Services;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 

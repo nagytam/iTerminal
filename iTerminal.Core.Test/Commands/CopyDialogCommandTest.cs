@@ -1,3 +1,4 @@
+using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
 using iTerminal.Presentation.Controls.Contents;
@@ -10,7 +11,6 @@ using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Tasks;
 using iTerminal.Core.Commands;
-using iTerminal.Core.Dialogs;
 using iTerminal.Core.Model;
 using iTerminal.Core.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -156,13 +156,7 @@ public class CopyDialogCommandTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService,
-            copyDialog: dialog);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(dialog), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -187,12 +181,7 @@ public class CopyDialogCommandTest
         var taskManager = new Mock<TaskManager>();
         var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
 
-        var browser = new ContentBrowser(
-            name: "TestBrowser",
-            contentModelService: contentModelService.Object,
-            terminalModel: terminalModel,
-            taskManager: taskManager.Object,
-            themeService: themeService);
+        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
 
         var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
         contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
@@ -223,15 +212,7 @@ public class CopyDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService,
-            copyDialog: dialog);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(dialog), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
 
         var panel = factory.Create("PanelWithCopyDialog");
 
@@ -251,14 +232,7 @@ public class CopyDialogCommandTest
         var settingsService = new Mock<ISettingsService>();
         var logger = Mock.Of<ILogger>();
 
-        var factory = new FilePanelFactory(
-            taskManager.Object,
-            contentModelService.Object,
-            terminalModel,
-            memoryCacheService.Object,
-            settingsService.Object,
-            logger,
-            themeService);
+        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
 
         var panel = factory.Create("PanelWithoutCopyDialog");
 
