@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!--
+      The Copilot CLI is not shipped in the bundle: the SDK would download a pinned runtime at build time. The studio starts the
+      CLI the user has installed (the path in the Copilot settings, or copilot on the PATH), as it does for the other toolchains.
+    -->
+    <CopilotSkipCliDownload>true</CopilotSkipCliDownload>
+  </PropertyGroup>
+
+  <!--
+    The Copilot component of the Development studio: a chat with the GitHub Copilot coding agent through the Copilot SDK, one
+    git worktree per chat session, the skills and custom agents the settings point at, and the approval of the agent's actions.
+    The studio dialog shows it; the component has no dialog of its own.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Copilot.SDK" Version="2.0.12" />
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

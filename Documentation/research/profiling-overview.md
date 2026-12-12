@@ -543,7 +543,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 
 - `BlockingCompletionModelTest.AnOpeningUpdateThatFinishesAfterAKeystrokeDoesNotCloseTheList` took 32.2 s in 3 of 3 runs (2 of 3 in P2) and holds `iConsole.Test` at a 39.2 s test span and 51.0 s wall-clock, against 13.2 s and 25.3 s in the one P2 run that missed it (P2 finding 14, still open).
 - The 11 test projects take 199 s of wall-clock one after another, and about 100 s of that is the fixed cost before the first test (9.1 to 11.9 s per project, P1 finding 2, still open); `iTerminal.Security.Test` runs 71 tests in 0.6 s inside 9.9 s.
-- `iTerminal.DevelopmentStudio.Test` is new and runs its tests one after another: 11 s of test time against a 11.5 s span and 21.0 s wall-clock; the other ten projects with real work are parallel (finding 20). After the P2 fix, `iTerminal.Application.Media.Audio.Test` (5.63 s of a 7.0 s span) and `iTerminal.Application.Media.Speech.Test` (3.99 s of a 4.3 s span) are each held up by one test that waits out a real timeout (P2 findings 16 and 11).
+- `iTerminal.Application.DevelopmentStudio.Test` is new and runs its tests one after another: 11 s of test time against a 11.5 s span and 21.0 s wall-clock; the other ten projects with real work are parallel (finding 20). After the P2 fix, `iTerminal.Application.Media.Audio.Test` (5.63 s of a 7.0 s span) and `iTerminal.Application.Media.Speech.Test` (3.99 s of a 4.3 s span) are each held up by one test that waits out a real timeout (P2 findings 16 and 11).
 - The idle app costs 37.8 % of one core (35.1, 37.8, 39.7) and writes one full 12.7 kB frame every second (12.8 kB/s), with about 2 600 context switches per second in the render and key-reader threads; P1 finding 1 is unchanged and the measured output is higher than the 7.3 kB/s of P2. `git rev-parse` still starts every 3.0 s (5 of 5 starts).
 - Start-up to the first frame takes 5.92 s cold and 5.36 s warm (medians of 3), about 0.25 to 0.3 s slower than P2; F10 pressed up to 3.0 s after the first frame was ignored, and one pressed 3.2 s after it worked (finding 21).
 - Every measured key press gives first output within 4 to 47 ms except the command palette at 120 to 122 ms (finding 22); the 10 001-entry folder is on screen 27 to 32 ms after Enter and quit takes 0.14 s.
@@ -565,7 +565,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `iConsole.Test` | 5 035 (0) | 51.0, 51.2, 51.0 | 51.0 | 39.2 | 146 | 11.8 | 19 / 1 |
 | `iTerminal.Core.Test` | 6 112 (51) | 27.4, 27.5, 26.7 | 27.4 | 15.5 | 436 | 11.9 | 62 / 0 |
-| `iTerminal.DevelopmentStudio.Test` | 222 (0) | 21.2, 21.0, 21.0 | 21.0 | 11.5 | 11 | 9.5 | 2 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Test` | 222 (0) | 21.2, 21.0, 21.0 | 21.0 | 11.5 | 11 | 9.5 | 2 / 0 |
 | `iTerminal.Application.Media.Audio.Test` | 40 (0) | 16.1, 16.2, 16.2 | 16.2 | 7.0 | 22 | 9.2 | 1 / 1 |
 | `iTerminal.Presentation.Widgets.Test` | 513 (3) | 12.9, 13.2, 13.1 | 13.1 | 3.3 | 33 | 9.8 | 0 / 0 |
 | `iTerminal.Application.Media.Speech.Test` | 26 (1) | 13.4, 13.5, 13.4 | 13.4 | 4.3 | 9 | 9.1 | 3 / 0 |
@@ -575,7 +575,7 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 | `iTerminal.Application.Media.Video.Test` | 113 (1) | 11.0, 11.5, 10.2 | 11.0 | 1.7 | 30 | 9.2 | 17 / 0 |
 | `iTerminal.Security.Test` | 71 (0) | 9.9, 9.9, 9.9 | 9.9 | 0.6 | 0 | 9.3 | 0 / 0 |
 
-In total 12 900 tests passed and 57 did not run (all in the table above); the sum of the median wall-clocks is 199 s. `iTerminal.Presentation.Widgets.Test`, `iTerminal.Security.Test` and `iTerminal.DevelopmentStudio.Test` are new since P2. The 23.7 s wall of `iConsole.Inputs.Posix.Test` in run 2 has a test span of 0.9 s, so the extra 13 s was host start-up; I cannot explain it and it is one of three runs. `iTerminal.Core.Test` has 6 163 tests against 6 421 in P2 because the Security, Widgets and Development studio tests moved into their own projects.
+In total 12 900 tests passed and 57 did not run (all in the table above); the sum of the median wall-clocks is 199 s. `iTerminal.Presentation.Widgets.Test`, `iTerminal.Security.Test` and `iTerminal.Application.DevelopmentStudio.Test` are new since P2. The 23.7 s wall of `iConsole.Inputs.Posix.Test` in run 2 has a test span of 0.9 s, so the extra 13 s was host start-up; I cannot explain it and it is one of three runs. `iTerminal.Core.Test` has 6 163 tests against 6 421 in P2 because the Security, Widgets and Development studio tests moved into their own projects.
 
 #### Slowest ten tests, `iConsole.Test` (median of 3 runs)
 
@@ -617,11 +617,11 @@ Slowest classes (run 1): `LocalShellSessionTest` 42.2 s, `ProcessManagerDialogTe
 | --- | --- | --- | --- |
 | `GetDevices_GivesUpOnAHungAplayInsteadOfWaitingForIt` | `iTerminal.Application.Media.Audio.Test` | 5.63 | 3 |
 | `ARecorderThatDiesAfterTheStartProbe_IsReportedOnStop_NotSilentlyIgnored` | `iTerminal.Application.Media.Speech.Test` | 3.99 | 3 |
-| `InstantiatePublicTypesFromLocalAssemblies` | `iTerminal.DevelopmentStudio.Test` | 3.07 | 3 |
+| `InstantiatePublicTypesFromLocalAssemblies` | `iTerminal.Application.DevelopmentStudio.Test` | 3.07 | 3 |
 | `TheComputerNeverLosesAtTicTacToe` | `iTerminal.Application.Games.Test` | 2.64 | 3 |
 | `UndoTakesBackBothMovesAgainstTheComputer` | `iTerminal.Application.Games.Test` | 2.08 | 3 |
 | `ReadFileAsync_ForAPdf_NeverCarriesTheSignatureSection` | `iTerminal.Application.Formats.Test` | 1.91 | 3 |
-| `ToggleSetsThenRemovesABreakpoint` | `iTerminal.DevelopmentStudio.Test` | 1.82 | 3 |
+| `ToggleSetsThenRemovesABreakpoint` | `iTerminal.Application.DevelopmentStudio.Test` | 1.82 | 3 |
 | `TheHeifSamples_DecodeThroughFfmpeg ("example.heif")` | `iTerminal.Application.Media.Video.Test` | 1.27 | 3 |
 | `SavingForOfflineStoresTheViewAndTwoZoomsIn` | `iTerminal.Presentation.Widgets.Test` | 0.74 | 3 |
 | `ExecuteAsync_OnNonLinux_CompletesWithoutReadingInput` | `iConsole.Inputs.Posix.Test` | 0.10 | 3 |
@@ -700,13 +700,13 @@ The three cached folders are the start folder, its parent and `big/` (10 001 ent
 
 Numbers continue from P2 (the last was 19).
 
-20. **`iTerminal.DevelopmentStudio.Test` runs its tests one after another** - Impact: **High** (its 11 s of test time is the whole 11.5 s span, 55 % of the 21.0 s wall-clock). Area: test.
-    - Evidence: no `Parallelize` attribute in the project (it has no `AssemblyInfo.cs`; the `iTerminal.Presentation.Widgets.Test` has one at [AssemblyInfo.cs:5](../../iTerminal.Presentation.Widgets.Test/AssemblyInfo.cs)); the sum of test durations (11, 11, 11 s) equals the span (11.8, 11.5, 11.5 s) in 3 runs, and the wall-clock is 21.2, 21.0, 21.0 s. `git grep DoNotParallelize` finds nothing in the project, and the project's `TestDatabase` already gives every test its own file copied from a shared template ([TestDatabase.cs:17](../../iTerminal.DevelopmentStudio.Test/TestDatabase.cs)).
+20. **`iTerminal.Application.DevelopmentStudio.Test` runs its tests one after another** - Impact: **High** (its 11 s of test time is the whole 11.5 s span, 55 % of the 21.0 s wall-clock). Area: test.
+    - Evidence: no `Parallelize` attribute in the project (it has no `AssemblyInfo.cs`; the `iTerminal.Presentation.Widgets.Test` has one at [AssemblyInfo.cs:5](../../iTerminal.Presentation.Widgets.Test/AssemblyInfo.cs)); the sum of test durations (11, 11, 11 s) equals the span (11.8, 11.5, 11.5 s) in 3 runs, and the wall-clock is 21.2, 21.0, 21.0 s. `git grep DoNotParallelize` finds nothing in the project, and the project's `TestDatabase` already gives every test its own file copied from a shared template ([TestDatabase.cs:17](../../iTerminal.Application.DevelopmentStudio.Test/TestDatabase.cs)).
     - Cause: MSTest runs methods serially unless the assembly asks otherwise (the same cause as P2 finding 15 for the three media projects).
     - Improvement: add an `AssemblyInfo.cs` with `[assembly: Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)]`, as in the Widgets project, and check that the tests with a language-server or process fake use their own temp folders.
     - Expected gain: span from 11.5 s to about 3 s (the longest test is `InstantiateAllTypesTest` at 3.07 s), so wall-clock from 21 s to about 12 s (**estimate**; 222 tests, none over 3.1 s, on up to 48 workers). On a 4-CPU runner the gain is about a quarter of that.
     - Effort: S. **Unverified**: independence was checked only by searching for `DoNotParallelize`, environment and working-directory changes (none found).
-    - Status: **fixed** by the `iTerminal.DevelopmentStudio.Test/AssemblyInfo.cs` change in the same PR. Three runs after it: 222 of 222 passed each time, total test duration 5 to 6 s (the wall-clock was not re-measured).
+    - Status: **fixed** by the `iTerminal.Application.DevelopmentStudio.Test/AssemblyInfo.cs` change in the same PR. Three runs after it: 222 of 222 passed each time, total test duration 5 to 6 s (the wall-clock was not re-measured).
 
 21. **Keys pressed in the first 3 s after the first frame are dropped** - Impact: **Medium** (a person typing ahead, or a script, loses keys; no budget is broken). Area: start-up.
     - Evidence: on a warm start, F10 sent 0.5, 1, 2, 2.5 and 3.0 s after the first-frame mark appeared in the trace file did not quit the app (waited 5 s to 15 s each); F10 at 3.2, 3.4, 3.5, 4 and 4.5 s quit it in 0.21 to 0.25 s. The terminal had left canonical mode at 5.99 s after spawn, the same moment the first frame was seen (`tcgetattr` on the pty polled every 10 ms), so the terminal driver was reading. The keys were not queued: a dropped F10 never took effect later. 1 run per delay (**single sample** each), so the edge between 3.0 and 3.2 s is not exact.

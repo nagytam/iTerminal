@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    The Development Studio: the Tools menu dialog for .NET solutions, Python, PowerShell, Java and Rust projects (build, run,
+    clean and test, a test explorer, and a debugger over the Debug Adapter Protocol). It sits above iTerminal.Core, which
+    does not reference it: Core exposes the extension points (the tools menu, the solution dialog factory) and this project
+    contributes to them through AddDevelopmentStudio(). The dialog and the workload registry live here; the shared layer and
+    each language's workload are their own projects (iTerminal.Application.DevelopmentStudio.Workloads*), which this one references.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.DotNet\iTerminal.Application.DevelopmentStudio.Workloads.DotNet.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Python\iTerminal.Application.DevelopmentStudio.Workloads.Python.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Java\iTerminal.Application.DevelopmentStudio.Workloads.Java.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Rust\iTerminal.Application.DevelopmentStudio.Workloads.Rust.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Copilot\iTerminal.Application.DevelopmentStudio.Copilot.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
