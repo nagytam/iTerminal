@@ -1,7 +1,7 @@
 using iConsole.Display;
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 
-namespace iTerminal.Core.Games.Test;
+namespace iTerminal.Application.Games.Test;
 
 [TestClass]
 public class SnakeGameTest

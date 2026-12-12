@@ -1,5 +1,5 @@
 using iConsole.Services;
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 
 namespace iTerminal.Presentation.Dialogs.Games;
 

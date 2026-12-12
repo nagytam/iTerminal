@@ -32,7 +32,7 @@ The framework libraries sit beneath all of them and know nothing about iTerminal
 | `iTerminal.Domain` | Entities, row types, rules that need no I/O | `iTerminal.Domain.*` | iConsole, iTerminal.Security |
 | `iTerminal.Application` | Use-case contracts (`I*Service`), pure services, extension contracts | `iTerminal.Application.*` | Domain, iConsole, Media.*, Security |
 | `iTerminal.Infrastructure` | EF Core and SQLite, protocol and OS adapters, third-party packages | `iTerminal.Infrastructure.*` | Application, Domain, iConsole, Formats, Media.* |
-| `iTerminal.Presentation` | Controls, dialogs, commands, jobs, models, screens, tasks | `iTerminal.Presentation.*` | Application, Domain, iConsole, Formats, Media.Audio, Media.Video, Security, Core.Games |
+| `iTerminal.Presentation` | Controls, dialogs, commands, jobs, models, screens, tasks | `iTerminal.Presentation.*` | Application, Domain, iConsole, Formats, Media.Audio, Media.Video, Security, Application.Games |
 | `iTerminal.Composition` | DI registration (`iTerminalApplicationBuilderExtension`) | `iTerminal.Composition` | Application, Domain, Infrastructure, Presentation, iConsole.* |
 | `iTerminal` | Host (`Program.cs`) | `iTerminal` | Composition, Widgets, DevelopmentStudio, iConsole.Inputs.* |
 
@@ -45,7 +45,7 @@ Feature modules sit beside the layers and register themselves through their own 
 | `iTerminal.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
 | `iTerminal.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Infrastructure, Presentation |
 | `iTerminal.DevelopmentStudio.Copilot` | Copilot chat: SDK adapter, sessions, approvals, git worktrees per session | Presentation, Workloads |
-| `iTerminal.Core.Games` | Board and card game engines | iConsole |
+| `iTerminal.Application.Games` | Board and card game engines | iConsole |
 | `iTerminal.Security` | File-disguise detection, name analysis, OpenPGP and signature verdicts | iConsole |
 
 Test projects mirror the source projects, and the end-to-end suite `iTerminal.Test` boots the whole app on a virtual terminal (see [testing.md](testing.md)).
@@ -98,13 +98,13 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 
 ## Testing seams
 
-- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Presentation.Dialogs.Test` (the dialogs, their commands and the F3 viewers), `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Test.Support` (the helpers and fakes that both test projects share, such as `UiTestHelper`, `LenientDialogCommands` and the folder selector harness; it is not a test project), `iTerminal.Widgets.Test`, `iTerminal.DevelopmentStudio.Test`, `iTerminal.Core.Games.Test`, `iTerminal.Security.Test`.
+- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Presentation.Dialogs.Test` (the dialogs, their commands and the F3 viewers), `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Test.Support` (the helpers and fakes that both test projects share, such as `UiTestHelper`, `LenientDialogCommands` and the folder selector harness; it is not a test project), `iTerminal.Widgets.Test`, `iTerminal.DevelopmentStudio.Test`, `iTerminal.Application.Games.Test`, `iTerminal.Security.Test`.
 - The end-to-end suite replaces anything that would reach outside the sandbox with `SandboxServices` (launchers, recycle bin, network, Docker, MTP, dependencies), so a run never touches the user's machine.
 
 ## Known debt
 
 - `iTerminal.Widgets` and `iTerminal.DevelopmentStudio.Workloads` reference `iTerminal.Infrastructure` directly. They used it through Presentation before the split.
-- `iTerminal.Core.Test` and `iTerminal.Core.Games` keep their names from before the split.
+- `iTerminal.Core.Test` keeps its name from before the split.
 - `ContentModelService` throws when a music, Docker or archive service is not supplied. Production always supplies them through the container.
 - Several subsystem documents still name `iTerminal.Core`; their file paths need updating when they are next touched.
 

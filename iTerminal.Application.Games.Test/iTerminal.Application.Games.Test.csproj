@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\iTerminal.Core.Games\iTerminal.Core.Games.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Games\iTerminal.Application.Games.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
   </ItemGroup>
 

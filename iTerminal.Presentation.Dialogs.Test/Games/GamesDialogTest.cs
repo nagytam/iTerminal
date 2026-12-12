@@ -6,7 +6,7 @@ using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Test.Core;
-using iTerminal.Core.Games;
+using iTerminal.Application.Games;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using StringAssert = Microsoft.VisualStudio.TestTools.UnitTesting.StringAssert;
 
@@ -276,7 +276,7 @@ public class GamesDialogTest
         Assert.AreEqual(2, chess.State.Board[7 * 8]);
     }
 
-    private static ChessState ChessTest_Fen(string fen) => iTerminal.Core.Games.Test.ChessTest.FromFen(fen);
+    private static ChessState ChessTest_Fen(string fen) => iTerminal.Application.Games.Test.ChessTest.FromFen(fen);
 
     [Timeout(60_000)]
     [TestMethod]

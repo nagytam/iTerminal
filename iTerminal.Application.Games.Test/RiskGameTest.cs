@@ -1,8 +1,8 @@
 using iConsole.Display;
-using iTerminal.Core.Games;
-using static iTerminal.Core.Games.RiskGame;
+using iTerminal.Application.Games;
+using static iTerminal.Application.Games.RiskGame;
 
-namespace iTerminal.Core.Games.Test;
+namespace iTerminal.Application.Games.Test;
 
 [TestClass]
 public class RiskGameTest

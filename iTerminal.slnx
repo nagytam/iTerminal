@@ -21,8 +21,8 @@
     <BuildDependency Project="iConsole\iConsole.csproj" />
   </Project>
   <Project Path="iConsole\iConsole.csproj" />
-  <Project Path="iTerminal.Core.Games\iTerminal.Core.Games.csproj" />
-  <Project Path="iTerminal.Core.Games.Test\iTerminal.Core.Games.Test.csproj" />
+  <Project Path="iTerminal.Application.Games\iTerminal.Application.Games.csproj" />
+  <Project Path="iTerminal.Application.Games.Test\iTerminal.Application.Games.Test.csproj" />
   <Project Path="iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
   <Project Path="iTerminal.Presentation.Dialogs.Test\iTerminal.Presentation.Dialogs.Test.csproj" />
   <Project Path="iTerminal.Test.Support\iTerminal.Test.Support.csproj" />
