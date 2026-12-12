@@ -1,9 +1,8 @@
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.Application.DevelopmentStudio.Dialogs;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
-using iTerminal.Application.DevelopmentStudio.Services.Lsp;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;

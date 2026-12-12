@@ -2,7 +2,7 @@ using iTerminal.Domain.Model.Dotnet;
 using iTerminal.Application.Services;
 using System.Text.Json;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// The keys the Development studio keeps in the settings table, and the list encoding of the ones that hold a list. The dialog

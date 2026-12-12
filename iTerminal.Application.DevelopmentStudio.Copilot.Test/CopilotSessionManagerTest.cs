@@ -1,4 +1,3 @@
-using iTerminal.Application.DevelopmentStudio.Copilot.Permissions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;

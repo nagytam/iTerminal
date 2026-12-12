@@ -1,10 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services.Dap;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap;
 
 /// <summary>What a debug session tells the Development Studio: it stopped, it resumed, the program printed, or it ended.</summary>
 public interface IDebugNotification

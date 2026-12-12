@@ -1,7 +1,7 @@
 using iTerminal.Application.Services;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 namespace iTerminal.Application.DevelopmentStudio.Copilot.Test;
 

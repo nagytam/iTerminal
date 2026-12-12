@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services.Lsp;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
 

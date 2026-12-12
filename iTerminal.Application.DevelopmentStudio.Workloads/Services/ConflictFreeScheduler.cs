@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// Runs one step for each item on worker tasks, several at a time. Each item names the keys it uses (the project paths of a

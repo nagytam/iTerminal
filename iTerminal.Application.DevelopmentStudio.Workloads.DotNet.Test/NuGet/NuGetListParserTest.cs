@@ -1,6 +1,6 @@
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.NuGet;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.NuGet;
 
 /// <summary>The JSON of <c>dotnet list package --format json</c> is shaped as the SDK prints it (captured from SDK 11).</summary>
 [TestClass]

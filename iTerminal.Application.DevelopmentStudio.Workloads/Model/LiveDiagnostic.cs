@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>
 /// An error or warning a language server reported for an open file. <see cref="Path"/> is the full path, and

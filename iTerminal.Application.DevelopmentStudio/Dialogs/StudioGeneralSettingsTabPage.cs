@@ -2,7 +2,7 @@ using iTerminal.Application.Services;
 using iConsole.Controls;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;
 

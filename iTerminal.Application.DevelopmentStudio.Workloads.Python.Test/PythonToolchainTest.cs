@@ -1,8 +1,7 @@
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Workloads.Python;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.Python;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Python.Test;
 
 [TestClass]
 public class PythonToolchainTest : WorkloadTestBase

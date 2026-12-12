@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// Tells whether a .NET test project runs on Microsoft Testing Platform rather than VSTest. <c>dotnet test --list-tests</c> does not

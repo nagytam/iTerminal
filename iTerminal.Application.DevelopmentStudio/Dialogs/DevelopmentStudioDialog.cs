@@ -19,11 +19,10 @@ using iConsole.Prompts;
 using iConsole.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
-using iTerminal.Application.DevelopmentStudio.Services.Analysis;
-using iTerminal.Application.DevelopmentStudio.Services.Dap;
-using iTerminal.Application.DevelopmentStudio.Services.Lsp;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Specs;
 

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>Pass, fail and skip counts of one test run.</summary>
 public sealed record TestTotals(int Passed, int Failed, int Skipped)

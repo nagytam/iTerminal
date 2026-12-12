@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>
 /// One error or warning printed by a build, test or run: the file and the position it names, and the message after the

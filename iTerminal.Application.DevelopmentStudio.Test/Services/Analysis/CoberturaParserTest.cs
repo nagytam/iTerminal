@@ -1,4 +1,4 @@
-using iTerminal.Application.DevelopmentStudio.Services.Analysis;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Services.Analysis;
 

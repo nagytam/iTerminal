@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>Why the debuggee stopped, as the adapter reports it (<c>breakpoint</c>, <c>step</c>, <c>exception</c>, <c>pause</c>, ...).</summary>
 /// <param name="ThreadId">The thread that stopped.</param>

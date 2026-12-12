@@ -1,6 +1,5 @@
-using iTerminal.Application.DevelopmentStudio.Workloads.Java;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.Java;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Java.Test;
 
 [TestClass]
 public class JfrProfileParserTest

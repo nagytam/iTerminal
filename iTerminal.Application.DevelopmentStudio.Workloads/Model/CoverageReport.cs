@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>Line coverage of one source file. <see cref="Hits"/> maps each instrumented line (1-based) to its hit count.</summary>
 public sealed record CoverageFile(string Path, IReadOnlyDictionary<int, int> Hits)

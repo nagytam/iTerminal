@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// Reads the errors and warnings out of the output lines of a build, test or run. It knows three shapes: MSBuild and

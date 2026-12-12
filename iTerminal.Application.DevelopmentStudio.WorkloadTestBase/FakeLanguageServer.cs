@@ -1,7 +1,7 @@
 using System.IO.Pipes;
 using System.Text;
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Services.Lsp;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 

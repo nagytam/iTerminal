@@ -6,7 +6,7 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Model;
 using iConsole.Services;
-using iTerminal.Application.DevelopmentStudio.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using IBuffer = iConsole.Buffers.IBuffer;
 
 namespace iTerminal.Application.DevelopmentStudio.Dialogs;

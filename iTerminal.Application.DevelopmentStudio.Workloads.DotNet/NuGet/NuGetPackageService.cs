@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using iConsole.Localization;
-using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 

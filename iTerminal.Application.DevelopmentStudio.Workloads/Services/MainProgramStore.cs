@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Services;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Services;
 
 /// <summary>
 /// The Main program of the Solution Explorer: the item F5 and Ctrl+F5 start, whatever the cursor is on. It is a singleton, so

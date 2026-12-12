@@ -1,6 +1,5 @@
-using iTerminal.Application.DevelopmentStudio.Workloads.Python;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.Python;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Python.Test;
 
 [TestClass]
 public class PythonProfileParserTest

@@ -1,7 +1,7 @@
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Documentation;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.Documentation;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.Documentation;
 
 [TestClass]
 public class XmlDocumentationScannerTest : WorkloadTestBase

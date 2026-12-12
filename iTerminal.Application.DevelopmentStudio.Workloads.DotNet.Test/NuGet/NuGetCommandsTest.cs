@@ -1,6 +1,6 @@
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.DotNet.NuGet;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.NuGet;
 
 [TestClass]
 public class NuGetCommandsTest

@@ -1,4 +1,4 @@
-namespace iTerminal.Application.DevelopmentStudio.Model;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 /// <summary>What a row of the Solution Explorer stands for.</summary>
 public enum DevelopmentProjectKind

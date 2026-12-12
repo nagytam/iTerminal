@@ -1,8 +1,6 @@
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet;
-using iTerminal.Application.DevelopmentStudio.Workloads.Java;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Workloads;
 

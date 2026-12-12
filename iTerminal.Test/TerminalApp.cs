@@ -1,4 +1,5 @@
-﻿using iTerminal.Presentation.Screens;
+using iTerminal.Application.DevelopmentStudio.Application;
+using iTerminal.Presentation.Screens;
 using iTerminal.Presentation.Jobs;
 using iTerminal.Presentation.Commands;
 using iTerminal.Domain.Data;
@@ -8,7 +9,6 @@ using iTerminal.Application.Services;
 using iConsole.Interfaces;
 using iConsole.Jobs;
 using iTerminal.Presentation.Widgets.Application;
-using iTerminal.Application.DevelopmentStudio.Application;
 using iTerminal.Presentation.Widgets.Jobs;
 using iConsole.Test.Core.Automation;
 using Microsoft.Data.Sqlite;
@@ -204,7 +204,7 @@ public sealed class TerminalApp : IAsyncDisposable
                 services.AddiTerminal(configuration);
                 services.AddWidgets(configuration);
                 services.AddDevelopmentStudio();
-                services.AddSingleton<iTerminal.Application.DevelopmentStudio.Services.Lsp.ILanguageServerLauncher, SandboxServices.LanguageServers>();
+                services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp.ILanguageServerLauncher, SandboxServices.LanguageServers>();
 
                 foreach (var descriptor in services
                     .Where(d => d.ServiceType == typeof(IJob) && OmittedJobs.Contains(d.ImplementationType))

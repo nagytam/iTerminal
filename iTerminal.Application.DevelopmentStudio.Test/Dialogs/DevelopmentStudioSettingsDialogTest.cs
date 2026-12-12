@@ -1,12 +1,10 @@
 using iTerminal.Domain.Model.Dotnet;
 using iConsole.Services;
 using iTerminal.Application.DevelopmentStudio.Dialogs;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using static iTerminal.Core.Test.Helper.UiTestHelper;
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
-using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
-using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Dialogs;
 

@@ -1,5 +1,5 @@
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet;
 using iTerminal.Application.DevelopmentStudio.Workloads.Java;
 using iTerminal.Application.DevelopmentStudio.Workloads.Python;

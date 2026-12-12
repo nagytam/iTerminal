@@ -1,10 +1,7 @@
-using iTerminal.Application.DevelopmentStudio.Workloads;
-using iTerminal.Application.DevelopmentStudio.Workloads.Java;
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.Java;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Java.Test;
 
 [TestClass]
 public class JavaToolchainTest : WorkloadTestBase

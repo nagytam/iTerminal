@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using iTerminal.Application.DevelopmentStudio.Services.Dap;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap;
 
 namespace iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 
@@ -201,7 +201,7 @@ public class DebugSessionTest
         Assert.AreEqual(Program, frames.First().Path);
 
         var scopes = await session.ScopesAsync(frames.First().Id);
-        var locals = new List<iTerminal.Application.DevelopmentStudio.Model.DebugVariable>();
+        var locals = new List<iTerminal.Application.DevelopmentStudio.Workloads.Model.DebugVariable>();
         foreach (var scope in scopes.Where(s => s.Name.Contains("Local", StringComparison.OrdinalIgnoreCase)))
         {
             locals.AddRange(await session.VariablesAsync(scope.Reference));

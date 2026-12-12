@@ -1,10 +1,8 @@
-using iTerminal.Application.DevelopmentStudio.Model;
-using iTerminal.Application.DevelopmentStudio.Services;
-using iTerminal.Application.DevelopmentStudio.Workloads;
-using iTerminal.Application.DevelopmentStudio.Workloads.Rust;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Testing;
 
-namespace iTerminal.Application.DevelopmentStudio.Test.Workloads.Rust;
+namespace iTerminal.Application.DevelopmentStudio.Workloads.Rust.Test;
 
 [TestClass]
 public class RustToolchainTest : WorkloadTestBase
