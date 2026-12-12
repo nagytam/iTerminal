@@ -5,7 +5,7 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
 using iConsole.Test.Core.Video;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 using Moq;
 
 namespace iTerminal.Core.Test.Dialogs.Video;

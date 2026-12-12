@@ -27,7 +27,7 @@ using iTerminal.Presentation.Dialogs.Web;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Domain.Model.ContentModels;
 using iTerminal.Presentation.Model.Web;
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 
 namespace iTerminal.Presentation.Commands;
 

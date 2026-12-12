@@ -16,7 +16,7 @@
     <ProjectReference Include="..\iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
     <ProjectReference Include="..\iConsole.Media.Audio\iConsole.Media.Audio.csproj" />
     <ProjectReference Include="..\iConsole.Media.Speech\iConsole.Media.Speech.csproj" />
-    <ProjectReference Include="..\iConsole.Media.Video\iConsole.Media.Video.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.Media.Video\iTerminal.Application.Media.Video.csproj" />
   </ItemGroup>
 
   <ItemGroup>

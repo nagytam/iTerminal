@@ -1,4 +1,4 @@
-using iConsole.Media.Video;
+using iTerminal.Application.Media.Video;
 
 namespace iConsole.Test.Core.Video;
 
