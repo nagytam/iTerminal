@@ -1,10 +1,9 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
-using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
-using iConsole.Dbf;
+using iConsole.Formats.Dbf;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Layouts;

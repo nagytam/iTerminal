@@ -1,5 +1,4 @@
 using iConsole.Formats.Markdown;
-using iConsole.Markdown;
 
 namespace iConsole.Formats.Test.Markdown;
 

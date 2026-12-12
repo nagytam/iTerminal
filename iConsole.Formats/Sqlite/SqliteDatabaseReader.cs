@@ -1,5 +1,4 @@
 using System.Globalization;
-using iConsole.Sqlite;
 using iConsole.Formats.Sqlite;
 using Microsoft.Data.Sqlite;
 

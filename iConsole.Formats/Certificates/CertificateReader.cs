@@ -5,7 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 
-using iConsole.Certificates;
+using iConsole.Formats.Certificates;
 
 namespace iConsole.Formats.Certificates;
 

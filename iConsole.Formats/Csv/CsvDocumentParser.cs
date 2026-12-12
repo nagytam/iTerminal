@@ -1,6 +1,6 @@
 using System.Buffers;
 using System.Text;
-using iConsole.Csv;
+using iConsole.Formats.Csv;
 
 namespace iConsole.Formats.Csv;
 

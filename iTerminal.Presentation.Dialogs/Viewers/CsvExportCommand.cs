@@ -1,7 +1,6 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using iConsole.Data;
-using iConsole.Dialogs;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;
 

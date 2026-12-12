@@ -1,9 +1,8 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using System.Globalization;
-using iConsole.Certificates;
+using iConsole.Formats.Certificates;
 using iConsole.Controls;
-using iConsole.Commands;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;
 using iConsole.Layouts;

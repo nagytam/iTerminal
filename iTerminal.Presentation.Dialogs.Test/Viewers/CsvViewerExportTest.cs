@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
 using System.Text.Json;
-using iConsole.Csv;
+using iConsole.Formats.Csv;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Interfaces;

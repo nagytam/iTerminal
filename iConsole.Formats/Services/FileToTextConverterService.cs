@@ -1,5 +1,5 @@
 ﻿using iConsole.Helper;
-using iConsole.Xps;
+using iConsole.Formats.Xps;
 using iConsole.Localization;
 using iConsole.Model;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;

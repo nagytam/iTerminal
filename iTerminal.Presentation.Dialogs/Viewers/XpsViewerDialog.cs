@@ -1,7 +1,6 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
 using System.Globalization;
-using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Controls.Viewers;
@@ -11,7 +10,7 @@ using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Model;
 using iConsole.Services;
-using iConsole.Xps;
+using iConsole.Formats.Xps;
 
 namespace iTerminal.Presentation.Dialogs.Viewers;
 

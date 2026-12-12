@@ -1,7 +1,7 @@
 using iConsole.Formats.Structured;
 using System.Globalization;
 using System.Text.Json.Nodes;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Structured;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;

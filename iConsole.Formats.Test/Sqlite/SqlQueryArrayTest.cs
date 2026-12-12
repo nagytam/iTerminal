@@ -1,4 +1,3 @@
-using iConsole.Sqlite;
 using iConsole.Formats.Sqlite;
 using iConsole.Tabular;
 using Microsoft.Data.Sqlite;
@@ -78,7 +77,7 @@ public class SqlQueryArrayTest
     {
         var array = new SqlQueryArray(new SqliteDatabaseReader(), _path, "DELETE FROM t");
 
-        await Assert.ThrowsExactlyAsync<iConsole.Sqlite.SqlQueryException>(() => array.InitializeAsync(CancellationToken.None));
+        await Assert.ThrowsExactlyAsync<iConsole.Formats.Sqlite.SqlQueryException>(() => array.InitializeAsync(CancellationToken.None));
     }
 
     [TestMethod]

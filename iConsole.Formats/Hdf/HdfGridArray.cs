@@ -1,5 +1,5 @@
 using iConsole.Tabular;
-using iConsole.Hdf;
+using iConsole.Formats.Hdf;
 
 namespace iConsole.Formats.Hdf;
 

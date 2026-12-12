@@ -3,7 +3,7 @@ using System.Text;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Interfaces;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Model;
 using iConsole.Services;
 using Moq;

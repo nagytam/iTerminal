@@ -1,14 +1,14 @@
-using iConsole.Certificates;
-using iConsole.Csv;
-using iConsole.Dbf;
+using iConsole.Formats.Certificates;
+using iConsole.Formats.Csv;
+using iConsole.Formats.Dbf;
 using iConsole.Formats.Application;
-using iConsole.Har;
-using iConsole.Hdf;
-using iConsole.Json;
-using iConsole.Sqlite;
-using iConsole.Markdown;
-using iConsole.Xml;
-using iConsole.Xps;
+using iConsole.Formats.Har;
+using iConsole.Formats.Hdf;
+using iConsole.Formats.Json;
+using iConsole.Formats.Sqlite;
+using iConsole.Formats.Markdown;
+using iConsole.Formats.Xml;
+using iConsole.Formats.Xps;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

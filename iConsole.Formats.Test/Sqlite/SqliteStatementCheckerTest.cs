@@ -1,4 +1,3 @@
-using iConsole.Sqlite;
 using iConsole.Formats.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

@@ -1,7 +1,7 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Test.Core.Certificates;
 using System.Text;
-using iConsole.Certificates;
+using iConsole.Formats.Certificates;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Model;

@@ -2,7 +2,7 @@ using iTerminal.Presentation.Dialogs.Viewers;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Dialogs;
-using iConsole.Executables;
+using iConsole.Formats.Executables;
 using iConsole.Services;
 using iConsole.Formats.Services.Disassembly;
 

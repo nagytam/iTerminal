@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Xml;
-using iConsole.Csv;
+using iConsole.Formats.Csv;
 
 namespace iConsole.Formats.Csv;
 

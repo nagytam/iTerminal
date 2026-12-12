@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Globalization;
-using iConsole.Hdf;
 using iConsole.Formats.Hdf;
 using PureHDF;
 using PureHDF.Selections;

@@ -1,11 +1,10 @@
 using iConsole.Commands;
 using iConsole.Dialogs;
-using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Controls.Buttons;
 using iConsole.Data;
 using iConsole.Helper;
-using iConsole.Hdf;
+using iConsole.Formats.Hdf;
 using iConsole.Interfaces;
 using iConsole.Layouts;
 using iConsole.Localization;

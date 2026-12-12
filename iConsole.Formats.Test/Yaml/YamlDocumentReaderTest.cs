@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using iConsole.Json;
+using iConsole.Formats.Json;
 using iConsole.Test.Common;
 using iConsole.Formats.Yaml;
 using YamlDotNet.Core;

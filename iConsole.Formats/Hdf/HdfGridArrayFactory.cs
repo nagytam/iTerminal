@@ -1,4 +1,4 @@
-using iConsole.Hdf;
+using iConsole.Formats.Hdf;
 using iConsole.Tabular;
 
 namespace iConsole.Formats.Hdf;

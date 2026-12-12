@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.XPath;
-using iConsole.Xml;
+using iConsole.Formats.Xml;
 
 namespace iConsole.Formats.Xml;
 

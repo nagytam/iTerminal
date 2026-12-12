@@ -1,5 +1,4 @@
 using System.Text;
-using iConsole.Csv;
 using iConsole.Formats.Csv;
 using iTerminal.Presentation.Dialogs.Viewers;
 

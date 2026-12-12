@@ -1,4 +1,3 @@
-using iConsole.Hdf;
 using iConsole.Formats.Hdf;
 using PureHDF;
 

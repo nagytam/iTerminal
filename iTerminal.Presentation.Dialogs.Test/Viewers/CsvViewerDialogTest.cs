@@ -1,6 +1,6 @@
 using iTerminal.Presentation.Dialogs.Viewers;
 using System.Text;
-using iConsole.Csv;
+using iConsole.Formats.Csv;
 using iConsole.Tabular;
 using iConsole.Data;
 using iConsole.Dialogs;

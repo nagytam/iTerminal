@@ -1,6 +1,5 @@
 using iConsole.Formats.Xml;
 using System.Text;
-using iConsole.Xml;
 
 namespace iConsole.Formats.Test.Xml;
 

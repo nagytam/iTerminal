@@ -1,4 +1,4 @@
-using iConsole.Sqlite;
+using iConsole.Formats.Sqlite;
 
 namespace iConsole.Formats.Sqlite;
 
