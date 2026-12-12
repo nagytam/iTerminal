@@ -49,6 +49,7 @@ jobs:
           && dotnet build iTerminal.Application.Media.Video.Test/iTerminal.Application.Media.Video.Test.csproj -c Release --no-restore
           && dotnet build iTerminal.Application.Games.Test/iTerminal.Application.Games.Test.csproj -c Release --no-restore
           && dotnet build iTerminal.Security.Test/iTerminal.Security.Test.csproj -c Release --no-restore
+          && dotnet build iTerminal.Architecture.Tests/iTerminal.Architecture.Tests.csproj -c Release --no-restore
           && dotnet build iTerminal.Core.Test/iTerminal.Core.Test.csproj -c Release --no-restore
           && dotnet build iTerminal/iTerminal.csproj -c Release --no-restore
           && dotnet build iTerminal.Test/iTerminal.Test.csproj -c Release --no-restore
@@ -95,6 +96,11 @@ jobs:
           && dotnet test iTerminal.Security.Test/iTerminal.Security.Test.csproj
           -c Release --no-build
           --logger "trx;LogFileName=iterminal-security.trx"
+          --settings coverage.runsettings --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+          && dotnet test iTerminal.Architecture.Tests/iTerminal.Architecture.Tests.csproj
+          -c Release --no-build
+          --logger "trx;LogFileName=iterminal-architecture.trx"
           --settings coverage.runsettings --collect:"XPlat Code Coverage"
           --results-directory TestResults
           && dotnet test iTerminal.Core.Test/iTerminal.Core.Test.csproj

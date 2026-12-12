@@ -17,6 +17,9 @@ dotnet test iTerminal.Presentation.Dialogs.Test/iTerminal.Presentation.Dialogs.T
 # Run the format readers' unit tests (iTerminal.Application.Formats.Test)
 dotnet test iTerminal.Application.Formats.Test/iTerminal.Application.Formats.Test.csproj
 
+# Run the architecture tests: the layer dependencies between the projects (ArchUnitNET)
+dotnet test iTerminal.Architecture.Tests/iTerminal.Architecture.Tests.csproj
+
 # Run all tests (all test projects)
 dotnet test iTerminal.slnx
 
