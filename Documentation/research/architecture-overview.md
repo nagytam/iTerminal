@@ -456,6 +456,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 - The studio split left more behind: the SDK manager, the solution service, the .NET models and the breakpoint table, about 1 500 lines that only the studio uses (finding 69).
 - The tests do not follow the product's direction: `iTerminal.Core.Test` references `iTerminal.Presentation.Widgets`, and `iTerminal.Presentation.Widgets.Test` and now `iTerminal.Application.DevelopmentStudio.Test` reference `iTerminal.Core.Test` (finding 38).
 - New in this section on 2026-12-02 (moved from "Dependencies and packages"): two studio-only types sit in the shared workload layer and its namespaces do not name its assembly (finding 76), and three pages describe the split without Rust (finding 77).
+- Added on 2026-12-12 (a targeted pass on the layers, not the full re-check): the Domain layer's file entries choose colours with iConsole display types (finding 83); the architecture test checks whole assemblies, so it passes two edges that `CLAUDE.md` does not allow (finding 84); Application imports two media projects (finding 85); the test namespaces still say `iTerminal.Core` (finding 86). The two untracked draft folders were removed (finding 87, in Resolved).
 - Still open, unchanged in substance: no test builds the real container (finding 18), five dialogs hand-write the worker-to-UI hand-off (finding 19), the converter interface mixes routing with conversion (finding 20; 21 `iConsole.Test` files still use `iTerminal.Application.Formats`), the version is read in two places (finding 27), and the WinGet hint is decided in three places (finding 28).
 
 **Findings**
@@ -614,6 +615,39 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
     - **Effort:** S.
     - **Risk of the change:** none (text only).
 
+83. **The Domain layer's file entries choose colours and use iConsole display types** — **Medium**, kind: layering, testability.
+    - **Where:**
+      - [iTerminal.Domain/Model/ContentModels/EntryBase.cs:2](../../iTerminal.Domain/Model/ContentModels/EntryBase.cs) imports `iConsole.Controls` and `iConsole.Display`. `GetForegroundColor` ([`:131`](../../iTerminal.Domain/Model/ContentModels/EntryBase.cs)) and `GetBackgroundColor` ([`:167`](../../iTerminal.Domain/Model/ContentModels/EntryBase.cs)) return `Color` and take a `ColorScheme` and a `VisualState`.
+      - `EntryBase` also builds its displayed strings with `UiText.Get` (`:23`, `:62`).
+      - Nine Domain files import `iConsole.Controls`, `iConsole.Display`, `iConsole.Interfaces` or `iConsole.Helper`, among them `ParentEntry`, `PanelSort` and the `ContentModels` folder.
+    - **Problem:** `CLAUDE.md` says Domain holds "the rules that need no I/O", and the table in [ArchitectureDefinition.cs](../../iTerminal.Architecture.Tests/ArchitectureDefinition.cs) allows Domain to use the whole of iConsole, so the check passes. A theme or colour change therefore edits the domain, and the entity tests need the rendering types. Principle: the domain does not know how it is drawn.
+    - **Improvement:** move the two colour methods into a Presentation mapper (for example `EntryStyle`) that takes the entry and the colour scheme. Move the display strings that depend on the UI into that mapper too, and keep the domain methods that return plain values. Then add a namespace rule to the architecture test: no type in the Domain layer uses `iConsole.Controls` or `iConsole.Display`.
+    - **Effort:** M.
+    - **Risk of the change:** the panel colours must not change. A test that compares the colours of a listing before and after the move would show it.
+
+84. **The architecture test checks whole assemblies, so two edges `CLAUDE.md` does not allow pass** — **Medium**, kind: layering, testability.
+    - **Where:**
+      - [iTerminal.Presentation.Widgets](../../iTerminal.Presentation.Widgets) holds 8 `using iTerminal.Presentation.Dialogs` lines. `CLAUDE.md` describes Widgets as referencing Infrastructure and Presentation only, and `ArchitectureDefinition` allows `Widgets` to depend on `Dialogs`.
+      - [iTerminal.Application.DevelopmentStudio.Workloads.DotNet.csproj](../../iTerminal.Application.DevelopmentStudio.Workloads.DotNet/iTerminal.Application.DevelopmentStudio.Workloads.DotNet.csproj) references `iTerminal.Presentation`. `CLAUDE.md` says each language project references only the shared Workloads project; the Python, Java, PowerShell and Rust projects do so. The table allows `Workloads` to depend on Presentation, so the test passes.
+    - **Problem:** the rules are written per layer, and the test checks types only against the layer of their assembly. An edge that `CLAUDE.md` forbids therefore passes if the table allows the layer. The Workloads-to-Infrastructure edge is recorded in `CLAUDE.md` and in the table's comment; the Widgets-to-Dialogs and `.DotNet`-to-Presentation edges are recorded nowhere.
+    - **Improvement:** decide each edge. Either remove it (the `.DotNet` project can take its one Presentation type through the shared layer or a contract), or write it into `CLAUDE.md` and the table (Widgets may use Dialogs, because it opens them). Then make the table list the allowed edges per project, so a new edge is a decision in review. Add one test per rule in the Architecture section of `CLAUDE.md`, so a rule that is written down is also checked.
+    - **Effort:** S for the decision and the documents; M to remove the `.DotNet` edge.
+    - **Risk of the change:** none for the decision; removing the `.DotNet` edge needs the .NET workload tests to pass.
+
+85. **Application imports two media projects whose concrete types the contracts may expose** — **Low**, kind: layering.
+    - **Where:** six `using` lines in `iTerminal.Application`: four of `iTerminal.Application.Media.Audio` and two of `iTerminal.Application.Media.Speech`.
+    - **Problem:** `CLAUDE.md` says Application holds "use-case contracts and pure services". If a contract in Application exposes a decoder or recorder type, every consumer of the contract also builds the media project. The test does not see this, because the media projects form the Library layer, which every layer may use.
+    - **Improvement:** check which of the six lines name a type that a public Application contract exposes. Move such a type to Application (its contract) and keep the decoder in the media project. Move a service that merely uses a decoder out of Application into Infrastructure. Then forbid the concrete media types in a public Application signature with a test.
+    - **Effort:** S to check; S to M to move.
+    - **Risk of the change:** none if the types only move.
+
+86. **The test namespaces still say `iTerminal.Core`, a project that no longer exists** — **Low**, kind: consistency, documentation.
+    - **Where:** `namespace iTerminal.Core.Test.Dialogs;` in 70 files and `namespace iTerminal.Core.Test.Commands;` in 59 files, counted with `grep` on 2026-12-12. 32 documents mention `iTerminal.Core`. [software-architecture.md](../architecture/software-architecture.md) lists the name as known debt.
+    - **Problem:** a test's namespace names a project that is gone, so a reader cannot tell which layer the test covers from its name. The names also differ from the folders, which breaks the convention in `software-architecture.md` that folder names are the namespace segments.
+    - **Improvement:** rename the test namespaces to their folder path, with a script that changes each file once. Do this in the same pull request as the move in finding 38, so each test file moves only once. Then correct the documents that name the old project.
+    - **Effort:** M (a large, mechanical diff).
+    - **Risk of the change:** none at run time. Check that `InstantiateAllTypesTest` and the test discovery still find every test.
+
 **What works well**
 
 - The edges are the right ones:
@@ -640,6 +674,7 @@ Re-checked on 2026-11-24 in the whole-repository pass at `c5c693b3` on `fix/buil
 3. Finding 20 (routing out of the converter interface): the interface part first, the 21 test files after.
 4. Finding 19 (one hand-off primitive), on its own branch; convert the five #778 dialogs in the same pull request.
 5. Finding 76 step 1 and finding 77 (S each); finding 76 step 2 only if the maintainer wants the namespace rename, otherwise document the namespaces.
+6. Findings 83 and 84 (S for the decision and the documents; M for the colour move and the `.DotNet` edge): decide each edge in finding 84 before adding rules, then move the colours out of the domain in finding 83. Findings 85 and 86 after finding 38, so each test moves once.
 
 ## Dependencies and packages
 
@@ -1505,6 +1540,7 @@ Reviewed on 2026-11-24, scope "Interfaces and seams", within the whole-repositor
 
 ## Resolved
 
+- **Finding 87 (two untracked draft folders, `iTerminal.DevelopmentStudio/` and `iTerminal.DevelopmentStudio.Test/`)** — removed from the working tree on 2026-12-12. Each held one `.cs` file and build output: `SolutionFilePickerDialog` and its test. Neither was committed, the history has no commit that adds them, and no tracked file names them; `OpenSolutionDialog` covers the same job. Verification: `git status` is clean.
 - **Finding 65 (closing the Development studio leaves its background build and test running)** — resolved in #900 (`20b23f93`), merged to `main`. `CloseAsync` cancels `_backgroundCts` and clears the pending request, as a forced command does, so a studio closed during a build no longer leaves that build running when it is reopened.
   - `DevelopmentStudioDialogTest.ClosingTheStudioCancelsTheBackgroundRunSoReopeningDoesNotBuildTwice` holds a background build open with `FakeProcessRunner.HoldUntilCancelled`, presses Ctrl+W and checks the build is cancelled and nothing starts after it. It failed before the change.
   - Verification: `DevelopmentStudioDialogTest` 66 of 66 passed with the change. Not run: the full suite and the end-to-end suite.
