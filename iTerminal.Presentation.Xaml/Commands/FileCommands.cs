@@ -1203,3 +1203,22 @@ public sealed class LocationCommand(MainScreen screen) : Command
             url => screen.ViewModel.OpenUrl(side, url)));
     }
 }
+
+/// <summary>Alt+F11: the iOS devices on USB; the chosen one opens as a drive in the active panel.</summary>
+public sealed class IPhoneBrowserCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "iPhone browser";
+
+    // Alt+F11: Alt+I would be the panel's type-to-search, and Ctrl+I arrives as Tab.
+    public override Key? Key { get; init; } = new(ConsoleKey.F11, false, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var devices = Screen.Services.GetRequiredService<iTerminal.Application.Services.IIPhoneDeviceService>();
+        return Screen.ShowDialogAsync(new Dialogs.IPhoneBrowserDialog(Theme, Screen.Services, new IPhoneBrowserModel(devices),
+            url => Screen.ViewModel.OpenUrl(side, url)));
+    }
+}

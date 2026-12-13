@@ -77,6 +77,11 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Presentation.Xaml.Models.IDiskList>(new FakeDisks(_sandbox));
                 // The network manager's interfaces: a wired one that is up and a wireless one that is down.
                 services.AddSingleton<iTerminal.Presentation.Xaml.Models.INetworkInterfaceSource>(new FakeInterfaces());
+                // One iPhone on USB, and a file system for it that holds nothing: no test reaches usbmuxd.
+                services.RemoveAll<iTerminal.Application.Services.IIPhoneDeviceService>();
+                services.AddSingleton<iTerminal.Application.Services.IIPhoneDeviceService>(new FakeIPhones());
+                services.RemoveAll<iTerminal.Application.Services.IIPhoneFileSystemService>();
+                services.AddSingleton(EmptyService<iTerminal.Application.Services.IIPhoneFileSystemService>.Create());
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2893,6 +2898,22 @@ public class MainScreenTest
         await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("pack.zip", StringComparison.Ordinal), "back in the zip's folder");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task IPhoneBrowser_ListsTheDevices_AndEnterOpensTheChosenOneAsADrive()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Go");
+        await _app.ClickAsync("iPhone");
+        await _app.WaitForTextAsync("iPhone browser");
+        await _app.WaitForTextAsync("2 devices found.");
+        await _app.WaitForTextAsync("Test iPhone (iPhone14,2)  0000-TEST-UDID");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("iPhone browser");
+        await _app.WaitForTextAsync("iphone://0000-SECOND/");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -2945,4 +2966,50 @@ public class MainScreenTest
             await _app.PressAsync("Backspace");
         }
     }
+}
+
+/// <summary>Two iOS devices on USB.</summary>
+internal sealed class FakeIPhones : iTerminal.Application.Services.IIPhoneDeviceService
+{
+    public IReadOnlyList<iTerminal.Domain.Data.IPhoneDeviceInfo> GetDevices() =>
+    [
+        new("0000-TEST-UDID", "Test iPhone", "iPhone14,2"),
+        new("0000-SECOND", "Test iPad", "iPad13,1"),
+    ];
+}
+
+/// <summary>A service that does nothing: every call returns the default (an empty list, a finished task).</summary>
+public class EmptyService<T> : System.Reflection.DispatchProxy
+    where T : class
+{
+    public static T Create() => Create<T, EmptyService<T>>();
+
+    protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args)
+    {
+        var type = targetMethod?.ReturnType;
+        if (type is null || type == typeof(void))
+        {
+            return null;
+        }
+        if (type == typeof(Task))
+        {
+            return Task.CompletedTask;
+        }
+        if (type == typeof(string))
+        {
+            return string.Empty;
+        }
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>))
+        {
+            var inner = type.GetGenericArguments()[0];
+            var value = inner.IsValueType ? Activator.CreateInstance(inner) : Empty(inner);
+            return typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(inner).Invoke(null, [value]);
+        }
+        return type.IsValueType ? Activator.CreateInstance(type) : Empty(type);
+    }
+
+    private static object? Empty(Type type) =>
+        type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>)
+            ? Array.CreateInstance(type.GetGenericArguments()[0], 0)
+            : null;
 }
