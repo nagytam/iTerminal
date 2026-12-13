@@ -1273,3 +1273,17 @@ public sealed class EnvironmentCommand(MainScreen screen) : FileCommand(screen)
             Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>(),
             Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISessionEnvironment>())));
 }
+
+/// <summary>Ctrl+Shift+K: the contacts.</summary>
+public sealed class ContactsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Contacts";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.K, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.ContactsDialog(Theme, Screen.Services, new ContactsModel(
+            Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Contacts.ContactStore>())));
+}

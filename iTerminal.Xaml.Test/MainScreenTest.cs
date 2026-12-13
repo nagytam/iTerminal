@@ -3065,6 +3065,56 @@ public class MainScreenTest
         await _app.WaitForTextAsync("SANDBOX_MACHINE = yes");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Contacts_RefusesABadEmail_AddsTheContact_FiltersIt_AndDeletesAfterY()
+    {
+        var store = _app.GetRequiredService<iTerminal.Presentation.Model.Contacts.ContactStore>();
+        foreach (var old in store.Find())
+        {
+            store.Remove(old.Id);
+        }
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+K");
+        await _app.WaitForTextAsync("0 contacts.");
+
+        // The email is refused, and the form stays on it until it reads.
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("New contact");
+        await _app.TypeAsync("Ada Lovelace");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("not-an-email");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("is not an email address");
+        Assert.IsTrue(_app.Screen.Contains("New contact"), "the form stays open");
+        Assert.AreEqual(0, store.Count);
+        for (var i = 0; i < "not-an-email".Length; i++)
+        {
+            await _app.PressAsync("Backspace");
+        }
+        await _app.TypeAsync("ada@example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Added Ada Lovelace.");
+        await _app.WaitForTextAsync("Ada Lovelace  ada@example.test");
+        Assert.AreEqual("ada@example.test", store.Find().Single().Email);
+
+        // The filter keeps the contacts that hold its words.
+        await _app.PressAsync("Shift+Tab");
+        await _app.TypeAsync("zzz");
+        await _app.WaitForTextAsync("0 of 1 contacts match.");
+        await _app.PressSequenceAsync("Backspace", "Backspace", "Backspace");
+        await _app.TypeAsync("lovelace");
+        await _app.WaitForTextAsync("1 of 1 contacts match.");
+
+        // D on the list asks; y deletes.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete the contact Ada Lovelace? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted Ada Lovelace.");
+        Assert.AreEqual(0, store.Count);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
