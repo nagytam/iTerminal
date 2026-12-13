@@ -2,6 +2,7 @@ using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
 using iTerminal.Application.Services.Sdk;
 using iTerminal.Presentation.Xaml.Dialogs;
@@ -123,6 +124,11 @@ public sealed partial class StudioDialog : XamlDialog
             case 'g':
                 ViewModel.ToggleConfiguration();
                 return true;
+            case 'd' when ViewModel.Project?.Project is { } debugged && ViewModel.File is { } source:
+                await ShowDialogAsync(new DebugDialog(_theme, _services, new DebugModel(debugged, ViewModel.ToolchainFor(debugged),
+                    _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
+                    _services.GetRequiredService<IDebugSessionStarter>(), source.Path)));
+                return true;
             case 'n' when ViewModel.Project?.Project is { } project:
                 await ShowDialogAsync(new NuGetDialog(_theme, _services,
                     new NuGetModel(_services.GetRequiredService<INuGetPackageService>(), project.Path)));
@@ -133,6 +139,64 @@ public sealed partial class StudioDialog : XamlDialog
             default:
                 return false;
         }
+    }
+}
+
+/// <summary>The debugger of one project. Its layout is in <c>DebugDialog.xaml</c>.</summary>
+public sealed partial class DebugDialog : XamlDialog
+{
+    public DebugDialog(IThemeService themeService, IServiceProvider services, DebugModel model)
+        : base("Debugger", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public DebugModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => SourceList;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick((int)OutputView.ViewSize.Height);
+        base.OnIdle();
+    }
+
+    public override void Close()
+    {
+        ViewModel.Dispose();
+        base.Close();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.F5 when keyEvent.Shift:
+                    ViewModel.Stop();
+                    return true;
+                case ConsoleKey.F5:
+                    ViewModel.Go();
+                    return true;
+                case ConsoleKey.F9:
+                    ViewModel.ToggleBreakpoint();
+                    return true;
+                case ConsoleKey.F10:
+                    ViewModel.StepOver();
+                    return true;
+                case ConsoleKey.F11 when keyEvent.Shift:
+                    ViewModel.StepOut();
+                    return true;
+                case ConsoleKey.F11:
+                    ViewModel.StepInto();
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
     }
 }
 

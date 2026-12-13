@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using iConsole.Test.Core.Automation;
 using Microsoft.Extensions.DependencyInjection;
@@ -71,6 +73,8 @@ public class MainScreenTest
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.INuGetPackageService, FakeNuGet>();
         services.RemoveAll<iTerminal.Application.Services.Sdk.ISdkManager>();
         services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, FakeSdks>();
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter, FakeDebugStarter>();
         services.RemoveAll<iTerminal.Application.AI.IAiChatService>();
         services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
@@ -4167,6 +4171,29 @@ public class MainScreenTest
         await _app.WaitUntilAsync(_ => sdks.InstalledVersions.Contains("99.0.100"), "the SDK is installed");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_Debugger_StopsAtTheBreakpoint_ShowsTheLocals_AndRunsToTheEnd()
+    {
+        var script = System.IO.Path.Combine(_root, "tool.py");
+        File.WriteAllText(script, "a = 2\nb = 3\nprint(a + b)\n");
+        var starter = (FakeDebugStarter)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter>();
+        starter.Program = script;
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("tool.py");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("print(a + b)");
+        await _app.PressSequenceAsync("Down", "F9");
+        await _app.WaitForTextAsync("●");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Stopped at line 2.");
+        await _app.WaitForTextAsync("a = 2");
+        await _app.WaitForTextAsync("b = 3");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("The program ended.");
+        await _app.WaitForTextAsync("done 5");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -4576,4 +4603,170 @@ internal sealed class FakeSdks : iTerminal.Application.Services.Sdk.ISdkManager
     public void Uninstall(string versionFolder)
     {
     }
+}
+
+internal sealed class FakeDebugStarter : iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter
+{
+    public string Program { get; set; } = string.Empty;
+
+    public iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap.DebugSession Start(
+        iTerminal.Application.DevelopmentStudio.Workloads.Services.DebugPlan plan, string workingDirectory,
+        Action<iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap.IDebugNotification> notify) =>
+        iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap.DebugSession.Attach(new FakeDebugger(Program), notify);
+}
+
+/// <summary>Stands in for debugpy: stops once after the launch and ends after the continue.</summary>
+internal sealed class FakeDebugger : iTerminal.Application.DevelopmentStudio.Workloads.Services.Dap.IDebugAdapterProcess
+{
+    private readonly string _program;
+    private readonly Wiring _wiring = new();
+    private readonly FakeAdapter _adapter;
+    private readonly Task _loop;
+
+    public FakeDebugger(string program)
+    {
+        _program = program;
+        _adapter = new FakeAdapter(_wiring.AdapterReads, _wiring.AdapterWrites);
+        _loop = Task.Run(Serve);
+    }
+
+    public Stream StandardInput => _wiring.ClientWrites;
+
+    public Stream StandardOutput => _wiring.ClientReads;
+
+    public int ExitCode => 0;
+
+    public bool HasExited { get; private set; }
+
+    public event EventHandler? Exited;
+
+    public event EventHandler<string>? ErrorLine
+    {
+        add { }
+        remove { }
+    }
+
+    public void BeginReading()
+    {
+    }
+
+    public void Kill()
+    {
+        if (HasExited) return;
+        HasExited = true;
+        Exited?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Dispose()
+    {
+        Kill();
+        _wiring.Dispose();
+        _loop.Wait(TimeSpan.FromSeconds(5));
+    }
+
+    private void Serve()
+    {
+        try
+        {
+            while (true) Answer(_adapter.ReadRequest().AsObject());
+        }
+        catch (Exception exception) when (exception is IOException or ObjectDisposedException or OverflowException)
+        {
+            // The session disposed the pipes: the adapter is gone.
+        }
+    }
+
+    private void Answer(JsonObject request)
+    {
+        string command = request["command"]!.GetValue<string>();
+        switch (command)
+        {
+            case "initialize":
+                Respond(request, new JsonObject { ["supportsConfigurationDoneRequest"] = true });
+                break;
+            case "launch":
+                Respond(request);
+                Event("initialized", new JsonObject());
+                break;
+            case "setBreakpoints":
+                var breakpoints = new JsonArray();
+                foreach (JsonNode? breakpoint in request["arguments"]!["breakpoints"]!.AsArray())
+                {
+                    breakpoints.Add(new JsonObject { ["line"] = breakpoint!["line"]!.GetValue<int>(), ["verified"] = true });
+                }
+
+                Respond(request, new JsonObject { ["breakpoints"] = breakpoints });
+                break;
+            case "configurationDone":
+                Respond(request);
+                Event("stopped", new JsonObject { ["threadId"] = 1, ["reason"] = "breakpoint" });
+                break;
+            case "stackTrace":
+                Respond(request, new JsonObject
+                {
+                    ["stackFrames"] = new JsonArray(new JsonObject
+                    {
+                        ["id"] = 1,
+                        ["name"] = "add",
+                        ["line"] = 2,
+                        ["source"] = new JsonObject { ["path"] = _program },
+                    }),
+                });
+                break;
+            case "scopes":
+                Respond(request, new JsonObject
+                {
+                    ["scopes"] = new JsonArray(new JsonObject { ["name"] = "Locals", ["variablesReference"] = 2 }),
+                });
+                break;
+            case "variables":
+                Respond(request, new JsonObject
+                {
+                    ["variables"] = new JsonArray(
+                        new JsonObject { ["name"] = "a", ["value"] = "2", ["type"] = "int", ["variablesReference"] = 0 },
+                        new JsonObject { ["name"] = "b", ["value"] = "3", ["type"] = "int", ["variablesReference"] = 0 }),
+                });
+                break;
+            case "evaluate":
+                Respond(request, new JsonObject { ["result"] = "23", ["type"] = "int", ["variablesReference"] = 0 });
+                break;
+            case "continue":
+                Respond(request, new JsonObject { ["allThreadsContinued"] = true });
+                Event("output", new JsonObject { ["category"] = "stdout", ["output"] = "done 5\n" });
+                Event("terminated", new JsonObject());
+                break;
+            case "disconnect":
+                Respond(request);
+                break;
+            default:
+                _adapter.Write(new JsonObject
+                {
+                    ["seq"] = 1,
+                    ["type"] = "response",
+                    ["request_seq"] = request["seq"]!.GetValue<int>(),
+                    ["success"] = false,
+                    ["command"] = command,
+                    ["message"] = $"The fake debugger does not answer {command}.",
+                });
+                break;
+        }
+    }
+
+    private void Respond(JsonObject request, JsonObject? body = null) => _adapter.Write(new JsonObject
+    {
+        ["seq"] = 1,
+        ["type"] = "response",
+        ["request_seq"] = request["seq"]!.GetValue<int>(),
+        ["success"] = true,
+        ["command"] = request["command"]!.GetValue<string>(),
+        ["body"] = body ?? new JsonObject(),
+    });
+
+    private void Event(string name, JsonObject body) => _adapter.Write(new JsonObject
+    {
+        ["seq"] = 1,
+        ["type"] = "event",
+        ["event"] = name,
+        ["body"] = body,
+    });
 }

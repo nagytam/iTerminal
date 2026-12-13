@@ -26,7 +26,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 {
     public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
 
-    public const string MoreKeys = "Tab next list  g Debug/Release  n NuGet  k SDKs  PgUp/PgDn output";
+    public const string MoreKeys = "Tab next list  g Debug/Release  n NuGet  k SDKs  d debug  PgUp/PgDn output";
 
     private const int MaxOutput = 2000;
     private const int MaxFiles = 2000;
@@ -120,6 +120,9 @@ public sealed class StudioModel : ObservableModel, IDisposable
     public FileRow? File { get => _file; set => Set(ref _file, value); }
 
     public bool IsBusy => _action is not null;
+
+    public IDevelopmentToolchain ToolchainFor(DevelopmentProject project) =>
+        _workloads.ToolchainFor(project, WorkloadSettings.Default with { Configuration = _configuration });
 
     public void Scan()
     {
@@ -231,7 +234,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         {
             return;
         }
-        var toolchain = _workloads.ToolchainFor(project, WorkloadSettings.Default with { Configuration = _configuration });
+        var toolchain = ToolchainFor(project);
         ProcessCommand[] commands = [.. plan(toolchain, project).OfType<ProcessCommand>()];
         if (commands.Length == 0)
         {

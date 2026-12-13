@@ -35,4 +35,9 @@
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The studio tests' debug adapter: the protocol framing, shared with them. -->
+    <Compile Include="..\iTerminal.Application.DevelopmentStudio.Test\Services\Dap\FakeDapAdapter.cs" Link="FakeDapAdapter.cs" />
+  </ItemGroup>
+
 </Project>

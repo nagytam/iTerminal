@@ -13,6 +13,7 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
     public static IServiceCollection AddXamlDevelopmentStudio(this IServiceCollection services)
     {
         services.AddSingleton<IXamlTool, StudioTool>();
+        services.AddSingleton<IDebugSessionStarter, ProcessDebugSessionStarter>();
         return services;
     }
 
