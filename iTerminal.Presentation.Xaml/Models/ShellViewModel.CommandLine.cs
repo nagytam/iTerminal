@@ -56,7 +56,7 @@ public sealed partial class ShellViewModel
     /// <summary>The active panel changed, or its folder: the prompt shows the folder a command would run in.</summary>
     public void PromptFor(PanelSide side)
     {
-        var folder = FolderOf(side);
+        var folder = LocalFolderOf(side);
         if (folder != PromptFolder)
         {
             PromptFolder = folder;
@@ -84,7 +84,7 @@ public sealed partial class ShellViewModel
         {
             return;
         }
-        var folder = FolderOf(side);
+        var folder = LocalFolderOf(side);
         if (TryChangeDirectory(side, folder, line))
         {
             CommandText = string.Empty;

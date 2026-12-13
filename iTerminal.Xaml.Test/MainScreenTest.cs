@@ -113,6 +113,9 @@ public class MainScreenTest
     /// </summary>
     private static string Left(ConsoleSnapshot screen, int row) => screen.Line(row + 1).Substring(1, PanelWidth - 2);
 
+    /// <summary>Every row of the left panel, one after another.</summary>
+    private static string LeftPanel(ConsoleSnapshot screen) => string.Join("\n", Enumerable.Range(1, 8).Select(row => Left(screen, row)));
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task BothPanels_ListTheStartFolder()
@@ -2799,6 +2802,95 @@ public class MainScreenTest
         var screen = await _app.WaitForTextAsync("00008 4900 4b4c 004e 4f00 I.KL.NO.    | 00008 497a 4b4c 004e 4f00 IzKL.NO.");
         Assert.IsTrue(screen.Contains("00000 0042 4300 4546 0048 .BC.EF.H      00000"), "a row that is the same is not marked");
         await _app.WaitForTextAsync("00020 4700 494a 004c 4d00 G.IJ.LM.    | 00020 4779");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task GoLocation_OpensTheMemoryDrive_CopyGoesIn_ViewReadsThroughIt_AndBackspaceReturns()
+    {
+        // The memory drive lives as long as the test process, so the file copied onto it has a name no other run used.
+        var name = $"m{Guid.NewGuid():N}"[..8] + ".txt";
+        File.WriteAllText(Path.Combine(_root, name), "memory text");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync(name);
+        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Tab");
+        await _app.WaitUntilAsync(() => _app.Screen.Line(4).Split("║║") is [var left, var right] && left.Contains(name, StringComparison.Ordinal)
+            && right.Contains(name, StringComparison.Ordinal), "both panels list the file");
+        await _app.ClickAsync("Go");
+        await _app.ClickAsync("Location");
+        await _app.WaitForTextAsync("Go to location");
+        await _app.TypeAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("memdrive://");
+
+        // From the local right panel (rows .., docs/, the file, notes.txt) the file is copied onto the drive in the left one.
+        await _app.PressAsync("Tab");
+        await _app.PressSequenceAsync("Home", "Down", "Down");
+        await _app.WaitForTextAsync(name + "  11 B");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 1 file.");
+        await _app.PressAsync("Tab");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains(name, StringComparison.Ordinal), "the copy shows on the drive");
+
+        // F3 reads the file through the drive; F8 says it works on local folders only.
+        var rows = LeftPanel(_app.Screen).Split('\n').ToList();
+        var index = rows.FindIndex(row => row.Contains(name, StringComparison.Ordinal));
+        await _app.PressAsync("Home");
+        for (var i = 0; i < index; i++)
+        {
+            await _app.PressAsync("Down");
+        }
+        await _app.WaitForTextAsync(name + "  11");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("memory text");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("memory text");
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("works on local folders");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, name)), "nothing local was touched");
+
+        // Backspace at the drive's top goes back to the folder the panel came from.
+        await _app.PressAsync("Backspace");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("docs/", StringComparison.Ordinal), "the local folder is back");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Enter_OnAZip_OpensItAsAFolder_AndCopyTakesAFileOut()
+    {
+        using (var zip = System.IO.Compression.ZipFile.Open(Path.Combine(_root, "pack.zip"), System.IO.Compression.ZipArchiveMode.Create))
+        {
+            using var writer = new StreamWriter(zip.CreateEntry("inner/readme.md").Open());
+            writer.Write("zipped text");
+        }
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync("pack.zip");
+        // Rows: .., docs/, notes.txt, pack.zip.
+        await _app.PressAsync("End");
+        await _app.WaitForTextAsync("pack.zip  ");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inner/");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("readme.md");
+
+        // Copied out of the archive into the local right panel.
+        await _app.PressAsync("End");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 1 file.");
+        Assert.AreEqual("zipped text", File.ReadAllText(Path.Combine(_root, "readme.md")));
+
+        // Up twice: inside the archive, then out of it to its folder.
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("inner/");
+        await _app.PressAsync("Backspace");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("pack.zip", StringComparison.Ordinal), "back in the zip's folder");
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

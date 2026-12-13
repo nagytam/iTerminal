@@ -57,10 +57,20 @@ public sealed class TransferModel(string verb, string name, string target, IRead
             Error = "Type the folder to " + Verb.ToLowerInvariant() + " to.";
             return null;
         }
+        // A drive's URL (the other panel shows an archive, the memory drive) is taken as it is: the drive says whether it can be written.
+        if (text.Contains("://", StringComparison.Ordinal))
+        {
+            if (string.Equals(text.TrimEnd('/'), sourceFolder.TrimEnd('/'), StringComparison.Ordinal))
+            {
+                Error = _names.Count == 1 ? $"{Name} is already in that folder." : "They are already in that folder.";
+                return null;
+            }
+            return text;
+        }
         string folder;
         try
         {
-            folder = Path.GetFullPath(text, sourceFolder);
+            folder = sourceFolder.Contains("://", StringComparison.Ordinal) ? Path.GetFullPath(text) : Path.GetFullPath(text, sourceFolder);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {

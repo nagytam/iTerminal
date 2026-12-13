@@ -38,8 +38,21 @@ public abstract class FileCommand(MainScreen screen) : Command
         return ActiveOperableEntry() is { } entry ? [entry] : [];
     }
 
+    /// <summary>
+    /// Whether the operation works on a panel that shows a drive (an archive, the memory drive, a phone). Most act on local paths, and on
+    /// a drive say so instead; copy and move go through the drive, and the system dialogs do not look at the panel.
+    /// </summary>
+    protected virtual bool WorksOnDrives => false;
+
     /// <summary>Opens the operation's dialog, on the UI thread: a dialog changes the control tree. Nothing opens while one is running.</summary>
-    public override Task ExecuteAsync(object? args) => Volatile.Read(ref _running) == 0 ? OpenAsync() : Task.CompletedTask;
+    public override Task ExecuteAsync(object? args)
+    {
+        if (!WorksOnDrives && screen.RefuseOnDrive(Title))
+        {
+            return Task.CompletedTask;
+        }
+        return Volatile.Read(ref _running) == 0 ? OpenAsync() : Task.CompletedTask;
+    }
 
     /// <summary>Asks for what the operation needs; its dialog's Enter calls <see cref="Begin"/>.</summary>
     protected abstract Task OpenAsync();
@@ -83,6 +96,8 @@ public abstract class FileCommand(MainScreen screen) : Command
 /// <summary>F5 and F6: the transfer dialog on the active row, then the copy or move into the folder it names.</summary>
 public abstract class TransferCommand(MainScreen screen, bool move) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => move ? "Move" : "Copy";
 
     protected override async Task OpenAsync()
@@ -193,6 +208,10 @@ public sealed class FindFilesCommand(MainScreen screen) : Command
 
     public override async Task ExecuteAsync(object? args)
     {
+        if (screen.RefuseOnDrive(Title))
+        {
+            return;
+        }
         var side = screen.ActiveSide;
         var theme = screen.Services.GetRequiredService<IThemeService>();
         await screen.ShowDialogAsync(new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), hit =>
@@ -279,6 +298,12 @@ public sealed class ViewCommand(MainScreen screen) : Command
         {
             return;
         }
+        if (screen.ViewModel.IsOnDrive(screen.ActiveSide))
+        {
+            // Read through the drive off the key handler, into a temporary copy the viewer opens on the next idle pass.
+            screen.ViewFromDrive(entry);
+            return;
+        }
         var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
         var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
         await screen.ShowDialogAsync(new Dialogs.ViewerDialog(theme, screen.Services, path));
@@ -311,6 +336,10 @@ public sealed class EditCommand(MainScreen screen) : Command
     /// <summary>Shown here, not from a background task: opening a dialog changes the control tree.</summary>
     public override async Task ExecuteAsync(object? args)
     {
+        if (screen.RefuseOnDrive(Title))
+        {
+            return;
+        }
         var entry = screen.ActivePanel.CurrentEntry;
         if (entry is null || entry.IsFolder || !ShellViewModel.IsOperable(entry))
         {
@@ -359,6 +388,10 @@ public sealed class PropertiesCommand(MainScreen screen) : Command
 
     public override async Task ExecuteAsync(object? args)
     {
+        if (screen.RefuseOnDrive(Title))
+        {
+            return;
+        }
         var entry = screen.ActivePanel.CurrentEntry;
         if (entry is null || !ShellViewModel.IsOperable(entry))
         {
@@ -628,6 +661,10 @@ public sealed class DiskUsageCommand(MainScreen screen) : Command
 
     public override async Task ExecuteAsync(object? args)
     {
+        if (screen.RefuseOnDrive(Title))
+        {
+            return;
+        }
         var services = screen.Services;
         await screen.ShowDialogAsync(new Dialogs.DiskUsageDialog(services.GetRequiredService<IThemeService>(), services,
             services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(), screen.ViewModel.FolderOf(screen.ActiveSide)));
@@ -860,6 +897,8 @@ public sealed class WipeCommand(MainScreen screen) : FileCommand(screen)
 /// <summary>Ctrl+F11: the system report.</summary>
 public sealed class SystemInfoCommand(MainScreen screen) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => "System information";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F11, false, false, true);
@@ -871,6 +910,8 @@ public sealed class SystemInfoCommand(MainScreen screen) : FileCommand(screen)
 /// <summary>Alt+F12: the process manager.</summary>
 public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => "Processes";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F12, false, true, false);
@@ -885,6 +926,8 @@ public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
 /// <summary>Tools > Settings.</summary>
 public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => "Settings";
 
     protected override Task OpenAsync()
@@ -1044,6 +1087,8 @@ public sealed class StreamsCommand(MainScreen screen) : FileCommand(screen)
 /// <summary>Tools > Screens: the desktop's open screens.</summary>
 public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => "Screens";
 
     protected override Task OpenAsync() =>
@@ -1053,6 +1098,8 @@ public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
 /// <summary>Help > Runtime dependencies: the components iTerminal downloads, while any is missing or has a newer version.</summary>
 public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
 {
+    protected override bool WorksOnDrives => true;
+
     public override string Title => "Runtime dependencies";
 
     protected override Task OpenAsync()
@@ -1141,4 +1188,18 @@ public sealed class NetworkCommand(MainScreen screen) : Command
     public override Task ExecuteAsync(object? args) =>
         screen.ShowDialogAsync(new Dialogs.NetworkDialog(screen.ThemeService, screen.Services, new NetworkModel(
             screen.Services.GetRequiredService<INetworkInterfaceSource>(), screen.Services.GetRequiredService<ITextClipboardService>(), () => DateTime.UtcNow)));
+}
+
+/// <summary>Go > Location: shows a folder or a drive's URL (<c>memdrive://</c>, an archive, a remote share) in the active panel.</summary>
+public sealed class LocationCommand(MainScreen screen) : Command
+{
+    public override string Title => "Location";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var side = screen.ActiveSide;
+        var theme = screen.Services.GetRequiredService<IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.LocationDialog(theme, screen.Services, new LocationModel(screen.ViewModel.FolderOf(side)),
+            url => screen.ViewModel.OpenUrl(side, url)));
+    }
 }

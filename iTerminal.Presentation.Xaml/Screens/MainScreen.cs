@@ -1,5 +1,6 @@
 using iConsole.Commands;
 using iConsole.Drivers;
+using iConsole.Interfaces;
 using iConsole.Prompts;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -33,10 +34,12 @@ public sealed partial class MainScreen : XamlScreen
             useRecycleBin: services.GetRequiredService<IDeletePolicy>().UseRecycleBin);
         ViewModel.Options = iTerminal.Application.Panels.PanelViewOptionsSettings.Load(services.GetService<iTerminal.Application.Services.ISettingsService>());
         ViewModel.UseShell(services.GetService<iTerminal.Application.Services.Shell.ILocalShellSessionService>());
+        ViewModel.UseDrives(XamlDrives.Create(services));
 
         // Created before the markup: the menu items bind to these commands by name.
         Open = new OpenCommand(this);
         Up = new GoUpCommand(this);
+        Location = new LocationCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
         NewFolder = new MakeFolderCommand(this);
@@ -105,6 +108,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Open { get; }
 
     public ICommand Up { get; }
+
+    public ICommand Location { get; }
 
     public ICommand Copy { get; }
 
@@ -275,6 +280,7 @@ public sealed partial class MainScreen : XamlScreen
         base.OnInitializeCommands();
         AddCommand(Open);
         AddCommand(Up);
+        AddCommand(Location);
         AddCommand(Copy);
         AddCommand(Move);
         AddCommand(NewFolder);
@@ -343,9 +349,60 @@ public sealed partial class MainScreen : XamlScreen
     /// The start-up dialogs open on the first idle pass, once the screen is up and its panel has the focus: opened while the screen was
     /// still initializing, a dialog lost the focus to the panel and its list did not take the arrow keys.
     /// </summary>
+    /// <summary>
+    /// For an operation that only knows local folders: on a panel that shows a drive it says so in the status line, and returns true.
+    /// </summary>
+    public bool RefuseOnDrive(string operation)
+    {
+        if (!ViewModel.IsOnDrive(ActiveSide))
+        {
+            return false;
+        }
+        ViewModel.Status = $"{operation} works on local folders; this panel shows a drive. Copy the files out with F5 first.";
+        return true;
+    }
+
+    private string? _pendingView;
+
+    /// <summary>F3 on a drive: the file is read through the drive into a temporary copy, off the key handler; the viewer opens on the next idle pass.</summary>
+    public void ViewFromDrive(Models.FileEntry entry)
+    {
+        var drive = ViewModel.DriveOf(ActiveSide);
+        if (drive is null || entry.Url is not { } url)
+        {
+            return;
+        }
+        ViewModel.Status = $"Reading {entry.Name}…";
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var bytes = (await drive.ReadFileAsync(url))?.Content;
+                if (bytes is null)
+                {
+                    ViewModel.Status = $"{entry.Name} could not be read.";
+                    return;
+                }
+                var folder = Directory.CreateTempSubdirectory("ixview");
+                var path = Path.Combine(folder.FullName, entry.Name);
+                await File.WriteAllBytesAsync(path, bytes);
+                Volatile.Write(ref _pendingView, path);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException)
+            {
+                ViewModel.Status = $"{entry.Name} could not be read: {exception.Message}";
+            }
+        });
+    }
+
     public override void OnIdle()
     {
         base.OnIdle();
+        if (Interlocked.Exchange(ref _pendingView, null) is { } view)
+        {
+            ViewModel.Status = string.Empty;
+            _ = ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, view));
+        }
         ViewModel.PromptFor(ActiveSide);
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
@@ -407,5 +464,35 @@ public sealed partial class MainScreen : XamlScreen
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>The drives the XAML panels open through the application's content models, each panel under its own name.</summary>
+internal static class XamlDrives
+{
+    public static Models.IDriveHost? Create(IServiceProvider services)
+    {
+        if (services.GetService<IContentModelService>() is not { } contentModels)
+        {
+            return null;
+        }
+        foreach (var name in new[] { "XamlLeftPanel", "XamlRightPanel" })
+        {
+            if (contentModels.ContentBrowsers.All(browser => browser.Name != name))
+            {
+                contentModels.AddContentBrowser(name, new PanelBrowser(name));
+            }
+        }
+        return new Models.ContentModelDriveHost(contentModels);
+    }
+
+    /// <summary>The panel as the content models see it: the XAML panel re-reads the model itself, so a model change needs nothing here.</summary>
+    private sealed class PanelBrowser(string name) : IContentBrowser
+    {
+        public bool IsFocused => false;
+
+        public string Name => name;
+
+        public Task ChangeModelAsync(string name) => Task.CompletedTask;
     }
 }

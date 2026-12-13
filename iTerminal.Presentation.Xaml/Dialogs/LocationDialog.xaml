@@ -1,0 +1,9 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.LocationDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.LocationModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
+  <TextBox x:Name="LocationBox" Size="Fixed 1" Label="Location" Text="{Binding Location}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.LocationModel.Footer}" />
+</StackPanel>

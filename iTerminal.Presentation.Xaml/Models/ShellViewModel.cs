@@ -68,6 +68,15 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// <summary>Opens the row: a folder is entered, ".." goes up, a file is left alone.</summary>
     public void Open(PanelSide side, FileEntry entry)
     {
+        if (OpenOnDrive(side, entry))
+        {
+            return;
+        }
+        if (!entry.IsFolder && _drives is not null && IsBrowsableArchive(entry.Name))
+        {
+            OpenUrl(side, iTerminal.Application.Services.Archives.ArchiveDriveUrl.Build(Path.Combine(FolderOf(side), entry.Name)));
+            return;
+        }
         if (entry.Name == "..")
         {
             GoUp(side);
@@ -81,6 +90,10 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// <summary>Shows the parent of the panel's folder. A root folder has none.</summary>
     public void GoUp(PanelSide side)
     {
+        if (GoUpOnDrive(side))
+        {
+            return;
+        }
         var parent = Directory.GetParent(FolderOf(side));
         if (parent is not null)
         {
@@ -134,6 +147,11 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     private async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, string done, Func<string, string, Task> transfer)
     {
+        if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
+        {
+            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, done == "Moved");
+            return;
+        }
         var rows = entries.Where(IsOperable).ToList();
         var moved = new List<FileEntry>();
         foreach (var entry in rows)
@@ -241,6 +259,10 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// <summary>Shows <paramref name="folder"/> in the panel; a folder that is gone leaves the panel as it is.</summary>
     public void NavigateTo(PanelSide side, string folder)
     {
+        if (IsOnDrive(side) && Directory.Exists(folder))
+        {
+            LeaveDrive(side);
+        }
         if (Directory.Exists(folder))
         {
             Navigate(side, Path.GetFullPath(folder));
@@ -249,6 +271,11 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     private void Navigate(PanelSide side, string folder)
     {
+        if (IsOnDrive(side) && folder == FolderOf(side))
+        {
+            ShowDrive(side);
+            return;
+        }
         if (side == PanelSide.Left)
         {
             _leftFolder = folder;
@@ -412,8 +439,15 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     private void Reload(string message)
     {
-        _leftEntries = Read(_leftFolder, _leftOrder, _leftFilter);
-        _rightEntries = Read(_rightFolder, _rightOrder, _rightFilter);
+        // A drive lists itself; its rows arrive through ShowDrive.
+        if (_leftDrive is null)
+        {
+            _leftEntries = Read(_leftFolder, _leftOrder, _leftFilter);
+        }
+        if (_rightDrive is null)
+        {
+            _rightEntries = Read(_rightFolder, _rightOrder, _rightFilter);
+        }
         OnPropertyChanged(nameof(LeftEntries));
         OnPropertyChanged(nameof(RightEntries));
         UpdateStatus(message);
