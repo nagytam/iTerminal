@@ -49,6 +49,8 @@ public sealed partial class MainScreen : XamlScreen
         Recipes = new RecipesCommand(this);
         Passwords = new PasswordsCommand(this);
         Workspaces = new WorkspacesCommand(this);
+        Plugins = new PluginsCommand(this);
+        SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
         NewFolder = new MakeFolderCommand(this);
@@ -135,6 +137,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Passwords { get; }
 
     public ICommand Workspaces { get; }
+
+    public ICommand Plugins { get; }
+
+    public ICommand SoftwareUpdates { get; }
 
     public ICommand Copy { get; }
 
@@ -314,6 +320,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Recipes);
         AddCommand(Passwords);
         AddCommand(Workspaces);
+        AddCommand(Plugins);
+        AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);
         AddCommand(NewFolder);

@@ -57,9 +57,6 @@
       <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
       <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
-      <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
-      <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
-      <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
       <p:MenuItem Title="Workspaces" Command="{Command Workspaces}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
@@ -78,6 +75,13 @@
       <p:MenuItem Title="Keys" Command="{Command Help}" />
       <p:MenuItem Title="Commands" Command="{Command Palette}" />
       <p:MenuItem Title="About" Command="{Command About}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Apps">
+      <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
+      <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
+      <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
+      <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
+      <p:MenuItem Title="Plugin manager" Command="{Command Plugins}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />

@@ -19,6 +19,7 @@ public class MainScreenTest
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
+    private readonly FakeSystemUpdates _systemUpdates = new();
     private string _data = string.Empty;
     private ConsoleAppDriver _app = null!;
 
@@ -85,6 +86,9 @@ public class MainScreenTest
                 // SSH connections reach nothing: the drive opens on a file system that holds nothing.
                 services.RemoveAll<iTerminal.Application.Services.ISshFileSystemService>();
                 services.AddSingleton(EmptyService<iTerminal.Application.Services.ISshFileSystemService>.Create());
+                // No test asks or changes the real package manager.
+                services.RemoveAll<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>();
+                services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(_systemUpdates);
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -3121,7 +3125,7 @@ public class MainScreenTest
     {
         var recipes = _app.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>();
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Apps");
         await _app.ClickAsync("Recipes");
         await _app.WaitForTextAsync("of them your own.");
         await _app.WaitForTextAsync("Ingredients:");
@@ -3255,6 +3259,54 @@ public class MainScreenTest
         Assert.AreEqual(0, workspaces.GetAll().Count);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SoftwareUpdates_ListsThem_AsksBeforeInstalling_AndChecksAgain()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Software updates");
+        await _app.WaitForTextAsync("Fake: 2 update(s) waiting to be installed.");
+        await _app.WaitForTextAsync("alpha  1.0 -> 1.1  [main]");
+
+        // Enter asks first; n installs nothing.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Install 2 updates with Fake? (y/n)");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("Nothing was installed.");
+        Assert.AreEqual(0, _systemUpdates.Installs);
+
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Fake: the system is up to date.");
+        await _app.WaitForTextAsync("Installed.");
+        Assert.AreEqual(1, _systemUpdates.Installs);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Plugins_AFileThatIsNoPluginFails_WithTheReason()
+    {
+        var plugins = _app.GetRequiredService<iTerminal.Application.Services.Plugins.IPluginManagerService>();
+        Directory.CreateDirectory(plugins.Folder);
+        var junk = Path.Combine(plugins.Folder, "junk.dll");
+        File.WriteAllText(junk, "not an assembly");
+        try
+        {
+            await _app.WaitForTextAsync("notes.txt");
+            await _app.ClickAsync("Apps");
+            await _app.ClickAsync("Plugin manager");
+            await _app.WaitForTextAsync("[ ] junk.dll");
+            await _app.WaitForTextAsync("not loaded");
+            await _app.PressAsync("Spacebar");
+            await _app.WaitForTextAsync("junk.dll                       failed");
+        }
+        finally
+        {
+            File.Delete(junk);
+        }
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -3353,4 +3405,26 @@ public class EmptyService<T> : System.Reflection.DispatchProxy
         type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>)
             ? Array.CreateInstance(type.GetGenericArguments()[0], 0)
             : null;
+}
+
+/// <summary>Two pending updates until they are installed; counts the installs.</summary>
+internal sealed class FakeSystemUpdates : iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService
+{
+    public int Installs { get; private set; }
+
+    public string DisplayName => "Fake";
+
+    public bool IsSupported => true;
+
+    public bool InstallFinishesInline => true;
+
+    public Task<iTerminal.Application.Services.SoftwareUpdates.SoftwareUpdateCheck> CheckAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new iTerminal.Application.Services.SoftwareUpdates.SoftwareUpdateCheck(true,
+            Installs > 0 ? [] : [new("alpha", "1.0", "1.1", "main"), new("beta", "2.0", "2.1", "main")], string.Empty, false));
+
+    public Task<iTerminal.Application.Services.SoftwareUpdates.SoftwareUpdateResult> InstallAsync(CancellationToken cancellationToken)
+    {
+        Installs++;
+        return Task.FromResult(new iTerminal.Application.Services.SoftwareUpdates.SoftwareUpdateResult(true, "Installed."));
+    }
 }

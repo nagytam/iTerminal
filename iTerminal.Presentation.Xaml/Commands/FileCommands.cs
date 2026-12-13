@@ -1333,3 +1333,27 @@ public sealed class WorkspacesCommand(MainScreen screen) : FileCommand(screen)
         }));
     }
 }
+
+/// <summary>Tools > Plugin manager: the viewer and editor plug-ins.</summary>
+public sealed class PluginsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Plugin manager";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.PluginsDialog(Theme, Screen.Services, new PluginsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Plugins.IPluginManagerService>())));
+}
+
+/// <summary>Tools > Software updates: the operating system's pending updates.</summary>
+public sealed class SoftwareUpdatesCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Software updates";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.SoftwareUpdatesDialog(Theme, Screen.Services, new SoftwareUpdatesModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>())));
+}
