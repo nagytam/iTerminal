@@ -30,7 +30,7 @@ public sealed record IdleChoice(int Minutes)
 /// The Settings dialog's pages: general, panels, menu bar indicators and the screen saver. As in the original dialog, every change is saved
 /// at once (<see cref="ISettingsService"/>), with the keys the rest of the app reads; a panel option also re-lists the panels.
 /// </summary>
-public sealed class SettingsModel : ObservableModel
+public sealed partial class SettingsModel : ObservableModel
 {
     private readonly ISettingsService _settings;
     private readonly Action<PanelViewOptions> _applyPanels;

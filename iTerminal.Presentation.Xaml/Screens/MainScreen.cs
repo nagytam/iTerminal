@@ -701,6 +701,17 @@ public sealed partial class MainScreen : XamlScreen
     public override async Task OnInitializeAsync()
     {
         await base.OnInitializeAsync();
+        // The panels keep the order they were given, as the application's do.
+        if (Services.GetService<iTerminal.Application.Services.ISettingsService>() is { } settings)
+        {
+            foreach (var side in new[] { PanelSide.Left, PanelSide.Right })
+            {
+                if (settings.Get(iTerminal.Domain.Model.PanelSort.SettingsKey(side.ToString())) is { Length: > 0 } saved)
+                {
+                    ViewModel.SetOrder(side, PanelOrder.From(iTerminal.Domain.Model.PanelSort.Parse(saved)));
+                }
+            }
+        }
         ApplyLayout(PanelSide.Left);
         ShellSlot.IsVisible = false;
         LeftPanel.PanelKeys = HandlePanelKeyAsync;

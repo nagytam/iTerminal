@@ -15,6 +15,11 @@ public sealed record PanelOrder(SortKey Key, bool Descending)
 {
     public static readonly PanelOrder Default = new(SortKey.Name, false);
 
+    /// <summary>The order a saved setting names; "as listed" and the keys share their names with the application's modes.</summary>
+    public static PanelOrder From(iTerminal.Domain.Model.PanelSort sort) => new(Enum.Parse<SortKey>(sort.Mode.ToString()), sort.Descending);
+
+    public string ToSetting() => new iTerminal.Domain.Model.PanelSort(Enum.Parse<iTerminal.Domain.Model.PanelSortMode>(Key.ToString()), Descending).Serialize();
+
     public static string NameOf(SortKey key) => key switch
     {
         SortKey.Name => "Name",

@@ -160,7 +160,12 @@ public sealed class SortCommand(MainScreen screen) : Command
         var side = screen.ActiveSide;
         var theme = screen.Services.GetRequiredService<IThemeService>();
         await screen.ShowDialogAsync(new Dialogs.SortDialog(theme, screen.Services, new SortModel(screen.ViewModel.OrderOf(side)),
-            order => screen.ViewModel.SetOrder(side, order)));
+            order =>
+            {
+                screen.ViewModel.SetOrder(side, order);
+                screen.Services.GetService<iTerminal.Application.Services.ISettingsService>()
+                    ?.Set(iTerminal.Domain.Model.PanelSort.SettingsKey(side.ToString()), order.ToSetting());
+            }));
     }
 }
 
@@ -935,6 +940,10 @@ public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
     {
         var settings = Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         var model = new SettingsModel(settings, options => Screen.ViewModel.Options = options);
+        model.UseDevices(Screen.Services.GetService<iTerminal.Application.Services.Music.IMusicPlayerService>(),
+            Screen.Services.GetService<iTerminal.Application.Services.Music.IAudioDeviceService>(),
+            Screen.Services.GetService<iTerminal.Application.Services.Music.IAudioInputDeviceService>(),
+            (side, sort) => Screen.ViewModel.SetOrder(side, PanelOrder.From(sort)));
         return Screen.ShowDialogAsync(new Dialogs.SettingsDialog(Theme, Screen.Services, model));
     }
 }

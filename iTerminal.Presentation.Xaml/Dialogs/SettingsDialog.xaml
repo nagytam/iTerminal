@@ -15,6 +15,12 @@
         <CheckBox x:Name="HiddenBox" Size="Fixed 1" Label="Show hidden files and folders" IsChecked="{Binding ShowHidden}" />
         <CheckBox x:Name="FoldersFirstBox" Size="Fixed 1" Label="Keep folders ahead of files" IsChecked="{Binding FoldersFirst}" />
         <CheckBox x:Name="NaturalBox" Size="Fixed 1" Label="Sort numbers in names by value (file2 before file10)" IsChecked="{Binding NaturalOrder}" />
+        <ix:ItemsComboBox x:Name="LeftOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fixed 1" Label="Left order"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding LeftOrder}" />
+        <CheckBox x:Name="LeftReversedBox" Size="Fixed 1" Label="Left reversed" IsChecked="{Binding LeftReversed}" />
+        <ix:ItemsComboBox x:Name="RightOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fixed 1" Label="Right order"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding RightOrder}" />
+        <CheckBox x:Name="RightReversedBox" Size="Fixed 1" Label="Right reversed" IsChecked="{Binding RightReversed}" />
       </StackPanel>
     </ix:TabItem>
     <ix:TabItem x:Name="IndicatorsPage" Header="3-Indicators">
@@ -36,6 +42,48 @@
                           ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.ScreenSavers}" SelectedItem="{Binding ScreenSaver}" />
         <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.IdleChoice" Size="Fixed 1" Label="Start after"
                           ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.IdleTimes}" SelectedItem="{Binding IdleTime}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="MusicPage" Header="5-Music">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <TextBox x:Name="MusicFolderBox" Size="Fixed 1" Label="Music folder" Text="{Binding MusicFolder, Mode=TwoWay}" />
+        <Label x:Name="MusicHintLine" Size="Fixed 1" Text="{Binding MusicHint}" />
+        <ix:ItemsComboBox x:Name="VolumeBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeChoice" Size="Fixed 1" Label="Volume"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Volumes}" SelectedItem="{Binding Volume}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="DocumentsPage" Header="6-Documents">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <TextBox x:Name="DocumentsFolderBox" Size="Fixed 1" Label="Documents folder" Text="{Binding DocumentsFolder, Mode=TwoWay}" />
+        <Label x:Name="DocumentsHintLine" Size="Fixed 1" Text="{Binding DocumentsHint}" />
+        <CheckBox x:Name="OcrBox" Size="Fixed 1" Label="Read text from images (OCR, needs Tesseract)" IsChecked="{Binding Ocr}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="AudioPage" Header="7-Audio">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <ix:ItemsComboBox x:Name="OutputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" Label="Output (music)"
+                          ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding OutputDevice}" />
+        <ix:ItemsComboBox x:Name="InputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" Label="Input (microphone)"
+                          ItemsSource="{Binding InputDevices}" SelectedItem="{Binding InputDevice}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="BackgroundPage" Header="8-Background">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Folder index"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding FolderIndexStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Document library"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DocumentLibraryStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Music library"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding MusicLibraryStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Local AI server"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding OllamaStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Update check"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding UpdateCheckStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Dependency check"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DependencyCheckStart}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Network interfaces"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding NetworkStart}" />
+        <Label Size="Fixed 1" Text="Applies the next time iTerminal starts." />
       </StackPanel>
     </ix:TabItem>
   </ix:TabView>

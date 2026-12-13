@@ -70,6 +70,8 @@ public class MainScreenTest
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
         // No sound leaves the machine the tests run on: with no backend the player has no output.
         services.RemoveAll<iTerminal.Application.Media.Audio.IAudioOutputBackend>();
+            services.RemoveAll<iTerminal.Application.Services.Music.IAudioInputDeviceService>();
+            services.AddSingleton<iTerminal.Application.Services.Music.IAudioInputDeviceService, FakeMicrophones>();
         // The embedded terminal starts no process: the pseudo terminal is a stand-in.
         services.RemoveAll<iTerminal.Application.Services.Elevation.IElevationService>();
         services.AddSingleton<iTerminal.Application.Services.Elevation.IElevationService>(_elevation);
@@ -4819,6 +4821,52 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+P");
         await _app.WaitForTextGoneAsync("Ctrl+P to panel");
         await _app.WaitForTextAsync("search://");
+    }
+
+    [TestMethod]
+    public async Task Settings_SavesTheFoldersAudioAndOrder()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        var model = new iTerminal.Presentation.Xaml.Models.SettingsModel(settings, _ => { });
+        iTerminal.Domain.Model.PanelSort? applied = null;
+        model.UseDevices(null, null, new FakeMicrophones(), (_, sort) => applied = sort);
+
+        model.MusicFolder = Path.Combine(_root, "docs");
+        StringAssert.StartsWith(model.MusicHint, "Folder found");
+        model.DocumentsFolder = Path.Combine(_root, "nowhere");
+        Assert.AreEqual("Folder does not exist yet.", model.DocumentsHint);
+        model.LeftReversed = true;
+        Assert.IsTrue(applied?.Descending);
+        for (var pass = 0; pass < 200 && model.InputDevices.Count == 0; pass++)
+        {
+            await Task.Delay(10);
+            model.Tick();
+        }
+        model.InputDevice = model.InputDevices[^1];
+        Assert.AreEqual("usb", settings.Get(iTerminal.Domain.Data.Settings.MicrophoneInputDeviceId));
+        model.UpdateCheckStart = new iTerminal.Presentation.Xaml.Models.StartChoice(iTerminal.Application.Services.BackgroundStart.BackgroundStartMode.OnDemand);
+        Assert.AreEqual("OnDemand", settings.Get(iTerminal.Application.Services.BackgroundStart.BackgroundStartService.SettingKey("UpdateCheck")));
+    }
+
+    [TestMethod]
+    public async Task Settings_ShowsEveryPage()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Settings");
+        await _app.WaitForTextAsync("1-General");
+        foreach (var shown in new[] { "Left order", "Date", "Effect", "Music folder", "Documents folder", "Input (microphone)", "Network interfaces" })
+        {
+            await _app.PressAsync("Ctrl+Down");
+            await _app.WaitForTextAsync(shown);
+        }
+    }
+
+    private sealed class FakeMicrophones : iTerminal.Application.Services.Music.IAudioInputDeviceService
+    {
+        public IReadOnlyList<iTerminal.Application.Media.Audio.AudioDevice> GetDevices() =>
+            [new("default", "Default", "fake"), new("usb", "USB microphone", "fake")];
     }
 
     /// <summary>A terminal that echoes what it is sent.</summary>
