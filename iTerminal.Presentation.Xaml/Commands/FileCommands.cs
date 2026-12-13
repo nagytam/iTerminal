@@ -1550,3 +1550,35 @@ public sealed class PackagesCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.PackagesDialog(Theme, Screen.Services, new PackagesModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.PackageManager.IPackageManagerService>())));
 }
+
+/// <summary>Ctrl+Shift+F1: the BitTorrent manager.</summary>
+public sealed class TorrentsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "BitTorrent manager";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F1, true, false, true);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var model = new TorrentsModel(Screen.Services.GetRequiredService<iTerminal.Application.Services.Torrents.ITorrentService>());
+        return Screen.ShowDialogAsync(new Dialogs.TorrentsDialog(Theme, Screen.Services, model,
+            folder => Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar))));
+    }
+}
+
+/// <summary>Ctrl+Shift+I: scans into the active panel's folder.</summary>
+public sealed class ScannerCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Scan";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.I, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.ScannerDialog(Theme, Screen.Services, new ScannerModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Scanning.IScanService>(),
+            Screen.ViewModel.FolderOf(Screen.ActiveSide),
+            Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now)));
+}

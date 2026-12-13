@@ -62,6 +62,8 @@ public sealed partial class MainScreen : XamlScreen
         UsersAndGroups = new UsersAndGroupsCommand(this);
         Calendar = new CalendarCommand(this);
         Packages = new PackagesCommand(this);
+        Torrents = new TorrentsCommand(this);
+        Scanner = new ScannerCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -175,6 +177,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Calendar { get; }
 
     public ICommand Packages { get; }
+
+    public ICommand Torrents { get; }
+
+    public ICommand Scanner { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -369,6 +375,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(UsersAndGroups);
         AddCommand(Calendar);
         AddCommand(Packages);
+        AddCommand(Torrents);
+        AddCommand(Scanner);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);

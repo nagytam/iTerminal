@@ -22,6 +22,7 @@ public class MainScreenTest
     private readonly FakeSystemUpdates _systemUpdates = new();
     private readonly FakeShare _share = new();
     private readonly FakeModels _models = new();
+    private readonly FakeSwarm _swarm = new();
     private readonly FakePrinters _printers = new();
     private string _data = string.Empty;
     private ConsoleAppDriver _app = null!;
@@ -95,6 +96,9 @@ public class MainScreenTest
                 // No test asks or changes the real package manager.
                 services.RemoveAll<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>();
                 services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(_systemUpdates);
+                // No test joins a swarm.
+                services.RemoveAll<iTerminal.Application.Services.Torrents.ITorrentService>();
+                services.AddSingleton<iTerminal.Application.Services.Torrents.ITorrentService>(_swarm);
                 // No test reaches a model server.
                 services.RemoveAll<iTerminal.Application.AI.IAiModelSource>();
                 services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(_models);
@@ -3606,6 +3610,46 @@ public class MainScreenTest
         await _app.WaitForTextAsync("FakePM: installed packages");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Torrents_AddsAMagnet_PausesIt_AndAsksBeforeRemoving()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F1");
+        await _app.WaitForTextAsync("BitTorrent manager");
+        await _app.TypeAsync("a");
+        await _app.TypeAsync("magnet:?xt=urn:btih:abc");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Added.");
+        await _app.WaitForTextAsync("Downloading");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("Paused debian.iso.");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("y keeps the files, w deletes them");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("the files are kept.");
+        Assert.IsFalse(_swarm.DeletedData);
+        Assert.AreEqual(0, _swarm.Snapshot().Count);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Scan_FromTheFeeder_SavesBothPagesInThePanelsFolder()
+    {
+        Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.Scanning>(_app.GetRequiredService<iTerminal.Application.Services.Scanning.IScanService>());
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+I");
+        await _app.WaitForTextAsync("Press S to scan.");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("Feeder  300 dpi");
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("Scanned 2 page(s)");
+        await _app.WaitForTextAsync("page 1/2");
+        await _app.TypeAsync("w");
+        await _app.WaitForTextAsync("and 1 more.");
+        Assert.AreEqual(2, Directory.GetFiles(_root, "scan-*.png").Length);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -3872,4 +3916,63 @@ internal sealed class SeedMemoryFolder(iTerminal.Application.Services.ISettingsS
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+/// <summary>A torrent client that keeps its torrents in memory.</summary>
+internal sealed class FakeSwarm : iTerminal.Application.Services.Torrents.ITorrentService
+{
+    private readonly List<iTerminal.Application.Services.Torrents.TorrentItem> _items = [];
+
+    public bool DeletedData { get; private set; }
+
+    public string DefaultDownloadDirectory => "/downloads";
+
+    public IReadOnlyList<iTerminal.Application.Services.Torrents.TorrentItem> Snapshot()
+    {
+        lock (_items)
+        {
+            return [.. _items];
+        }
+    }
+
+    public Task<string> AddAsync(string source, string? saveDirectory = null, CancellationToken cancellationToken = default)
+    {
+        lock (_items)
+        {
+            _items.Add(new("1", "debian.iso", iTerminal.Application.Services.Torrents.TorrentStatus.Downloading, 12.5, 1000, 2000, 100, 3, saveDirectory ?? DefaultDownloadDirectory, null));
+        }
+        return Task.FromResult("1");
+    }
+
+    public Task RestoreAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task PauseAsync(string id) => Set(iTerminal.Application.Services.Torrents.TorrentStatus.Paused);
+
+    public Task ResumeAsync(string id) => Set(iTerminal.Application.Services.Torrents.TorrentStatus.Downloading);
+
+    public Task RemoveAsync(string id, bool deleteData)
+    {
+        lock (_items)
+        {
+            DeletedData = deleteData;
+            _items.RemoveAll(item => item.Id == id);
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task ShutdownAsync() => Task.CompletedTask;
+
+    public iTerminal.Application.Services.Torrents.TorrentSourceKind Classify(string? text) =>
+        text?.StartsWith("magnet:", StringComparison.Ordinal) == true
+            ? iTerminal.Application.Services.Torrents.TorrentSourceKind.Magnet
+            : iTerminal.Application.Services.Torrents.TorrentSourceKind.Invalid;
+
+    private Task Set(iTerminal.Application.Services.Torrents.TorrentStatus status)
+    {
+        lock (_items)
+        {
+            _items[0] = _items[0] with { Status = status };
+        }
+        return Task.CompletedTask;
+    }
 }
