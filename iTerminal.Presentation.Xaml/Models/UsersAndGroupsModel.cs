@@ -40,6 +40,7 @@ public sealed class UsersAndGroupsModel : ObservableModel
     private AccountRow? _deleting;
     private Task<IReadOnlyList<AccountRow>>? _listing;
     private Task<UserGroupActionResult>? _change;
+    private string? _result;
 
     public UsersAndGroupsModel(IUserGroupService service)
     {
@@ -175,7 +176,8 @@ public sealed class UsersAndGroupsModel : ObservableModel
         if (_change is { IsCompleted: true } changed)
         {
             _change = null;
-            Status = changed.IsFaulted ? changed.Exception!.GetBaseException().Message : changed.Result.Message;
+            // Said once the list shows the change: until then the cursor is still on the row it was on.
+            _result = changed.IsFaulted ? changed.Exception!.GetBaseException().Message : changed.Result.Message;
             Read();
         }
         if (_listing is { IsCompleted: true } listed)
@@ -191,6 +193,11 @@ public sealed class UsersAndGroupsModel : ObservableModel
             Rows = listed.Result;
             _current = Rows.FirstOrDefault(row => row.Name == keep) ?? Rows.FirstOrDefault();
             OnPropertyChanged(nameof(Current));
+            if (_result is { } result)
+            {
+                _result = null;
+                Status = result;
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+using iConsole.Graphics;
 using iTerminal.Application.Games;
 using iTerminal.Application.Media.Video;
 using iTerminal.Application.Services.Images;
@@ -10,7 +11,9 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// </summary>
 public sealed class PictureModel : ObservableModel
 {
-    public const string Footer = "Left/Right other  R/L turn  H/V mirror  C colour  I info  Esc close";
+    public const string Footer = "Left/Right other  R/L turn  H/V mirror  C colour  I info  E edit  Esc close";
+
+    private (string Data, int Columns, int Rows)? _sixel;
 
     private readonly IVideoDecoderFactory _decoders;
     private IReadOnlyList<GameCell[]> _cells = [];
@@ -18,7 +21,7 @@ public sealed class PictureModel : ObservableModel
     private PictureOrientation _orientation = PictureOrientation.None;
     private AsciiColorMode _mode = AsciiColorMode.Color;
     private VideoFrame? _picture;
-    private Task<(VideoFrame Picture, VideoInfo Info)>? _load;
+    private Task<(VideoFrame Picture, VideoInfo Info, (string, int, int)? Bitmap)>? _load;
     private Task<IReadOnlyList<ImageInfoField>>? _information;
     private IReadOnlyList<ImageInfoField> _fields = [];
     private Task<IReadOnlyList<string>> _folder;
@@ -51,6 +54,19 @@ public sealed class PictureModel : ObservableModel
 
     public string Status { get => _status; private set => Set(ref _status, value); }
 
+    /// <summary>The picture as a Sixel bitmap, on a terminal that draws them; null while the information is shown.</summary>
+    public (string Data, int Columns, int Rows)? Bitmap => _showInformation ? null : _sixel;
+
+    /// <summary>The four texts the file keeps about itself, or null for a file they cannot be written into.</summary>
+    public ImageMetadataEdit? Editable => ImageMetadataWriter.CanWrite(_path) ? ImageMetadataEdit.From(_fields) : null;
+
+    /// <summary>Reads the file again, after it was written.</summary>
+    public void Reload()
+    {
+        _stale = true;
+        ReadInformation();
+    }
+
     public void Step(int step) => _step = step;
 
     public void Turn(Func<PictureOrientation, PictureOrientation> turn)
@@ -62,6 +78,8 @@ public sealed class PictureModel : ObservableModel
     public void ToggleColour()
     {
         _mode = _mode == AsciiColorMode.Color ? AsciiColorMode.Mono : AsciiColorMode.Color;
+        // A bitmap holds its colours, so it is made again.
+        _stale = TerminalGraphics.Current.IsSixelSupported || _stale;
         Show();
     }
 
@@ -111,13 +129,15 @@ public sealed class PictureModel : ObservableModel
             _load = null;
             if (loaded.IsCompletedSuccessfully)
             {
-                var (picture, info) = loaded.Result;
+                var (picture, info, bitmap) = loaded.Result;
                 _picture = picture;
+                _sixel = bitmap;
                 Status = $"{Path.GetFileName(_path)}  {info.Width}×{info.Height}";
             }
             else
             {
                 _picture = null;
+                _sixel = null;
                 Status = loaded.Exception?.GetBaseException().Message ?? "Cancelled.";
             }
             Show();
@@ -125,14 +145,16 @@ public sealed class PictureModel : ObservableModel
         if (_stale && _load is null && columns > 0 && rows > 0)
         {
             _stale = false;
-            var (path, orientation) = (_path, _orientation);
+            var (path, orientation, mode) = (_path, _orientation, _mode);
             Status = $"Reading {Path.GetFileName(path)}…";
-            _load = Task.Run(() => Load(path, orientation, columns, rows));
+            _load = Task.Run(() => Load(path, orientation, mode, columns, rows));
         }
     }
 
-    private (VideoFrame, VideoInfo) Load(string path, PictureOrientation orientation, int areaColumns, int areaRows)
+    private (VideoFrame, VideoInfo, (string, int, int)?) Load(string path, PictureOrientation orientation, AsciiColorMode mode,
+        int areaColumns, int areaRows)
     {
+        var bitmap = TerminalGraphics.Current.IsSixelSupported ? Encode(path, orientation, mode, areaColumns, areaRows) : null;
         using var decoder = _decoders.Create(path);
         var aspect = decoder.Info.AspectRatio;
         var (columns, rows) = AsciiArt.Fit(orientation.SwapsAxes && aspect > 0 ? 1 / aspect : aspect, areaColumns, areaRows);
@@ -144,7 +166,31 @@ public sealed class PictureModel : ObservableModel
         {
             throw new InvalidOperationException("No picture could be decoded from this file.");
         }
-        return (new VideoFrame(orientation.Apply(rgb, width, height), columns, rows, TimeSpan.Zero), decoder.Info);
+        return (new VideoFrame(orientation.Apply(rgb, width, height), columns, rows, TimeSpan.Zero), decoder.Info, bitmap);
+    }
+
+    private (string, int, int)? Encode(string path, PictureOrientation orientation, AsciiColorMode mode, int areaColumns, int areaRows)
+    {
+        using var decoder = _decoders.Create(path);
+        var aspect = decoder.Info.AspectRatio;
+        var fit = TerminalGraphics.Current.Fit(orientation.SwapsAxes && aspect > 0 ? 1 / aspect : aspect, areaColumns, areaRows);
+        var (width, height) = orientation.SwapsAxes ? (fit.PixelHeight, fit.PixelWidth) : (fit.PixelWidth, fit.PixelHeight);
+        decoder.Open(TimeSpan.Zero, width, height);
+        var rgb = new byte[width * height * 3];
+        if (!decoder.ReadFrame(rgb))
+        {
+            return null;
+        }
+        var turned = orientation.Apply(rgb, width, height);
+        if (mode == AsciiColorMode.Mono)
+        {
+            for (var i = 0; i + 2 < turned.Length; i += 3)
+            {
+                var luma = (byte)((turned[i] * 299 + turned[i + 1] * 587 + turned[i + 2] * 114) / 1000);
+                (turned[i], turned[i + 1], turned[i + 2]) = (luma, luma, luma);
+            }
+        }
+        return (SixelEncoder.Encode(turned, fit.PixelWidth, fit.PixelHeight), fit.Columns, fit.Rows);
     }
 
     private void ReadInformation()
@@ -161,7 +207,8 @@ public sealed class PictureModel : ObservableModel
         }
         else
         {
-            Cells = _picture is null ? [] : PictureCells.From(_picture, _mode, _area.Columns, _area.Rows);
+            // Under a bitmap the cells are left blank.
+            Cells = _picture is null || _sixel is not null ? [] : PictureCells.From(_picture, _mode, _area.Columns, _area.Rows);
         }
     }
 }

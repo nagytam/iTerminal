@@ -3833,6 +3833,49 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Esc close");
     }
 
+    private static void WritePicture(string path, SkiaSharp.SKEncodedImageFormat format)
+    {
+        using var bitmap = new SkiaSharp.SKBitmap(8, 8);
+        bitmap.Erase(SkiaSharp.SKColors.White);
+        using var data = bitmap.Encode(format, 100);
+        File.WriteAllBytes(path, data.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Picture_MetadataIsEdited_IntoTheFile()
+    {
+        await ViewNewFileAsync("dot.jpg", path => WritePicture(path, SkiaSharp.SKEncodedImageFormat.Jpeg));
+        await _app.WaitForTextAsync("dot.jpg  8×8");
+        await _app.TypeAsync("e");
+        await _app.WaitForTextAsync("Copyright");
+        await _app.TypeAsync("a white square");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Copyright");
+        var file = System.IO.Path.Combine(_root, "media", "dot.jpg");
+        Assert.IsTrue(iTerminal.Application.Services.Images.ImageInfoReader.ReadFile(file).Any(field => field.Value.Contains("a white square")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Picture_IsASixelBitmap_OnATerminalThatDrawsThem()
+    {
+        var before = iConsole.Graphics.TerminalGraphics.Current;
+        iConsole.Graphics.TerminalGraphics.Current = new iConsole.Graphics.TerminalGraphics(isSixelSupported: true);
+        try
+        {
+            var overlay = _app.GetRequiredService<iConsole.Graphics.SixelOverlay>();
+            await ViewNewFileAsync("dot.png", path => WritePicture(path, SkiaSharp.SKEncodedImageFormat.Png));
+            await _app.WaitUntilAsync(_ => overlay.Current is { Data.Length: > 0 }, "the bitmap is placed");
+            await _app.PressAsync("Escape");
+            await _app.WaitUntilAsync(_ => overlay.Current is null, "the bitmap is taken down");
+        }
+        finally
+        {
+            iConsole.Graphics.TerminalGraphics.Current = before;
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task Viewer_Music_ShowsTheFile_AndDoesNotStopWhatItIsNotPlaying()
@@ -3875,6 +3918,9 @@ public class MainScreenTest
             ffmpeg.WaitForExit();
         });
         await _app.WaitForTextAsync("/ 00:02");
+        // The buttons under the picture do what the keys do.
+        await _app.ClickAsync("Stop");
+        await _app.WaitForTextAsync("clip.mp4  Stopped");
     }
 
     [Timeout(60_000)]
@@ -4198,6 +4244,15 @@ public class MainScreenTest
         await _app.WaitUntilAsync(screen => screen.Contains("Output:Right") || settings.Get("DevelopmentStudio.Layout")!.Contains("Output:Right"), "the move is kept");
         await _app.WaitUntilAsync(screen => screen.ToString()!.Split('\n').Any(line => line.Contains("Hello") && line.Contains("> dotnet")),
             "the output is beside the lists");
+        // F9 puts the lists after the output: the build line then stands before the project's name.
+        await _app.PressAsync("F9");
+        await _app.WaitUntilAsync(screen => screen.ToString()!.Split('\n').Any(line =>
+            line.Contains("> dotnet") && line.IndexOf("> dotnet", StringComparison.Ordinal) < line.LastIndexOf("Hello", StringComparison.Ordinal)),
+            "the lists are after the output");
+        await _app.PressAsync("F9");
+        await _app.WaitUntilAsync(screen => screen.ToString()!.Split('\n').Any(line =>
+            line.Contains("Hello") && line.IndexOf("Hello", StringComparison.Ordinal) < line.IndexOf("> dotnet", StringComparison.Ordinal)),
+            "the lists are first again");
         // Over to the files, and down from the project file to the source.
         await _app.PressSequenceAsync("Enter", "Down");
         var diagnostics = _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer>();

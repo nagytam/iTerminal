@@ -30,7 +30,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 {
     public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
 
-    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- F8 layout";
+    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- F8/F9 layout";
 
     public const string AnalysisKeys = "a analyze e errors v coverage p profile f specs x docs w trees i AI";
 
@@ -206,11 +206,22 @@ public sealed class StudioModel : ObservableModel, IDisposable
     public void MoveOutput()
     {
         var layout = StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey));
-        layout.Move(StudioPanelKind.Output, IsOutputBeside ? DockSide.Bottom : DockSide.Right);
+        layout.Move(StudioPanelKind.Output, IsOutputBeside ? DockSide.Bottom : AreListsLast ? DockSide.Left : DockSide.Right);
         _settings.Set(StudioSettings.LayoutKey, layout.Serialize());
     }
 
-    public bool IsOutputBeside => StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).SideOf(StudioPanelKind.Output) == DockSide.Right;
+    public bool IsOutputBeside =>
+        StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).SideOf(StudioPanelKind.Output) is DockSide.Right or DockSide.Left;
+
+    /// <summary>F9: the lists change places with the output: before it (left or above) or after it (right or below).</summary>
+    public void MoveLists()
+    {
+        var layout = StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey));
+        layout.Move(StudioPanelKind.Explorer, AreListsLast ? DockSide.Left : DockSide.Right);
+        _settings.Set(StudioSettings.LayoutKey, layout.Serialize());
+    }
+
+    public bool AreListsLast => StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).SideOf(StudioPanelKind.Explorer) == DockSide.Right;
 
     public void Open(string solution)
     {

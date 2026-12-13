@@ -38,18 +38,30 @@ public sealed partial class StudioDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
-    private (int Percent, bool Beside) _layout;
+    private (int Percent, bool Beside, bool Last) _layout = (0, false, false);
+    private bool _listsLast;
 
     public override void OnIdle()
     {
         // The panes follow the layout setting, which the settings page can also restore.
-        var wanted = (ViewModel.OutputPercent, ViewModel.IsOutputBeside);
+        var wanted = (ViewModel.OutputPercent, ViewModel.IsOutputBeside, ViewModel.AreListsLast);
         if (wanted != _layout && OutputView.Parent is iConsole.Controls.StackPanel panel)
         {
             _layout = wanted;
             panel.Orientation = wanted.IsOutputBeside ? iConsole.Data.Orientation.Horizontal : iConsole.Data.Orientation.Vertical;
             panel.SetRule(ListsRow, iConsole.Layouts.SizeRule.Fill(100 - wanted.OutputPercent));
             panel.SetRule(OutputView, iConsole.Layouts.SizeRule.Fill(wanted.OutputPercent));
+            if (wanted.AreListsLast != _listsLast)
+            {
+                _listsLast = wanted.AreListsLast;
+                // The panel draws its children in the order they were added, so the one that goes second is added again.
+                var moved = _listsLast ? (iConsole.Controls.IControl)ListsRow : OutputView;
+                var rule = iConsole.Layouts.SizeRule.Fill(_listsLast ? 100 - wanted.OutputPercent : wanted.OutputPercent);
+                var focused = ProjectList.IsFocused ? ProjectList : (iConsole.Controls.IControl)FileList;
+                panel.Remove(moved);
+                panel.Add(moved, rule);
+                focused.SetFocus();
+            }
             panel.OnInitializeLayout();
         }
         ViewModel.Tick((int)OutputView.ViewSize.Height);
@@ -114,6 +126,9 @@ public sealed partial class StudioDialog : XamlDialog
                 return true;
             case ConsoleKey.Enter:
                 FileList.SetFocus();
+                return true;
+            case ConsoleKey.F9:
+                ViewModel.MoveLists();
                 return true;
             case ConsoleKey.F8:
                 ViewModel.MoveOutput();

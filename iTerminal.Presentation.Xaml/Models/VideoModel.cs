@@ -23,7 +23,25 @@ public sealed class VideoModel : ObservableModel, IDisposable
     {
         _decoders = decoders;
         _path = path;
+        PlayPause = new ActionCommand("Play", TogglePlayPause);
+        StopPlaying = new ActionCommand("Stop", Stop);
+        Back = new ActionCommand("-5s", () => Seek(TimeSpan.FromSeconds(-5)));
+        Forward = new ActionCommand("+5s", () => Seek(TimeSpan.FromSeconds(5)));
+        FromStart = new ActionCommand("Start", Restart);
+        Colour = new ActionCommand("Colour", ToggleColour);
     }
+
+    public iConsole.Commands.ICommand PlayPause { get; }
+
+    public iConsole.Commands.ICommand StopPlaying { get; }
+
+    public iConsole.Commands.ICommand Back { get; }
+
+    public iConsole.Commands.ICommand Forward { get; }
+
+    public iConsole.Commands.ICommand FromStart { get; }
+
+    public iConsole.Commands.ICommand Colour { get; }
 
     public IReadOnlyList<GameCell[]> Cells
     {
