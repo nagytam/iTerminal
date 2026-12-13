@@ -66,6 +66,14 @@ public sealed partial class MainScreen : XamlScreen
         Scanner = new ScannerCommand(this);
         GitSync = new GitSyncCommand(this);
         Connections = new ConnectionsCommand(this);
+        TicTacToeCommand = new GameCommand(this, "Tic-Tac-Toe", () => new iTerminal.Application.Games.TicTacToeGame());
+        ChessCommand = new GameCommand(this, "Chess", () => new iTerminal.Application.Games.ChessGame());
+        GoCommand = new GameCommand(this, "Go", () => new iTerminal.Application.Games.GoGame());
+        MorrisCommand = new GameCommand(this, "Nine Men's Morris", () => new iTerminal.Application.Games.NineMensMorrisGame());
+        SnakeCommand = new GameCommand(this, "Snake", () => new iTerminal.Application.Games.SnakeGame());
+        TetrisCommand = new GameCommand(this, "Tetris", () => new iTerminal.Application.Games.TetrisGame());
+        JassCommand = new GameCommand(this, "Swiss Jass", () => new iTerminal.Application.Games.JassGame());
+        RiskCommand = new GameCommand(this, "Risk", () => new iTerminal.Application.Games.RiskGame());
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -187,6 +195,22 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand GitSync { get; }
 
     public ICommand Connections { get; }
+
+    public ICommand TicTacToeCommand { get; }
+
+    public ICommand ChessCommand { get; }
+
+    public ICommand GoCommand { get; }
+
+    public ICommand MorrisCommand { get; }
+
+    public ICommand SnakeCommand { get; }
+
+    public ICommand TetrisCommand { get; }
+
+    public ICommand JassCommand { get; }
+
+    public ICommand RiskCommand { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -385,6 +409,14 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Scanner);
         AddCommand(GitSync);
         AddCommand(Connections);
+        AddCommand(TicTacToeCommand);
+        AddCommand(ChessCommand);
+        AddCommand(GoCommand);
+        AddCommand(MorrisCommand);
+        AddCommand(SnakeCommand);
+        AddCommand(TetrisCommand);
+        AddCommand(JassCommand);
+        AddCommand(RiskCommand);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);

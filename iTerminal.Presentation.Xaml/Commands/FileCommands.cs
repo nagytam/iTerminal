@@ -1614,3 +1614,15 @@ public sealed class ConnectionsCommand(MainScreen screen) : FileCommand(screen)
             url => Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(url))));
     }
 }
+
+/// <summary>Games menu: one game, on the shared game page.</summary>
+public sealed class GameCommand(MainScreen screen, string title, Func<iTerminal.Application.Games.IGame> game) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => title;
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.GameDialog(Theme, Screen.Services, new GameModel(game(),
+            Screen.Services.GetService<iConsole.Services.ITimeProvider>() ?? new iConsole.Services.SystemTimeProvider()), title));
+}

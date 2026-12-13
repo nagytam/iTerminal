@@ -100,6 +100,16 @@
       <p:MenuItem Title="Bluetooth" Command="{Command Bluetooth}" />
       <p:MenuItem Title="Users and groups" Command="{Command UsersAndGroups}" />
     </p:MenuItem>
+    <p:MenuItem Title="Games">
+      <p:MenuItem Title="Tic-Tac-Toe" Command="{Command TicTacToeCommand}" />
+      <p:MenuItem Title="Chess" Command="{Command ChessCommand}" />
+      <p:MenuItem Title="Go" Command="{Command GoCommand}" />
+      <p:MenuItem Title="Nine Men's Morris" Command="{Command MorrisCommand}" />
+      <p:MenuItem Title="Snake" Command="{Command SnakeCommand}" />
+      <p:MenuItem Title="Tetris" Command="{Command TetrisCommand}" />
+      <p:MenuItem Title="Swiss Jass" Command="{Command JassCommand}" />
+      <p:MenuItem Title="Risk" Command="{Command RiskCommand}" />
+    </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />
       <p:MenuItem Title="Up" Command="{Command Up}" />

@@ -3713,6 +3713,38 @@ public class MainScreenTest
         await _app.WaitUntilAsync(_ => connections.GetAll().Count == 0, "removed");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Games_TicTacToe_PlaysAMove_AndAsksBeforeStartingOver()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Games");
+        await _app.ClickAsync("Tic-Tac-Toe");
+        await _app.WaitForTextAsync("Tic-Tac-Toe — against the computer");
+        await _app.WaitForTextAsync("X to move.");
+        await _app.PressAsync("Enter");
+        // The computer answers, and it is X's turn again with a game on.
+        await _app.WaitUntilAsync(snapshot => _app.Screen.Contains("O") && _app.Screen.Contains("X to move."), "the computer has answered");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("lose this one? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextGoneAsync("(y/n)");
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("two players");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Games_Chess_DrawsItsBoard()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Games");
+        await _app.ClickAsync("Chess");
+        await _app.WaitForTextAsync("Chess — against the computer");
+        await _app.PressSequenceAsync("Up", "Enter", "Escape");
+        await _app.WaitForTextGoneAsync("Chess — against the computer");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
