@@ -608,6 +608,7 @@ public sealed partial class MainScreen : XamlScreen
     public override void OnIdle()
     {
         // Shown only while a local model answers; showing the screen makes every child visible, so it is set on each pass.
+        ViewModel.RecheckAi();
         if (AiBar.IsVisible != ViewModel.Chat.IsAvailable)
         {
             AiBar.IsVisible = ViewModel.Chat.IsAvailable;

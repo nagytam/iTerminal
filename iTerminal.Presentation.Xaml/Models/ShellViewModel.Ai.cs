@@ -11,6 +11,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 public sealed partial class ShellViewModel
 {
     private const int AiHistoryLimit = 50;
+    private const int AiRecheckMilliseconds = 3000;
 
     private readonly AiChatModel _chat = new();
     private readonly List<string> _asked = [];
@@ -22,6 +23,7 @@ public sealed partial class ShellViewModel
     private string _aiInput = string.Empty;
     private int _aiScroll;
     private int _aiAt = -1;
+    private long _aiChecked;
 
     public AiChatModel Chat => _chat;
 
@@ -43,10 +45,19 @@ public sealed partial class ShellViewModel
     {
         _chatService = chat;
         _speech = speech;
-        if (chat is not null)
+        _aiChecked = 0;
+        RecheckAi();
+    }
+
+    /// <summary>Asks again every few seconds while there is no model, so a server started after the application brings the bar up.</summary>
+    public void RecheckAi()
+    {
+        if (_chatService is not { } chat || _chat.IsAvailable || (_aiChecked != 0 && Environment.TickCount64 - _aiChecked < AiRecheckMilliseconds))
         {
-            _ = Task.Run(() => chat.CheckAvailabilityAsync(_chat));
+            return;
         }
+        _aiChecked = Environment.TickCount64;
+        _ = Task.Run(() => chat.CheckAvailabilityAsync(_chat));
     }
 
     public void Ask()

@@ -4112,7 +4112,8 @@ public class MainScreenTest
         Assert.IsFalse(_app.Screen.Contains("Alt+F1 voice"));
         var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
         screen.ViewModel.Chat.ModelInfo = "test-model";
-        screen.ViewModel.Chat.IsAvailable = true;
+        // The model's server comes up after the application: the bar asks again and appears.
+        ((FakeChat)_app.GetRequiredService<iTerminal.Application.AI.IAiChatService>()).ServerRuns = true;
         await _app.WaitForTextAsync("AI [test-model]");
         await _app.ClickAsync("Ask");
         await _app.TypeAsync("why");
@@ -4120,6 +4121,24 @@ public class MainScreenTest
         await _app.WaitForTextAsync("You asked: why");
         await _app.PressAsync("Up");
         await _app.WaitUntilAsync(_ => screen.ViewModel.AiInput == "why", "the earlier question is back");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FormatViewer_FindsAText_AndTheNextOne()
+    {
+        await ViewNewFileAsync("towns.csv", path => File.WriteAllLines(path,
+            ["town", .. Enumerable.Range(1, 40).Select(i => i is 25 or 35 ? $"needle{i}" : $"row{i}")]));
+        await _app.WaitForTextAsync("row1");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Text");
+        await _app.TypeAsync("needle");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("needle25");
+        await _app.WaitForTextGoneAsync("row24");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextGoneAsync("needle25");
+        await _app.WaitForTextAsync("needle35");
     }
 
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>
@@ -4669,7 +4688,14 @@ internal sealed class FakeSwarm : iTerminal.Application.Services.Torrents.ITorre
 /// <summary>A chat that echoes the question; it never reports itself available, so the test does that.</summary>
 internal sealed class FakeChat : iTerminal.Application.AI.IAiChatService
 {
-    public Task CheckAvailabilityAsync(iTerminal.Application.AI.AiChatModel model) => Task.CompletedTask;
+    /// <summary>Set when a test starts the server.</summary>
+    public bool ServerRuns { get; set; }
+
+    public Task CheckAvailabilityAsync(iTerminal.Application.AI.AiChatModel model)
+    {
+        model.IsAvailable = ServerRuns;
+        return Task.CompletedTask;
+    }
 
     public Task SendMessageAsync(iTerminal.Application.AI.AiChatModel model, CancellationToken ct = default)
     {

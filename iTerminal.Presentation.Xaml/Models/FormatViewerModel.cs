@@ -6,7 +6,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// </summary>
 public sealed class FormatViewerModel : ObservableModel
 {
-    public const string Footer = "Left/Right section  Up/Down scroll  Shift+Left/Right sideways  Esc close";
+    public const string Footer = "Left/Right section  Shift+Left/Right sideways  F7 find  F3 next  Esc close";
 
     private readonly Dictionary<int, IReadOnlyList<string>> _loaded = [];
     private IReadOnlyList<FormatSection> _sections = [];
@@ -19,6 +19,7 @@ public sealed class FormatViewerModel : ObservableModel
     private int _section;
     private int _top;
     private int _left;
+    private string _search = string.Empty;
 
     public FormatViewerModel(Func<Task<IReadOnlyList<FormatSection>>> open) => _open = Task.Run(open);
 
@@ -55,6 +56,37 @@ public sealed class FormatViewerModel : ObservableModel
     {
         _left = Math.Max(0, _left + columns);
         Show();
+    }
+
+    /// <summary>F7: finds a text in the section shown, from the top line on.</summary>
+    public void Find(string text)
+    {
+        _search = text;
+        Jump(_top);
+    }
+
+    /// <summary>F3: the next line with the text, starting again at the first after the last.</summary>
+    public void FindNext() => Jump(_top + 1);
+
+    private void Jump(int from)
+    {
+        if (_search.Length == 0 || !_loaded.TryGetValue(_section, out var all) || all.Count == 0)
+        {
+            return;
+        }
+        for (var i = 0; i < all.Count; i++)
+        {
+            var at = (from + i) % all.Count;
+            var column = all[at].IndexOf(_search, StringComparison.OrdinalIgnoreCase);
+            if (column >= 0)
+            {
+                _top = at;
+                _left = column < 60 ? 0 : column - 20;
+                Show();
+                return;
+            }
+        }
+        Heading = $"'{_search}' is not in this section.";
     }
 
     public void Tick()

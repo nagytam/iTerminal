@@ -8,9 +8,14 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>F3 on a table, tree, document, certificate or executable. Its layout is in <c>FormatViewerDialog.xaml</c>.</summary>
 public sealed partial class FormatViewerDialog : XamlDialog
 {
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
     public FormatViewerDialog(IThemeService themeService, IServiceProvider services, FormatViewerModel model, string title)
         : base(title, themeService)
     {
+        _theme = themeService;
+        _services = services;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
         Content.CanFocus = true;
@@ -35,6 +40,12 @@ public sealed partial class FormatViewerDialog : XamlDialog
             var page = Math.Max(1, (int)Content.ViewSize.Height - 1);
             switch (keyEvent.ConsoleKey)
             {
+                case ConsoleKey.F7:
+                    await ShowDialogAsync(new PromptDialog(_theme, _services, "Find", new PromptModel("Text"), ViewModel.Find));
+                    return true;
+                case ConsoleKey.F3:
+                    ViewModel.FindNext();
+                    return true;
                 case ConsoleKey.LeftArrow when keyEvent.Shift:
                     ViewModel.Sideways(-10);
                     return true;
