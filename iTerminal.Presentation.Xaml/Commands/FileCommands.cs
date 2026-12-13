@@ -1243,3 +1243,18 @@ public sealed class NetworkBrowserCommand(MainScreen screen) : FileCommand(scree
         return Screen.ShowDialogAsync(new Dialogs.NetworkBrowserDialog(Theme, services, model, url => Screen.ViewModel.OpenUrl(side, url)));
     }
 }
+
+/// <summary>Ctrl+Y: the task list.</summary>
+public sealed class ToDoCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "To-do list";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.Y, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.ToDoDialog(Theme, Screen.Services, new ToDoModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.ToDo.ToDoStore>(),
+            Screen.Services.GetRequiredService<IDateTimeProviderService>())));
+}

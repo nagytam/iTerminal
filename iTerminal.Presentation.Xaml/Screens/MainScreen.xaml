@@ -56,6 +56,7 @@
       <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
       <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
+      <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
