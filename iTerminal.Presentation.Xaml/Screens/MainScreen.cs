@@ -35,6 +35,8 @@ public sealed partial class MainScreen : XamlScreen
         ViewModel.Options = iTerminal.Application.Panels.PanelViewOptionsSettings.Load(services.GetService<iTerminal.Application.Services.ISettingsService>());
         ViewModel.UseShell(services.GetService<iTerminal.Application.Services.Shell.ILocalShellSessionService>());
         ViewModel.UseDrives(XamlDrives.Create(services));
+        ViewModel.UseAi(services.GetService<iTerminal.Application.AI.IAiChatService>(),
+            services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
         services.GetService<iTerminal.Presentation.Xaml.Application.XamlWorkspaceLayoutService>()?.Attach(this);
 
         // Created before the markup: the menu items bind to these commands by name.
@@ -605,6 +607,17 @@ public sealed partial class MainScreen : XamlScreen
 
     public override void OnIdle()
     {
+        // Shown only while a local model answers; showing the screen makes every child visible, so it is set on each pass.
+        if (AiBar.IsVisible != ViewModel.Chat.IsAvailable)
+        {
+            AiBar.IsVisible = ViewModel.Chat.IsAvailable;
+            // The panels are sized by the room the bar leaves, so the whole screen is laid out again.
+            OnInitializeLayout();
+        }
+        if (AiBar.IsVisible)
+        {
+            ViewModel.TickAi((int)AiAnswerView.ViewSize.Width);
+        }
         base.OnIdle();
         if (Interlocked.Exchange(ref _pendingView, null) is { } view)
         {
@@ -645,8 +658,46 @@ public sealed partial class MainScreen : XamlScreen
     /// The command line takes what is typed while a panel has the focus. Enter, Backspace and Esc are the command line's while it holds
     /// text, and the panel's otherwise; so are the keypad's + - * (the mark keys) and Space.
     /// </summary>
+    /// <summary>The keys of the AI bar's question box.</summary>
+    private bool HandleAiKey(iConsole.Data.KeyEvent key)
+    {
+        if (key.KeyPressType != iConsole.Data.KeyPressType.Down || !AiInputBox.IsFocused || key.Control)
+        {
+            return false;
+        }
+        switch (key.ConsoleKey)
+        {
+            case ConsoleKey.F1 when key.Alt:
+                ViewModel.Voice();
+                return true;
+            case ConsoleKey.Enter:
+                ViewModel.Ask();
+                return true;
+            case ConsoleKey.Escape:
+                return ViewModel.CancelAi();
+            case ConsoleKey.UpArrow:
+                ViewModel.AiHistory(-1);
+                return true;
+            case ConsoleKey.DownArrow:
+                ViewModel.AiHistory(1);
+                return true;
+            case ConsoleKey.PageUp:
+                ViewModel.ScrollAi(-2);
+                return true;
+            case ConsoleKey.PageDown:
+                ViewModel.ScrollAi(2);
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
     {
+        if (HandleAiKey(keyEvent))
+        {
+            return true;
+        }
         if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && (LeftPanel.IsFocused || RightPanel.IsFocused) && !keyEvent.Control && !keyEvent.Alt)
         {
             var text = ViewModel.CommandText;

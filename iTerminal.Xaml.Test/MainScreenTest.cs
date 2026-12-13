@@ -62,6 +62,9 @@ public class MainScreenTest
                 iTerminal.Presentation.Xaml.Application.XamlDialogsApplicationBuilderExtension.AddXamlDialogs(services);
                 // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
+        // No question goes to a real model: the bar stays hidden until a test says one is there.
+        services.RemoveAll<iTerminal.Application.AI.IAiChatService>();
+        services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
                 services.AddSingleton<iTerminal.Presentation.Widgets.Services.Travel.ITravelService, FakeTravel>();
                 // The memory drive mirrors itself to a folder: by default one under the system temp, shared with the real application.
@@ -4085,6 +4088,24 @@ public class MainScreenTest
         await _app.WaitForTextAsync("The owner is unchanged.");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AiBar_AppearsWithAModel_AndAnswersAQuestion()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        Assert.IsFalse(_app.Screen.Contains("Alt+F1 voice"));
+        var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        screen.ViewModel.Chat.ModelInfo = "test-model";
+        screen.ViewModel.Chat.IsAvailable = true;
+        await _app.WaitForTextAsync("AI [test-model]");
+        await _app.ClickAsync("Ask");
+        await _app.TypeAsync("why");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("You asked: why");
+        await _app.PressAsync("Up");
+        await _app.WaitUntilAsync(_ => screen.ViewModel.AiInput == "why", "the earlier question is back");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -4415,6 +4436,19 @@ internal sealed class FakeSwarm : iTerminal.Application.Services.Torrents.ITorre
         {
             _items[0] = _items[0] with { Status = status };
         }
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>A chat that echoes the question; it never reports itself available, so the test does that.</summary>
+internal sealed class FakeChat : iTerminal.Application.AI.IAiChatService
+{
+    public Task CheckAvailabilityAsync(iTerminal.Application.AI.AiChatModel model) => Task.CompletedTask;
+
+    public Task SendMessageAsync(iTerminal.Application.AI.AiChatModel model, CancellationToken ct = default)
+    {
+        model.LastResponse = $"You asked: {model.Input}";
+        model.IsThinking = false;
         return Task.CompletedTask;
     }
 }

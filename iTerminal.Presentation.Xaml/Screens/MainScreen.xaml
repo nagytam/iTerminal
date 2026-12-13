@@ -130,6 +130,11 @@
     <panels:FilePanel x:Name="LeftPanel" Size="Fill 1" Title="{Binding LeftTitle}" Entries="{Binding LeftEntries}" />
     <panels:FilePanel x:Name="RightPanel" Size="Fill 1" Title="{Binding RightTitle}" Entries="{Binding RightEntries}" />
   </StackPanel>
+  <StackPanel x:Name="AiBar" Size="Fixed 4" Orientation="Vertical" Gap="0">
+    <Label x:Name="AiHeadingLine" Size="Fixed 1" Text="{Binding AiHeading}" IsBold="true" />
+    <panels:LinesControl x:Name="AiAnswerView" Size="Fill 1" Lines="{Binding AiAnswer}" />
+    <TextBox x:Name="AiInputBox" Size="Fixed 1" Label="Ask" Text="{Binding AiInput}" />
+  </StackPanel>
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
   <Label Size="Fixed 1" x:Name="CommandLine" Text="{Binding Prompt}" />
   <Label Size="Fixed 1" x:Name="Footer" Text="{Binding Footer, Mode=OneTime}" />
