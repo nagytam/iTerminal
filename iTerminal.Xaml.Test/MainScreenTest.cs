@@ -20,6 +20,8 @@ public class MainScreenTest
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
     private readonly FakeSystemUpdates _systemUpdates = new();
+    private readonly FakeShare _share = new();
+    private readonly FakePrinters _printers = new();
     private string _data = string.Empty;
     private ConsoleAppDriver _app = null!;
 
@@ -89,6 +91,11 @@ public class MainScreenTest
                 // No test asks or changes the real package manager.
                 services.RemoveAll<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>();
                 services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(_systemUpdates);
+                // No test opens a port or reaches a printer.
+                services.RemoveAll<iTerminal.Application.Services.Sharing.IFileShareService>();
+                services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareService>(_share);
+                services.RemoveAll<iTerminal.Application.Services.Printing.IPrintService>();
+                services.AddSingleton<iTerminal.Application.Services.Printing.IPrintService>(_printers);
                 // The real probes measure this machine and download from the internet.
                 services.RemoveAll<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>();
                 services.AddSingleton<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>(
@@ -3391,6 +3398,46 @@ public class MainScreenTest
         Assert.AreEqual("Morning", tags.Title);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FileTransfer_SharesTheFileUnderTheCursor_UntilTheDialogCloses()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("End");
+        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("File transfer");
+        await _app.WaitForTextAsync("http://192.0.2.1:8080/token/");
+        await _app.WaitForTextAsync("Requests served: 0");
+        CollectionAssert.AreEqual(new[] { Path.Combine(_root, "notes.txt") }, _share.Shared.ToArray());
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(_ => _share.Stops == 1, "the share stopped");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Print_SendsTheCopies_AndAsksBeforeCancellingAJob()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Ctrl+P");
+        await _app.WaitForTextAsync("Printer  Office (default)  [1/1]  idle");
+        await _app.WaitForTextAsync("report.pdf");
+        await _app.TypeAsync("+");
+        await _app.WaitForTextAsync("Copies   2");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Sent.");
+        Assert.AreEqual(("Office", Path.Combine(_root, "notes.txt"), 2), _printers.Printed);
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Cancel job 7 (report.pdf)? y cancels it.");
+        await _app.PressAsync("n");
+        Assert.AreEqual(0, _printers.Cancelled);
+        await _app.PressAsync("Delete");
+        await _app.PressAsync("y");
+        await _app.WaitForTextGoneAsync("report.pdf");
+        Assert.AreEqual(7, _printers.Cancelled);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -3524,4 +3571,66 @@ internal sealed class FakeProbe : iTerminal.Application.Services.Benchmark.IBenc
 
     public Task<iTerminal.Application.Services.Benchmark.BenchmarkMeasurement> MeasureAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new iTerminal.Application.Services.Benchmark.BenchmarkMeasurement(200, "ops/s", 100, true));
+}
+
+/// <summary>A share that opens no port.</summary>
+internal sealed class FakeShare : iTerminal.Application.Services.Sharing.IFileShareService
+{
+    public IReadOnlyList<string> Shared { get; private set; } = [];
+
+    public int Stops { get; private set; }
+
+    public iTerminal.Application.Services.Sharing.FileShareState State { get; private set; } = iTerminal.Application.Services.Sharing.FileShareState.Stopped;
+
+    public Task<iTerminal.Application.Services.Sharing.FileShareStartResult> StartAsync(IReadOnlyList<string> selectedPaths, CancellationToken cancellationToken = default)
+    {
+        Shared = selectedPaths;
+        State = new(iTerminal.Application.Services.Sharing.FileShareStatus.Running, "http://192.0.2.1:8080/token/", null, 0, null);
+        return Task.FromResult(new iTerminal.Application.Services.Sharing.FileShareStartResult(true, State.Url, null));
+    }
+
+    public Task StopAsync()
+    {
+        Stops++;
+        return Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+    }
+}
+
+/// <summary>One printer with one job; records what it was asked to do.</summary>
+internal sealed class FakePrinters : iTerminal.Application.Services.Printing.IPrintService
+{
+    public (string Printer, string File, int Copies) Printed { get; private set; }
+
+    public int Cancelled { get; private set; }
+
+    public Task<iTerminal.Application.Services.Printing.PrinterListing> ListPrintersAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new iTerminal.Application.Services.Printing.PrinterListing([new("Office", true, "idle")]));
+
+    public Task<iTerminal.Application.Services.Printing.QueueListing> GetQueueAsync(string printer, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new iTerminal.Application.Services.Printing.QueueListing(Cancelled != 0
+            ? []
+            : [new(printer, 7, "report.pdf", "ann", 100, iTerminal.Application.Services.Printing.PrintJobState.Queued)]));
+
+    public Task<iTerminal.Application.Services.Printing.PrintResult> PrintFileAsync(string printer, string filePath, int copies, CancellationToken cancellationToken = default)
+    {
+        Printed = (printer, filePath, copies);
+        return Done("Sent.");
+    }
+
+    public Task<iTerminal.Application.Services.Printing.PrintResult> HoldJobAsync(string printer, int jobId, CancellationToken cancellationToken = default) => Done("Held.");
+
+    public Task<iTerminal.Application.Services.Printing.PrintResult> ResumeJobAsync(string printer, int jobId, CancellationToken cancellationToken = default) => Done("Resumed.");
+
+    public Task<iTerminal.Application.Services.Printing.PrintResult> CancelJobAsync(string printer, int jobId, CancellationToken cancellationToken = default)
+    {
+        Cancelled = jobId;
+        return Done("Cancelled.");
+    }
+
+    private static Task<iTerminal.Application.Services.Printing.PrintResult> Done(string message) =>
+        Task.FromResult(new iTerminal.Application.Services.Printing.PrintResult(true, message));
 }

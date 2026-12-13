@@ -1412,3 +1412,35 @@ public sealed class MetadataCommand(MainScreen screen) : FileCommand(screen)
         }
     }
 }
+
+/// <summary>Command > File transfer: serves the selected files to a phone on the same network.</summary>
+public sealed class FileTransferCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "File transfer";
+
+    protected override Task OpenAsync()
+    {
+        var folder = Screen.ViewModel.FolderOf(Screen.ActiveSide);
+        IReadOnlyList<string> paths = [.. ActiveSelection().Select(entry => Path.Combine(folder, entry.Name))];
+        return Screen.ShowDialogAsync(new Dialogs.FileTransferDialog(Theme, Screen.Services, new FileTransferModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Sharing.IFileShareService>(), paths)));
+    }
+}
+
+/// <summary>Ctrl+P: prints the file under the cursor and manages the printer's queue.</summary>
+public sealed class PrintCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Print";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.P, false, false, true);
+
+    protected override Task OpenAsync()
+    {
+        var file = ActiveOperableEntry() is { IsFolder: false } entry
+            ? Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), entry.Name)
+            : null;
+        return Screen.ShowDialogAsync(new Dialogs.PrintDialog(Theme, Screen.Services, new PrintModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Printing.IPrintService>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), file)));
+    }
+}

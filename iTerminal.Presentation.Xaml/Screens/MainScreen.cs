@@ -53,6 +53,8 @@ public sealed partial class MainScreen : XamlScreen
         NetworkTools = new NetworkToolsCommand(this);
         Benchmark = new BenchmarkCommand(this);
         Metadata = new MetadataCommand(this);
+        FileTransfer = new FileTransferCommand(this);
+        Print = new PrintCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -148,6 +150,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Benchmark { get; }
 
     public ICommand Metadata { get; }
+
+    public ICommand FileTransfer { get; }
+
+    public ICommand Print { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -333,6 +339,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(NetworkTools);
         AddCommand(Benchmark);
         AddCommand(Metadata);
+        AddCommand(FileTransfer);
+        AddCommand(Print);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);
