@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.FileAssociationDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.FileAssociationModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <TextBox x:Name="CommandBox" Size="Fixed 1" Label="Program" Text="{Binding Command}" />
+  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding Name}" />
+  <TextBox x:Name="PatternsBox" Size="Fixed 1" Label="Files" Text="{Binding Patterns}" />
+  <CheckBox x:Name="TerminalBox" Size="Fixed 1" Label="Runs in the terminal" IsChecked="{Binding InTerminal}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FileAssociationModel.Footer}" />
+</StackPanel>

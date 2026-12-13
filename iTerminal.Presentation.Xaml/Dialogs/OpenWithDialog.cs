@@ -1,0 +1,100 @@
+using iConsole.Data;
+using iConsole.Services;
+using iConsole.Xaml;
+using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Presentation.Xaml.Models;
+
+namespace iTerminal.Presentation.Xaml.Dialogs;
+
+/// <summary>
+/// Shift+F3: the programs for the file under the cursor. Opening closes the dialog first and only then starts the program: a terminal
+/// program takes the whole screen. Ins and F4 open <see cref="FileAssociationDialog"/> over it. Its layout is in <c>OpenWithDialog.xaml</c>.
+/// </summary>
+public sealed partial class OpenWithDialog : XamlDialog
+{
+    private readonly IServiceProvider _services;
+    private readonly IFileAssociationService _associations;
+    private readonly Func<iConsole.Dialogs.Dialog, Task> _show;
+    private readonly Action<FileAssociation?> _open;
+
+    public OpenWithDialog(IThemeService themeService, IServiceProvider services, IFileAssociationService associations, string filePath,
+        Func<iConsole.Dialogs.Dialog, Task> show, Action<FileAssociation?> open)
+        : base("Open with", themeService)
+    {
+        _services = services;
+        _associations = associations;
+        _show = show;
+        _open = open;
+        ViewModel = new OpenWithModel(associations, filePath);
+        InitializeComponent(services, ViewModel);
+        ViewModel.Tick();
+    }
+
+    public OpenWithModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => ProgramList;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType != KeyPressType.Down)
+        {
+            return await base.HandleKeyEventAsync(keyEvent);
+        }
+        var plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
+        if (ViewModel.IsAsking && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
+            return true;
+        }
+        if (plain)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.Enter when ViewModel.Current is { } row:
+                    Close();
+                    _open(row.Association);
+                    return true;
+                case ConsoleKey.Insert:
+                    await _show(new FileAssociationDialog(ThemeService, _services, new FileAssociationModel(_associations, ViewModel.FileName, null)));
+                    return true;
+                case ConsoleKey.F4 when ViewModel.Current?.Association is { } program:
+                    await _show(new FileAssociationDialog(ThemeService, _services, new FileAssociationModel(_associations, ViewModel.FileName, program)));
+                    return true;
+                case ConsoleKey.Delete:
+                    ViewModel.AskRemove();
+                    return true;
+                case ConsoleKey.Spacebar:
+                    ViewModel.MakeDefault();
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>Adds or changes a program of the Open with list. Its layout is in <c>FileAssociationDialog.xaml</c>.</summary>
+public sealed partial class FileAssociationDialog : FormXamlDialog
+{
+    public FileAssociationDialog(IThemeService themeService, IServiceProvider services, FileAssociationModel model)
+        : base("Program", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public FileAssociationModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => CommandBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(10, Parent.ViewSize.Height));
+
+    public override bool Accept() => ViewModel.Save();
+}

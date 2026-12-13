@@ -958,3 +958,31 @@ public sealed class StripMetadataCommand(MainScreen screen) : FileCommand(screen
         return Screen.ShowDialogAsync(new Dialogs.StripMetadataDialog(Theme, Screen.Services, new StripMetadataModel(paths), shell.Relist));
     }
 }
+
+/// <summary>Shift+F3: the programs the file under the cursor can be opened with.</summary>
+public sealed class OpenWithCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Open with";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F3, true, false, false);
+
+    protected override Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { IsFolder: false } row)
+        {
+            return Task.CompletedTask;
+        }
+        var shell = Screen.ViewModel;
+        var path = Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name);
+        var associations = Screen.Services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileAssociationService>();
+        var launcher = Screen.Services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileLauncher>();
+        return Screen.ShowDialogAsync(new Dialogs.OpenWithDialog(Theme, Screen.Services, associations, path, dialog => Screen.ShowDialogAsync(dialog),
+            program => _ = Task.Run(async () =>
+            {
+                var outcome = program is null ? await launcher.OpenWithSystemDefaultAsync(path) : await launcher.LaunchAsync(program, path);
+                shell.Relist(outcome.Started
+                    ? $"Opened {row.Name} with {program?.Name ?? "the system's program"}."
+                    : $"Could not open {row.Name}: {outcome.Failure}");
+            })));
+    }
+}

@@ -11,6 +11,7 @@
       <p:MenuItem Title="New folder" Command="{Command NewFolder}" />
       <p:MenuItem Title="New file" Command="{Command NewFile}" />
       <p:MenuItem Title="View" Command="{Command ViewFile}" />
+      <p:MenuItem Title="Open with" Command="{Command OpenWith}" />
       <p:MenuItem Title="Edit" Command="{Command Edit}" />
       <p:MenuItem Title="Copy" Command="{Command Copy}" />
       <p:MenuItem Title="Move" Command="{Command Move}" />

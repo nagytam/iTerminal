@@ -2048,6 +2048,43 @@ public class MainScreenTest
         return stream.ToArray();
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF3_AddsAProgram_OpensTheFileWithIt_AndRemovesItAfterAsking()
+    {
+        var launcher = _app.GetRequiredService<iTerminal.Test.SandboxServices.Launcher>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Shift+F3");
+        await _app.WaitForTextAsync("No program is chosen for these files yet");
+
+        // Ins: a new program for *.txt.
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("A new program to open these files with");
+        await _app.TypeAsync("myeditor --wait");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("My editor");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Enter uses My editor for these files.");
+        await _app.WaitForTextAsync("● My editor  (*.txt)");
+
+        // Enter on it closes the dialog and opens the file with it (the sandbox only records the launch).
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Opened notes.txt with My editor.");
+        Assert.AreEqual(1, launcher.Launches.Count);
+        Assert.AreEqual("myeditor --wait", launcher.Launches[0].Association?.Command);
+        Assert.AreEqual(Path.Combine(_root, "notes.txt"), launcher.Launches[0].FilePath);
+
+        await _app.PressAsync("Shift+F3");
+        await _app.WaitForTextAsync("● My editor");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove My editor? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Removed My editor.");
+        await _app.WaitForTextGoneAsync("● My editor");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
