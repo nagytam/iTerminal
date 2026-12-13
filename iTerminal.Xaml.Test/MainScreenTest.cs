@@ -1,0 +1,1868 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using iConsole.Test.Core.Automation;
+using Microsoft.Extensions.DependencyInjection;
+using iTerminal.Application.Services;
+using iTerminal.Composition;
+using iTerminal.Presentation.Xaml.Screens;
+using iTerminal.Presentation.Xaml.Services;
+
+namespace iTerminal.Xaml.Test;
+
+/// <summary>
+/// The main screen on the virtual terminal, over a folder this suite creates: the panels list it, the arrow keys move the
+/// cursor, Enter opens a folder, Backspace goes up, Tab changes the active panel, and F10 quits.
+/// </summary>
+[TestClass]
+[DoNotParallelize]
+public class MainScreenTest
+{
+    private const int PanelWidth = 40;
+    private string _sandbox = string.Empty;
+    private string _root = string.Empty;
+    private string _data = string.Empty;
+    private ConsoleAppDriver _app = null!;
+
+    private sealed class FixedStartFolder(string path) : IStartFolder
+    {
+        public string Path { get; } = path;
+    }
+
+    [TestInitialize]
+    public async Task StartAsync()
+    {
+        // A short name: the panel title shows the whole path, and a long one would not fit a 40-column panel. The sandbox holds the
+        // listed folder, the data folder beside it (the database files would otherwise show in the panels) and the sandbox's own bins.
+        _sandbox = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ixt" + Guid.NewGuid().ToString("N")[..8]);
+        _root = System.IO.Path.Combine(_sandbox, "f");
+        _data = System.IO.Path.Combine(_sandbox, "data");
+        Directory.CreateDirectory(System.IO.Path.Combine(_root, "docs", "deep"));
+        File.WriteAllText(System.IO.Path.Combine(_root, "notes.txt"), "root file");
+        File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
+
+        // The application's own composition, with its data folder in the test's temporary folder and no logger file.
+        _app = await ConsoleAppDriver.StartAsync<MainScreen>(
+            configureServices: (services, configuration) =>
+            {
+                services.AddiTerminal(configuration);
+                // As the host: the widgets' services, and the XAML widgets on them.
+                iTerminal.Presentation.Widgets.Application.WidgetsApplicationBuilderExtension.AddWidgets(services, configuration);
+                iTerminal.Presentation.Widgets.Xaml.Application.WidgetsXamlApplicationBuilderExtension.AddXamlWidgets(services);
+                iTerminal.Presentation.Xaml.Application.XamlToolsApplicationBuilderExtension.AddXamlTools(services);
+                // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
+                iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
+                services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
+                services.AddSingleton<iTerminal.Presentation.Widgets.Services.Travel.ITravelService, FakeTravel>();
+                // The XAML pages' own services replace the application's defaults where they differ.
+                services.AddSingleton<IStartFolder>(new FixedStartFolder(_root));
+                // Deletes are permanent here: the suite works in its own folder and never reaches the user's recycle bin.
+                services.AddSingleton<IDeletePolicy, PermanentDeletePolicy>();
+                // The user menu's entries run on the real shell: here a fake reads the same menu file and records what would run.
+                services.AddSingleton<iTerminal.Application.Services.UserMenu.IUserMenuService>(new FakeUserMenu(System.IO.Path.Combine(_sandbox, "usermenu.txt")));
+            },
+            options: new ConsoleAppDriverOptions
+            {
+                Width = 80,
+                Height = 14,
+                Configuration = new Dictionary<string, string?>
+                {
+                    [iTerminal.Composition.iTerminalApplicationBuilderExtension.DataDirectoryKey] = _data,
+                },
+            });
+    }
+
+    [TestCleanup]
+    public async Task StopAsync()
+    {
+        await _app.DisposeAsync();
+        if (Directory.Exists(_sandbox))
+        {
+            Directory.Delete(_sandbox, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A row of the left panel, numbered as the panel's rows are: row 0 is its frame's top line (the title), row 1 the first entry.
+    /// The menu bar is screen row 0, so panel row n is screen row n + 1; the frame's own column is left out.
+    /// </summary>
+    private static string Left(ConsoleSnapshot screen, int row) => screen.Line(row + 1).Substring(1, PanelWidth - 2);
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task BothPanels_ListTheStartFolder()
+    {
+        var screen = await _app.WaitForTextAsync("notes.txt");
+
+        Assert.AreEqual("..", Left(screen, 1).TrimEnd(), "A folder with a parent lists .. first.");
+        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal), "Folders come before files, marked with a slash.");
+        Assert.IsTrue(Left(screen, 3).Contains("notes.txt", StringComparison.Ordinal));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EnterOnAFolder_OpensItInTheActivePanel()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("inside.txt");
+        // The list and the title are drawn by different controls, so a frame can show one before the other: each is waited for.
+        var screen = await _app.WaitUntilAsync(
+            snapshot => Left(snapshot, 0).Contains("docs", StringComparison.Ordinal), "the active panel's title is the folder it now shows");
+        Assert.IsTrue(Left(screen, 2).Contains("deep/", StringComparison.Ordinal), "The folder's own folders come first.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Backspace_GoesBackToTheParent()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+
+        await _app.PressAsync("Backspace");
+
+        // notes.txt is on screen already, in the right panel: wait until the left panel has left the folder.
+        var screen = await _app.WaitForTextGoneAsync("inside.txt");
+        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Tab_MakesTheRightPanelActive_AndEnterOpensItsFolder()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+
+        var screen = await _app.WaitForTextAsync("inside.txt");
+        Assert.IsFalse(Left(screen, 1).Contains("inside.txt", StringComparison.Ordinal), "The left panel keeps its folder.");
+        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheKeyLine_IsOnTheLastRow()
+    {
+        var screen = await _app.WaitForTextAsync("F10 Quit");
+
+        Assert.AreEqual(13, screen.RowOf("F10 Quit"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F10_QuitsTheApplication()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+
+        Assert.IsTrue(await _app.PressAsync("F10"));
+
+        await _app.WaitForExitAsync();
+    }
+
+    /// <summary>Opens docs in the right panel, so the left panel (still on the root) can copy, move or delete the root's files.</summary>
+    private async Task OpenDocsOnTheRightAsync()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Tab");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_CopiesTheRowToTheOtherPanel()
+    {
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy notes.txt to:");
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "notes.txt")), "Nothing is copied before Enter.");
+        await _app.PressAsync("Enter");
+
+        var screen = await _app.WaitForTextAsync("Copied notes.txt.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "notes.txt")), "The copy is on disk, in the other panel's folder.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "notes.txt")), "The original stays.");
+        Assert.IsTrue(Left(screen, 3).Contains("notes.txt", StringComparison.Ordinal));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F6_MovesTheRowToTheOtherPanel()
+    {
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F6");
+        await _app.WaitForTextAsync("Move notes.txt to:");
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("Moved notes.txt.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "notes.txt")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "notes.txt")), "The original is gone.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F7_AsksForAName_AndCreatesTheFolder()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Create folder");
+        await _app.TypeAsync("newdir");
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("Created newdir.");
+        Assert.IsTrue(Directory.Exists(Path.Combine(_root, "newdir")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F8_AsksFirst_AndDeletesOnYes()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("Delete file");
+        await _app.WaitForTextAsync("not available here, deleted for good");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "notes.txt")), "Nothing is deleted before the answer.");
+
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("Deleted notes.txt.");
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "notes.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task MenuBar_IsTheFirstRow_WithItsMenus()
+    {
+        var screen = await _app.WaitForTextAsync("notes.txt");
+
+        Assert.IsTrue(screen.Line(0).Contains("File", StringComparison.Ordinal), "The File menu is on the menu row.");
+        Assert.IsTrue(screen.Line(0).Contains("Go", StringComparison.Ordinal), "The Go menu is on the menu row.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F3_ShowsTheFile_AndEscCloses()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+
+        var screen = await _app.WaitForTextAsync("root file");
+        Assert.IsTrue(screen.Line(1).Contains("notes.txt", StringComparison.Ordinal), "The viewer's first row names the file.");
+
+        await _app.PressAsync("Esc");
+
+        await _app.WaitForTextGoneAsync("root file");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F4_EditsTheFile_AndCtrlSSavesIt()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.TypeAsync("Edited ");
+        await _app.PressAsync("Ctrl+S");
+
+        await _app.WaitForTextAsync("Saved notes.txt.");
+        var path = Path.Combine(_root, "notes.txt");
+        var text = await File.ReadAllTextAsync(path);
+        Assert.AreEqual("Edited root file", text, "The typed text is on disk, the rest of the file is unchanged.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F1_ShowsTheKeys_AndEscCloses()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F1");
+
+        await _app.WaitForTextAsync("Esc to close");
+        await _app.PressAsync("Esc");
+
+        await _app.WaitForTextGoneAsync("Esc to close");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F4_EscWithUnsavedText_AsksFirst()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+        await _app.TypeAsync("Draft ");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextAsync("Discard unsaved changes?");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("Draft root file");
+        Assert.AreEqual("root file", await File.ReadAllTextAsync(Path.Combine(_root, "notes.txt")), "Nothing is written by Esc.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextAsync("Discard unsaved changes?");
+        await _app.PressAsync("y");
+        await _app.WaitForTextGoneAsync("Draft root file");
+        Assert.AreEqual("root file", await File.ReadAllTextAsync(Path.Combine(_root, "notes.txt")), "Discarding leaves the file as it was.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task About_ShowsTheProductAndTheVersion()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Help");
+        await _app.ClickAsync("About");
+
+        var screen = await _app.WaitForTextAsync("iTerminal (XAML)");
+        Assert.IsTrue(screen.Find("Version ") is not null, "The version is on the About box.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("iTerminal (XAML)");
+    }
+
+    /// <summary>The panels and the dialogs are framed: a double-line border with the title in the top line, and closed at the bottom.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Frames_AroundThePanelsAndTheDialogs_AreDrawnWhole()
+    {
+        var main = await _app.WaitForTextAsync("notes.txt");
+        Assert.IsTrue(main.Line(1).StartsWith("╔", StringComparison.Ordinal), "The left panel's frame starts on the row under the menu.");
+        Assert.IsTrue(main.Line(1).Contains(_root, StringComparison.Ordinal), "The panel's title is in its top line.");
+        Assert.IsTrue(main.Line(11).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the status line.");
+
+        await _app.PressAsync("F1");
+        var help = await _app.WaitForTextAsync("Esc to close");
+        Assert.IsTrue(help.Line(0).StartsWith("╔", StringComparison.Ordinal) && help.Line(0).Contains("Help", StringComparison.Ordinal), "The help dialog's frame carries its title.");
+        Assert.IsTrue(help.Line(help.Height - 1).StartsWith("╚", StringComparison.Ordinal), "The help dialog's frame closes at the bottom.");
+        Assert.IsTrue(help.Line(1).StartsWith("║", StringComparison.Ordinal) && help.Line(1).EndsWith("║", StringComparison.Ordinal), "The dialog's text is inside its sides.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Esc to close");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FailedCopy_ShowsTheReason_InAMessageDialog()
+    {
+        await OpenDocsOnTheRightAsync();
+        // The right panel's folder is deleted behind the screen: the copy out of it must fail, and say so.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy inside.txt to:");
+        // The source folder is deleted after the dialog opened, so the copy itself fails.
+        Directory.Delete(Path.Combine(_root, "docs"), recursive: true);
+        await _app.PressAsync("Enter");
+
+        var screen = await _app.WaitForTextAsync("Esc to close");
+        Assert.IsTrue(screen.Line(0).StartsWith("╔", StringComparison.Ordinal) && screen.Line(0).Contains("Copy", StringComparison.Ordinal), "The failure is shown under the operation's name.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("docs", StringComparison.Ordinal)), "The reason names the missing folder.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Esc to close");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltEnter_ShowsTheFileProperties()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Alt+Enter");
+
+        var screen = await _app.WaitForTextAsync("9 bytes");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("notes.txt", StringComparison.Ordinal)), "The name is shown.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("File", StringComparison.Ordinal)), "The kind is shown.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("9 bytes");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlG_InTheEditor_AsksForALine_AndEnterGoesThere()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.PressAsync("Ctrl+G");
+        var screen = await _app.WaitForTextAsync("Go to line");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Enter go", StringComparison.Ordinal)), "The dialog says how to go.");
+
+        await _app.TypeAsync("1");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Enter go");
+        var editor = await _app.WaitForTextAsync("root file");
+        Assert.IsTrue(editor.Lines.Any(line => line.Contains("Ctrl+S Save", StringComparison.Ordinal)), "The editor is still open under the dialog.");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>notes.txt with forty lines: line 30 holds the word to find, below the first screen.</summary>
+    private void WriteLongNotes() =>
+        File.WriteAllLines(System.IO.Path.Combine(_root, "notes.txt"),
+            Enumerable.Range(1, 40).Select(n => n == 30 ? "line 30 needle" : n == 35 ? "line 35 needle" : $"line {n}"));
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F7_InTheViewer_FindsTheText_AndF3StepsToTheNextHit()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+        Assert.IsFalse((await _app.WaitForTextAsync("line 1")).Lines.Any(line => line.Contains("needle", StringComparison.Ordinal)), "The hit starts below the first screen.");
+
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Search text");
+        await _app.TypeAsync("needle");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Search text");
+        var screen = await _app.WaitForTextAsync("line 30 needle");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("F7 Search", StringComparison.Ordinal)), "The viewer is open again under the closed dialog.");
+
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 35 needle");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F7_WithNoHit_SaysSo_AndKeepsTheDialogOpen()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Search text");
+        await _app.TypeAsync("zzz");
+        await _app.PressAsync("Enter");
+        var screen = await _app.WaitForTextAsync("Not found");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Search text", StringComparison.Ordinal)), "The dialog stays open.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Search text");
+        await _app.WaitForTextAsync("root file");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F7_InTheEditor_ABrokenRegularExpression_SaysWhy()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Search text");
+        await _app.TypeAsync("(");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.PressAsync("Shift+Tab");
+        await _app.PressAsync("Enter");
+        var screen = await _app.WaitForTextAsync("Invalid pattern");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Search text", StringComparison.Ordinal)), "The dialog stays open to mend the pattern.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Search text");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_OpensTheCurrencyConverter_WhichConverts_AndF6Swaps()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Widgets");
+        await _app.WaitForTextAsync("Currency Converter");
+        // Typing a title's first letters moves the cursor to it, and the line below describes the tool under the cursor.
+        await _app.TypeAsync("Currency");
+        await _app.WaitForTextAsync("ECB");
+
+        await _app.PressAsync("Enter");
+        // The rates are stale on a first run, so the dialog downloads them: the sandbox answers with 1 EUR = 2 USD.
+        var converter = await _app.WaitForTextAsync("1.00 EUR  =  2.00 USD");
+        Assert.IsTrue(converter.Lines.Any(line => line.Contains("Rates of 2026-10-16 downloaded.", StringComparison.Ordinal)), "The status says which rates are in use.");
+        Assert.IsTrue(converter.Lines.Any(line => line.Contains("1 USD = 0.50 EUR", StringComparison.Ordinal)), "The rate is shown both ways.");
+
+        await _app.PressAsync("F6");
+        await _app.WaitForTextAsync("1.00 USD  =  0.50 EUR");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("0.50 EUR");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Weather_FindsAPlace_SavesIt_AndShowsItsForecast()
+    {
+        await OpenToolAsync("Weather");
+
+        // No place is saved on a first run, so the search comes up with the keyboard in the query box.
+        await _app.WaitForTextAsync("Found");
+        await _app.TypeAsync("Buda");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Budapest, Budapest");
+        await _app.WaitForTextAsync("1 found");
+
+        // The place found has the keyboard: Enter saves it, and its forecast is fetched from the sandbox.
+        await _app.PressAsync("Enter");
+        var screen = await _app.WaitForTextAsync("9.5°C");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Saved Budapest", StringComparison.Ordinal) || line.Contains("Forecast updated", StringComparison.Ordinal)),
+            "The status says what happened.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Next 24 hours", StringComparison.Ordinal)), "The hourly view is the first.");
+
+        await _app.TypeAsync("v");
+        await _app.WaitForTextAsync("Next 7 days");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Next 7 days");
+    }
+
+    /// <summary>
+    /// Opens a tool of Tools > Widgets by typing the first word of its title: the list jumps to the row it starts, as in the app, so a tool
+    /// below the fold of a short screen is reached as one at the top is.
+    /// </summary>
+    private async Task OpenToolAsync(string title)
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Widgets");
+        await _app.WaitForTextAsync("Currency Converter");
+        await _app.TypeAsync(title.Split(' ')[0]);
+        await _app.WaitForTextAsync(title);
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Currency Converter");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_YouTube_Searches_ShowsTheDetails_AndF2OpensThePage()
+    {
+        await OpenToolAsync("YouTube");
+        await _app.WaitForTextAsync("Type a search above");
+        await _app.TypeAsync("cats");
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("1 videos found.");
+        await _app.WaitForTextAsync("cats (sandbox)");
+        await _app.WaitForTextAsync("Channel: Sandbox channel");
+        await _app.WaitForTextAsync("Duration: 3:00");
+
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Opened https://www.youtube.com/watch?v=sandbox0001");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Sandbox channel");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Encyclopedia_Searches_ReadsTheIntroduction_AndEnterReadsTheWhole()
+    {
+        await OpenToolAsync("Encyclopedia");
+        await _app.WaitForTextAsync("Type a term above");
+        await _app.TypeAsync("Danube");
+        await _app.PressAsync("Enter");
+
+        // The first result's introduction comes with the results.
+        await _app.WaitForTextAsync("The sandbox introduction to Danube");
+        await _app.WaitForTextAsync("History of Danube");
+        await _app.WaitForTextAsync("Results (2)");
+
+        // The cursor resting on the second result reads its introduction; Enter there reads the whole article.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("introduction to History of");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("whole sandbox article on History");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("History of Danube");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Translator_Translates_SwapsBack_AndF8AsksBeforeClearing()
+    {
+        await OpenToolAsync("Translator");
+        await _app.WaitForTextAsync("Translation");
+        await _app.TypeAsync("Guten Morgen");
+        await _app.PressAsync("F5");
+
+        // The sandbox engine tags the text with the target language and says it found German.
+        await _app.WaitForTextAsync("[en] Guten Morgen");
+        await _app.WaitForTextAsync("German (detected) → English");
+
+        // F6 makes the translation the text, and English the source.
+        await _app.PressAsync("F6");
+        var screen = await _app.WaitForTextGoneAsync("German (detected)");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("From: [English", StringComparison.Ordinal)), "English is now the source.");
+
+        // F8 over a text asks first; the second press clears.
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("Press F8 again");
+        await _app.PressAsync("F8");
+        await _app.WaitForTextGoneAsync("[en] Guten Morgen");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Translation");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Timetables_FindsAStop_AndShowsItsDepartures()
+    {
+        await OpenToolAsync("Timetables");
+        await _app.WaitForTextAsync("Sandbox timetable");
+        await _app.WaitForTextAsync("downloaded");
+
+        // F7 searches a stop by name; Enter on a stop shows its departures.
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Type a stop name and press Enter.");
+        await _app.TypeAsync("central");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("2 stops.");
+        await _app.WaitForTextAsync("Central Market");
+        await _app.WaitForTextAsync("Stops named \"central\"");
+
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("2 departures from Central Station.");
+        await _app.WaitForTextAsync("Airport");
+        await _app.WaitForTextAsync("Departures from Central Station");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Sandbox timetable");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Stocks_AddsAStock_QuotesIt_AndRemovesItAfterAsking()
+    {
+        await OpenToolAsync("Stocks");
+        // The default watchlist, quoted by the sandbox.
+        await _app.WaitForTextAsync("9 on the list");
+        await _app.WaitForTextAsync("AAPL Inc.");
+
+        // a, a search, Enter on the first hit: the stock is on the list.
+        await _app.TypeAsync("a");
+        await _app.WaitForTextAsync("add a stock");
+        await _app.TypeAsync("acme");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("2 found");
+        await _app.WaitForTextAsync("Acme Holdings plc");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Added ACME.L");
+        await _app.WaitForTextAsync("10 on the list");
+
+        // d asks on the footer about the stock under the cursor; y removes it.
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("Remove AAPL from the list?");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Removed AAPL");
+        await _app.WaitForTextAsync("9 on the list");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Removed AAPL");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_MarketTerminal_LooksUpASecurity_ChartsIt_AndF6StopsWatchingIt()
+    {
+        // The chart needs a taller screen than the suite's; on a short one it is left out, as in the original.
+        await _app.ResizeAsync(80, 30);
+        await OpenToolAsync("Market Terminal");
+        await _app.WaitForTextAsync("AAPL 100.00 +1.01%");
+
+        await _app.TypeAsync("aapl");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("AAPL  AAPL Inc.");
+        // The sandbox's history climbs from 90 to 119 over thirty days.
+        await _app.WaitForTextAsync("90.00 to 119.00");
+        await _app.WaitForTextAsync("watched");
+
+        // F8 steps the period; F6 takes the watched security off the watchlist.
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("Chart 5Y");
+        await _app.PressAsync("F6");
+        await _app.WaitForTextAsync("Removed AAPL");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Removed AAPL");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_MarketTerminal_OnAShortScreen_LeavesTheChartOut_AndKeepsTheStatus()
+    {
+        await OpenToolAsync("Market Terminal");
+        await _app.TypeAsync("msft");
+        await _app.PressAsync("Enter");
+        var screen = await _app.WaitForTextAsync("MSFT  MSFT Inc.");
+        await _app.WaitForTextAsync("F8:period");
+        Assert.IsFalse(screen.Lines.Any(line => line.Contains("Chart ", StringComparison.Ordinal)), "No chart on 14 rows.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Symbol", StringComparison.Ordinal)), "The monitor keeps its heading.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Map_GoesToCoordinates_SavesThePlace_AndRemovesItAfterAsking()
+    {
+        await OpenToolAsync("Map");
+        await _app.WaitForTextAsync("zoom 12/");
+
+        // / searches; coordinates need no network.
+        await _app.TypeAsync("/");
+        await _app.WaitForTextAsync("Search or coordinates");
+        await _app.TypeAsync("47.5, 19.04");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("zoom 14/");
+
+        // m saves the centre; b lists the saved places; Delete asks, y removes.
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("Saved: ");
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Saved places (1)");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove the saved place");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextGoneAsync("Saved places (1)");
+
+        // F1 is the help; any key goes back; Esc closes the map.
+        await _app.PressAsync("F1");
+        await _app.WaitForTextAsync("OpenStreetMap as ASCII art");
+        await _app.TypeAsync("x");
+        await _app.WaitForTextGoneAsync("OpenStreetMap as ASCII art");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("zoom 14/");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWidgets_Radio_AddsAStation_MarksItAFavourite_FiltersAndDeletesItAfterAsking()
+    {
+        await OpenToolAsync("Online radio");
+        await _app.WaitForTextAsync(" stations");
+
+        // n opens the form; Enter steps through the fields and saves on the last one.
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("New station:");
+        await _app.TypeAsync("Sandbox FM");
+        await _app.PressAsync("Enter");
+        await _app.TypeAsync("Jazz");
+        await _app.PressAsync("Enter");
+        await _app.TypeAsync("https://sandbox.invalid/stream");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("https://sandbox.invalid/stream");
+
+        // f marks it; v shows the favourites only.
+        await _app.TypeAsync("f");
+        await _app.WaitForTextAsync("Sandbox FM is a favourite");
+        await _app.TypeAsync("v");
+        await _app.WaitForTextAsync("Favourites  1 of");
+
+        // d asks first; y deletes it, and the favourites are empty.
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("Delete \"Sandbox FM\"? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("No favourite stations.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("No favourite stations.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_CopiesToATypedFolder_AndReplacesAnExistingItemOnlyWhenTicked()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "elsewhere"));
+        File.WriteAllText(Path.Combine(_root, "elsewhere", "notes.txt"), "old");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy notes.txt to:");
+
+        // The other panel's folder is offered; typed over, a folder that does not exist is refused in the dialog.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("nowhere");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("There is no folder");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("elsewhere");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("already exists there. Tick Overwrite");
+        Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")));
+
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied notes.txt.");
+        Assert.AreNotEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")), "The ticked copy replaced the old file.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F7_RefusesAnExistingName_AndEscCreatesNothing()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Create folder");
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("docs already exists.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("docs already exists.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F8_OnAFolder_KeepsItWhenRecursiveIsUnticked_AndEscDeletesNothing()
+    {
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("Delete folder");
+
+        // Recursive starts ticked for a folder; the recycle bin is not there in the suite, so Tab lands on it.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The folder is not empty.");
+        Assert.IsTrue(Directory.Exists(Path.Combine(_root, "docs")));
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("The folder is not empty.");
+        Assert.IsTrue(Directory.Exists(Path.Combine(_root, "docs")), "Esc deletes nothing.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF6_RenamesTheRow_AndRefusesAnExistingName()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Shift+F6");
+        await _app.WaitForTextAsync("Rename notes.txt to:");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("docs already exists.");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("renamed.txt");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Renamed notes.txt to renamed.txt.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "renamed.txt")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "notes.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF6_SelectsTheNameWithoutItsExtension_SoTypingKeepsIt()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Shift+F6");
+        await _app.WaitForTextAsync("Rename notes.txt to:");
+        await _app.TypeAsync("memo");
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("Renamed notes.txt to memo.txt.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "memo.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF11_SortsThePanel_BySize_AndRReverses()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "aa.dat"), new string('x', 1000));
+        File.WriteAllText(Path.Combine(_root, "docs", "zz.txt"), "z");
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.WaitUntilAsync(
+            snapshot => Left(snapshot, 3).StartsWith("aa.dat", StringComparison.Ordinal) && Left(snapshot, 5).StartsWith("zz.txt", StringComparison.Ordinal),
+            "by name: aa.dat, inside.txt, zz.txt after the deep folder");
+
+        // s chooses Size at once: the smallest first; the folder stays above the files.
+        await _app.PressAsync("Shift+F11");
+        await _app.WaitForTextAsync("Order: ascending");
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("Sorted by size.");
+        await _app.WaitUntilAsync(
+            snapshot => Left(snapshot, 2).StartsWith("deep/", StringComparison.Ordinal)
+                && Left(snapshot, 3).StartsWith("zz.txt", StringComparison.Ordinal) && Left(snapshot, 5).StartsWith("aa.dat", StringComparison.Ordinal),
+            "by size: zz.txt, inside.txt, aa.dat");
+
+        // r reverses and keeps the dialog open; Enter applies.
+        await _app.PressAsync("Shift+F11");
+        await _app.WaitForTextAsync("• Size");
+        await _app.TypeAsync("r");
+        await _app.WaitForTextAsync("Order: descending");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Sorted by size, descending.");
+        await _app.WaitUntilAsync(
+            snapshot => Left(snapshot, 3).StartsWith("aa.dat", StringComparison.Ordinal) && Left(snapshot, 5).StartsWith("zz.txt", StringComparison.Ordinal),
+            "by size, descending: aa.dat, inside.txt, zz.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Insert_MarksRows_AndF5CopiesEveryMarkedRow()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "more.txt"), "more");
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("inside.txt");
+
+        // The right panel (docs): .., deep/, inside.txt, more.txt. Insert marks deep/ and inside.txt and moves on each time.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("* inside.txt");
+        await _app.WaitForTextAsync("2 marked");
+
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy 2 items to:");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 2 items.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "inside.txt")));
+        Assert.IsTrue(Directory.Exists(Path.Combine(_root, "deep")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "more.txt")), "The unmarked row stays where it is.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task NumPlus_MarksByPattern_NumStarInverts_AndF8DeletesTheMarkedRows()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "a.log"), "a");
+        File.WriteAllText(Path.Combine(_root, "docs", "b.log"), "b");
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+
+        // A pattern that takes nothing keeps the dialog open and says so.
+        await _app.PressAsync("NumPlus");
+        await _app.WaitForTextAsync("Mark the rows whose name matches:");
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("*.none");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("No row matches *.none.");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("*.log");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("* a.log");
+        await _app.WaitForTextAsync("2 marked");
+
+        // Num* inverts: the logs are unmarked, the folder and inside.txt marked; Num* again puts the logs back.
+        await _app.PressAsync("NumStar");
+        await _app.WaitForTextAsync("* inside.txt");
+        await _app.PressAsync("NumStar");
+        await _app.WaitForTextAsync("* b.log");
+
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("Delete 2 items");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Deleted 2 items.");
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "a.log")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "b.log")));
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "inside.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltF7_FindsFilesByContent_AndEnterOnAResultShowsItInThePanel()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "deep", "needle.md"), "hay\nthe needle is here\nhay");
+        File.WriteAllText(Path.Combine(_root, "docs", "deep", "other.md"), "only hay");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+F7");
+        await _app.WaitForTextAsync("Find files");
+
+        // Find *.md containing "needle", in the panel's folder and its subfolders.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("*.md");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("needle");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in");
+        var screen = await _app.WaitForTextAsync("needle is here");
+        Assert.IsFalse(screen.Lines.Any(line => line.Contains("other.md", StringComparison.Ordinal)), "A file without the text is not found.");
+
+        // Enter on the result: the panel shows its folder, with the cursor on it.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Found 1 in");
+        await _app.WaitUntilAsync(
+            snapshot => snapshot.Line(1).Contains("deep", StringComparison.Ordinal) && snapshot.Lines.Any(line => line.Contains("needle.md", StringComparison.Ordinal)),
+            "the left panel shows docs/deep");
+        await _app.WaitForTextAsync("needle.md  ");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsCalculator_TypesAndEvaluates_AndItsButtonsRunInEachMode()
+    {
+        await OpenToolAsync("Calculator");
+        await _app.WaitForTextAsync("[Basic]");
+
+        // Typed: Enter is "=".
+        await _app.TypeAsync("12+30");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync(" 42");
+
+        // Scientific: the square root button.
+        await _app.PressAsync("Delete");
+        await _app.PressAsync("Ctrl+Right");
+        await _app.WaitForTextAsync("[Scientific]");
+        await _app.TypeAsync("81");
+        await _app.ClickAsync("√");
+        await _app.WaitForTextAsync(" 9");
+
+        // Programming: 255 shown in hexadecimal, and A-F type as digits there.
+        await _app.PressAsync("Delete");
+        await _app.PressAsync("Ctrl+Right");
+        await _app.WaitForTextAsync("[Programming]");
+        await _app.TypeAsync("255");
+        await _app.ClickAsync("HEX");
+        await _app.WaitForTextAsync("base: Hexadecimal");
+        await _app.WaitForTextAsync(" FF");
+        await _app.TypeAsync("1f");
+        await _app.WaitForTextAsync(" 1F");
+
+        // The basic keypad is there in every mode, below the mode's own rows.
+        var screen = await _app.WaitForTextAsync("[  =  ]");
+        Assert.IsTrue(screen.RowOf("[  =  ]") > screen.RowOf("[ HEX ]"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsUnitConverter_ConvertsAsTheValueAndTheUnitsChange_AndF6Swaps()
+    {
+        await OpenToolAsync("Unit Converter");
+        await _app.WaitForTextAsync("Unit Converter — Length");
+
+        // The value box has the keyboard; the units start at millimetres to centimetres.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("2.5");
+        await _app.WaitForTextAsync("2.5 mm  =  0.25 cm");
+
+        // F6 swaps the units.
+        await _app.PressAsync("F6");
+        await _app.WaitForTextAsync("2.5 cm  =  25 mm");
+
+        // A value that is not a number says so.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("abc");
+        await _app.WaitForTextAsync("\"abc\" is not a number.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftF3_ListsTheLanguagesByTheirOwnNames_AndEnterSwitchesTheInterface()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F3");
+        var dialog = await _app.WaitForTextAsync("Deutsch");
+        Assert.IsTrue(dialog.Lines.Any(line => line.Contains("English", StringComparison.Ordinal) && line.Contains('•')), "The language in use is marked.");
+        Assert.IsTrue(dialog.Lines.Any(line => line.Contains("Français", StringComparison.Ordinal)));
+
+        // Esc leaves the language as it was.
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Deutsch", StringComparison.Ordinal)), "the dialog closes");
+
+        // Enter on Deutsch switches: the dialog opens again with its German title and the dot on Deutsch.
+        await _app.PressAsync("Ctrl+Shift+F3");
+        await _app.WaitForTextAsync("Deutsch");
+        await _app.TypeAsync("D");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Français", StringComparison.Ordinal)), "the dialog closes");
+        await _app.PressAsync("Ctrl+Shift+F3");
+        var german = await _app.WaitForTextAsync("Sprache");
+        Assert.IsTrue(german.Lines.Any(line => line.Contains("Deutsch", StringComparison.Ordinal) && line.Contains('•')), "German is in use now.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlL_MakesASymbolicLinkBesideTheFile_RefusesAnExistingName_AndMakesAHardLink()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+
+        // Both panels show the same folder, so the link is offered beside the file.
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("notes - link.txt");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Linked notes - link.txt");
+        var symbolic = new FileInfo(Path.Combine(_root, "notes - link.txt"));
+        Assert.AreEqual(Path.Combine(_root, "notes.txt"), symbolic.LinkTarget, "A symbolic link to the file.");
+
+        // The cursor stays on notes.txt through the re-listing, and the same name again is refused in the dialog.
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("Create link");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("notes - link.txt already exists.");
+
+        // A hard link: a second name for the same file, not a link file.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync(Path.Combine(_root, "second.txt"));
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("▣ Hard link");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Linked second.txt");
+        var hard = new FileInfo(Path.Combine(_root, "second.txt"));
+        Assert.IsNull(hard.LinkTarget, "A hard link is not a symbolic one.");
+        Assert.AreEqual("root file", File.ReadAllText(hard.FullName));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF4_CreatesAnEmptyFile_AndRefusesAnExistingOrEmptyName()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+F4");
+        await _app.WaitForTextAsync("Create file");
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Type a name for the file.");
+
+        await _app.TypeAsync("notes.txt");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("notes.txt already exists.");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("todo.md");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Created todo.md.");
+        var created = new FileInfo(Path.Combine(_root, "todo.md"));
+        Assert.IsTrue(created.Exists);
+        Assert.AreEqual(0, created.Length, "The new file is empty.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsTheme_MarksTheThemeInUse_AndEnterAppliesAnother_StayingOpen()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Theme");
+        var dialog = await _app.WaitForTextAsync("Mainframe");
+        Assert.IsTrue(dialog.Lines.Any(line => line.Contains("● Default", StringComparison.Ordinal)), "The theme in use is marked.");
+
+        await _app.TypeAsync("Mainframe");
+        await _app.PressAsync("Enter");
+        var applied = await _app.WaitForTextAsync("Mainframe theme applied.");
+        Assert.IsTrue(applied.Lines.Any(line => line.Contains("● Mainframe", StringComparison.Ordinal)), "The marker moves to the theme applied.");
+        Assert.IsTrue(applied.Lines.Any(line => line.Contains("  Default", StringComparison.Ordinal)), "The dialog stays open.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsTasks_ListsARunningTask_PausesIt_AndCancelsItAfterAsking()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var task = new WaitingTask();
+        await _app.GetRequiredService<iConsole.Tasks.TaskManager>().Add(task);
+
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Tasks");
+        await _app.WaitForTextAsync("Waiting for the test");
+
+        await _app.TypeAsync("p");
+        await _app.WaitForTextAsync("[paused] Waiting for the test");
+        await _app.TypeAsync("p");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("[paused]", StringComparison.Ordinal)), "the task is resumed");
+
+        // Any key but y keeps it; y cancels it, and it leaves the list.
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Cancel \"Waiting for the test\"?");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("1 background tasks");
+        Assert.IsFalse(task.CancellationTokenSource.IsCancellationRequested, "Any other key keeps the task running.");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Cancel \"Waiting for the test\"?");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("No background tasks are running.");
+        Assert.IsTrue(task.CancellationTokenSource.IsCancellationRequested);
+    }
+
+    /// <summary>A task that runs until it is cancelled.</summary>
+    private sealed class WaitingTask : iConsole.Tasks.BackgroundTask
+    {
+        public WaitingTask() => Name = "Waiting for the test";
+
+        public override async Task ExecuteAsync()
+        {
+            try
+            {
+                await Task.Delay(Timeout.Infinite, CancellationTokenSource.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // Cancelled by the test, through the dialog.
+            }
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsStopwatch_StartsTakesLapsStopsAndResets()
+    {
+        await OpenToolAsync("Stopwatch");
+        await _app.WaitForTextAsync("Ready");
+        await _app.WaitForTextAsync("No laps yet.");
+
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("Running");
+        await _app.TypeAsync("l");
+        await _app.WaitForTextAsync("Laps");
+        await _app.WaitForTextAsync("   1  ");
+
+        // R does nothing while it runs: a running time is not lost to a stray key.
+        await _app.TypeAsync("r");
+        await _app.PressAsync("Spacebar");
+        // Stopped (Ready when no time had passed yet); the lap is kept until R.
+        var stopped = await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Running", StringComparison.Ordinal)), "the stopwatch stops");
+        Assert.IsTrue(stopped.Lines.Any(line => line.Contains("║   1  ", StringComparison.Ordinal)), "The lap is kept.");
+
+        await _app.TypeAsync("r");
+        await _app.WaitForTextAsync("Ready");
+        await _app.WaitForTextAsync("No laps yet.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsTimers_StartsATypedTimer_PausesIt_AndRemovesItAfterAsking()
+    {
+        await OpenToolAsync("Timers");
+        await _app.WaitForTextAsync("No timers.");
+
+        await _app.TypeAsync("abc");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Count(line => line.Contains("No timers.", StringComparison.Ordinal)) == 1
+            && !snapshot.Lines.Any(line => line.Contains("Running", StringComparison.Ordinal)), "a bad entry starts nothing");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("5 Tea");
+        await _app.PressAsync("Enter");
+        // The time left counts down from 05:00 as the test runs, so the rows are matched by state and label.
+        await _app.WaitUntilAsync(snapshot => TimerRow(snapshot, "Running"), "the timer runs");
+
+        // Space pauses it: Paused, or Ready when the clock had not moved yet.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitUntilAsync(snapshot => TimerRow(snapshot, "Paused") || TimerRow(snapshot, "Ready"), "the timer is paused");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove \"Tea\"?");
+        await _app.TypeAsync("n");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Remove", StringComparison.Ordinal)) && snapshot.Lines.Any(line => line.Contains("Tea", StringComparison.Ordinal)), "n keeps it");
+        await _app.PressAsync("Delete");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("No timers.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsAlarms_AddsATypedAlarm_ShowsTheNextOne_SwitchesItOff_AndRemovesItAfterAsking()
+    {
+        // Two hours after the suite's clock, so the heading's countdown is known.
+        var now = _app.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now;
+        var time = now.AddHours(2).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+        await OpenToolAsync("Alarms");
+        await _app.WaitForTextAsync("No alarm is set");
+
+        await _app.TypeAsync("25:99 Never");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Never", StringComparison.Ordinal) && line.Contains("on ", StringComparison.Ordinal)),
+            "an hour that does not exist adds nothing");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync($"{time} Wake up");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync($"on    {time}  Wake up");
+        await _app.WaitForTextAsync($"Next alarm: {time}, in 2:00:00");
+
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync($"off   {time}  Wake up");
+        await _app.WaitForTextAsync("No alarm is set");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove \"Wake up\"?");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("No alarms.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsWorldClock_AddsAZone_ShowsItLarge_SwitchesToTheAnalogFace_AndRemovesItAfterAsking()
+    {
+        await OpenToolAsync("World clock");
+        await _app.WaitForTextAsync("This computer");
+
+        // The list has the keyboard first: Tab gives it to the entry box, which refuses what is not a zone.
+        await _app.PressAsync("Shift+Tab");
+        await _app.TypeAsync("Mars/Olympus");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("\"Mars/Olympus\" is not a time zone");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("Asia/Tokyo");
+        await _app.PressAsync("Enter");
+        var added = await _app.WaitForTextAsync("UTC+09:00");
+        Assert.IsTrue(added.Lines.Any(line => line.Contains("Asia/Tokyo", StringComparison.Ordinal)), "The zone is listed.");
+
+        // Tokyo is under the cursor, so it is the zone shown large; V turns the digits into a dial.
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Count(line => line.Contains("Asia/Tokyo", StringComparison.Ordinal)) == 2, "the zone is shown above the list too");
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("██");
+        await _app.TypeAsync("v");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("██", StringComparison.Ordinal)), "the analog face replaces the digits");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove \"Asia/Tokyo\"?");
+        await _app.TypeAsync("y");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Asia/Tokyo", StringComparison.Ordinal)), "the zone is removed");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FileLabels_GivesTheRowAColourAndTags_WhichTheDialogShowsAgain()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Mark");
+        await _app.ClickAsync("Labels");
+        await _app.WaitForTextAsync("Colour labels and tags");
+
+        await _app.TypeAsync("work, urgent, work");
+        await _app.PressAsync("Shift+Tab");
+        await _app.TypeAsync("r");
+        await _app.WaitForTextAsync("red");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Labelled notes.txt.");
+
+        var label = _app.GetRequiredService<iTerminal.Application.Services.Labels.IFileLabelService>().Get(Path.Combine(_root, "notes.txt"));
+        Assert.AreEqual(iTerminal.Application.Services.Labels.LabelColour.Red, label.Colour);
+        CollectionAssert.AreEqual(new[] { "work", "urgent" }, label.Tags.ToArray(), "Repeats are dropped.");
+
+        // Opened again, the dialog shows what the file has.
+        await _app.ClickAsync("Mark");
+        await _app.ClickAsync("Labels");
+        await _app.WaitForTextAsync("work, urgent");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FileFilterByLabel_ShowsOnlyTheTaggedFiles_KeepsTheFolders_AndClearsAgain()
+    {
+        File.WriteAllText(Path.Combine(_root, "other.txt"), "other");
+        var labels = _app.GetRequiredService<iTerminal.Application.Services.Labels.IFileLabelService>();
+        await labels.WhenLoadedAsync();
+        await labels.UpdateAsync([Path.Combine(_root, "notes.txt")], _ => new iTerminal.Application.Services.Labels.FileLabel(iTerminal.Application.Services.Labels.LabelColour.Blue, ["work"]));
+        // Into docs and back, so the panel lists the file written after it started.
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("other.txt");
+
+        await _app.ClickAsync("Mark");
+        await _app.ClickAsync("Filter by label");
+        await _app.WaitForTextAsync("Filter by label");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("a, b");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("One tag at a time.");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("work");
+        await _app.PressAsync("Enter");
+        var filtered = await _app.WaitForTextAsync("[label: tag work]");
+        Assert.IsTrue(filtered.Lines.Any(line => line.StartsWith("║notes.txt", StringComparison.Ordinal)), "The tagged file stays.");
+        Assert.IsTrue(filtered.Lines.Any(line => line.StartsWith("║docs/", StringComparison.Ordinal)), "Folders stay, so the panel can be walked.");
+        Assert.IsFalse(filtered.Lines.Any(line => line.StartsWith("║other.txt", StringComparison.Ordinal)), "The untagged file is hidden.");
+
+        // Any colour and no tag show everything again.
+        await _app.ClickAsync("Mark");
+        await _app.ClickAsync("Filter by label");
+        await _app.WaitForTextAsync("Folders stay listed.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Filter cleared.");
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.StartsWith("║other.txt", StringComparison.Ordinal)), "every file is listed again");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FileMultiRename_PreviewsThePattern_RefusesAPlanWithNothingToDo_AndRenamesTheMarkedRows()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "more.txt"), "more");
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("inside.txt");
+
+        // docs: .., deep/, inside.txt, more.txt. The two files are marked.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("2 marked");
+
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Multi-rename");
+        await _app.WaitForTextAsync("0 to rename, 2 not renamed");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Nothing to rename");
+
+        // [C]_[N:2] keeps the extension.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("[C]_[N:2]");
+        await _app.WaitForTextAsync("inside.txt -> inside_01.txt");
+        await _app.WaitForTextAsync("more.txt -> more_02.txt");
+        await _app.WaitForTextAsync("2 to rename, 0 not renamed");
+
+        // Two rows with one new name are duplicates, and not renamed.
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("same");
+        await _app.WaitForTextAsync("duplicate");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("[C]_[N:2]");
+        await _app.WaitForTextAsync("2 to rename");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Renamed 2 of 2.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "inside_01.txt")));
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "more_02.txt")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "inside.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF1_FindsACommandByName_AndRunsItOnTheFocusedPanel()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+F1");
+        await _app.WaitForTextAsync(" commands");
+
+        await _app.TypeAsync("zzzz");
+        await _app.WaitForTextAsync("No command matches.");
+        await ClearTextBoxAsync();
+
+        // "new fol" finds New folder, which runs as F7 would: its dialog opens over the panel.
+        await _app.TypeAsync("new fol");
+        await _app.WaitForTextAsync("F7");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Create folder");
+        await _app.TypeAsync("from-palette");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Created from-palette.");
+        Assert.IsTrue(Directory.Exists(Path.Combine(_root, "from-palette")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF10_OffersTheEntriesThatApply_AndRunsOneByItsKey_ForTheFileUnderTheCursor()
+    {
+        File.WriteAllText(Path.Combine(_sandbox, "usermenu.txt"), "c  Count words\n    wc -w %f\n\n+ f *.tar.gz\nt  Unpack\n    tar -xzf %f\n");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+
+        await _app.PressAsync("Shift+F10");
+        var menu = await _app.WaitForTextAsync("Count words");
+        Assert.IsFalse(menu.Lines.Any(line => line.Contains("Unpack", StringComparison.Ordinal)), "An entry for *.tar.gz is not offered for notes.txt.");
+
+        await _app.TypeAsync("c");
+        await _app.WaitForTextAsync("Ran Count words.");
+        var fake = (FakeUserMenu)_app.GetRequiredService<iTerminal.Application.Services.UserMenu.IUserMenuService>();
+        Assert.AreEqual("Count words", fake.Ran?.Item.Title);
+        Assert.AreEqual(Path.Combine(_root, "notes.txt"), fake.Ran?.Context.CurrentFile, "The entry runs for the file under the cursor.");
+    }
+
+    /// <summary>The user menu over a file of the test's own, which records the entry run instead of running it on the shell.</summary>
+    private sealed class FakeUserMenu(string path) : iTerminal.Application.Services.UserMenu.IUserMenuService
+    {
+        public (iTerminal.Application.Services.UserMenu.UserMenuItem Item, iTerminal.Application.Services.UserMenu.UserMenuContext Context)? Ran { get; private set; }
+
+        public string FilePath => path;
+
+        public IReadOnlyList<iTerminal.Application.Services.UserMenu.UserMenuItem> GetItems(string? fileName) =>
+            File.Exists(path) ? [.. iTerminal.Application.Services.UserMenu.UserMenuParser.Parse(File.ReadAllText(path)).Where(item => item.AppliesTo(fileName))] : [];
+
+        public Task<string?> RunAsync(iTerminal.Application.Services.UserMenu.UserMenuItem item, iTerminal.Application.Services.UserMenu.UserMenuContext context, CancellationToken cancellationToken = default)
+        {
+            Ran = (item, context);
+            return Task.FromResult<string?>(null);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftF12_MeasuresTheFolder_LargestFirst_AndWalksInAndOut()
+    {
+        // docs holds the big file, so it leads; notes.txt is 9 bytes.
+        File.WriteAllBytes(Path.Combine(_root, "docs", "deep", "big.bin"), new byte[200_000]);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F12");
+        var measured = await _app.WaitForTextAsync(" files, ");
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.Contains("docs/", StringComparison.Ordinal) && line.Contains('%')), "the top level is listed");
+        measured = await _app.WaitForTextAsync("docs/");
+        var rows = measured.Lines.Where(line => line.Contains('%') && (line.Contains("docs/", StringComparison.Ordinal) || line.Contains("notes.txt", StringComparison.Ordinal))).ToList();
+        Assert.IsTrue(rows[0].Contains("docs/", StringComparison.Ordinal), "Largest first: " + string.Join(" | ", rows));
+
+        // Into docs, into deep, and back out: the cursor comes back on the folder it left.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("deep/");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("big.bin");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("notes.txt");
+
+        // S lists by name: folders first, then files.
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("by name");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FileSynchronize_RefusesNestedFolders_ListsThePlanFirst_ThenCopiesBothWays()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "side"));
+        File.WriteAllText(Path.Combine(_root, "side", "side.txt"), "side");
+
+        // Left: the root, right: docs, which is inside it: refused.
+        await OpenDocsOnTheRightAsync();
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Synchronize folders");
+        await _app.WaitForTextAsync("Enter compares the folders");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("cannot be synchronised with one of its own subfolders");
+        await _app.PressAsync("Escape");
+
+        // Left: side, listed after a step into docs and back. Side and docs are siblings.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("side/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("side.txt");
+
+        // Without subfolders, both ways: each side gets the other's file.
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Synchronize folders");
+        await _app.WaitForTextAsync("Enter compares the folders");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("□ Compare subfolders");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Enter runs it.");
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "side.txt")), "Nothing is copied by the preview.");
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Synchronised:");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "side.txt")), "The left file is copied to the right.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "side", "inside.txt")), "The right file is copied to the left.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF2_ListsTheDifferences_ThenMarksWhatEachSideHasNew_SoF5CopiesIt()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "side"));
+        File.WriteAllText(Path.Combine(_root, "side", "side.txt"), "side");
+        File.WriteAllText(Path.Combine(_root, "side", "inside.txt"), "docs file");
+        File.SetLastWriteTimeUtc(Path.Combine(_root, "side", "inside.txt"), File.GetLastWriteTimeUtc(Path.Combine(_root, "docs", "inside.txt")));
+
+        // Left: side (side.txt, inside.txt the same), right: docs (inside.txt, deep/).
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("side/");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("side.txt");
+
+        await _app.PressAsync("Shift+F2");
+        await _app.WaitForTextAsync("Enter compares");
+        await _app.PressAsync("Enter");
+        var listed = await _app.WaitForTextAsync("2 differences");
+        Assert.IsTrue(listed.Lines.Any(line => line.Contains("only left", StringComparison.Ordinal) && line.Contains("side.txt", StringComparison.Ordinal)));
+        Assert.IsTrue(listed.Lines.Any(line => line.Contains("only right", StringComparison.Ordinal) && line.Contains("deep/", StringComparison.Ordinal)));
+        Assert.IsFalse(listed.Lines.Any(line => line.Contains("  inside.txt", StringComparison.Ordinal)), "The identical file is not listed.");
+
+        await _app.PressAsync("Enter");
+        var marked = await _app.WaitForTextAsync("* side.txt");
+        Assert.IsTrue(marked.Lines.Any(line => line.Contains("* deep/", StringComparison.Ordinal)), "The right panel marks its own extra.");
+        Assert.IsFalse(marked.Lines.Any(line => line.Contains("* inside.txt", StringComparison.Ordinal)));
+
+        // F5 from the left copies exactly the marked file across.
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy side.txt to:");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied side.txt.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "side.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltF5PacksARow_AndShiftF5UnpacksItIntoAFolderOfItsOwn()
+    {
+        // The right panel shows docs: the archive is offered there.
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Alt+F5");
+        await _app.WaitForTextAsync("Pack notes.txt into:");
+        await _app.WaitForTextAsync("notes.zip");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Packed 1 into notes.zip.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "notes.zip")));
+
+        // On the right, on the archive: Shift+F5 unpacks it into the left panel's folder, in a folder of its own.
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("notes.zip");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Shift+F5");
+        await _app.WaitForTextAsync("Unpack notes.zip into:");
+        await _app.WaitForTextAsync("Files land in " + Path.Combine(_root, "notes"));
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Unpacked 1 files.");
+        Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "notes", "notes.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftF12_ShowsTheChecksums_ComparesATypedOne_AndF2WritesTheSha256File()
+    {
+        var file = Path.Combine(_root, "notes.txt");
+        var sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+        var md5 = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(File.ReadAllBytes(file)));
+
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Shift+F12");
+        await _app.WaitForTextAsync(md5);
+
+        await _app.TypeAsync(md5);
+        await _app.WaitForTextAsync("✓ The MD5 matches.");
+        await ClearTextBoxAsync(md5.Length);
+        await _app.TypeAsync(new string('0', 64));
+        await _app.WaitForTextAsync("✗ The SHA-256 does NOT match.");
+
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Wrote notes.txt.sha256.");
+        Assert.AreEqual(sha256 + " *notes.txt", File.ReadAllText(file + ".sha256").TrimEnd());
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("already there and matches");
+
+        // Opened again, the written checksum is checked without being asked.
+        await _app.PressAsync("Escape");
+        await _app.PressAsync("Shift+F12");
+        await _app.WaitForTextAsync("✓ Matches the SHA-256 in");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CommandCompareFiles_ShowsTwoMarkedFilesSideBySide_AndIgnoresCase()
+    {
+        File.WriteAllText(Path.Combine(_root, "a.txt"), "one\ntwo\nthree\nfour\n");
+        File.WriteAllText(Path.Combine(_root, "b.txt"), "one\nTWO\nthree\nfour\nfive\n");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("a.txt");
+
+        // Rows: .., docs/, a.txt, b.txt, notes.txt.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("* b.txt");
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Compare files");
+        var shown = await _app.WaitForTextAsync("2 differences: 1 changed, 0 only left, 1 only right.");
+        Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains(" | ", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
+        Assert.IsTrue(shown.Lines.Any(line => line.Contains(" > ", StringComparison.Ordinal) && line.Contains("five", StringComparison.Ordinal)));
+
+        await _app.PressAsync("c");
+        await _app.WaitForTextAsync("1 difference: 0 changed, 0 only left, 1 only right.  [ignoring case]");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftF6_GroupsTheCopies_KeepsOne_AndDeletesTheMarkedAfterAsking()
+    {
+        // notes.txt has two copies: an older one in docs and a newer one at the top.
+        File.WriteAllText(Path.Combine(_root, "docs", "old-copy.txt"), File.ReadAllText(Path.Combine(_root, "notes.txt")));
+        File.WriteAllText(Path.Combine(_root, "copy.txt"), File.ReadAllText(Path.Combine(_root, "notes.txt")));
+        File.SetLastWriteTime(Path.Combine(_root, "docs", "old-copy.txt"), new DateTime(2020, 1, 1));
+
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F6");
+        await _app.WaitForTextAsync("3 copies of");
+        await _app.WaitForTextAsync("1 groups");
+
+        // A marks all but the oldest; one more Space on the oldest is refused.
+        await _app.PressAsync("a");
+        await _app.WaitForTextAsync("2 marked.");
+        var marked = await _app.WaitForTextAsync("* copy.txt");
+        Assert.IsTrue(marked.Lines.Any(line => line.Contains("docs/old-copy.txt", StringComparison.Ordinal) && !line.Contains('*')), "The oldest copy is kept.");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("One copy is always kept");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Delete 2 marked files? (y/n)");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("2 marked.");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "copy.txt")), "n keeps them.");
+
+        await _app.PressAsync("Delete");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("No duplicates left.");
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "copy.txt")));
+        Assert.IsFalse(File.Exists(Path.Combine(_root, "notes.txt")));
+        Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "old-copy.txt")));
+    }
+
+    [Timeout(90_000)]
+    [TestMethod]
+    public async Task CtrlShiftE_EncryptsWithAConfirmedPassphrase_KeepsTheOriginalOnN_AndDecryptsBack()
+    {
+        var file = Path.Combine(_root, "notes.txt");
+        var original = File.ReadAllText(file);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Ctrl+Shift+E");
+        await _app.WaitForTextAsync("Encrypt notes.txt to .enc files");
+
+        // A short or mismatched passphrase is refused, and the passphrase is never drawn.
+        await _app.TypeAsync("short");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("too short");
+        await ClearTextBoxAsync(5);
+        await _app.TypeAsync("correct horse");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("correct house");
+        var typed = await _app.PressAsync("Enter") ? await _app.WaitForTextAsync("The two passphrases differ.") : null;
+        Assert.IsFalse(typed!.Lines.Any(line => line.Contains("correct", StringComparison.Ordinal)), "The passphrase is masked.");
+        await ClearTextBoxAsync(13);
+        await _app.TypeAsync("correct horse");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("The originals are kept.");
+        Assert.IsTrue(File.Exists(file + ".enc"));
+        Assert.AreNotEqual(original, File.ReadAllText(file + ".enc"));
+        await _app.PressAsync("Escape");
+
+        // Decrypting: the .enc is moved aside first, since nothing is overwritten.
+        File.Delete(file);
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("notes.txt.enc");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Ctrl+Shift+E");
+        await _app.WaitForTextAsync("Decrypt notes.txt.enc");
+        await _app.TypeAsync("correct horse");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("The originals are deleted.");
+        Assert.AreEqual(original, File.ReadAllText(file));
+        Assert.IsFalse(File.Exists(file + ".enc"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftF8_ArmsOnTheFirstEnter_AnyOtherKeyWithdraws_AndTheSecondEnterWipes()
+    {
+        var file = Path.Combine(_root, "notes.txt");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Ctrl+Shift+F8");
+        await _app.WaitForTextAsync("Wipe notes.txt: overwrite, then delete.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("About to destroy notes.txt");
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("Withdrawn.");
+        Assert.IsTrue(File.Exists(file));
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Enter again to wipe.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Wiped 1 files and 0 folders");
+        Assert.IsFalse(File.Exists(file));
+    }
+
+    /// <summary>Whether a timer row with the state and the label "Tea" is on screen.</summary>
+    private static bool TimerRow(iConsole.Test.Core.Automation.ConsoleSnapshot snapshot, string state) =>
+        snapshot.Lines.Any(line => line.Contains("║" + state, StringComparison.Ordinal) && line.Contains("Tea", StringComparison.Ordinal));
+
+    /// <summary>Empties the focused text box: End, then Backspace over everything typed.</summary>
+    private async Task ClearTextBoxAsync(int length = 40)
+    {
+        await _app.PressAsync("End");
+        for (var i = 0; i < length; i++)
+        {
+            await _app.PressAsync("Backspace");
+        }
+    }
+}

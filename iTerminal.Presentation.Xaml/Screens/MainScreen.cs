@@ -1,0 +1,252 @@
+using iConsole.Commands;
+using iConsole.Drivers;
+using iConsole.Prompts;
+using iConsole.Services;
+using iConsole.Xaml;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Xaml.Commands;
+using iTerminal.Presentation.Xaml.Controls;
+using iTerminal.Presentation.Xaml.Models;
+using iTerminal.Presentation.Xaml.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace iTerminal.Presentation.Xaml.Screens;
+
+/// <summary>
+/// The main screen of iTerminal in markup: the menu bar, two panels, a status line and the key line. The layout and the bindings
+/// are in <c>MainScreen.xaml</c>. This part supplies the view model and the commands; each command is one class, and the menu and
+/// the keys both run the same instance.
+/// </summary>
+public sealed partial class MainScreen : XamlScreen
+{
+    public MainScreen(IConsoleDriver consoleDriver, IThemeService themeService, IServiceProvider services)
+        : base(consoleDriver, themeService, services)
+    {
+        var start = services.GetRequiredService<IStartFolder>().Path;
+        Prompts = services.GetRequiredService<IPromptService>();
+        Services = services;
+        ViewModel = new ShellViewModel(
+            services.GetRequiredService<IDirectoryLister>(),
+            services.GetRequiredService<IFileSystemService>(),
+            start,
+            start,
+            useRecycleBin: services.GetRequiredService<IDeletePolicy>().UseRecycleBin);
+
+        // Created before the markup: the menu items bind to these commands by name.
+        Open = new OpenCommand(this);
+        Up = new GoUpCommand(this);
+        Copy = new CopyCommand(this);
+        Move = new MoveCommand(this);
+        NewFolder = new MakeFolderCommand(this);
+        NewFile = new MakeFileCommand(this);
+        Delete = new DeleteCommand(this);
+        Rename = new RenameCommand(this);
+        Sort = new SortCommand(this);
+        FindFiles = new FindFilesCommand(this);
+        InvertMarks = new InvertMarksCommand(this);
+        MarkPattern = new MarkPatternCommand(this, marking: true);
+        UnmarkPattern = new MarkPatternCommand(this, marking: false);
+        Quit = new QuitCommand();
+        ViewFile = new ViewCommand(this);
+        Edit = new EditCommand(this);
+        Help = new HelpCommand(this);
+        About = new AboutCommand(this);
+        Properties = new PropertiesCommand(this);
+        Tools = new ToolsCommand(this);
+        Palette = new CommandPaletteCommand(this);
+        UserMenu = new UserMenuCommand(this);
+        DiskUsage = new DiskUsageCommand(this);
+        Language = new LanguageCommand(this);
+        Theme = new ThemeCommand(this);
+        Tasks = new TaskManagerCommand(this);
+        CreateLink = new CreateLinkCommand(this);
+        Labels = new LabelsCommand(this);
+        MultiRename = new MultiRenameCommand(this);
+        Synchronize = new SyncCommand(this);
+        Compare = new CompareCommand(this);
+        Compress = new CompressCommand(this);
+        Extract = new ExtractCommand(this);
+        Checksum = new ChecksumCommand(this);
+        DiffFiles = new DiffFilesCommand(this);
+        Duplicates = new DuplicatesCommand(this);
+        Encrypt = new EncryptCommand(this);
+        Wipe = new WipeCommand(this);
+        LabelFilter = new LabelFilterCommand(this);
+        InitializeComponent(services, ViewModel);
+    }
+
+    public ShellViewModel ViewModel { get; }
+
+    /// <summary>The application's services, for the dialogs the screen opens.</summary>
+    public IServiceProvider Services { get; }
+
+    /// <summary>The prompts of the screen: the name of a new folder, the confirmation of a delete.</summary>
+    public IPromptService Prompts { get; }
+
+    public ICommand Open { get; }
+
+    public ICommand Up { get; }
+
+    public ICommand Copy { get; }
+
+    public ICommand Move { get; }
+
+    public ICommand NewFolder { get; }
+
+    public ICommand Delete { get; }
+
+    /// <summary>Shift+F4: a new, empty file.</summary>
+    public ICommand NewFile { get; }
+
+    /// <summary>Shift+F6: renames the active row.</summary>
+    public ICommand Rename { get; }
+
+    /// <summary>Shift+F11: the active panel's order.</summary>
+    public ICommand Sort { get; }
+
+    /// <summary>Alt+F7: finds files by name and content.</summary>
+    public ICommand FindFiles { get; }
+
+    /// <summary>Num*: inverts the marks.</summary>
+    public ICommand InvertMarks { get; }
+
+    /// <summary>Num+: marks the rows matching a pattern.</summary>
+    public ICommand MarkPattern { get; }
+
+    /// <summary>Num-: unmarks the rows matching a pattern.</summary>
+    public ICommand UnmarkPattern { get; }
+
+    public ICommand Quit { get; }
+
+    public ICommand ViewFile { get; }
+
+    public ICommand Edit { get; }
+
+    public ICommand Help { get; }
+
+    public ICommand About { get; }
+
+    public ICommand Properties { get; }
+
+    public ICommand Tools { get; }
+
+    /// <summary>Shift+F1: the command palette.</summary>
+    public ICommand Palette { get; }
+
+    /// <summary>Shift+F10: the user menu.</summary>
+    public ICommand UserMenu { get; }
+
+    /// <summary>Ctrl+Shift+F12: disk usage.</summary>
+    public ICommand DiskUsage { get; }
+
+    /// <summary>Ctrl+Shift+F3: the language of the interface.</summary>
+    public ICommand Language { get; }
+
+    /// <summary>Tools > Theme: the colour scheme.</summary>
+    public ICommand Theme { get; }
+
+    /// <summary>Tools > Tasks: the background tasks.</summary>
+    public ICommand Tasks { get; }
+
+    /// <summary>Ctrl+L: a link to the entry under the cursor.</summary>
+    public ICommand CreateLink { get; }
+
+    /// <summary>File > Labels: a colour and tags.</summary>
+    public ICommand Labels { get; }
+
+    /// <summary>File > Multi-rename.</summary>
+    public ICommand MultiRename { get; }
+
+    /// <summary>File > Synchronize folders.</summary>
+    public ICommand Synchronize { get; }
+
+    /// <summary>Shift+F2: compare folders.</summary>
+    public ICommand Compare { get; }
+
+    /// <summary>Alt+F5: compress.</summary>
+    public ICommand Compress { get; }
+
+    /// <summary>Shift+F5: extract.</summary>
+    public ICommand Extract { get; }
+
+    /// <summary>Shift+F12: checksums.</summary>
+    public ICommand Checksum { get; }
+
+    /// <summary>Command > Compare files.</summary>
+    public ICommand DiffFiles { get; }
+
+    /// <summary>Ctrl+Shift+F6: find duplicate files.</summary>
+    public ICommand Duplicates { get; }
+
+    /// <summary>Ctrl+Shift+E: encrypt or decrypt.</summary>
+    public ICommand Encrypt { get; }
+
+    /// <summary>Ctrl+Shift+F8: secure wipe.</summary>
+    public ICommand Wipe { get; }
+
+    /// <summary>File > Filter by label.</summary>
+    public ICommand LabelFilter { get; }
+
+    /// <summary>Tells the user that an operation failed: the message dialog over the screen, with the reason.</summary>
+    public async Task ShowErrorAsync(string title, string reason)
+    {
+        var theme = Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await ShowDialogAsync(new Dialogs.MessageDialog(theme, Services, title, reason));
+    }
+
+    /// <summary>The side whose panel has the focus.</summary>
+    public PanelSide ActiveSide => RightPanel.IsFocused ? PanelSide.Right : PanelSide.Left;
+
+    /// <summary>The panel of the active side.</summary>
+    public FilePanel ActivePanel => ActiveSide == PanelSide.Right ? RightPanel : LeftPanel;
+
+    public override void OnInitializeCommands()
+    {
+        base.OnInitializeCommands();
+        AddCommand(Open);
+        AddCommand(Up);
+        AddCommand(Copy);
+        AddCommand(Move);
+        AddCommand(NewFolder);
+        AddCommand(NewFile);
+        AddCommand(Delete);
+        AddCommand(Rename);
+        AddCommand(Sort);
+        AddCommand(FindFiles);
+        AddCommand(InvertMarks);
+        AddCommand(MarkPattern);
+        AddCommand(UnmarkPattern);
+        AddCommand(Quit);
+        AddCommand(ViewFile);
+        AddCommand(Edit);
+        AddCommand(Help);
+        AddCommand(About);
+        AddCommand(Properties);
+        AddCommand(Tools);
+        AddCommand(Palette);
+        AddCommand(UserMenu);
+        AddCommand(DiskUsage);
+        AddCommand(Language);
+        AddCommand(Theme);
+        AddCommand(Tasks);
+        AddCommand(CreateLink);
+        AddCommand(Labels);
+        AddCommand(MultiRename);
+        AddCommand(Synchronize);
+        AddCommand(Compare);
+        AddCommand(Compress);
+        AddCommand(Extract);
+        AddCommand(Checksum);
+        AddCommand(DiffFiles);
+        AddCommand(Duplicates);
+        AddCommand(Encrypt);
+        AddCommand(Wipe);
+        AddCommand(LabelFilter);
+    }
+
+    public override async Task OnInitializeAsync()
+    {
+        await base.OnInitializeAsync();
+        LeftPanel.Activate();
+    }
+}

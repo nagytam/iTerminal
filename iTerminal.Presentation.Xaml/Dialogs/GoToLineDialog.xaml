@@ -1,0 +1,8 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.GoToLineDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.GoToLineModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="LineBox" Size="Fixed 1" Label="Line" Text="{Binding Line, Mode=TwoWay}" />
+  <Label Size="Fill 1" x:Name="Spacer" Text="" />
+  <Label Size="Fixed 1" x:Name="FooterLine" Text="{Binding Footer}" />
+</StackPanel>

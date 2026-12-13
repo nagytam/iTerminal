@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    The markup items of an iConsole.Xaml project, the counterpart of WPF's Page items. Import this file (and the .targets beside it) from a
+    project that references iConsole.Xaml.Generator as an analyzer; a NuGet package of the generator imports both by convention.
+
+      EnableDefaultConsolePageItems  true (default): every **/*.xaml of the project is a ConsolePage, as WPF's EnableDefaultPageItems
+                                     makes every .xaml a Page. Set it to false to list the pages by hand.
+  -->
+  <PropertyGroup>
+    <ConsoleXamlGeneratorPropsImported>true</ConsoleXamlGeneratorPropsImported>
+    <EnableDefaultConsolePageItems Condition="'$(EnableDefaultConsolePageItems)' == ''">true</EnableDefaultConsolePageItems>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ConsolePage>
+      <!-- What WPF puts on a Page: Visual Studio reruns the build (and so the generator) when the file is saved. -->
+      <Generator>MSBuild:Compile</Generator>
+      <!-- No SubType "Designer": that would ask Visual Studio for the WPF designer, which cannot show an iConsole page. -->
+      <SubType></SubType>
+    </ConsolePage>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <!-- Lists ConsolePage under Build Action in Visual Studio's Properties window. -->
+    <AvailableItemName Include="ConsolePage" />
+    <!-- The generator reads this metadata to tell a page from a .xaml that only happens to be an additional file. -->
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ConsoleXamlPage" />
+  </ItemGroup>
+</Project>

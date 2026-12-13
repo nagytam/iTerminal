@@ -20,12 +20,20 @@
   <Project Path="iConsole.Test\iConsole.Test.csproj">
     <BuildDependency Project="iConsole\iConsole.csproj" />
   </Project>
+  <Project Path="iConsole.Xaml\iConsole.Xaml.csproj" />
+  <Project Path="iConsole.Xaml.Test\iConsole.Xaml.Test.csproj" />
+  <Project Path="iConsole.Xaml.Generator\iConsole.Xaml.Generator.csproj" />
+  <Project Path="iConsole.Xaml.Generator.Test\iConsole.Xaml.Generator.Test.csproj" />
+  <Project Path="iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
+  <Project Path="iTerminal.Xaml\iTerminal.Xaml.csproj" />
+  <Project Path="iTerminal.Xaml.Test\iTerminal.Xaml.Test.csproj" />
   <Project Path="iConsole\iConsole.csproj" />
   <Project Path="iTerminal.Application.Games\iTerminal.Application.Games.csproj" />
   <Project Path="iTerminal.Application.Games.Test\iTerminal.Application.Games.Test.csproj" />
   <Project Path="iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
   <Project Path="iTerminal.Presentation.Dialogs.Test\iTerminal.Presentation.Dialogs.Test.csproj" />
   <Project Path="iTerminal.Test.Support\iTerminal.Test.Support.csproj" />
+  <Project Path="iTerminal.Presentation.Widgets.Xaml/iTerminal.Presentation.Widgets.Xaml.csproj" />
   <Project Path="iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
   <Project Path="iTerminal.Presentation.Widgets.Test\iTerminal.Presentation.Widgets.Test.csproj">
     <BuildDependency Project="iTerminal.Presentation\iTerminal.Presentation.csproj" />

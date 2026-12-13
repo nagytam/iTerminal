@@ -1,0 +1,487 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using iTerminal.Application.Services;
+using iConsole.Data;
+
+namespace iTerminal.Presentation.Xaml.Models;
+
+/// <summary>
+/// The state of the main screen: the two folders and their rows, the status line, and the file operations between them. The
+/// listings come from the application's <see cref="IDirectoryLister"/> and the changes from its <see cref="IFileSystemService"/>,
+/// so the panels act on the same files the file manager does.
+/// </summary>
+public sealed class ShellViewModel : INotifyPropertyChanged
+{
+    private const int MaxEntries = 10_000;
+    private readonly IDirectoryLister _lister;
+    private readonly IFileSystemService _files;
+    private readonly bool _useRecycleBin;
+    private string _leftFolder;
+    private string _rightFolder;
+    private IReadOnlyList<FileEntry> _leftEntries = [];
+    private IReadOnlyList<FileEntry> _rightEntries = [];
+    private string _status = string.Empty;
+    private PanelOrder _leftOrder = PanelOrder.Default;
+    private PanelOrder _rightOrder = PanelOrder.Default;
+    private PanelFilter? _leftFilter;
+    private PanelFilter? _rightFilter;
+
+    /// <param name="useRecycleBin">Deleted items go to the recycle bin. The end-to-end suite turns it off, so no test touches the user's bin.</param>
+    public ShellViewModel(IDirectoryLister lister, IFileSystemService files, string leftFolder, string rightFolder, bool useRecycleBin = true)
+    {
+        _lister = lister;
+        _files = files;
+        _useRecycleBin = useRecycleBin;
+        _leftFolder = Path.GetFullPath(leftFolder);
+        _rightFolder = Path.GetFullPath(rightFolder);
+        _leftEntries = Read(_leftFolder);
+        _rightEntries = Read(_rightFolder);
+        UpdateStatus();
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string LeftTitle => _leftFolder + (_leftFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
+
+    public string RightTitle => _rightFolder + (_rightFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
+
+    public IReadOnlyList<FileEntry> LeftEntries => _leftEntries;
+
+    public IReadOnlyList<FileEntry> RightEntries => _rightEntries;
+
+    public string Status
+    {
+        get => _status;
+        internal set => Set(ref _status, value);
+    }
+
+    /// <summary>The function keys of the screen. Read once: the key line does not change while the screen is open.</summary>
+    public string Footer => "F5 Copy  F6 Move  F7 MkDir  F8 Delete  Tab Switch  Enter Open  Bksp Up  F10 Quit";
+
+    /// <summary>The folder a panel shows.</summary>
+    public string FolderOf(PanelSide side) => side == PanelSide.Left ? _leftFolder : _rightFolder;
+
+    /// <summary>The folder a panel's operations go to: the other panel's folder.</summary>
+    public string TargetOf(PanelSide side) => FolderOf(side == PanelSide.Left ? PanelSide.Right : PanelSide.Left);
+
+    /// <summary>Opens the row: a folder is entered, ".." goes up, a file is left alone.</summary>
+    public void Open(PanelSide side, FileEntry entry)
+    {
+        if (entry.Name == "..")
+        {
+            GoUp(side);
+        }
+        else if (entry.IsFolder)
+        {
+            Navigate(side, Path.Combine(FolderOf(side), entry.Name));
+        }
+    }
+
+    /// <summary>Shows the parent of the panel's folder. A root folder has none.</summary>
+    public void GoUp(PanelSide side)
+    {
+        var parent = Directory.GetParent(FolderOf(side));
+        if (parent is not null)
+        {
+            Navigate(side, parent.FullName);
+        }
+    }
+
+    /// <summary>The order a panel's rows are in.</summary>
+    public PanelOrder OrderOf(PanelSide side) => side == PanelSide.Left ? _leftOrder : _rightOrder;
+
+    /// <summary>Orders a panel's rows again, by the order chosen in the Sort dialog.</summary>
+    public void SetOrder(PanelSide side, PanelOrder order)
+    {
+        if (side == PanelSide.Left)
+        {
+            _leftOrder = order;
+            _leftEntries = order.Apply(_leftEntries);
+            OnPropertyChanged(nameof(LeftEntries));
+        }
+        else
+        {
+            _rightOrder = order;
+            _rightEntries = order.Apply(_rightEntries);
+            OnPropertyChanged(nameof(RightEntries));
+        }
+        UpdateStatus($"Sorted by {PanelOrder.NameOf(order.Key).ToLowerInvariant()}{(order.Descending ? ", descending" : string.Empty)}.");
+    }
+
+    /// <summary>Whether a delete can go to the recycle bin here; the end-to-end suite's policy says no.</summary>
+    public bool CanRecycle => _useRecycleBin;
+
+    /// <summary>Copies the row to the other panel's folder. The name is kept; an existing item is not overwritten.</summary>
+    public Task CopyAsync(PanelSide side, FileEntry entry) => CopyAsync(side, [entry], TargetOf(side), overwrite: false);
+
+    /// <summary>Copies the row into <paramref name="targetFolder"/>, keeping its name; an existing item is replaced only when asked.</summary>
+    public Task CopyAsync(PanelSide side, FileEntry entry, string targetFolder, bool overwrite) => CopyAsync(side, [entry], targetFolder, overwrite);
+
+    /// <summary>Copies the rows into <paramref name="targetFolder"/>; one that exists there is skipped unless overwriting.</summary>
+    public Task CopyAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite) =>
+        TransferAsync(side, entries, targetFolder, overwrite, "Copied", (source, target) => _files.CopyAsync(source, target, overwrite));
+
+    /// <summary>Moves the row to the other panel's folder. Like copy, an existing item is not overwritten.</summary>
+    public Task MoveAsync(PanelSide side, FileEntry entry) => MoveAsync(side, [entry], TargetOf(side), overwrite: false);
+
+    /// <summary>Moves the row into <paramref name="targetFolder"/>, keeping its name; an existing item is replaced only when asked.</summary>
+    public Task MoveAsync(PanelSide side, FileEntry entry, string targetFolder, bool overwrite) => MoveAsync(side, [entry], targetFolder, overwrite);
+
+    /// <summary>Moves the rows into <paramref name="targetFolder"/>; one that exists there is skipped unless overwriting.</summary>
+    public Task MoveAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite) =>
+        TransferAsync(side, entries, targetFolder, overwrite, "Moved", (source, target) => _files.MoveAsync(source, target, overwrite));
+
+    private async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, string done, Func<string, string, Task> transfer)
+    {
+        var rows = entries.Where(IsOperable).ToList();
+        var moved = new List<FileEntry>();
+        foreach (var entry in rows)
+        {
+            if (TargetFor(entry, targetFolder, overwrite) is { } target)
+            {
+                await transfer(Path.Combine(FolderOf(side), entry.Name), target);
+                moved.Add(entry);
+            }
+        }
+        if (moved.Count > 0)
+        {
+            Reload($"{done} {Describe(moved)}." + (moved.Count < rows.Count ? $" {rows.Count - moved.Count} already there, skipped." : string.Empty));
+        }
+    }
+
+    /// <summary>One row by its name, several by their number.</summary>
+    public static string Describe(IReadOnlyList<FileEntry> entries) => entries.Count == 1 ? entries[0].Name : $"{entries.Count} items";
+
+    /// <summary>Creates a folder in the panel's folder.</summary>
+    public async Task MakeFolderAsync(PanelSide side, string name)
+    {
+        var path = Path.Combine(FolderOf(side), name);
+        if (Exists(path))
+        {
+            Status = $"{name} already exists.";
+            return;
+        }
+        await _files.CreateFolderAsync(path);
+        Reload($"Created {name}.");
+    }
+
+    /// <summary>Creates an empty file in the panel's folder, and puts the cursor on it.</summary>
+    public async Task MakeFileAsync(PanelSide side, string name)
+    {
+        var path = Path.Combine(FolderOf(side), name);
+        if (Exists(path))
+        {
+            Status = $"{name} already exists.";
+            return;
+        }
+        await _files.WriteFileAsync(path, new MemoryStream());
+        Reload($"Created {name}.");
+    }
+
+    /// <summary>Deletes the row: a folder with everything in it. The recycle bin takes it when the view model has one.</summary>
+    public Task DeleteAsync(PanelSide side, FileEntry entry) => DeleteAsync(side, [entry], _useRecycleBin);
+
+    /// <summary>Deletes the row, to the recycle bin when asked and the policy has one, or for good.</summary>
+    public Task DeleteAsync(PanelSide side, FileEntry entry, bool moveToRecycleBin) => DeleteAsync(side, [entry], moveToRecycleBin);
+
+    /// <summary>Deletes the rows, to the recycle bin when asked and the policy has one, or for good.</summary>
+    public async Task DeleteAsync(PanelSide side, IReadOnlyList<FileEntry> entries, bool moveToRecycleBin)
+    {
+        var rows = entries.Where(IsOperable).ToList();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var recycle = moveToRecycleBin && _useRecycleBin;
+        foreach (var entry in rows)
+        {
+            var path = Path.Combine(FolderOf(side), entry.Name);
+            if (entry.IsFolder)
+            {
+                await _files.DeleteFolderAsync(path, recursive: true, moveToRecycleBin: recycle, CancellationToken.None);
+            }
+            else
+            {
+                await _files.DeleteFileAsync(path, recycle, CancellationToken.None);
+            }
+        }
+        Reload($"Deleted {Describe(rows)}.");
+    }
+
+    /// <summary>Renames the row in its folder; an existing item is replaced only when asked.</summary>
+    public async Task RenameAsync(PanelSide side, FileEntry entry, string newName, bool overwrite)
+    {
+        if (!IsOperable(entry))
+        {
+            return;
+        }
+        var folder = FolderOf(side);
+        await _files.MoveAsync(Path.Combine(folder, entry.Name), Path.Combine(folder, newName), overwrite);
+        Reload($"Renamed {entry.Name} to {newName}.");
+    }
+
+    /// <summary>Where the row lands in <paramref name="targetFolder"/>; null, with the reason in the status line, when it may not go there.</summary>
+    private string? TargetFor(FileEntry entry, string targetFolder, bool overwrite)
+    {
+        var target = Path.Combine(targetFolder, entry.Name);
+        if (Exists(target) && !overwrite)
+        {
+            Status = $"{entry.Name} already exists in the other panel.";
+            return null;
+        }
+        return target;
+    }
+
+    /// <summary>The row is a file or folder of the panel, not the ".." row.</summary>
+    public static bool IsOperable(FileEntry entry) => entry.Name != "..";
+
+    private bool Exists(string path) => Directory.Exists(path) || File.Exists(path);
+
+    /// <summary>Shows <paramref name="folder"/> in the panel; a folder that is gone leaves the panel as it is.</summary>
+    public void NavigateTo(PanelSide side, string folder)
+    {
+        if (Directory.Exists(folder))
+        {
+            Navigate(side, Path.GetFullPath(folder));
+        }
+    }
+
+    private void Navigate(PanelSide side, string folder)
+    {
+        if (side == PanelSide.Left)
+        {
+            _leftFolder = folder;
+            _leftEntries = Read(folder, _leftOrder, _leftFilter);
+            OnPropertyChanged(nameof(LeftTitle));
+            OnPropertyChanged(nameof(LeftEntries));
+        }
+        else
+        {
+            _rightFolder = folder;
+            _rightEntries = Read(folder, _rightOrder, _rightFilter);
+            OnPropertyChanged(nameof(RightTitle));
+            OnPropertyChanged(nameof(RightEntries));
+        }
+        UpdateStatus();
+    }
+
+    /// <summary>Reads both folders again, after a change either of them may show, and says what happened.</summary>
+    /// <summary>Makes a link at <paramref name="linkPath"/> to <paramref name="targetPath"/>, and lists both panels again.</summary>
+    public async Task CreateLinkAsync(iTerminal.Application.Services.Links.ILinkService links, string linkPath, string targetPath, bool hard, bool relative)
+    {
+        try
+        {
+            await links.CreateAsync(hard ? iTerminal.Application.Services.Links.LinkKind.Hard : iTerminal.Application.Services.Links.LinkKind.Symbolic,
+                linkPath, targetPath, relative);
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
+        {
+            // Reported the way a failed copy is.
+            throw new IOException(exception.Message, exception);
+        }
+        Reload($"Linked {Path.GetFileName(linkPath)} to {targetPath}.");
+    }
+
+    /// <summary>Gives the rows a colour and tags, and says so in the status line.</summary>
+    public async Task LabelAsync(iTerminal.Application.Services.Labels.IFileLabelService labels, PanelSide side, IReadOnlyList<FileEntry> rows,
+        Func<iTerminal.Application.Services.Labels.FileLabel, iTerminal.Application.Services.Labels.FileLabel> change)
+    {
+        await labels.UpdateAsync([.. rows.Select(row => Path.Combine(FolderOf(side), row.Name))], change);
+        Status = $"Labelled {Describe(rows)}.";
+    }
+
+    /// <summary>The names in the panel's folder, for the multi-rename planner: every entry but the parent row.</summary>
+    public IReadOnlyList<string> NamesIn(PanelSide side) => [.. EntriesOf(side).Where(row => row.Name != "..").Select(row => row.Name)];
+
+    /// <summary>Carries out the renames the multi-rename planner passed, in batch order; a failure stops the batch and is reported.</summary>
+    public async Task MultiRenameAsync(PanelSide side, IReadOnlyList<iTerminal.Application.Rename.RenameRow> renames)
+    {
+        var folder = FolderOf(side);
+        var done = 0;
+        try
+        {
+            foreach (var row in renames)
+            {
+                await _files.MoveAsync(Path.Combine(folder, row.OldName), Path.Combine(folder, row.NewName), false);
+                done++;
+            }
+        }
+        finally
+        {
+            Reload($"Renamed {done} of {renames.Count}.");
+        }
+    }
+
+    private IReadOnlyList<FileEntry> EntriesOf(PanelSide side) => side == PanelSide.Left ? _leftEntries : _rightEntries;
+
+    /// <summary>Both panels listed again, after something outside the panels (a user menu entry, a shell) may have changed them.</summary>
+    public void Relist(string message) => Reload(message);
+
+    /// <summary>The file system the panels list, for the folder comparison.</summary>
+    public iConsole.Interfaces.IFileSystem Files => _files;
+
+    /// <summary>Carries out a synchronisation plan between the two panels' folders, and lists both again.</summary>
+    public async Task SynchronizeAsync(iTerminal.Presentation.Services.Compare.SyncPlan plan)
+    {
+        var task = new iTerminal.Presentation.Tasks.FolderSyncTask(plan, _leftFolder, _files, _rightFolder, _files);
+        try
+        {
+            await task.RunAsync();
+        }
+        finally
+        {
+            Reload(task.Error is { Length: > 0 } error ? $"Synchronising failed: {error}" : $"Synchronised: {plan.Summary()}");
+        }
+    }
+
+    /// <summary>Packs the rows into the archive, folders with everything in them, and lists both panels again.</summary>
+    public async Task CompressAsync(iTerminal.Application.Services.Archives.IArchiveCompressionService service, PanelSide side, IReadOnlyList<FileEntry> rows,
+        string archivePath, iTerminal.Application.Services.Archives.CompressionOptions options)
+    {
+        var folder = FolderOf(side);
+        var items = new List<iTerminal.Application.Services.Archives.ArchiveItem>();
+        foreach (var row in rows)
+        {
+            Collect(Path.Combine(folder, row.Name), row.Name, items, archivePath);
+        }
+        var result = await service.CompressAsync(archivePath, items, options, null, CancellationToken.None);
+        Reload($"Packed {result.Added} into {Path.GetFileName(archivePath)}." + (result.Skipped > 0 ? $" {result.Skipped} already there, kept." : string.Empty));
+    }
+
+    /// <summary>Unpacks each archive into its folder, and lists both panels again.</summary>
+    public async Task ExtractAsync(iTerminal.Application.Services.Archives.IArchiveExtractionService service, IReadOnlyList<(string Archive, string Folder)> plan, bool overwrite)
+    {
+        int extracted = 0, skipped = 0;
+        foreach (var (archive, folder) in plan)
+        {
+            Directory.CreateDirectory(folder);
+            var result = await service.ExtractAsync(archive, folder, new iTerminal.Application.Services.Archives.ExtractionOptions(Overwrite: overwrite), null, CancellationToken.None);
+            extracted += result.Extracted;
+            skipped += result.Skipped;
+        }
+        Reload($"Unpacked {extracted} files." + (skipped > 0 ? $" {skipped} already there, kept." : string.Empty));
+    }
+
+    /// <summary>A file or folder, and everything in a folder, as archive entries; the archive itself is left out, and links are not followed.</summary>
+    private static void Collect(string path, string entryName, List<iTerminal.Application.Services.Archives.ArchiveItem> items, string archivePath)
+    {
+        if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(archivePath), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
+            return;
+        }
+        if (Directory.Exists(path))
+        {
+            var folder = new DirectoryInfo(path);
+            items.Add(new(entryName + "/", true, 0, folder.LastWriteTime, path));
+            if (folder.LinkTarget is not null)
+            {
+                return;
+            }
+            foreach (var child in folder.EnumerateFileSystemInfos())
+            {
+                Collect(child.FullName, entryName + "/" + child.Name, items, archivePath);
+            }
+            return;
+        }
+        var file = new FileInfo(path);
+        items.Add(new(entryName, false, file.Length, file.LastWriteTime, path));
+    }
+
+    /// <summary>Deletes files by path, to the recycle bin when the policy has one, and lists both panels again: the paths that went.</summary>
+    public async Task<IReadOnlySet<string>> DeleteFilesAsync(IReadOnlyList<string> paths)
+    {
+        var gone = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var path in paths)
+        {
+            try
+            {
+                if (await _files.DeleteFileAsync(path, _useRecycleBin, CancellationToken.None))
+                {
+                    gone.Add(path);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Left in the list: it is still there.
+            }
+        }
+        Reload($"Deleted {gone.Count} of {paths.Count} files.");
+        return gone;
+    }
+
+    private void Reload(string message)
+    {
+        _leftEntries = Read(_leftFolder, _leftOrder, _leftFilter);
+        _rightEntries = Read(_rightFolder, _rightOrder, _rightFilter);
+        OnPropertyChanged(nameof(LeftEntries));
+        OnPropertyChanged(nameof(RightEntries));
+        UpdateStatus(message);
+    }
+
+    /// <summary>The rows of a folder: a ".." first when there is a parent, then folders, then files, each in the panel's order.</summary>
+    private IReadOnlyList<FileEntry> Read(string folder, PanelOrder order, PanelFilter? filter)
+    {
+        var rows = Read(folder);
+        if (filter is not null)
+        {
+            // Folders and the parent row stay, so a filtered panel can still be walked.
+            rows = [.. rows.Where(row => row.IsFolder || filter.Keep(Path.Combine(folder, row.Name)))];
+        }
+        return order.Key == SortKey.Name && !order.Descending ? rows : order.Apply(rows);
+    }
+
+    /// <summary>The panel's filter, if any.</summary>
+    public PanelFilter? FilterOf(PanelSide side) => side == PanelSide.Left ? _leftFilter : _rightFilter;
+
+    /// <summary>Shows in the panel only the files <paramref name="filter"/> keeps (null shows all again); the title names the filter.</summary>
+    public void SetFilter(PanelSide side, PanelFilter? filter)
+    {
+        if (side == PanelSide.Left)
+        {
+            _leftFilter = filter;
+        }
+        else
+        {
+            _rightFilter = filter;
+        }
+        Navigate(side, FolderOf(side));
+        UpdateStatus(filter is null ? "Filter cleared." : $"Showing {filter.Description}.");
+    }
+
+    /// <summary>The rows of a folder: a ".." first when there is a parent, then folders, then files, each by name.</summary>
+    private IReadOnlyList<FileEntry> Read(string folder)
+    {
+        var rows = new List<FileEntry>();
+        if (Directory.GetParent(folder) is not null)
+        {
+            rows.Add(new FileEntry("..", IsFolder: true));
+        }
+        rows.AddRange(_lister.List(folder, MaxEntries)
+            .OrderBy(child => child.IsFolder ? 0 : 1)
+            .ThenBy(child => child.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(child => new FileEntry(child.Name, child.IsFolder, child.Size, child.Modified)));
+        return rows;
+    }
+
+    private void UpdateStatus(string? message = null)
+    {
+        Status = (message is null ? string.Empty : message + "   ")
+            + $"Left: {_leftEntries.Count} rows   Right: {_rightEntries.Count} rows";
+    }
+
+    private void Set(ref string field, string value, [CallerMemberName] string? name = null)
+    {
+        if (field == value)
+        {
+            return;
+        }
+        field = value;
+        OnPropertyChanged(name);
+    }
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
+/// <summary>A panel's filter: which files it keeps, by full path, and what the title says about it.</summary>
+public sealed record PanelFilter(Func<string, bool> Keep, string Description);

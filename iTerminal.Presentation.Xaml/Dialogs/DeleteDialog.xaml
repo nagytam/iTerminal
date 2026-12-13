@@ -1,0 +1,10 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.DeleteDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.DeleteModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="PathLine" Size="Fixed 1" Text="{Binding Path, Mode=OneTime}" />
+  <CheckBox x:Name="RecycleBox" Size="Fixed 1" Label="{Binding RecycleLabel, Mode=OneTime}" IsEnabled="{Binding CanRecycle, Mode=OneTime}" IsChecked="{Binding MoveToRecycleBin}" />
+  <CheckBox x:Name="RecursiveBox" Size="Fixed 1" Label="Recursively delete folder" IsEnabled="{Binding IsFolder, Mode=OneTime}" IsChecked="{Binding Recursive}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.DeleteModel.Footer}" />
+</StackPanel>

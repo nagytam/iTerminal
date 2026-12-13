@@ -1,0 +1,67 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="clr-namespace:iConsole.Controls ../Schemas/iconsole-controls.xsd clr-namespace:iTerminal.Presentation.Xaml.Controls ../Schemas/iterminal-presentation-xaml-controls.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
+            xmlns:p="clr-namespace:iConsole.Controls"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Screens.MainScreen"
+            DataType="iTerminal.Presentation.Xaml.Models.ShellViewModel"
+            Orientation="Vertical" Gap="0">
+  <p:MenuBar x:Name="Menu" Size="Fixed 1">
+    <p:MenuItem Title="File">
+      <p:MenuItem Title="New folder" Command="{Command NewFolder}" />
+      <p:MenuItem Title="New file" Command="{Command NewFile}" />
+      <p:MenuItem Title="View" Command="{Command ViewFile}" />
+      <p:MenuItem Title="Edit" Command="{Command Edit}" />
+      <p:MenuItem Title="Copy" Command="{Command Copy}" />
+      <p:MenuItem Title="Move" Command="{Command Move}" />
+      <p:MenuItem Title="Delete" Command="{Command Delete}" />
+      <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
+      <p:MenuItem Title="Create link" Command="{Command CreateLink}" />
+      <p:MenuItem Title="Properties" Command="{Command Properties}" />
+      <p:MenuItem Title="Quit" Command="{Command Quit}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Command">
+      <p:MenuItem Title="Find files" Command="{Command FindFiles}" />
+      <p:MenuItem Title="Sort by" Command="{Command Sort}" />
+      <p:MenuItem Title="Multi-rename" Command="{Command MultiRename}" />
+      <p:MenuItem Title="Compress" Command="{Command Compress}" />
+      <p:MenuItem Title="Extract" Command="{Command Extract}" />
+      <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
+      <p:MenuItem Title="Encrypt / decrypt" Command="{Command Encrypt}" />
+      <p:MenuItem Title="Compare files" Command="{Command DiffFiles}" />
+      <p:MenuItem Title="Compare folders" Command="{Command Compare}" />
+      <p:MenuItem Title="Synchronize folders" Command="{Command Synchronize}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Mark">
+      <p:MenuItem Title="Mark by pattern" Command="{Command MarkPattern}" />
+      <p:MenuItem Title="Unmark by pattern" Command="{Command UnmarkPattern}" />
+      <p:MenuItem Title="Invert marks" Command="{Command InvertMarks}" />
+      <p:MenuItem Title="Labels" Command="{Command Labels}" />
+      <p:MenuItem Title="Filter by label" Command="{Command LabelFilter}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Tools">
+      <p:MenuItem Title="Widgets" Command="{Command Tools}" />
+      <p:MenuItem Title="Language" Command="{Command Language}" />
+      <p:MenuItem Title="Theme" Command="{Command Theme}" />
+      <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
+      <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
+      <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
+      <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Help">
+      <p:MenuItem Title="Keys" Command="{Command Help}" />
+      <p:MenuItem Title="Commands" Command="{Command Palette}" />
+      <p:MenuItem Title="About" Command="{Command About}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Go">
+      <p:MenuItem Title="Open" Command="{Command Open}" />
+      <p:MenuItem Title="Up" Command="{Command Up}" />
+    </p:MenuItem>
+  </p:MenuBar>
+  <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">
+    <panels:FilePanel x:Name="LeftPanel" Size="Fill 1" Title="{Binding LeftTitle}" Entries="{Binding LeftEntries}" />
+    <panels:FilePanel x:Name="RightPanel" Size="Fill 1" Title="{Binding RightTitle}" Entries="{Binding RightEntries}" />
+  </StackPanel>
+  <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
+  <Label Size="Fixed 1" x:Name="Footer" Text="{Binding Footer, Mode=OneTime}" />
+</StackPanel>

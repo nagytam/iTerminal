@@ -1,0 +1,10 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.EncryptionDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.EncryptionModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Passphrase" />
+  <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Again" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
+  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Footer}" />
+</StackPanel>

@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="clr-namespace:iConsole.Xaml ../Schemas/iconsole-xaml.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Controls.FilePanel"
+            DataType="iTerminal.Presentation.Xaml.Models.PanelModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsListBox x:Name="List" x:TypeArguments="iTerminal.Presentation.Xaml.Models.FileEntry" Size="Fill 1"
+                   EmptyText="Empty folder"
+                   ItemsSource="{Binding Entries}" CurrentItem="{Binding Current}" />
+  <Label x:Name="InfoLine" Size="Fixed 1" Text="{Binding Info}" />
+</StackPanel>

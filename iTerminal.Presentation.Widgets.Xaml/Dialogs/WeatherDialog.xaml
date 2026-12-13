@@ -1,0 +1,26 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.WeatherDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.WeatherModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeaderLine" Size="Fixed 1" Text="{Binding Header}" />
+  <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="2">
+    <StackPanel x:Name="LeftPane" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="LeftHeadingLine" Size="Fixed 1" Text="{Binding LeftHeading}" />
+      <ix:ItemsListBox x:Name="PlaceList" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.PlaceRow" Size="Fill 1"
+                       EmptyText="No saved places — press a to find one." IsVisible="{Binding IsBrowsing}"
+                       ItemsSource="{Binding Places}" CurrentItem="{Binding CurrentPlace}" />
+      <ix:ItemsListBox x:Name="HitList" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.HitRow" Size="Fill 1"
+                       EmptyText="Nothing found." IsVisible="{Binding IsSearching}"
+                       ItemsSource="{Binding Hits}" CurrentItem="{Binding CurrentHit}" />
+      <!-- Disabled as well as hidden while the places are up: a text box takes typed letters even without the focus. -->
+      <TextBox x:Name="QueryBox" Size="Fixed 1" Label="Find" IsVisible="{Binding IsSearching}" IsEnabled="{Binding IsSearching}" Text="{Binding Query}" />
+    </StackPanel>
+    <StackPanel x:Name="RightPane" Size="Fill 2" Orientation="Vertical" Gap="0">
+      <Label x:Name="ViewHeadingLine" Size="Fixed 1" Text="{Binding ViewHeading}" />
+      <TextBlock x:Name="ForecastText" Size="Fill 1" Text="{Binding Forecast}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{Binding Hints}" />
+</StackPanel>

@@ -1,0 +1,109 @@
+using System.Threading;
+using iConsole.Commands;
+using iConsole.Prompts;
+using iConsole.Services;
+using iConsole.Xaml;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Xaml.Commands;
+using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace iTerminal.Presentation.Xaml.Dialogs;
+
+/// <summary>The F4 editor: a file's text in an editable text view, saved with Ctrl+S. Its layout is in <c>EditorDialog.xaml</c>.</summary>
+public sealed partial class EditorDialog : XamlDialog
+{
+    private readonly IPromptService _prompts;
+    private bool _discardConfirmed;
+    private int _asking;
+
+    public EditorDialog(IThemeService themeService, IServiceProvider services, string path)
+        : base("Edit", themeService)
+    {
+        _prompts = services.GetRequiredService<IPromptService>();
+        ViewModel = new EditorModel(services.GetRequiredService<IFileSystemService>(), path);
+        Save = new SaveTextCommand(this);
+        GoToLine = new GoToLineCommand(this);
+        Services = services;
+        InitializeComponent(services, ViewModel);
+        Search = new OpenSearchCommand(this, services, Text);
+        FindNext = new iConsole.Commands.FindNextCommand(Text.SearchModel, Text.ScrollableModel);
+        FindPrevious = new iConsole.Commands.FindPreviousCommand(Text.SearchModel, Text.ScrollableModel);
+    }
+
+    /// <summary>F7: asks for a text to find.</summary>
+    public iConsole.Commands.ICommand Search { get; }
+
+    /// <summary>F3: the next hit of the last search.</summary>
+    public iConsole.Commands.ICommand FindNext { get; }
+
+    /// <summary>Ctrl+F3: the previous hit of the last search.</summary>
+    public iConsole.Commands.ICommand FindPrevious { get; }
+
+    public EditorModel ViewModel { get; }
+
+    /// <summary>Ctrl+S: writes the text back to the file.</summary>
+    public ICommand Save { get; }
+
+    /// <summary>Ctrl+G: asks for a line number.</summary>
+    public ICommand GoToLine { get; }
+
+    /// <summary>The application's services, for the dialogs the editor opens.</summary>
+    public IServiceProvider Services { get; }
+
+    /// <summary>The lines of the text as they are now, for the save.</summary>
+    public IReadOnlyList<string> CurrentLines() => Text.TextModel.Lines.AsArray();
+
+    public override void OnInitializeCommands()
+    {
+        base.OnInitializeCommands();
+        AddCommand(Save);
+        AddCommand(GoToLine);
+        AddCommand(Search);
+        AddCommand(FindNext);
+        AddCommand(FindPrevious);
+    }
+
+    /// <summary>
+    /// Esc and the close command come here. Unsaved text is kept until the user answers the question; only a yes closes the editor.
+    /// </summary>
+    public override void Close()
+    {
+        if (_discardConfirmed || !Text.IsDirty)
+        {
+            base.Close();
+            return;
+        }
+        if (Interlocked.Exchange(ref _asking, 1) == 0)
+        {
+            _ = AskThenCloseAsync();
+        }
+    }
+
+    private async Task AskThenCloseAsync()
+    {
+        try
+        {
+            var discard = await _prompts.ConfirmAsync(new ConfirmationPrompt("Discard unsaved changes?"));
+            if (discard == true)
+            {
+                _discardConfirmed = true;
+                base.Close();
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _asking, 0);
+        }
+    }
+
+    public override async Task OnInitializeAsync()
+    {
+        await base.OnInitializeAsync();
+        var lines = await ViewModel.LoadAsync();
+        var list = new iConsole.Data.ConcurrentList<string>();
+        list.ReplaceAll(lines);
+        Text.TextModel.Lines = list;
+        Text.TextModel.TriggerPropertyChanged();
+    }
+}

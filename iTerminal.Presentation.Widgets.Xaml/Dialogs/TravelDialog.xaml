@@ -1,0 +1,27 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.TravelDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.TravelModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="QueryBox" Size="Fixed 1" Label="Search" Placeholder="a place or a stop name, then Enter" Text="{Binding Query}" />
+  <Label x:Name="SourcesHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.TravelModel.SourcesHeading}" />
+  <ix:ItemsListBox x:Name="SourceList" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.FeedRow" Size="Fixed 3"
+                   EmptyText="No timetable is configured. Add one in the Travel.Feeds setting."
+                   ItemsSource="{Binding Feeds}" />
+  <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <StackPanel x:Name="LeftPane" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="StopsHeadingLine" Size="Fixed 1" Text="{Binding StopsHeading}" />
+      <ix:ItemsListBox x:Name="StopList" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.StopRow" Size="Fill 1"
+                       EmptyText="F5 near home, F6 a place, F7 a stop."
+                       ItemsSource="{Binding Stops}" CurrentItem="{Binding CurrentStop}" ItemCommand="{Command ShowDepartures}" />
+    </StackPanel>
+    <StackPanel x:Name="RightPane" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="DeparturesHeadingLine" Size="Fixed 1" Text="{Binding DeparturesHeading}" />
+      <ix:ItemsListBox x:Name="DepartureList" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.DepartureRow" Size="Fill 1"
+                       EmptyText="Press Enter on a stop to see its departures."
+                       ItemsSource="{Binding Departures}" CurrentItem="{Binding CurrentDeparture}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.TravelModel.Hints}" />
+</StackPanel>

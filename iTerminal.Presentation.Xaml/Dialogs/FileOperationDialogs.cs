@@ -1,0 +1,488 @@
+using iConsole.Data;
+using iConsole.Services;
+using iTerminal.Presentation.Xaml.Models;
+
+namespace iTerminal.Presentation.Xaml.Dialogs;
+
+/// <summary>
+/// F5 and F6: where the row goes (the other panel's folder, or one typed over it) and whether an item there may be replaced. Enter hands
+/// the choice to <c>accept</c>, which runs the copy or move off the key handler. Its layout is in <c>TransferDialog.xaml</c>.
+/// </summary>
+public sealed partial class TransferDialog : FormXamlDialog
+{
+    private readonly string _sourceFolder;
+    private readonly Action<string, bool> _accept;
+
+    public TransferDialog(IThemeService themeService, IServiceProvider services, TransferModel model, string sourceFolder, Action<string, bool> accept)
+        : base(model.Verb, themeService)
+    {
+        ViewModel = model;
+        _sourceFolder = sourceFolder;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public TransferModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate(_sourceFolder) is not { } folder)
+        {
+            return false;
+        }
+        _accept(folder, ViewModel.Overwrite);
+        return true;
+    }
+}
+
+/// <summary>F7: the name of a new folder in the active panel. Its layout is in <c>NewFolderDialog.xaml</c>.</summary>
+public sealed partial class NewFolderDialog : FormXamlDialog
+{
+    private readonly Action<string> _accept;
+
+    public NewFolderDialog(IThemeService themeService, IServiceProvider services, NewFolderModel model, Action<string> accept)
+        : base("Create folder", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public NewFolderModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } name)
+        {
+            return false;
+        }
+        _accept(name);
+        return true;
+    }
+}
+
+/// <summary>
+/// F8: what is deleted, to the recycle bin where there is one, and for a folder everything in it. Nothing is deleted until Enter; Esc
+/// keeps it. Its layout is in <c>DeleteDialog.xaml</c>.
+/// </summary>
+public sealed partial class DeleteDialog : FormXamlDialog
+{
+    private readonly Action<bool> _accept;
+
+    public DeleteDialog(IThemeService themeService, IServiceProvider services, DeleteModel model, Action<bool> accept)
+        : base(model.Heading, themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public DeleteModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (!ViewModel.Validate())
+        {
+            return false;
+        }
+        _accept(ViewModel.MoveToRecycleBin);
+        return true;
+    }
+}
+
+/// <summary>Shift+F6: a new name for the active row, in its folder. Its layout is in <c>RenameDialog.xaml</c>.</summary>
+public sealed partial class RenameDialog : FormXamlDialog
+{
+    private readonly Action<string, bool> _accept;
+
+    public RenameDialog(IThemeService themeService, IServiceProvider services, RenameModel model, Action<string, bool> accept)
+        : base("Rename", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public RenameModel ViewModel { get; }
+
+    /// <summary>The name, without its extension, is selected once the dialog is up, so typing replaces it.</summary>
+    public override async Task ShowAsync()
+    {
+        await base.ShowAsync();
+        var (start, length) = ViewModel.InitialSelection;
+        NameBox.Select(start, length);
+    }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } name)
+        {
+            return false;
+        }
+        _accept(name, ViewModel.Overwrite);
+        return true;
+    }
+}
+
+/// <summary>
+/// Num+ and Num-: marks or unmarks the active panel's rows whose name matches a pattern. A pattern that takes no row keeps the dialog
+/// open and says so, rather than closing as though it had worked. Its layout is in <c>MarkPatternDialog.xaml</c>.
+/// </summary>
+public sealed partial class MarkPatternDialog : FormXamlDialog
+{
+    private readonly Func<MarkPatternModel, int> _apply;
+
+    public MarkPatternDialog(IThemeService themeService, IServiceProvider services, MarkPatternModel model, Func<MarkPatternModel, int> apply)
+        : base(model.Marking ? "Mark" : "Unmark", themeService)
+    {
+        ViewModel = model;
+        _apply = apply;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public MarkPatternModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (string.IsNullOrWhiteSpace(ViewModel.Pattern))
+        {
+            ViewModel.Error = "Type a pattern, such as *.jpg;*.png.";
+            return false;
+        }
+        if (_apply(ViewModel) == 0)
+        {
+            ViewModel.Error = ViewModel.Marking ? $"No row matches {ViewModel.Pattern.Trim()}." : $"No marked row matches {ViewModel.Pattern.Trim()}.";
+            return false;
+        }
+        return true;
+    }
+}
+
+/// <summary>Ctrl+L: where a link to the entry under the cursor goes, and what kind it is. Its layout is in <c>CreateLinkDialog.xaml</c>.</summary>
+public sealed partial class CreateLinkDialog : FormXamlDialog
+{
+    private readonly Action<string, bool, bool> _accept;
+
+    public CreateLinkDialog(IThemeService themeService, IServiceProvider services, CreateLinkModel model, Action<string, bool, bool> accept)
+        : base("Create link", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public CreateLinkModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => LinkBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } link)
+        {
+            return false;
+        }
+        _accept(link, ViewModel.IsHardLink, ViewModel.IsRelative);
+        return true;
+    }
+}
+
+/// <summary>Shift+F4: the name of a new, empty file in the active panel. Its layout is in <c>NewFileDialog.xaml</c>.</summary>
+public sealed partial class NewFileDialog : FormXamlDialog
+{
+    private readonly Action<string> _accept;
+
+    public NewFileDialog(IThemeService themeService, IServiceProvider services, NewFolderModel model, Action<string> accept)
+        : base("Create file", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public NewFolderModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } name)
+        {
+            return false;
+        }
+        _accept(name);
+        return true;
+    }
+}
+
+/// <summary>File > Labels: a colour and tags for the marked items or the one under the cursor. Its layout is in <c>FileLabelsDialog.xaml</c>.</summary>
+public sealed partial class FileLabelsDialog : FormXamlDialog
+{
+    private readonly Action<Func<iTerminal.Application.Services.Labels.FileLabel, iTerminal.Application.Services.Labels.FileLabel>> _accept;
+
+    public FileLabelsDialog(IThemeService themeService, IServiceProvider services, FileLabelsModel model,
+        Action<Func<iTerminal.Application.Services.Labels.FileLabel, iTerminal.Application.Services.Labels.FileLabel>> accept)
+        : base("Colour labels and tags", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public FileLabelsModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => TagsBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Change() is not { } change)
+        {
+            return false;
+        }
+        _accept(change);
+        return true;
+    }
+}
+
+/// <summary>File > Filter by label: the colour and tag the active panel's files must have. Its layout is in <c>LabelFilterDialog.xaml</c>.</summary>
+public sealed partial class LabelFilterDialog : FormXamlDialog
+{
+    private readonly Action<iTerminal.Presentation.Services.Labels.LabelFilter> _accept;
+
+    public LabelFilterDialog(IThemeService themeService, IServiceProvider services, LabelFilterModel model, Action<iTerminal.Presentation.Services.Labels.LabelFilter> accept)
+        : base("Filter by label", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public LabelFilterModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => ColourBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Filter() is not { } filter)
+        {
+            return false;
+        }
+        _accept(filter);
+        return true;
+    }
+}
+
+/// <summary>
+/// File > Multi-rename: a pattern, Find and Replace for the marked rows or the one under the cursor, with a live preview. The preview is
+/// read, not chosen, so it takes no focus and Enter always renames. Its layout is in <c>MultiRenameDialog.xaml</c>.
+/// </summary>
+public sealed partial class MultiRenameDialog : FormXamlDialog
+{
+    private readonly Action<IReadOnlyList<iTerminal.Application.Rename.RenameRow>> _accept;
+
+    public MultiRenameDialog(IThemeService themeService, IServiceProvider services, MultiRenameModel model, Action<IReadOnlyList<iTerminal.Application.Rename.RenameRow>> accept)
+        : base("Multi-rename", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public MultiRenameModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => PatternBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Accept() is not { } renames)
+        {
+            return false;
+        }
+        _accept(renames);
+        return true;
+    }
+}
+
+/// <summary>
+/// Synchronises the two panels' folders: the first Enter compares them and lists the plan, the next runs it (a plan with deletions asks for
+/// one more). The plan is read on the idle passes, as the comparison runs in the background. Its layout is in <c>SyncDialog.xaml</c>.
+/// </summary>
+public sealed partial class SyncDialog : FormXamlDialog
+{
+    private readonly Action<iTerminal.Presentation.Services.Compare.SyncPlan> _run;
+
+    public SyncDialog(IThemeService themeService, IServiceProvider services, SyncModel model, Action<iTerminal.Presentation.Services.Compare.SyncPlan> run)
+        : base("Synchronize folders", themeService)
+    {
+        ViewModel = model;
+        _run = run;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public SyncModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => DirectionBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override bool Accept()
+    {
+        if (ViewModel.IsBusy || ViewModel.Confirm() is not { } plan)
+        {
+            return false;
+        }
+        _run(plan);
+        return true;
+    }
+}
+
+/// <summary>
+/// Shift+F2: compares the panels' folders. The first Enter compares in the background and lists the differences; the next marks in each
+/// panel what that side has newer, and closes. Its layout is in <c>CompareDialog.xaml</c>.
+/// </summary>
+public sealed partial class CompareDialog : FormXamlDialog
+{
+    private readonly Action<iTerminal.Presentation.Services.Compare.CompareResult> _mark;
+
+    public CompareDialog(IThemeService themeService, IServiceProvider services, CompareModel model, Action<iTerminal.Presentation.Services.Compare.CompareResult> mark)
+        : base("Compare folders", themeService)
+    {
+        ViewModel = model;
+        _mark = mark;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public CompareModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => ModeBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override bool Accept()
+    {
+        if (ViewModel.Confirm() is not { } result)
+        {
+            return false;
+        }
+        _mark(result);
+        return true;
+    }
+}
+
+/// <summary>Alt+F5: the archive the marked rows are packed into, its format and level. Its layout is in <c>CompressDialog.xaml</c>.</summary>
+public sealed partial class CompressDialog : FormXamlDialog
+{
+    private readonly Action<string, iTerminal.Application.Services.Archives.CompressionOptions> _accept;
+
+    public CompressDialog(IThemeService themeService, IServiceProvider services, CompressModel model, Action<string, iTerminal.Application.Services.Archives.CompressionOptions> accept)
+        : base("Compress", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public CompressModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => PathBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } archive)
+        {
+            return false;
+        }
+        _accept(archive.Path, archive.Options);
+        return true;
+    }
+}
+
+/// <summary>Shift+F5: the folder the marked archives unpack into. Its layout is in <c>ExtractDialog.xaml</c>.</summary>
+public sealed partial class ExtractDialog : FormXamlDialog
+{
+    private readonly Action<IReadOnlyList<(string Archive, string Folder)>, bool> _accept;
+
+    public ExtractDialog(IThemeService themeService, IServiceProvider services, ExtractModel model, Action<IReadOnlyList<(string Archive, string Folder)>, bool> accept)
+        : base("Extract", themeService)
+    {
+        ViewModel = model;
+        _accept = accept;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public ExtractModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(10, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } plan)
+        {
+            return false;
+        }
+        _accept(plan, ViewModel.Overwrite);
+        return true;
+    }
+}
+
+/// <summary>Shift+F12: the file's checksums, compared with a typed or written one. Its layout is in <c>ChecksumDialog.xaml</c>.</summary>
+public sealed partial class ChecksumDialog : iConsole.Xaml.XamlDialog
+{
+    public ChecksumDialog(IThemeService themeService, IServiceProvider services, ChecksumModel model)
+        : base("Checksums", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public ChecksumModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => ExpectedBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(150, Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
+
+    public override void OnInitializeCommands()
+    {
+        base.OnInitializeCommands();
+        AddCommand(ViewModel.Write);
+    }
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+}

@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ExtractDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ExtractModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
+  <TextBox x:Name="TargetBox" Size="Fixed 1" Label="Folder" Text="{Binding TargetFolder}" />
+  <CheckBox x:Name="OwnFolderBox" Size="Fixed 1" Label="Into a folder of its own" IsChecked="{Binding OwnFolder}" />
+  <CheckBox x:Name="OverwriteBox" Size="Fixed 1" Label="Overwrite files that are there" IsChecked="{Binding Overwrite}" />
+  <Label x:Name="LandingLine" Size="Fixed 1" Text="{Binding Landing}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ExtractModel.Footer}" />
+</StackPanel>

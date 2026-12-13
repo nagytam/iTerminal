@@ -1,0 +1,858 @@
+using iConsole.Commands;
+using iConsole.Data;
+using iConsole.Prompts;
+using iConsole.Services;
+using iTerminal.Presentation.Xaml.Models;
+using iTerminal.Presentation.Xaml.Screens;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace iTerminal.Presentation.Xaml.Commands;
+
+/// <summary>
+/// The file operations of the function keys. A key handler returns within its budget, so the work and any prompt run on a
+/// background task; a second key while one is running is ignored, so two operations never interleave.
+/// </summary>
+public abstract class FileCommand(MainScreen screen) : Command
+{
+    private int _running;
+
+    protected MainScreen Screen => screen;
+
+    protected IThemeService Theme => screen.Services.GetRequiredService<IThemeService>();
+
+    /// <summary>The active row, or null when the panel is empty or the row is the "..".</summary>
+    protected FileEntry? ActiveOperableEntry()
+    {
+        var entry = screen.ActivePanel.CurrentEntry;
+        return entry is not null && ShellViewModel.IsOperable(entry) ? entry : null;
+    }
+
+    /// <summary>What an operation acts on: the marked rows of the active panel, or else the row under the cursor.</summary>
+    protected IReadOnlyList<FileEntry> ActiveSelection()
+    {
+        var marked = screen.ActivePanel.ViewModel.MarkedRows();
+        if (marked.Count > 0)
+        {
+            return marked;
+        }
+        return ActiveOperableEntry() is { } entry ? [entry] : [];
+    }
+
+    /// <summary>Opens the operation's dialog, on the UI thread: a dialog changes the control tree. Nothing opens while one is running.</summary>
+    public override Task ExecuteAsync(object? args) => Volatile.Read(ref _running) == 0 ? OpenAsync() : Task.CompletedTask;
+
+    /// <summary>Asks for what the operation needs; its dialog's Enter calls <see cref="Begin"/>.</summary>
+    protected abstract Task OpenAsync();
+
+    /// <summary>Runs the operation off the key handler; a second one while it runs is dropped, so two never interleave.</summary>
+    protected void Begin(Func<Task> work, string title)
+    {
+        if (Interlocked.Exchange(ref _running, 1) != 0)
+        {
+            return;
+        }
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await RunReportingAsync(work, title);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _running, 0);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Runs an operation, and shows the reason in a message dialog when it fails, so a failed copy or delete is never silent.
+    /// </summary>
+    private async Task RunReportingAsync(Func<Task> operation, string title)
+    {
+        try
+        {
+            await operation();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await Screen.ShowErrorAsync(title, exception.Message);
+        }
+    }
+}
+
+/// <summary>F5 and F6: the transfer dialog on the active row, then the copy or move into the folder it names.</summary>
+public abstract class TransferCommand(MainScreen screen, bool move) : FileCommand(screen)
+{
+    public override string Title => move ? "Move" : "Copy";
+
+    protected override async Task OpenAsync()
+    {
+        var entries = ActiveSelection();
+        if (entries.Count == 0)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var model = new TransferModel(Title, ShellViewModel.Describe(entries), Screen.ViewModel.TargetOf(side), [.. entries.Select(entry => entry.Name)]);
+        await Screen.ShowDialogAsync(new Dialogs.TransferDialog(Theme, Screen.Services, model, Screen.ViewModel.FolderOf(side),
+            (folder, overwrite) => Begin(
+                () => move ? Screen.ViewModel.MoveAsync(side, entries, folder, overwrite) : Screen.ViewModel.CopyAsync(side, entries, folder, overwrite),
+                Title)));
+    }
+}
+
+/// <summary>F5: copies the active row, to the other panel's folder unless another is typed.</summary>
+public sealed class CopyCommand(MainScreen screen) : TransferCommand(screen, move: false)
+{
+    public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, false);
+}
+
+/// <summary>F6: moves the active row, to the other panel's folder unless another is typed.</summary>
+public sealed class MoveCommand(MainScreen screen) : TransferCommand(screen, move: true)
+{
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, false, false, false);
+}
+
+/// <summary>Shift+F6: the rename dialog on the active row, then the rename in its folder.</summary>
+public sealed class RenameCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Rename";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { } entry)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var model = new RenameModel(Screen.ViewModel.FolderOf(side), entry.Name, entry.IsFolder);
+        await Screen.ShowDialogAsync(new Dialogs.RenameDialog(Theme, Screen.Services, model,
+            (name, overwrite) => Begin(() => Screen.ViewModel.RenameAsync(side, entry, name, overwrite), Title)));
+    }
+}
+
+/// <summary>Shift+F11: the Sort dialog for the active panel.</summary>
+public sealed class SortCommand(MainScreen screen) : Command
+{
+    public override string Title => "Sort by";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F11, true, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var side = screen.ActiveSide;
+        var theme = screen.Services.GetRequiredService<IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.SortDialog(theme, screen.Services, new SortModel(screen.ViewModel.OrderOf(side)),
+            order => screen.ViewModel.SetOrder(side, order)));
+    }
+}
+
+/// <summary>Num*: inverts the marks of the active panel.</summary>
+public sealed class InvertMarksCommand(MainScreen screen) : Command
+{
+    public override string Title => "Invert marks";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.Multiply, false, false, false);
+
+    public override Task ExecuteAsync(object? args)
+    {
+        screen.ActivePanel.ViewModel.InvertMarks();
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Num+ and Num-: the Mark or Unmark dialog for the active panel; the last pattern is offered again.</summary>
+public sealed class MarkPatternCommand(MainScreen screen, bool marking) : Command
+{
+    private string _lastPattern = "*";
+
+    public override string Title => marking ? "Mark by pattern" : "Unmark by pattern";
+
+    public override Key? Key { get; init; } = new(marking ? ConsoleKey.Add : ConsoleKey.Subtract, false, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var panel = screen.ActivePanel.ViewModel;
+        var theme = screen.Services.GetRequiredService<IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.MarkPatternDialog(theme, screen.Services, new MarkPatternModel(marking, _lastPattern), model =>
+        {
+            _lastPattern = model.Pattern.Trim();
+            return panel.SetMarks(model.Matches, marking);
+        }));
+    }
+}
+
+/// <summary>Alt+F7: the Find files dialog, starting in the active panel's folder; a result chosen there is shown in that panel.</summary>
+public sealed class FindFilesCommand(MainScreen screen) : Command
+{
+    public override string Title => "Find files";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, true, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var side = screen.ActiveSide;
+        var theme = screen.Services.GetRequiredService<IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), hit =>
+        {
+            var folder = Path.GetDirectoryName(hit.Path);
+            if (folder is null)
+            {
+                return;
+            }
+            screen.ViewModel.NavigateTo(side, folder);
+            var panel = side == PanelSide.Left ? screen.LeftPanel : screen.RightPanel;
+            var name = Path.GetFileName(hit.Path);
+            panel.ViewModel.Current = panel.ViewModel.Entries.FirstOrDefault(entry => entry.Name == name) ?? panel.ViewModel.Current;
+        }));
+    }
+}
+
+/// <summary>F7: asks for a name and creates a folder in the active panel.</summary>
+public sealed class MakeFolderCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "New folder";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        await Screen.ShowDialogAsync(new Dialogs.NewFolderDialog(Theme, Screen.Services, new NewFolderModel(Screen.ViewModel.FolderOf(side)),
+            name => Begin(() => Screen.ViewModel.MakeFolderAsync(side, name), Title)));
+    }
+}
+
+/// <summary>Shift+F4: a new, empty file in the active panel's folder.</summary>
+public sealed class MakeFileCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "New file";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F4, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        await Screen.ShowDialogAsync(new Dialogs.NewFileDialog(Theme, Screen.Services, new NewFolderModel(Screen.ViewModel.FolderOf(side), isFile: true),
+            name => Begin(() => Screen.ViewModel.MakeFileAsync(side, name), Title)));
+    }
+}
+
+/// <summary>F8: the delete dialog on the active row; nothing goes until its Enter.</summary>
+public sealed class DeleteCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Delete";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F8, false, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var entries = ActiveSelection();
+        if (entries.Count == 0)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var folder = Screen.ViewModel.FolderOf(side);
+        var model = entries.Count == 1
+            ? new DeleteModel(Path.Combine(folder, entries[0].Name), entries[0].IsFolder, Screen.ViewModel.CanRecycle)
+            : new DeleteModel(folder, [.. entries.Select(entry => (entry.Name, entry.IsFolder))], Screen.ViewModel.CanRecycle);
+        await Screen.ShowDialogAsync(new Dialogs.DeleteDialog(Theme, Screen.Services, model,
+            recycle => Begin(() => Screen.ViewModel.DeleteAsync(side, entries, recycle), Title)));
+    }
+}
+
+/// <summary>F3: shows the active file in the viewer. A folder has nothing to view, so it does nothing.</summary>
+public sealed class ViewCommand(MainScreen screen) : Command
+{
+    public override string Title => "View";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F3, false, false, false);
+
+    /// <summary>Shown here, not from a background task: opening a dialog changes the control tree.</summary>
+    public override async Task ExecuteAsync(object? args)
+    {
+        var entry = screen.ActivePanel.CurrentEntry;
+        if (entry is null || entry.IsFolder || !ShellViewModel.IsOperable(entry))
+        {
+            return;
+        }
+        var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.ViewerDialog(theme, screen.Services, path));
+    }
+}
+
+/// <summary>Ctrl+S in the editor: writes the text to the file.</summary>
+public sealed class SaveTextCommand(Dialogs.EditorDialog dialog) : Command
+{
+    public override string Title => "Save";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        if (await dialog.ViewModel.SaveAsync(dialog.CurrentLines()))
+        {
+            dialog.Text.IsDirty = false;
+        }
+    }
+}
+
+/// <summary>F4: opens the active file in the editor. A folder cannot be edited, so it does nothing.</summary>
+public sealed class EditCommand(MainScreen screen) : Command
+{
+    public override string Title => "Edit";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F4, false, false, false);
+
+    /// <summary>Shown here, not from a background task: opening a dialog changes the control tree.</summary>
+    public override async Task ExecuteAsync(object? args)
+    {
+        var entry = screen.ActivePanel.CurrentEntry;
+        if (entry is null || entry.IsFolder || !ShellViewModel.IsOperable(entry))
+        {
+            return;
+        }
+        var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.EditorDialog(theme, screen.Services, path));
+    }
+}
+
+/// <summary>F1: the help of the main screen.</summary>
+public sealed class HelpCommand(MainScreen screen) : Command
+{
+    public override string Title => "Help";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F1, false, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.HelpDialog(theme, screen.Services));
+    }
+}
+
+/// <summary>About: the product name and the version.</summary>
+public sealed class AboutCommand(MainScreen screen) : Command
+{
+    public override string Title => "About";
+
+    public override Key? Key { get; init; }
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.AboutDialog(theme, screen.Services));
+    }
+}
+
+/// <summary>Alt+Enter: the properties of the active row.</summary>
+public sealed class PropertiesCommand(MainScreen screen) : Command
+{
+    public override string Title => "Properties";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, true, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var entry = screen.ActivePanel.CurrentEntry;
+        if (entry is null || !ShellViewModel.IsOperable(entry))
+        {
+            return;
+        }
+        var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.PropertiesDialog(theme, screen.Services, path));
+    }
+}
+
+/// <summary>Enter in the Go to line dialog: moves the editor to the line.</summary>
+public sealed class GoCommand(Dialogs.GoToLineDialog dialog) : Command
+{
+    public override string Title => "Go";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
+
+    public override Task ExecuteAsync(object? args)
+    {
+        dialog.Apply();
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Ctrl+G in the editor: opens the Go to line dialog over it.</summary>
+public sealed class GoToLineCommand(Dialogs.EditorDialog editor) : Command
+{
+    public override string Title => "Go to line";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.G, false, false, true);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = editor.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await editor.ShowDialogAsync(new Dialogs.GoToLineDialog(theme, editor.Services, editor.Text));
+    }
+}
+
+/// <summary>Enter in the search dialog: runs the search.</summary>
+public sealed class RunSearchCommand(Dialogs.SearchDialog dialog) : Command
+{
+    public override string Title => "Search";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
+
+    public override Task ExecuteAsync(object? args)
+    {
+        dialog.Apply();
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>F7 in the viewer and the editor: opens the search dialog over the text, as the original's F7-Search does.</summary>
+public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IServiceProvider services, iConsole.Controls.Viewers.TextViewerControl text) : Command
+{
+    public override string Title => "Search";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = services.GetRequiredService<iConsole.Services.IThemeService>();
+        await owner.ShowDialogAsync(new Dialogs.SearchDialog(theme, services, text));
+    }
+}
+
+/// <summary>Enter on a row of the Tools dialog: closes the list and opens the tool over the screen.</summary>
+public sealed class LaunchToolCommand(Dialogs.ToolsDialog tools, iConsole.Controls.IControl screen, IServiceProvider services) : Command
+{
+    public override string Title => "Open";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        if (args is not ToolEntry entry)
+        {
+            return;
+        }
+        tools.Close();
+        await screen.ShowDialogAsync(entry.Tool.Create(services));
+    }
+}
+
+/// <summary>Tools > Widgets on the menu bar: the list of installed tools.</summary>
+public sealed class ToolsCommand(MainScreen screen) : Command
+{
+    public override string Title => "Tools";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        await screen.ShowDialogAsync(new Dialogs.ToolsDialog(theme, screen.Services, screen));
+    }
+}
+
+/// <summary>Ctrl+Shift+F3: the language of the interface.</summary>
+public sealed class LanguageCommand(MainScreen screen) : Command
+{
+    public override string Title => "Language";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F3, true, false, true);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.LanguageDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetRequiredService<iConsole.Localization.ILocalizer>(), services.GetService<INotificationService>()));
+    }
+}
+
+/// <summary>Ctrl+L: the Create link dialog for the entry under the cursor.</summary>
+public sealed class CreateLinkCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Create link";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.L, false, false, true);
+
+    protected override async Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { } entry)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var target = Path.Combine(Screen.ViewModel.FolderOf(side), entry.Name);
+        var model = new CreateLinkModel(target, entry.IsFolder, Screen.ViewModel.TargetOf(side));
+        var links = Screen.Services.GetRequiredService<iTerminal.Application.Services.Links.ILinkService>();
+        await Screen.ShowDialogAsync(new Dialogs.CreateLinkDialog(Theme, Screen.Services, model,
+            (link, hard, relative) => Begin(() => Screen.ViewModel.CreateLinkAsync(links, link, target, hard, relative), Title)));
+    }
+}
+
+/// <summary>Tools > Theme: the theme manager.</summary>
+public sealed class ThemeCommand(MainScreen screen) : Command
+{
+    public override string Title => "Theme";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.ThemeDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetService<iTerminal.Application.Services.ISettingsService>()));
+    }
+}
+
+/// <summary>Tools > Tasks: the background tasks.</summary>
+public sealed class TaskManagerCommand(MainScreen screen) : Command
+{
+    public override string Title => "Tasks";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.TaskManagerDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetRequiredService<iConsole.Tasks.TaskManager>()));
+    }
+}
+
+/// <summary>File > Labels: a colour and tags for the marked items, or the one under the cursor.</summary>
+public sealed class LabelsCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Labels";
+
+    protected override async Task OpenAsync()
+    {
+        var rows = ActiveSelection();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var labels = Screen.Services.GetRequiredService<iTerminal.Application.Services.Labels.IFileLabelService>();
+        await labels.WhenLoadedAsync();
+        var model = new FileLabelsModel(labels, [.. rows.Select(row => Path.Combine(Screen.ViewModel.FolderOf(side), row.Name))]);
+        await Screen.ShowDialogAsync(new Dialogs.FileLabelsDialog(Theme, Screen.Services, model,
+            change => Begin(() => Screen.ViewModel.LabelAsync(labels, side, rows, change), Title)));
+    }
+}
+
+/// <summary>File > Filter by label: the active panel shows only the files with a colour and/or a tag.</summary>
+public sealed class LabelFilterCommand(MainScreen screen) : Command
+{
+    public override string Title => "Filter by label";
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var side = screen.ActiveSide;
+        var labels = screen.Services.GetRequiredService<iTerminal.Application.Services.Labels.IFileLabelService>();
+        await labels.WhenLoadedAsync();
+        await screen.ShowDialogAsync(new Dialogs.LabelFilterDialog(screen.Services.GetRequiredService<IThemeService>(), screen.Services, new LabelFilterModel(),
+            filter => screen.ViewModel.SetFilter(side, filter.IsEmpty ? null : new PanelFilter(path => filter.Matches(labels.Get(path)), filter.Describe()))));
+    }
+}
+
+/// <summary>File > Multi-rename: renames the marked rows, or the one under the cursor, by a pattern.</summary>
+public sealed class MultiRenameCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Multi-rename";
+
+    protected override async Task OpenAsync()
+    {
+        var rows = ActiveSelection();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var model = new MultiRenameModel(rows, Screen.ViewModel.NamesIn(side));
+        await Screen.ShowDialogAsync(new Dialogs.MultiRenameDialog(Theme, Screen.Services, model,
+            renames => Begin(() => Screen.ViewModel.MultiRenameAsync(side, renames), Title)));
+    }
+}
+
+/// <summary>Shift+F1: the command palette, over the commands the screen can run now.</summary>
+public sealed class CommandPaletteCommand(MainScreen screen) : Command
+{
+    public override string Title => "Command palette";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F1, true, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        // Gathered now, while the panel still has the keyboard: its commands ask whether their panel is the focused one.
+        var entries = iTerminal.Application.Services.CommandPalette.CommandCatalog.Collect(screen, command => ReferenceEquals(command, this));
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.CommandPaletteDialog(services.GetRequiredService<IThemeService>(), services,
+            new CommandPaletteModel(entries, services.GetService<iTerminal.Application.Services.ISettingsService>())));
+    }
+}
+
+/// <summary>Shift+F10: the user menu, for the file under the cursor and the marked files.</summary>
+public sealed class UserMenuCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "User menu";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F10, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var folder = Screen.ViewModel.FolderOf(side);
+        var current = Screen.ActivePanel.CurrentEntry is { } entry && ShellViewModel.IsOperable(entry) ? Path.Combine(folder, entry.Name) : string.Empty;
+        var marked = Screen.ActivePanel.ViewModel.MarkedRows().Select(row => Path.Combine(folder, row.Name)).ToList();
+        var context = new iTerminal.Application.Services.UserMenu.UserMenuContext(current, folder, Screen.ViewModel.TargetOf(side), marked);
+        var menu = Screen.Services.GetRequiredService<iTerminal.Application.Services.UserMenu.IUserMenuService>();
+        var model = new UserMenuModel(menu.GetItems(current.Length == 0 ? null : Path.GetFileName(current)), menu.FilePath);
+        await Screen.ShowDialogAsync(new Dialogs.UserMenuDialog(Theme, Screen.Services, model,
+            item => Begin(async () =>
+            {
+                var failure = await menu.RunAsync(item, context);
+                if (failure is not null)
+                {
+                    throw new IOException(failure);
+                }
+                Screen.ViewModel.Relist($"Ran {item.Title}.");
+            }, item.Title),
+            () => _ = Screen.ShowDialogAsync(new Dialogs.EditorDialog(Theme, Screen.Services, menu.FilePath))));
+    }
+}
+
+/// <summary>Ctrl+Shift+F12: where the space went under the active panel's folder.</summary>
+public sealed class DiskUsageCommand(MainScreen screen) : Command
+{
+    public override string Title => "Disk usage";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F12, true, false, true);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.DiskUsageDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(), screen.ViewModel.FolderOf(screen.ActiveSide)));
+    }
+}
+
+/// <summary>File > Synchronize folders: the two panels' folders, made the same.</summary>
+public sealed class SyncCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Synchronize folders";
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var model = new SyncModel(shell.Files, shell.FolderOf(PanelSide.Left), shell.FolderOf(PanelSide.Right));
+        await Screen.ShowDialogAsync(new Dialogs.SyncDialog(Theme, Screen.Services, model, plan => Begin(() => shell.SynchronizeAsync(plan), Title)));
+    }
+}
+
+/// <summary>Shift+F2: compares the panels' folders and marks what each side has newer.</summary>
+public sealed class CompareCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Compare folders";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var model = new CompareModel(shell.Files, shell.FolderOf(PanelSide.Left), shell.FolderOf(PanelSide.Right));
+        await Screen.ShowDialogAsync(new Dialogs.CompareDialog(Theme, Screen.Services, model, result =>
+        {
+            Mark(Screen.LeftPanel.ViewModel, CompareModel.NewerOn(result, leftSide: true));
+            Mark(Screen.RightPanel.ViewModel, CompareModel.NewerOn(result, leftSide: false));
+        }));
+    }
+
+    /// <summary>Marks exactly <paramref name="names"/> in the panel: the marks it had are cleared first.</summary>
+    private static void Mark(PanelModel panel, IReadOnlySet<string> names)
+    {
+        panel.SetMarks(_ => true, mark: false);
+        panel.SetMarks(row => names.Contains(row.Name), mark: true);
+    }
+}
+
+/// <summary>Alt+F5: packs the marked rows, or the one under the cursor, into an archive.</summary>
+public sealed class CompressCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Compress";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F5, false, true, false);
+
+    protected override async Task OpenAsync()
+    {
+        var rows = ActiveSelection();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var side = Screen.ActiveSide;
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Archives.IArchiveCompressionService>();
+        var model = new CompressModel(service, Screen.ViewModel.FolderOf(side), rows, Screen.ViewModel.TargetOf(side));
+        await Screen.ShowDialogAsync(new Dialogs.CompressDialog(Theme, Screen.Services, model,
+            (path, options) => Begin(() => Screen.ViewModel.CompressAsync(service, side, rows, path, options), Title)));
+    }
+}
+
+/// <summary>Shift+F5: unpacks the marked archives, or the one under the cursor.</summary>
+public sealed class ExtractCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Extract";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F5, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Archives.IArchiveExtractionService>();
+        var side = Screen.ActiveSide;
+        var archives = ActiveSelection().Where(row => !row.IsFolder && service.IsArchive(row.Name))
+            .Select(row => Path.Combine(Screen.ViewModel.FolderOf(side), row.Name)).ToList();
+        if (archives.Count == 0)
+        {
+            Screen.ViewModel.Status = "Not an archive: mark archives, or put the cursor on one.";
+            return;
+        }
+        var model = new ExtractModel(service, archives, Screen.ViewModel.TargetOf(side));
+        await Screen.ShowDialogAsync(new Dialogs.ExtractDialog(Theme, Screen.Services, model,
+            (plan, overwrite) => Begin(() => Screen.ViewModel.ExtractAsync(service, plan, overwrite), Title)));
+    }
+}
+
+/// <summary>Shift+F12: the checksums of the file under the cursor.</summary>
+public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Checksums";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F12, true, false, false);
+
+    protected override async Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { IsFolder: false } row)
+        {
+            Screen.ViewModel.Status = "Checksums are of a file: put the cursor on one.";
+            return;
+        }
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Checksums.IChecksumService>();
+        var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), row.Name);
+        await Screen.ShowDialogAsync(new Dialogs.ChecksumDialog(Theme, Screen.Services, new ChecksumModel(service, Screen.ViewModel.Files, path)));
+        Screen.ViewModel.Relist($"Checksums of {row.Name}.");
+    }
+}
+
+/// <summary>
+/// Command > Compare files: two files side by side: the two marked in the active panel, or the one under the cursor in each panel. It has
+/// no hot key: the original's Ctrl+F10 is also iConsole's Quit, which takes F10 with any Ctrl.
+/// </summary>
+public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Compare files";
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var marked = Screen.ActivePanel.ViewModel.Entries.Where(row => row.IsMarked && !row.IsFolder).ToList();
+        string left, right;
+        if (marked.Count == 2)
+        {
+            left = Path.Combine(shell.FolderOf(side), marked[0].Name);
+            right = Path.Combine(shell.FolderOf(side), marked[1].Name);
+        }
+        else if (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } l && Screen.RightPanel.ViewModel.Current is { IsFolder: false } r)
+        {
+            left = Path.Combine(shell.FolderOf(PanelSide.Left), l.Name);
+            right = Path.Combine(shell.FolderOf(PanelSide.Right), r.Name);
+        }
+        else
+        {
+            shell.Status = "Compare files: mark two files, or put each panel's cursor on a file.";
+            return;
+        }
+        await Screen.ShowDialogAsync(new Dialogs.FileDiffDialog(Theme, Screen.Services, left, right));
+    }
+}
+
+/// <summary>Ctrl+Shift+F6: the duplicate files under the active panel's folder.</summary>
+public sealed class DuplicatesCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Find duplicate files";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, true);
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Duplicates.IDuplicateFinderService>();
+        await Screen.ShowDialogAsync(new Dialogs.DuplicatesDialog(Theme, Screen.Services, service, shell.FolderOf(side), shell.DeleteFilesAsync, path =>
+        {
+            if (Path.GetDirectoryName(path) is not { } folder)
+            {
+                return;
+            }
+            shell.NavigateTo(side, folder);
+            var panel = side == PanelSide.Left ? Screen.LeftPanel : Screen.RightPanel;
+            var name = Path.GetFileName(path);
+            panel.ViewModel.Current = panel.ViewModel.Entries.FirstOrDefault(entry => entry.Name == name) ?? panel.ViewModel.Current;
+        }));
+    }
+}
+
+/// <summary>Ctrl+Shift+E: encrypts the marked files (or the one under the cursor) to .enc files, or decrypts .enc files back.</summary>
+public sealed class EncryptCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Encrypt / decrypt";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.E, true, false, true);
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var paths = ActiveSelection().Where(row => !row.IsFolder).Select(row => Path.Combine(shell.FolderOf(side), row.Name)).ToList();
+        if (paths.Count == 0)
+        {
+            shell.Status = "Encryption is of files: mark files, or put the cursor on one.";
+            return;
+        }
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Encryption.IFileEncryptionService>();
+        var wipe = Screen.Services.GetRequiredService<iTerminal.Application.Services.Wipe.ISecureWipeService>();
+        await Screen.ShowDialogAsync(new Dialogs.EncryptionDialog(Theme, Screen.Services, new EncryptionModel(service, paths),
+            async originals =>
+            {
+                // The recycle bin where the policy has one; otherwise the originals are overwritten, not just unlinked.
+                if (shell.CanRecycle)
+                {
+                    await shell.DeleteFilesAsync(originals);
+                }
+                else
+                {
+                    await wipe.WipeAsync(originals, iTerminal.Application.Services.Wipe.WipePattern.Random);
+                    shell.Relist("The originals are wiped.");
+                }
+            },
+            shell.Relist));
+    }
+}
+
+/// <summary>Ctrl+Shift+F8: overwrites the marked files and folders (or the one under the cursor) and deletes them.</summary>
+public sealed class WipeCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Secure wipe";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F8, true, false, true);
+
+    protected override async Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var paths = ActiveSelection().Select(row => Path.Combine(shell.FolderOf(side), row.Name)).ToList();
+        if (paths.Count == 0)
+        {
+            return;
+        }
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Wipe.ISecureWipeService>();
+        await Screen.ShowDialogAsync(new Dialogs.WipeDialog(Theme, Screen.Services, new WipeModel(service, paths), shell.Relist));
+    }
+}

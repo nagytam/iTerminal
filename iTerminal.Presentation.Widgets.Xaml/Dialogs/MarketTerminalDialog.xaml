@@ -1,0 +1,20 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.MarketTerminalDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.MarketTerminalModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="CommandLine" Size="Fixed 1" Label="Look up  ›" Placeholder="AAPL, VOD.L or a company name, then Enter" Text="{Binding Command}" />
+  <Label x:Name="TapeLine" Size="Fixed 1" Text="{Binding Tape}" />
+  <ix:ItemsTable x:Name="Monitor" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.WatchRow" Size="Fill 1"
+                 EmptyText=" The watchlist is empty — add stocks in Tools > Stocks."
+                 ItemsSource="{Binding Rows}" CurrentItem="{Binding CurrentRow}" />
+  <Label x:Name="ChartHeadingLine" Size="Fixed 1" Text="{Binding ChartHeading}" />
+  <StackPanel x:Name="ChartRow" Size="Fixed 5" Orientation="Horizontal" Gap="1">
+    <LineChart x:Name="Chart" Size="Fill 1" Values="{Binding ChartValues}" Foreground="{Binding ChartColor}" />
+    <TextBlock x:Name="ChartScaleText" Size="Fixed 10" Text="{Binding ChartScale}" />
+  </StackPanel>
+  <Label x:Name="SecurityHeadingLine" Size="Fixed 1" Text="{Binding SecurityHeading}" />
+  <TextBlock x:Name="SecurityText" Size="Fixed 3" Text="{Binding Security}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.MarketTerminalModel.Hints}" />
+</StackPanel>

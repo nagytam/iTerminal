@@ -25,7 +25,7 @@ public sealed class DirectoryLister : IDirectoryLister
         {
             foreach (FileSystemInfo entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", Options))
             {
-                children.Add(new DirectoryChild(entry.Name, entry is DirectoryInfo));
+                children.Add(new DirectoryChild(entry.Name, entry is DirectoryInfo, entry is FileInfo file ? file.Length : 0, entry.LastWriteTime));
                 if (children.Count >= max)
                 {
                     break;

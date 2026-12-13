@@ -1,7 +1,9 @@
 namespace iTerminal.Application.Services;
 
 /// <summary>One entry of a listed folder: its name, and whether it is a folder.</summary>
-public readonly record struct DirectoryChild(string Name, bool IsFolder);
+/// <param name="Size">The file's length in bytes; 0 for a folder.</param>
+/// <param name="Modified">When the entry last changed, in local time.</param>
+public readonly record struct DirectoryChild(string Name, bool IsFolder, long Size = 0, DateTime Modified = default);
 
 /// <summary>
 /// Lists the children of a local folder for path completion. A seam of its own, rather than a method on the

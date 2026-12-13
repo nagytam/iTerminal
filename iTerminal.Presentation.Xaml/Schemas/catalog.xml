@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SchemaCatalog xmlns="http://schemas.microsoft.com/xsd/catalog">
+  <!-- Maps the XML namespaces of iConsole markup to their schemas, for Visual Studio's XML editor. See Documentation/architecture/xaml.md. -->
+  <Schema href="iconsole.xsd" targetNamespace="https://github.com/nagytam/iTerminal/xaml" />
+  <Schema href="iconsole-controls.xsd" targetNamespace="clr-namespace:iConsole.Controls" />
+  <Schema href="iconsole-controls-buttons.xsd" targetNamespace="clr-namespace:iConsole.Controls.Buttons" />
+  <Schema href="iconsole-controls-charts.xsd" targetNamespace="clr-namespace:iConsole.Controls.Charts" />
+  <Schema href="iconsole-controls-editors.xsd" targetNamespace="clr-namespace:iConsole.Controls.Editors" />
+  <Schema href="iconsole-controls-experimental.xsd" targetNamespace="clr-namespace:iConsole.Controls.Experimental" />
+  <Schema href="iconsole-controls-popupwindows.xsd" targetNamespace="clr-namespace:iConsole.Controls.PopUpWindows" />
+  <Schema href="iconsole-controls-progress.xsd" targetNamespace="clr-namespace:iConsole.Controls.Progress" />
+  <Schema href="iconsole-controls-scrollbar.xsd" targetNamespace="clr-namespace:iConsole.Controls.ScrollBar" />
+  <Schema href="iconsole-controls-statusbar.xsd" targetNamespace="clr-namespace:iConsole.Controls.StatusBar" />
+  <Schema href="iconsole-controls-tabs.xsd" targetNamespace="clr-namespace:iConsole.Controls.Tabs" />
+  <Schema href="iconsole-controls-viewers.xsd" targetNamespace="clr-namespace:iConsole.Controls.Viewers" />
+  <Schema href="iconsole-controls-wizard.xsd" targetNamespace="clr-namespace:iConsole.Controls.Wizard" />
+  <Schema href="iconsole-dialogs.xsd" targetNamespace="clr-namespace:iConsole.Dialogs" />
+  <Schema href="iconsole-prompts.xsd" targetNamespace="clr-namespace:iConsole.Prompts" />
+  <Schema href="iconsole-screens.xsd" targetNamespace="clr-namespace:iConsole.Screens" />
+  <Schema href="iconsole-xaml.xsd" targetNamespace="clr-namespace:iConsole.Xaml" />
+  <Schema href="iterminal-presentation-xaml-controls.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Controls" />
+  <Schema href="iterminal-presentation-xaml-dialogs.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Dialogs" />
+  <Schema href="iterminal-presentation-xaml-screens.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Screens" />
+  <Schema href="xaml-2006.xsd" targetNamespace="http://schemas.microsoft.com/winfx/2006/xaml" />
+</SchemaCatalog>

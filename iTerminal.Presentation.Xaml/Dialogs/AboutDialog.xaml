@@ -1,0 +1,9 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.AboutDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.AboutModel"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fixed 1" x:Name="ProductName" Text="{Binding Product}" />
+  <Label Size="Fixed 1" x:Name="Version" Text="{Binding Version}" />
+  <Label Size="Fill 1" x:Name="Description" Text="The XAML build of iTerminal: the same services and dialogs as the application, in markup." />
+  <Label Size="Fixed 1" x:Name="EscHint" Text="Esc to close" />
+</StackPanel>

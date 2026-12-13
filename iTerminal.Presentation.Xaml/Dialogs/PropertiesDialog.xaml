@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PropertiesDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PropertiesModel"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fixed 1" x:Name="NameLine" Text="{Binding Name}" />
+  <Label Size="Fixed 1" x:Name="KindLine" Text="{Binding Kind}" />
+  <Label Size="Fixed 1" x:Name="SizeLine" Text="{Binding Size}" />
+  <Label Size="Fixed 1" x:Name="ModifiedLine" Text="{Binding Modified}" />
+  <Label Size="Fill 1" x:Name="LocationLine" Text="{Binding Location}" />
+  <Label Size="Fixed 1" x:Name="EscHint" Text="{Binding Footer}" />
+</StackPanel>

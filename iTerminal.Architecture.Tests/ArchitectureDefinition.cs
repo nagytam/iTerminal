@@ -38,6 +38,7 @@ internal static class ArchitectureDefinition
         ["iConsole"] = Framework,
         ["iConsole.Inputs.Posix"] = Framework,
         ["iConsole.Inputs.Windows"] = Framework,
+        ["iConsole.Xaml"] = Framework,
 
         ["iTerminal.Security"] = Library,
         ["iTerminal.Application.Games"] = Library,
@@ -50,9 +51,11 @@ internal static class ArchitectureDefinition
         ["iTerminal.Application"] = Application,
         ["iTerminal.Infrastructure"] = Infrastructure,
         ["iTerminal.Presentation"] = Presentation,
+        ["iTerminal.Presentation.Xaml"] = Presentation,
 
         ["iTerminal.Presentation.Dialogs"] = Dialogs,
         ["iTerminal.Presentation.Widgets"] = Widgets,
+        ["iTerminal.Presentation.Widgets.Xaml"] = Widgets,
         ["iTerminal.Application.DevelopmentStudio.Workloads"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.DotNet"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.Python"] = Workloads,

@@ -1,0 +1,83 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.CalculatorDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.CalculatorModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="ModeLine" Size="Fixed 1" Text="{Binding ModeLine}" />
+  <Label x:Name="ExpressionLine" Size="Fixed 1" Text="{Binding Expression}" />
+  <Label x:Name="DisplayLine" Size="Fixed 1" Text="{Binding Display}" IsBold="true" />
+  <StackPanel x:Name="Keypad" Size="Fill 1" Orientation="Vertical" Gap="0">
+    <StackPanel x:Name="SciRow1" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsScientific}">
+      <Button Size="Fixed 7" x:Name="SinButton" Command="{Binding Sin}" />
+      <Button Size="Fixed 7" x:Name="CosButton" Command="{Binding Cos}" />
+      <Button Size="Fixed 7" x:Name="TanButton" Command="{Binding Tan}" />
+      <Button Size="Fixed 7" x:Name="SqrtButton" Command="{Binding Sqrt}" />
+      <Button Size="Fixed 7" x:Name="SquareButton" Command="{Binding Square}" />
+    </StackPanel>
+    <StackPanel x:Name="SciRow2" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsScientific}">
+      <Button Size="Fixed 7" x:Name="LnButton" Command="{Binding Ln}" />
+      <Button Size="Fixed 7" x:Name="LogButton" Command="{Binding Log}" />
+      <Button Size="Fixed 7" x:Name="InverseButton" Command="{Binding Inverse}" />
+      <Button Size="Fixed 7" x:Name="FactorialButton" Command="{Binding Factorial}" />
+      <Button Size="Fixed 7" x:Name="PiButton" Command="{Binding Pi}" />
+    </StackPanel>
+    <StackPanel x:Name="SciRow3" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsScientific}">
+      <Button Size="Fixed 7" x:Name="MemoryClearButton" Command="{Binding MemoryClear}" />
+      <Button Size="Fixed 7" x:Name="MemoryRecallButton" Command="{Binding MemoryRecall}" />
+      <Button Size="Fixed 7" x:Name="MemoryAddButton" Command="{Binding MemoryAdd}" />
+      <Button Size="Fixed 7" x:Name="MemorySubtractButton" Command="{Binding MemorySubtract}" />
+      <Button Size="Fixed 7" x:Name="MemoryStoreButton" Command="{Binding MemoryStore}" />
+    </StackPanel>
+    <StackPanel x:Name="ProgRow1" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsProgramming}">
+      <Button Size="Fixed 7" x:Name="BinaryButton" Command="{Binding Binary}" />
+      <Button Size="Fixed 7" x:Name="OctalButton" Command="{Binding Octal}" />
+      <Button Size="Fixed 7" x:Name="DecimalBaseButton" Command="{Binding DecimalBase}" />
+      <Button Size="Fixed 7" x:Name="HexadecimalButton" Command="{Binding Hexadecimal}" />
+      <Button Size="Fixed 7" x:Name="NotButton" Command="{Binding Not}" />
+    </StackPanel>
+    <StackPanel x:Name="ProgRow2" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsProgramming}">
+      <Button Size="Fixed 7" x:Name="AndButton" Command="{Binding And}" />
+      <Button Size="Fixed 7" x:Name="OrButton" Command="{Binding Or}" />
+      <Button Size="Fixed 7" x:Name="XorButton" Command="{Binding Xor}" />
+      <Button Size="Fixed 7" x:Name="ShiftLeftButton" Command="{Binding ShiftLeft}" />
+      <Button Size="Fixed 7" x:Name="ShiftRightButton" Command="{Binding ShiftRight}" />
+    </StackPanel>
+    <StackPanel x:Name="ProgRow3" Size="Fixed 1" Orientation="Horizontal" Gap="1" IsVisible="{Binding IsProgramming}">
+      <Button Size="Fixed 7" x:Name="HexAButton" Command="{Binding HexA}" />
+      <Button Size="Fixed 7" x:Name="HexBButton" Command="{Binding HexB}" />
+      <Button Size="Fixed 7" x:Name="HexCButton" Command="{Binding HexC}" />
+      <Button Size="Fixed 7" x:Name="HexDButton" Command="{Binding HexD}" />
+      <Button Size="Fixed 7" x:Name="HexEButton" Command="{Binding HexE}" />
+      <Button Size="Fixed 7" x:Name="HexFButton" Command="{Binding HexF}" />
+      <Button Size="Fixed 7" x:Name="ModuloButton" Command="{Binding Modulo}" />
+    </StackPanel>
+    <StackPanel x:Name="BasicRow1" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+      <Button Size="Fixed 7" x:Name="SevenButton" Command="{Binding Seven}" />
+      <Button Size="Fixed 7" x:Name="EightButton" Command="{Binding Eight}" />
+      <Button Size="Fixed 7" x:Name="NineButton" Command="{Binding Nine}" />
+      <Button Size="Fixed 7" x:Name="DivideButton" Command="{Binding Divide}" />
+      <Button Size="Fixed 7" x:Name="ClearEntryButton" Command="{Binding ClearEntry}" />
+    </StackPanel>
+    <StackPanel x:Name="BasicRow2" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+      <Button Size="Fixed 7" x:Name="FourButton" Command="{Binding Four}" />
+      <Button Size="Fixed 7" x:Name="FiveButton" Command="{Binding Five}" />
+      <Button Size="Fixed 7" x:Name="SixButton" Command="{Binding Six}" />
+      <Button Size="Fixed 7" x:Name="MultiplyButton" Command="{Binding Multiply}" />
+      <Button Size="Fixed 7" x:Name="ClearAllButton" Command="{Binding ClearAll}" />
+    </StackPanel>
+    <StackPanel x:Name="BasicRow3" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+      <Button Size="Fixed 7" x:Name="OneButton" Command="{Binding One}" />
+      <Button Size="Fixed 7" x:Name="TwoButton" Command="{Binding Two}" />
+      <Button Size="Fixed 7" x:Name="ThreeButton" Command="{Binding Three}" />
+      <Button Size="Fixed 7" x:Name="SubtractButton" Command="{Binding Subtract}" />
+      <Button Size="Fixed 7" x:Name="NegateButton" Command="{Binding Negate}" />
+    </StackPanel>
+    <StackPanel x:Name="BasicRow4" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+      <Button Size="Fixed 7" x:Name="ZeroButton" Command="{Binding Zero}" />
+      <Button Size="Fixed 7" x:Name="PointButton" Command="{Binding Point}" />
+      <Button Size="Fixed 7" x:Name="PercentKeyButton" Command="{Binding PercentKey}" />
+      <Button Size="Fixed 7" x:Name="AddButton" Command="{Binding Add}" />
+      <Button Size="Fixed 7" x:Name="EqualsButton" Command="{Binding Equals}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.CalculatorModel.Footer}" />
+</StackPanel>

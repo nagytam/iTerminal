@@ -1,12 +1,20 @@
 ﻿using iConsole.Buffers;
 using iConsole.Display;
+using iConsole.Markup;
 using iConsole.Services;
 
 namespace iConsole.Controls;
 
-public class Label(string text, IThemeService themeService) 
+[ContentProperty(nameof(Text))]
+public class Label(string text, IThemeService themeService)
     : Control(themeService ?? NullThemeService.Instance)
 {
+    /// <summary>An empty label, for markup: the text is set through <see cref="Text"/>, as WPF sets a property after the constructor.</summary>
+    public Label(IThemeService themeService)
+        : this(string.Empty, themeService)
+    {
+    }
+
     public virtual string Text { get; set; } = text;
     public virtual Color ForegroundColor { get; set; } = (themeService ?? NullThemeService.Instance).CurrentColorScheme.Foreground;
     public virtual Color BackgroundColor { get; set; } = (themeService ?? NullThemeService.Instance).CurrentColorScheme.Background;

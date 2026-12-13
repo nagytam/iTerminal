@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.CreateLinkDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.CreateLinkModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="LinkBox" Size="Fixed 1" Label="Link" Text="{Binding LinkPath}" />
+  <Label x:Name="TargetLine" Size="Fixed 1" Text="{Binding TargetLine, Mode=OneTime}" />
+  <CheckBox x:Name="HardBox" Size="Fixed 1" Label="Hard link (a second name for the file; same volume)"
+            IsChecked="{Binding IsHardLink}" IsEnabled="{Binding CanHardLink, Mode=OneTime}" />
+  <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="Relative target (the pair can be moved together)" IsChecked="{Binding IsRelative}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.CreateLinkModel.Footer}" />
+</StackPanel>

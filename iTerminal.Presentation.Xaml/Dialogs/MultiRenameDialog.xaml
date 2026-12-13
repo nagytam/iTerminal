@@ -1,0 +1,13 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.MultiRenameDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.MultiRenameModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="PatternBox" Size="Fixed 1" Label="Pattern" Text="{Binding Pattern}" />
+  <TextBox x:Name="FindBox" Size="Fixed 1" Label="Find" Text="{Binding Find}" />
+  <TextBox x:Name="ReplaceBox" Size="Fixed 1" Label="Replace" Text="{Binding Replace}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.MultiRenameModel.Hint}" />
+  <Label x:Name="CountLine" Size="Fixed 1" Text="{Binding CountLine}" IsBold="true" />
+  <TextBlock x:Name="PreviewBlock" Size="Fill 1" Text="{Binding Preview}" />
+  <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.MultiRenameModel.Footer}" />
+</StackPanel>

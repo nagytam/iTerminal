@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ChecksumDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ChecksumModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <TextBlock x:Name="HashBlock" Size="Fixed 4" Text="{Binding Hashes}" />
+  <TextBox x:Name="ExpectedBox" Size="Fixed 1" Label="Compare" Text="{Binding Expected}" />
+  <Label x:Name="VerdictLine" Size="Fixed 1" Text="{Binding Verdict}" IsBold="true" />
+  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ChecksumModel.Footer}" />
+</StackPanel>
