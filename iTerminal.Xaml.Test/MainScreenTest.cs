@@ -4316,6 +4316,114 @@ public class MainScreenTest
         Assert.IsFalse(Directory.Exists(added));
     }
 
+    /// <summary>
+    /// A project folder whose .venv is the virtual environment named by ITERMINAL_TEST_PYTHON_VENV, which has debugpy, coverage and ruff.
+    /// Without one the test is inconclusive: the suite installs nothing.
+    /// </summary>
+    private string PythonProject(string script)
+    {
+        var environment = Environment.GetEnvironmentVariable("ITERMINAL_TEST_PYTHON_VENV");
+        if (string.IsNullOrEmpty(environment) || !Directory.Exists(environment))
+        {
+            Assert.Inconclusive("Set ITERMINAL_TEST_PYTHON_VENV to a virtual environment with debugpy, coverage and ruff.");
+        }
+        var folder = System.IO.Path.Combine(_sandbox, "python");
+        Directory.CreateDirectory(folder);
+        Directory.CreateSymbolicLink(System.IO.Path.Combine(folder, ".venv"), environment!);
+        File.WriteAllText(System.IO.Path.Combine(folder, "sum.py"), script);
+        return folder;
+    }
+
+    [Timeout(180_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Debugger_StopsAtABreakpoint_Steps_AndEnds()
+    {
+        var folder = PythonProject("a = 2\nb = 3\ntotal = a + b\nprint(total)\n");
+        using var studio = RealStudio(folder);
+        await SettleAsync(studio, () => studio.Project is not null && studio.File is not null);
+        var project = studio.Project!.Project;
+        var store = _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.BreakpointStore>();
+        using var debugger = new iTerminal.Application.DevelopmentStudio.Xaml.Models.DebugModel(project, studio.ToolchainFor(project),
+            new iTerminal.Application.DevelopmentStudio.Workloads.Services.DevelopmentProcessRunner(), store,
+            new iTerminal.Application.DevelopmentStudio.Xaml.Models.ProcessDebugSessionStarter(), System.IO.Path.Combine(folder, "sum.py"));
+        async Task UntilAsync(Func<bool> done)
+        {
+            for (var i = 0; i < 600; i++)
+            {
+                debugger.Tick(50);
+                if (done())
+                {
+                    return;
+                }
+                await Task.Delay(100);
+            }
+            Assert.Fail($"Timed out: {debugger.Status}\n{string.Join('\n', debugger.Output)}\n{string.Join('\n', debugger.Variables)}");
+        }
+
+        await UntilAsync(() => debugger.Source.Count == 4);
+        debugger.Current = debugger.Source[2];
+        debugger.ToggleBreakpoint();
+        debugger.Watch("a * 10 + b");
+        debugger.Go();
+        await UntilAsync(() => debugger.Status == "Stopped at line 3.");
+        Assert.IsTrue(debugger.Variables.Any(line => line.Trim() == "a = 2"), string.Join('\n', debugger.Variables));
+        Assert.IsTrue(debugger.Variables.Any(line => line.Trim() == "a * 10 + b = 23"), string.Join('\n', debugger.Variables));
+        debugger.StepOver();
+        await UntilAsync(() => debugger.Status == "Stopped at line 4.");
+        debugger.Go();
+        await UntilAsync(() => debugger.Output.Contains("5") && debugger.Status == "The program ended.");
+    }
+
+    [Timeout(180_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Studio_MeasuresCoverage_AndAnalyzes()
+    {
+        var folder = PythonProject("import os\n\n\ndef unused():\n    return 1\n\n\nprint(2)\n");
+        using var studio = RealStudio(folder);
+        await SettleAsync(studio, () => studio.Project is not null);
+
+        studio.Coverage();
+        await SettleAsync(studio, () => !studio.IsBusy);
+        StringAssert.StartsWith(studio.Status, "Coverage ", string.Join('\n', studio.Output));
+        StringAssert.Contains(studio.Status, "of 4 lines");
+
+        studio.Analyze();
+        await SettleAsync(studio, () => !studio.IsBusy);
+        Assert.AreEqual("Analysis found problems.", studio.Status, string.Join('\n', studio.Output));
+        Assert.IsTrue(studio.Errors.Any(error => error.Diagnostic.Line == 1 && error.Diagnostic.Message.Contains("F401")),
+            string.Join('\n', studio.Output));
+    }
+
+    [Timeout(240_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Studio_ShowsTheLanguageServersErrors()
+    {
+        var launcher = new iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp.LanguageServerLauncher();
+        if (launcher.Locate() is null)
+        {
+            Assert.Inconclusive("csharp-ls is not on the PATH.");
+        }
+        var folder = System.IO.Path.Combine(_sandbox, "lsp");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(System.IO.Path.Combine(folder, "Real.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+        var source = System.IO.Path.Combine(folder, "Program.cs");
+        File.WriteAllText(source, "int x = ;");
+        await using var server = new iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer(launcher);
+        using var studio = new iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel(
+            _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentWorkspaceScanner>(),
+            new iTerminal.Application.DevelopmentStudio.Workloads.Services.DevelopmentProcessRunner(),
+            _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DevelopmentWorkloads>(),
+            _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), server, folder);
+        await SettleAsync(studio, () => studio.Project is not null);
+
+        studio.Check(source, saved: false);
+        await SettleAsync(studio, () => studio.Errors.Any(error => error.Path == source && error.Diagnostic.IsError));
+    }
+
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>
     private async Task<FakeProcessRunner> OpenStudioAsync()
     {
