@@ -3777,6 +3777,83 @@ public class MainScreenTest
         await _app.WaitForTextAsync("documents");
     }
 
+    /// <summary>Writes the file into the left panel's folder, lists it again and presses F3 on it.</summary>
+    private async Task ViewNewFileAsync(string name, Action<string> write)
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var folder = System.IO.Path.Combine(_root, "media");
+        Directory.CreateDirectory(folder);
+        write(System.IO.Path.Combine(folder, name));
+        var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        screen.ViewModel.OpenUrl(screen.ActiveSide, new iConsole.Data.Url(folder + System.IO.Path.DirectorySeparatorChar));
+        await _app.WaitForTextAsync(name);
+        await _app.PressSequenceAsync("Down", "F3");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Picture_IsDrawn_AndTellsAboutItself()
+    {
+        await ViewNewFileAsync("dot.png", path =>
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(8, 8);
+            bitmap.Erase(SkiaSharp.SKColors.White);
+            using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(path, data.ToArray());
+        });
+        // A white picture is drawn with the densest characters of the ramp.
+        await _app.WaitForTextAsync("$$$$");
+        await _app.WaitForTextAsync("dot.png  8×8");
+        await _app.TypeAsync("i");
+        await _app.WaitForTextGoneAsync("$$$$");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Esc close");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Music_ShowsTheFile_AndDoesNotStopWhatItIsNotPlaying()
+    {
+        await ViewNewFileAsync("tone.wav", path =>
+        {
+            using var writer = new BinaryWriter(File.Create(path));
+            const int bytes = 8000 * 2;
+            writer.Write("RIFF"u8);
+            writer.Write(36 + bytes);
+            writer.Write("WAVEfmt "u8);
+            writer.Write(16);
+            writer.Write((short)1);
+            writer.Write((short)1);
+            writer.Write(8000);
+            writer.Write(16000);
+            writer.Write((short)2);
+            writer.Write((short)16);
+            writer.Write("data"u8);
+            writer.Write(bytes);
+            writer.Write(new byte[bytes]);
+        });
+        await _app.WaitForTextAsync("Stopped  00:00 / 00:01");
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("This file is not playing.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Video_PlaysAFile()
+    {
+        if (!_app.GetRequiredService<iTerminal.Application.Media.Video.FfmpegVideoDecoderFactory>().IsAvailable)
+        {
+            Assert.Inconclusive("ffmpeg is not installed.");
+        }
+        await ViewNewFileAsync("clip.mp4", path =>
+        {
+            using var ffmpeg = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ffmpeg",
+                ["-loglevel", "quiet", "-f", "lavfi", "-i", "color=white:size=32x32:duration=2", "-pix_fmt", "yuv420p", path]))!;
+            ffmpeg.WaitForExit();
+        });
+        await _app.WaitForTextAsync("/ 00:02");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

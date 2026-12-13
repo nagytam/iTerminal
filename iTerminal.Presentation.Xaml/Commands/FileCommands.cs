@@ -305,8 +305,7 @@ public sealed class ViewCommand(MainScreen screen) : Command
             return;
         }
         var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
-        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.ViewerDialog(theme, screen.Services, path));
+        await screen.ShowViewerAsync(path);
     }
 }
 

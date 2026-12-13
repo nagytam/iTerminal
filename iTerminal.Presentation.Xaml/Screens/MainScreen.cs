@@ -507,6 +507,29 @@ public sealed partial class MainScreen : XamlScreen
         return true;
     }
 
+    /// <summary>F3 on a local file: the viewer for its kind.</summary>
+    public Task ShowViewerAsync(string path)
+    {
+        var name = Path.GetFileName(path);
+        if (iTerminal.Application.Media.Video.ImageFileTypes.IsImageFile(path))
+        {
+            return ShowDialogAsync(new Dialogs.PictureDialog(ThemeService, Services,
+                new Models.PictureModel(Services.GetRequiredService<iTerminal.Application.Media.Video.IVideoDecoderFactory>(), path), name));
+        }
+        if (iTerminal.Application.Media.Video.VideoFileTypes.IsVideoFile(path))
+        {
+            return ShowDialogAsync(new Dialogs.VideoDialog(ThemeService, Services,
+                new Models.VideoModel(Services.GetRequiredService<iTerminal.Application.Media.Video.IVideoDecoderFactory>(), path), name));
+        }
+        if (iTerminal.Application.Media.Audio.AudioDecoderFactory.IsAudioFile(path))
+        {
+            return ShowDialogAsync(new Dialogs.MusicViewerDialog(ThemeService, Services, new Models.MusicViewerModel(
+                Services.GetRequiredService<iTerminal.Application.Services.Music.IMusicPlayerService>(),
+                Services.GetRequiredService<iTerminal.Application.Services.Music.IMusicMetadataService>(), path), name));
+        }
+        return ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, path));
+    }
+
     private string? _pendingView;
 
     /// <summary>F3 on a drive: the file is read through the drive into a temporary copy, off the key handler; the viewer opens on the next idle pass.</summary>
@@ -563,7 +586,7 @@ public sealed partial class MainScreen : XamlScreen
         if (Interlocked.Exchange(ref _pendingView, null) is { } view)
         {
             ViewModel.Status = string.Empty;
-            _ = ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, view));
+            _ = ShowViewerAsync(view);
         }
         ViewModel.PromptFor(ActiveSide);
         RememberFolders();
