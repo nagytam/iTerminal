@@ -486,3 +486,39 @@ public sealed partial class ChecksumDialog : iConsole.Xaml.XamlDialog
         base.OnIdle();
     }
 }
+
+/// <summary>Ctrl+Shift+L: changes where a link leads. Its layout is in <c>EditLinkDialog.xaml</c>.</summary>
+public sealed partial class EditLinkDialog : FormXamlDialog
+{
+    private readonly Action<Func<Task>> _save;
+
+    public EditLinkDialog(IThemeService themeService, IServiceProvider services, EditLinkModel model, Action<Func<Task>> save)
+        : base("Edit link", themeService)
+    {
+        ViewModel = model;
+        _save = save;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public EditLinkModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override bool Accept()
+    {
+        if (ViewModel.Validate() is not { } change)
+        {
+            return false;
+        }
+        _save(() => ViewModel.SaveAsync(change));
+        return true;
+    }
+}

@@ -75,6 +75,8 @@ public sealed partial class MainScreen : XamlScreen
         SystemInfo = new SystemInfoCommand(this);
         Processes = new ProcessesCommand(this);
         Settings = new SettingsCommand(this);
+        Manifest = new ManifestCommand(this);
+        EditLink = new EditLinkCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -197,6 +199,12 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Tools > Settings.</summary>
     public ICommand Settings { get; }
 
+    /// <summary>Shift+Alt+F3: hash manifest.</summary>
+    public ICommand Manifest { get; }
+
+    /// <summary>Ctrl+Shift+L: edit link.</summary>
+    public ICommand EditLink { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -257,6 +265,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(SystemInfo);
         AddCommand(Processes);
         AddCommand(Settings);
+        AddCommand(Manifest);
+        AddCommand(EditLink);
         AddCommand(LabelFilter);
     }
 

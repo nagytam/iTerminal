@@ -1938,6 +1938,59 @@ public class MainScreenTest
             "the panels no longer show the dot file");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftAltF3_CreatesTheManifest_AndVerifyFindsAChangedAndAnExtraFile()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+Alt+F3");
+        await _app.WaitForTextAsync("The whole of");
+        await _app.PressAsync("F2");
+        await _app.WaitUntilAsync(() => File.Exists(Path.Combine(_root, "SHA256SUMS")), "the manifest is written");
+        var written = File.ReadAllText(Path.Combine(_root, "SHA256SUMS"));
+        StringAssert.Contains(written, " *notes.txt");
+        StringAssert.Contains(written, " *docs/inside.txt");
+
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("files match SHA256SUMS.");
+
+        File.WriteAllText(Path.Combine(_root, "notes.txt"), "changed");
+        File.WriteAllText(Path.Combine(_root, "docs", "new.txt"), "new");
+        await _app.PressAsync("F3");
+        var found = await _app.WaitForTextAsync("1 changed, 0 missing, 1 extra");
+        Assert.IsTrue(found.Lines.Any(line => line.Contains("changed", StringComparison.Ordinal) && line.Contains("notes.txt", StringComparison.Ordinal)));
+        Assert.IsTrue(found.Lines.Any(line => line.Contains("extra", StringComparison.Ordinal) && line.Contains("docs/new.txt", StringComparison.Ordinal)));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftL_RefusesAPlainFile_AndPointsASymbolicLinkElsewhere()
+    {
+        var link = Path.Combine(_root, "link.txt");
+        File.CreateSymbolicLink(link, "notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("link.txt");
+
+        // Rows: .., docs/, link.txt, notes.txt. A plain file is refused.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Ctrl+Shift+L");
+        await _app.WaitForTextAsync("Not a link");
+        await _app.PressAsync("Escape");
+
+        await _app.PressAsync("Up");
+        await _app.PressAsync("Ctrl+Shift+L");
+        await _app.WaitForTextAsync("A symbolic link to notes.txt.");
+        await ClearTextBoxAsync(9);
+        await _app.TypeAsync("docs/inside.txt");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("link.txt now leads elsewhere.");
+        Assert.AreEqual(Path.Combine("docs", "inside.txt"), new FileInfo(link).LinkTarget, "The target is written relative, as it was.");
+        Assert.AreEqual("docs file", File.ReadAllText(link));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

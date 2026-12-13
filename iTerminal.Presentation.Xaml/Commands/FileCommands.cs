@@ -894,3 +894,49 @@ public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.SettingsDialog(Theme, Screen.Services, model));
     }
 }
+
+/// <summary>Shift+Alt+F3: a hash manifest of the marked rows or the whole folder, or a check against one.</summary>
+public sealed class ManifestCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Hash manifest";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F3, true, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var folder = shell.FolderOf(Screen.ActiveSide);
+        var marked = Screen.ActivePanel.ViewModel.MarkedRows();
+        var cursor = ActiveOperableEntry();
+        var manifest = cursor is { IsFolder: false } file && iTerminal.Presentation.Services.Checksums.HashManifest.IsManifestName(file.Name)
+            ? Path.Combine(folder, file.Name)
+            : null;
+        var model = new ManifestModel(shell.Files, folder, [.. marked.Select(row => Path.Combine(folder, row.Name))], manifest);
+        return Screen.ShowDialogAsync(new Dialogs.ManifestDialog(Theme, Screen.Services, model, shell.Relist));
+    }
+}
+
+/// <summary>Ctrl+Shift+L: changes where the link under the cursor leads.</summary>
+public sealed class EditLinkCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Edit link";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.L, true, false, true);
+
+    protected override Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { } row)
+        {
+            return Task.CompletedTask;
+        }
+        var shell = Screen.ViewModel;
+        var path = Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name);
+        var links = Screen.Services.GetRequiredService<iTerminal.Application.Services.Links.ILinkService>();
+        return Screen.ShowDialogAsync(new Dialogs.EditLinkDialog(Theme, Screen.Services, new EditLinkModel(links, path),
+            save => Begin(async () =>
+            {
+                await save();
+                shell.Relist($"{row.Name} now leads elsewhere.");
+            }, Title)));
+    }
+}

@@ -17,6 +17,7 @@
       <p:MenuItem Title="Delete" Command="{Command Delete}" />
       <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
       <p:MenuItem Title="Create link" Command="{Command CreateLink}" />
+      <p:MenuItem Title="Edit link" Command="{Command EditLink}" />
       <p:MenuItem Title="Properties" Command="{Command Properties}" />
       <p:MenuItem Title="Quit" Command="{Command Quit}" />
     </p:MenuItem>
@@ -27,6 +28,7 @@
       <p:MenuItem Title="Compress" Command="{Command Compress}" />
       <p:MenuItem Title="Extract" Command="{Command Extract}" />
       <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
+      <p:MenuItem Title="Hash manifest" Command="{Command Manifest}" />
       <p:MenuItem Title="Encrypt / decrypt" Command="{Command Encrypt}" />
       <p:MenuItem Title="Compare files" Command="{Command DiffFiles}" />
       <p:MenuItem Title="Compare folders" Command="{Command Compare}" />
