@@ -35,6 +35,7 @@ public class MainScreenTest
     }
 
     private readonly FakeDatabaseLocation _location = new();
+    private readonly FakePseudoTerminals _terminals = new();
     private readonly FakeUpdates _updates = new();
     private readonly FakeDependencies _dependencies = new();
 
@@ -68,6 +69,9 @@ public class MainScreenTest
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
         // No sound leaves the machine the tests run on: with no backend the player has no output.
         services.RemoveAll<iTerminal.Application.Media.Audio.IAudioOutputBackend>();
+        // The embedded terminal starts no process: the pseudo terminal is a stand-in.
+        services.RemoveAll<iConsole.Pty.IPseudoTerminalService>();
+        services.AddSingleton<iConsole.Pty.IPseudoTerminalService>(_terminals);
         // No question goes to a real model: the bar stays hidden until a test says one is there.
         services.RemoveAll<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner, FakeProcessRunner>();
@@ -4663,6 +4667,65 @@ public class MainScreenTest
         shell.Exit();
         await _app.WaitForTextAsync("made.txt");
         await _app.WaitForTextAsync("The shell has ended.");
+    }
+
+    [TestMethod]
+    public async Task Panels_EmbeddedTerminal_TakesTheKeys_AndHidesAgain()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+P");
+        await _app.WaitForTextAsync("fake$ ");
+        Assert.AreEqual(_root, _terminals.Started!.WorkingDirectory);
+
+        // Typed into the shell, not onto the command line; F10 goes there too instead of quitting.
+        await _app.TypeAsync("ls");
+        await _app.WaitForTextAsync("fake$ ls");
+        await _app.PressAsync("F10");
+        await _app.PressAsync("Ctrl+Shift+P");
+        await _app.WaitForTextGoneAsync("fake$ ");
+        Assert.AreEqual(string.Empty, _app.Screen.Line(12).Split('$')[1].Trim(), "Nothing went to the command line.");
+    }
+
+    /// <summary>A terminal that echoes what it is sent.</summary>
+    private sealed class FakePseudoTerminals : iConsole.Pty.IPseudoTerminalService
+    {
+        public iConsole.Pty.PseudoTerminalStartInfo? Started { get; private set; }
+
+        public bool IsSupported => true;
+
+        public iConsole.Pty.IPseudoTerminal Start(iConsole.Pty.PseudoTerminalStartInfo info, Action<byte[]> onOutput, Action onExit)
+        {
+            Started = info;
+            onOutput("fake$ "u8.ToArray());
+            return new Echo(onOutput);
+        }
+
+        private sealed class Echo(Action<byte[]> onOutput) : iConsole.Pty.IPseudoTerminal
+        {
+            public int ProcessId => 0;
+
+            public bool IsRunning { get; private set; } = true;
+
+            public int? ExitCode => null;
+
+            public void Write(ReadOnlySpan<byte> bytes)
+            {
+                // Only what is typed is echoed; a key's escape sequence would move the cursor.
+                if (bytes.Length > 0 && bytes[0] >= 0x20)
+                {
+                    onOutput(bytes.ToArray());
+                }
+            }
+
+            public void Resize(int columns, int rows)
+            {
+                // Nothing is laid out here.
+            }
+
+            public void Kill() => IsRunning = false;
+
+            public void Dispose() => Kill();
+        }
     }
 
     /// <summary>The cursor of the left panel on notes.txt: below the parent row and the docs folder.</summary>

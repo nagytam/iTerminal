@@ -89,6 +89,7 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        EmbeddedShell = new EmbeddedShellCommand(this);
         Shell = new ShellCommand(this);
         QuickView = new SideViewCommand(this, Models.SideViewMode.QuickView);
         InfoListing = new SideViewCommand(this, Models.SideViewMode.Info);
@@ -267,6 +268,53 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
+
+    public ICommand EmbeddedShell { get; }
+
+    private iTerminal.Presentation.Controls.Terminals.EmbeddedTerminalPane? _shellPane;
+    private bool _shellShown;
+    private PanelSide _shellSide;
+
+    /// <summary>The shell of a new session: the drive's own where the panel shows one that has it, else the user's in the panel's folder.</summary>
+    public iTerminal.Application.Services.Shell.ShellLaunch ChooseShellLaunch()
+    {
+        var configured = Services.GetService<iTerminal.Application.Services.ISettingsService>()?.Get(iTerminal.Application.Services.Shell.ShellLaunch.ShellSettingKey);
+        return (ViewModel.DriveOf(_shellSide) as iTerminal.Application.Services.Shell.IShellLaunchSource)?.GetShellLaunch(configured)
+            ?? iTerminal.Application.Services.Shell.ShellLaunch.Local(ViewModel.LocalFolderOf(_shellSide), configured);
+    }
+
+    public void ToggleEmbeddedShell()
+    {
+        if (_shellShown && _shellPane is { IsFocused: true })
+        {
+            _shellShown = false;
+            ShellSlot.IsVisible = false;
+            OnInitializeLayout();
+            (_shellSide == PanelSide.Right ? RightPanel : LeftPanel).Activate();
+            return;
+        }
+        if (IsPanelFocused)
+        {
+            _shellSide = ActiveSide;
+        }
+        if (_shellPane is null)
+        {
+            if (Services.GetService<iConsole.Pty.IPseudoTerminalService>() is not { IsSupported: true } terminals)
+            {
+                ViewModel.Status = "This system cannot run a terminal inside the window; Ctrl+O gives the shell the whole one.";
+                return;
+            }
+            var launcher = new PanelShellCommand(this, Services.GetRequiredService<iConsole.Interfaces.IContentModelService>(),
+                Services.GetRequiredService<iTerminal.Application.Services.Shell.IInteractiveShellService>());
+            _shellPane = new iTerminal.Presentation.Controls.Terminals.EmbeddedTerminalPane(terminals, launcher, ThemeService);
+            ShellSlot.Add(_shellPane, iConsole.Layouts.SizeRule.Fill(1));
+        }
+        _shellShown = true;
+        ShellSlot.IsVisible = true;
+        OnInitializeLayout();
+        _shellPane.SetFocus();
+        _shellPane.EnsureStarted();
+    }
 
     public ICommand Shell { get; }
 
@@ -642,6 +690,7 @@ public sealed partial class MainScreen : XamlScreen
     {
         await base.OnInitializeAsync();
         ApplyLayout(PanelSide.Left);
+        ShellSlot.IsVisible = false;
         LeftPanel.PanelKeys = HandlePanelKeyAsync;
         RightPanel.PanelKeys = HandlePanelKeyAsync;
         LeftPanel.Activate();
@@ -789,6 +838,12 @@ public sealed partial class MainScreen : XamlScreen
             ApplyLayout(ActiveSide);
         }
         TickSideView();
+        // Showing the screen makes every child visible, so the hidden pane is hidden again.
+        if (ShellSlot.IsVisible != _shellShown)
+        {
+            ShellSlot.IsVisible = _shellShown;
+            OnInitializeLayout();
+        }
         RememberFolders();
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
@@ -862,7 +917,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
@@ -889,6 +944,17 @@ public sealed partial class MainScreen : XamlScreen
 
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
     {
+        // The one key the embedded shell does not get.
+        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.P && keyEvent.Shift && keyEvent.Control && !keyEvent.Alt)
+        {
+            ToggleEmbeddedShell();
+            return true;
+        }
+        if (_shellPane is { IsFocused: true } pane && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down
+            && pane.TakesKey(new iConsole.Data.Key(keyEvent.ConsoleKey, keyEvent.Shift, keyEvent.Alt, keyEvent.Control)))
+        {
+            return await pane.HandleKeyEventAsync(keyEvent);
+        }
         if (HandleAiKey(keyEvent))
         {
             return true;

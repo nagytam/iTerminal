@@ -68,6 +68,7 @@
       <p:MenuItem Title="Info listing" Command="{Command InfoListing}" />
       <p:MenuItem Title="Long listing" Command="{Command LongListing}" />
       <p:MenuItem Title="Shell" Command="{Command Shell}" />
+      <p:MenuItem Title="Embedded terminal" Command="{Command EmbeddedShell}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
@@ -156,6 +157,7 @@
     <panels:LinesControl x:Name="AiAnswerView" Size="Fill 1" Lines="{Binding AiAnswer}" />
     <TextBox x:Name="AiInputBox" Size="Fixed 1" Label="Ask" Text="{Binding AiInput}" />
   </StackPanel>
+  <StackPanel x:Name="ShellSlot" Size="Fixed 6" Orientation="Vertical" Gap="0" />
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
   <Label Size="Fixed 1" x:Name="CommandLine" Text="{Binding Prompt}" />
   <Label Size="Fixed 1" x:Name="Footer" Text="{Binding Footer, Mode=OneTime}" />
