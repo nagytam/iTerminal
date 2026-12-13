@@ -1049,3 +1049,20 @@ public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.ScreensDialog(Theme, Screen.Services, new ScreensModel(Screen)));
 }
+
+/// <summary>Help > Runtime dependencies: the components iTerminal downloads, while any is missing or has a newer version.</summary>
+public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Runtime dependencies";
+
+    protected override Task OpenAsync()
+    {
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>();
+        if (!DependenciesModel.HasWork(service))
+        {
+            Screen.ViewModel.Relist(service.IsReady ? "Every runtime dependency is installed and up to date." : "The runtime dependencies are still being checked.");
+            return Task.CompletedTask;
+        }
+        return Screen.ShowDialogAsync(new Dialogs.DependenciesDialog(Theme, Screen.Services, new DependenciesModel(service)));
+    }
+}

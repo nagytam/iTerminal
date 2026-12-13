@@ -29,6 +29,7 @@ public class MainScreenTest
 
     private readonly FakeDatabaseLocation _location = new();
     private readonly FakeUpdates _updates = new();
+    private readonly FakeDependencies _dependencies = new();
 
     public TestContext TestContext { get; set; } = null!;
 
@@ -69,6 +70,9 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Application.Services.Signing.ISignatureService>(new iTerminal.Application.Services.Signing.SignatureService(new NoToolsRunner()));
                 // A newer release is "available" and installing it only writes to the log: nothing is downloaded or run.
                 services.AddSingleton<iTerminal.Application.Services.Updates.IUpdateService>(_updates);
+                // Runtime dependencies in memory: nothing is downloaded, and installing only marks them installed.
+                _dependencies.OfferAtStartup = TestContext.TestName == nameof(Dependencies_AreOfferedAtStartup_SpaceUnticks_EnterInstallsTheTickedOnes_SSkips);
+                services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>(_dependencies);
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2383,6 +2387,129 @@ public class MainScreenTest
             }
             Interlocked.Increment(ref _installs);
             return Task.FromResult(true);
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Dependencies_AreOfferedAtStartup_SpaceUnticks_EnterInstallsTheTickedOnes_SSkips()
+    {
+        await _app.WaitForTextAsync("Runtime dependencies");
+        await _app.WaitForTextAsync("▣ Playwright");
+        await _app.WaitForTextAsync("missing, 1.50 would be installed");
+        await _app.WaitForTextAsync("▣ Whisper model");
+        await _app.WaitForTextAsync("1.0 installed, 1.1 is newer");
+        await _app.WaitForTextAsync("Browser automation for the web widgets.");
+
+        // The second one is unticked: Enter installs only Playwright.
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("Speech to text in the AI bar.");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("□ Whisper model");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Installed Playwright 1.50.");
+        await _app.WaitForTextAsync("The install finished; what is listed still needs work.");
+        await _app.WaitForTextGoneAsync("▣ Playwright");
+        CollectionAssert.AreEqual(new[] { "playwright" }, _dependencies.Installed.ToArray());
+
+        // S skips what is ticked (nothing now) and closes.
+        await _app.PressAsync("s");
+        await _app.WaitForTextGoneAsync("Runtime dependencies");
+        Assert.AreEqual(1, _dependencies.Skips);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task HelpDependencies_WithNothingToDo_SaysSo_InsteadOfOpening()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        _dependencies.Clear();
+        await _app.ClickAsync("Help");
+        await _app.ClickAsync("Runtime dependencies");
+        await _app.WaitForTextAsync("Every runtime dependency is installed and up to date.");
+    }
+
+    /// <summary>Two dependencies that need work, in memory; installing marks the chosen ones installed and logs it.</summary>
+    private sealed class FakeDependencies : iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService
+    {
+        private readonly List<string> _log = [];
+        private volatile IReadOnlyList<iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyStatus> _statuses =
+        [
+            new("playwright", "Playwright", "Browser automation for the web widgets.", null, "1.50", iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.Missing),
+            new("whisper", "Whisper model", "Speech to text in the AI bar.", "1.0", "1.1", iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.UpdateAvailable),
+        ];
+
+        public bool OfferAtStartup { get; set; }
+
+        public System.Collections.Concurrent.ConcurrentQueue<string> Installed { get; } = new();
+
+        public int Skips { get; private set; }
+
+        public IReadOnlyList<iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyStatus> Statuses => _statuses;
+
+        public bool IsReady => true;
+
+        public IReadOnlyList<string> Log
+        {
+            get
+            {
+                lock (_log)
+                {
+                    return [.. _log];
+                }
+            }
+        }
+
+        public bool IsBusy { get; private set; }
+
+        public bool ShouldOfferAtStartup => OfferAtStartup;
+
+        public void Clear() => _statuses = [];
+
+        public bool IsInstalled(string id) => _statuses.Any(status => status.Id == id && status.State == iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.Installed);
+
+        public Task CheckAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public void StartInstall() => StartInstall(null);
+
+        public void StartInstall(IReadOnlyCollection<string>? ids)
+        {
+            IsBusy = true;
+            _ = Task.Run(() => InstallAsync(CancellationToken.None, ids));
+        }
+
+        public Task InstallAsync(CancellationToken cancellationToken) => InstallAsync(cancellationToken, null);
+
+        public async Task InstallAsync(CancellationToken cancellationToken, IReadOnlyCollection<string>? ids)
+        {
+            IsBusy = true;
+            await Task.Delay(100, cancellationToken);
+            foreach (var status in _statuses.Where(status => ids is null || ids.Contains(status.Id)))
+            {
+                Installed.Enqueue(status.Id);
+                lock (_log)
+                {
+                    _log.Add($"Installed {status.Name} {status.TargetVersion}.");
+                }
+            }
+            _statuses = [.. _statuses.Select(status => ids is null || ids.Contains(status.Id)
+                ? status with { State = iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.Installed, InstalledVersion = status.TargetVersion }
+                : status)];
+            IsBusy = false;
+        }
+
+        public void SkipOffers() => SkipOffers(null);
+
+        public void SkipOffers(IReadOnlyCollection<string>? ids) => Skips++;
+
+        public bool IsPermanentlySkipped(string id) => false;
+
+        public void SetPermanentlySkipped(string id, bool skipped)
+        {
+        }
+
+        public void InvalidateInstalled(string id)
+        {
         }
     }
 

@@ -83,6 +83,7 @@ public sealed partial class MainScreen : XamlScreen
         Signatures = new SignatureCommand(this);
         Streams = new StreamsCommand(this);
         Screens = new ScreensCommand(this);
+        Dependencies = new DependenciesCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -229,6 +230,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Tools > Screens.</summary>
     public ICommand Screens { get; }
 
+    /// <summary>Help > Runtime dependencies.</summary>
+    public ICommand Dependencies { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -297,6 +301,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Signatures);
         AddCommand(Streams);
         AddCommand(Screens);
+        AddCommand(Dependencies);
         AddCommand(LabelFilter);
     }
 
@@ -304,7 +309,21 @@ public sealed partial class MainScreen : XamlScreen
     {
         await base.OnInitializeAsync();
         LeftPanel.Activate();
-        _ = ShowStartupWarningsAsync();
+    }
+
+    private int _startupDialogsShown;
+
+    /// <summary>
+    /// The start-up dialogs open on the first idle pass, once the screen is up and its panel has the focus: opened while the screen was
+    /// still initializing, a dialog lost the focus to the panel and its list did not take the arrow keys.
+    /// </summary>
+    public override void OnIdle()
+    {
+        base.OnIdle();
+        if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
+        {
+            _ = ShowStartupWarningsAsync();
+        }
     }
 
     /// <summary>
@@ -313,6 +332,12 @@ public sealed partial class MainScreen : XamlScreen
     /// </summary>
     private async Task ShowStartupWarningsAsync()
     {
+        // First the runtime dependencies, when one is due to be offered, then the warnings.
+        var dependencies = Services.GetService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>();
+        if (dependencies is { ShouldOfferAtStartup: true })
+        {
+            await ShowDialogAsync(new Dialogs.DependenciesDialog(ThemeService, Services, new Models.DependenciesModel(dependencies)));
+        }
         var warnings = Services.GetService<iTerminal.Application.Services.StartupWarningService>()?.Warnings;
         if (warnings is not { Count: > 0 })
         {

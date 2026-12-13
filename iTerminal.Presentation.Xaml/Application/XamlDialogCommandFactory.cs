@@ -49,6 +49,13 @@ public static class XamlDialogsApplicationBuilderExtension
             new ShowXamlDialogCommand("Update", () => new Dialogs.UpdateDialog(provider.GetRequiredService<IThemeService>(), provider,
                 new Models.UpdateModel(provider.GetRequiredService<iTerminal.Application.Services.Updates.IUpdateService>(), args.OfType<Action>().FirstOrDefault())))));
 
+        foreach (var kind in new[] { DialogCommandKind.RuntimeDependencyDialog, DialogCommandKind.RuntimeDependencyStartup })
+        {
+            services.AddSingleton(new XamlDialogCommand(kind, (provider, _) =>
+                new ShowXamlDialogCommand("Runtime dependencies", () => new Dialogs.DependenciesDialog(provider.GetRequiredService<IThemeService>(), provider,
+                    new Models.DependenciesModel(provider.GetRequiredService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>())))));
+        }
+
         var original = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(IDialogCommandFactory))
             ?? throw new InvalidOperationException("Register the application (AddiTerminal) before its XAML dialogs.");
         services.Remove(original);
