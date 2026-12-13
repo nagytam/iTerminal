@@ -2513,6 +2513,71 @@ public class MainScreenTest
         }
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AiApproval_ShowsTheActions_YApproves_NRefuses_AndEnterIsNotYes()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var approvals = _app.GetRequiredService<iTerminal.Application.AI.IAiActionApprovalService>();
+        Assert.IsInstanceOfType<iTerminal.Presentation.Xaml.Application.XamlApprovalService>(approvals);
+
+        var first = Task.Run(() => approvals.ConfirmAsync(new iTerminal.Application.AI.AiActionApprovalRequest("Delete two files", ["Delete /tmp/a.txt", "Delete /tmp/b.txt"])));
+        await _app.WaitForTextAsync("Approve AI action?");
+        await _app.WaitForTextAsync("Delete two files");
+        await _app.WaitForTextAsync("Delete /tmp/b.txt");
+        await _app.PressAsync("Enter");
+        await Task.Delay(200);
+        Assert.IsFalse(first.IsCompleted, "Enter does not approve");
+        await _app.PressAsync("y");
+        Assert.IsTrue(await first);
+        await _app.WaitForTextGoneAsync("Approve AI action?");
+
+        var second = Task.Run(() => approvals.ConfirmAsync(new iTerminal.Application.AI.AiActionApprovalRequest("Run a command", ["Run command: ls"])));
+        await _app.WaitForTextAsync("Run command: ls");
+        await _app.PressAsync("n");
+        Assert.IsFalse(await second);
+
+        // Nothing to do: refused without asking.
+        Assert.IsFalse(await approvals.ConfirmAsync(new iTerminal.Application.AI.AiActionApprovalRequest("Nothing", [])));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CommandMountImage_FillsInTheImageUnderTheCursor_RefusesOtherFiles_MountsAndUnmounts()
+    {
+        var image = Path.Combine(_root, "disk.iso");
+        File.WriteAllBytes(image, new byte[2048]);
+        var drives = _app.GetRequiredService<iTerminal.Test.SandboxServices.DriveActions>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync("disk.iso");
+        // .., docs/, disk.iso
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Mount image");
+        await _app.WaitForTextAsync("Disk image");
+        await _app.WaitForTextAsync("disk.iso");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("disk.iso is mounted as Z:");
+        Assert.IsTrue(drives.Calls.Contains($"mount {image}"), string.Join(" | ", drives.Calls));
+
+        // Opened on another file, the box is empty; a path that is not an image is refused.
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Mount image");
+        await _app.WaitForTextAsync("An .iso, .vhd or .vhdx file.");
+        await _app.TypeAsync(Path.Combine(_root, "notes.txt"));
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Only .iso, .vhd and .vhdx files can be mounted.");
+        await ClearTextBoxAsync(Path.Combine(_root, "notes.txt").Length);
+        await _app.TypeAsync(image);
+        await _app.PressAsync("F8");
+        await _app.WaitForTextAsync("disk.iso is unmounted.");
+        Assert.IsTrue(drives.Calls.Contains($"unmount {image}"), string.Join(" | ", drives.Calls));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

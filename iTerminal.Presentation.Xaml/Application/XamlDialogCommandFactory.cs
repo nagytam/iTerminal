@@ -56,6 +56,9 @@ public static class XamlDialogsApplicationBuilderExtension
                     new Models.DependenciesModel(provider.GetRequiredService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>())))));
         }
 
+        // The AI's actions are approved in the XAML dialog.
+        services.AddSingleton<iTerminal.Application.AI.IAiActionApprovalService, XamlApprovalService>();
+
         var original = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(IDialogCommandFactory))
             ?? throw new InvalidOperationException("Register the application (AddiTerminal) before its XAML dialogs.");
         services.Remove(original);

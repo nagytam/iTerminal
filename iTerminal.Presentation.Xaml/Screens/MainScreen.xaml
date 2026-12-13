@@ -30,6 +30,7 @@
       <p:MenuItem Title="Compare files" Command="{Command DiffFiles}" />
       <p:MenuItem Title="Compare folders" Command="{Command Compare}" />
       <p:MenuItem Title="Synchronize folders" Command="{Command Synchronize}" />
+      <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
     </p:MenuItem>
     <p:MenuItem Title="Security">
       <p:MenuItem Title="Checksums" Command="{Command Checksum}" />

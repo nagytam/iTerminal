@@ -84,6 +84,7 @@ public sealed partial class MainScreen : XamlScreen
         Streams = new StreamsCommand(this);
         Screens = new ScreensCommand(this);
         Dependencies = new DependenciesCommand(this);
+        DiskImage = new DiskImageCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -233,6 +234,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Help > Runtime dependencies.</summary>
     public ICommand Dependencies { get; }
 
+    /// <summary>Command > Mount image.</summary>
+    public ICommand DiskImage { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -302,6 +306,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Streams);
         AddCommand(Screens);
         AddCommand(Dependencies);
+        AddCommand(DiskImage);
         AddCommand(LabelFilter);
     }
 

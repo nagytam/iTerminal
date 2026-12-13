@@ -1,0 +1,55 @@
+using iConsole.Data;
+using iConsole.Services;
+using iConsole.Xaml;
+using iTerminal.Presentation.Xaml.Models;
+
+namespace iTerminal.Presentation.Xaml.Dialogs;
+
+/// <summary>Mounts or unmounts a disk image. Its layout is in <c>DiskImageDialog.xaml</c>.</summary>
+public sealed partial class DiskImageDialog : XamlDialog
+{
+    private readonly Action<string> _done;
+
+    public DiskImageDialog(IThemeService themeService, IServiceProvider services, DiskImageModel model, Action<string> done)
+        : base("Disk image", themeService)
+    {
+        ViewModel = model;
+        _done = done;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public DiskImageModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => PathBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(6, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        if (ViewModel.Done is { } done)
+        {
+            _done(done);
+            Close();
+        }
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            if (keyEvent.ConsoleKey == ConsoleKey.Enter)
+            {
+                ViewModel.Run(mount: true);
+                return true;
+            }
+            if (keyEvent.ConsoleKey == ConsoleKey.F8)
+            {
+                ViewModel.Run(mount: false);
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}

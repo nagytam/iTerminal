@@ -1,0 +1,9 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ApprovalDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ApprovalModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="SummaryLine" Size="Fixed 1" Text="{Binding Summary, Mode=OneTime}" IsBold="true" />
+  <ix:ItemsListBox x:Name="ActionList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Actions, Mode=OneTime}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ApprovalModel.Hint}" />
+</StackPanel>

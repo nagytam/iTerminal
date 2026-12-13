@@ -1066,3 +1066,19 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.DependenciesDialog(Theme, Screen.Services, new DependenciesModel(service)));
     }
 }
+
+/// <summary>Command > Mount image: mounts or unmounts a disk image, the one under the cursor filled in.</summary>
+public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Mount image";
+
+    protected override Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var path = ActiveOperableEntry() is { IsFolder: false } row && iTerminal.Application.Services.Drives.DriveActionsService.IsImage(row.Name)
+            ? Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name)
+            : string.Empty;
+        var drives = Screen.Services.GetRequiredService<iTerminal.Application.Services.Drives.IDriveActionsService>();
+        return Screen.ShowDialogAsync(new Dialogs.DiskImageDialog(Theme, Screen.Services, new DiskImageModel(drives, path), shell.Relist));
+    }
+}
