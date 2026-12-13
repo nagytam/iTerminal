@@ -1,6 +1,8 @@
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
+using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
@@ -139,6 +141,20 @@ public sealed partial class StudioDialog : XamlDialog
             case 'e':
                 await ShowDialogAsync(new ErrorsDialog(_theme, _services, new ErrorsModel(ViewModel.Errors)));
                 return true;
+            case 'f':
+                await ShowDialogAsync(new OutlineDialog(_theme, _services, OutlineModel.Specs(ViewModel.ScanFolder)));
+                return true;
+            case 'x':
+                await ShowDialogAsync(new OutlineDialog(_theme, _services, OutlineModel.Documents(ViewModel.DocumentedProjects())));
+                return true;
+            case 'w':
+                await ShowDialogAsync(new WorktreesDialog(_theme, _services,
+                    new WorktreesModel(_services.GetRequiredService<IGitWorktreeService>(), ViewModel.ScanFolder), ViewModel.Open));
+                return true;
+            case 'i':
+                await ShowDialogAsync(new CopilotDialog(_theme, _services,
+                    new CopilotModel(_services.GetRequiredService<CopilotSessionManager>(), ViewModel.ScanFolder)));
+                return true;
             case 'd' when ViewModel.Project?.Project is { } debugged && ViewModel.File is { } source:
                 await ShowDialogAsync(new DebugDialog(_theme, _services, new DebugModel(debugged, ViewModel.ToolchainFor(debugged),
                     _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
@@ -259,7 +275,7 @@ public sealed partial class ErrorsDialog : XamlDialog
     {
         if (keyEvent is { KeyPressType: KeyPressType.Down, ConsoleKey: ConsoleKey.Enter } && ViewModel.Current is { } row && File.Exists(row.Path))
         {
-            await ShowDialogAsync(new EditorDialog(_theme, _services, row.Path));
+            await ShowDialogAsync(new EditorDialog(_theme, _services, row.Path, row.Diagnostic.Line));
             return true;
         }
         return await base.HandleKeyEventAsync(keyEvent);

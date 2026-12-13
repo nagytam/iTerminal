@@ -75,6 +75,10 @@ public class MainScreenTest
         services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, FakeSdks>();
         services.RemoveAll<iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter>();
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Xaml.Models.IDebugSessionStarter, FakeDebugStarter>();
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntime>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntime, FakeCopilot>();
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService, FakeWorktrees>();
         services.RemoveAll<iTerminal.Application.AI.IAiChatService>();
         services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
@@ -4245,6 +4249,7 @@ public class MainScreenTest
         await _app.TypeAsync("e");
         await _app.WaitForTextAsync("tool.py:2  F841 unused variable b");
         await _app.PressAsync("Enter");
+        // The editor opens at the line of the error.
         await _app.WaitForTextAsync("b = 3");
         await _app.PressAsync("Escape");
         await _app.PressAsync("Escape");
@@ -4269,6 +4274,62 @@ public class MainScreenTest
         File.WriteAllText(System.IO.Path.Combine(_root, "app", "Program.cs"), "System.Console.WriteLine(\"changed\");");
         await _app.WaitForTextAsync("Background build succeeded.");
         Assert.IsTrue(runner.Commands.Single().Arguments.Contains("build"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_ShowsSpecs_AndDocumentation()
+    {
+        File.WriteAllText(System.IO.Path.Combine(_root, "sum.feature"), "Feature: Adding\n  Scenario: two numbers\n    Given two and three\n");
+        await OpenStudioAsync();
+        await _app.TypeAsync("f");
+        await _app.WaitForTextAsync("Scenario two numbers");
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("Given two and three");
+        await _app.PressAsync("Escape");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Scenario two numbers");
+        await _app.TypeAsync("x");
+        await _app.WaitForTextAsync("Documentation");
+        await _app.WaitForTextAsync("Hello");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_Worktrees_AreRemovedOnlyAfterAYes()
+    {
+        await OpenStudioAsync();
+        var trees = (FakeWorktrees)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService>();
+        trees.Root = _root;
+        await _app.TypeAsync("w");
+        await _app.WaitForTextAsync("feature-one");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("cannot be removed");
+        await _app.PressAsync("Down");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("(y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Nothing was removed.");
+        Assert.AreEqual(2, trees.Trees.Count);
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("(y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("1 worktrees.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_Copilot_Answers_AndAsksBeforeActing()
+    {
+        await OpenStudioAsync();
+        await _app.TypeAsync("i");
+        await _app.WaitForTextAsync("Ask Copilot");
+        await _app.TypeAsync("hello");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Allow shell: rm temp? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Assistant: refused");
+        await _app.WaitForTextAsync("User: hello");
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
@@ -4859,4 +4920,61 @@ internal sealed class FakeDebugger : iTerminal.Application.DevelopmentStudio.Wor
         ["event"] = name,
         ["body"] = body,
     });
+}
+
+/// <summary>An agent that asks to run one command and says whether it was allowed.</summary>
+internal sealed class FakeCopilot : iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntime
+{
+    public Task<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotRuntimeStatus> GetStatusAsync(
+        iTerminal.Application.DevelopmentStudio.Copilot.Settings.CopilotOptions options, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotRuntimeStatus(true, "test", "ready", []));
+
+    public Task<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntimeSession> StartSessionAsync(
+        iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotSessionStart start, CancellationToken cancellationToken = default) =>
+        Task.FromResult<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntimeSession>(new Session(start));
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private sealed class Session(iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotSessionStart start)
+        : iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntimeSession
+    {
+        public async Task SendAsync(string prompt, Action<string> onMessage, Action<string> onActivity, CancellationToken cancellationToken = default)
+        {
+            var allowed = await start.Approve(new("shell", "rm temp"), cancellationToken);
+            onMessage(allowed ? "allowed" : "refused");
+        }
+
+        public Task AbortAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}
+
+/// <summary>A repository with one worktree beside its own folder, once a test names its root; until then no repository.</summary>
+internal sealed class FakeWorktrees : iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService
+{
+    public string? Root { get; set; }
+
+    public List<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.GitWorktree> Trees { get; } =
+    [
+        new("/repo", "main", "1", false, false, false, false),
+        new("/repo-one", "feature-one", "2", false, false, false, false),
+    ];
+
+    public Task<string?> FindRepositoryRootAsync(string folder, CancellationToken cancellationToken = default) => Task.FromResult(Root);
+
+    public Task<IReadOnlyList<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.GitWorktree>> ListAsync(string repositoryRoot, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.GitWorktree>>([.. Trees]);
+
+    public Task<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.GitWorktree> AddAsync(string repositoryRoot, string name, CancellationToken cancellationToken = default)
+    {
+        Trees.Add(new("/repo-" + name, name, "3", false, false, false, false));
+        return Task.FromResult(Trees[^1]);
+    }
+
+    public Task RemoveAsync(string repositoryRoot, string worktreePath, CancellationToken cancellationToken = default)
+    {
+        Trees.RemoveAll(tree => tree.WorktreePath == worktreePath);
+        return Task.CompletedTask;
+    }
 }

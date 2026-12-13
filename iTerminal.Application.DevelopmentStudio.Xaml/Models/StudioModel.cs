@@ -30,7 +30,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  PgUp/Dn";
 
-    public const string AnalysisKeys = "a analyze  e errors  v coverage  p profile";
+    public const string AnalysisKeys = "a analyze e errors v coverage p profile f specs x docs w trees i AI";
 
     private const int MaxOutput = 2000;
     private const long WatchInterval = 2000;
@@ -152,6 +152,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
         var host = _settings.Get(StudioSettings.SdkHostKey);
         return _workloads.ToolchainFor(project, new WorkloadSettings(System.IO.File.Exists(host) ? host : null, Configuration));
     }
+
+    public IReadOnlyList<(string Path, string Name, string Folder)> DocumentedProjects() =>
+        [.. Projects.Select(row => row.Project).Where(project => project.Kind == DevelopmentProjectKind.DotNetProject)
+            .Select(project => (project.Path, project.Name, project.Directory))];
 
     public void Scan()
     {

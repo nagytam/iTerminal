@@ -16,10 +16,12 @@ public sealed partial class EditorDialog : XamlDialog
     private readonly IPromptService _prompts;
     private bool _discardConfirmed;
     private int _asking;
+    private readonly int _line;
 
-    public EditorDialog(IThemeService themeService, IServiceProvider services, string path)
+    public EditorDialog(IThemeService themeService, IServiceProvider services, string path, int line = 0)
         : base("Edit", themeService)
     {
+        _line = line;
         _prompts = services.GetRequiredService<IPromptService>();
         ViewModel = new EditorModel(services.GetRequiredService<IFileSystemService>(), path);
         Save = new SaveTextCommand(this);
@@ -105,5 +107,9 @@ public sealed partial class EditorDialog : XamlDialog
         list.ReplaceAll(lines);
         Text.TextModel.Lines = list;
         Text.TextModel.TriggerPropertyChanged();
+        if (_line > 0)
+        {
+            Text.ShowLine(_line, 0);
+        }
     }
 }
