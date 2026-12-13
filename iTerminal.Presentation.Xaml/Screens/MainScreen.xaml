@@ -16,13 +16,6 @@
       <p:MenuItem Title="Copy" Command="{Command Copy}" />
       <p:MenuItem Title="Move" Command="{Command Move}" />
       <p:MenuItem Title="Delete" Command="{Command Delete}" />
-      <p:MenuItem Title="Copy to clipboard" Command="{Command ClipboardCopy}" />
-      <p:MenuItem Title="Cut to clipboard" Command="{Command ClipboardCut}" />
-      <p:MenuItem Title="Paste from clipboard" Command="{Command ClipboardPaste}" />
-      <p:MenuItem Title="Copy name" Command="{Command CopyName}" />
-      <p:MenuItem Title="Copy path" Command="{Command CopyPath}" />
-      <p:MenuItem Title="Undo rename" Command="{Command UndoRename}" />
-      <p:MenuItem Title="Folder size" Command="{Command FolderSize}" />
       <p:MenuItem Title="Create link" Command="{Command CreateLink}" />
       <p:MenuItem Title="Edit link" Command="{Command EditLink}" />
       <p:MenuItem Title="Properties" Command="{Command Properties}" />
@@ -31,9 +24,6 @@
     <p:MenuItem Title="Command">
       <p:MenuItem Title="Find files" Command="{Command FindFiles}" />
       <p:MenuItem Title="Sort by" Command="{Command Sort}" />
-      <p:MenuItem Title="Hidden files" Command="{Command HiddenFiles}" />
-      <p:MenuItem Title="Zoom panel" Command="{Command ZoomPanel}" />
-      <p:MenuItem Title="Same folder in other panel" Command="{Command SameFolder}" />
       <p:MenuItem Title="Multi-rename" Command="{Command MultiRename}" />
       <p:MenuItem Title="Compress" Command="{Command Compress}" />
       <p:MenuItem Title="Extract" Command="{Command Extract}" />
@@ -59,6 +49,11 @@
       <p:MenuItem Title="Invert marks" Command="{Command InvertMarks}" />
       <p:MenuItem Title="Labels" Command="{Command Labels}" />
       <p:MenuItem Title="Filter by label" Command="{Command LabelFilter}" />
+      <p:MenuItem Title="Copy to clipboard" Command="{Command ClipboardCopy}" />
+      <p:MenuItem Title="Cut to clipboard" Command="{Command ClipboardCut}" />
+      <p:MenuItem Title="Paste from clipboard" Command="{Command ClipboardPaste}" />
+      <p:MenuItem Title="Copy name" Command="{Command CopyName}" />
+      <p:MenuItem Title="Copy path" Command="{Command CopyPath}" />
     </p:MenuItem>
     <p:MenuItem Title="Tools">
       <p:MenuItem Title="Widgets" Command="{Command Tools}" />
@@ -126,6 +121,8 @@
       <p:MenuItem Title="Git" Command="{Command GitClient}" />
       <p:MenuItem Title="Git sync" Command="{Command GitSync}" />
       <p:MenuItem Title="Connections" Command="{Command Connections}" />
+      <p:MenuItem Title="Start / stop container" Command="{Command StartStopContainer}" />
+      <p:MenuItem Title="Restart container" Command="{Command RestartContainer}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />
@@ -134,6 +131,11 @@
       <p:MenuItem Title="Location" Command="{Command Location}" />
       <p:MenuItem Title="iPhone" Command="{Command IPhone}" />
       <p:MenuItem Title="Network hosts" Command="{Command NetworkHosts}" />
+      <p:MenuItem Title="Same folder in other panel" Command="{Command SameFolder}" />
+      <p:MenuItem Title="Zoom panel" Command="{Command ZoomPanel}" />
+      <p:MenuItem Title="Hidden files" Command="{Command HiddenFiles}" />
+      <p:MenuItem Title="Folder size" Command="{Command FolderSize}" />
+      <p:MenuItem Title="Undo rename" Command="{Command UndoRename}" />
     </p:MenuItem>
   </p:MenuBar>
   <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">

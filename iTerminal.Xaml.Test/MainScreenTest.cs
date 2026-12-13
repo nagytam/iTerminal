@@ -66,6 +66,8 @@ public class MainScreenTest
                 iTerminal.Application.DevelopmentStudio.Xaml.Application.DevelopmentStudioXamlApplicationBuilderExtension.AddXamlDevelopmentStudio(services);
                 // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
+        // No sound leaves the machine the tests run on: with no backend the player has no output.
+        services.RemoveAll<iTerminal.Application.Media.Audio.IAudioOutputBackend>();
         // No question goes to a real model: the bar stays hidden until a test says one is there.
         services.RemoveAll<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner, FakeProcessRunner>();
@@ -4546,6 +4548,54 @@ public class MainScreenTest
         // The right panel has the focus, so the left one follows it to the start folder.
         await _app.PressAsync("Ctrl+Shift+D");
         await _app.WaitForTextGoneAsync("inside.txt");
+    }
+
+    [TestMethod]
+    public async Task Drives_DockerContainer_IsStoppedStartedAndRestarted()
+    {
+        await GoToAsync("docker://");
+        await _app.WaitForTextAsync("web");
+        await _app.PressSequenceAsync("Home", "Down");
+        await _app.PressAsync("Shift+F9");
+        await _app.WaitForTextAsync("web stopped");
+        await _app.PressAsync("Shift+F9");
+        await _app.WaitForTextAsync("web started");
+        await _app.PressAsync("Ctrl+Shift+F9");
+        await _app.WaitForTextAsync("web restarted");
+    }
+
+    [TestMethod]
+    public async Task Drives_RecycleBin_EnterRestoresTheItem()
+    {
+        var original = System.IO.Path.Combine(_root, "gone.txt");
+        iTerminal.Test.TerminalApp.PutInRecycleBin(System.IO.Path.Combine(_sandbox, "bin"), "A1", original, "back again", DateTime.Now);
+        await GoToAsync("recycle://");
+        await _app.WaitForTextAsync("gone.txt");
+        await _app.PressSequenceAsync("Home", "Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(() => File.Exists(original), "the item is restored");
+        Assert.AreEqual("back again", File.ReadAllText(original));
+    }
+
+    [TestMethod]
+    public async Task Drives_Music_TransportKeys_WorkOnTheMusicDrive()
+    {
+        await GoToAsync("musiccatalog://");
+        await _app.PressAsync("Alt+Down");
+        await _app.WaitForTextAsync("Shuffle on");
+        await _app.PressAsync("Alt+Up");
+        await _app.WaitForTextAsync("Repeat ");
+    }
+
+    private async Task GoToAsync(string url)
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Go");
+        await _app.ClickAsync("Location");
+        await _app.WaitForTextAsync("Go to location");
+        await _app.TypeAsync(url);
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync(url);
     }
 
     /// <summary>The cursor of the left panel on notes.txt: below the parent row and the docs folder.</summary>

@@ -113,7 +113,7 @@ public sealed partial class ShellViewModel
         {
             GoUpOnDrive(side);
         }
-        else if (entry.IsFolder && entry.Url is { } url)
+        else if (!ActivateOnDrive(side, entry) && entry.IsFolder && entry.Url is { } url)
         {
             OpenUrl(side, url);
         }
