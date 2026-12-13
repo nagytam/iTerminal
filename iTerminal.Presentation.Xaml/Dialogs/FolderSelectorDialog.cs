@@ -1,6 +1,7 @@
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
+using Microsoft.Extensions.DependencyInjection;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
@@ -9,12 +10,18 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 public sealed partial class FolderSelectorDialog : XamlDialog
 {
     private readonly Action<Url> _go;
+    private readonly IServiceProvider _services;
+    private readonly IThemeService _theme;
+    private readonly Action _browse;
 
-    public FolderSelectorDialog(IThemeService themeService, IServiceProvider services, FolderSelectorModel model, Action<Url> go)
+    public FolderSelectorDialog(IThemeService themeService, IServiceProvider services, FolderSelectorModel model, Action<Url> go, Action browse)
         : base("Folder selector", themeService)
     {
         ViewModel = model;
         _go = go;
+        _browse = browse;
+        _services = services;
+        _theme = themeService;
         InitializeComponent(services, ViewModel);
     }
 
@@ -45,7 +52,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
             {
                 case ConsoleKey.LeftArrow or ConsoleKey.RightArrow when pages:
                     ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -1 : 1);
-                    if (ViewModel.IsPathPage)
+                    if (ViewModel.IsBoxPage)
                     {
                         PathBox.SetFocus();
                         PathBox.SelectAll();
@@ -55,6 +62,10 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                         PlaceList.SetFocus();
                     }
                     return true;
+                case ConsoleKey.Enter when ViewModel.WantsNetworkBrowser:
+                    Close();
+                    _browse();
+                    return true;
                 case ConsoleKey.Enter:
                     if (ViewModel.Validate() is { } url)
                     {
@@ -63,7 +74,15 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                     }
                     return true;
                 case ConsoleKey.Insert when !PathBox.IsFocused:
-                    ViewModel.AddFavourite();
+                    if (ViewModel.IsServersPage)
+                    {
+                        var form = new ConnectionFormModel(_services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>(), null);
+                        await ShowDialogAsync(new ConnectionFormDialog(_theme, _services, form) { Saved = _ => ViewModel.Reload() });
+                    }
+                    else
+                    {
+                        ViewModel.AddFavourite();
+                    }
                     return true;
                 case ConsoleKey.Delete when !PathBox.IsFocused:
                     ViewModel.AskRemove();

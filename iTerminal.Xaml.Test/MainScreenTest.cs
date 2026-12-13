@@ -4045,6 +4045,46 @@ public class MainScreenTest
         Assert.IsFalse(_app.Screen.Contains("could not be read"), name);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_ServersPage_AddsAServer_AndNetworkPageOffersTheBrowser()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("[Favourites]");
+        // Left of the first page are the last ones.
+        await _app.PressAsync("Left");
+        await _app.WaitForTextAsync("Browse the network…");
+        await _app.PressAsync("Left");
+        await _app.WaitForTextAsync("[Servers]");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("Protocol");
+        await _app.TypeAsync("Backup");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("backup.example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Backup  ");
+        var saved = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>().GetAll();
+        Assert.AreEqual("backup.example.test", saved.Single(each => each.Name == "Backup").Host);
+        await _app.PressAsync("Left");
+        await _app.WaitForTextAsync("SSH user@host");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SecurityPermissions_Owner_IsLeftAloneWhenUnchanged()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Permissions");
+        await _app.WaitForTextAsync("2 entries.");
+        await _app.TypeAsync("o");
+        await _app.WaitForTextAsync("Changing the owner needs root");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The owner is unchanged.");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

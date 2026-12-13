@@ -1,0 +1,8 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.OwnerDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.OwnerModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="OwnerBox" Size="Fixed 1" Label="Owner" Text="{Binding Owner}" />
+  <TextBox x:Name="GroupBox" Size="Fixed 1" Label="Group" Text="{Binding Group}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.OwnerModel.Footer}" />
+</StackPanel>

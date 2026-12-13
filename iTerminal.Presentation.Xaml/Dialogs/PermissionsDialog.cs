@@ -65,6 +65,17 @@ public sealed partial class PermissionsDialog : XamlDialog
                 case ConsoleKey.I:
                     ViewModel.ToggleInheritance();
                     return true;
+                case ConsoleKey.O:
+                    if (ViewModel.Info is { CanChangeOwner: true } current)
+                    {
+                        var owner = new OwnerModel(current.Owner, current.Group ?? string.Empty);
+                        await ShowDialogAsync(new OwnerDialog(ThemeService, _services, owner, () => ViewModel.SetOwner(owner.Owner, owner.Group)));
+                    }
+                    else
+                    {
+                        ViewModel.Refuse("The owner cannot be changed here.");
+                    }
+                    return true;
                 case ConsoleKey.R:
                     ViewModel.Read();
                     return true;
@@ -72,6 +83,35 @@ public sealed partial class PermissionsDialog : XamlDialog
         }
         return await base.HandleKeyEventAsync(keyEvent);
     }
+}
+
+/// <summary>The owner and group. Their layout is in <c>OwnerDialog.xaml</c>.</summary>
+public sealed partial class OwnerDialog : FormXamlDialog
+{
+    private readonly Action _save;
+
+    public OwnerDialog(IThemeService themeService, IServiceProvider services, OwnerModel model, Action save)
+        : base("Owner", themeService)
+    {
+        ViewModel = model;
+        _save = save;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public OwnerModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => OwnerBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
+
+    public override bool Accept()
+    {
+        _save();
+        return true;
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent) =>
+        TabCycle.Handle(keyEvent, OwnerBox, GroupBox) || await base.HandleKeyEventAsync(keyEvent);
 }
 
 /// <summary>The form that adds an entry. Its layout is in <c>AclEntryDialog.xaml</c>.</summary>

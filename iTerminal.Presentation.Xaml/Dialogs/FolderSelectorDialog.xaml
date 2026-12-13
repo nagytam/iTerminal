@@ -6,7 +6,7 @@
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
   <ix:ItemsListBox x:Name="PlaceList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PlaceRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <TextBox x:Name="PathBox" Size="Fixed 1" Label="Path" Text="{Binding Path}" />
+  <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Text="{Binding Path}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FolderSelectorModel.Footer}" />
 </StackPanel>

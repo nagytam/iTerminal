@@ -71,7 +71,7 @@ public sealed class PermissionsModel(IAccessControlService service, string path)
 
     public static IReadOnlyList<AclKindChoice> Kinds { get; } = [new(AclKind.Allow), new(AclKind.Deny)];
 
-    public static string Footer => "Space next rights  Ins add  Del remove  I inheritance  R read again  Esc close";
+    public static string Footer => "Space next rights  Ins add  Del remove  I inheritance  O owner  R read again  Esc close";
 
     public void Read() => Run(() => { }, null);
 
@@ -130,6 +130,25 @@ public sealed class PermissionsModel(IAccessControlService service, string path)
         Run(() => service.SetInheritance(path, !info.Inherits), info.Inherits ? "The parent's entries no longer flow down." : "The parent's entries flow down again.");
     }
 
+    /// <summary>Changes the owner and group; what is left empty or unchanged is not touched.</summary>
+    public void SetOwner(string owner, string group)
+    {
+        if (_info is not { } info)
+        {
+            return;
+        }
+        var newOwner = owner.Trim() is { Length: > 0 } typed && typed != info.Owner ? typed : null;
+        var newGroup = info.Group is not null && group.Trim() is { Length: > 0 } typedGroup && typedGroup != info.Group ? typedGroup : null;
+        if (newOwner is null && newGroup is null)
+        {
+            Status = "The owner is unchanged.";
+            return;
+        }
+        Run(() => service.SetOwner(path, newOwner, newGroup), "Owner changed.");
+    }
+
+    public void Refuse(string why) => Status = why;
+
     /// <summary>On the idle passes: the list, once the latest read or write has answered.</summary>
     public void Tick()
     {
@@ -171,6 +190,19 @@ public sealed class PermissionsModel(IAccessControlService service, string path)
             return service.Read(path);
         });
     }
+}
+
+/// <summary>The owner form.</summary>
+public sealed class OwnerModel(string owner, string group) : ObservableModel
+{
+    private string _owner = owner;
+    private string _group = group;
+
+    public string Owner { get => _owner; set => Set(ref _owner, value ?? string.Empty); }
+
+    public string Group { get => _group; set => Set(ref _group, value ?? string.Empty); }
+
+    public static string Footer => "Enter save  Tab next  Esc cancel. Changing the owner needs root or an administrator.";
 }
 
 /// <summary>The add form: who, allow or deny, and which rights.</summary>

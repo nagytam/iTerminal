@@ -1,5 +1,7 @@
 using iConsole.Data;
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.Remote;
+using iTerminal.Domain.Model;
 using iTerminal.Presentation.Model;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -13,19 +15,23 @@ public sealed record PlaceRow(string Text, string Location)
 /// <summary>
 /// Ctrl+F1: where to go. Pages of places — favourites, drives, history, the special folders, the folders under the current one, and a
 /// path typed in the box — chosen with Left/Right. Enter goes there; on the favourites page Ins adds the current folder and Del asks and
-/// removes one. The network and remote pages of the original are in the connection dialogs.
+/// removes one. The SSH page connects to a typed user@host, the servers page lists the saved connections (Ins adds one) and the network
+/// page opens the network browser.
 /// </summary>
 public sealed class FolderSelectorModel : ObservableModel
 {
-    public const string Footer = "Enter go  ←/→ page  Ins favourite  Del remove  Esc cancel";
+    public const string Footer = "Enter go  ←/→ page  Ins add  Del remove  Esc cancel";
+
+    private const string Browse = "browse:";
 
     private const string FavouritesKey = "Favourites";
 
-    private static readonly string[] Pages = ["Favourites", "Drives", "History", "Places", "Tree", "Path"];
+    private static readonly string[] Pages = ["Favourites", "Drives", "History", "Places", "Tree", "Path", "SSH", "Servers", "Network"];
 
     private readonly ISettingsService _settings;
     private readonly FolderHistoryService _history;
     private readonly DriveInfoModel _drives;
+    private readonly IRemoteConnectionService _connections;
     private readonly string _current;
     private IReadOnlyList<PlaceRow> _rows = [];
     private PlaceRow? _row;
@@ -36,11 +42,12 @@ public sealed class FolderSelectorModel : ObservableModel
     private string _treeRoot;
     private Task<IReadOnlyList<PlaceRow>>? _tree;
 
-    public FolderSelectorModel(ISettingsService settings, FolderHistoryService history, DriveInfoModel drives, string current)
+    public FolderSelectorModel(ISettingsService settings, FolderHistoryService history, DriveInfoModel drives, IRemoteConnectionService connections, string current)
     {
         _settings = settings;
         _history = history;
         _drives = drives;
+        _connections = connections;
         _current = current;
         _treeRoot = current;
         _path = current;
@@ -67,13 +74,22 @@ public sealed class FolderSelectorModel : ObservableModel
 
     public bool IsAsking => _removing is not null;
 
-    public bool IsPathPage => _page == Pages.Length - 1;
+    /// <summary>Whether the page is one where the text is typed: a path, or an SSH host.</summary>
+    public bool IsBoxPage => Pages[_page] is "Path" or "SSH";
+
+    public bool IsServersPage => Pages[_page] == "Servers";
+
+    public bool WantsNetworkBrowser => Pages[_page] == "Network" && _row?.Location == Browse;
+
+    public string BoxLabel => Pages[_page] == "SSH" ? "SSH user@host" : "Path";
 
     public void Switch(int step)
     {
         _page = (_page + step + Pages.Length) % Pages.Length;
         _treeRoot = _current;
+        Path = Pages[_page] == "SSH" ? string.Empty : _current;
         OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(BoxLabel));
         Status = string.Empty;
         Fill();
     }
@@ -132,7 +148,22 @@ public sealed class FolderSelectorModel : ObservableModel
     /// <summary>The URL Enter goes to, or null with the reason in <see cref="Status"/>.</summary>
     public Url? Validate()
     {
-        var target = new LocationModel(_current) { Location = IsPathPage ? _path : _row?.Location ?? string.Empty };
+        if (Pages[_page] == "SSH")
+        {
+            var host = _path.Trim();
+            if (host.Length == 0)
+            {
+                Status = "Type user@host.";
+                return null;
+            }
+            host = host.StartsWith(Container.SSH, StringComparison.OrdinalIgnoreCase) ? host[Container.SSH.Length..] : host;
+            return new Url(Container.SSH + (host.Contains('/') ? host : host + "/"));
+        }
+        if (IsServersPage)
+        {
+            return _row is null ? null : new Url(_row.Location);
+        }
+        var target = new LocationModel(_current) { Location = IsBoxPage ? _path : _row?.Location ?? string.Empty };
         var url = target.Validate();
         if (url is null)
         {
@@ -156,6 +187,9 @@ public sealed class FolderSelectorModel : ObservableModel
             }
         }
     }
+
+    /// <summary>Reads the page again, after a server was added.</summary>
+    public void Reload() => Fill();
 
     private List<string> Favourites() =>
         [.. FolderListCodec.Split(_settings.Get(FavouritesKey) ?? string.Empty).Where(each => !string.IsNullOrWhiteSpace(each))];
@@ -184,6 +218,12 @@ public sealed class FolderSelectorModel : ObservableModel
                 _tree = Task.Run<IReadOnlyList<PlaceRow>>(() =>
                     [.. Directory.EnumerateDirectories(new Url(root).Path).Order(StringComparer.OrdinalIgnoreCase)
                         .Select(folder => new PlaceRow(System.IO.Path.GetFileName(folder) + "/", folder))]);
+                break;
+            case "Servers":
+                Show([.. _connections.GetAll().Select(each => new PlaceRow($"{(each.Name.Length > 0 ? each.Name : each.Host)}  {each.DriveUrl}", each.DriveUrl))]);
+                break;
+            case "Network":
+                Show([new PlaceRow("Browse the network…", Browse)]);
                 break;
             default:
                 Show([]);

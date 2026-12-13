@@ -1489,8 +1489,10 @@ public sealed class FolderSelectorCommand(MainScreen screen) : FileCommand(scree
             Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>(),
             Screen.Services.GetRequiredService<iTerminal.Application.Services.FolderHistoryService>(),
             Screen.Services.GetRequiredService<iTerminal.Presentation.Model.DriveInfoModel>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>(),
             Screen.ViewModel.FolderOf(side));
-        return Screen.ShowDialogAsync(new Dialogs.FolderSelectorDialog(Theme, Screen.Services, model, url => Screen.ViewModel.OpenUrl(side, url)));
+        return Screen.ShowDialogAsync(new Dialogs.FolderSelectorDialog(Theme, Screen.Services, model, url => Screen.ViewModel.OpenUrl(side, url),
+            () => _ = Screen.NetworkHosts.RunAsync(null)));
     }
 }
 
