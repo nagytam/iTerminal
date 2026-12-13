@@ -1383,3 +1383,32 @@ public sealed class BenchmarkCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.BenchmarkDialog(Theme, Screen.Services, new BenchmarkModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>())));
 }
+
+/// <summary>Security > Edit metadata: the tags of an MP3 or FLAC, or the text of a JPEG or PNG, under the cursor.</summary>
+public sealed class MetadataCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Edit metadata";
+
+    protected override async Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { IsFolder: false } entry)
+        {
+            return;
+        }
+        var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), entry.Name);
+        if (iTerminal.Application.Services.Music.AudioTagWriter.CanWrite(path))
+        {
+            var tags = iTerminal.Application.Services.Music.MusicTagReader.ReadAll(path);
+            await Screen.ShowDialogAsync(new Dialogs.TagsDialog(Theme, Screen.Services, new TagsModel(path, tags), entry.Name));
+        }
+        else if (iTerminal.Application.Services.Images.ImageMetadataWriter.CanWrite(path))
+        {
+            var current = iTerminal.Application.Services.Images.ImageMetadataEdit.From(iTerminal.Application.Services.Images.ImageInfoReader.ReadFile(path));
+            await Screen.ShowDialogAsync(new Dialogs.ImageTextDialog(Theme, Screen.Services, new ImageTextModel(path, current), entry.Name));
+        }
+        else
+        {
+            Screen.ViewModel.Status = "Metadata can be written to MP3, FLAC, JPEG and PNG files.";
+        }
+    }
+}

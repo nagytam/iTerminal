@@ -3340,6 +3340,57 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Fake probe");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EditMetadata_WritesAPngsText_AfterCheckingItIsReadable()
+    {
+        var path = Path.Combine(_root, "dot.png");
+        File.WriteAllBytes(path, Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync("dot.png");
+
+        // Rows: .., docs/, dot.png, notes.txt.
+        await _app.PressAsync("Home");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.WaitForTextAsync("dot.png  ");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Edit metadata");
+        await _app.WaitForTextAsync("Image text");
+        await _app.TypeAsync("A single dot");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Image text");
+        var written = iTerminal.Application.Services.Images.ImageMetadataEdit.From(iTerminal.Application.Services.Images.ImageInfoReader.ReadFile(path));
+        Assert.AreEqual("A single dot", written.Description);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task EditMetadata_RefusesABadYear_AndWritesTheTags()
+    {
+        var path = Path.Combine(_root, "song.mp3");
+        File.WriteAllBytes(path, [.. Enumerable.Range(0, 300).Select(i => (byte)(i * 7 + 3))]);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync("song.mp3");
+        await _app.PressAsync("End");
+        await _app.WaitForTextAsync("song.mp3  ");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Edit metadata");
+        await _app.WaitForTextAsync("Tags — song.mp3");
+        await _app.TypeAsync("Morning");
+        await _app.PressSequenceAsync("Tab", "Tab", "Tab");
+        await _app.TypeAsync("20");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The year is four digits, or blank.");
+        await _app.TypeAsync("26");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Tags — song.mp3");
+        var tags = iTerminal.Application.Services.Music.MusicTagReader.ReadAll(path);
+        Assert.AreEqual("Morning", tags.Title);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
