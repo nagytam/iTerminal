@@ -111,6 +111,7 @@
       <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
       <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
       <p:MenuItem Title="Torrents" Command="{Command Torrents}" />
+      <p:MenuItem Title="Web browser" Command="{Command Browser}" />
       <p:MenuItem Title="Mail" Command="{Command Mail}" />
       <p:MenuItem Title="Git" Command="{Command GitClient}" />
       <p:MenuItem Title="Git sync" Command="{Command GitSync}" />

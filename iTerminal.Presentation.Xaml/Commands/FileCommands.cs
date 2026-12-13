@@ -1686,3 +1686,24 @@ public sealed class MailCommand(MainScreen screen) : FileCommand(screen)
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Mail.IMailService>(),
             Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>()));
 }
+
+/// <summary>Ctrl+S: the web browser. The tabs stay while the application runs.</summary>
+public sealed class BrowserCommand(MainScreen screen) : FileCommand(screen)
+{
+    private iTerminal.Presentation.Model.Web.WebBrowserModel? _browser;
+
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Web browser";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
+
+    protected override Task OpenAsync()
+    {
+        _browser ??= new iTerminal.Presentation.Model.Web.WebBrowserModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Web.IWebFetcher>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Web.WebBrowserStore>(),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        return Screen.ShowDialogAsync(new Dialogs.BrowserDialog(Theme, Screen.Services, new BrowserModel(_browser)));
+    }
+}

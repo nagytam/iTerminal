@@ -3946,6 +3946,28 @@ public class MainScreenTest
         Assert.AreEqual("smtp.example.test", saved.SmtpHost);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Browser_OpensAnAddress_FollowsALink_GoesBack_AndBookmarks()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+S");
+        // The sandbox's web: every page is made up from the address asked for.
+        await _app.WaitForTextAsync("Web Browser");
+        await _app.PressAsync("Ctrl+L");
+        await _app.PressSequenceAsync("Ctrl+A", "Delete");
+        await _app.TypeAsync("https://example.test/start");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("You asked for https://example.test/start");
+        await _app.PressSequenceAsync("Tab", "Enter");
+        await _app.WaitForTextAsync("You asked for https://example.test/next");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("You asked for https://example.test/start");
+        await _app.PressAsync("Ctrl+D");
+        await _app.WaitForTextAsync("Bookmarked.");
+        Assert.AreEqual("https://example.test/start", _app.GetRequiredService<iTerminal.Application.Services.Web.WebBrowserStore>().Bookmarks.Single().Url);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
