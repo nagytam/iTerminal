@@ -4598,6 +4598,58 @@ public class MainScreenTest
         await _app.WaitForTextAsync(url);
     }
 
+    [TestMethod]
+    public async Task Panels_QuickView_AndInfoListing_ShowTheEntryInTheOtherPanelsPlace()
+    {
+        await PressOnNotesAsync();
+        await _app.PressAsync("Ctrl+F3");
+        await _app.WaitForTextAsync("Quick view: notes.txt");
+        await _app.WaitForTextAsync("root file");
+        await _app.PressAsync("Up");
+        await _app.WaitForTextAsync("Quick view: docs");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Quick view");
+
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Info listing");
+        await _app.WaitForTextAsync("Info: notes.txt");
+        await _app.WaitForTextAsync("Size: 9 B");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Info: notes.txt");
+    }
+
+    [TestMethod]
+    public async Task Panels_LongListing_ShowsSizeAndTimeBesideTheName()
+    {
+        await PressOnNotesAsync();
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Long listing");
+        await _app.WaitForTextAsync($"notes.txt                9 {File.GetLastWriteTime(System.IO.Path.Combine(_root, "notes.txt")):MM-dd}");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Long listing");
+        await _app.WaitForTextGoneAsync("<DIR>");
+    }
+
+    [TestMethod]
+    public async Task Panels_Evidence_AddsTheFileToTheNotebook_AndVerifiesIt()
+    {
+        var notebook = System.IO.Path.Combine(_sandbox, "case");
+        await PressOnNotesAsync();
+        await _app.PressAsync("Ctrl+Shift+Delete");
+        await _app.WaitForTextAsync("Folder for the notebook");
+        await _app.TypeAsync(notebook);
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Added notes.txt to the evidence");
+        Assert.IsTrue(Directory.EnumerateFiles(notebook, "*", SearchOption.AllDirectories).Any(file => File.ReadAllText(file) == "root file"));
+
+        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Verify evidence");
+        // The sandbox has no time stamp authority, and verifying says so.
+        await _app.WaitForTextAsync("No RFC 3161 time stamp");
+    }
+
     /// <summary>The cursor of the left panel on notes.txt: below the parent row and the docs folder.</summary>
     private async Task PressOnNotesAsync()
     {

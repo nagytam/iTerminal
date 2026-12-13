@@ -64,6 +64,9 @@
       <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
       <p:MenuItem Title="Workspaces" Command="{Command Workspaces}" />
+      <p:MenuItem Title="Quick view" Command="{Command QuickView}" />
+      <p:MenuItem Title="Info listing" Command="{Command InfoListing}" />
+      <p:MenuItem Title="Long listing" Command="{Command LongListing}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
@@ -91,6 +94,9 @@
       <p:MenuItem Title="Scan" Command="{Command Scanner}" />
       <p:MenuItem Title="Voice recorder" Command="{Command VoiceRecorder}" />
       <p:MenuItem Title="Documents" Command="{Command Documents}" />
+      <p:MenuItem Title="Evidence notebook" Command="{Command OpenEvidence}" />
+      <p:MenuItem Title="Add evidence" Command="{Command AddEvidence}" />
+      <p:MenuItem Title="Verify evidence" Command="{Command VerifyEvidence}" />
     </p:MenuItem>
     <p:MenuItem Title="Setup">
       <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
@@ -139,8 +145,10 @@
     </p:MenuItem>
   </p:MenuBar>
   <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">
+    <panels:LinesControl x:Name="LeftView" Size="Fill 1" />
     <panels:FilePanel x:Name="LeftPanel" Size="Fill 1" Title="{Binding LeftTitle}" Entries="{Binding LeftEntries}" />
     <panels:FilePanel x:Name="RightPanel" Size="Fill 1" Title="{Binding RightTitle}" Entries="{Binding RightEntries}" />
+    <panels:LinesControl x:Name="RightView" Size="Fill 1" />
   </StackPanel>
   <StackPanel x:Name="AiBar" Size="Fixed 4" Orientation="Vertical" Gap="0">
     <Label x:Name="AiHeadingLine" Size="Fixed 1" Text="{Binding AiHeading}" IsBold="true" />

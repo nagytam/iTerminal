@@ -89,6 +89,12 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        QuickView = new SideViewCommand(this, Models.SideViewMode.QuickView);
+        InfoListing = new SideViewCommand(this, Models.SideViewMode.Info);
+        LongListing = new LongListingCommand(this);
+        OpenEvidence = new OpenEvidenceCommand(this);
+        AddEvidence = new AddEvidenceCommand(this);
+        VerifyEvidence = new VerifyEvidenceCommand(this);
         StartStopContainer = new ContainerCommand(this, restart: false);
         RestartContainer = new ContainerCommand(this, restart: true);
         _music = MusicCommand.All(this);
@@ -261,6 +267,63 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
 
+    public ICommand QuickView { get; }
+
+    public ICommand InfoListing { get; }
+
+    public ICommand LongListing { get; }
+
+    public ICommand OpenEvidence { get; }
+
+    public ICommand AddEvidence { get; }
+
+    public ICommand VerifyEvidence { get; }
+
+    private Models.SideViewMode _sideView;
+    private (Models.SideViewMode, string, bool) _sideShown;
+    private Task<IReadOnlyList<string>>? _sideReading;
+
+    public void ToggleSideView(Models.SideViewMode mode)
+    {
+        _sideView = _sideView == mode ? Models.SideViewMode.None : mode;
+        _sideShown = default;
+        ApplyLayout(ActiveSide);
+    }
+
+    /// <summary>Reads what the side view shows when the cursor has moved; the lines land on a later idle pass.</summary>
+    private void TickSideView()
+    {
+        if (_sideView == Models.SideViewMode.None || !IsPanelFocused)
+        {
+            return;
+        }
+        ApplyLayout(ActiveSide);
+        var view = ActiveSide == PanelSide.Left ? RightView : LeftView;
+        if (_sideReading is { IsCompleted: true } read)
+        {
+            _sideReading = null;
+            view.Lines = read.Result;
+        }
+        var entry = ActivePanel.CurrentEntry;
+        var path = entry is null || entry.Name == ".." || ViewModel.IsOnDrive(ActiveSide)
+            ? string.Empty
+            : Path.Combine(ViewModel.FolderOf(ActiveSide), entry.Name);
+        var wanted = (_sideView, path, ActiveSide == PanelSide.Left);
+        if (wanted == _sideShown || _sideReading is not null)
+        {
+            return;
+        }
+        _sideShown = wanted;
+        var mode = _sideView;
+        var isFolder = entry?.IsFolder ?? false;
+        if (path.Length == 0)
+        {
+            view.Lines = [mode == Models.SideViewMode.Info ? "Info" : "Quick view", ViewModel.IsOnDrive(ActiveSide) ? "Local folders only." : "Nothing to show."];
+            return;
+        }
+        _sideReading = Task.Run(() => Models.SideView.Read(mode, path, isFolder));
+    }
+
     public ICommand StartStopContainer { get; }
 
     public ICommand RestartContainer { get; }
@@ -295,22 +358,28 @@ public sealed partial class MainScreen : XamlScreen
     public void ToggleZoom()
     {
         _zoomed = !_zoomed;
-        ApplyZoom(ActiveSide);
+        ApplyLayout(ActiveSide);
     }
 
     /// <summary>A folder's size, from any thread: the next idle pass puts it in the panel, if that still shows the folder.</summary>
     public void ShowSize(PanelSide side, string folder, string name, string text) => _sizes.Enqueue((side, folder, name, text));
 
-    private void ApplyZoom(PanelSide shown)
+    /// <summary>Which of the two panels and the two side views are up, with <paramref name="shown"/> the active side.</summary>
+    private void ApplyLayout(PanelSide shown)
     {
-        var left = !_zoomed || shown == PanelSide.Left;
-        var right = !_zoomed || shown == PanelSide.Right;
-        if (LeftPanel.IsVisible == left && RightPanel.IsVisible == right)
+        var viewing = _sideView != Models.SideViewMode.None;
+        var left = viewing || _zoomed ? shown == PanelSide.Left : true;
+        var right = viewing || _zoomed ? shown == PanelSide.Right : true;
+        var leftView = viewing && !left;
+        var rightView = viewing && !right;
+        if (LeftPanel.IsVisible == left && RightPanel.IsVisible == right && LeftView.IsVisible == leftView && RightView.IsVisible == rightView)
         {
             return;
         }
         LeftPanel.IsVisible = left;
         RightPanel.IsVisible = right;
+        LeftView.IsVisible = leftView;
+        RightView.IsVisible = rightView;
         OnInitializeLayout();
     }
 
@@ -518,7 +587,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(MarkPattern);
         AddCommand(UnmarkPattern);
         AddCommand(Quit);
-        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, .. _music])
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, OpenEvidence, AddEvidence, .. _music])
         {
             AddCommand(command);
         }
@@ -569,6 +638,7 @@ public sealed partial class MainScreen : XamlScreen
     public override async Task OnInitializeAsync()
     {
         await base.OnInitializeAsync();
+        ApplyLayout(PanelSide.Left);
         LeftPanel.PanelKeys = HandlePanelKeyAsync;
         RightPanel.PanelKeys = HandlePanelKeyAsync;
         LeftPanel.Activate();
@@ -711,10 +781,11 @@ public sealed partial class MainScreen : XamlScreen
             }
         }
         // Showing the screen makes every child visible, so the zoom is set again on each pass.
-        if (_zoomed && IsPanelFocused)
+        if (IsPanelFocused || (!_zoomed && _sideView == Models.SideViewMode.None))
         {
-            ApplyZoom(ActiveSide);
+            ApplyLayout(ActiveSide);
         }
+        TickSideView();
         RememberFolders();
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
@@ -788,7 +859,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
@@ -797,10 +868,16 @@ public sealed partial class MainScreen : XamlScreen
                 return true;
             }
         }
-        if (_zoomed && keyEvent.ConsoleKey == ConsoleKey.Tab && !keyEvent.Control && !keyEvent.Alt)
+        if (_sideView != Models.SideViewMode.None && keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.CommandText.Length == 0)
+        {
+            ToggleSideView(_sideView);
+            return true;
+        }
+        if ((_zoomed || _sideView != Models.SideViewMode.None) && keyEvent.ConsoleKey == ConsoleKey.Tab && !keyEvent.Control && !keyEvent.Alt)
         {
             var other = ActiveSide == PanelSide.Left ? PanelSide.Right : PanelSide.Left;
-            ApplyZoom(other);
+            _sideShown = default;
+            ApplyLayout(other);
             (other == PanelSide.Left ? LeftPanel : RightPanel).Activate();
             return true;
         }

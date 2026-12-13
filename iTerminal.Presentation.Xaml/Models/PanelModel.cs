@@ -17,7 +17,7 @@ public sealed class PanelModel : INotifyPropertyChanged
         get => _entries;
         set
         {
-            _entries = value ?? [];
+            _entries = _isLong ? [.. (value ?? []).Select(entry => entry with { IsLong = true })] : value ?? [];
             OnPropertyChanged();
         }
     }
@@ -92,6 +92,19 @@ public sealed class PanelModel : INotifyPropertyChanged
     /// <summary>Puts <paramref name="size"/> in the size column of the row of that name, keeping the marks and the cursor.</summary>
     public void SetSizeText(string name, string size) =>
         Replace(entry => entry.Name == name ? entry with { SizeText = size } : entry, _current is null ? -1 : IndexOf(_current));
+
+    private bool _isLong;
+
+    /// <summary>Whether the rows show their size and time beside the name.</summary>
+    public bool IsLong
+    {
+        get => _isLong;
+        set
+        {
+            _isLong = value;
+            Replace(entry => entry with { IsLong = value }, _current is null ? -1 : IndexOf(_current));
+        }
+    }
 
     /// <summary>Num*: every row marked becomes unmarked, and the other way round (folders too, ".." never).</summary>
     public void InvertMarks() =>
