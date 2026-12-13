@@ -89,6 +89,7 @@ public sealed partial class MainScreen : XamlScreen
         DiskManager = new DiskManagerCommand(this);
         Terminal = new TerminalCommand(this);
         VirtualMachines = new VirtualMachinesCommand(this);
+        Network = new NetworkCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -250,6 +251,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Shift+Alt+F9: the virtual machines.</summary>
     public ICommand VirtualMachines { get; }
 
+    /// <summary>Ctrl+F5: the network interfaces.</summary>
+    public ICommand Network { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -323,6 +327,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(DiskManager);
         AddCommand(Terminal);
         AddCommand(VirtualMachines);
+        AddCommand(Network);
         AddCommand(LabelFilter);
     }
 

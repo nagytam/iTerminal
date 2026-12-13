@@ -67,6 +67,7 @@
     <p:MenuItem Title="Help">
       <p:MenuItem Title="Keys" Command="{Command Help}" />
       <p:MenuItem Title="Commands" Command="{Command Palette}" />
+      <p:MenuItem Title="Network" Command="{Command Network}" />
       <p:MenuItem Title="Runtime dependencies" Command="{Command Dependencies}" />
       <p:MenuItem Title="About" Command="{Command About}" />
     </p:MenuItem>

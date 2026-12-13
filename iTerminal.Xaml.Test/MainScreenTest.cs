@@ -75,6 +75,8 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>(_dependencies);
                 // The disk manager's volumes: a lettered USB stick, and the sandbox folder as a fixed drive.
                 services.AddSingleton<iTerminal.Presentation.Xaml.Models.IDiskList>(new FakeDisks(_sandbox));
+                // The network manager's interfaces: a wired one that is up and a wireless one that is down.
+                services.AddSingleton<iTerminal.Presentation.Xaml.Models.INetworkInterfaceSource>(new FakeInterfaces());
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2729,6 +2731,43 @@ public class MainScreenTest
         await _app.PressAsync("c");
         await _app.WaitUntilAsync(() => virsh.Actions.Contains("console sandbox-vm"), "the console is launched");
         CollectionAssert.AreEqual(new[] { "shutdown", "start", "console sandbox-vm" }, virsh.Actions.ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlF5_ListsTheInterfaces_ShowsTheDetails_CopiesTheAddress_AndFilters()
+    {
+        var clipboard = _app.GetRequiredService<iConsole.Services.ITextClipboardService>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F5");
+        await _app.WaitForTextAsync("Network manager");
+        await _app.WaitForTextAsync("2 interfaces, 1 up.");
+        await _app.WaitForTextAsync("● eth0");
+        await _app.WaitForTextAsync("○ wlan0");
+        await _app.WaitForTextAsync("Gateway 192.168.1.1   DNS 1.1.1.1");
+        await _app.WaitForTextAsync("Speed 1 Gbit/s");
+
+        await _app.PressAsync("c");
+        await _app.WaitForTextAsync("Copied 192.168.1.20.");
+        Assert.AreEqual("192.168.1.20", await clipboard.GetTextAsync());
+
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("wlan");
+        await _app.WaitForTextAsync("1 of 2 interfaces match \"wlan\".");
+        await _app.WaitForTextGoneAsync("● eth0");
+        await _app.WaitForTextAsync("wlan0: Wireless adapter");
+    }
+
+    /// <summary>Two interfaces, read the same every time: eth0 up at 1 Gbps, wlan0 down.</summary>
+    private sealed class FakeInterfaces : iTerminal.Presentation.Xaml.Models.INetworkInterfaceSource
+    {
+        public IReadOnlyList<iTerminal.Presentation.Model.NetworkInterfaceDetails> Read() =>
+        [
+            new("eth0", "Wired adapter", System.Net.NetworkInformation.OperationalStatus.Up, System.Net.NetworkInformation.NetworkInterfaceType.Ethernet,
+                ["192.168.1.20"], ["fe80::1"], ["192.168.1.1"], ["1.1.1.1"], "00:11:22:33:44:55", 1_000_000_000, 1500, 2_048_000, 1_024_000),
+            new("wlan0", "Wireless adapter", System.Net.NetworkInformation.OperationalStatus.Down, System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211,
+                [], [], [], [], "66:77:88:99:aa:bb", null, 1500, 0, 0),
+        ];
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

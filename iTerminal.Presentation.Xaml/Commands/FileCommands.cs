@@ -1130,3 +1130,15 @@ public sealed class VirtualMachinesCommand(MainScreen screen) : Command
         return screen.ShowDialogAsync(new Dialogs.VirtualMachinesDialog(screen.ThemeService, screen.Services, new VirtualMachinesModel(service, () => DateTime.UtcNow)));
     }
 }
+
+/// <summary>Ctrl+F5: the network interfaces.</summary>
+public sealed class NetworkCommand(MainScreen screen) : Command
+{
+    public override string Title => "Network";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, true);
+
+    public override Task ExecuteAsync(object? args) =>
+        screen.ShowDialogAsync(new Dialogs.NetworkDialog(screen.ThemeService, screen.Services, new NetworkModel(
+            screen.Services.GetRequiredService<INetworkInterfaceSource>(), screen.Services.GetRequiredService<ITextClipboardService>(), () => DateTime.UtcNow)));
+}

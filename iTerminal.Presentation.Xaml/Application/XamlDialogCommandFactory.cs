@@ -59,6 +59,9 @@ public static class XamlDialogsApplicationBuilderExtension
         // The disk manager lists the volumes the application's drive job finds.
         services.AddSingleton<Models.IDiskList, Models.DriveInfoDiskList>();
 
+        // The network manager reads the interfaces the application's network job keeps.
+        services.AddSingleton<Models.INetworkInterfaceSource, Models.NetworkInfoInterfaceSource>();
+
         // The AI's actions are approved in the XAML dialog.
         services.AddSingleton<iTerminal.Application.AI.IAiActionApprovalService, XamlApprovalService>();
 
