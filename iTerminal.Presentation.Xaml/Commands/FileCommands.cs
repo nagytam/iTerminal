@@ -1003,3 +1003,23 @@ public sealed class PermissionsCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.PermissionsDialog(Theme, Screen.Services, new PermissionsModel(service, path)));
     }
 }
+
+/// <summary>Ctrl+Shift+F7: the signatures of the file under the cursor.</summary>
+public sealed class SignatureCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Signatures";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, true, false, true);
+
+    protected override Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { IsFolder: false } row)
+        {
+            return Task.CompletedTask;
+        }
+        var shell = Screen.ViewModel;
+        var path = Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name);
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Signing.ISignatureService>();
+        return Screen.ShowDialogAsync(new Dialogs.SignatureDialog(Theme, Screen.Services, new SignatureModel(service, path), shell.Relist));
+    }
+}

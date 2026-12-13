@@ -59,6 +59,8 @@ public class MainScreenTest
                 // The user menu's entries run on the real shell: here a fake reads the same menu file and records what would run.
                 services.AddSingleton<iTerminal.Application.Services.UserMenu.IUserMenuService>(new FakeUserMenu(System.IO.Path.Combine(_sandbox, "usermenu.txt")));
                 services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemSampler>(new FakeSampler());
+                // The real signature service, over a runner that has no tools: PEM signing runs in-process, and nothing runs gpg.
+                services.AddSingleton<iTerminal.Application.Services.Signing.ISignatureService>(new iTerminal.Application.Services.Signing.SignatureService(new NoToolsRunner()));
             },
             options: new ConsoleAppDriverOptions
             {
@@ -2120,6 +2122,53 @@ public class MainScreenTest
         await _app.PressAsync("y");
         await _app.WaitForTextAsync("Removed SANDBOX\\Guest.");
         Assert.IsFalse(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest"));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftF7_SignsWithAPemKey_ChecksWithThePublicKey_AndNoticesAChange()
+    {
+        using var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        File.WriteAllText(Path.Combine(_sandbox, "private.pem"), key.ExportPkcs8PrivateKeyPem());
+        File.WriteAllText(Path.Combine(_sandbox, "public.pem"), key.ExportSubjectPublicKeyInfoPem());
+        var file = Path.Combine(_root, "notes.txt");
+
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Ctrl+Shift+F7");
+        await _app.WaitForTextAsync("Signatures of notes.txt");
+        await _app.WaitForTextAsync("No valid signature.");
+
+        // gpg is not there: F2 says so and offers F4.
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("gpg is not installed");
+
+        await _app.TypeAsync(Path.Combine(_sandbox, "private.pem"));
+        await _app.PressAsync("F4");
+        await _app.WaitUntilAsync(() => File.Exists(file + ".sig"), "the detached signature is written");
+        await _app.WaitForTextAsync("UnknownSigner");
+
+        await ClearTextBoxAsync(Path.Combine(_sandbox, "private.pem").Length);
+        await _app.TypeAsync(Path.Combine(_sandbox, "public.pem"));
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Good");
+
+        File.WriteAllText(file, "changed");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("BAD signature");
+    }
+
+    /// <summary>A process runner with no tools installed: every program fails to start.</summary>
+    private sealed class NoToolsRunner : iTerminal.Application.Services.Processes.IExternalProcessRunner
+    {
+        private static readonly iTerminal.Application.Services.Processes.ProcessOutput NotInstalled = new(-1, string.Empty, "not installed");
+
+        public Task<iTerminal.Application.Services.Processes.ProcessOutput> RunAsync(string fileName, IReadOnlyList<string> arguments, string? workingDirectory = null,
+            CancellationToken cancellationToken = default) => Task.FromResult(NotInstalled);
+
+        public Task<iTerminal.Application.Services.Processes.ProcessOutput> RunToStreamAsync(string fileName, IReadOnlyList<string> arguments, Stream destination,
+            string? workingDirectory = null, Func<Stream, Task>? writeStandardInput = null, CancellationToken cancellationToken = default) => Task.FromResult(NotInstalled);
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

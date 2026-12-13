@@ -34,6 +34,7 @@
     <p:MenuItem Title="Security">
       <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
       <p:MenuItem Title="Hash manifest" Command="{Command Manifest}" />
+      <p:MenuItem Title="Signatures" Command="{Command Signatures}" />
       <p:MenuItem Title="Encrypt / decrypt" Command="{Command Encrypt}" />
       <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
       <p:MenuItem Title="Strip metadata" Command="{Command StripMetadata}" />

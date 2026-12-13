@@ -80,6 +80,7 @@ public sealed partial class MainScreen : XamlScreen
         StripMetadata = new StripMetadataCommand(this);
         OpenWith = new OpenWithCommand(this);
         Permissions = new PermissionsCommand(this);
+        Signatures = new SignatureCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -217,6 +218,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Security > Permissions.</summary>
     public ICommand Permissions { get; }
 
+    /// <summary>Ctrl+Shift+F7: signatures.</summary>
+    public ICommand Signatures { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -282,6 +286,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(StripMetadata);
         AddCommand(OpenWith);
         AddCommand(Permissions);
+        AddCommand(Signatures);
         AddCommand(LabelFilter);
     }
 

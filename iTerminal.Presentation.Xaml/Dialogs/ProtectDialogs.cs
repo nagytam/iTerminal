@@ -172,3 +172,62 @@ public sealed partial class StripMetadataDialog : XamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 }
+
+/// <summary>Ctrl+Shift+F7: the file's signatures, and signing it. Its layout is in <c>SignatureDialog.xaml</c>.</summary>
+public sealed partial class SignatureDialog : XamlDialog
+{
+    private readonly Action<string> _finished;
+    private bool _wasBusy;
+
+    public SignatureDialog(IThemeService themeService, IServiceProvider services, SignatureModel model, Action<string> finished)
+        : base("Signatures", themeService)
+    {
+        ViewModel = model;
+        _finished = finished;
+        InitializeComponent(services, ViewModel);
+        ViewModel.Start();
+    }
+
+    public SignatureModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => KeyBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(14, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        if (_wasBusy && !ViewModel.IsBusy)
+        {
+            _finished(ViewModel.Status);
+        }
+        _wasBusy = ViewModel.IsBusy;
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.F2:
+                    ViewModel.Sign(iTerminal.Security.Signing.SignatureMethod.Gpg);
+                    return true;
+                case ConsoleKey.F3:
+                    ViewModel.Sign(iTerminal.Security.Signing.SignatureMethod.Authenticode);
+                    return true;
+                case ConsoleKey.F4:
+                    ViewModel.Sign(iTerminal.Security.Signing.SignatureMethod.Pem);
+                    return true;
+                case ConsoleKey.F5:
+                    ViewModel.Verify(withPublicKey: true);
+                    return true;
+                case ConsoleKey.R when !KeyBox.IsFocused:
+                    ViewModel.Verify(withPublicKey: false);
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
