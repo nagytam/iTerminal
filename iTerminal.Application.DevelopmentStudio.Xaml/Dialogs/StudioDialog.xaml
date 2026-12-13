@@ -14,5 +14,6 @@
   <c:LinesControl x:Name="OutputView" Size="Fill 1" Lines="{Binding Output}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
   <Label x:Name="KeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.Keys}" />
+  <Label x:Name="AnalysisKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.AnalysisKeys}" />
   <Label x:Name="MoreKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.MoreKeys}" />
 </StackPanel>

@@ -32,7 +32,7 @@ public sealed class DebugModel : ObservableModel, IDisposable
 {
     public const string Keys = "F5 start/continue  F9 breakpoint  F10 over  F11 into";
 
-    public const string MoreKeys = "Shift+F11 out  Shift+F5 stop  Esc close";
+    public const string MoreKeys = "Shift+F11 out  Shift+F5 stop  w watch  Esc close";
 
     private const int MaxSource = 4 * 1024 * 1024;
 
@@ -51,6 +51,7 @@ public sealed class DebugModel : ObservableModel, IDisposable
     private string _status = "F5 starts debugging.";
     private string _path;
     private int _stoppedLine;
+    private readonly List<string> _watches = [];
     private DebugSession? _session;
     private Task? _work;
     private bool _paused;
@@ -122,6 +123,24 @@ public sealed class DebugModel : ObservableModel, IDisposable
     public void StepInto() => Step(session => session.StepInAsync(_closed.Token));
 
     public void StepOut() => Step(session => session.StepOutAsync(_closed.Token));
+
+    /// <summary>An expression evaluated at every stop, and at once when the program is stopped.</summary>
+    public void Watch(string expression)
+    {
+        if (string.IsNullOrWhiteSpace(expression))
+        {
+            return;
+        }
+        _watches.Add(expression.Trim());
+        if (_paused)
+        {
+            Inspect();
+        }
+        else
+        {
+            Status = $"Watching {expression.Trim()}.";
+        }
+    }
 
     public void Stop()
     {
@@ -264,10 +283,13 @@ public sealed class DebugModel : ObservableModel, IDisposable
             return;
         }
         var token = _closed.Token;
+        string[] watches = [.. _watches];
         _work = Run(async () =>
         {
             var frames = await session.StackTraceAsync(token);
-            List<string> lines = ["Call stack:"];
+            List<string> lines = [];
+            List<string> watched = [];
+            lines.Add("Call stack:");
             lines.AddRange(frames.Select(frame => $"  {frame.Name}  {Path.GetFileName(frame.Path)}:{frame.Line}"));
             if (frames.Count > 0 && (await session.ScopesAsync(frames[0].Id, token)).FirstOrDefault() is { } scope)
             {
@@ -275,6 +297,22 @@ public sealed class DebugModel : ObservableModel, IDisposable
                 var variables = await session.VariablesAsync(scope.Reference, token);
                 lines.AddRange(variables.Select(variable => $"  {variable.Name} = {variable.Value}"));
             }
+            if (frames.Count > 0 && watches.Length > 0)
+            {
+                watched.Add("Watch:");
+                foreach (var expression in watches)
+                {
+                    try
+                    {
+                        watched.Add($"  {expression} = {(await session.EvaluateAsync(expression, frames[0].Id, token)).Value}");
+                    }
+                    catch (DapException exception)
+                    {
+                        watched.Add($"  {expression}: {exception.Message}");
+                    }
+                }
+            }
+            lines.InsertRange(0, watched);
             _incoming.Enqueue(new Stopped(frames.Count > 0 ? frames[0].Path : string.Empty, frames.Count > 0 ? frames[0].Line : 0, lines));
         });
     }

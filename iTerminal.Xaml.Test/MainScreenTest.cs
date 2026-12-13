@@ -4189,6 +4189,11 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Stopped at line 2.");
         await _app.WaitForTextAsync("a = 2");
         await _app.WaitForTextAsync("b = 3");
+        await _app.TypeAsync("w");
+        await _app.WaitForTextAsync("Expression");
+        await _app.TypeAsync("a * 10 + b");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("a * 10 + b = 23");
         await _app.PressAsync("F5");
         await _app.WaitForTextAsync("The program ended.");
         await _app.WaitForTextAsync("done 5");
@@ -4223,6 +4228,44 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("Backspace up");
         await _app.WaitForTextAsync("Other");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_Analyzes_ListsTheErrors_AndMeasuresCoverage()
+    {
+        File.WriteAllText(System.IO.Path.Combine(_root, "tool.py"), "a = 2\nb = 3\n");
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("tool.py");
+        var runner = (FakeProcessRunner)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+        runner.Output.Add("tool.py:2:1: F841 unused variable b");
+        runner.ExitCode = 1;
+        await _app.TypeAsync("a");
+        await _app.WaitForTextAsync("Analysis found problems.");
+        await _app.TypeAsync("e");
+        await _app.WaitForTextAsync("tool.py:2  F841 unused variable b");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("b = 3");
+        await _app.PressAsync("Escape");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Enter open the file");
+        runner.Output.Clear();
+        runner.ExitCode = 0;
+        await _app.TypeAsync("v");
+        await _app.WaitForTextAsync("Coverage 50.0% of 2 lines.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_BuildsInTheBackground_WhenASourceChanges()
+    {
+        var runner = await OpenStudioAsync();
+        // Long enough for the first look at the folder, which only remembers it.
+        await Task.Delay(3000);
+        Assert.AreEqual(0, runner.Commands.Count);
+        File.WriteAllText(System.IO.Path.Combine(_root, "app", "Program.cs"), "System.Console.WriteLine(\"changed\");");
+        await _app.WaitForTextAsync("Background build succeeded.");
+        Assert.IsTrue(runner.Commands.Single().Arguments.Contains("build"));
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
@@ -4579,10 +4622,23 @@ internal sealed class FakeProcessRunner : iTerminal.Application.DevelopmentStudi
 
     public int ExitCode { get; set; }
 
+    public List<string> Output { get; } = [];
+
     public Task<int> RunAsync(iTerminal.Application.DevelopmentStudio.Workloads.Model.ProcessCommand command, Action<string> onOutputLine, CancellationToken cancellationToken = default)
     {
         Commands.Add(command);
         onOutputLine($"fake output of {command.Arguments[0]}");
+        foreach (var line in Output)
+        {
+            onOutputLine(line);
+        }
+        var arguments = command.Arguments;
+        if (arguments.Contains("xml") && arguments.Contains("-o"))
+        {
+            // coverage.py's report step.
+            File.WriteAllText(arguments[^1], "<coverage><packages><package><classes><class filename=\"tool.py\"><lines>"
+                + "<line number=\"1\" hits=\"1\"/><line number=\"2\" hits=\"0\"/></lines></class></classes></package></packages></coverage>");
+        }
         return Task.FromResult(ExitCode);
     }
 }

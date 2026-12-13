@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Models;
 using iTerminal.Presentation.Xaml.Services;
@@ -29,7 +30,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  PgUp/Dn";
 
+    public const string AnalysisKeys = "a analyze  e errors  v coverage  p profile";
+
     private const int MaxOutput = 2000;
+    private const long WatchInterval = 2000;
     private const int MaxFiles = 2000;
 
     private static readonly HashSet<string> Ignored = new(StringComparer.OrdinalIgnoreCase)
@@ -51,6 +55,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private string _folder;
     private string _status = string.Empty;
     private int _back;
+    private readonly List<ErrorRow> _errors = [];
+    private long _watched;
+    private Task<(string Project, string Value)>? _fingerprint;
+    private (string Project, string Value) _built;
     private Task<IReadOnlyList<DevelopmentProject>>? _scan;
     private Task<IReadOnlyList<FileRow>>? _list;
     private Task<string>? _action;
@@ -124,6 +132,9 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public bool IsBusy => _action is not null;
 
+    /// <summary>The errors and warnings of the commands run since the last one started.</summary>
+    public IReadOnlyList<ErrorRow> Errors => [.. _errors.DistinctBy(row => (row.Path, row.Diagnostic.Line, row.Diagnostic.Message))];
+
     /// <summary>The folder being shown, even when the box holds a solution file.</summary>
     public string ScanFolder => System.IO.File.Exists(Folder.Trim()) ? Path.GetDirectoryName(Path.GetFullPath(Folder.Trim()))! : Folder.Trim();
 
@@ -165,7 +176,72 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public void Clean() => Start("Clean", (toolchain, project) => [toolchain.Clean(project)]);
 
-    public void ListTests() => Start("Test list", (toolchain, project) => [toolchain.ListTests(project)], listing: true);
+    public void ListTests()
+    {
+        var language = Project?.Project.Language ?? default;
+        Start("Test list", (toolchain, project) => [toolchain.ListTests(project)],
+            lines => $"{TestDiscoveryParser.Parse(language, lines).Count} tests.");
+    }
+
+    public void Analyze() => Start("Analysis", (toolchain, project) => [toolchain.Analyze(project)], keepGoing: true);
+
+    public void Coverage()
+    {
+        var results = Path.Combine(Path.GetTempPath(), "DevelopmentStudio-coverage-" + Guid.NewGuid().ToString("N"));
+        IDevelopmentToolchain? used = null;
+        Start("Coverage", (toolchain, project) =>
+        {
+            used = toolchain;
+            ProcessCommand[] commands = [.. toolchain.Coverage(project, results)];
+            if (commands.Length > 0)
+            {
+                Directory.CreateDirectory(results);
+            }
+            return commands;
+        }, _ =>
+        {
+            try
+            {
+                if (used?.FindCoverageReport(results) is not { } file)
+                {
+                    return "No coverage report was written.";
+                }
+                var report = CoberturaParser.Parse(System.IO.File.ReadAllText(file));
+                foreach (var entry in report.Files.OrderBy(entry => entry.Percent))
+                {
+                    _incoming.Enqueue($"{entry.Percent,5:0.0}%  {entry.CoveredLines}/{entry.ValidLines}  {entry.Path}");
+                }
+                return $"Coverage {report.Percent:0.0}% of {report.ValidLines} lines.";
+            }
+            finally
+            {
+                if (Directory.Exists(results))
+                {
+                    Directory.Delete(results, true);
+                }
+            }
+        }, keepGoing: true);
+    }
+
+    public void Profile()
+    {
+        var profile = Path.Combine(Path.GetTempPath(), "DevelopmentStudio-profile-" + Guid.NewGuid().ToString("N") + ".prof");
+        IDevelopmentToolchain? used = null;
+        Start("Profile", (toolchain, project) =>
+        {
+            used = toolchain;
+            return [toolchain.Profile(project, profile), toolchain.ProfileSummary(project, profile)];
+        }, lines =>
+        {
+            System.IO.File.Delete(profile);
+            var entries = used!.ParseProfile(lines).OrderByDescending(entry => entry.TotalSeconds).ToList();
+            foreach (var entry in entries.Take(50))
+            {
+                _incoming.Enqueue($"{entry.TotalSeconds,8:0.000}s  {entry.Calls,8}  {entry.Function}");
+            }
+            return entries.Count == 0 ? "The profile is empty." : $"{entries.Count} functions; most time in {entries[0].Function}.";
+        });
+    }
 
     public void Cancel() => _cancellation?.Cancel();
 
@@ -205,6 +281,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
         {
             _output.Add(line);
             more = true;
+            if (BuildDiagnosticParser.Parse(line) is { } diagnostic && Project?.Project is { } owner)
+            {
+                _errors.Add(new ErrorRow(diagnostic, Path.GetFullPath(diagnostic.File, owner.Directory)));
+            }
         }
         if (_output.Count > MaxOutput)
         {
@@ -222,6 +302,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
                 : done.IsCanceled ? "Cancelled."
                 : done.Exception?.GetBaseException().Message ?? "Failed.";
         }
+        Watch();
     }
 
     public void Dispose()
@@ -242,7 +323,38 @@ public sealed class StudioModel : ObservableModel, IDisposable
         Output = _output.GetRange(start, end - start);
     }
 
-    private void Start(string name, Func<IDevelopmentToolchain, DevelopmentProject, ProcessCommand?[]> plan, bool listing = false)
+    /// <summary>
+    /// The background build: when a source of the project under the cursor changes on disk, it is built, and tested if it is a test
+    /// project. The first look at a project only remembers what it looks like.
+    /// </summary>
+    private void Watch()
+    {
+        if (_fingerprint is { IsCompleted: true } looked)
+        {
+            _fingerprint = null;
+            if (looked.IsCompletedSuccessfully)
+            {
+                var changed = _built.Project == looked.Result.Project && _built.Value != looked.Result.Value;
+                _built = looked.Result;
+                if (changed && !IsBusy && Project?.Project is { } project && project.Path == looked.Result.Project)
+                {
+                    Start("Background build", (toolchain, item) => [toolchain.Build(item), item.IsTest ? toolchain.TestAfterBuild(item) : null]);
+                }
+            }
+        }
+        if (_fingerprint is not null || IsBusy || Project?.Project is not { } watched
+            // A script has nothing to build, and its folder can be anything, down to the whole home folder.
+            || watched.Kind == DevelopmentProjectKind.Script || Environment.TickCount64 - _watched < WatchInterval
+            || (bool.TryParse(_settings.Get(StudioSettings.AutoBuildTestKey), out var on) && !on))
+        {
+            return;
+        }
+        _watched = Environment.TickCount64;
+        _fingerprint = Task.Run(() => (watched.Path, BuildFingerprint.Compute([watched.Directory], [], "build")));
+    }
+
+    private void Start(string name, Func<IDevelopmentToolchain, DevelopmentProject, ProcessCommand?[]> plan,
+        Func<IReadOnlyList<string>, string>? finish = null, bool keepGoing = false)
     {
         if (IsBusy)
         {
@@ -253,14 +365,14 @@ public sealed class StudioModel : ObservableModel, IDisposable
         {
             return;
         }
-        var toolchain = ToolchainFor(project);
-        ProcessCommand[] commands = [.. plan(toolchain, project).OfType<ProcessCommand>()];
+        ProcessCommand[] commands = [.. plan(ToolchainFor(project), project).OfType<ProcessCommand>()];
         if (commands.Length == 0)
         {
             Status = $"{name} is not available for {project.Name}.";
             return;
         }
         _output.Clear();
+        _errors.Clear();
         _back = 0;
         ShowOutput();
         _cancellation?.Dispose();
@@ -270,27 +382,35 @@ public sealed class StudioModel : ObservableModel, IDisposable
         _action = Task.Run(async () =>
         {
             List<string> lines = [];
+            var failed = 0;
             foreach (var command in commands)
             {
                 _incoming.Enqueue($"> {command.Display}");
                 var exit = await _runner.RunAsync(command, line =>
                 {
-                    if (listing)
+                    lock (lines)
                     {
-                        lock (lines)
-                        {
-                            lines.Add(line);
-                        }
+                        lines.Add(line);
                     }
                     _incoming.Enqueue(line);
                 }, token);
                 token.ThrowIfCancellationRequested();
-                if (exit != 0)
+                // Coverage and analysis report what they found even when a test or a rule failed.
+                failed = exit != 0 ? exit : failed;
+                if (exit != 0 && !keepGoing)
                 {
-                    return $"{name} failed (exit code {exit}).";
+                    break;
                 }
             }
-            return listing ? $"{TestDiscoveryParser.Parse(project.Language, lines).Count} tests." : $"{name} succeeded.";
+            if (failed != 0 && !keepGoing)
+            {
+                return $"{name} failed (exit code {failed}).";
+            }
+            if (finish is not null)
+            {
+                return finish(lines);
+            }
+            return failed != 0 ? $"{name} found problems." : $"{name} succeeded.";
         }, token);
     }
 

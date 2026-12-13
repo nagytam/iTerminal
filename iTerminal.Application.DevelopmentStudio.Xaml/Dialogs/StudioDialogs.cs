@@ -127,6 +127,18 @@ public sealed partial class StudioDialog : XamlDialog
             case 'g':
                 ViewModel.ToggleConfiguration();
                 return true;
+            case 'a':
+                ViewModel.Analyze();
+                return true;
+            case 'v':
+                ViewModel.Coverage();
+                return true;
+            case 'p':
+                ViewModel.Profile();
+                return true;
+            case 'e':
+                await ShowDialogAsync(new ErrorsDialog(_theme, _services, new ErrorsModel(ViewModel.Errors)));
+                return true;
             case 'd' when ViewModel.Project?.Project is { } debugged && ViewModel.File is { } source:
                 await ShowDialogAsync(new DebugDialog(_theme, _services, new DebugModel(debugged, ViewModel.ToolchainFor(debugged),
                     _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
@@ -157,9 +169,14 @@ public sealed partial class StudioDialog : XamlDialog
 /// <summary>The debugger of one project. Its layout is in <c>DebugDialog.xaml</c>.</summary>
 public sealed partial class DebugDialog : XamlDialog
 {
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
     public DebugDialog(IThemeService themeService, IServiceProvider services, DebugModel model)
         : base("Debugger", themeService)
     {
+        _theme = themeService;
+        _services = services;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
     }
@@ -207,6 +224,43 @@ public sealed partial class DebugDialog : XamlDialog
                     ViewModel.StepInto();
                     return true;
             }
+            if (char.ToLowerInvariant(keyEvent.KeyChar) == 'w')
+            {
+                await ShowDialogAsync(new PromptDialog(_theme, _services, "Watch", new PromptModel("Expression"), ViewModel.Watch));
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>The errors and warnings. Its layout is in <c>ErrorsDialog.xaml</c>.</summary>
+public sealed partial class ErrorsDialog : XamlDialog
+{
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
+    public ErrorsDialog(IThemeService themeService, IServiceProvider services, ErrorsModel model)
+        : base("Error list", themeService)
+    {
+        _theme = themeService;
+        _services = services;
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public ErrorsModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => List;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent is { KeyPressType: KeyPressType.Down, ConsoleKey: ConsoleKey.Enter } && ViewModel.Current is { } row && File.Exists(row.Path))
+        {
+            await ShowDialogAsync(new EditorDialog(_theme, _services, row.Path));
+            return true;
         }
         return await base.HandleKeyEventAsync(keyEvent);
     }
