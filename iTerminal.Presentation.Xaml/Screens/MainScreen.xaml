@@ -79,5 +79,6 @@
     <panels:FilePanel x:Name="RightPanel" Size="Fill 1" Title="{Binding RightTitle}" Entries="{Binding RightEntries}" />
   </StackPanel>
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
+  <Label Size="Fixed 1" x:Name="CommandLine" Text="{Binding Prompt}" />
   <Label Size="Fixed 1" x:Name="Footer" Text="{Binding Footer, Mode=OneTime}" />
 </StackPanel>

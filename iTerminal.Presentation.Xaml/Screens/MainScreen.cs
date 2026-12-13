@@ -32,6 +32,7 @@ public sealed partial class MainScreen : XamlScreen
             start,
             useRecycleBin: services.GetRequiredService<IDeletePolicy>().UseRecycleBin);
         ViewModel.Options = iTerminal.Application.Panels.PanelViewOptionsSettings.Load(services.GetService<iTerminal.Application.Services.ISettingsService>());
+        ViewModel.UseShell(services.GetService<iTerminal.Application.Services.Shell.ILocalShellSessionService>());
 
         // Created before the markup: the menu items bind to these commands by name.
         Open = new OpenCommand(this);
@@ -86,6 +87,7 @@ public sealed partial class MainScreen : XamlScreen
         Dependencies = new DependenciesCommand(this);
         DiskImage = new DiskImageCommand(this);
         DiskManager = new DiskManagerCommand(this);
+        Terminal = new TerminalCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -241,6 +243,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Alt+F9: the disk manager.</summary>
     public ICommand DiskManager { get; }
 
+    /// <summary>F2: the commands the command line ran, and their output.</summary>
+    public ICommand Terminal { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -312,6 +317,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Dependencies);
         AddCommand(DiskImage);
         AddCommand(DiskManager);
+        AddCommand(Terminal);
         AddCommand(LabelFilter);
     }
 
@@ -330,6 +336,7 @@ public sealed partial class MainScreen : XamlScreen
     public override void OnIdle()
     {
         base.OnIdle();
+        ViewModel.PromptFor(ActiveSide);
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
             _ = ShowStartupWarningsAsync();
@@ -356,5 +363,39 @@ public sealed partial class MainScreen : XamlScreen
         var location = Services.GetService<iTerminal.Application.Hosting.IDatabaseLocation>();
         Func<string?>? stop = location is { IsInMemory: true } ? location.StopOtherInstance : null;
         await ShowDialogAsync(new Dialogs.StartupWarningDialog(ThemeService, Services, new Models.StartupWarningModel([.. warnings], stop)));
+    }
+
+    /// <summary>
+    /// The command line takes what is typed while a panel has the focus. Enter, Backspace and Esc are the command line's while it holds
+    /// text, and the panel's otherwise; so are the keypad's + - * (the mark keys) and Space.
+    /// </summary>
+    public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && (LeftPanel.IsFocused || RightPanel.IsFocused) && !keyEvent.Control && !keyEvent.Alt)
+        {
+            var text = ViewModel.CommandText;
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.Enter when text.Length > 0:
+                    ViewModel.RunCommandLine(ActiveSide);
+                    return true;
+                case ConsoleKey.Backspace when text.Length > 0:
+                    ViewModel.CommandText = text[..^1];
+                    return true;
+                case ConsoleKey.Escape when text.Length > 0:
+                    ViewModel.CommandText = string.Empty;
+                    return true;
+                case ConsoleKey.Add or ConsoleKey.Subtract or ConsoleKey.Multiply or ConsoleKey.Spacebar when text.Length == 0:
+                    break;
+                default:
+                    if (keyEvent.KeyChar != '\0' && !char.IsControl(keyEvent.KeyChar))
+                    {
+                        ViewModel.CommandText = text + keyEvent.KeyChar;
+                        return true;
+                    }
+                    break;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
     }
 }

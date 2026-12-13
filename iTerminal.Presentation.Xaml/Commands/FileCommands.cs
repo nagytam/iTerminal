@@ -1103,3 +1103,14 @@ public sealed class DiskManagerCommand(MainScreen screen) : FileCommand(screen)
             () => new Dialogs.DiskImageDialog(Theme, Screen.Services, new DiskImageModel(drives, string.Empty), message => model.Report(message))));
     }
 }
+
+/// <summary>F2: the commands the command line ran, with their output and errors.</summary>
+public sealed class TerminalCommand(MainScreen screen) : Command
+{
+    public override string Title => "Terminal";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, false);
+
+    public override Task ExecuteAsync(object? args) =>
+        screen.ShowDialogAsync(new Dialogs.TerminalDialog(screen.ThemeService, screen.Services, new TerminalModel(screen.ViewModel)));
+}

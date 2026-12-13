@@ -10,7 +10,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// listings come from the application's <see cref="IDirectoryLister"/> and the changes from its <see cref="IFileSystemService"/>,
 /// so the panels act on the same files the file manager does.
 /// </summary>
-public sealed class ShellViewModel : INotifyPropertyChanged
+public sealed partial class ShellViewModel : INotifyPropertyChanged
 {
     private const int MaxEntries = 10_000;
     private readonly IDirectoryLister _lister;

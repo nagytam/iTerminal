@@ -367,10 +367,12 @@ public class MainScreenTest
     [TestMethod]
     public async Task Frames_AroundThePanelsAndTheDialogs_AreDrawnWhole()
     {
-        var main = await _app.WaitForTextAsync("notes.txt");
+        await _app.WaitForTextAsync("notes.txt");
+        var main = await _app.WaitForTextAsync(_root + "$ ");
         Assert.IsTrue(main.Line(1).StartsWith("╔", StringComparison.Ordinal), "The left panel's frame starts on the row under the menu.");
         Assert.IsTrue(main.Line(1).Contains(_root, StringComparison.Ordinal), "The panel's title is in its top line.");
-        Assert.IsTrue(main.Line(11).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the status line.");
+        Assert.IsTrue(main.Line(10).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the status line.");
+        Assert.IsTrue(main.Line(12).StartsWith(_root + "$", StringComparison.Ordinal), "The command line is under the status line.");
 
         await _app.PressAsync("F1");
         var help = await _app.WaitForTextAsync("Esc to close");
@@ -2634,6 +2636,63 @@ public class MainScreenTest
             new("E:\\", "USBSTICK", "FAT32", "Removable", 16_000_000_000, 6_400_000_000, true),
             new(sandbox, string.Empty, "ext4", "Fixed", 100_000_000_000, 50_000_000_000, false),
         ];
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CommandLine_TypingGoesToIt_EnterRunsInThePanelFolder_AndF2ShowsTheOutput()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.WaitForTextAsync(_root + "$ ");
+
+        // Typing goes to the command line; Backspace edits it, Esc clears it, and the panel keeps its keys meanwhile.
+        await _app.TypeAsync("lx");
+        await _app.WaitForTextAsync(_root + "$ lx");
+        await _app.PressAsync("Backspace");
+        await _app.TypeAsync("s -la");
+        await _app.WaitForTextAsync(_root + "$ ls -la");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("$ ls -la");
+
+        // The sandbox's shell answers "sandbox: " and the line.
+        await _app.TypeAsync("ls -la");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("ls -la: done  sandbox: ls -la");
+        await _app.WaitForTextGoneAsync("$ ls -la");
+
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Terminal - ls -la");
+        await _app.WaitForTextAsync("sandbox: ls -la");
+        await _app.PressAsync("Ctrl+Right");
+        await _app.PressAsync("Ctrl+Right");
+        await _app.WaitForTextAsync("Exit code: 0");
+        await _app.WaitForTextAsync("Folder:    " + _root);
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Terminal - ls -la");
+
+        // With nothing typed, Enter opens the row as before.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CommandLine_Cd_MovesThePanel_AndAMissingFolderIsSaid()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.TypeAsync("cd docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.WaitForTextAsync(Path.Combine(_root, "docs") + "$ ");
+
+        await _app.TypeAsync("cd nowhere");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("cd: nowhere is not a folder.");
+
+        await _app.TypeAsync("cd ..");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("notes.txt");
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
