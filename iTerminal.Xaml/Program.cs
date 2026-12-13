@@ -32,6 +32,7 @@ builder.Services.AddWidgets(builder.Configuration);
 // The widgets as XAML dialogs, on the widgets' own services, offered by the main screen's Tools menu.
 builder.Services.AddXamlWidgets();
 builder.Services.AddXamlTools();
+builder.Services.AddXamlDialogs();
 builder.Services.AddDevelopmentStudio();
 
 // The XAML pages' own services.

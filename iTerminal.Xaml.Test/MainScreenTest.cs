@@ -28,6 +28,7 @@ public class MainScreenTest
     }
 
     private readonly FakeDatabaseLocation _location = new();
+    private readonly FakeUpdates _updates = new();
 
     public TestContext TestContext { get; set; } = null!;
 
@@ -52,6 +53,7 @@ public class MainScreenTest
                 iTerminal.Presentation.Widgets.Application.WidgetsApplicationBuilderExtension.AddWidgets(services, configuration);
                 iTerminal.Presentation.Widgets.Xaml.Application.WidgetsXamlApplicationBuilderExtension.AddXamlWidgets(services);
                 iTerminal.Presentation.Xaml.Application.XamlToolsApplicationBuilderExtension.AddXamlTools(services);
+                iTerminal.Presentation.Xaml.Application.XamlDialogsApplicationBuilderExtension.AddXamlDialogs(services);
                 // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
@@ -65,6 +67,8 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemSampler>(new FakeSampler());
                 // The real signature service, over a runner that has no tools: PEM signing runs in-process, and nothing runs gpg.
                 services.AddSingleton<iTerminal.Application.Services.Signing.ISignatureService>(new iTerminal.Application.Services.Signing.SignatureService(new NoToolsRunner()));
+                // A newer release is "available" and installing it only writes to the log: nothing is downloaded or run.
+                services.AddSingleton<iTerminal.Application.Services.Updates.IUpdateService>(_updates);
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2268,6 +2272,117 @@ public class MainScreenTest
         {
             Interlocked.Increment(ref _stops);
             return null;
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task UpdateOffer_OpensAsXaml_EnterInstalls_ShowsTheLog_AndTellsTheAppToClose()
+    {
+        var closing = 0;
+        await _app.WaitForTextAsync("notes.txt");
+        // As the update check job does: the dialog by its kind, over the screen.
+        var command = _app.GetRequiredService<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>().CreateScope()
+            .Command(iTerminal.Presentation.Services.DialogCommands.DialogCommandKind.UpdateDialog, (Action)(() => Interlocked.Increment(ref closing)));
+        command.Control = _app.Desktop.Screens.First();
+        _ = command.RunAsync(null);
+
+        await _app.WaitForTextAsync("iTerminal 9.9.9 is available. You have 1.0.0.");
+        await _app.WaitForTextAsync("iTerminal closes while the installer runs.");
+        await _app.WaitForTextAsync("Enter install the update");
+
+        _updates.Release.Reset();
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Downloading iTerminal-9.9.9.msi");
+        await _app.WaitForTextAsync("1.0 of 2.0 MB");
+        _updates.Release.Set();
+        await _app.WaitForTextGoneAsync("is available");
+        Assert.AreEqual(1, _updates.Installs);
+        Assert.AreEqual(1, closing);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task UpdateOffer_SSkipsTheRelease_AndAFailedInstallSaysSo()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var factory = _app.GetRequiredService<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>();
+        var command = factory.CreateScope().Command(iTerminal.Presentation.Services.DialogCommands.DialogCommandKind.UpdateDialog);
+        command.Control = _app.Desktop.Screens.First();
+        _ = command.RunAsync(null);
+        await _app.WaitForTextAsync("is available");
+
+        _updates.Succeeds = false;
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The update did not install. Press Enter to try again.");
+
+        await _app.PressAsync("s");
+        await _app.WaitForTextGoneAsync("is available");
+        Assert.IsTrue(_updates.IsSkipped);
+    }
+
+    /// <summary>An update service with release 9.9.9 on offer; installing it writes the log and the progress a download would.</summary>
+    private sealed class FakeUpdates : iTerminal.Application.Services.Updates.IUpdateService
+    {
+        private readonly List<string> _log = [];
+        private int _installs;
+
+        /// <summary>Holds an install half-way, so a test can look at its progress; set by default.</summary>
+        public ManualResetEventSlim Release { get; } = new(true);
+
+        public bool Succeeds { get; set; } = true;
+
+        public int Installs => _installs;
+
+        public string CurrentVersion => "1.0.0";
+
+        public iTerminal.Application.Services.Updates.UpdateInfo? Available { get; } =
+            new("9.9.9", new iTerminal.Application.Services.RuntimeDependencies.GitHubAsset("iTerminal-9.9.9.msi", "https://example.invalid/iTerminal-9.9.9.msi", 2_097_152, null));
+
+        public bool IsSkipped { get; private set; }
+
+        public iTerminal.Application.Services.Updates.UpdateInstallKind InstallKind => iTerminal.Application.Services.Updates.UpdateInstallKind.Installer;
+
+        public bool CanInstall => true;
+
+        public bool IsBusy { get; private set; }
+
+        public iTerminal.Application.Services.RuntimeDependencies.TransferProgress? Transfer { get; private set; }
+
+        public IReadOnlyList<string> Log
+        {
+            get
+            {
+                lock (_log)
+                {
+                    return [.. _log];
+                }
+            }
+        }
+
+        public string ReleasesAddress => "https://example.invalid/releases";
+
+        public Task<iTerminal.Application.Services.Updates.UpdateInfo?> CheckAsync(CancellationToken cancellationToken) => Task.FromResult(Available);
+
+        public void Skip() => IsSkipped = true;
+
+        public Task<bool> InstallAsync(CancellationToken cancellationToken)
+        {
+            IsBusy = true;
+            lock (_log)
+            {
+                _log.Add("Downloading iTerminal-9.9.9.msi");
+            }
+            Transfer = new(1_048_576, 2_097_152);
+            Release.Wait(TimeSpan.FromSeconds(30), cancellationToken);
+            Transfer = new(2_097_152, 2_097_152);
+            IsBusy = false;
+            if (!Succeeds)
+            {
+                return Task.FromResult(false);
+            }
+            Interlocked.Increment(ref _installs);
+            return Task.FromResult(true);
         }
     }
 
