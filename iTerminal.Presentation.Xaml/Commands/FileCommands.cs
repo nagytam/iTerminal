@@ -1040,3 +1040,12 @@ public sealed class StreamsCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.StreamsDialog(Theme, Screen.Services, new StreamsModel(service, path)));
     }
 }
+
+/// <summary>Tools > Screens: the desktop's open screens.</summary>
+public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Screens";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.ScreensDialog(Theme, Screen.Services, new ScreensModel(Screen)));
+}

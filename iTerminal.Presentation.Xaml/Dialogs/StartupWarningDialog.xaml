@@ -1,0 +1,8 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.StartupWarningDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.StartupWarningModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsListBox x:Name="WarningList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Lines}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{Binding Hint, Mode=OneTime}" />
+</StackPanel>

@@ -27,6 +27,10 @@ public class MainScreenTest
         public string Path { get; } = path;
     }
 
+    private readonly FakeDatabaseLocation _location = new();
+
+    public TestContext TestContext { get; set; } = null!;
+
     [TestInitialize]
     public async Task StartAsync()
     {
@@ -61,6 +65,14 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemSampler>(new FakeSampler());
                 // The real signature service, over a runner that has no tools: PEM signing runs in-process, and nothing runs gpg.
                 services.AddSingleton<iTerminal.Application.Services.Signing.ISignatureService>(new iTerminal.Application.Services.Signing.SignatureService(new NoToolsRunner()));
+                if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
+                {
+                    // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
+                    var warnings = new iTerminal.Application.Services.StartupWarningService();
+                    warnings.AddWarning("Another iTerminal is using the database, so this one runs on a copy in memory and nothing it changes is kept after it closes.");
+                    services.AddSingleton(warnings);
+                    services.AddSingleton<iTerminal.Application.Hosting.IDatabaseLocation>(_location);
+                }
             },
             options: new ConsoleAppDriverOptions
             {
@@ -2197,6 +2209,66 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Deleted Zone.Identifier.");
         await _app.WaitForTextGoneAsync("Zone.Identifier ");
         Assert.IsTrue(streams.Calls.Contains($"delete {file} Zone.Identifier"), string.Join(" | ", streams.Calls));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsScreens_ListsTheMainScreenAsTheCurrentOne()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Screens");
+        await _app.WaitForTextAsync("Screen manager");
+        await _app.WaitForTextAsync("1 open screen.");
+        await _app.WaitForTextAsync("Main  (current)");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Screen manager");
+    }
+
+    [TestMethod]
+    public void ScreensModel_DisplayName_DropsTheNamespaceAndSuffix_AndSpacesTheWords()
+    {
+        Assert.AreEqual("Terminal", iTerminal.Presentation.Xaml.Models.ScreensModel.DisplayName("iTerminal.Presentation.Screens.TerminalScreen"));
+        Assert.AreEqual("Music Player", iTerminal.Presentation.Xaml.Models.ScreensModel.DisplayName("MusicPlayerScreen"));
+        Assert.AreEqual("Screen", iTerminal.Presentation.Xaml.Models.ScreensModel.DisplayName("Screen"));
+        Assert.AreEqual("(unnamed)", iTerminal.Presentation.Xaml.Models.ScreensModel.DisplayName(" "));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses()
+    {
+        await _app.WaitForTextAsync("Warning");
+        // Wrapped, not cut: the end of the sentence is on the screen.
+        await _app.WaitForTextAsync("kept after it closes.");
+        await _app.WaitForTextAsync("Press K to stop the other instance");
+
+        await _app.PressAsync("k");
+        await _app.WaitForTextAsync("The other instance was stopped.");
+        Assert.AreEqual(1, _location.Stops);
+        // Once only.
+        await _app.PressAsync("k");
+        Assert.AreEqual(1, _location.Stops);
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Warning");
+        await _app.WaitForTextAsync("notes.txt");
+    }
+
+    /// <summary>A database location in memory, as when another instance holds the database; it counts the stops asked of it.</summary>
+    private sealed class FakeDatabaseLocation : iTerminal.Application.Hosting.IDatabaseLocation
+    {
+        private int _stops;
+
+        public int Stops => _stops;
+
+        public bool IsInMemory => true;
+
+        public string? StopOtherInstance()
+        {
+            Interlocked.Increment(ref _stops);
+            return null;
+        }
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

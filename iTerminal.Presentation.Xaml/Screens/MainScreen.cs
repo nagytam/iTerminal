@@ -82,6 +82,7 @@ public sealed partial class MainScreen : XamlScreen
         Permissions = new PermissionsCommand(this);
         Signatures = new SignatureCommand(this);
         Streams = new StreamsCommand(this);
+        Screens = new ScreensCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -225,6 +226,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Security > Streams.</summary>
     public ICommand Streams { get; }
 
+    /// <summary>Tools > Screens.</summary>
+    public ICommand Screens { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -292,6 +296,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Permissions);
         AddCommand(Signatures);
         AddCommand(Streams);
+        AddCommand(Screens);
         AddCommand(LabelFilter);
     }
 
@@ -299,5 +304,22 @@ public sealed partial class MainScreen : XamlScreen
     {
         await base.OnInitializeAsync();
         LeftPanel.Activate();
+        _ = ShowStartupWarningsAsync();
+    }
+
+    /// <summary>
+    /// The start-up warnings, over the panels once they are up. An instance running in memory because another one holds the database
+    /// is offered to stop that one.
+    /// </summary>
+    private async Task ShowStartupWarningsAsync()
+    {
+        var warnings = Services.GetService<iTerminal.Application.Services.StartupWarningService>()?.Warnings;
+        if (warnings is not { Count: > 0 })
+        {
+            return;
+        }
+        var location = Services.GetService<iTerminal.Application.Hosting.IDatabaseLocation>();
+        Func<string?>? stop = location is { IsInMemory: true } ? location.StopOtherInstance : null;
+        await ShowDialogAsync(new Dialogs.StartupWarningDialog(ThemeService, Services, new Models.StartupWarningModel([.. warnings], stop)));
     }
 }

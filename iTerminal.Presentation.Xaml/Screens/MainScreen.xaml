@@ -59,6 +59,7 @@
       <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
       <p:MenuItem Title="System information" Command="{Command SystemInfo}" />
       <p:MenuItem Title="Processes" Command="{Command Processes}" />
+      <p:MenuItem Title="Screens" Command="{Command Screens}" />
     </p:MenuItem>
     <p:MenuItem Title="Help">
       <p:MenuItem Title="Keys" Command="{Command Help}" />
