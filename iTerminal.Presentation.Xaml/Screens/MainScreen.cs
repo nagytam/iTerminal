@@ -539,7 +539,18 @@ public sealed partial class MainScreen : XamlScreen
                 Services.GetRequiredService<iTerminal.Application.Services.Music.IMusicPlayerService>(),
                 Services.GetRequiredService<iTerminal.Application.Services.Music.IMusicMetadataService>(), path), name));
         }
-        return ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, path));
+        Func<Task<IReadOnlyList<Models.FormatSection>>>? format;
+        try
+        {
+            format = Models.FormatDocument.For(Services, path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            format = null;
+        }
+        return format is null
+            ? ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, path))
+            : ShowDialogAsync(new Dialogs.FormatViewerDialog(ThemeService, Services, new Models.FormatViewerModel(format), name));
     }
 
     private string? _pendingView;

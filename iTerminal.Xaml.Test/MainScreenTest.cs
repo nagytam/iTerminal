@@ -3968,6 +3968,83 @@ public class MainScreenTest
         Assert.AreEqual("https://example.test/start", _app.GetRequiredService<iTerminal.Application.Services.Web.WebBrowserStore>().Bookmarks.Single().Url);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Csv_ShowsColumns()
+    {
+        await ViewNewFileAsync("people.csv", path => File.WriteAllText(path, "name,city\nAda,London\nGrace,Arlington\n"));
+        await _app.WaitForTextAsync("Ada   │ London");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Esc close");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Json_IsIndented_AndItsSourceIsASectionAway()
+    {
+        await ViewNewFileAsync("data.json", path => File.WriteAllText(path, "{\"answer\":[1,2]}"));
+        await _app.WaitForTextAsync("Formatted  (1/2)");
+        await _app.WaitForTextAsync("\"answer\": [");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("{\"answer\":[1,2]}");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Sqlite_HasASectionForEachTable()
+    {
+        await ViewNewFileAsync("shop.db", path =>
+        {
+            using var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "CREATE TABLE fruit(name TEXT); INSERT INTO fruit VALUES ('quince'); CREATE TABLE tools(name TEXT); INSERT INTO tools VALUES ('spade');";
+            command.ExecuteNonQuery();
+        });
+        await _app.WaitForTextAsync("fruit  (1/2)");
+        await _app.WaitForTextAsync("quince");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("spade");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Viewer_Executable_IsSummarised()
+    {
+        await ViewNewFileAsync("library.dll", path => File.Copy(typeof(MainScreen).Assembly.Location, path));
+        await _app.WaitForTextAsync("Summary  (1/4)");
+        await _app.WaitForTextAsync(".NET:         yes");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("example.csv")]
+    [DataRow("example.tsv")]
+    [DataRow("example.dbf")]
+    [DataRow("example.db")]
+    [DataRow("example.json")]
+    [DataRow("example.yaml")]
+    [DataRow("example.toml")]
+    [DataRow("example.xml")]
+    [DataRow("example.md")]
+    [DataRow("example.har")]
+    [DataRow("example.xps")]
+    [DataRow("example.parquet")]
+    [DataRow("example.h5")]
+    [DataRow("example.dll")]
+    public async Task Viewer_Format_ReadsTheSampleFile(string name)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(System.IO.Path.Combine(directory.FullName, "iTerminal.slnx")))
+        {
+            directory = directory.Parent!;
+        }
+        await ViewNewFileAsync(name, path => File.Copy(System.IO.Path.Combine(directory.FullName, "Test", "FileTypes", name), path));
+        // The first section's heading, once it has been read, and something under it.
+        await _app.WaitUntilAsync(snapshot => _app.Screen.Contains("(1/") && !_app.Screen.Contains("reading…"), "the first section is shown");
+        Assert.IsFalse(_app.Screen.Contains("could not be read"), name);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
