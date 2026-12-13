@@ -3209,6 +3209,52 @@ public class MainScreenTest
         Assert.AreEqual(0, passwords.List().Count);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Workspaces_SavesTheScreen_PutsItBackByNumber_RenamesAndDeletes()
+    {
+        var workspaces = _app.GetRequiredService<iTerminal.Application.Services.Workspaces.IWorkspaceService>();
+        foreach (var old in workspaces.GetAll())
+        {
+            workspaces.Delete(old.Name);
+        }
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F2");
+        await _app.WaitForTextAsync("No workspaces yet");
+
+        // S saves the screen under the typed name.
+        await _app.PressAsync("s");
+        await _app.WaitForTextAsync("Save as");
+        await _app.TypeAsync("Home");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Saved Home.");
+        await _app.WaitForTextAsync("1 ● Home");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Workspaces ");
+
+        // The panel moves into docs; 1 puts the saved screen back.
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Ctrl+Shift+F2");
+        await _app.WaitForTextAsync("○ Home");
+        await _app.PressAsync("1");
+        await _app.WaitForTextAsync("Workspace Home.");
+        await _app.WaitForTextGoneAsync("inside.txt");
+
+        await _app.PressAsync("Ctrl+Shift+F2");
+        await _app.WaitForTextAsync("1 ● Home");
+        await _app.PressAsync("r");
+        await _app.WaitForTextAsync("Rename to");
+        await _app.TypeAsync("Home2");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Renamed to Home2.");
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete the workspace Home2? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted Home2.");
+        Assert.AreEqual(0, workspaces.GetAll().Count);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

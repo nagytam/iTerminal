@@ -35,6 +35,7 @@ public sealed partial class MainScreen : XamlScreen
         ViewModel.Options = iTerminal.Application.Panels.PanelViewOptionsSettings.Load(services.GetService<iTerminal.Application.Services.ISettingsService>());
         ViewModel.UseShell(services.GetService<iTerminal.Application.Services.Shell.ILocalShellSessionService>());
         ViewModel.UseDrives(XamlDrives.Create(services));
+        services.GetService<iTerminal.Presentation.Xaml.Application.XamlWorkspaceLayoutService>()?.Attach(this);
 
         // Created before the markup: the menu items bind to these commands by name.
         Open = new OpenCommand(this);
@@ -47,6 +48,7 @@ public sealed partial class MainScreen : XamlScreen
         Contacts = new ContactsCommand(this);
         Recipes = new RecipesCommand(this);
         Passwords = new PasswordsCommand(this);
+        Workspaces = new WorkspacesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
         NewFolder = new MakeFolderCommand(this);
@@ -131,6 +133,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Recipes { get; }
 
     public ICommand Passwords { get; }
+
+    public ICommand Workspaces { get; }
 
     public ICommand Copy { get; }
 
@@ -309,6 +313,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Contacts);
         AddCommand(Recipes);
         AddCommand(Passwords);
+        AddCommand(Workspaces);
         AddCommand(Copy);
         AddCommand(Move);
         AddCommand(NewFolder);

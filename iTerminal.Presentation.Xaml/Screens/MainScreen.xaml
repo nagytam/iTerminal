@@ -60,6 +60,7 @@
       <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
       <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
       <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
+      <p:MenuItem Title="Workspaces" Command="{Command Workspaces}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />

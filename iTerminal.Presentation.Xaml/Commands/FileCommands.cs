@@ -1313,3 +1313,23 @@ public sealed class PasswordsCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.PasswordsDialog(Theme, Screen.Services, new PasswordsModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>())));
 }
+
+/// <summary>Ctrl+Shift+F2: the saved screen layouts.</summary>
+public sealed class WorkspacesCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Workspaces";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, true, false, true);
+
+    protected override Task OpenAsync()
+    {
+        var workspaces = Screen.Services.GetRequiredService<iTerminal.Application.Services.Workspaces.IWorkspaceService>();
+        return Screen.ShowDialogAsync(new Dialogs.WorkspacesDialog(Theme, Screen.Services, new WorkspacesModel(workspaces), async name =>
+        {
+            var problems = await workspaces.RestoreAsync(name);
+            Screen.ViewModel.Status = problems.Count == 0 ? $"Workspace {name}." : string.Join(" ", problems);
+        }));
+    }
+}

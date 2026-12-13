@@ -62,6 +62,10 @@ public static class XamlDialogsApplicationBuilderExtension
         // The network manager reads the interfaces the application's network job keeps.
         services.AddSingleton<Models.INetworkInterfaceSource, Models.NetworkInfoInterfaceSource>();
 
+        // Workspaces are of the XAML screen's two panels, not of the original application's.
+        services.AddSingleton<XamlWorkspaceLayoutService>();
+        services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceLayoutService>(provider => provider.GetRequiredService<XamlWorkspaceLayoutService>());
+
         // The AI's actions are approved in the XAML dialog.
         services.AddSingleton<iTerminal.Application.AI.IAiActionApprovalService, XamlApprovalService>();
 
