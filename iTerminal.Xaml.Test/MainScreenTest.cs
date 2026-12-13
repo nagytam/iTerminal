@@ -21,6 +21,7 @@ public class MainScreenTest
     private string _root = string.Empty;
     private readonly FakeSystemUpdates _systemUpdates = new();
     private readonly FakeShare _share = new();
+    private readonly FakeModels _models = new();
     private readonly FakePrinters _printers = new();
     private string _data = string.Empty;
     private ConsoleAppDriver _app = null!;
@@ -91,6 +92,9 @@ public class MainScreenTest
                 // No test asks or changes the real package manager.
                 services.RemoveAll<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>();
                 services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(_systemUpdates);
+                // No test reaches a model server.
+                services.RemoveAll<iTerminal.Application.AI.IAiModelSource>();
+                services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(_models);
                 // No test opens a port or reaches a printer.
                 services.RemoveAll<iTerminal.Application.Services.Sharing.IFileShareService>();
                 services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareService>(_share);
@@ -3438,6 +3442,54 @@ public class MainScreenTest
         Assert.AreEqual(7, _printers.Cancelled);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SystemSettings_AsksBeforeChangingAVariable_AndSetsTheTimeZone()
+    {
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>();
+        Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.SystemSettings>(settings);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F10");
+        await _app.WaitForTextAsync("Computer name: SANDBOX");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("EDITOR = vim");
+        await _app.PressAsync("Insert");
+        await _app.TypeAsync("COLOUR=red");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Set COLOUR for User? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("COLOUR = red");
+
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("[Test/Zone-A]");
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("? (y/n)");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("Nothing was changed.");
+        Assert.AreEqual("Test/Zone-A", settings.CurrentTimeZoneId);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AiModels_UsesAModel_DownloadsOne_AndAsksBeforeDeleting()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F2");
+        await _app.WaitForTextAsync("alpha");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Chat uses: alpha (Fake)");
+        await _app.PressAsync("d");
+        await _app.TypeAsync("beta");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Downloaded beta.");
+        await _app.WaitForTextAsync("  beta");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Delete alpha from Fake? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted alpha.");
+        CollectionAssert.AreEqual(new[] { "beta" }, _models.Names.ToArray());
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -3633,4 +3685,63 @@ internal sealed class FakePrinters : iTerminal.Application.Services.Printing.IPr
 
     private static Task<iTerminal.Application.Services.Printing.PrintResult> Done(string message) =>
         Task.FromResult(new iTerminal.Application.Services.Printing.PrintResult(true, message));
+}
+
+/// <summary>A model source that keeps its models in memory.</summary>
+internal sealed class FakeModels : iTerminal.Application.AI.IAiModelSource
+{
+    private readonly List<string> _names = ["alpha"];
+
+    public IReadOnlyList<string> Names
+    {
+        get
+        {
+            lock (_names)
+            {
+                return [.. _names];
+            }
+        }
+    }
+
+    public string Name => "Fake";
+
+    public string Address => "memory";
+
+    public string BaseUrl => "http://192.0.2.1/v1";
+
+    public string ApiKeyEnvVar => string.Empty;
+
+    public iTerminal.Application.AI.AiProvider Provider => iTerminal.Application.AI.AiProvider.Ollama;
+
+    public bool CanManageModels => true;
+
+    public IReadOnlyList<string> SuggestedModels => [];
+
+    public Task<iTerminal.Application.AI.AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new iTerminal.Application.AI.AiModelSourceStatus(true, "1"));
+
+    public Task<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>>([.. Names.Select(name => new iTerminal.Application.AI.AiLocalModel(name, 0, false))]);
+
+    public Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken)
+    {
+        lock (_names)
+        {
+            _names.Add(model);
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteModelAsync(string model, CancellationToken cancellationToken)
+    {
+        lock (_names)
+        {
+            _names.Remove(model);
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task LoadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task UnloadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
 }

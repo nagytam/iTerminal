@@ -1444,3 +1444,32 @@ public sealed class PrintCommand(MainScreen screen) : FileCommand(screen)
             Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), file)));
     }
 }
+
+/// <summary>Ctrl+Shift+F10: the computer's name, environment variables and time zone.</summary>
+public sealed class SystemSettingsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "System settings";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F10, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.SystemSettingsDialog(Theme, Screen.Services, new SystemSettingsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>())));
+}
+
+/// <summary>Ctrl+F2: the AI models of the local and remote sources.</summary>
+public sealed class AiModelsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "AI manager";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.AiModelsDialog(Theme, Screen.Services, new AiModelsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.AI.IAiModelSelection>(),
+            Screen.Services.GetServices<iTerminal.Application.AI.IAiModelSource>())));
+}

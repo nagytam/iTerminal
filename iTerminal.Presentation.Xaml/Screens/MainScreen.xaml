@@ -87,6 +87,8 @@
       <p:MenuItem Title="Benchmark" Command="{Command Benchmark}" />
       <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
       <p:MenuItem Title="Print" Command="{Command Print}" />
+      <p:MenuItem Title="System settings" Command="{Command SystemSettings}" />
+      <p:MenuItem Title="AI manager" Command="{Command AiModels}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />

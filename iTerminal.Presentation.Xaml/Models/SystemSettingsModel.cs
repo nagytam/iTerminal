@@ -1,0 +1,237 @@
+using iTerminal.Application.Services.SystemSettings;
+
+namespace iTerminal.Presentation.Xaml.Models;
+
+public enum SettingsSection
+{
+    Computer,
+    Environment,
+    TimeZone,
+}
+
+/// <summary>One row of a section: what it shows, the key it changes and the value the box is filled with.</summary>
+public sealed record SettingRow(string Text, string Key, string Value)
+{
+    public override string ToString() => Text;
+}
+
+/// <summary>
+/// Ctrl+Shift+F10: the computer's name, membership and description, the environment variables and the time zone. Left/Right choose the
+/// section; a change is typed in the box and asks y/n before it is made. Reads and writes run off the key handler and land in
+/// <see cref="Tick"/>.
+/// </summary>
+public sealed class SystemSettingsModel : ObservableModel
+{
+    public const string Footer = "←/→ section  Enter edit  Ins add  Del remove  S scope  F5 reread  Esc close";
+
+    private readonly ISystemSettingsService _service;
+    private IReadOnlyList<SettingRow> _rows = [];
+    private SettingRow? _current;
+    private SettingsSection _section;
+    private EnvironmentScope _scope = EnvironmentScope.User;
+    private string _input = string.Empty;
+    private string _status = string.Empty;
+    private Task<IReadOnlyList<SettingRow>>? _load;
+    private Task<SystemSettingResult>? _apply;
+    private Func<Task<SystemSettingResult>>? _asking;
+
+    public SystemSettingsModel(ISystemSettingsService service)
+    {
+        _service = service;
+        Load();
+    }
+
+    public string Heading => _section switch
+    {
+        SettingsSection.Computer => "[Computer]  Environment   Time zone",
+        SettingsSection.Environment => $" Computer  [Environment]  Time zone    {_scope} variables",
+        _ => " Computer   Environment  [Time zone]",
+    };
+
+    public IReadOnlyList<SettingRow> Rows
+    {
+        get => _rows;
+        private set
+        {
+            _rows = value;
+            OnPropertyChanged(nameof(Rows));
+        }
+    }
+
+    public SettingRow? Current { get => _current; set => Set(ref _current, value); }
+
+    public string Input { get => _input; set => Set(ref _input, value); }
+
+    public string Status { get => _status; private set => Set(ref _status, value); }
+
+    public bool IsAsking => _asking is not null;
+
+    public SettingsSection Section => _section;
+
+    public void Switch(int step)
+    {
+        _section = (SettingsSection)(((int)_section + step + 3) % 3);
+        OnPropertyChanged(nameof(Heading));
+        Status = string.Empty;
+        _current = null;
+        Rows = [];
+        Load();
+    }
+
+    public void ToggleScope()
+    {
+        if (_section != SettingsSection.Environment)
+        {
+            return;
+        }
+        _scope = _scope == EnvironmentScope.User ? EnvironmentScope.Machine : EnvironmentScope.User;
+        OnPropertyChanged(nameof(Heading));
+        _current = null;
+        Rows = [];
+        Load();
+    }
+
+    public void Load()
+    {
+        var (section, scope) = (_section, _scope);
+        _load = Task.Run(async () => await Read(section, scope));
+    }
+
+    /// <summary>Enter on a row: true when the value is to be typed in the box; a time zone is asked about at once.</summary>
+    public bool Edit()
+    {
+        if (_current is not { } row)
+        {
+            return false;
+        }
+        if (_section == SettingsSection.TimeZone)
+        {
+            Ask($"Set the time zone to {row.Key}? (y/n)", () => _service.SetTimeZoneAsync(row.Key));
+            return false;
+        }
+        if (_section == SettingsSection.Computer && row.Key.Length == 0)
+        {
+            Status = "This cannot be changed here.";
+            return false;
+        }
+        Input = _section == SettingsSection.Environment ? $"{row.Key}={row.Value}" : row.Value;
+        return true;
+    }
+
+    /// <summary>Ins: true when a new variable is to be typed in the box, as NAME=value.</summary>
+    public bool Add()
+    {
+        if (_section != SettingsSection.Environment)
+        {
+            return false;
+        }
+        _current = null;
+        OnPropertyChanged(nameof(Current));
+        Input = string.Empty;
+        return true;
+    }
+
+    /// <summary>Enter in the box: asks before the change.</summary>
+    public void Submit()
+    {
+        var text = _input;
+        if (_section == SettingsSection.Environment)
+        {
+            var at = text.IndexOf('=');
+            if (at <= 0)
+            {
+                Status = "Type the variable as NAME=value.";
+                return;
+            }
+            var (name, value, scope) = (text[..at], text[(at + 1)..], _scope);
+            Ask($"Set {name} for {scope}? (y/n)", () => _service.SetEnvironmentVariableAsync(scope, name, value));
+        }
+        else if (_section == SettingsSection.Computer && _current is { Key.Length: > 0 } row)
+        {
+            Ask($"Change the {row.Key} to \"{text}\"? (y/n)", row.Key switch
+            {
+                "computer name" => () => _service.SetComputerNameAsync(text),
+                "description" => () => _service.SetDescriptionAsync(text),
+                _ => () => _service.SetMembershipAsync(text),
+            });
+        }
+    }
+
+    public void AskRemove()
+    {
+        if (_section == SettingsSection.Environment && _current is { } row)
+        {
+            var scope = _scope;
+            Ask($"Remove {row.Key} from {scope}? (y/n)", () => _service.RemoveEnvironmentVariableAsync(scope, row.Key));
+        }
+    }
+
+    public void Answer(bool yes)
+    {
+        if (_asking is not { } apply)
+        {
+            return;
+        }
+        _asking = null;
+        if (!yes)
+        {
+            Status = "Nothing was changed.";
+            return;
+        }
+        Status = "Working…";
+        _apply = Task.Run(apply);
+    }
+
+    public void Tick()
+    {
+        if (_apply is { IsCompleted: true } applied)
+        {
+            _apply = null;
+            Status = applied.IsFaulted ? applied.Exception!.GetBaseException().Message
+                : applied.Result.RestartRequired ? $"{applied.Result.Message} Restart to finish." : applied.Result.Message;
+            Load();
+        }
+        if (_load is { IsCompleted: true } loaded)
+        {
+            _load = null;
+            if (loaded.IsFaulted)
+            {
+                Status = $"Could not read the system settings: {loaded.Exception!.GetBaseException().Message}";
+                return;
+            }
+            var keep = _current?.Key;
+            Rows = loaded.Result;
+            _current = Rows.FirstOrDefault(row => row.Key == keep) ?? Rows.FirstOrDefault();
+            OnPropertyChanged(nameof(Current));
+        }
+    }
+
+    private void Ask(string question, Func<Task<SystemSettingResult>> apply)
+    {
+        _asking = apply;
+        Status = question;
+    }
+
+    private async Task<IReadOnlyList<SettingRow>> Read(SettingsSection section, EnvironmentScope scope)
+    {
+        if (section == SettingsSection.Environment)
+        {
+            return !_service.SupportsEnvironment(scope)
+                ? []
+                : [.. (await _service.GetEnvironmentAsync(scope)).Select(each => new SettingRow($"{each.Name} = {each.Value}", each.Name, each.Value))];
+        }
+        if (section == SettingsSection.TimeZone)
+        {
+            var current = _service.CurrentTimeZoneId;
+            return [.. _service.GetTimeZones().Select(zone => new SettingRow($"{(zone.Id == current ? "●" : " ")} {zone.DisplayName}  [{zone.Id}]", zone.Id, zone.Id))];
+        }
+        var identity = await _service.GetComputerAsync();
+        var membership = identity.IsDomainMember ? "Domain" : "Workgroup";
+        return
+        [
+            new($"Computer name: {identity.ComputerName}", "computer name", identity.ComputerName),
+            new($"{membership}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
+            new($"Description: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
+        ];
+    }
+}
