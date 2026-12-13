@@ -4,6 +4,7 @@ using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
+using iConsole.Controls;
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Models;
 using iTerminal.Presentation.Xaml.Services;
@@ -29,7 +30,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 {
     public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
 
-    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- size";
+    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- F8 layout";
 
     public const string AnalysisKeys = "a analyze e errors v coverage p profile f specs x docs w trees i AI";
 
@@ -200,6 +201,16 @@ public sealed class StudioModel : ObservableModel, IDisposable
     }
 
     public int OutputPercent => StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).PercentOf(StudioPanelKind.Output);
+
+    /// <summary>F8: moves the output pane between the bottom and the right of the lists, kept in the layout setting.</summary>
+    public void MoveOutput()
+    {
+        var layout = StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey));
+        layout.Move(StudioPanelKind.Output, IsOutputBeside ? DockSide.Bottom : DockSide.Right);
+        _settings.Set(StudioSettings.LayoutKey, layout.Serialize());
+    }
+
+    public bool IsOutputBeside => StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).SideOf(StudioPanelKind.Output) == DockSide.Right;
 
     public void Open(string solution)
     {

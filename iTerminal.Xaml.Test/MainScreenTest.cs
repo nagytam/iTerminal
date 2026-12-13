@@ -4191,12 +4191,129 @@ public class MainScreenTest
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         await _app.TypeAsync("+");
         await _app.WaitUntilAsync(_ => settings.Get("DevelopmentStudio.Layout")?.Contains("Output") == true, "the size is kept");
+        // F8 moves the output beside the lists: a line of the build then stands on a row of the lists.
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Build succeeded.");
+        await _app.PressAsync("F8");
+        await _app.WaitUntilAsync(screen => screen.Contains("Output:Right") || settings.Get("DevelopmentStudio.Layout")!.Contains("Output:Right"), "the move is kept");
+        await _app.WaitUntilAsync(screen => screen.ToString()!.Split('\n').Any(line => line.Contains("Hello") && line.Contains("> dotnet")),
+            "the output is beside the lists");
         // Over to the files, and down from the project file to the source.
         await _app.PressSequenceAsync("Enter", "Down");
         var diagnostics = _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer>();
         await _app.WaitUntilAsync(_ => diagnostics.AllDiagnostics().Count > 0, "the server has read a file");
         await _app.TypeAsync("e");
         await _app.WaitForTextAsync("CS1002");
+    }
+
+    /// <summary>The studio's model with the real process runner, on a folder of its own inside the test's temporary folder.</summary>
+    private iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel RealStudio(string folder) => new(
+        _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentWorkspaceScanner>(),
+        new iTerminal.Application.DevelopmentStudio.Workloads.Services.DevelopmentProcessRunner(),
+        _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DevelopmentWorkloads>(),
+        _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>(),
+        _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer>(),
+        folder);
+
+    private static async Task SettleAsync(iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel studio, Func<bool> done)
+    {
+        for (var i = 0; i < 1200; i++)
+        {
+            studio.Tick(200);
+            if (done())
+            {
+                return;
+            }
+            await Task.Delay(100);
+        }
+        Assert.Fail($"Timed out: {studio.Status}\n{string.Join('\n', studio.Output)}");
+    }
+
+    [Timeout(180_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Studio_BuildsAndRunsADotNetProgram_AndShowsItsCompileError()
+    {
+        var folder = System.IO.Path.Combine(_sandbox, "real");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(System.IO.Path.Combine(folder, "Real.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+        var source = System.IO.Path.Combine(folder, "Program.cs");
+        File.WriteAllText(source, "System.Console.WriteLine(\"real program\");");
+        using var studio = RealStudio(folder);
+        await SettleAsync(studio, () => studio.Project is not null);
+
+        studio.RunProject();
+        await SettleAsync(studio, () => !studio.IsBusy);
+        Assert.AreEqual("Run succeeded.", studio.Status, string.Join('\n', studio.Output));
+        Assert.IsTrue(studio.Output.Contains("real program"));
+
+        File.WriteAllText(source, "int x = ;");
+        studio.Build();
+        await SettleAsync(studio, () => !studio.IsBusy);
+        StringAssert.StartsWith(studio.Status, "Build failed");
+        Assert.IsTrue(studio.Errors.Any(error => error.Diagnostic.IsError && error.Path == source && error.Diagnostic.Line == 1),
+            string.Join('\n', studio.Output));
+    }
+
+    [Timeout(120_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Studio_ProfilesAPythonScript()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("The Python on a Windows path may be the Store's stub.");
+        }
+        var folder = System.IO.Path.Combine(_sandbox, "real");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(System.IO.Path.Combine(folder, "slow.py"), "def add(n):\n    return sum(range(n))\n\nprint(add(100000))\n");
+        using var studio = RealStudio(folder);
+        await SettleAsync(studio, () => studio.Project is not null);
+
+        studio.Profile();
+        await SettleAsync(studio, () => !studio.IsBusy);
+        StringAssert.Contains(studio.Status, "functions; most time in", string.Join('\n', studio.Output));
+    }
+
+    [Timeout(120_000)]
+    [TestMethod]
+    [TestCategory("RealTools")]
+    public async Task RealTools_Worktrees_AreAddedAndRemovedByGit()
+    {
+        var repository = System.IO.Path.Combine(_sandbox, "repo");
+        Directory.CreateDirectory(repository);
+        var runner = new iTerminal.Application.DevelopmentStudio.Workloads.Services.DevelopmentProcessRunner();
+        foreach (string[] arguments in new string[][]
+        {
+            ["init", "-q"],
+            ["-c", "user.name=Test", "-c", "user.email=test@example.test", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "first"],
+        })
+        {
+            Assert.AreEqual(0, await runner.RunAsync(new("git", arguments, repository), _ => { }));
+        }
+        var model = new iTerminal.Application.DevelopmentStudio.Xaml.Models.WorktreesModel(
+            new iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.GitWorktreeService(runner), repository);
+        async Task RowsAsync(int count)
+        {
+            for (var i = 0; i < 600 && model.Rows.Count != count; i++)
+            {
+                await Task.Delay(100);
+                model.Tick();
+            }
+            Assert.AreEqual(count, model.Rows.Count, model.Status);
+        }
+
+        await RowsAsync(1);
+        model.Add("real-one");
+        await RowsAsync(2);
+        var added = model.Rows[1].Worktree.WorktreePath;
+        Assert.IsTrue(Directory.Exists(added));
+        model.Current = model.Rows[1];
+        model.AskRemove();
+        model.Answer(true);
+        await RowsAsync(1);
+        Assert.IsFalse(Directory.Exists(added));
     }
 
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>

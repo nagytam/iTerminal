@@ -154,7 +154,6 @@ public class Button : Control
         : base(themeService)
     {
         _titleSetterIsExplicit = true;
-        CanFocus = true;
         PointerShape = PointerShape.Pointer;
         AddCommand(new SpaceCommand());
     }
@@ -177,6 +176,8 @@ public class Button : Control
                 Commands.Remove(_command);
             }
             _command = value;
+            // Without a command there is nothing to press, so the focus passes it by.
+            CanFocus = value is not null;
             if (value is not null)
             {
                 value.Control = this;
@@ -294,9 +295,10 @@ public class Button : Control
         }
     }
 
-    private async Task<bool> RunFirstCommandAsync()
+    internal async Task<bool> RunFirstCommandAsync()
     {
-        ICommand? command = Commands.FirstOrDefault();
+        // A button without a command of its own has the Space command first; running that from here would call itself for ever.
+        ICommand? command = Commands.FirstOrDefault() is { } first and not SpaceCommand ? first : null;
         return command is not null && await command.RunAsync(null);
     }
 

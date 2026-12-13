@@ -38,16 +38,18 @@ public sealed partial class StudioDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
-    private int _outputPercent;
+    private (int Percent, bool Beside) _layout;
 
     public override void OnIdle()
     {
-        // The pane sizes follow the layout setting, which the settings page can also restore.
-        if (ViewModel.OutputPercent != _outputPercent && OutputView.Parent is iConsole.Controls.StackPanel panel)
+        // The panes follow the layout setting, which the settings page can also restore.
+        var wanted = (ViewModel.OutputPercent, ViewModel.IsOutputBeside);
+        if (wanted != _layout && OutputView.Parent is iConsole.Controls.StackPanel panel)
         {
-            _outputPercent = ViewModel.OutputPercent;
-            panel.SetRule(ListsRow, iConsole.Layouts.SizeRule.Fill(100 - _outputPercent));
-            panel.SetRule(OutputView, iConsole.Layouts.SizeRule.Fill(_outputPercent));
+            _layout = wanted;
+            panel.Orientation = wanted.IsOutputBeside ? iConsole.Data.Orientation.Horizontal : iConsole.Data.Orientation.Vertical;
+            panel.SetRule(ListsRow, iConsole.Layouts.SizeRule.Fill(100 - wanted.OutputPercent));
+            panel.SetRule(OutputView, iConsole.Layouts.SizeRule.Fill(wanted.OutputPercent));
             panel.OnInitializeLayout();
         }
         ViewModel.Tick((int)OutputView.ViewSize.Height);
@@ -112,6 +114,9 @@ public sealed partial class StudioDialog : XamlDialog
                 return true;
             case ConsoleKey.Enter:
                 FileList.SetFocus();
+                return true;
+            case ConsoleKey.F8:
+                ViewModel.MoveOutput();
                 return true;
             case ConsoleKey.Add or ConsoleKey.OemPlus:
                 ViewModel.ResizeOutput(10);
