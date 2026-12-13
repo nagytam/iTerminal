@@ -66,7 +66,7 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Presentation.Widgets.Services.Travel.ITravelService, FakeTravel>();
                 // The memory drive mirrors itself to a folder: by default one under the system temp, shared with the real application.
                 services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(provider => new SeedMemoryFolder(
-                    provider.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), System.IO.Path.Combine(_sandbox, "memory")));
+                    provider.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), _sandbox));
                 // The XAML pages' own services replace the application's defaults where they differ.
                 services.AddSingleton<IStartFolder>(new FixedStartFolder(_root));
                 // Deletes are permanent here: the suite works in its own folder and never reaches the user's recycle bin.
@@ -3334,7 +3334,7 @@ public class MainScreenTest
     public async Task NetworkTools_NeedsATarget_ThenShowsTheToolsOutput()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Net");
         await _app.ClickAsync("Network tools");
         await _app.WaitForTextAsync("Send echo requests to a host");
         await _app.PressAsync("Enter");
@@ -3415,7 +3415,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("End");
-        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Net");
         await _app.ClickAsync("File transfer");
         await _app.WaitForTextAsync("http://192.0.2.1:8080/token/");
         await _app.WaitForTextAsync("Requests served: 0");
@@ -3720,13 +3720,13 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.ClickAsync("Games");
         await _app.ClickAsync("Tic-Tac-Toe");
-        await _app.WaitForTextAsync("Tic-Tac-Toe — against the computer");
+        await _app.WaitForTextAsync("against the computer");
         await _app.WaitForTextAsync("X to move.");
         await _app.PressAsync("Enter");
         // The computer answers, and it is X's turn again with a game on.
         await _app.WaitUntilAsync(snapshot => _app.Screen.Contains("O") && _app.Screen.Contains("X to move."), "the computer has answered");
         await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("lose this one? (y/n)");
+        await _app.WaitForTextAsync("Start a new one? (y/n)");
         await _app.TypeAsync("y");
         await _app.WaitForTextGoneAsync("(y/n)");
         await _app.TypeAsync("m");
@@ -3740,9 +3740,41 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.ClickAsync("Games");
         await _app.ClickAsync("Chess");
-        await _app.WaitForTextAsync("Chess — against the computer");
+        await _app.WaitForTextAsync("against the computer");
         await _app.PressSequenceAsync("Up", "Enter", "Escape");
-        await _app.WaitForTextGoneAsync("Chess — against the computer");
+        await _app.WaitForTextGoneAsync("against the computer");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task VoiceRecorder_RecordsFromTheSandboxMicrophone_AndEscDiscards()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Voice recorder");
+        await _app.WaitForTextAsync("Press Enter to record.");
+        await _app.TypeAsync("t");
+        await _app.WaitForTextAsync("AI transcription: off");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Recording 00:0");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextAsync("Discarded.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Documents_SearchesTheText_AndShowsTheFilesFolder()
+    {
+        var library = _app.GetRequiredService<iTerminal.Application.Services.Documents.IDocumentLibraryService>();
+        StringAssert.StartsWith(library.DocumentsFolder, _sandbox);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+F3");
+        await _app.WaitForTextAsync("garden.txt");
+        await _app.TypeAsync("tomatoes");
+        await _app.WaitForTextAsync("Water the");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Document manager");
+        await _app.WaitForTextAsync("documents");
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
@@ -4001,12 +4033,19 @@ internal sealed class FakeModels : iTerminal.Application.AI.IAiModelSource
     public Task UnloadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
-/// <summary>Points the memory drive's mirror into the sandbox before the desktop's jobs read the setting.</summary>
-internal sealed class SeedMemoryFolder(iTerminal.Application.Services.ISettingsService settings, string folder) : Microsoft.Extensions.Hosting.IHostedService
+/// <summary>Points the folders the application reads on its own into the sandbox, before the desktop's jobs read the settings.</summary>
+internal sealed class SeedMemoryFolder(iTerminal.Application.Services.ISettingsService settings, string sandbox) : Microsoft.Extensions.Hosting.IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        settings.Set(nameof(iTerminal.Presentation.Jobs.MemoryDriveSynchronizationJob) + "SyncPath", folder);
+        settings.Set(nameof(iTerminal.Presentation.Jobs.MemoryDriveSynchronizationJob) + "SyncPath", System.IO.Path.Combine(sandbox, "memory"));
+        var documents = System.IO.Path.Combine(sandbox, "documents");
+        var music = System.IO.Path.Combine(sandbox, "music");
+        Directory.CreateDirectory(documents);
+        Directory.CreateDirectory(music);
+        File.WriteAllText(System.IO.Path.Combine(documents, "garden.txt"), "Water the tomatoes every morning.");
+        settings.Set(iTerminal.Domain.Data.Settings.DocumentsFolder, documents);
+        settings.Set(iTerminal.Domain.Data.Settings.MusicFolder, music);
         return Task.CompletedTask;
     }
 

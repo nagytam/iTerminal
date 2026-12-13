@@ -1626,3 +1626,36 @@ public sealed class GameCommand(MainScreen screen, string title, Func<iTerminal.
         Screen.ShowDialogAsync(new Dialogs.GameDialog(Theme, Screen.Services, new GameModel(game(),
             Screen.Services.GetService<iConsole.Services.ITimeProvider>() ?? new iConsole.Services.SystemTimeProvider()), title));
 }
+
+/// <summary>Apps > Voice recorder.</summary>
+public sealed class VoiceRecorderCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Voice recorder";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.VoiceRecorderDialog(Theme, Screen.Services, new VoiceRecorderModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Voice.IVoiceRecorderService>())));
+}
+
+/// <summary>Alt+F3: the document library.</summary>
+public sealed class DocumentsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Document manager";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F3, false, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var model = new DocumentsModel(Screen.Services.GetRequiredService<iTerminal.Application.Services.Documents.IDocumentLibraryService>());
+        return Screen.ShowDialogAsync(new Dialogs.DocumentsDialog(Theme, Screen.Services, model, path =>
+        {
+            var folder = Path.GetDirectoryName(path)! + Path.DirectorySeparatorChar;
+            Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(folder));
+        }));
+    }
+}

@@ -82,13 +82,10 @@
       <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
       <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
       <p:MenuItem Title="Calendar" Command="{Command Calendar}" />
-      <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
-      <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
       <p:MenuItem Title="Print" Command="{Command Print}" />
       <p:MenuItem Title="Scan" Command="{Command Scanner}" />
-      <p:MenuItem Title="Torrents" Command="{Command Torrents}" />
-      <p:MenuItem Title="Git sync" Command="{Command GitSync}" />
-      <p:MenuItem Title="Connections" Command="{Command Connections}" />
+      <p:MenuItem Title="Voice recorder" Command="{Command VoiceRecorder}" />
+      <p:MenuItem Title="Documents" Command="{Command Documents}" />
     </p:MenuItem>
     <p:MenuItem Title="Setup">
       <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
@@ -109,6 +106,13 @@
       <p:MenuItem Title="Tetris" Command="{Command TetrisCommand}" />
       <p:MenuItem Title="Swiss Jass" Command="{Command JassCommand}" />
       <p:MenuItem Title="Risk" Command="{Command RiskCommand}" />
+    </p:MenuItem>
+    <p:MenuItem Title="Net">
+      <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
+      <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
+      <p:MenuItem Title="Torrents" Command="{Command Torrents}" />
+      <p:MenuItem Title="Git sync" Command="{Command GitSync}" />
+      <p:MenuItem Title="Connections" Command="{Command Connections}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />

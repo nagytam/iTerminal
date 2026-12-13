@@ -10,12 +10,12 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// </summary>
 public sealed class GameModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Arrows move  Enter play  N new  U undo  M opponent  Esc close";
+    private const int PanelWidth = 28;
 
     private readonly IGame _game;
     private readonly ITimeProvider _time;
     private IReadOnlyList<GameCell[]> _cells = [];
-    private string _status = string.Empty;
+    private IReadOnlyList<string> _panel = [];
     private long _last;
     private bool _asking;
     private bool _stuck;
@@ -30,7 +30,16 @@ public sealed class GameModel : ObservableModel, IDisposable
         Show();
     }
 
-    public string Heading => $"{_game.Name} — {_game.ModeLabel ?? (!_game.OffersComputerOpponent ? "one player" : _game.VsComputer ? "against the computer" : "two players")}";
+    /// <summary>Beside the board: the game, its opponent, how it stands, the keys and the rules.</summary>
+    public IReadOnlyList<string> Panel
+    {
+        get => _panel;
+        private set
+        {
+            _panel = value;
+            OnPropertyChanged(nameof(Panel));
+        }
+    }
 
     public IReadOnlyList<GameCell[]> Cells
     {
@@ -41,8 +50,6 @@ public sealed class GameModel : ObservableModel, IDisposable
             OnPropertyChanged(nameof(Cells));
         }
     }
-
-    public string Status { get => _status; private set => Set(ref _status, value); }
 
     public void Move(int x, int y)
     {
@@ -174,8 +181,38 @@ public sealed class GameModel : ObservableModel, IDisposable
     private void Show()
     {
         Cells = _game.Render();
-        OnPropertyChanged(nameof(Heading));
-        Status = _asking ? "A game is on. Start a new one and lose this one? (y/n)"
-            : _game.Status + (_thinking is null ? string.Empty : " The computer is thinking…");
+        var mode = _game.ModeLabel ?? (!_game.OffersComputerOpponent ? "one player" : _game.VsComputer ? "against the computer" : "two players");
+        List<string> panel = [_game.Name, mode, string.Empty];
+        if (_asking)
+        {
+            panel.AddRange(["A game is on.", "Start a new one? (y/n)"]);
+        }
+        else
+        {
+            panel.AddRange(Wrap(_game.Status + (_thinking is null ? string.Empty : " The computer is thinking…")));
+        }
+        panel.AddRange([string.Empty, "Arrows move   Enter play", "N new  U undo  M opponent", "Esc close"]);
+        panel.AddRange(_game.ExtraKeys.SelectMany(key => Wrap($"{key.Key}: {key.Description}")));
+        panel.Add(string.Empty);
+        panel.AddRange(Wrap(_game.Rules));
+        Panel = panel;
+    }
+
+    private static IEnumerable<string> Wrap(string text)
+    {
+        var line = string.Empty;
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length > 0 && line.Length + 1 + word.Length > PanelWidth)
+            {
+                yield return line;
+                line = string.Empty;
+            }
+            line = line.Length == 0 ? word : $"{line} {word}";
+        }
+        if (line.Length > 0)
+        {
+            yield return line;
+        }
     }
 }
