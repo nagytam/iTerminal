@@ -16,7 +16,7 @@ public sealed record FileEntry(string Name, bool IsFolder, long Size = 0, DateTi
     {
         get
         {
-            var what = Name == ".." ? "Up" : IsFolder ? "Folder" : SizeText ?? Size.ToString("N0", CultureInfo.InvariantCulture) + " B";
+            var what = Name == ".." ? "Up" : SizeText ?? (IsFolder ? "Folder" : Size.ToString("N0", CultureInfo.InvariantCulture) + " B");
             var when = Modified == default ? string.Empty : Modified.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
             return $"{Name}  {what}  {when}".TrimEnd();
         }

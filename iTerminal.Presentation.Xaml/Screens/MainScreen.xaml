@@ -16,6 +16,13 @@
       <p:MenuItem Title="Copy" Command="{Command Copy}" />
       <p:MenuItem Title="Move" Command="{Command Move}" />
       <p:MenuItem Title="Delete" Command="{Command Delete}" />
+      <p:MenuItem Title="Copy to clipboard" Command="{Command ClipboardCopy}" />
+      <p:MenuItem Title="Cut to clipboard" Command="{Command ClipboardCut}" />
+      <p:MenuItem Title="Paste from clipboard" Command="{Command ClipboardPaste}" />
+      <p:MenuItem Title="Copy name" Command="{Command CopyName}" />
+      <p:MenuItem Title="Copy path" Command="{Command CopyPath}" />
+      <p:MenuItem Title="Undo rename" Command="{Command UndoRename}" />
+      <p:MenuItem Title="Folder size" Command="{Command FolderSize}" />
       <p:MenuItem Title="Create link" Command="{Command CreateLink}" />
       <p:MenuItem Title="Edit link" Command="{Command EditLink}" />
       <p:MenuItem Title="Properties" Command="{Command Properties}" />
@@ -24,6 +31,9 @@
     <p:MenuItem Title="Command">
       <p:MenuItem Title="Find files" Command="{Command FindFiles}" />
       <p:MenuItem Title="Sort by" Command="{Command Sort}" />
+      <p:MenuItem Title="Hidden files" Command="{Command HiddenFiles}" />
+      <p:MenuItem Title="Zoom panel" Command="{Command ZoomPanel}" />
+      <p:MenuItem Title="Same folder in other panel" Command="{Command SameFolder}" />
       <p:MenuItem Title="Multi-rename" Command="{Command MultiRename}" />
       <p:MenuItem Title="Compress" Command="{Command Compress}" />
       <p:MenuItem Title="Extract" Command="{Command Extract}" />

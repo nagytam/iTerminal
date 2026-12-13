@@ -4479,6 +4479,83 @@ public class MainScreenTest
         await SettleAsync(studio, () => studio.Errors.Any(error => error.Path == source && error.Diagnostic.IsError));
     }
 
+    [TestMethod]
+    public async Task Panels_ClipboardPaste_UndoRename_AndCopyPath()
+    {
+        await PressOnNotesAsync();
+        await _app.PressAsync("Ctrl+C");
+        await _app.WaitForTextAsync("Copied notes.txt to the clipboard.");
+
+        // Into the other panel, opened on the docs folder.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Ctrl+V");
+        await _app.WaitForTextAsync("Pasted 1 of 1.");
+        Assert.AreEqual("root file", File.ReadAllText(System.IO.Path.Combine(_root, "docs", "notes.txt")));
+
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Ctrl+Shift+Insert");
+        var clipboard = _app.GetRequiredService<iConsole.Services.ITextClipboardService>();
+        await _app.WaitForTextAsync("Copied " + _sandbox);
+        StringAssert.StartsWith(await clipboard.GetTextAsync(), _root);
+    }
+
+    [TestMethod]
+    public async Task Panels_UndoRename_GivesTheOldNameBack()
+    {
+        await PressOnNotesAsync();
+        await _app.PressAsync("Shift+F6");
+        await _app.WaitForTextAsync("Rename");
+        await _app.TypeAsync("x");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Renamed notes.txt to ");
+        await _app.PressAsync("Ctrl+Z");
+        await _app.WaitForTextAsync("back to notes.txt.");
+        Assert.IsTrue(File.Exists(System.IO.Path.Combine(_root, "notes.txt")));
+    }
+
+    [TestMethod]
+    public async Task Panels_FolderSize_HiddenFiles_SameFolder_AndZoom()
+    {
+        File.WriteAllText(System.IO.Path.Combine(_root, ".secret"), "s");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Ctrl+Space");
+        await _app.WaitForTextAsync("docs  9 B");
+
+        // Created after the panels listed the folder: off and on again lists it, off once more hides it.
+        await _app.PressAsync("Ctrl+Shift+S");
+        await _app.WaitForTextAsync("Hidden files are not shown.");
+        await _app.PressAsync("Ctrl+Shift+S");
+        await _app.WaitForTextAsync(".secret");
+        await _app.PressAsync("Ctrl+Shift+S");
+        await _app.WaitForTextAsync("Hidden files are not shown.");
+        await _app.WaitForTextGoneAsync(".secret");
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Ctrl+Shift+Z");
+        await _app.WaitForTextGoneAsync("notes.txt");
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.WaitForTextGoneAsync("inside.txt");
+        await _app.PressAsync("Ctrl+Shift+Z");
+        await _app.WaitForTextAsync("inside.txt");
+
+        // The right panel has the focus, so the left one follows it to the start folder.
+        await _app.PressAsync("Ctrl+Shift+D");
+        await _app.WaitForTextGoneAsync("inside.txt");
+    }
+
+    /// <summary>The cursor of the left panel on notes.txt: below the parent row and the docs folder.</summary>
+    private async Task PressOnNotesAsync()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("End");
+        await _app.WaitForTextAsync("notes.txt  9 B");
+    }
+
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>
     private async Task<FakeProcessRunner> OpenStudioAsync()
     {

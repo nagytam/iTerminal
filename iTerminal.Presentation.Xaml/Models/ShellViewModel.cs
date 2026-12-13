@@ -236,6 +236,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         }
         var folder = FolderOf(side);
         await _files.MoveAsync(Path.Combine(folder, entry.Name), Path.Combine(folder, newName), overwrite);
+        _renamed = (folder, entry.Name, newName);
         Reload($"Renamed {entry.Name} to {newName}.");
     }
 

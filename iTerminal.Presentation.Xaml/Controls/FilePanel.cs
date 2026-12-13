@@ -21,6 +21,9 @@ public sealed partial class FilePanel : XamlPanel
 
     public PanelModel ViewModel { get; }
 
+    /// <summary>The screen's keys for the panel; they come before the list, which takes some of them whatever is held with them.</summary>
+    public Func<KeyEvent, Task<bool>>? PanelKeys { get; set; }
+
     private string? _listedTitle;
 
     /// <summary>
@@ -60,6 +63,10 @@ public sealed partial class FilePanel : XamlPanel
             && !keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt && List.IsFocused)
         {
             ViewModel.ToggleMark();
+            return true;
+        }
+        if (keyEvent.KeyPressType == KeyPressType.Down && List.IsFocused && PanelKeys is { } keys && await keys(keyEvent))
+        {
             return true;
         }
         return await base.HandleKeyEventAsync(keyEvent);

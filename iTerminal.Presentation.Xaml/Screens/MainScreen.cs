@@ -89,6 +89,16 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        HiddenFiles = new HiddenFilesCommand(this);
+        SameFolder = new SameFolderCommand(this);
+        ZoomPanel = new ZoomPanelCommand(this);
+        FolderSize = new FolderSizeCommand(this);
+        CopyName = new CopyTextCommand(this, path: false);
+        CopyPath = new CopyTextCommand(this, path: true);
+        ClipboardCopy = new ClipboardFilesCommand(this, cut: false);
+        ClipboardCut = new ClipboardFilesCommand(this, cut: true);
+        ClipboardPaste = new PasteFilesCommand(this);
+        UndoRename = new UndoRenameCommand(this);
         FindFiles = new FindFilesCommand(this);
         InvertMarks = new InvertMarksCommand(this);
         MarkPattern = new MarkPatternCommand(this, marking: true);
@@ -247,6 +257,53 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
+
+    public ICommand HiddenFiles { get; }
+
+    public ICommand SameFolder { get; }
+
+    public ICommand ZoomPanel { get; }
+
+    public ICommand FolderSize { get; }
+
+    public ICommand CopyName { get; }
+
+    public ICommand CopyPath { get; }
+
+    public ICommand ClipboardCopy { get; }
+
+    public ICommand ClipboardCut { get; }
+
+    public ICommand ClipboardPaste { get; }
+
+    public ICommand UndoRename { get; }
+
+    public bool IsPanelFocused => LeftPanel.IsFocused || RightPanel.IsFocused;
+
+    private bool _zoomed;
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(PanelSide Side, string Folder, string Name, string Text)> _sizes = new();
+
+    public void ToggleZoom()
+    {
+        _zoomed = !_zoomed;
+        ApplyZoom(ActiveSide);
+    }
+
+    /// <summary>A folder's size, from any thread: the next idle pass puts it in the panel, if that still shows the folder.</summary>
+    public void ShowSize(PanelSide side, string folder, string name, string text) => _sizes.Enqueue((side, folder, name, text));
+
+    private void ApplyZoom(PanelSide shown)
+    {
+        var left = !_zoomed || shown == PanelSide.Left;
+        var right = !_zoomed || shown == PanelSide.Right;
+        if (LeftPanel.IsVisible == left && RightPanel.IsVisible == right)
+        {
+            return;
+        }
+        LeftPanel.IsVisible = left;
+        RightPanel.IsVisible = right;
+        OnInitializeLayout();
+    }
 
     /// <summary>Alt+F7: finds files by name and content.</summary>
     public ICommand FindFiles { get; }
@@ -452,6 +509,10 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(MarkPattern);
         AddCommand(UnmarkPattern);
         AddCommand(Quit);
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename])
+        {
+            AddCommand(command);
+        }
         AddCommand(ViewFile);
         AddCommand(Edit);
         AddCommand(Help);
@@ -499,6 +560,8 @@ public sealed partial class MainScreen : XamlScreen
     public override async Task OnInitializeAsync()
     {
         await base.OnInitializeAsync();
+        LeftPanel.PanelKeys = HandlePanelKeyAsync;
+        RightPanel.PanelKeys = HandlePanelKeyAsync;
         LeftPanel.Activate();
     }
 
@@ -631,6 +694,18 @@ public sealed partial class MainScreen : XamlScreen
             _ = ShowViewerAsync(view, isCopy: true);
         }
         ViewModel.PromptFor(ActiveSide);
+        while (_sizes.TryDequeue(out var size))
+        {
+            if (ViewModel.FolderOf(size.Side) == size.Folder)
+            {
+                (size.Side == PanelSide.Left ? LeftPanel : RightPanel).ViewModel.SetSizeText(size.Name, size.Text);
+            }
+        }
+        // Showing the screen makes every child visible, so the zoom is set again on each pass.
+        if (_zoomed && IsPanelFocused)
+        {
+            ApplyZoom(ActiveSide);
+        }
         RememberFolders();
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
@@ -696,6 +771,31 @@ public sealed partial class MainScreen : XamlScreen
             default:
                 return false;
         }
+    }
+
+    /// <summary>The panel keys, which a panel offers here before its list sees them.</summary>
+    private async Task<bool> HandlePanelKeyAsync(iConsole.Data.KeyEvent keyEvent)
+    {
+        // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
+        // copies rather than quits.
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
+            ClipboardCut, ClipboardPaste, UndoRename])
+        {
+            if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
+                && key.Control == keyEvent.Control && command.CanExecute())
+            {
+                await command.RunAsync(null);
+                return true;
+            }
+        }
+        if (_zoomed && keyEvent.ConsoleKey == ConsoleKey.Tab && !keyEvent.Control && !keyEvent.Alt)
+        {
+            var other = ActiveSide == PanelSide.Left ? PanelSide.Right : PanelSide.Left;
+            ApplyZoom(other);
+            (other == PanelSide.Left ? LeftPanel : RightPanel).Activate();
+            return true;
+        }
+        return false;
     }
 
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)

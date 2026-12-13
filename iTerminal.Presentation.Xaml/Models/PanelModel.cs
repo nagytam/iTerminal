@@ -89,6 +89,10 @@ public sealed class PanelModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Puts <paramref name="size"/> in the size column of the row of that name, keeping the marks and the cursor.</summary>
+    public void SetSizeText(string name, string size) =>
+        Replace(entry => entry.Name == name ? entry with { SizeText = size } : entry, _current is null ? -1 : IndexOf(_current));
+
     /// <summary>Num*: every row marked becomes unmarked, and the other way round (folders too, ".." never).</summary>
     public void InvertMarks() =>
         Replace(entry => entry.Name == ".." ? entry : entry with { IsMarked = !entry.IsMarked }, _current is null ? -1 : IndexOf(_current));
