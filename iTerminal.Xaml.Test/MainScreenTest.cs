@@ -2171,6 +2171,34 @@ public class MainScreenTest
             string? workingDirectory = null, Func<Stream, Task>? writeStandardInput = null, CancellationToken cancellationToken = default) => Task.FromResult(NotInstalled);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SecurityStreams_PreviewsTextAndHex_AndRemovesAStreamAfterY()
+    {
+        var file = Path.Combine(_root, "notes.txt");
+        var streams = _app.GetRequiredService<iTerminal.Test.SandboxServices.StreamAttributes>();
+        streams.Set(file, "Zone.Identifier", "[ZoneTransfer]\nZoneId=3");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Streams");
+        await _app.WaitForTextAsync("Streams of notes.txt");
+        await _app.WaitForTextAsync("ZoneId=3");
+        await _app.WaitForTextAsync("── text ──");
+
+        await _app.PressAsync("h");
+        await _app.WaitForTextAsync("── hex ──");
+        await _app.WaitForTextAsync("00000000  5b 5a 6f 6e");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove Zone.Identifier? It cannot be brought back. (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted Zone.Identifier.");
+        await _app.WaitForTextGoneAsync("Zone.Identifier ");
+        Assert.IsTrue(streams.Calls.Contains($"delete {file} Zone.Identifier"), string.Join(" | ", streams.Calls));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

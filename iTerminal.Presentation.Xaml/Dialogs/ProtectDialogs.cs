@@ -231,3 +231,57 @@ public sealed partial class SignatureDialog : XamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 }
+
+/// <summary>Security > Streams: alternate data streams or extended attributes. Its layout is in <c>StreamsDialog.xaml</c>.</summary>
+public sealed partial class StreamsDialog : XamlDialog
+{
+    public StreamsDialog(IThemeService themeService, IServiceProvider services, StreamsModel model)
+        : base("Streams and attributes", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+        ViewModel.Read();
+    }
+
+    public StreamsModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => StreamList;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width * 9 / 10, Math.Min(20, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType != KeyPressType.Down)
+        {
+            return await base.HandleKeyEventAsync(keyEvent);
+        }
+        var plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
+        if (ViewModel.IsAsking && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
+            return true;
+        }
+        if (plain)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.H:
+                    ViewModel.ToggleHex();
+                    return true;
+                case ConsoleKey.Delete:
+                    ViewModel.AskDelete();
+                    return true;
+                case ConsoleKey.R:
+                    ViewModel.Read();
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}

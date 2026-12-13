@@ -81,6 +81,7 @@ public sealed partial class MainScreen : XamlScreen
         OpenWith = new OpenWithCommand(this);
         Permissions = new PermissionsCommand(this);
         Signatures = new SignatureCommand(this);
+        Streams = new StreamsCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -221,6 +222,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Ctrl+Shift+F7: signatures.</summary>
     public ICommand Signatures { get; }
 
+    /// <summary>Security > Streams.</summary>
+    public ICommand Streams { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -287,6 +291,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(OpenWith);
         AddCommand(Permissions);
         AddCommand(Signatures);
+        AddCommand(Streams);
         AddCommand(LabelFilter);
     }
 

@@ -39,6 +39,7 @@
       <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
       <p:MenuItem Title="Strip metadata" Command="{Command StripMetadata}" />
       <p:MenuItem Title="Permissions" Command="{Command Permissions}" />
+      <p:MenuItem Title="Streams" Command="{Command Streams}" />
     </p:MenuItem>
     <p:MenuItem Title="Mark">
       <p:MenuItem Title="Mark by pattern" Command="{Command MarkPattern}" />

@@ -1023,3 +1023,20 @@ public sealed class SignatureCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.SignatureDialog(Theme, Screen.Services, new SignatureModel(service, path), shell.Relist));
     }
 }
+
+/// <summary>Security > Streams: the alternate data streams or extended attributes of the entry under the cursor.</summary>
+public sealed class StreamsCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Streams";
+
+    protected override Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { } row)
+        {
+            return Task.CompletedTask;
+        }
+        var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), row.Name);
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Streams.IStreamAttributeService>();
+        return Screen.ShowDialogAsync(new Dialogs.StreamsDialog(Theme, Screen.Services, new StreamsModel(service, path)));
+    }
+}
