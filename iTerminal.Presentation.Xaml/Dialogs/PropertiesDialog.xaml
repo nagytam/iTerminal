@@ -6,6 +6,10 @@
   <Label Size="Fixed 1" x:Name="KindLine" Text="{Binding Kind}" />
   <Label Size="Fixed 1" x:Name="SizeLine" Text="{Binding Size}" />
   <Label Size="Fixed 1" x:Name="ModifiedLine" Text="{Binding Modified}" />
+  <Label Size="Fixed 1" x:Name="TimesLine" Text="{Binding Times, Mode=OneTime}" />
+  <Label Size="Fixed 1" x:Name="AttributesLine" Text="{Binding Attributes, Mode=OneTime}" />
   <Label Size="Fill 1" x:Name="LocationLine" Text="{Binding Location}" />
+  <Label Size="Fixed 1" x:Name="OriginLine" Text="{Binding Origin}" />
+  <Label Size="Fixed 1" x:Name="StatusLine" Text="{Binding Status}" />
   <Label Size="Fixed 1" x:Name="EscHint" Text="{Binding Footer}" />
 </StackPanel>

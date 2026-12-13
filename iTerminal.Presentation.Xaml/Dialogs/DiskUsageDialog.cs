@@ -12,15 +12,18 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class DiskUsageDialog : XamlDialog
 {
-    public DiskUsageDialog(IThemeService themeService, IServiceProvider services, IDiskUsageService service, string path)
+    public DiskUsageDialog(IThemeService themeService, IServiceProvider services, IDiskUsageService service, string path, Action<string>? goTo = null)
         : base("Disk usage", themeService)
     {
+        _goTo = goTo;
         ViewModel = new DiskUsageModel(service, path);
         InitializeComponent(services, ViewModel);
         ViewModel.Start();
     }
 
     public DiskUsageModel ViewModel { get; }
+
+    private readonly Action<string>? _goTo;
 
     protected override iConsole.Controls.IControl? InitialFocus => RowList;
 
@@ -60,6 +63,11 @@ public sealed partial class DiskUsageDialog : XamlDialog
                 case ConsoleKey.Backspace:
                 case ConsoleKey.LeftArrow:
                     ViewModel.Leave();
+                    return true;
+                case ConsoleKey.G when ViewModel.Current is { Node: var node } && _goTo is not null:
+                    // A folder is shown itself; a file by the folder it is in.
+                    _goTo(node.IsFolder ? node.Path : System.IO.Path.GetDirectoryName(node.Path) ?? node.Path);
+                    Close();
                     return true;
                 case ConsoleKey.S:
                     ViewModel.ToggleSort();

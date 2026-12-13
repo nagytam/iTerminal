@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -464,11 +465,35 @@ public sealed partial class ChecksumDialog : iConsole.Xaml.XamlDialog
     public ChecksumDialog(IThemeService themeService, IServiceProvider services, ChecksumModel model)
         : base("Checksums", themeService)
     {
+        _services = services;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
     }
 
     public ChecksumModel ViewModel { get; }
+
+    private readonly IServiceProvider _services;
+
+    public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.F3:
+                    await ViewModel.CopyAsync(_services.GetRequiredService<ITextClipboardService>());
+                    return true;
+                case ConsoleKey.F4:
+                    ViewModel.LookUp(_services.GetRequiredService<iTerminal.Application.Services.Reputation.IHashReputationService>(),
+                        _services.GetService<iTerminal.Application.Services.IPasswordManager>());
+                    return true;
+                case ConsoleKey.F5:
+                    await ViewModel.OpenPageAsync(_services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileLauncher>());
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
 
     protected override iConsole.Controls.IControl? InitialFocus => ExpectedBox;
 

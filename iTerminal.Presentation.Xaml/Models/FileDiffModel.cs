@@ -40,6 +40,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     private string _status = "Comparing…";
     private bool _ignoreWhitespace;
     private bool _ignoreCase;
+    private bool _hex;
     private int _width = 76;
     private bool _binary;
     private string _binarySummary = string.Empty;
@@ -84,7 +85,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         }
     }
 
-    public static string Footer => "N next  P previous difference  W ignore spaces  C ignore case  Esc close";
+    public static string Footer => "N/P next/previous  W spaces  C case  F4 hex  Esc close";
 
     public void Start()
     {
@@ -94,7 +95,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         {
             var leftBytes = await File.ReadAllBytesAsync(left);
             var rightBytes = await File.ReadAllBytesAsync(right);
-            if (leftBytes.AsSpan().Contains((byte)0) || rightBytes.AsSpan().Contains((byte)0))
+            if (_hex || leftBytes.AsSpan().Contains((byte)0) || rightBytes.AsSpan().Contains((byte)0))
             {
                 _binary = true;
                 return CompareBytes(leftBytes, rightBytes);
@@ -144,6 +145,13 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         {
             Current = _rows[index];
         }
+    }
+
+    /// <summary>F4: text files as hex too, and back.</summary>
+    public void ToggleHex()
+    {
+        _hex = !_hex;
+        Start();
     }
 
     public void ToggleWhitespace()

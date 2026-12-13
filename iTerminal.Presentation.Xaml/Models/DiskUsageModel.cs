@@ -60,7 +60,7 @@ public sealed class DiskUsageModel(IDiskUsageService service, string path) : Obs
 
     public bool IsComplete => _scan?.IsComplete == true && _shown is not null;
 
-    public static string Footer => "Enter into  Bksp out  S sort by name/size  R measure again  Esc close";
+    public static string Footer => "Enter into  Bksp out  G go to  S sort  R measure again  Esc close";
 
     /// <summary>Starts the walk; the dialog cancels it when it closes.</summary>
     public void Start()

@@ -647,7 +647,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(MarkPattern);
         AddCommand(UnmarkPattern);
         AddCommand(Quit);
-        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, OpenEvidence, AddEvidence, Shell, .. _music])
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, OpenEvidence, AddEvidence, Shell, RunElevated, RestartElevated, Properties, .. _music])
         {
             AddCommand(command);
         }
@@ -926,7 +926,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, RunElevated, RestartElevated, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())

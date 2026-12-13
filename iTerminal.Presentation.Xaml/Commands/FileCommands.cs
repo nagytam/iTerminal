@@ -665,8 +665,10 @@ public sealed class DiskUsageCommand(MainScreen screen) : Command
             return;
         }
         var services = screen.Services;
+        var side = screen.ActiveSide;
         await screen.ShowDialogAsync(new Dialogs.DiskUsageDialog(services.GetRequiredService<IThemeService>(), services,
-            services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(), screen.ViewModel.FolderOf(screen.ActiveSide)));
+            services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(), screen.ViewModel.FolderOf(side),
+            folder => screen.ViewModel.NavigateTo(side, folder)));
     }
 }
 

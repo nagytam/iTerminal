@@ -55,6 +55,9 @@ public sealed partial class FileDiffDialog : XamlDialog
                 case ConsoleKey.C:
                     ViewModel.ToggleCase();
                     return true;
+                case ConsoleKey.F4:
+                    ViewModel.ToggleHex();
+                    return true;
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);

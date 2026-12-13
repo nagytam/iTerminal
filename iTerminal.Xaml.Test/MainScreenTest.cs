@@ -4725,6 +4725,60 @@ public class MainScreenTest
         }
     }
 
+    [TestMethod]
+    public async Task Properties_ShowsTheDownloadMark_AndRemovesItWhenAsked()
+    {
+        var origins = _app.GetRequiredService<iTerminal.Test.SandboxServices.FileOrigins>();
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        origins.Mark(path, new iTerminal.Application.Services.Origin.FileOrigin(3, null, "https://example.test/notes.txt", null, null));
+        await PressOnNotesAsync();
+        await _app.PressAsync("Alt+Enter");
+
+        await _app.WaitForTextAsync("Downloaded from https://example.test/notes.txt");
+        await _app.WaitForTextAsync("Created ");
+        await _app.PressAsync("Ctrl+F");
+        await _app.WaitForTextAsync("Remove the download mark from this file? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("The download mark was removed.");
+        Assert.IsNull(await origins.ReadAsync(path));
+    }
+
+    [TestMethod]
+    public async Task Checksums_CopyTheHash_AndAskVirusTotalOnRequestOnly()
+    {
+        var reputation = _app.GetRequiredService<iTerminal.Test.SandboxServices.HashReputation>();
+        var passwords = _app.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
+        passwords.Unlock();
+        passwords.Save(new iTerminal.Domain.Model.Passwords.PasswordEntry { Title = "VirusTotal", Password = "test-key" });
+        await PressOnNotesAsync();
+        await _app.PressAsync("Shift+F12");
+        await _app.WaitForTextAsync("SHA-256");
+        Assert.AreEqual(0, reputation.Hashes.Count, "Nothing is asked before F4.");
+
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("Copied the SHA-256.");
+        var copied = await _app.GetRequiredService<iConsole.Services.ITextClipboardService>().GetTextAsync();
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("VirusTotal: 2 malicious, 1 suspicious of 70.");
+        CollectionAssert.AreEqual(new[] { copied }, reputation.Hashes.ToList());
+        Assert.AreEqual("test-key", reputation.LastKey);
+    }
+
+    [TestMethod]
+    public async Task DiskUsage_G_GoesToTheFolder()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Disk usage");
+        await _app.WaitForTextAsync("G go to");
+        await _app.WaitForTextAsync("docs");
+        await _app.PressAsync("s");
+        await _app.PressAsync("Home");
+        await _app.PressAsync("g");
+        await _app.WaitForTextGoneAsync("G go to");
+        await _app.WaitForTextAsync("inside.txt");
+    }
+
     /// <summary>A terminal that echoes what it is sent.</summary>
     private sealed class FakePseudoTerminals : iConsole.Pty.IPseudoTerminalService
     {
