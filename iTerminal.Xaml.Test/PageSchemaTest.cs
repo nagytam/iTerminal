@@ -44,6 +44,7 @@ public class PageSchemaTest
     [TestMethod]
     [DataRow("iTerminal.Presentation.Xaml")]
     [DataRow("iTerminal.Presentation.Widgets.Xaml")]
+    [DataRow("iTerminal.Application.DevelopmentStudio.Xaml")]
     public void EveryPage_ValidatesAgainstTheProjectsSchemas(string project)
     {
         var root = Path.Combine(RepositoryRoot(), project);
