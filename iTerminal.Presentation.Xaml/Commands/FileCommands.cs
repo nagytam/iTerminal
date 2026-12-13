@@ -1114,3 +1114,19 @@ public sealed class TerminalCommand(MainScreen screen) : Command
     public override Task ExecuteAsync(object? args) =>
         screen.ShowDialogAsync(new Dialogs.TerminalDialog(screen.ThemeService, screen.Services, new TerminalModel(screen.ViewModel)));
 }
+
+/// <summary>Shift+Alt+F9: the virtual machines, where a hypervisor backend exists (Linux and Windows).</summary>
+public sealed class VirtualMachinesCommand(MainScreen screen) : Command
+{
+    public override string Title => "Virtual machines";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F9, true, true, false);
+
+    public override bool CanExecute() => (OperatingSystem.IsLinux() || OperatingSystem.IsWindows()) && base.CanExecute();
+
+    public override Task ExecuteAsync(object? args)
+    {
+        var service = screen.Services.GetRequiredService<iTerminal.Application.Services.VirtualMachines.IVirtualMachineService>();
+        return screen.ShowDialogAsync(new Dialogs.VirtualMachinesDialog(screen.ThemeService, screen.Services, new VirtualMachinesModel(service, () => DateTime.UtcNow)));
+    }
+}

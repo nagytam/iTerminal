@@ -153,7 +153,9 @@ public sealed class PermissionsModel(IAccessControlService service, string path)
             + (info.CanChangeInheritance ? info.Inherits ? "   inherits from its folder" : "   does not inherit" : string.Empty);
         var at = _current;
         Rows = [.. info.Entries.Select(entry => new AclRow(entry))];
-        Current = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
+        // The same entry with new rights is a new record that equals the old one: it replaces it, so the next Space starts from its rights.
+        _current = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
+        OnPropertyChanged(nameof(Current));
         Status = _done ?? info.Note ?? $"{info.Entries.Count} entries.";
     }
 

@@ -2140,6 +2140,10 @@ public class MainScreenTest
         await _app.PressAsync("Spacebar");
         await _app.WaitForTextAsync("SANDBOX\\Guest: Modify.");
         Assert.AreEqual("Modify", acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights);
+        // Again: it goes on from the rights it has now.
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("SANDBOX\\Guest: Read & execute.");
+        Assert.AreEqual("Read & execute", acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights);
 
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("Remove the entry of SANDBOX\\Guest? (y/n)");
@@ -2693,6 +2697,38 @@ public class MainScreenTest
         await _app.TypeAsync("cd ..");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("notes.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftAltF9_ListsTheMachines_ShutsDownAfterY_StartsWithEnter_AndOpensTheConsole()
+    {
+        var virsh = _app.GetRequiredService<iTerminal.Test.SandboxServices.VirtCli>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+Alt+F9");
+        await _app.WaitForTextAsync("Virtual machine manager (1 running)");
+        await _app.WaitForTextAsync("▶ sandbox-vm");
+        await _app.WaitForTextAsync("Shut down: virsh");
+
+        // Shutting down asks first; n keeps it running.
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Shut down sandbox-vm? (y/n)");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("Nothing was done.");
+        Assert.IsTrue(virsh.Actions.IsEmpty);
+
+        await _app.PressAsync("d");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("■ sandbox-vm");
+        await _app.WaitForTextAsync("Virtual machine manager (1 shut off)");
+        await _app.WaitForTextAsync("Start: virsh");
+
+        // Enter starts a shut-off machine; C opens its console.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("▶ sandbox-vm");
+        await _app.PressAsync("c");
+        await _app.WaitUntilAsync(() => virsh.Actions.Contains("console sandbox-vm"), "the console is launched");
+        CollectionAssert.AreEqual(new[] { "shutdown", "start", "console sandbox-vm" }, virsh.Actions.ToArray());
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

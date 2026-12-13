@@ -32,6 +32,7 @@
       <p:MenuItem Title="Synchronize folders" Command="{Command Synchronize}" />
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
       <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
+      <p:MenuItem Title="Virtual machines" Command="{Command VirtualMachines}" />
     </p:MenuItem>
     <p:MenuItem Title="Security">
       <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
