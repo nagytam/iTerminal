@@ -77,6 +77,7 @@ public sealed partial class MainScreen : XamlScreen
         Settings = new SettingsCommand(this);
         Manifest = new ManifestCommand(this);
         EditLink = new EditLinkCommand(this);
+        StripMetadata = new StripMetadataCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -205,6 +206,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Ctrl+Shift+L: edit link.</summary>
     public ICommand EditLink { get; }
 
+    /// <summary>Security > Strip metadata.</summary>
+    public ICommand StripMetadata { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -267,6 +271,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Settings);
         AddCommand(Manifest);
         AddCommand(EditLink);
+        AddCommand(StripMetadata);
         AddCommand(LabelFilter);
     }
 

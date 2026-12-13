@@ -130,3 +130,45 @@ public sealed partial class WipeDialog : XamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 }
+
+/// <summary>Strips the metadata from pictures; Enter twice. Its layout is in <c>StripMetadataDialog.xaml</c>.</summary>
+public sealed partial class StripMetadataDialog : XamlDialog
+{
+    private readonly Action<string> _finished;
+
+    public StripMetadataDialog(IThemeService themeService, IServiceProvider services, StripMetadataModel model, Action<string> finished)
+        : base("Strip metadata", themeService)
+    {
+        ViewModel = model;
+        _finished = finished;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public StripMetadataModel ViewModel { get; }
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+
+    public override void OnIdle()
+    {
+        if (ViewModel.Tick())
+        {
+            _finished(ViewModel.Status);
+        }
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.Enter && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            ViewModel.Confirm();
+            return true;
+        }
+        if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            ViewModel.Disarm();
+            return true;
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}

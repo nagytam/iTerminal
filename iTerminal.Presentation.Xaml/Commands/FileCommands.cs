@@ -940,3 +940,21 @@ public sealed class EditLinkCommand(MainScreen screen) : FileCommand(screen)
             }, Title)));
     }
 }
+
+/// <summary>Security > Strip metadata: of the marked pictures, or the one under the cursor.</summary>
+public sealed class StripMetadataCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Strip metadata";
+
+    protected override Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var folder = shell.FolderOf(Screen.ActiveSide);
+        var paths = ActiveSelection().Where(row => !row.IsFolder).Select(row => Path.Combine(folder, row.Name)).ToList();
+        if (paths.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+        return Screen.ShowDialogAsync(new Dialogs.StripMetadataDialog(Theme, Screen.Services, new StripMetadataModel(paths), shell.Relist));
+    }
+}

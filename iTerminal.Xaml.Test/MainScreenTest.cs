@@ -1991,6 +1991,63 @@ public class MainScreenTest
         Assert.AreEqual("docs file", File.ReadAllText(link));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SecurityStripMetadata_SkipsOtherFiles_AsksTwice_AndRemovesTheExif()
+    {
+        var picture = Path.Combine(_root, "photo.jpg");
+        File.WriteAllBytes(picture, JpegWithCameraMake("SecretCam"));
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("photo.jpg");
+
+        // Rows: .., docs/, notes.txt, photo.jpg: both files marked, only the picture is written.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("* photo.jpg");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Strip metadata");
+        await _app.WaitForTextAsync("1 other files are skipped");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Enter again to strip.");
+        await _app.PressAsync("Tab");
+        await _app.WaitForTextAsync("Withdrawn.");
+        Assert.IsTrue(System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(picture)).Contains("SecretCam", StringComparison.Ordinal));
+
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Stripped 1; 0 had nothing to remove.");
+        Assert.IsFalse(System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(picture)).Contains("SecretCam", StringComparison.Ordinal), "The camera make is gone.");
+        Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "notes.txt")), "The text file is untouched.");
+    }
+
+    /// <summary>A JPEG with an EXIF block that holds only the camera make, then the scan data and the end marker.</summary>
+    private static byte[] JpegWithCameraMake(string make)
+    {
+        byte[] makeBytes = [.. System.Text.Encoding.ASCII.GetBytes(make), 0];
+        var tiff = new byte[26 + makeBytes.Length];
+        "II"u8.CopyTo(tiff);
+        tiff[2] = 42;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(tiff.AsSpan(4), 8);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(tiff.AsSpan(8), 1);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(tiff.AsSpan(10), 0x010F);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(tiff.AsSpan(12), 2);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(tiff.AsSpan(14), (uint)makeBytes.Length);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(tiff.AsSpan(18), 26);
+        makeBytes.CopyTo(tiff, 26);
+        byte[] exif = [.. "Exif\0\0"u8, .. tiff];
+        var stream = new MemoryStream();
+        stream.Write([0xFF, 0xD8, 0xFF, 0xE1]);
+        stream.Write([(byte)((exif.Length + 2) >> 8), (byte)(exif.Length + 2)]);
+        stream.Write(exif);
+        stream.Write([0xFF, 0xDA, 0x00, 0x03, 0x01, 0x00, 0x00, 0x12, 0x34, 0xFF, 0xD9]);
+        return stream.ToArray();
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
