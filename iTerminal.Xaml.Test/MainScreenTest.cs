@@ -58,6 +58,7 @@ public class MainScreenTest
                 services.AddSingleton<IDeletePolicy, PermanentDeletePolicy>();
                 // The user menu's entries run on the real shell: here a fake reads the same menu file and records what would run.
                 services.AddSingleton<iTerminal.Application.Services.UserMenu.IUserMenuService>(new FakeUserMenu(System.IO.Path.Combine(_sandbox, "usermenu.txt")));
+                services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemSampler>(new FakeSampler());
             },
             options: new ConsoleAppDriverOptions
             {
@@ -1850,6 +1851,103 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Wiped 1 files and 0 folders");
         Assert.IsFalse(File.Exists(file));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlF11_ShowsTheSamplersSnapshot_WhileItHoldsAWatch()
+    {
+        var sampler = (FakeSampler)_app.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F11");
+        await _app.WaitForTextAsync("Collecting…");
+        Assert.AreEqual(1, sampler.Watchers, "The dialog watches the sampler while it is open.");
+
+        sampler.Publish();
+        var report = await _app.WaitForTextAsync("Processor load:");
+        Assert.IsTrue(report.Lines.Any(line => line.Contains("Processor load:", StringComparison.Ordinal) && line.Contains("42 %", StringComparison.Ordinal)));
+        Assert.IsTrue(report.Lines.Any(line => line.Contains("Memory used:", StringComparison.Ordinal) && line.Contains("(75 %)", StringComparison.Ordinal)));
+        await _app.PressAsync("PageDown");
+        await _app.WaitForTextAsync("Test Processor 9000");
+
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(() => sampler.Watchers == 0, "closing lets go of the sampler");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltF12_FiltersByTheId_AndEndsTheProcessOnlyOnY()
+    {
+        // The only process this test ends is one it started itself.
+        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep",
+            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true })!;
+        try
+        {
+            var id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            await _app.WaitForTextAsync("notes.txt");
+            await _app.PressAsync("Alt+F12");
+            await _app.WaitForTextAsync("processes,");
+            await _app.TypeAsync(id);
+            await _app.WaitForTextAsync("1 processes,");
+            await _app.PressAsync("Tab");
+            await _app.PressAsync("Delete");
+            await _app.WaitForTextAsync($"({id})? (y/n)");
+            await _app.PressAsync("n");
+            await _app.WaitForTextAsync("1 processes,");
+            Assert.IsFalse(child.HasExited, "n leaves it running.");
+
+            await _app.PressAsync("Delete");
+            await _app.PressAsync("y");
+            await _app.WaitForTextAsync($"Ended");
+            Assert.IsTrue(child.WaitForExit(10_000), "y ends it.");
+            await _app.WaitForTextAsync("0 processes,");
+        }
+        finally
+        {
+            if (!child.HasExited)
+            {
+                child.Kill();
+            }
+        }
+    }
+
+    /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
+    private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
+    {
+        private int _watchers;
+
+        public iTerminal.Application.Services.SystemInfo.SystemSnapshot? Current { get; private set; }
+
+        public bool PassFailing => false;
+
+        public int Watchers => Volatile.Read(ref _watchers);
+
+        public void Publish()
+        {
+            static iTerminal.Application.Services.SystemInfo.Probed<T> Ok<T>(T value) => iTerminal.Application.Services.SystemInfo.Probed<T>.Ok(value);
+            const ulong gb = 1024UL * 1024 * 1024;
+            Current = new(Ok("Test OS"), Ok("X64"), Ok(".NET 11"), Ok("user"), Ok("domain"), Ok("/home"), Ok<IReadOnlyList<KeyValuePair<string, string>>>([]),
+                Ok("Test Processor 9000"), Ok(8), Ok(42.0), Ok(16 * gb), Ok(4 * gb), Ok<IReadOnlyList<iTerminal.Application.Services.SystemInfo.GpuReading>>([]), Ok(0.0),
+                Ok<IReadOnlyList<string>>([]), [], Ok<IReadOnlyList<iTerminal.Application.Services.SystemInfo.InterfaceReading>>([]),
+                Ok<IReadOnlyList<string>>([]), [], Ok<IReadOnlyList<string>>([]), [], Ok<IReadOnlyList<string>>([]), []);
+        }
+
+        public IDisposable Watch()
+        {
+            Interlocked.Increment(ref _watchers);
+            return new Release(() => Interlocked.Decrement(ref _watchers));
+        }
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class Release(Action release) : IDisposable
+        {
+            private Action? _release = release;
+
+            public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
+        }
     }
 
     /// <summary>Whether a timer row with the state and the label "Tea" is on screen.</summary>

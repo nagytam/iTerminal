@@ -856,3 +856,28 @@ public sealed class WipeCommand(MainScreen screen) : FileCommand(screen)
         await Screen.ShowDialogAsync(new Dialogs.WipeDialog(Theme, Screen.Services, new WipeModel(service, paths), shell.Relist));
     }
 }
+
+/// <summary>Ctrl+F11: the system report.</summary>
+public sealed class SystemInfoCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "System information";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F11, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.SystemInfoDialog(Theme, Screen.Services, Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>()));
+}
+
+/// <summary>Alt+F12: the process manager.</summary>
+public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Processes";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F12, false, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var service = Screen.Services.GetRequiredService<ProcessService>();
+        return Screen.ShowDialogAsync(new Dialogs.ProcessesDialog(Theme, Screen.Services, new ProcessesModel(service.Sample, ProcessService.Kill)));
+    }
+}

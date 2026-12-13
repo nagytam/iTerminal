@@ -71,6 +71,8 @@ public sealed partial class MainScreen : XamlScreen
         Duplicates = new DuplicatesCommand(this);
         Encrypt = new EncryptCommand(this);
         Wipe = new WipeCommand(this);
+        SystemInfo = new SystemInfoCommand(this);
+        Processes = new ProcessesCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -184,6 +186,12 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Ctrl+Shift+F8: secure wipe.</summary>
     public ICommand Wipe { get; }
 
+    /// <summary>Ctrl+F11: system information.</summary>
+    public ICommand SystemInfo { get; }
+
+    /// <summary>Alt+F12: processes.</summary>
+    public ICommand Processes { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -241,6 +249,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Duplicates);
         AddCommand(Encrypt);
         AddCommand(Wipe);
+        AddCommand(SystemInfo);
+        AddCommand(Processes);
         AddCommand(LabelFilter);
     }
 

@@ -47,6 +47,8 @@
       <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
       <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
+      <p:MenuItem Title="System information" Command="{Command SystemInfo}" />
+      <p:MenuItem Title="Processes" Command="{Command Processes}" />
     </p:MenuItem>
     <p:MenuItem Title="Help">
       <p:MenuItem Title="Keys" Command="{Command Help}" />
