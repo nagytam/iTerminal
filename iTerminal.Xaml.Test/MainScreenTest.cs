@@ -63,6 +63,9 @@ public class MainScreenTest
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
                 services.AddSingleton<iTerminal.Presentation.Widgets.Services.Travel.ITravelService, FakeTravel>();
+                // The memory drive mirrors itself to a folder: by default one under the system temp, shared with the real application.
+                services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(provider => new SeedMemoryFolder(
+                    provider.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), System.IO.Path.Combine(_sandbox, "memory")));
                 // The XAML pages' own services replace the application's defaults where they differ.
                 services.AddSingleton<IStartFolder>(new FixedStartFolder(_root));
                 // Deletes are permanent here: the suite works in its own folder and never reaches the user's recycle bin.
@@ -3279,7 +3282,7 @@ public class MainScreenTest
     public async Task SoftwareUpdates_ListsThem_AsksBeforeInstalling_AndChecksAgain()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Setup");
         await _app.ClickAsync("Software updates");
         await _app.WaitForTextAsync("Fake: 2 update(s) waiting to be installed.");
         await _app.WaitForTextAsync("alpha  1.0 -> 1.1  [main]");
@@ -3309,7 +3312,7 @@ public class MainScreenTest
         try
         {
             await _app.WaitForTextAsync("notes.txt");
-            await _app.ClickAsync("Apps");
+            await _app.ClickAsync("Setup");
             await _app.ClickAsync("Plugin manager");
             await _app.WaitForTextAsync("[ ] junk.dll");
             await _app.WaitForTextAsync("not loaded");
@@ -3513,6 +3516,47 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("[Tree]");
         await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Bluetooth_ConnectsTheSandboxDevice_AndAsksBeforeForgettingIt()
+    {
+        Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.Bluetooth>(_app.GetRequiredService<iTerminal.Application.Services.Bluetooth.IBluetoothService>());
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+J");
+        await _app.WaitForTextAsync("Sandbox Headphones");
+        await _app.TypeAsync("c");
+        await _app.WaitForTextAsync("Sandbox Headphones is connected.");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Forget Sandbox Headphones? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Sandbox Headphones was forgotten.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task UsersAndGroups_AddsAUser_AndAsksBeforeDeletingOne()
+    {
+        var accounts = _app.GetRequiredService<iTerminal.Test.SandboxServices.SystemSettings.UsersAndGroups>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Setup");
+        await _app.ClickAsync("Users and groups");
+        await _app.WaitForTextAsync("Sandbox User");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Name, full name and password, then Enter.");
+        await _app.TypeAsync("ann");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("Ann Example");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("ann was created.");
+        Assert.IsTrue(accounts.HasUser("ann"));
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Delete the user ann? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextGoneAsync("(y/n)");
+        Assert.IsTrue(accounts.HasUser("ann"));
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
@@ -3769,4 +3813,16 @@ internal sealed class FakeModels : iTerminal.Application.AI.IAiModelSource
     public Task LoadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task UnloadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+/// <summary>Points the memory drive's mirror into the sandbox before the desktop's jobs read the setting.</summary>
+internal sealed class SeedMemoryFolder(iTerminal.Application.Services.ISettingsService settings, string folder) : Microsoft.Extensions.Hosting.IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        settings.Set(nameof(iTerminal.Presentation.Jobs.MemoryDriveSynchronizationJob) + "SyncPath", folder);
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

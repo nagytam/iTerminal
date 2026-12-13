@@ -58,6 +58,8 @@ public sealed partial class MainScreen : XamlScreen
         SystemSettings = new SystemSettingsCommand(this);
         AiModels = new AiModelsCommand(this);
         FolderSelector = new FolderSelectorCommand(this);
+        Bluetooth = new BluetoothCommand(this);
+        UsersAndGroups = new UsersAndGroupsCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -163,6 +165,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand AiModels { get; }
 
     public ICommand FolderSelector { get; }
+
+    public ICommand Bluetooth { get; }
+
+    public ICommand UsersAndGroups { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -353,6 +359,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(SystemSettings);
         AddCommand(AiModels);
         AddCommand(FolderSelector);
+        AddCommand(Bluetooth);
+        AddCommand(UsersAndGroups);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);

@@ -1494,3 +1494,29 @@ public sealed class FolderSelectorCommand(MainScreen screen) : FileCommand(scree
         return Screen.ShowDialogAsync(new Dialogs.FolderSelectorDialog(Theme, Screen.Services, model, url => Screen.ViewModel.OpenUrl(side, url)));
     }
 }
+
+/// <summary>Ctrl+Shift+J: the Bluetooth devices.</summary>
+public sealed class BluetoothCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Bluetooth devices";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.J, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.BluetoothDialog(Theme, Screen.Services, new BluetoothModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Bluetooth.IBluetoothService>())));
+}
+
+/// <summary>System > Users and groups: the local accounts.</summary>
+public sealed class UsersAndGroupsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Users and groups";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.UsersAndGroupsDialog(Theme, Screen.Services, new UsersAndGroupsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>())));
+}
