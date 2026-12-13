@@ -73,6 +73,8 @@ public class MainScreenTest
                 // Runtime dependencies in memory: nothing is downloaded, and installing only marks them installed.
                 _dependencies.OfferAtStartup = TestContext.TestName == nameof(Dependencies_AreOfferedAtStartup_SpaceUnticks_EnterInstallsTheTickedOnes_SSkips);
                 services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>(_dependencies);
+                // The disk manager's volumes: a lettered USB stick, and the sandbox folder as a fixed drive.
+                services.AddSingleton<iTerminal.Presentation.Xaml.Models.IDiskList>(new FakeDisks(_sandbox));
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2576,6 +2578,62 @@ public class MainScreenTest
         await _app.PressAsync("F8");
         await _app.WaitForTextAsync("disk.iso is unmounted.");
         Assert.IsTrue(drives.Calls.Contains($"unmount {image}"), string.Join(" | ", drives.Calls));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltF9_ListsTheDrives_EjectsAfterY_AndFormatsOnlyOnceTheLetterIsTypedBack()
+    {
+        var drives = _app.GetRequiredService<iTerminal.Test.SandboxServices.DriveActions>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+F9");
+        await _app.WaitForTextAsync("Disk manager");
+        await _app.WaitForTextAsync("2 drives.");
+        await _app.WaitForTextAsync("E:\\");
+        await _app.WaitForTextAsync("USBSTICK");
+        await _app.WaitForTextAsync("14.9 GB");
+        await _app.WaitForTextAsync("███░░ 60%");
+
+        await _app.PressAsync("e");
+        await _app.WaitForTextAsync("Eject E:\\? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("E:\\ can be removed safely.");
+        Assert.IsTrue(drives.Calls.Contains("eject E:\\"), string.Join(" | ", drives.Calls));
+
+        await _app.PressAsync("f");
+        await _app.WaitForTextAsync("Format E:\\");
+        await _app.WaitForTextAsync("Everything on this drive will be erased.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Type E to confirm that E: is to be erased.");
+        Assert.IsFalse(drives.Calls.Any(call => call.StartsWith("format", StringComparison.Ordinal)));
+        await _app.TypeAsync("e");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("E:\\ was formatted as FAT32.");
+        Assert.IsTrue(drives.Calls.Contains("format E:\\ FAT32 'USBSTICK' quick=True"), string.Join(" | ", drives.Calls));
+
+        // A drive with no letter is not formatted here.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("f");
+        await _app.WaitForTextAsync("Format " + _sandbox[..Math.Min(_sandbox.Length, 16)]);
+        await _app.TypeAsync("x");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Not a lettered drive.");
+        await _app.PressAsync("Escape");
+
+        // Enter opens the drive in the panel.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Disk manager");
+        await _app.WaitForTextAsync("f/");
+    }
+
+    /// <summary>The disk manager's volumes: a lettered USB stick (60% used) and the sandbox folder.</summary>
+    private sealed class FakeDisks(string sandbox) : iTerminal.Presentation.Xaml.Models.IDiskList
+    {
+        public IReadOnlyList<iTerminal.Presentation.Xaml.Models.DiskEntry> Read() =>
+        [
+            new("E:\\", "USBSTICK", "FAT32", "Removable", 16_000_000_000, 6_400_000_000, true),
+            new(sandbox, string.Empty, "ext4", "Fixed", 100_000_000_000, 50_000_000_000, false),
+        ];
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>

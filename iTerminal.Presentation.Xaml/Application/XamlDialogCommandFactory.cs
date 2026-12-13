@@ -56,6 +56,9 @@ public static class XamlDialogsApplicationBuilderExtension
                     new Models.DependenciesModel(provider.GetRequiredService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>())))));
         }
 
+        // The disk manager lists the volumes the application's drive job finds.
+        services.AddSingleton<Models.IDiskList, Models.DriveInfoDiskList>();
+
         // The AI's actions are approved in the XAML dialog.
         services.AddSingleton<iTerminal.Application.AI.IAiActionApprovalService, XamlApprovalService>();
 

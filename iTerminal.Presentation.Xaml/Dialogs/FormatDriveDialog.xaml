@@ -1,0 +1,14 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.FormatDriveDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.FormatDriveModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <ix:ItemsComboBox x:Name="FileSystemBox" x:TypeArguments="x:String" Size="Fixed 1" Label="File system"
+                    ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.FormatDriveModel.FileSystems}" SelectedItem="{Binding FileSystem}" />
+  <TextBox x:Name="LabelBox" Size="Fixed 1" Label="Volume label" Text="{Binding VolumeLabel}" />
+  <CheckBox x:Name="QuickBox" Size="Fixed 1" Label="Quick format (skip the full surface pass)" IsChecked="{Binding Quick}" />
+  <TextBox x:Name="ConfirmBox" Size="Fixed 1" Label="Type the drive letter to confirm" Text="{Binding Confirmation}" />
+  <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FormatDriveModel.Footer}" />
+</StackPanel>

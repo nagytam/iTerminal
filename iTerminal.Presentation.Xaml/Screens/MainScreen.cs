@@ -85,6 +85,7 @@ public sealed partial class MainScreen : XamlScreen
         Screens = new ScreensCommand(this);
         Dependencies = new DependenciesCommand(this);
         DiskImage = new DiskImageCommand(this);
+        DiskManager = new DiskManagerCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -237,6 +238,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Command > Mount image.</summary>
     public ICommand DiskImage { get; }
 
+    /// <summary>Alt+F9: the disk manager.</summary>
+    public ICommand DiskManager { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -307,6 +311,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Screens);
         AddCommand(Dependencies);
         AddCommand(DiskImage);
+        AddCommand(DiskManager);
         AddCommand(LabelFilter);
     }
 

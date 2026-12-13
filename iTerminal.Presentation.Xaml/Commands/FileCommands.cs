@@ -1082,3 +1082,24 @@ public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.DiskImageDialog(Theme, Screen.Services, new DiskImageModel(drives, path), shell.Relist));
     }
 }
+
+/// <summary>Alt+F9: the disk manager.</summary>
+public sealed class DiskManagerCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Disk manager";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F9, false, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var drives = Screen.Services.GetRequiredService<iTerminal.Application.Services.Drives.IDriveActionsService>();
+        DiskManagerModel? model = null;
+        model = new DiskManagerModel(Screen.Services.GetRequiredService<IDiskList>(), drives,
+            () => [shell.FolderOf(PanelSide.Left), shell.FolderOf(PanelSide.Right)]);
+        return Screen.ShowDialogAsync(new Dialogs.DiskManagerDialog(Theme, Screen.Services, model,
+            root => shell.NavigateTo(side, root),
+            () => new Dialogs.DiskImageDialog(Theme, Screen.Services, new DiskImageModel(drives, string.Empty), message => model.Report(message))));
+    }
+}
