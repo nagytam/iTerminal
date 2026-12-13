@@ -3650,6 +3650,69 @@ public class MainScreenTest
         Assert.AreEqual(2, Directory.GetFiles(_root, "scan-*.png").Length);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task GitSync_DeletesAMergedBranch_OnlyAfterAYes()
+    {
+        // A repository of the test's own, with a branch that is already in main.
+        static void Git(string folder, params string[] arguments)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var argument in (string[])["-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "commit.gpgsign=false", .. arguments])
+            {
+                start.ArgumentList.Add(argument);
+            }
+            using var process = System.Diagnostics.Process.Start(start)!;
+            process.WaitForExit();
+            Assert.AreEqual(0, process.ExitCode, process.StandardError.ReadToEnd());
+        }
+        Git(_root, "init", "-b", "main");
+        Git(_root, "commit", "--allow-empty", "-m", "first");
+        Git(_root, "branch", "done-work");
+
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+G");
+        await _app.WaitForTextAsync("done-work   (merged)");
+        await _app.TypeAsync("c");
+        await _app.WaitForTextAsync("done-work? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Nothing was deleted.");
+        await _app.TypeAsync("c");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Deleted 1 merged branch(es).");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The branch has no upstream branch");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Connections_AddsOne_ConnectsOnTheSandboxShell_AndAsksBeforeRemoving()
+    {
+        var shell = _app.GetRequiredService<iTerminal.Test.SandboxServices.Shell>();
+        var connections = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+F2");
+        await _app.WaitForTextAsync("B browse  N add");
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("Build box");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("build.example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Build box");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 1, "saved");
+
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(_ => shell.IsRunning, "the shell has the terminal");
+        StringAssert.Contains(shell.LastLaunch!.Location, "build.example.test");
+        shell.Exit();
+        await _app.WaitForTextAsync("Session with Build box ended");
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove Build box? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 0, "removed");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

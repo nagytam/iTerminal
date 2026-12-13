@@ -1582,3 +1582,35 @@ public sealed class ScannerCommand(MainScreen screen) : FileCommand(screen)
             Screen.ViewModel.FolderOf(Screen.ActiveSide),
             Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now)));
 }
+
+/// <summary>Ctrl+Shift+G: keeps the active folder's repository in step with its remote.</summary>
+public sealed class GitSyncCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Git sync";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.G, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.GitSyncDialog(Theme, Screen.Services, new GitSyncModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Git.IGitService>(), Screen.ViewModel.FolderOf(Screen.ActiveSide))));
+}
+
+/// <summary>Alt+F2: the saved remote connections.</summary>
+public sealed class ConnectionsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Connections";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, false, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var connections = Screen.Services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
+        var model = new ConnectionsModel(connections, Screen.Services.GetRequiredService<iTerminal.Application.Services.Shell.IInteractiveShellService>());
+        return Screen.ShowDialogAsync(new Dialogs.ConnectionsDialog(Theme, Screen.Services, model,
+            row => new Dialogs.ConnectionFormDialog(Theme, Screen.Services, new ConnectionFormModel(connections, row?.Connection)),
+            url => Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(url))));
+    }
+}

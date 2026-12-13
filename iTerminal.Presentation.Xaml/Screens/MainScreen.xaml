@@ -87,6 +87,8 @@
       <p:MenuItem Title="Print" Command="{Command Print}" />
       <p:MenuItem Title="Scan" Command="{Command Scanner}" />
       <p:MenuItem Title="Torrents" Command="{Command Torrents}" />
+      <p:MenuItem Title="Git sync" Command="{Command GitSync}" />
+      <p:MenuItem Title="Connections" Command="{Command Connections}" />
     </p:MenuItem>
     <p:MenuItem Title="Setup">
       <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />

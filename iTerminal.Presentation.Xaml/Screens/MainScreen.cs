@@ -64,6 +64,8 @@ public sealed partial class MainScreen : XamlScreen
         Packages = new PackagesCommand(this);
         Torrents = new TorrentsCommand(this);
         Scanner = new ScannerCommand(this);
+        GitSync = new GitSyncCommand(this);
+        Connections = new ConnectionsCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -181,6 +183,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Torrents { get; }
 
     public ICommand Scanner { get; }
+
+    public ICommand GitSync { get; }
+
+    public ICommand Connections { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -377,6 +383,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Packages);
         AddCommand(Torrents);
         AddCommand(Scanner);
+        AddCommand(GitSync);
+        AddCommand(Connections);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);
