@@ -79,6 +79,7 @@ public sealed partial class MainScreen : XamlScreen
         EditLink = new EditLinkCommand(this);
         StripMetadata = new StripMetadataCommand(this);
         OpenWith = new OpenWithCommand(this);
+        Permissions = new PermissionsCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -213,6 +214,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Shift+F3: open with.</summary>
     public ICommand OpenWith { get; }
 
+    /// <summary>Security > Permissions.</summary>
+    public ICommand Permissions { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -277,6 +281,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(EditLink);
         AddCommand(StripMetadata);
         AddCommand(OpenWith);
+        AddCommand(Permissions);
         AddCommand(LabelFilter);
     }
 

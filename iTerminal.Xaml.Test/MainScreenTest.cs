@@ -2085,6 +2085,43 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("● My editor");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task SecurityPermissions_AddsAnEntry_CyclesItsRights_KeepsInheritedOnes_AndRemovesAfterY()
+    {
+        var file = Path.Combine(_root, "notes.txt");
+        var acl = _app.GetRequiredService<iTerminal.Application.Services.AccessControl.IAccessControlService>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Permissions");
+        await _app.WaitForTextAsync("2 entries.");
+
+        // The first row is inherited: it is not changed here.
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("changed on the folder it comes from");
+
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("Add an entry");
+        await _app.TypeAsync("SANDBOX\\Guest");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Added SANDBOX\\Guest: Full control.");
+        Assert.IsTrue(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest" && entry.Rights == "Full control"));
+
+        // The new entry is first and keeps the cursor; Space gives it the next rights.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("SANDBOX\\Guest: Modify.");
+        Assert.AreEqual("Modify", acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights);
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Remove the entry of SANDBOX\\Guest? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Removed SANDBOX\\Guest.");
+        Assert.IsFalse(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest"));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

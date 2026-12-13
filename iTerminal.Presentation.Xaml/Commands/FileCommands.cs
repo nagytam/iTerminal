@@ -986,3 +986,20 @@ public sealed class OpenWithCommand(MainScreen screen) : FileCommand(screen)
             })));
     }
 }
+
+/// <summary>Security > Permissions: the access control list of the file or folder under the cursor.</summary>
+public sealed class PermissionsCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Permissions";
+
+    protected override Task OpenAsync()
+    {
+        if (ActiveOperableEntry() is not { } row)
+        {
+            return Task.CompletedTask;
+        }
+        var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), row.Name);
+        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.AccessControl.IAccessControlService>();
+        return Screen.ShowDialogAsync(new Dialogs.PermissionsDialog(Theme, Screen.Services, new PermissionsModel(service, path)));
+    }
+}

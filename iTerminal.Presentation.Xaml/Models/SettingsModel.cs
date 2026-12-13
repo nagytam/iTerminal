@@ -147,7 +147,7 @@ public sealed class SettingsModel : ObservableModel
     private void SetBool(string key, bool value, [CallerMemberName] string? property = null)
     {
         Store(key, value.ToString());
-        OnPropertyChanged(property);
+        OnPropertyChanged(property ?? string.Empty);
     }
 
     private void SetPanels(string key, bool value, [CallerMemberName] string? property = null)
