@@ -1473,3 +1473,24 @@ public sealed class AiModelsCommand(MainScreen screen) : FileCommand(screen)
             Screen.Services.GetRequiredService<iTerminal.Application.AI.IAiModelSelection>(),
             Screen.Services.GetServices<iTerminal.Application.AI.IAiModelSource>())));
 }
+
+/// <summary>Ctrl+F1: favourites, drives, history and other places to show in the active panel.</summary>
+public sealed class FolderSelectorCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Folder selector";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F1, false, false, true);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var model = new FolderSelectorModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.FolderHistoryService>(),
+            Screen.Services.GetRequiredService<iTerminal.Presentation.Model.DriveInfoModel>(),
+            Screen.ViewModel.FolderOf(side));
+        return Screen.ShowDialogAsync(new Dialogs.FolderSelectorDialog(Theme, Screen.Services, model, url => Screen.ViewModel.OpenUrl(side, url)));
+    }
+}

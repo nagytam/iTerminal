@@ -57,6 +57,7 @@ public sealed partial class MainScreen : XamlScreen
         Print = new PrintCommand(this);
         SystemSettings = new SystemSettingsCommand(this);
         AiModels = new AiModelsCommand(this);
+        FolderSelector = new FolderSelectorCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -160,6 +161,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand SystemSettings { get; }
 
     public ICommand AiModels { get; }
+
+    public ICommand FolderSelector { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -349,6 +352,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Print);
         AddCommand(SystemSettings);
         AddCommand(AiModels);
+        AddCommand(FolderSelector);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);
@@ -464,6 +468,23 @@ public sealed partial class MainScreen : XamlScreen
         });
     }
 
+    /// <summary>A folder a panel has moved to goes to the top of the history the folder selector lists.</summary>
+    private void RememberFolders()
+    {
+        foreach (var side in (PanelSide[])[PanelSide.Left, PanelSide.Right])
+        {
+            var folder = ViewModel.FolderOf(side);
+            if (_shownFolders.TryGetValue(side, out var shown) && shown == folder)
+            {
+                continue;
+            }
+            _shownFolders[side] = folder;
+            Services.GetService<iTerminal.Application.Services.FolderHistoryService>()?.Add(new iConsole.Data.Url(folder));
+        }
+    }
+
+    private readonly Dictionary<PanelSide, string> _shownFolders = [];
+
     public override void OnIdle()
     {
         base.OnIdle();
@@ -473,6 +494,7 @@ public sealed partial class MainScreen : XamlScreen
             _ = ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, view));
         }
         ViewModel.PromptFor(ActiveSide);
+        RememberFolders();
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
             _ = ShowStartupWarningsAsync();

@@ -3490,6 +3490,31 @@ public class MainScreenTest
         CollectionAssert.AreEqual(new[] { "beta" }, _models.Names.ToArray());
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_GoesDownTheTree_AndKeepsAFavourite()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("[Favourites]");
+        await _app.PressAsync("Insert");
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        await _app.WaitUntilAsync(_ => settings.Get("Favourites")?.Contains(Path.GetFileName(_root), StringComparison.Ordinal) == true, "the favourite is kept");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("from the favourites? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextGoneAsync("from the favourites?");
+        Assert.IsFalse(iTerminal.Application.Services.FolderListCodec.Split(settings.Get("Favourites")!).Any(each => each.Length > 0));
+
+        // Favourites, Drives, History, Places, Tree.
+        await _app.PressSequenceAsync("Right", "Right", "Right", "Right");
+        await _app.WaitForTextAsync("[Tree]");
+        await _app.WaitForTextAsync("docs/");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("[Tree]");
+        await _app.WaitForTextAsync("inside.txt");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
