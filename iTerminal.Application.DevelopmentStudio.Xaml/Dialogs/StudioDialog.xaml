@@ -1,0 +1,18 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.StudioDialog"
+            DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Folder" Text="{Binding Folder}" />
+  <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <ix:ItemsListBox x:Name="ProjectList" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.ProjectRow" Size="Fill 1"
+                     ItemsSource="{Binding Projects}" CurrentItem="{Binding Project}" />
+    <ix:ItemsListBox x:Name="FileList" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.FileRow" Size="Fill 2"
+                     ItemsSource="{Binding Files}" CurrentItem="{Binding File}" />
+  </StackPanel>
+  <c:LinesControl x:Name="OutputView" Size="Fill 1" Lines="{Binding Output}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
+  <Label x:Name="KeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.Keys}" />
+  <Label x:Name="MoreKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.MoreKeys}" />
+</StackPanel>

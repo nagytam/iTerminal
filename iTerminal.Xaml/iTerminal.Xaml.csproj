@@ -18,6 +18,7 @@
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio\iTerminal.Application.DevelopmentStudio.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Widgets.Xaml\iTerminal.Presentation.Widgets.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Xaml\iTerminal.Application.DevelopmentStudio.Xaml.csproj" />
   </ItemGroup>
 
   <ItemGroup>

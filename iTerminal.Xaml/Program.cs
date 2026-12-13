@@ -10,6 +10,7 @@ using iTerminal.Presentation.Widgets.Xaml.Application;
 using iTerminal.Presentation.Xaml.Screens;
 using iTerminal.Presentation.Xaml.Services;
 using iTerminal.Application.DevelopmentStudio.Application;
+using iTerminal.Application.DevelopmentStudio.Xaml.Application;
 
 // The XAML build of iTerminal. It starts the same console framework and the same composition as the application (AddiTerminal, the
 // widgets and the Development studio), so every service and dialog is registered once, in iTerminal.Composition. Only the screen and
@@ -31,6 +32,7 @@ builder.Services.AddiTerminal(builder.Configuration);
 builder.Services.AddWidgets(builder.Configuration);
 // The widgets as XAML dialogs, on the widgets' own services, offered by the main screen's Tools menu.
 builder.Services.AddXamlWidgets();
+builder.Services.AddXamlDevelopmentStudio();
 builder.Services.AddXamlTools();
 builder.Services.AddXamlDialogs();
 builder.Services.AddDevelopmentStudio();

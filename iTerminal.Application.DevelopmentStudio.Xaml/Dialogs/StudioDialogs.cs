@@ -1,0 +1,250 @@
+using iConsole.Data;
+using iConsole.Services;
+using iConsole.Xaml;
+using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.Application.DevelopmentStudio.Xaml.Models;
+using iTerminal.Application.Services.Sdk;
+using iTerminal.Presentation.Xaml.Dialogs;
+using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace iTerminal.Application.DevelopmentStudio.Xaml.Dialogs;
+
+/// <summary>The Development studio. Its layout is in <c>StudioDialog.xaml</c>.</summary>
+public sealed partial class StudioDialog : XamlDialog
+{
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
+    public StudioDialog(IThemeService themeService, IServiceProvider services, StudioModel model)
+        : base("Development studio", themeService)
+    {
+        _theme = themeService;
+        _services = services;
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+        OutputView.CanFocus = true;
+    }
+
+    public StudioModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => ProjectList;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick((int)OutputView.ViewSize.Height);
+        base.OnIdle();
+    }
+
+    public override void Close()
+    {
+        ViewModel.Dispose();
+        base.Close();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (TabCycle(keyEvent))
+        {
+            return true;
+        }
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
+        {
+            if (keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.IsBusy)
+            {
+                ViewModel.Cancel();
+                return true;
+            }
+            if (FolderBox.IsFocused)
+            {
+                if (keyEvent.ConsoleKey == ConsoleKey.Enter)
+                {
+                    ViewModel.Scan();
+                    ProjectList.SetFocus();
+                    return true;
+                }
+            }
+            else if (await HandleListKeyAsync(keyEvent))
+            {
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    private bool TabCycle(KeyEvent key)
+    {
+        if (key.KeyPressType != KeyPressType.Down || key.ConsoleKey != ConsoleKey.Tab || key.Control || key.Alt)
+        {
+            return false;
+        }
+        iConsole.Controls.IControl[] fields = [FolderBox, ProjectList, FileList];
+        var at = Array.FindIndex(fields, field => field.IsFocused);
+        fields[at < 0 ? 1 : (at + (key.Shift ? fields.Length - 1 : 1)) % fields.Length].SetFocus();
+        return true;
+    }
+
+    private async Task<bool> HandleListKeyAsync(KeyEvent key)
+    {
+        switch (key.ConsoleKey)
+        {
+            case ConsoleKey.Enter when ViewModel.File is { } file && FileList.IsFocused:
+                await ShowDialogAsync(new EditorDialog(_theme, _services, file.Path));
+                return true;
+            case ConsoleKey.Enter:
+                FileList.SetFocus();
+                return true;
+            case ConsoleKey.PageUp:
+                ViewModel.Scroll(5);
+                return true;
+            case ConsoleKey.PageDown:
+                ViewModel.Scroll(-5);
+                return true;
+        }
+        switch (char.ToLowerInvariant(key.KeyChar))
+        {
+            case 'b':
+                ViewModel.Build();
+                return true;
+            case 'r':
+                ViewModel.RunProject();
+                return true;
+            case 't':
+                ViewModel.Test();
+                return true;
+            case 'l':
+                ViewModel.ListTests();
+                return true;
+            case 'c':
+                ViewModel.Clean();
+                return true;
+            case 'g':
+                ViewModel.ToggleConfiguration();
+                return true;
+            case 'n' when ViewModel.Project?.Project is { } project:
+                await ShowDialogAsync(new NuGetDialog(_theme, _services,
+                    new NuGetModel(_services.GetRequiredService<INuGetPackageService>(), project.Path)));
+                return true;
+            case 'k':
+                await ShowDialogAsync(new SdkDialog(_theme, _services, new SdkModel(_services.GetRequiredService<ISdkManager>())));
+                return true;
+            default:
+                return false;
+        }
+    }
+}
+
+/// <summary>The NuGet manager. Its layout is in <c>NuGetDialog.xaml</c>.</summary>
+public sealed partial class NuGetDialog : XamlDialog
+{
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
+    public NuGetDialog(IThemeService themeService, IServiceProvider services, NuGetModel model)
+        : base("NuGet packages", themeService)
+    {
+        _theme = themeService;
+        _services = services;
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public NuGetModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => List;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            var key = char.ToLowerInvariant(keyEvent.KeyChar);
+            if (ViewModel.IsAsking)
+            {
+                if (key is 'y' or 'n')
+                {
+                    ViewModel.Answer(key == 'y');
+                }
+                return true;
+            }
+            switch (key)
+            {
+                case 'a':
+                    await ShowDialogAsync(new PromptDialog(_theme, _services, "Add a package", new PromptModel("Package id, optionally a version"), ViewModel.Add));
+                    return true;
+                case 'u':
+                    ViewModel.Update();
+                    return true;
+                case 'd':
+                    ViewModel.AskRemove();
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>The SDK manager. Its layout is in <c>SdkDialog.xaml</c>.</summary>
+public sealed partial class SdkDialog : XamlDialog
+{
+    public SdkDialog(IThemeService themeService, IServiceProvider services, SdkModel model)
+        : base("SDK manager", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public SdkModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => List;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override void Close()
+    {
+        ViewModel.Dispose();
+        base.Close();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey != ConsoleKey.Escape)
+        {
+            var key = char.ToLowerInvariant(keyEvent.KeyChar);
+            if (ViewModel.IsAsking)
+            {
+                if (key is 'y' or 'n')
+                {
+                    ViewModel.Answer(key == 'y');
+                }
+                return true;
+            }
+            if (keyEvent.ConsoleKey == ConsoleKey.Enter)
+            {
+                ViewModel.AskInstall();
+                return true;
+            }
+            if (key is 'j' or 'n')
+            {
+                ViewModel.Show(key == 'j' ? SdkKind.Jdk : SdkKind.DotNet);
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}

@@ -60,9 +60,17 @@ public class MainScreenTest
                 iTerminal.Presentation.Widgets.Xaml.Application.WidgetsXamlApplicationBuilderExtension.AddXamlWidgets(services);
                 iTerminal.Presentation.Xaml.Application.XamlToolsApplicationBuilderExtension.AddXamlTools(services);
                 iTerminal.Presentation.Xaml.Application.XamlDialogsApplicationBuilderExtension.AddXamlDialogs(services);
+                iTerminal.Application.DevelopmentStudio.Application.DevelopmentStudioApplicationBuilderExtension.AddDevelopmentStudio(services);
+                iTerminal.Application.DevelopmentStudio.Xaml.Application.DevelopmentStudioXamlApplicationBuilderExtension.AddXamlDevelopmentStudio(services);
                 // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
         // No question goes to a real model: the bar stays hidden until a test says one is there.
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner, FakeProcessRunner>();
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.INuGetPackageService>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.INuGetPackageService, FakeNuGet>();
+        services.RemoveAll<iTerminal.Application.Services.Sdk.ISdkManager>();
+        services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, FakeSdks>();
         services.RemoveAll<iTerminal.Application.AI.IAiChatService>();
         services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
@@ -4106,6 +4114,59 @@ public class MainScreenTest
         await _app.WaitUntilAsync(_ => screen.ViewModel.AiInput == "why", "the earlier question is back");
     }
 
+    /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>
+    private async Task<FakeProcessRunner> OpenStudioAsync()
+    {
+        var folder = System.IO.Path.Combine(_root, "app");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(System.IO.Path.Combine(folder, "Hello.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+        File.WriteAllText(System.IO.Path.Combine(folder, "Program.cs"), "System.Console.WriteLine(\"hi\");");
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("Program.cs");
+        return (FakeProcessRunner)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_ListsTheProject_BuildsIt_AndOpensAFile()
+    {
+        var runner = await OpenStudioAsync();
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Build succeeded.");
+        await _app.WaitForTextAsync("fake output of build");
+        Assert.IsTrue(runner.Commands.Any(command => command.Arguments.Contains("build")));
+        runner.ExitCode = 1;
+        await _app.TypeAsync("t");
+        await _app.WaitForTextAsync("Test failed (exit code 1).");
+        await _app.PressSequenceAsync("Enter", "Down", "Enter");
+        await _app.WaitForTextAsync("System.Console.WriteLine");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_NuGet_RemovesOnlyAfterAYes_AndSdksInstallOnlyAfterAYes()
+    {
+        await OpenStudioAsync();
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Fake.Package");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("Remove Fake.Package? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Nothing was removed.");
+        var nuget = (FakeNuGet)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.INuGetPackageService>();
+        Assert.AreEqual(0, nuget.Removed.Count);
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Fake.Package");
+        await _app.TypeAsync("k");
+        await _app.WaitForTextAsync("download   99.0.100");
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("install 99.0.100? (y/n)");
+        await _app.TypeAsync("y");
+        var sdks = (FakeSdks)_app.GetRequiredService<iTerminal.Application.Services.Sdk.ISdkManager>();
+        await _app.WaitUntilAsync(_ => sdks.InstalledVersions.Contains("99.0.100"), "the SDK is installed");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -4450,5 +4511,69 @@ internal sealed class FakeChat : iTerminal.Application.AI.IAiChatService
         model.LastResponse = $"You asked: {model.Input}";
         model.IsThinking = false;
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>Records the commands the studio would run and answers with a line of output.</summary>
+internal sealed class FakeProcessRunner : iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner
+{
+    public List<iTerminal.Application.DevelopmentStudio.Workloads.Model.ProcessCommand> Commands { get; } = [];
+
+    public int ExitCode { get; set; }
+
+    public Task<int> RunAsync(iTerminal.Application.DevelopmentStudio.Workloads.Model.ProcessCommand command, Action<string> onOutputLine, CancellationToken cancellationToken = default)
+    {
+        Commands.Add(command);
+        onOutputLine($"fake output of {command.Arguments[0]}");
+        return Task.FromResult(ExitCode);
+    }
+}
+
+internal sealed class FakeNuGet : iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.INuGetPackageService
+{
+    public List<string> Removed { get; } = [];
+
+    public IReadOnlyList<string> ProjectsOf(string targetPath) => [targetPath];
+
+    public Task<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.NuGetListing> ListAsync(string targetPath, string dotnetHost, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet.NuGetListing(
+            [new(targetPath, "Fake.Package", "1.0.0", "1.0.0", null)], [], true));
+
+    public Task<int> AddAsync(string projectPath, string packageId, string? version, string dotnetHost, Action<string> onOutputLine, CancellationToken cancellationToken = default) =>
+        Task.FromResult(0);
+
+    public Task<int> RemoveAsync(string projectPath, string packageId, string dotnetHost, Action<string> onOutputLine, CancellationToken cancellationToken = default)
+    {
+        Removed.Add(packageId);
+        return Task.FromResult(0);
+    }
+}
+
+internal sealed class FakeSdks : iTerminal.Application.Services.Sdk.ISdkManager
+{
+    public List<string> InstalledVersions { get; } = [];
+
+    public string? ActiveJavaHome => null;
+
+    public IReadOnlyList<iTerminal.Domain.Model.Dotnet.DotnetSdk> InstalledDotNetSdks() => [new("11.0.100", "/fake/dotnet")];
+
+    public IReadOnlyList<iTerminal.Application.Services.Sdk.InstalledJdk> InstalledJdks() => [];
+
+    public void UseJavaHome(string? home)
+    {
+    }
+
+    public Task<IReadOnlyList<iTerminal.Application.Services.Sdk.AvailableSdk>> ListAvailableAsync(iTerminal.Application.Services.Sdk.SdkKind kind, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<iTerminal.Application.Services.Sdk.AvailableSdk>>(
+            [new(kind, "99.0.100", "STS", "https://example.test/sdk", "sdk.tar.gz", "00", System.Security.Cryptography.HashAlgorithmName.SHA512, null, true)]);
+
+    public Task<string> InstallAsync(iTerminal.Application.Services.Sdk.AvailableSdk sdk, IProgress<string>? progress, CancellationToken cancellationToken)
+    {
+        InstalledVersions.Add(sdk.Version);
+        return Task.FromResult("/fake/sdk");
+    }
+
+    public void Uninstall(string versionFolder)
+    {
     }
 }
