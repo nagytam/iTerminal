@@ -45,6 +45,7 @@ public sealed partial class MainScreen : XamlScreen
         ToDo = new ToDoCommand(this);
         Environment = new EnvironmentCommand(this);
         Contacts = new ContactsCommand(this);
+        Recipes = new RecipesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
         NewFolder = new MakeFolderCommand(this);
@@ -125,6 +126,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Environment { get; }
 
     public ICommand Contacts { get; }
+
+    public ICommand Recipes { get; }
 
     public ICommand Copy { get; }
 
@@ -301,6 +304,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(ToDo);
         AddCommand(Environment);
         AddCommand(Contacts);
+        AddCommand(Recipes);
         AddCommand(Copy);
         AddCommand(Move);
         AddCommand(NewFolder);

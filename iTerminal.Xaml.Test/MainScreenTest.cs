@@ -3115,6 +3115,48 @@ public class MainScreenTest
         Assert.AreEqual(0, store.Count);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Recipes_PreloadedOnesAreReadOnly_TheFormChecks_SavesAndDeletes()
+    {
+        var recipes = _app.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Recipes");
+        await _app.WaitForTextAsync("of them your own.");
+        await _app.WaitForTextAsync("Ingredients:");
+        await _app.PressAsync("e");
+        await _app.WaitForTextAsync("comes with iTerminal and cannot be changed");
+
+        // An empty recipe is refused; a typed one is saved.
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("A new recipe");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("A recipe needs a title.");
+        await _app.TypeAsync("Toast");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("Home");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("bread");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("toast it");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextGoneAsync("A new recipe");
+        await _app.WaitForTextAsync("Added Toast.");
+        await _app.WaitForTextAsync("Toast  (Home)  *");
+        await _app.WaitForTextAsync("  - bread");
+        await _app.WaitForTextAsync("  1. toast it");
+        var saved = (await recipes.GetAllAsync()).Single(recipe => recipe.Title == "Toast");
+        CollectionAssert.AreEqual(new[] { "bread" }, saved.Ingredients.ToArray());
+
+        // D asks, y deletes it.
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete the recipe Toast? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted Toast.");
+        Assert.IsFalse((await recipes.GetAllAsync()).Any(recipe => recipe.Title == "Toast"));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

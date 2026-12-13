@@ -58,6 +58,7 @@
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
       <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
       <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
+      <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />

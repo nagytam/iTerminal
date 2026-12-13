@@ -1287,3 +1287,15 @@ public sealed class ContactsCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.ContactsDialog(Theme, Screen.Services, new ContactsModel(
             Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Contacts.ContactStore>())));
 }
+
+/// <summary>Tools > Recipes: the recipe book.</summary>
+public sealed class RecipesCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Recipes";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.RecipesDialog(Theme, Screen.Services, new RecipesModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>())));
+}
