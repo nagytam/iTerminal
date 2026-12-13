@@ -69,6 +69,7 @@ public sealed partial class MainScreen : XamlScreen
         VoiceRecorder = new VoiceRecorderCommand(this);
         Documents = new DocumentsCommand(this);
         GitClient = new GitCommand(this);
+        Mail = new MailCommand(this);
         TicTacToeCommand = new GameCommand(this, "Tic-Tac-Toe", () => new iTerminal.Application.Games.TicTacToeGame());
         ChessCommand = new GameCommand(this, "Chess", () => new iTerminal.Application.Games.ChessGame());
         GoCommand = new GameCommand(this, "Go", () => new iTerminal.Application.Games.GoGame());
@@ -204,6 +205,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Documents { get; }
 
     public ICommand GitClient { get; }
+
+    public ICommand Mail { get; }
 
     public ICommand TicTacToeCommand { get; }
 
@@ -421,6 +424,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(VoiceRecorder);
         AddCommand(Documents);
         AddCommand(GitClient);
+        AddCommand(Mail);
         AddCommand(TicTacToeCommand);
         AddCommand(ChessCommand);
         AddCommand(GoCommand);

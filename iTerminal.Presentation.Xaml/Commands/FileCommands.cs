@@ -1670,3 +1670,19 @@ public sealed class GitCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.GitDialog(Theme, Screen.Services, new GitModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Git.IGitService>(), Screen.ViewModel.FolderOf(Screen.ActiveSide))));
 }
+
+/// <summary>Ctrl+W: the mail.</summary>
+public sealed class MailCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Mail";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.W, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.MailDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Mail.MailAccountStore>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Mail.IMailService>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>()));
+}

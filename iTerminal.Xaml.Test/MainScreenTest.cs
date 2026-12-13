@@ -3913,6 +3913,39 @@ public class MainScreenTest
         Assert.IsFalse(File.ReadAllText(System.IO.Path.Combine(folder, "new.txt")).Contains("more", StringComparison.Ordinal));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Mail_SetsUpAnAccount_ReadsReplies_AndDeletesOnlyAfterAYes()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+W");
+        await _app.WaitForTextAsync("No account yet.");
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("POP3 host");
+        await _app.TypeAsync("Work");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("pop.example.test");
+        await _app.PressSequenceAsync("Tab", "Tab", "Tab");
+        await _app.TypeAsync("smtp.example.test");
+        await _app.PressAsync("Enter");
+
+        // The sandbox's inbox: nothing leaves the machine.
+        await _app.WaitForTextAsync("Welcome");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Subject: Welcome");
+        await _app.TypeAsync("r");
+        await _app.WaitForTextAsync("Re: Welcome");
+        await _app.TypeAsync("Thank you.");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Sent.");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("from the server? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Nothing was deleted.");
+        var saved = _app.GetRequiredService<iTerminal.Application.Services.Mail.MailAccountStore>().Accounts.Single();
+        Assert.AreEqual("smtp.example.test", saved.SmtpHost);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
