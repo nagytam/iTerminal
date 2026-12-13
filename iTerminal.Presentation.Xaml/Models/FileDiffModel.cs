@@ -4,7 +4,7 @@ using iTerminal.Presentation.Services.Compare;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>A row of the side-by-side diff, laid out for the width the list has.</summary>
-public sealed record DiffLine(int Index, DiffRow Row, int Column)
+public sealed record DiffLine(int Index, DiffRow Row, int Column, bool IsHex = false)
 {
     public override string ToString()
     {
@@ -20,7 +20,7 @@ public sealed record DiffLine(int Index, DiffRow Row, int Column)
 
     private string Side(int? number, string? text)
     {
-        var cell = number is null ? string.Empty : $"{number,5} {text?.Replace('\t', ' ')}";
+        var cell = number is null ? string.Empty : IsHex ? $"{number:x5} {text}" : $"{number,5} {text?.Replace('\t', ' ')}";
         return cell.Length > Column ? cell[..Column] : cell.PadRight(Column);
     }
 }
@@ -28,7 +28,8 @@ public sealed record DiffLine(int Index, DiffRow Row, int Column)
 /// <summary>
 /// Command > Compare files: two text files side by side (<see cref="TextDiff"/>), the left panel's against the right one's, or two files marked in one
 /// panel. The files are read and compared on a background task. N and P jump to the next and the previous difference; W ignores white
-/// space, C ignores case. Binary files are only said to be identical or not.
+/// space, C ignores case. Binary files are shown as hex, eight bytes a row with their text beside them, and the rows that differ marked; the
+/// first 256 KB of each are laid out, and the status line counts the differing bytes of the whole files.
 /// </summary>
 public sealed class FileDiffModel(string left, string right) : ObservableModel
 {
@@ -40,6 +41,14 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     private bool _ignoreWhitespace;
     private bool _ignoreCase;
     private int _width = 76;
+    private bool _binary;
+    private string _binarySummary = string.Empty;
+
+    /// <summary>The bytes of each binary file laid out as rows; the comparison itself covers the whole files.</summary>
+    public const int HexLimit = 256 * 1024;
+
+    /// <summary>The bytes a hex row holds.</summary>
+    public const int HexRowBytes = 8;
 
     public string Heading => $"{left}  <->  {right}";
 
@@ -87,8 +96,10 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
             var rightBytes = await File.ReadAllBytesAsync(right);
             if (leftBytes.AsSpan().Contains((byte)0) || rightBytes.AsSpan().Contains((byte)0))
             {
-                return leftBytes.AsSpan().SequenceEqual(rightBytes) ? null : new TextDiffResult([], false);
+                _binary = true;
+                return CompareBytes(leftBytes, rightBytes);
             }
+            _binary = false;
             return TextDiff.Compare(Lines(leftBytes), Lines(rightBytes), options);
         });
     }
@@ -110,11 +121,11 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         if (_result is null || _result.Rows.Count == 0)
         {
             Rows = [];
-            Status = _result is null ? "Binary files: they are identical." : "Binary files: they differ.";
+            Status = "Both files are empty.";
             return;
         }
         Layout();
-        Status = _result.Summary() + Options();
+        Status = _binary ? _binarySummary : _result.Summary() + Options();
         Jump(next: true);
     }
 
@@ -158,9 +169,57 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         }
         var column = Math.Max(8, (_width - 3) / 2);
         var at = _current?.Index ?? 0;
-        Rows = [.. _result.Rows.Select((row, index) => new DiffLine(index, row, column))];
+        Rows = [.. _result.Rows.Select((row, index) => new DiffLine(index, row, column, _binary))];
         Current = _rows.Count == 0 ? null : _rows[Math.Min(at, _rows.Count - 1)];
     }
+
+    /// <summary>
+    /// The two files as hex rows side by side: a row whose bytes differ is Changed, one only a longer file has is LeftOnly or RightOnly.
+    /// The differing bytes of the whole files are counted for the status line.
+    /// </summary>
+    private TextDiffResult CompareBytes(byte[] leftBytes, byte[] rightBytes)
+    {
+        var longest = Math.Max(leftBytes.Length, rightBytes.Length);
+        long differing = 0;
+        long first = -1;
+        for (var i = 0; i < longest; i++)
+        {
+            if (i >= leftBytes.Length || i >= rightBytes.Length || leftBytes[i] != rightBytes[i])
+            {
+                differing++;
+                if (first < 0)
+                {
+                    first = i;
+                }
+            }
+        }
+        var shown = Math.Min(longest, HexLimit);
+        var rows = new List<DiffRow>((shown + HexRowBytes - 1) / HexRowBytes);
+        for (var offset = 0; offset < shown; offset += HexRowBytes)
+        {
+            var leftChunk = Chunk(leftBytes, offset);
+            var rightChunk = Chunk(rightBytes, offset);
+            var kind = leftChunk is null ? DiffRowKind.RightOnly
+                : rightChunk is null ? DiffRowKind.LeftOnly
+                : leftChunk.AsSpan().SequenceEqual(rightChunk) ? DiffRowKind.Same : DiffRowKind.Changed;
+            rows.Add(new DiffRow(kind, leftChunk is null ? null : offset, leftChunk is null ? null : Hex(leftChunk),
+                rightChunk is null ? null : offset, rightChunk is null ? null : Hex(rightChunk)));
+        }
+        _binarySummary = differing == 0
+            ? $"Binary files, {leftBytes.Length:N0} bytes: they are identical."
+            : $"Binary files: {differing:N0} bytes differ, the first at 0x{first:x}"
+              + (leftBytes.Length != rightBytes.Length ? $"; {leftBytes.Length:N0} against {rightBytes.Length:N0} bytes" : string.Empty)
+              + (longest > HexLimit ? $"; the first {HexLimit / 1024} KB are shown." : ".");
+        return new TextDiffResult(rows, false);
+    }
+
+    private static byte[]? Chunk(byte[] bytes, int offset) =>
+        offset >= bytes.Length ? null : bytes[offset..Math.Min(bytes.Length, offset + HexRowBytes)];
+
+    private static string Hex(byte[] chunk) =>
+        // Two bytes a group: "0011 2233 4455 6677", so a row fits half an 80-column screen with its text.
+        string.Join(' ', chunk.Chunk(2).Select(pair => string.Concat(pair.Select(b => b.ToString("x2"))))).PadRight(HexRowBytes / 2 * 5 - 1)
+        + " " + new string([.. chunk.Select(b => b is >= 0x20 and < 0x7f ? (char)b : '.')]);
 
     private static string[] Lines(byte[] bytes) =>
         System.Text.Encoding.UTF8.GetString(bytes).Replace("\r\n", "\n").TrimEnd('\n').Split('\n');

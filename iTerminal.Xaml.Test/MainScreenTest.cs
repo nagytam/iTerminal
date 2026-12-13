@@ -2770,6 +2770,37 @@ public class MainScreenTest
         ];
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CompareFiles_BinaryFiles_AreShownAsHex_WithTheDifferingRowsMarked()
+    {
+        // Two 40-byte files with zeros in them (binary), differing in byte 0x09 and in byte 0x21.
+        var left = Enumerable.Range(0, 40).Select(i => (byte)(i % 3 == 0 ? 0 : 'A' + i % 26)).ToArray();
+        var right = (byte[])left.Clone();
+        right[0x09] = (byte)'z';
+        right[0x21] = (byte)'y';
+        File.WriteAllBytes(Path.Combine(_root, "a.bin"), left);
+        File.WriteAllBytes(Path.Combine(_root, "b.bin"), right);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync("b.bin");
+
+        // Rows: .., docs/, a.bin, b.bin, notes.txt; the two .bin files are marked.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("* b.bin");
+        await _app.ClickAsync("Command");
+        await _app.ClickAsync("Compare files");
+        await _app.WaitForTextAsync("Binary files: 2 bytes differ, the first at 0x9.");
+        // Row 0x08 holds the first difference, marked: the right side has 'z' (7a) where the left has a zero; row 0x20 the second.
+        var screen = await _app.WaitForTextAsync("00008 4900 4b4c 004e 4f00 I.KL.NO.    | 00008 497a 4b4c 004e 4f00 IzKL.NO.");
+        Assert.IsTrue(screen.Contains("00000 0042 4300 4546 0048 .BC.EF.H      00000"), "a row that is the same is not marked");
+        await _app.WaitForTextAsync("00020 4700 494a 004c 4d00 G.IJ.LM.    | 00020 4779");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
