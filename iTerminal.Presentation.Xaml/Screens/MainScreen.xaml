@@ -42,6 +42,7 @@
       <p:MenuItem Title="Edit metadata" Command="{Command Metadata}" />
       <p:MenuItem Title="Permissions" Command="{Command Permissions}" />
       <p:MenuItem Title="Streams" Command="{Command Streams}" />
+      <p:MenuItem Title="Scan with Defender" Command="{Command MalwareScan}" />
     </p:MenuItem>
     <p:MenuItem Title="Mark">
       <p:MenuItem Title="Mark by pattern" Command="{Command MarkPattern}" />
@@ -86,6 +87,8 @@
       <p:MenuItem Title="Keys" Command="{Command Help}" />
       <p:MenuItem Title="Commands" Command="{Command Palette}" />
       <p:MenuItem Title="About" Command="{Command About}" />
+      <p:MenuItem Title="Run as administrator" Command="{Command RunElevated}" />
+      <p:MenuItem Title="Restart as administrator" Command="{Command RestartElevated}" />
     </p:MenuItem>
     <p:MenuItem Title="Apps">
       <p:MenuItem Title="To-do list" Command="{Command ToDo}" />

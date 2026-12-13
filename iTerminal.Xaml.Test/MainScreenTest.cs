@@ -36,6 +36,7 @@ public class MainScreenTest
 
     private readonly FakeDatabaseLocation _location = new();
     private readonly FakePseudoTerminals _terminals = new();
+    private readonly FakeElevation _elevation = new();
     private readonly FakeUpdates _updates = new();
     private readonly FakeDependencies _dependencies = new();
 
@@ -70,6 +71,8 @@ public class MainScreenTest
         // No sound leaves the machine the tests run on: with no backend the player has no output.
         services.RemoveAll<iTerminal.Application.Media.Audio.IAudioOutputBackend>();
         // The embedded terminal starts no process: the pseudo terminal is a stand-in.
+        services.RemoveAll<iTerminal.Application.Services.Elevation.IElevationService>();
+        services.AddSingleton<iTerminal.Application.Services.Elevation.IElevationService>(_elevation);
         services.RemoveAll<iConsole.Pty.IPseudoTerminalService>();
         services.AddSingleton<iConsole.Pty.IPseudoTerminalService>(_terminals);
         // No question goes to a real model: the bar stays hidden until a test says one is there.
@@ -4684,6 +4687,42 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+Shift+P");
         await _app.WaitForTextGoneAsync("fake$ ");
         Assert.AreEqual(string.Empty, _app.Screen.Line(12).Split('$')[1].Trim(), "Nothing went to the command line.");
+    }
+
+    [TestMethod]
+    public async Task Panels_Defender_ScansTheEntry_AndRunAsAdministratorRunsIt()
+    {
+        var scanner = _app.GetRequiredService<iTerminal.Test.SandboxServices.MalwareScanner>();
+        await PressOnNotesAsync();
+        await _app.ClickAsync("Security");
+        await _app.ClickAsync("Scan with Defender");
+        await _app.WaitForTextAsync("notes.txt.   Left");
+        CollectionAssert.AreEqual(new[] { System.IO.Path.Combine(_root, "notes.txt") }, scanner.Scanned.ToList());
+
+        await _app.PressAsync("Ctrl+Shift+R");
+        await _app.WaitForTextAsync("Started notes.txt as administrator.");
+        Assert.AreEqual(System.IO.Path.Combine(_root, "notes.txt"), _elevation.Ran);
+    }
+
+    /// <summary>Records what was asked to run elevated; nothing is elevated.</summary>
+    private sealed class FakeElevation : iTerminal.Application.Services.Elevation.IElevationService
+    {
+        public string? Ran { get; private set; }
+
+        public bool IsElevated => false;
+
+        public bool IsSupported => true;
+
+        public Task<iTerminal.Application.Services.Elevation.ElevationOutcome> RestartElevatedAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new iTerminal.Application.Services.Elevation.ElevationOutcome(iTerminal.Application.Services.Elevation.ElevationResult.Cancelled));
+
+        public bool CanRunElevated(string filePath) => true;
+
+        public Task<iTerminal.Application.Services.Elevation.ElevationOutcome> RunElevatedAsync(string filePath, CancellationToken cancellationToken = default)
+        {
+            Ran = filePath;
+            return Task.FromResult(new iTerminal.Application.Services.Elevation.ElevationOutcome(iTerminal.Application.Services.Elevation.ElevationResult.Started));
+        }
     }
 
     /// <summary>A terminal that echoes what it is sent.</summary>

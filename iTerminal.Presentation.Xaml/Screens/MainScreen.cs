@@ -89,6 +89,9 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        RunElevated = new RunElevatedCommand(this);
+        RestartElevated = new RestartElevatedCommand(this);
+        MalwareScan = new MalwareScanCommand(this);
         EmbeddedShell = new EmbeddedShellCommand(this);
         Shell = new ShellCommand(this);
         QuickView = new SideViewCommand(this, Models.SideViewMode.QuickView);
@@ -268,6 +271,12 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
+
+    public ICommand RunElevated { get; }
+
+    public ICommand RestartElevated { get; }
+
+    public ICommand MalwareScan { get; }
 
     public ICommand EmbeddedShell { get; }
 
@@ -917,7 +926,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, RunElevated, RestartElevated, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
