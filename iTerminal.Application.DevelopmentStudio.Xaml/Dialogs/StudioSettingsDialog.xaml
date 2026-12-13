@@ -1,0 +1,14 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.StudioSettingsDialog"
+            DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioSettingsModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsComboBox x:Name="SdkBox" x:TypeArguments="x:String" Size="Fixed 1" Label="SDK" ItemsSource="{Binding Sdks}" SelectedItem="{Binding Sdk}" />
+  <ix:ItemsComboBox x:Name="ConfigurationBox" x:TypeArguments="x:String" Size="Fixed 1" Label="Configuration" ItemsSource="{Binding Configurations}" SelectedItem="{Binding Configuration}" />
+  <ix:ItemsComboBox x:Name="SbomBox" x:TypeArguments="x:String" Size="Fixed 1" Label="SBOM format" ItemsSource="{Binding SbomFormats}" SelectedItem="{Binding SbomFormat}" />
+  <ix:ItemsComboBox x:Name="ExplorerBox" x:TypeArguments="x:String" Size="Fixed 1" Label="Explorer tab at start" ItemsSource="{Binding ExplorerTabs}" SelectedItem="{Binding ExplorerTab}" />
+  <ix:ItemsComboBox x:Name="OutputBox" x:TypeArguments="x:String" Size="Fixed 1" Label="Output tab at start" ItemsSource="{Binding OutputTabs}" SelectedItem="{Binding OutputTab}" />
+  <CheckBox x:Name="AutoBuildBox" Size="Fixed 1" Label="Build and test in the background" IsChecked="{Binding AutoBuildTest}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioSettingsModel.Footer}" />
+</StackPanel>

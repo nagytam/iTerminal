@@ -4,7 +4,10 @@ using iConsole.Xaml;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
+using iTerminal.Application.Services;
+using iTerminal.Application.Services.Dotnet;
 using iTerminal.Application.Services.Sdk;
+using iTerminal.Domain.Model.Dotnet;
 using iTerminal.Presentation.Xaml.Dialogs;
 using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -129,6 +132,15 @@ public sealed partial class StudioDialog : XamlDialog
                     _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
                     _services.GetRequiredService<IDebugSessionStarter>(), source.Path)));
                 return true;
+            case 'o':
+                await ShowDialogAsync(new OpenSolutionDialog(_theme, _services, new OpenSolutionModel(ViewModel.ScanFolder), ViewModel.Open));
+                return true;
+            case 's':
+                await ShowDialogAsync(new StudioSettingsDialog(_theme, _services, new StudioSettingsModel(
+                    _services.GetRequiredService<ISettingsService>(), () => DotnetSdk.Merge(
+                        _services.GetRequiredService<IDotnetSolutionService>().ListSdks()
+                            .Concat(_services.GetRequiredService<ISdkManager>().InstalledDotNetSdks())))));
+                return true;
             case 'n' when ViewModel.Project?.Project is { } project:
                 await ShowDialogAsync(new NuGetDialog(_theme, _services,
                     new NuGetModel(_services.GetRequiredService<INuGetPackageService>(), project.Path)));
@@ -193,6 +205,102 @@ public sealed partial class DebugDialog : XamlDialog
                     return true;
                 case ConsoleKey.F11:
                     ViewModel.StepInto();
+                    return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>Open solution. Its layout is in <c>OpenSolutionDialog.xaml</c>.</summary>
+public sealed partial class OpenSolutionDialog : XamlDialog
+{
+    private readonly Action<string> _chosen;
+
+    public OpenSolutionDialog(IThemeService themeService, IServiceProvider services, OpenSolutionModel model, Action<string> chosen)
+        : base("Open solution", themeService)
+    {
+        _chosen = chosen;
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public OpenSolutionModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => List;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
+        {
+            if (keyEvent.ConsoleKey == ConsoleKey.Backspace)
+            {
+                ViewModel.Up();
+                return true;
+            }
+            if (keyEvent.ConsoleKey == ConsoleKey.Enter && ViewModel.Current is { } row)
+            {
+                if (row.IsFolder)
+                {
+                    ViewModel.Open(row.Path);
+                }
+                else
+                {
+                    Close();
+                    _chosen(row.Path);
+                }
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+}
+
+/// <summary>The studio's settings. Its layout is in <c>StudioSettingsDialog.xaml</c>.</summary>
+public sealed partial class StudioSettingsDialog : XamlDialog
+{
+    public StudioSettingsDialog(IThemeService themeService, IServiceProvider services, StudioSettingsModel model)
+        : base("Development studio settings", themeService)
+    {
+        ViewModel = model;
+        InitializeComponent(services, ViewModel);
+    }
+
+    public StudioSettingsModel ViewModel { get; }
+
+    protected override iConsole.Controls.IControl? InitialFocus => SdkBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+
+    public override void OnIdle()
+    {
+        ViewModel.Tick();
+        base.OnIdle();
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (iTerminal.Presentation.Xaml.Dialogs.TabCycle.Handle(keyEvent, SdkBox, ConfigurationBox, SbomBox, ExplorerBox, OutputBox, AutoBuildBox))
+        {
+            return true;
+        }
+        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.F5:
+                    ViewModel.RestoreLayout();
+                    return true;
+                case ConsoleKey.F6:
+                    ViewModel.ForgetDurations();
                     return true;
             }
         }

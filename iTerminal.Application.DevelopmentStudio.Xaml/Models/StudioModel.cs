@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
+using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Models;
 using iTerminal.Presentation.Xaml.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 {
     public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
 
-    public const string MoreKeys = "Tab next list  g Debug/Release  n NuGet  k SDKs  d debug  PgUp/PgDn output";
+    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  PgUp/Dn";
 
     private const int MaxOutput = 2000;
     private const int MaxFiles = 2000;
@@ -41,7 +42,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private readonly DevelopmentWorkloads _workloads;
     private readonly ConcurrentQueue<string> _incoming = new();
     private readonly List<string> _output = [];
-    private BuildConfiguration _configuration = BuildConfiguration.Debug;
+    private readonly ISettingsService _settings;
     private IReadOnlyList<ProjectRow> _projects = [];
     private IReadOnlyList<FileRow> _files = [];
     private IReadOnlyList<string> _shown = [];
@@ -55,8 +56,9 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private Task<string>? _action;
     private CancellationTokenSource? _cancellation;
 
-    public StudioModel(IDevelopmentWorkspaceScanner scanner, IDevelopmentProcessRunner runner, DevelopmentWorkloads workloads, string folder)
+    public StudioModel(IDevelopmentWorkspaceScanner scanner, IDevelopmentProcessRunner runner, DevelopmentWorkloads workloads, ISettingsService settings, string folder)
     {
+        _settings = settings;
         _scanner = scanner;
         _runner = runner;
         _workloads = workloads;
@@ -68,6 +70,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         services.GetRequiredService<IDevelopmentWorkspaceScanner>(),
         services.GetRequiredService<IDevelopmentProcessRunner>(),
         services.GetRequiredService<DevelopmentWorkloads>(),
+        services.GetRequiredService<ISettingsService>(),
         services.GetRequiredService<IStartFolder>().Path);
 
     /// <summary>A folder, or a solution file in one.</summary>
@@ -121,8 +124,23 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public bool IsBusy => _action is not null;
 
-    public IDevelopmentToolchain ToolchainFor(DevelopmentProject project) =>
-        _workloads.ToolchainFor(project, WorkloadSettings.Default with { Configuration = _configuration });
+    /// <summary>The folder being shown, even when the box holds a solution file.</summary>
+    public string ScanFolder => System.IO.File.Exists(Folder.Trim()) ? Path.GetDirectoryName(Path.GetFullPath(Folder.Trim()))! : Folder.Trim();
+
+    public BuildConfiguration Configuration =>
+        Enum.TryParse(_settings.Get(StudioSettings.BuildConfigurationKey), out BuildConfiguration stored) ? stored : BuildConfiguration.Debug;
+
+    public void Open(string solution)
+    {
+        Folder = solution;
+        Scan();
+    }
+
+    public IDevelopmentToolchain ToolchainFor(DevelopmentProject project)
+    {
+        var host = _settings.Get(StudioSettings.SdkHostKey);
+        return _workloads.ToolchainFor(project, new WorkloadSettings(System.IO.File.Exists(host) ? host : null, Configuration));
+    }
 
     public void Scan()
     {
@@ -134,8 +152,9 @@ public sealed class StudioModel : ObservableModel, IDisposable
 
     public void ToggleConfiguration()
     {
-        _configuration = _configuration == BuildConfiguration.Debug ? BuildConfiguration.Release : BuildConfiguration.Debug;
-        Status = $"Configuration: {_configuration}.";
+        var next = Configuration == BuildConfiguration.Debug ? BuildConfiguration.Release : BuildConfiguration.Debug;
+        _settings.Set(StudioSettings.BuildConfigurationKey, next.ToString());
+        Status = $"Configuration: {next}.";
     }
 
     public void Build() => Start("Build", (toolchain, project) => [toolchain.Build(project)]);

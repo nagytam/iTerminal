@@ -4194,6 +4194,37 @@ public class MainScreenTest
         await _app.WaitForTextAsync("done 5");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_Settings_AreKept_AndOpenSolutionOpensOne()
+    {
+        var runner = await OpenStudioAsync();
+        // Made after the studio has read the folder, so the project stays the one under the cursor.
+        var sub = System.IO.Path.Combine(_root, "other");
+        Directory.CreateDirectory(sub);
+        File.WriteAllText(System.IO.Path.Combine(sub, "Other.slnx"), "<Solution />");
+        await _app.TypeAsync("s");
+        await _app.WaitForTextAsync("Build and test in the background");
+        await _app.PressSequenceAsync("Tab", "Enter", "Down", "Enter");
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        await _app.WaitUntilAsync(_ => settings.Get("DevelopmentStudio.BuildConfiguration") == "Release", "Release is kept");
+        await _app.PressAsync("F6");
+        await _app.WaitForTextAsync("are forgotten");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("are forgotten");
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Build succeeded.");
+        Assert.IsTrue(runner.Commands.Any(command => command.Arguments.Contains("Release")));
+        await _app.TypeAsync("o");
+        await _app.WaitForTextAsync("other/");
+        // app/, docs/, other/
+        await _app.PressSequenceAsync("Down", "Down", "Enter");
+        await _app.WaitForTextAsync("Other.slnx");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Backspace up");
+        await _app.WaitForTextAsync("Other");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
