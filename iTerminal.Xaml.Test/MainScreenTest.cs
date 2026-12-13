@@ -4232,7 +4232,7 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task Studio_Analyzes_ListsTheErrors_AndMeasuresCoverage()
+    public async Task Studio_Analyzes_ListsTheErrors_MeasuresCoverage_AndProfiles()
     {
         File.WriteAllText(System.IO.Path.Combine(_root, "tool.py"), "a = 2\nb = 3\n");
         await OpenToolAsync("Development studio");
@@ -4253,6 +4253,9 @@ public class MainScreenTest
         runner.ExitCode = 0;
         await _app.TypeAsync("v");
         await _app.WaitForTextAsync("Coverage 50.0% of 2 lines.");
+        runner.Output.Add("7\t0.250000\t0.500000\ttool.py:1(add)");
+        await _app.TypeAsync("p");
+        await _app.WaitForTextAsync("most time in tool.py:1(add).");
     }
 
     [Timeout(60_000)]
