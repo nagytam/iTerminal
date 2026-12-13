@@ -30,9 +30,6 @@
       <p:MenuItem Title="Compare files" Command="{Command DiffFiles}" />
       <p:MenuItem Title="Compare folders" Command="{Command Compare}" />
       <p:MenuItem Title="Synchronize folders" Command="{Command Synchronize}" />
-      <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
-      <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
-      <p:MenuItem Title="Virtual machines" Command="{Command VirtualMachines}" />
     </p:MenuItem>
     <p:MenuItem Title="Security">
       <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
@@ -59,16 +56,21 @@
       <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
       <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
       <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
-      <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
+    </p:MenuItem>
+    <p:MenuItem Title="System">
+      <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
+      <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
+      <p:MenuItem Title="Virtual machines" Command="{Command VirtualMachines}" />
+      <p:MenuItem Title="Network" Command="{Command Network}" />
       <p:MenuItem Title="System information" Command="{Command SystemInfo}" />
       <p:MenuItem Title="Processes" Command="{Command Processes}" />
+      <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
       <p:MenuItem Title="Screens" Command="{Command Screens}" />
+      <p:MenuItem Title="Runtime dependencies" Command="{Command Dependencies}" />
     </p:MenuItem>
     <p:MenuItem Title="Help">
       <p:MenuItem Title="Keys" Command="{Command Help}" />
       <p:MenuItem Title="Commands" Command="{Command Palette}" />
-      <p:MenuItem Title="Network" Command="{Command Network}" />
-      <p:MenuItem Title="Runtime dependencies" Command="{Command Dependencies}" />
       <p:MenuItem Title="About" Command="{Command About}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">

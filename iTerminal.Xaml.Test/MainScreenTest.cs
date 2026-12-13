@@ -1233,7 +1233,7 @@ public class MainScreenTest
         var task = new WaitingTask();
         await _app.GetRequiredService<iConsole.Tasks.TaskManager>().Add(task);
 
-        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("System");
         await _app.ClickAsync("Tasks");
         await _app.WaitForTextAsync("Waiting for the test");
 
@@ -2234,7 +2234,7 @@ public class MainScreenTest
     public async Task ToolsScreens_ListsTheMainScreenAsTheCurrentOne()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("System");
         await _app.ClickAsync("Screens");
         await _app.WaitForTextAsync("Screen manager");
         await _app.WaitForTextAsync("1 open screen.");
@@ -2434,7 +2434,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         _dependencies.Clear();
-        await _app.ClickAsync("Help");
+        await _app.ClickAsync("System");
         await _app.ClickAsync("Runtime dependencies");
         await _app.WaitForTextAsync("Every runtime dependency is installed and up to date.");
     }
@@ -2565,7 +2565,7 @@ public class MainScreenTest
         await _app.PressAsync("Home");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Command");
+        await _app.ClickAsync("System");
         await _app.ClickAsync("Mount image");
         await _app.WaitForTextAsync("Disk image");
         await _app.WaitForTextAsync("disk.iso");
@@ -2575,7 +2575,7 @@ public class MainScreenTest
 
         // Opened on another file, the box is empty; a path that is not an image is refused.
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Command");
+        await _app.ClickAsync("System");
         await _app.ClickAsync("Mount image");
         await _app.WaitForTextAsync("An .iso, .vhd or .vhdx file.");
         await _app.TypeAsync(Path.Combine(_root, "notes.txt"));
