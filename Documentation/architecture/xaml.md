@@ -151,6 +151,24 @@ constructor parameter, (c) `Command` has no settable property but a constructor 
 property or layout `Add`, and a constructor takes a sequence of controls. `TextViewerControl` (its cursor flag is a constructor argument) is
 the one control the current pages build this way.
 
+### Tabs
+
+`iConsole.Controls.Tabs.Tab` takes its pages through `AddTabPage`, and a `TabPage` takes its name in the constructor and has no content
+property, so neither can be written in markup as it is. `iConsole.Xaml` adds the two markup forms: `TabView` (a `Tab` whose content
+property `Pages` adds each child through `AddTabPage`) and `TabItem` (a `TabPage` with a settable `Header` and a `Content` that fills the
+page):
+
+```xml
+<ix:TabView Orientation="Vertical" Size="Fill 1">
+  <ix:TabItem Header="1-General">
+    <StackPanel Orientation="Vertical">...</StackPanel>
+  </ix:TabItem>
+</ix:TabView>
+```
+
+Ctrl+Up/Down (Ctrl+Left/Right on a horizontal strip) changes the page and puts the keyboard on its first field. The Settings dialog
+(`iTerminal.Presentation.Xaml/Dialogs/SettingsDialog.xaml`) is built this way.
+
 ## Markup extensions
 
 | Extension | Meaning |

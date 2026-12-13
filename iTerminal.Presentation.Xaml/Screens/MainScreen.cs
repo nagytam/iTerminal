@@ -31,6 +31,7 @@ public sealed partial class MainScreen : XamlScreen
             start,
             start,
             useRecycleBin: services.GetRequiredService<IDeletePolicy>().UseRecycleBin);
+        ViewModel.Options = iTerminal.Application.Panels.PanelViewOptionsSettings.Load(services.GetService<iTerminal.Application.Services.ISettingsService>());
 
         // Created before the markup: the menu items bind to these commands by name.
         Open = new OpenCommand(this);
@@ -73,6 +74,7 @@ public sealed partial class MainScreen : XamlScreen
         Wipe = new WipeCommand(this);
         SystemInfo = new SystemInfoCommand(this);
         Processes = new ProcessesCommand(this);
+        Settings = new SettingsCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         InitializeComponent(services, ViewModel);
     }
@@ -192,6 +194,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Alt+F12: processes.</summary>
     public ICommand Processes { get; }
 
+    /// <summary>Tools > Settings.</summary>
+    public ICommand Settings { get; }
+
     /// <summary>File > Filter by label.</summary>
     public ICommand LabelFilter { get; }
 
@@ -251,6 +256,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Wipe);
         AddCommand(SystemInfo);
         AddCommand(Processes);
+        AddCommand(Settings);
         AddCommand(LabelFilter);
     }
 

@@ -881,3 +881,16 @@ public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
         return Screen.ShowDialogAsync(new Dialogs.ProcessesDialog(Theme, Screen.Services, new ProcessesModel(service.Sample, ProcessService.Kill)));
     }
 }
+
+/// <summary>Tools > Settings.</summary>
+public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Settings";
+
+    protected override Task OpenAsync()
+    {
+        var settings = Screen.Services.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        var model = new SettingsModel(settings, options => Screen.ViewModel.Options = options);
+        return Screen.ShowDialogAsync(new Dialogs.SettingsDialog(Theme, Screen.Services, model));
+    }
+}

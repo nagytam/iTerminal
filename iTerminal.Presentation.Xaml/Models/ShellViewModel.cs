@@ -16,6 +16,7 @@ public sealed class ShellViewModel : INotifyPropertyChanged
     private readonly IDirectoryLister _lister;
     private readonly IFileSystemService _files;
     private readonly bool _useRecycleBin;
+    private iTerminal.Domain.Model.PanelViewOptions _options = new();
     private string _leftFolder;
     private string _rightFolder;
     private IReadOnlyList<FileEntry> _leftEntries = [];
@@ -430,6 +431,22 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         return order.Key == SortKey.Name && !order.Descending ? rows : order.Apply(rows);
     }
 
+    /// <summary>Hidden files, folders first, and natural number order: the Settings dialog's panel page. Setting it lists both panels again.</summary>
+    public iTerminal.Domain.Model.PanelViewOptions Options
+    {
+        get => _options;
+        set
+        {
+            if (_options == value)
+            {
+                return;
+            }
+            _options = value;
+            Navigate(PanelSide.Left, _leftFolder);
+            Navigate(PanelSide.Right, _rightFolder);
+        }
+    }
+
     /// <summary>The panel's filter, if any.</summary>
     public PanelFilter? FilterOf(PanelSide side) => side == PanelSide.Left ? _leftFilter : _rightFilter;
 
@@ -448,7 +465,10 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         UpdateStatus(filter is null ? "Filter cleared." : $"Showing {filter.Description}.");
     }
 
-    /// <summary>The rows of a folder: a ".." first when there is a parent, then folders, then files, each by name.</summary>
+    /// <summary>
+    /// The rows of a folder: a ".." first when there is a parent, then folders, then files (unless <see cref="Options"/> mixes them), each
+    /// by name; hidden entries only when the options show them.
+    /// </summary>
     private IReadOnlyList<FileEntry> Read(string folder)
     {
         var rows = new List<FileEntry>();
@@ -456,9 +476,14 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         {
             rows.Add(new FileEntry("..", IsFolder: true));
         }
+        var options = _options;
+        Comparison<string> names = options.NaturalOrder
+            ? iTerminal.Domain.Model.PanelSort.NaturalCompare
+            : (x, y) => StringComparer.CurrentCultureIgnoreCase.Compare(x, y);
         rows.AddRange(_lister.List(folder, MaxEntries)
-            .OrderBy(child => child.IsFolder ? 0 : 1)
-            .ThenBy(child => child.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Where(child => options.ShowHidden || !child.IsHidden)
+            .OrderBy(child => options.FoldersFirst && !child.IsFolder ? 1 : 0)
+            .ThenBy(child => child.Name, Comparer<string>.Create(names))
             .Select(child => new FileEntry(child.Name, child.IsFolder, child.Size, child.Modified)));
         return rows;
     }

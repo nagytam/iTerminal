@@ -1,0 +1,43 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SettingsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SettingsModel"
+            Orientation="Vertical" Gap="0">
+  <ix:TabView x:Name="Pages" Size="Fill 1" Orientation="Vertical">
+    <ix:TabItem x:Name="GeneralPage" Header="1-General">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <CheckBox x:Name="SixelBox" Size="Fixed 1" Label="Draw pictures as Sixel bitmaps" IsChecked="{Binding Sixel}" />
+        <TextBlock Size="Fill 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Pointers}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="PanelsPage" Header="2-Panels">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <CheckBox x:Name="HiddenBox" Size="Fixed 1" Label="Show hidden files and folders" IsChecked="{Binding ShowHidden}" />
+        <CheckBox x:Name="FoldersFirstBox" Size="Fixed 1" Label="Keep folders ahead of files" IsChecked="{Binding FoldersFirst}" />
+        <CheckBox x:Name="NaturalBox" Size="Fixed 1" Label="Sort numbers in names by value (file2 before file10)" IsChecked="{Binding NaturalOrder}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="IndicatorsPage" Header="3-Indicators">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <CheckBox Size="Fixed 1" Label="Date" IsChecked="{Binding DateIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Time" IsChecked="{Binding TimeIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Online status" IsChecked="{Binding OnlineIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Audio selector" IsChecked="{Binding AudioIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Battery" IsChecked="{Binding BatteryIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Task status" IsChecked="{Binding TaskIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Ethereum quote" IsChecked="{Binding EthereumIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Bitcoin quote" IsChecked="{Binding BitcoinIndicator}" />
+        <CheckBox Size="Fixed 1" Label="Weather" IsChecked="{Binding WeatherIndicator}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="ScreenSaverPage" Header="4-Screen saver">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.ScreenSaverChoice" Size="Fixed 1" Label="Effect"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.ScreenSavers}" SelectedItem="{Binding ScreenSaver}" />
+        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.IdleChoice" Size="Fixed 1" Label="Start after"
+                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.IdleTimes}" SelectedItem="{Binding IdleTime}" />
+      </StackPanel>
+    </ix:TabItem>
+  </ix:TabView>
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Footer}" />
+</StackPanel>

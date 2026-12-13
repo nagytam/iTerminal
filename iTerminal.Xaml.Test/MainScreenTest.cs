@@ -1911,6 +1911,33 @@ public class MainScreenTest
         }
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ToolsSettings_SavesAtOnce_ThePanelPageHidesDotFiles_AndThePagesChangeWithCtrlDown()
+    {
+        File.WriteAllText(Path.Combine(_root, ".hidden"), "dot file");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync(".hidden");
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+
+        await _app.ClickAsync("Tools");
+        await _app.ClickAsync("Settings");
+        await _app.WaitForTextAsync("Draw pictures as Sixel bitmaps");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitUntilAsync(() => settings.GetAsBool(iTerminal.Domain.Data.Settings.SixelEnabled, true) == false, "the Sixel switch is saved at once");
+
+        // The next page: the panels' options.
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("Show hidden files and folders");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitUntilAsync(() => settings.GetAsBool(iTerminal.Application.Panels.PanelViewOptionsSettings.ShowHiddenKey, true) == false, "saved");
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains(".hidden", StringComparison.Ordinal)) && snapshot.Lines.Any(line => line.Contains("notes.txt", StringComparison.Ordinal)),
+            "the panels no longer show the dot file");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

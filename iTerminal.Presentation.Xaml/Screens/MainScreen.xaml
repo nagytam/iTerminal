@@ -41,6 +41,7 @@
     </p:MenuItem>
     <p:MenuItem Title="Tools">
       <p:MenuItem Title="Widgets" Command="{Command Tools}" />
+      <p:MenuItem Title="Settings" Command="{Command Settings}" />
       <p:MenuItem Title="Language" Command="{Command Language}" />
       <p:MenuItem Title="Theme" Command="{Command Theme}" />
       <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
