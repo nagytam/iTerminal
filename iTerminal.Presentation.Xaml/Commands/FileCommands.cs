@@ -1222,3 +1222,24 @@ public sealed class IPhoneBrowserCommand(MainScreen screen) : FileCommand(screen
             url => Screen.ViewModel.OpenUrl(side, url)));
     }
 }
+
+/// <summary>Shift+Alt+F8: the SSH and SMB hosts on the local network and the saved connections; the chosen one opens in the active panel.</summary>
+public sealed class NetworkBrowserCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Network hosts";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F8, true, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var side = Screen.ActiveSide;
+        var services = Screen.Services;
+        var model = new NetworkBrowserModel(
+            services.GetRequiredService<iTerminal.Application.Services.INetworkDiscoveryService>(),
+            services.GetRequiredService<iTerminal.Application.Services.INetworkProfileService>(),
+            services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>());
+        return Screen.ShowDialogAsync(new Dialogs.NetworkBrowserDialog(Theme, services, model, url => Screen.ViewModel.OpenUrl(side, url)));
+    }
+}

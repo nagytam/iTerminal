@@ -78,6 +78,7 @@
       <p:MenuItem Title="Up" Command="{Command Up}" />
       <p:MenuItem Title="Location" Command="{Command Location}" />
       <p:MenuItem Title="iPhone" Command="{Command IPhone}" />
+      <p:MenuItem Title="Network hosts" Command="{Command NetworkHosts}" />
     </p:MenuItem>
   </p:MenuBar>
   <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">

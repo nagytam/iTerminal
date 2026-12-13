@@ -41,6 +41,7 @@ public sealed partial class MainScreen : XamlScreen
         Up = new GoUpCommand(this);
         Location = new LocationCommand(this);
         IPhone = new IPhoneBrowserCommand(this);
+        NetworkHosts = new NetworkBrowserCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
         NewFolder = new MakeFolderCommand(this);
@@ -113,6 +114,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Location { get; }
 
     public ICommand IPhone { get; }
+
+    public ICommand NetworkHosts { get; }
 
     public ICommand Copy { get; }
 
@@ -285,6 +288,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Up);
         AddCommand(Location);
         AddCommand(IPhone);
+        AddCommand(NetworkHosts);
         AddCommand(Copy);
         AddCommand(Move);
         AddCommand(NewFolder);

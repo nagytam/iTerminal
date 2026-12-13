@@ -82,6 +82,9 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Application.Services.IIPhoneDeviceService>(new FakeIPhones());
                 services.RemoveAll<iTerminal.Application.Services.IIPhoneFileSystemService>();
                 services.AddSingleton(EmptyService<iTerminal.Application.Services.IIPhoneFileSystemService>.Create());
+                // SSH connections reach nothing: the drive opens on a file system that holds nothing.
+                services.RemoveAll<iTerminal.Application.Services.ISshFileSystemService>();
+                services.AddSingleton(EmptyService<iTerminal.Application.Services.ISshFileSystemService>.Create());
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -2912,6 +2915,46 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("iPhone browser");
         await _app.WaitForTextAsync("iphone://0000-SECOND/");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task NetworkHosts_ListsTheScan_TheFormConnectsAndSaves_AndDDeletesTheSavedOne()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+Alt+F8");
+        await _app.WaitForTextAsync("Network browser");
+        await _app.WaitForTextAsync("192.0.2.17 (SSH)");
+        await _app.WaitForTextAsync("192.0.2.17\\photos (SMB)");
+        await _app.WaitForTextAsync("Scan finished: 2 found, 0 saved.");
+
+        // Enter on the SSH host fills the form and moves to it; the connection is saved with its password.
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Connect to 192.0.2.17 (SSH)");
+        await _app.TypeAsync("ada");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("secret");
+        await _app.PressSequenceAsync("Tab", "Tab", "Spacebar");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Network browser");
+        await _app.WaitForTextAsync("ssh://ada@192.0.2.17");
+        var profiles = _app.GetRequiredService<iTerminal.Application.Services.INetworkProfileService>();
+        var saved = profiles.GetAll().Single(profile => profile.Host == "192.0.2.17");
+        Assert.AreEqual("ada", saved.Username);
+        Assert.IsTrue(saved.HasSavedCredential);
+        var passwords = _app.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
+        Assert.AreEqual("secret", passwords.GetSecret(saved.Id));
+
+        // The saved connection is listed first; D asks, y deletes it and its password.
+        await _app.PressAsync("Shift+Alt+F8");
+        await _app.WaitForTextAsync("* ada@192.0.2.17 (SSH, saved)");
+        await _app.PressAsync("Home");
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete the saved connection ada@192.0.2.17 and its password? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted ada@192.0.2.17.");
+        Assert.IsFalse(profiles.GetAll().Any(profile => profile.Id == saved.Id));
+        Assert.IsNull(passwords.GetSecret(saved.Id));
     }
 
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
