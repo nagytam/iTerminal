@@ -3559,6 +3559,53 @@ public class MainScreenTest
         Assert.IsTrue(accounts.HasUser("ann"));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Calendar_AddsAMeetingOnTheNextDay_AndAsksBeforeDeletingIt()
+    {
+        var store = _app.GetRequiredService<iTerminal.Presentation.Model.Calendar.MeetingStore>();
+        var tomorrow = DateOnly.FromDateTime(_app.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now).AddDays(1);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+D");
+        await _app.WaitForTextAsync("Mo  Tu  We");
+        await _app.PressAsync("Right");
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("nonsense");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Type a start time and a title");
+        await _app.PressAsync("Escape");
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("14:30 45 Standup");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("14:30–15:15  Standup");
+        Assert.AreEqual("Standup", store.On(tomorrow).Single().Title);
+
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("Delete \"Standup\"? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextGoneAsync("14:30–15:15");
+        Assert.AreEqual(0, store.On(tomorrow).Count);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Packages_SearchesAndInstalls_OnlyAfterAYes()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+F8");
+        await _app.WaitForTextAsync("FakePM: installed packages");
+        await _app.WaitForTextAsync("2.45.0 -> 2.46.0");
+        await _app.TypeAsync("s");
+        await _app.TypeAsync("Python");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Python Launcher");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Install Python 3.12 (Python.Python.3.12)? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Finished.");
+        await _app.WaitForTextAsync("FakePM: installed packages");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PackagesDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PackagesModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
+  <ix:ItemsListBox x:Name="PackageList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PackageRow" Size="Fill 1"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <TextBox x:Name="QueryBox" Size="Fixed 1" Label="Search" Text="{Binding Query}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.PackagesModel.Footer}" />
+</StackPanel>

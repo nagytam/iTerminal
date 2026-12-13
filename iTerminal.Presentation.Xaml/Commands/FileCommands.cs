@@ -1520,3 +1520,33 @@ public sealed class UsersAndGroupsCommand(MainScreen screen) : FileCommand(scree
         Screen.ShowDialogAsync(new Dialogs.UsersAndGroupsDialog(Theme, Screen.Services, new UsersAndGroupsModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>())));
 }
+
+/// <summary>Ctrl+D: the calendar and its meetings.</summary>
+public sealed class CalendarCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Calendar";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.D, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.CalendarDialog(Theme, Screen.Services, new CalendarModel(
+            Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Calendar.MeetingStore>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTime.INetworkTimeService>(),
+            Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now)));
+}
+
+/// <summary>Alt+F8: the system's package manager.</summary>
+public sealed class PackagesCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Package manager";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F8, false, true, false);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.PackagesDialog(Theme, Screen.Services, new PackagesModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.PackageManager.IPackageManagerService>())));
+}

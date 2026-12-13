@@ -81,6 +81,7 @@
       <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
       <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
       <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
+      <p:MenuItem Title="Calendar" Command="{Command Calendar}" />
       <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
       <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
       <p:MenuItem Title="Print" Command="{Command Print}" />
@@ -88,6 +89,7 @@
     <p:MenuItem Title="Setup">
       <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
       <p:MenuItem Title="Plugin manager" Command="{Command Plugins}" />
+      <p:MenuItem Title="Package manager" Command="{Command Packages}" />
       <p:MenuItem Title="Benchmark" Command="{Command Benchmark}" />
       <p:MenuItem Title="System settings" Command="{Command SystemSettings}" />
       <p:MenuItem Title="AI manager" Command="{Command AiModels}" />

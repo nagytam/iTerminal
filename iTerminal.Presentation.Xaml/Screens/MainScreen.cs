@@ -60,6 +60,8 @@ public sealed partial class MainScreen : XamlScreen
         FolderSelector = new FolderSelectorCommand(this);
         Bluetooth = new BluetoothCommand(this);
         UsersAndGroups = new UsersAndGroupsCommand(this);
+        Calendar = new CalendarCommand(this);
+        Packages = new PackagesCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -169,6 +171,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Bluetooth { get; }
 
     public ICommand UsersAndGroups { get; }
+
+    public ICommand Calendar { get; }
+
+    public ICommand Packages { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -361,6 +367,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(FolderSelector);
         AddCommand(Bluetooth);
         AddCommand(UsersAndGroups);
+        AddCommand(Calendar);
+        AddCommand(Packages);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);
