@@ -112,6 +112,7 @@
       <p:MenuItem Title="AI manager" Command="{Command AiModels}" />
       <p:MenuItem Title="Bluetooth" Command="{Command Bluetooth}" />
       <p:MenuItem Title="Users and groups" Command="{Command UsersAndGroups}" />
+      <p:MenuItem Title="Watch" Command="{Command Watch}" />
     </p:MenuItem>
     <p:MenuItem Title="Games">
       <p:MenuItem Title="Tic-Tac-Toe" Command="{Command TicTacToeCommand}" />

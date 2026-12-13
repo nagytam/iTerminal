@@ -89,6 +89,7 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        Watch = new WatchCommand(this);
         RunElevated = new RunElevatedCommand(this);
         RestartElevated = new RestartElevatedCommand(this);
         MalwareScan = new MalwareScanCommand(this);
@@ -271,6 +272,8 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
+
+    public ICommand Watch { get; }
 
     public ICommand RunElevated { get; }
 
@@ -926,7 +929,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())

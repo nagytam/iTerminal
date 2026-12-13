@@ -214,7 +214,7 @@ public sealed class FindFilesCommand(MainScreen screen) : Command
         }
         var side = screen.ActiveSide;
         var theme = screen.Services.GetRequiredService<IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), hit =>
+        await screen.ShowDialogAsync(new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: () => screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(iConsole.Data.Container.SEARCH_RESULTS)), goTo: hit =>
         {
             var folder = Path.GetDirectoryName(hit.Path);
             if (folder is null)

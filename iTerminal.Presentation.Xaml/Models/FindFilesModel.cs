@@ -75,7 +75,7 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
         private set => Set(ref _status, value);
     }
 
-    public static string Footer => "Enter search / go to the result  Tab next  Esc close";
+    public static string Footer => "Enter search / go  Ctrl+P to panel  Ctrl+X stop  Esc close";
 
     /// <summary>Starts the search, replacing one that runs; false, with the reason in the status, when the fields cannot make one.</summary>
     public bool Start()
@@ -127,6 +127,9 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
             ? string.Format(CultureInfo.InvariantCulture, "Searching… {0} folders, {1} files, {2} found", progress.FoldersScanned, progress.FilesScanned, hits.Count)
             : (search.StatusMessage.Length > 0 ? search.StatusMessage : string.Format(CultureInfo.InvariantCulture, "{0} found.", hits.Count));
     }
+
+    /// <summary>Whether there is a search whose results a panel could show.</summary>
+    public bool HasSearch => _started;
 
     /// <summary>Stops a running search: one nobody can see the results of only spends the disk.</summary>
     public void Stop()

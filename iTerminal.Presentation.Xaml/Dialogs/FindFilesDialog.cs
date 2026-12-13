@@ -15,15 +15,40 @@ public sealed partial class FindFilesDialog : FormXamlDialog
 {
     private readonly Action<FileSearchHit> _goTo;
 
-    public FindFilesDialog(IThemeService themeService, IServiceProvider services, string folder, Action<FileSearchHit> goTo)
+    public FindFilesDialog(IThemeService themeService, IServiceProvider services, string folder, Action<FileSearchHit> goTo, Action? toPanel = null)
         : base("Find files", themeService)
     {
+        _toPanel = toPanel;
         ViewModel = new FindFilesModel(services.GetRequiredService<IFileSearchService>(), folder);
         _goTo = goTo;
         InitializeComponent(services, ViewModel);
     }
 
     public FindFilesModel ViewModel { get; }
+
+    private readonly Action? _toPanel;
+    private bool _handedOver;
+
+    public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            if (keyEvent.ConsoleKey == ConsoleKey.P && ViewModel.HasSearch && _toPanel is not null)
+            {
+                // The panel shows the search as it runs, so closing must not stop it.
+                _handedOver = true;
+                Close();
+                _toPanel();
+                return true;
+            }
+            if (keyEvent.ConsoleKey == ConsoleKey.X)
+            {
+                ViewModel.Stop();
+                return true;
+            }
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
 
     protected override Size? PreferredSize => Parent is null
         ? null
@@ -53,7 +78,10 @@ public sealed partial class FindFilesDialog : FormXamlDialog
 
     public override void Close()
     {
-        ViewModel.Stop();
+        if (!_handedOver)
+        {
+            ViewModel.Stop();
+        }
         base.Close();
     }
 }
