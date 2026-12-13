@@ -3012,6 +3012,59 @@ public class MainScreenTest
         Assert.AreEqual(0, store.Visible(true).Count);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Environment_AddsChangesAndRemovesAUserVariable_AndSStepsTheScope()
+    {
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>();
+        var user = iTerminal.Application.Services.SystemSettings.EnvironmentScope.User;
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+H");
+        await _app.WaitForTextAsync("Scope: User");
+        await _app.WaitForTextAsync("EDITOR = vim");
+
+        // A name that is not a name is refused, and the form stays open.
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("New variable");
+        await _app.TypeAsync("BAD NAME");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("1");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(() => !_app.Screen.Contains("Setting "), "the bad name is refused");
+        Assert.IsTrue(_app.Screen.Contains("New variable"), "the form stays open");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextAsync("N adds a variable");
+
+        // A new one is set in the user's environment.
+        await _app.PressAsync("n");
+        await _app.TypeAsync("MY_VAR");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("42");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("MY_VAR = 42");
+        Assert.IsTrue((await settings.GetEnvironmentAsync(user)).Any(v => v is { Name: "MY_VAR", Value: "42" }));
+
+        // E changes its value; the name stays.
+        await _app.PressAsync("e");
+        await _app.WaitForTextAsync("Change MY_VAR");
+        await _app.PressSequenceAsync("Backspace", "Backspace");
+        await _app.TypeAsync("43");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("MY_VAR = 43");
+
+        // D asks, y removes it.
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Remove MY_VAR from the user environment? (y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextGoneAsync("MY_VAR = 43");
+        Assert.IsFalse((await settings.GetEnvironmentAsync(user)).Any(v => v.Name == "MY_VAR"));
+
+        // S goes on to the machine's environment.
+        await _app.PressAsync("s");
+        await _app.WaitForTextAsync("Scope: Machine");
+        await _app.WaitForTextAsync("SANDBOX_MACHINE = yes");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

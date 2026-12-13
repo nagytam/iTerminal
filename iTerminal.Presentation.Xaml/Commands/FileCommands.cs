@@ -1258,3 +1258,18 @@ public sealed class ToDoCommand(MainScreen screen) : FileCommand(screen)
             Screen.Services.GetRequiredService<iTerminal.Application.Services.ToDo.ToDoStore>(),
             Screen.Services.GetRequiredService<IDateTimeProviderService>())));
 }
+
+/// <summary>Ctrl+Shift+H: the environment variables of this session, the user and the machine.</summary>
+public sealed class EnvironmentCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Environment variables";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.H, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.EnvironmentDialog(Theme, Screen.Services, new EnvironmentModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISessionEnvironment>())));
+}

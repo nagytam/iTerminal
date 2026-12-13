@@ -63,6 +63,7 @@
       <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
       <p:MenuItem Title="Virtual machines" Command="{Command VirtualMachines}" />
       <p:MenuItem Title="Network" Command="{Command Network}" />
+      <p:MenuItem Title="Environment" Command="{Command Environment}" />
       <p:MenuItem Title="System information" Command="{Command SystemInfo}" />
       <p:MenuItem Title="Processes" Command="{Command Processes}" />
       <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
