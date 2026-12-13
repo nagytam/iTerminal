@@ -522,7 +522,7 @@ public sealed partial class MainScreen : XamlScreen
     }
 
     /// <summary>F3 on a local file: the viewer for its kind.</summary>
-    public Task ShowViewerAsync(string path)
+    public Task ShowViewerAsync(string path, bool isCopy = false)
     {
         var name = Path.GetFileName(path);
         if (iTerminal.Application.Media.Video.ImageFileTypes.IsImageFile(path))
@@ -552,7 +552,12 @@ public sealed partial class MainScreen : XamlScreen
         }
         return format is null
             ? ShowDialogAsync(new Dialogs.ViewerDialog(ThemeService, Services, path))
-            : ShowDialogAsync(new Dialogs.FormatViewerDialog(ThemeService, Services, new Models.FormatViewerModel(format), name));
+            : ShowDialogAsync(new Dialogs.FormatViewerDialog(ThemeService, Services, new Models.FormatViewerModel(format), name)
+            {
+                // A drive's file is shown from a temporary copy: an export beside it would be lost.
+                Path = path,
+                CanExport = !isCopy,
+            });
     }
 
     private string? _pendingView;
@@ -623,7 +628,7 @@ public sealed partial class MainScreen : XamlScreen
         if (Interlocked.Exchange(ref _pendingView, null) is { } view)
         {
             ViewModel.Status = string.Empty;
-            _ = ShowViewerAsync(view);
+            _ = ShowViewerAsync(view, isCopy: true);
         }
         ViewModel.PromptFor(ActiveSide);
         RememberFolders();

@@ -27,6 +27,7 @@
     <ProjectReference Include="..\iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Widgets.Xaml\iTerminal.Presentation.Widgets.Xaml.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Xaml\iTerminal.Application.DevelopmentStudio.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.WorkloadTestBase\iTerminal.Application.DevelopmentStudio.WorkloadTestBase.csproj" />
     <!-- The original suite's sandbox services, shared so the XAML suite keeps out exactly what the original keeps out. -->
     <ProjectReference Include="..\iTerminal.Test\iTerminal.Test.csproj" />
   </ItemGroup>

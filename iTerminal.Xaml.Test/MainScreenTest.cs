@@ -79,6 +79,10 @@ public class MainScreenTest
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.ICopilotRuntime, FakeCopilot>();
         services.RemoveAll<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService>();
         services.AddSingleton<iTerminal.Application.DevelopmentStudio.Copilot.Worktrees.IGitWorktreeService, FakeWorktrees>();
+        // No test starts a real language server.
+        services.RemoveAll<iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp.ILanguageServerLauncher>();
+        services.AddSingleton<iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp.ILanguageServerLauncher>(
+            _ => new iTerminal.Application.DevelopmentStudio.Workloads.Testing.FakeLanguageServer { Program = null });
         services.RemoveAll<iTerminal.Application.AI.IAiChatService>();
         services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
@@ -4139,6 +4143,60 @@ public class MainScreenTest
         await _app.PressAsync("F3");
         await _app.WaitForTextGoneAsync("needle25");
         await _app.WaitForTextAsync("needle35");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FormatViewer_ExportsATable_ToANewFileOnly_AndFoldsATree()
+    {
+        await ViewNewFileAsync("people.csv", path => File.WriteAllText(path, "name,city\nAda,London\n"));
+        await _app.WaitForTextAsync("Ada");
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("people-export.csv");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Written to people-export.csv.");
+        var written = System.IO.Path.Combine(_root, "media", "people-export.csv");
+        StringAssert.Contains(File.ReadAllText(written), "Ada,London");
+        // The same name again: the file is left as it is.
+        File.WriteAllText(written, "kept");
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Export as");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(screen => screen.Contains("exists"), "the existing file is reported");
+        Assert.AreEqual("kept", File.ReadAllText(written));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FormatViewer_FoldsDeeperLevels()
+    {
+        await ViewNewFileAsync("tree.json", path => File.WriteAllText(path, "{\"outer\":{\"inner\":42}}"));
+        await _app.WaitForTextAsync("\"inner\": 42");
+        await _app.PressAsync("-");
+        await _app.WaitForTextGoneAsync("\"inner\": 42");
+        await _app.WaitForTextAsync("\"outer\"");
+        await _app.PressAsync("+");
+        await _app.WaitForTextAsync("\"inner\": 42");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_ResizesTheOutput_AndListsTheLanguageServersErrors()
+    {
+        var server = (iTerminal.Application.DevelopmentStudio.Workloads.Testing.FakeLanguageServer)
+            _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp.ILanguageServerLauncher>();
+        server.Program = "/fake/csharp-ls";
+        server.Diagnostics = (_, _) => [iTerminal.Application.DevelopmentStudio.Workloads.Testing.FakeLanguageServer.Diagnostic(0, 0, 1, "CS1002", "; expected")];
+        await OpenStudioAsync();
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        await _app.TypeAsync("+");
+        await _app.WaitUntilAsync(_ => settings.Get("DevelopmentStudio.Layout")?.Contains("Output") == true, "the size is kept");
+        // Over to the files, and down from the project file to the source.
+        await _app.PressSequenceAsync("Enter", "Down");
+        var diagnostics = _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer>();
+        await _app.WaitUntilAsync(_ => diagnostics.AllDiagnostics().Count > 0, "the server has read a file");
+        await _app.TypeAsync("e");
+        await _app.WaitForTextAsync("CS1002");
     }
 
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>

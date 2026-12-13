@@ -5,7 +5,7 @@
             DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel"
             Orientation="Vertical" Gap="0">
   <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Folder" Text="{Binding Folder}" />
-  <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="1">
+  <StackPanel x:Name="ListsRow" Size="Fill 1" Orientation="Horizontal" Gap="1">
     <ix:ItemsListBox x:Name="ProjectList" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.ProjectRow" Size="Fill 1"
                      ItemsSource="{Binding Projects}" CurrentItem="{Binding Project}" />
     <ix:ItemsListBox x:Name="FileList" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.FileRow" Size="Fill 2"

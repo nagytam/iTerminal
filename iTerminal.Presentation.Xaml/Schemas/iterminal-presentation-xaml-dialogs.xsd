@@ -13477,6 +13477,11 @@
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
+      <xs:attribute name="Line" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Int32</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Size" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>The size rule in the parent StackPanel: Fixed 3, Fill 1 or Percent 50.</xs:documentation>
@@ -18823,6 +18828,21 @@
           <xs:documentation>Task</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="CanExport" use="optional">
+        <xs:annotation>
+          <xs:documentation>Boolean</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="True" />
+                <xs:enumeration value="False" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:union>
+        </xs:simpleType>
+      </xs:attribute>
       <xs:attribute name="CanFocus" use="optional">
         <xs:annotation>
           <xs:documentation>Boolean</xs:documentation>
@@ -19172,6 +19192,7 @@
           <xs:documentation>IControl</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Path" use="optional" type="xs:string" />
       <xs:attribute name="PointerShape" use="optional">
         <xs:annotation>
           <xs:documentation>PointerShape</xs:documentation>

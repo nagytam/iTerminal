@@ -1,6 +1,8 @@
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Application.Formats.Csv;
+using Microsoft.Extensions.DependencyInjection;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
@@ -23,6 +25,11 @@ public sealed partial class FormatViewerDialog : XamlDialog
 
     public FormatViewerModel ViewModel { get; }
 
+    /// <summary>The file shown; an export is written beside it.</summary>
+    public required string Path { get; init; }
+
+    public bool CanExport { get; init; } = true;
+
     protected override iConsole.Controls.IControl? InitialFocus => Content;
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
@@ -40,11 +47,23 @@ public sealed partial class FormatViewerDialog : XamlDialog
             var page = Math.Max(1, (int)Content.ViewSize.Height - 1);
             switch (keyEvent.ConsoleKey)
             {
+                case ConsoleKey.F2 when CanExport:
+                    var suggested = $"{System.IO.Path.GetFileNameWithoutExtension(Path)}-export{(System.IO.Path.GetExtension(Path).Equals(".csv", StringComparison.OrdinalIgnoreCase) ? ".csv" : ".txt")}";
+                    await ShowDialogAsync(new PromptDialog(_theme, _services, "Export as (in the file's folder)", new PromptModel("Name", suggested),
+                        name => ViewModel.Export(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, System.IO.Path.GetFileName(name.Trim())),
+                            _services.GetRequiredService<ITableExporter>())));
+                    return true;
                 case ConsoleKey.F7:
                     await ShowDialogAsync(new PromptDialog(_theme, _services, "Find", new PromptModel("Text"), ViewModel.Find));
                     return true;
                 case ConsoleKey.F3:
                     ViewModel.FindNext();
+                    return true;
+                case ConsoleKey.Subtract or ConsoleKey.OemMinus:
+                    ViewModel.Fold(-1);
+                    return true;
+                case ConsoleKey.Add or ConsoleKey.OemPlus:
+                    ViewModel.Fold(1);
                     return true;
                 case ConsoleKey.LeftArrow when keyEvent.Shift:
                     ViewModel.Sideways(-10);

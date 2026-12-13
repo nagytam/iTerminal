@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using iTerminal.Application.DevelopmentStudio.Workloads;
+using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services.Analysis;
@@ -28,7 +29,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
 {
     public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
 
-    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  PgUp/Dn";
+    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- size";
 
     public const string AnalysisKeys = "a analyze e errors v coverage p profile f specs x docs w trees i AI";
 
@@ -47,6 +48,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private readonly ConcurrentQueue<string> _incoming = new();
     private readonly List<string> _output = [];
     private readonly ISettingsService _settings;
+    private readonly CSharpLanguageServer _language;
     private IReadOnlyList<ProjectRow> _projects = [];
     private IReadOnlyList<FileRow> _files = [];
     private IReadOnlyList<string> _shown = [];
@@ -64,8 +66,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private Task<string>? _action;
     private CancellationTokenSource? _cancellation;
 
-    public StudioModel(IDevelopmentWorkspaceScanner scanner, IDevelopmentProcessRunner runner, DevelopmentWorkloads workloads, ISettingsService settings, string folder)
+    public StudioModel(IDevelopmentWorkspaceScanner scanner, IDevelopmentProcessRunner runner, DevelopmentWorkloads workloads, ISettingsService settings,
+        CSharpLanguageServer language, string folder)
     {
+        _language = language;
         _settings = settings;
         _scanner = scanner;
         _runner = runner;
@@ -79,6 +83,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         services.GetRequiredService<IDevelopmentProcessRunner>(),
         services.GetRequiredService<DevelopmentWorkloads>(),
         services.GetRequiredService<ISettingsService>(),
+        services.GetRequiredService<CSharpLanguageServer>(),
         services.GetRequiredService<IStartFolder>().Path);
 
     /// <summary>A folder, or a solution file in one.</summary>
@@ -128,18 +133,73 @@ public sealed class StudioModel : ObservableModel, IDisposable
         }
     }
 
-    public FileRow? File { get => _file; set => Set(ref _file, value); }
+    public FileRow? File
+    {
+        get => _file;
+        set
+        {
+            if (Set(ref _file, value) && value is not null)
+            {
+                Check(value.Path, saved: false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tells the C# language server about a file, so its errors are known before a build. The server is started by the first one; without
+    /// one installed nothing happens.
+    /// </summary>
+    public void Check(string path, bool saved)
+    {
+        if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        var folder = ScanFolder;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var text = await System.IO.File.ReadAllTextAsync(path);
+                if (saved)
+                {
+                    _language.SaveFile(folder, path, text);
+                }
+                else
+                {
+                    _language.OpenFile(folder, path, text);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // The file went away: there is nothing to check.
+            }
+        });
+    }
 
     public bool IsBusy => _action is not null;
 
     /// <summary>The errors and warnings of the commands run since the last one started.</summary>
-    public IReadOnlyList<ErrorRow> Errors => [.. _errors.DistinctBy(row => (row.Path, row.Diagnostic.Line, row.Diagnostic.Message))];
+    public IReadOnlyList<ErrorRow> Errors => [.. _errors.Concat(_language.AllDiagnostics().Select(live => new ErrorRow(
+        new BuildDiagnostic(live.IsError, live.Path, live.Line, live.Column, $"{live.Code} {live.Message}", live.Message), live.Path))).DistinctBy(row => (row.Path, row.Diagnostic.Line, row.Diagnostic.Message))];
 
     /// <summary>The folder being shown, even when the box holds a solution file.</summary>
     public string ScanFolder => System.IO.File.Exists(Folder.Trim()) ? Path.GetDirectoryName(Path.GetFullPath(Folder.Trim()))! : Folder.Trim();
 
     public BuildConfiguration Configuration =>
         Enum.TryParse(_settings.Get(StudioSettings.BuildConfigurationKey), out BuildConfiguration stored) ? stored : BuildConfiguration.Debug;
+
+    /// <summary>"+" and "-": makes the output pane taller or shorter, kept in the studio's layout setting.</summary>
+    public void ResizeOutput(int delta)
+    {
+        var layout = StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey));
+        if (layout.Resize(StudioPanelKind.Output, delta))
+        {
+            _settings.Set(StudioSettings.LayoutKey, layout.Serialize());
+        }
+    }
+
+    public int OutputPercent => StudioPanelLayout.Parse(_settings.Get(StudioSettings.LayoutKey)).PercentOf(StudioPanelKind.Output);
 
     public void Open(string solution)
     {
@@ -279,6 +339,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
             Files = listed.IsCompletedSuccessfully ? listed.Result : [];
             _file = Files.FirstOrDefault();
             OnPropertyChanged(nameof(File));
+            if (_file is { } first)
+            {
+                Check(first.Path, saved: false);
+            }
         }
         var more = false;
         while (_incoming.TryDequeue(out var line))

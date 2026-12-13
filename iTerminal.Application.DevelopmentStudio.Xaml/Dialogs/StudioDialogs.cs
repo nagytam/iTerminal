@@ -38,8 +38,18 @@ public sealed partial class StudioDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
+    private int _outputPercent;
+
     public override void OnIdle()
     {
+        // The pane sizes follow the layout setting, which the settings page can also restore.
+        if (ViewModel.OutputPercent != _outputPercent && OutputView.Parent is iConsole.Controls.StackPanel panel)
+        {
+            _outputPercent = ViewModel.OutputPercent;
+            panel.SetRule(ListsRow, iConsole.Layouts.SizeRule.Fill(100 - _outputPercent));
+            panel.SetRule(OutputView, iConsole.Layouts.SizeRule.Fill(_outputPercent));
+            panel.OnInitializeLayout();
+        }
         ViewModel.Tick((int)OutputView.ViewSize.Height);
         base.OnIdle();
     }
@@ -98,9 +108,16 @@ public sealed partial class StudioDialog : XamlDialog
         {
             case ConsoleKey.Enter when ViewModel.File is { } file && FileList.IsFocused:
                 await ShowDialogAsync(new EditorDialog(_theme, _services, file.Path));
+                ViewModel.Check(file.Path, saved: true);
                 return true;
             case ConsoleKey.Enter:
                 FileList.SetFocus();
+                return true;
+            case ConsoleKey.Add or ConsoleKey.OemPlus:
+                ViewModel.ResizeOutput(10);
+                return true;
+            case ConsoleKey.Subtract or ConsoleKey.OemMinus:
+                ViewModel.ResizeOutput(-10);
                 return true;
             case ConsoleKey.PageUp:
                 ViewModel.Scroll(5);

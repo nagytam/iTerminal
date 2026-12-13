@@ -20,14 +20,18 @@ using Microsoft.Extensions.DependencyInjection;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>A part of a viewed file (a table, a page, the source), read only when it is shown.</summary>
-public sealed record FormatSection(string Name, Func<Task<IReadOnlyList<string>>> Load);
+public sealed record FormatSection(string Name, Func<Task<IReadOnlyList<string>>> Load)
+{
+    /// <summary>The section as a table, when it is one that can be written as CSV, JSON or XML.</summary>
+    public Func<(IReadOnlyList<string> Headers, IReadOnlyList<string[]> Rows)>? Data { get; init; }
+}
 
 /// <summary>The parts of a file of a known format, read with the shared format readers.</summary>
 public static class FormatDocument
 {
-    private const int MaxRows = 1000;
-    private const int MaxColumns = 40;
-    private const int MaxCells = 20_000;
+    private const int MaxRows = 10_000;
+    private const int MaxColumns = 100;
+    private const int MaxCells = 100_000;
     private const long MaxTextBytes = 16 * 1024 * 1024;
 
     /// <summary>The sections of the file, or null when no format viewer is meant for it.</summary>
@@ -35,11 +39,11 @@ public static class FormatDocument
     {
         if (CsvFileTypes.IsCsvFile(path))
         {
-            return () => One("Table", () =>
-            {
-                var document = services.GetRequiredService<ICsvDocumentParser>().Parse(Text(path));
-                return Table(document.Headers, document.Rows);
-            });
+            var parsed = new Lazy<CsvDocument>(() => services.GetRequiredService<ICsvDocumentParser>().Parse(Text(path)));
+            return () => Task.FromResult<IReadOnlyList<FormatSection>>(
+            [
+                Section("Table", () => Table(parsed.Value.Headers, parsed.Value.Rows)) with { Data = () => (parsed.Value.Headers, parsed.Value.Rows) },
+            ]);
         }
         if (HarFileTypes.IsHarFile(path))
         {
