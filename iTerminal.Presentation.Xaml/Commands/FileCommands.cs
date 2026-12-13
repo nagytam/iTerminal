@@ -1357,3 +1357,29 @@ public sealed class SoftwareUpdatesCommand(MainScreen screen) : FileCommand(scre
         Screen.ShowDialogAsync(new Dialogs.SoftwareUpdatesDialog(Theme, Screen.Services, new SoftwareUpdatesModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>())));
 }
+
+/// <summary>Apps > Network tools: ping, traceroute, lookups, whois, port check, headers and subnet scan.</summary>
+public sealed class NetworkToolsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Network tools";
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.NetworkToolsDialog(Theme, Screen.Services, new NetworkToolsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTools.INetworkToolService>())));
+}
+
+/// <summary>Ctrl+Shift+B: the performance benchmark.</summary>
+public sealed class BenchmarkCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Benchmark";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.B, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.BenchmarkDialog(Theme, Screen.Services, new BenchmarkModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>())));
+}

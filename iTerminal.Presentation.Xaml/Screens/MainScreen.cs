@@ -50,6 +50,8 @@ public sealed partial class MainScreen : XamlScreen
         Passwords = new PasswordsCommand(this);
         Workspaces = new WorkspacesCommand(this);
         Plugins = new PluginsCommand(this);
+        NetworkTools = new NetworkToolsCommand(this);
+        Benchmark = new BenchmarkCommand(this);
         SoftwareUpdates = new SoftwareUpdatesCommand(this);
         Copy = new CopyCommand(this);
         Move = new MoveCommand(this);
@@ -139,6 +141,10 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Workspaces { get; }
 
     public ICommand Plugins { get; }
+
+    public ICommand NetworkTools { get; }
+
+    public ICommand Benchmark { get; }
 
     public ICommand SoftwareUpdates { get; }
 
@@ -321,6 +327,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Passwords);
         AddCommand(Workspaces);
         AddCommand(Plugins);
+        AddCommand(NetworkTools);
+        AddCommand(Benchmark);
         AddCommand(SoftwareUpdates);
         AddCommand(Copy);
         AddCommand(Move);

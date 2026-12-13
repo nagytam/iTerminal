@@ -89,6 +89,10 @@ public class MainScreenTest
                 // No test asks or changes the real package manager.
                 services.RemoveAll<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>();
                 services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(_systemUpdates);
+                // The real probes measure this machine and download from the internet.
+                services.RemoveAll<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>();
+                services.AddSingleton<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>(
+                    new iTerminal.Application.Services.Benchmark.PerformanceBenchmarkService([new FakeProbe()]));
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
@@ -3307,6 +3311,35 @@ public class MainScreenTest
         }
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task NetworkTools_NeedsATarget_ThenShowsTheToolsOutput()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ClickAsync("Apps");
+        await _app.ClickAsync("Network tools");
+        await _app.WaitForTextAsync("Send echo requests to a host");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Type a host name or an address first.");
+        await _app.TypeAsync("example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Pinging example.test with 4 echo requests:");
+        await _app.WaitForTextAsync("Finished.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Benchmark_ScoresTheProbes_OnEnter()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+B");
+        await _app.WaitForTextAsync("Press Enter to run the benchmark.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Finished.");
+        await _app.WaitForTextAsync("Overall score  2,000");
+        await _app.WaitForTextAsync("Fake probe");
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
@@ -3427,4 +3460,17 @@ internal sealed class FakeSystemUpdates : iTerminal.Application.Services.Softwar
         Installs++;
         return Task.FromResult(new iTerminal.Application.Services.SoftwareUpdates.SoftwareUpdateResult(true, "Installed."));
     }
+}
+
+/// <summary>A probe twice as fast as the reference.</summary>
+internal sealed class FakeProbe : iTerminal.Application.Services.Benchmark.IBenchmarkProbe
+{
+    public string Id => "fake";
+
+    public string Name => "Fake probe";
+
+    public iTerminal.Application.Services.Benchmark.BenchmarkCategory Category => iTerminal.Application.Services.Benchmark.BenchmarkCategory.Cpu;
+
+    public Task<iTerminal.Application.Services.Benchmark.BenchmarkMeasurement> MeasureAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new iTerminal.Application.Services.Benchmark.BenchmarkMeasurement(200, "ops/s", 100, true));
 }

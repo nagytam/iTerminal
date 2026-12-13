@@ -82,6 +82,8 @@
       <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
       <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
       <p:MenuItem Title="Plugin manager" Command="{Command Plugins}" />
+      <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
+      <p:MenuItem Title="Benchmark" Command="{Command Benchmark}" />
     </p:MenuItem>
     <p:MenuItem Title="Go">
       <p:MenuItem Title="Open" Command="{Command Open}" />
