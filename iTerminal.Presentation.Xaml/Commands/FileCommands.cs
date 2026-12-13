@@ -1658,3 +1658,15 @@ public sealed class DocumentsCommand(MainScreen screen) : FileCommand(screen)
         }));
     }
 }
+
+/// <summary>Ctrl+G: the git client over the repository of the active folder.</summary>
+public sealed class GitCommand(MainScreen screen) : FileCommand(screen)
+{
+    public override string Title => "Git";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.G, false, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.GitDialog(Theme, Screen.Services, new GitModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Git.IGitService>(), Screen.ViewModel.FolderOf(Screen.ActiveSide))));
+}

@@ -3854,6 +3854,65 @@ public class MainScreenTest
         await _app.WaitForTextAsync("/ 00:02");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Git_StagesCommitsAndBranches_AndDiscardsOnlyAfterAYes()
+    {
+        var folder = System.IO.Path.Combine(_root, "repository");
+        Directory.CreateDirectory(folder);
+        string Git(params string[] arguments)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
+            using var process = System.Diagnostics.Process.Start(start)!;
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            Assert.AreEqual(0, process.ExitCode, process.StandardError.ReadToEnd());
+            return output;
+        }
+        Git("init", "-b", "main");
+        Git("config", "user.name", "t");
+        Git("config", "user.email", "t@example.test");
+        Git("config", "commit.gpgsign", "false");
+        File.WriteAllText(System.IO.Path.Combine(folder, "new.txt"), "hello\n");
+
+        await _app.WaitForTextAsync("notes.txt");
+        var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        screen.ViewModel.OpenUrl(screen.ActiveSide, new iConsole.Data.Url(folder + System.IO.Path.DirectorySeparatorChar));
+        await _app.WaitForTextAsync("new.txt");
+
+        await _app.PressAsync("Ctrl+G");
+        await _app.WaitForTextAsync("unstaged  ? new.txt");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Staged new.txt.");
+        await _app.TypeAsync("c");
+        await _app.TypeAsync("first commit");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Committed.");
+        StringAssert.Contains(Git("log", "--oneline"), "first commit");
+
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("side");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Created and checked out side.");
+
+        File.AppendAllText(System.IO.Path.Combine(folder, "new.txt"), "more\n");
+        await _app.TypeAsync("r");
+        await _app.WaitForTextAsync("unstaged  M new.txt");
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("Discard the changes of new.txt? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("Cancelled.");
+        StringAssert.Contains(File.ReadAllText(System.IO.Path.Combine(folder, "new.txt")), "more");
+        await _app.TypeAsync("d");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Discarded new.txt.");
+        Assert.IsFalse(File.ReadAllText(System.IO.Path.Combine(folder, "new.txt")).Contains("more", StringComparison.Ordinal));
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {
