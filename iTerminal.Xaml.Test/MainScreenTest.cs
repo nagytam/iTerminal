@@ -4650,6 +4650,21 @@ public class MainScreenTest
         await _app.WaitForTextAsync("No RFC 3161 time stamp");
     }
 
+    [TestMethod]
+    public async Task Panels_Shell_RunsInTheFolderAndTheScreenComesBack()
+    {
+        var shell = _app.GetRequiredService<iTerminal.Test.SandboxServices.Shell>();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+O");
+        await _app.WaitForTextAsync(iTerminal.Test.SandboxServices.Shell.Prompt);
+        Assert.AreEqual(_root, shell.LastLaunch!.WorkingDirectory);
+
+        File.WriteAllText(System.IO.Path.Combine(_root, "made.txt"), "by the shell");
+        shell.Exit();
+        await _app.WaitForTextAsync("made.txt");
+        await _app.WaitForTextAsync("The shell has ended.");
+    }
+
     /// <summary>The cursor of the left panel on notes.txt: below the parent row and the docs folder.</summary>
     private async Task PressOnNotesAsync()
     {

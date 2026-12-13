@@ -67,6 +67,7 @@
       <p:MenuItem Title="Quick view" Command="{Command QuickView}" />
       <p:MenuItem Title="Info listing" Command="{Command InfoListing}" />
       <p:MenuItem Title="Long listing" Command="{Command LongListing}" />
+      <p:MenuItem Title="Shell" Command="{Command Shell}" />
     </p:MenuItem>
     <p:MenuItem Title="System">
       <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />

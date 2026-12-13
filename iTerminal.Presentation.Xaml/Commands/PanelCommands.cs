@@ -4,6 +4,7 @@ using iTerminal.Application.Panels;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Clipboard;
 using iTerminal.Application.Services.Properties;
+using iTerminal.Application.Services.Shell;
 using iTerminal.Presentation.Xaml.Screens;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -187,6 +188,35 @@ public sealed class PasteFilesCommand(MainScreen screen) : PanelCommand(screen)
                 Screen.ViewModel.Status = "There are no files on the clipboard.";
             }
         }, Title);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Ctrl+O: the whole terminal to an interactive shell where the active panel is: the user's shell in its folder, or in a container or
+/// on a host the drive's own. <c>exit</c> comes back, and the panels are listed again.
+/// </summary>
+public sealed class ShellCommand(MainScreen screen) : PanelCommand(screen)
+{
+    public override string Title => "Shell";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.O, false, false, true);
+
+    public override bool CanExecute() => base.CanExecute() && Screen.Services.GetService<IInteractiveShellService>() is { IsRunning: false };
+
+    protected override Task OpenAsync()
+    {
+        var shell = Screen.Services.GetRequiredService<IInteractiveShellService>();
+        var configured = Screen.Services.GetService<ISettingsService>()?.Get(ShellLaunch.ShellSettingKey);
+        var side = Screen.ActiveSide;
+        var launch = (Screen.ViewModel.DriveOf(side) as IShellLaunchSource)?.GetShellLaunch(configured)
+            ?? ShellLaunch.Local(Screen.ViewModel.LocalFolderOf(side), configured);
+        // The session lasts as long as the user likes, so the key only starts it.
+        _ = Task.Run(async () =>
+        {
+            await shell.RunAsync(launch);
+            Screen.ViewModel.Relist("The shell has ended.");
+        });
         return Task.CompletedTask;
     }
 }

@@ -89,6 +89,7 @@ public sealed partial class MainScreen : XamlScreen
         Delete = new DeleteCommand(this);
         Rename = new RenameCommand(this);
         Sort = new SortCommand(this);
+        Shell = new ShellCommand(this);
         QuickView = new SideViewCommand(this, Models.SideViewMode.QuickView);
         InfoListing = new SideViewCommand(this, Models.SideViewMode.Info);
         LongListing = new LongListingCommand(this);
@@ -266,6 +267,8 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>Shift+F11: the active panel's order.</summary>
     public ICommand Sort { get; }
+
+    public ICommand Shell { get; }
 
     public ICommand QuickView { get; }
 
@@ -587,7 +590,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(MarkPattern);
         AddCommand(UnmarkPattern);
         AddCommand(Quit);
-        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, OpenEvidence, AddEvidence, .. _music])
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, OpenEvidence, AddEvidence, Shell, .. _music])
         {
             AddCommand(command);
         }
@@ -859,7 +862,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, .. _music])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
