@@ -3157,6 +3157,58 @@ public class MainScreenTest
         Assert.IsFalse((await recipes.GetAllAsync()).Any(recipe => recipe.Title == "Toast"));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Passwords_AreHiddenUntilV_CanBeAddedAndChanged_AndDeletedAfterY()
+    {
+        var passwords = _app.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
+        foreach (var old in passwords.List())
+        {
+            passwords.Delete(old.Id);
+        }
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+X");
+        await _app.WaitForTextAsync("0 saved passwords.");
+
+        // A password without a title is refused.
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("New password");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Give the password a title");
+        await _app.TypeAsync("Router");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("admin");
+        await _app.PressSequenceAsync("Tab", "Tab");
+        await _app.TypeAsync("hunter2");
+        await _app.WaitForTextAsync("Strength: ");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Saved \"Router\".");
+        var saved = passwords.List().Single();
+        Assert.AreEqual("hunter2", saved.Password);
+        Assert.AreEqual("admin", saved.Username);
+        Assert.IsFalse(_app.Screen.Contains("hunter2"), "the password is not shown");
+
+        // V shows it, and V hides it again.
+        await _app.PressAsync("v");
+        await _app.WaitForTextAsync("hunter2");
+        await _app.PressAsync("v");
+        await _app.WaitForTextGoneAsync("hunter2");
+
+        // E changes the title; the password stays.
+        await _app.PressAsync("e");
+        await _app.WaitForTextAsync("Change Router");
+        await _app.TypeAsync("2");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Saved \"Router2\".");
+        Assert.AreEqual("hunter2", passwords.List().Single().Password);
+
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete the password \"Router2\"?");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("Deleted \"Router2\".");
+        Assert.AreEqual(0, passwords.List().Count);
+    }
+
     /// <summary>A sampler with a snapshot the test publishes, counting the watches held on it.</summary>
     private sealed class FakeSampler : iTerminal.Application.Services.SystemInfo.ISystemSampler
     {

@@ -37,6 +37,7 @@
       <p:MenuItem Title="Signatures" Command="{Command Signatures}" />
       <p:MenuItem Title="Encrypt / decrypt" Command="{Command Encrypt}" />
       <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
+      <p:MenuItem Title="Passwords" Command="{Command Passwords}" />
       <p:MenuItem Title="Strip metadata" Command="{Command StripMetadata}" />
       <p:MenuItem Title="Permissions" Command="{Command Permissions}" />
       <p:MenuItem Title="Streams" Command="{Command Streams}" />

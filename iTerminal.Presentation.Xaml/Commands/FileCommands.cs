@@ -1299,3 +1299,17 @@ public sealed class RecipesCommand(MainScreen screen) : FileCommand(screen)
         Screen.ShowDialogAsync(new Dialogs.RecipesDialog(Theme, Screen.Services, new RecipesModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>())));
 }
+
+/// <summary>Ctrl+Shift+X: the saved passwords.</summary>
+public sealed class PasswordsCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "Passwords";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.X, true, false, true);
+
+    protected override Task OpenAsync() =>
+        Screen.ShowDialogAsync(new Dialogs.PasswordsDialog(Theme, Screen.Services, new PasswordsModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>())));
+}
