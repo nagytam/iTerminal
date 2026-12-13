@@ -37,8 +37,27 @@ public sealed partial class FolderSelectorDialog : XamlDialog
         base.OnIdle();
     }
 
+    private void FocusPage()
+    {
+        if (ViewModel.IsBoxPage)
+        {
+            PathBox.SetFocus();
+            PathBox.SelectAll();
+        }
+        else
+        {
+            PlaceList.SetFocus();
+        }
+    }
+
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.Control != keyEvent.Alt && keyEvent.ConsoleKey is >= ConsoleKey.D0 and <= ConsoleKey.D8)
+        {
+            ViewModel.GoToPage(keyEvent.ConsoleKey - ConsoleKey.D0);
+            FocusPage();
+            return true;
+        }
         if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Alt)
         {
             if (ViewModel.IsAsking)
@@ -52,21 +71,17 @@ public sealed partial class FolderSelectorDialog : XamlDialog
             {
                 case ConsoleKey.LeftArrow or ConsoleKey.RightArrow when pages:
                     ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -1 : 1);
-                    if (ViewModel.IsBoxPage)
-                    {
-                        PathBox.SetFocus();
-                        PathBox.SelectAll();
-                    }
-                    else
-                    {
-                        PlaceList.SetFocus();
-                    }
+                    FocusPage();
+                    return true;
+                case ConsoleKey.Tab when PathBox.IsFocused && !keyEvent.Shift && !keyEvent.Control && ViewModel.Complete():
                     return true;
                 case ConsoleKey.Enter when ViewModel.WantsNetworkBrowser:
                     Close();
                     _browse();
                     return true;
                 case ConsoleKey.Enter:
+                case ConsoleKey.G when keyEvent.Control && ViewModel.IsBoxPage:
+                case ConsoleKey.C when keyEvent.Control && ViewModel.IsSshPage:
                     if (ViewModel.Validate() is { } url)
                     {
                         Close();
@@ -74,6 +89,8 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                     }
                     return true;
                 case ConsoleKey.Insert when !PathBox.IsFocused:
+                case ConsoleKey.N when !PathBox.IsFocused && !keyEvent.Control && ViewModel.IsServersPage:
+                case ConsoleKey.A when !PathBox.IsFocused && keyEvent.Control:
                     if (ViewModel.IsServersPage)
                     {
                         var form = new ConnectionFormModel(_services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>(), null);
@@ -85,6 +102,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                     }
                     return true;
                 case ConsoleKey.Delete when !PathBox.IsFocused:
+                case ConsoleKey.D when !PathBox.IsFocused && keyEvent.Control:
                     ViewModel.AskRemove();
                     return true;
                 case ConsoleKey.Spacebar when !PathBox.IsFocused:

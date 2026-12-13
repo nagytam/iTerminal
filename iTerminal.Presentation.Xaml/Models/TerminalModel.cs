@@ -27,6 +27,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
                 OnPropertyChanged(nameof(Output));
                 OnPropertyChanged(nameof(Errors));
                 OnPropertyChanged(nameof(Details));
+                OnPropertyChanged(nameof(Environment));
             }
         }
     }
@@ -34,6 +35,8 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
     public IReadOnlyList<string> Output => Lines(_current?.Output, "No output.");
 
     public IReadOnlyList<string> Errors => Lines(_current?.Error, "No errors.");
+
+    public IReadOnlyList<string> Environment => Lines(_current?.Environment, "No environment variables were recorded.");
 
     public IReadOnlyList<string> Details => _current is not { } run
         ? ["No command has run yet: type one under the panels and press Enter."]
@@ -64,6 +67,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
         OnPropertyChanged(nameof(Output));
         OnPropertyChanged(nameof(Errors));
         OnPropertyChanged(nameof(Details));
+        OnPropertyChanged(nameof(Environment));
     }
 
     private static IReadOnlyList<string> Lines(string? text, string empty) =>

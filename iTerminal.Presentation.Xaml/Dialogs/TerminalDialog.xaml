@@ -17,6 +17,9 @@
       <ix:ItemsListBox x:Name="RunList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.CommandRun"
                        ItemsSource="{Binding Runs}" CurrentItem="{Binding Current}" />
     </ix:TabItem>
+    <ix:TabItem Header="Environment">
+      <ix:ItemsListBox x:Name="EnvironmentList" x:TypeArguments="x:String" ItemsSource="{Binding Environment}" />
+    </ix:TabItem>
   </ix:TabView>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TerminalModel.Footer}" />
 </StackPanel>

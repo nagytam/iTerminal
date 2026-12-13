@@ -20,7 +20,7 @@ public sealed record PlaceRow(string Text, string Location)
 /// </summary>
 public sealed class FolderSelectorModel : ObservableModel
 {
-    public const string Footer = "Enter go  ←/→ page  Ins add  Del remove  Esc cancel";
+    public const string Footer = "Enter go  ←/→ Ctrl+0-8 page  Ins add  Del remove  Tab complete  Esc cancel";
 
     private const string Browse = "browse:";
 
@@ -83,15 +83,43 @@ public sealed class FolderSelectorModel : ObservableModel
 
     public string BoxLabel => Pages[_page] == "SSH" ? "SSH user@host" : "Path";
 
-    public void Switch(int step)
+    public bool IsSshPage => Pages[_page] == "SSH";
+
+    public void Switch(int step) => GoToPage((_page + step + Pages.Length) % Pages.Length);
+
+    public void GoToPage(int page)
     {
-        _page = (_page + step + Pages.Length) % Pages.Length;
+        _page = Math.Clamp(page, 0, Pages.Length - 1);
+        _removing = null;
         _treeRoot = _current;
         Path = Pages[_page] == "SSH" ? string.Empty : _current;
         OnPropertyChanged(nameof(Heading));
         OnPropertyChanged(nameof(BoxLabel));
         Status = string.Empty;
         Fill();
+    }
+
+    /// <summary>Tab in the box: the rest of the first folder, or SSH host, visited before that starts with what is typed.</summary>
+    public bool Complete()
+    {
+        var typed = _path;
+        if (typed.Length == 0)
+        {
+            return false;
+        }
+        // The history holds URLs; a local folder is also offered as the path one would type.
+        var visited = _history.History.AsSnapshot().SelectMany(each => new[] { each, new Url(each).Path });
+        if (IsSshPage)
+        {
+            visited = visited.Where(each => each.StartsWith(Container.SSH, StringComparison.OrdinalIgnoreCase)).Select(each => each[Container.SSH.Length..]);
+        }
+        var found = visited.FirstOrDefault(each => each.Length > typed.Length && each.StartsWith(typed, StringComparison.OrdinalIgnoreCase));
+        if (found is null)
+        {
+            return false;
+        }
+        Path = found;
+        return true;
     }
 
     public void AddFavourite()

@@ -2744,6 +2744,10 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+Right");
         await _app.WaitForTextAsync("Exit code: 0");
         await _app.WaitForTextAsync("Folder:    " + _root);
+        await _app.PressAsync("Ctrl+Right");
+        await _app.PressAsync("Ctrl+Right");
+        var variable = iTerminal.Application.Services.Shell.CommandEnvironment.Describe().Split(Environment.NewLine)[0];
+        await _app.WaitForTextAsync(variable[..Math.Min(40, variable.Length)]);
         await _app.PressAsync("Escape");
         await _app.WaitForTextGoneAsync("Terminal - ls -la");
 
@@ -3553,6 +3557,25 @@ public class MainScreenTest
         await _app.WaitForTextAsync("docs/");
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("[Tree]");
+        await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_JumpsToAPage_CompletesAPath_AndGoesWithCtrlG()
+    {
+        await GoToAsync(Path.Combine(_root, "docs"));
+        await _app.WaitForTextAsync("inside.txt");
+        await GoToAsync(_root);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("[Favourites]");
+        await _app.PressAsync("Ctrl+5");
+        await _app.WaitForTextAsync("[Path]");
+        await _app.TypeAsync(Path.Combine(_root, "do"));
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Ctrl+G");
+        await _app.WaitForTextGoneAsync("[Path]");
         await _app.WaitForTextAsync("inside.txt");
     }
 

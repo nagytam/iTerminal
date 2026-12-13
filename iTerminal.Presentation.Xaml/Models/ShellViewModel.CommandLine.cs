@@ -7,6 +7,9 @@ public sealed record CommandRun(string Command, string Folder, DateTime Started)
 {
     public DateTime? Finished { get; init; }
 
+    /// <summary>The environment the command was started with.</summary>
+    public string Environment { get; init; } = string.Empty;
+
     public int? ExitCode { get; init; }
 
     public string Output { get; init; } = string.Empty;
@@ -101,7 +104,7 @@ public sealed partial class ShellViewModel
             return;
         }
         CommandText = string.Empty;
-        var run = new CommandRun(line, folder, DateTime.Now);
+        var run = new CommandRun(line, folder, DateTime.Now) { Environment = iTerminal.Application.Services.Shell.CommandEnvironment.Describe() };
         lock (_log)
         {
             _log.Add(run);
