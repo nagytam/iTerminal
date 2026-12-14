@@ -1507,8 +1507,8 @@ public sealed class PluginsCommand(MainScreen screen) : FileCommand(screen)
     public override string Description => "Load or unload the viewer and editor plug-ins in the plug-in folder.";
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.PluginsDialog(Theme, Screen.Services, new PluginsModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Plugins.IPluginManagerService>())));
+        Screen.ShowDialogAsync(new Dialogs.PluginsDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Plugins.IPluginManagerService>()));
 }
 
 /// <summary>Tools > Software updates: the operating system's pending updates.</summary>
