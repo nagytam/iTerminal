@@ -441,7 +441,7 @@ public sealed class PropertiesCommand(MainScreen screen) : Command
         }
         var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
         var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.PropertiesDialog(theme, screen.Services, path));
+        await screen.ShowDialogAsync(new Dialogs.PropertiesDialog(theme, screen.Services, path, () => screen.ViewModel.Relist($"Properties of {entry.Name} saved.")));
     }
 }
 

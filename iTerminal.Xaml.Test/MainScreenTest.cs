@@ -591,8 +591,36 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Properties_AppliesANewDate_AndRefusesWhatIsNoDate()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("Windows shows attributes in place of the mode.");
+        }
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await PressOnNotesAsync();
+        await _app.PressAsync("Ctrl+F12");
+        await _app.WaitForTextAsync("Properties of notes.txt");
+
+        // From the mode, one Tab is the modification date.
+        await _app.PressAsync("Tab");
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("yesterday");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Error: a date is yyyy-MM-dd");
+
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("2020-05-01 10:20:30");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Mode (octal)");
+        Assert.AreEqual(new DateTime(2020, 5, 1, 10, 20, 30), File.GetLastWriteTime(path));
+    }
+
+    [TestMethod]
     public async Task AltEnter_ShowsTheFileProperties()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
@@ -4900,12 +4928,14 @@ public class MainScreenTest
         await PressOnNotesAsync();
         await _app.PressAsync("Ctrl+F12");
 
-        await _app.WaitForTextAsync("Downloaded from https://example.test/notes.txt");
+        // The facts take what the screen leaves them, so the screen is made tall enough for all of them.
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("https://example.test/notes.txt");
         await _app.WaitForTextAsync("Created ");
         await _app.PressAsync("Ctrl+F");
-        await _app.WaitForTextAsync("Remove the download mark from this file? (y/n)");
+        await _app.WaitForTextAsync("Remove the mark so the file is no longer flagged");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("The download mark was removed.");
+        await _app.WaitForTextGoneAsync("https://example.test/notes.txt");
         Assert.IsNull(await origins.ReadAsync(path));
     }
 

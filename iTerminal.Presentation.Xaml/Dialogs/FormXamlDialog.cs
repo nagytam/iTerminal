@@ -17,6 +17,9 @@ public abstract class FormXamlDialog(string title, IThemeService themeService) :
     /// <summary>True for a form laid out as the original's: a blank line at the top, the fields indented, a button row at the bottom.</summary>
     protected virtual bool IsForm => false;
 
+    /// <summary>The first row of a form's fields: under one blank line, unless a dialog needs that row.</summary>
+    protected virtual int FormTop => 2;
+
     /// <summary>What every form shares: Tab and Shift+Tab move between the fields.</summary>
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
@@ -32,8 +35,8 @@ public abstract class FormXamlDialog(string title, IThemeService themeService) :
             return;
         }
         // The fields start and end two columns inside the frame, under one blank line.
-        Root.Position = new Position(3, 2);
-        Root.ViewSize = new Size(Math.Max(0, ViewSize.Width - 6), Math.Max(0, ViewSize.Height - 3));
+        Root.Position = new Position(3, FormTop);
+        Root.ViewSize = new Size(Math.Max(0, ViewSize.Width - 6), Math.Max(0, ViewSize.Height - 1 - FormTop));
         Root.OnInitializeLayout();
     }
 
