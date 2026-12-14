@@ -1686,8 +1686,8 @@ public sealed class BluetoothCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.J, true, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.BluetoothDialog(Theme, Screen.Services, new BluetoothModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Bluetooth.IBluetoothService>())));
+        Screen.ShowDialogAsync(new Dialogs.BluetoothDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Bluetooth.IBluetoothService>()));
 }
 
 /// <summary>System > Users and groups: the local accounts.</summary>
@@ -1698,8 +1698,9 @@ public sealed class UsersAndGroupsCommand(MainScreen screen) : FileCommand(scree
     public override string Title => "User and group manager";
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.UsersAndGroupsDialog(Theme, Screen.Services, new UsersAndGroupsModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>())));
+        Screen.ShowDialogAsync(new Dialogs.UsersAndGroupsDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>(),
+            Screen.Services.GetRequiredService<iConsole.Services.IPromptService>()));
 }
 
 /// <summary>Ctrl+D: the calendar and its meetings.</summary>

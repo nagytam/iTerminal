@@ -3785,11 +3785,11 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+Shift+J");
         await _app.WaitForTextAsync("Sandbox Headphones");
         await _app.TypeAsync("c");
-        await _app.WaitForTextAsync("Sandbox Headphones is connected.");
+        await _app.WaitForTextAsync("Connected to Sandbox Headphones.");
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("Forget Sandbox Headphones? (y/n)");
+        await _app.WaitForTextAsync("Remove \"Sandbox Headphones\" from this computer? (y/n)");
         await _app.TypeAsync("y");
-        await _app.WaitForTextAsync("Sandbox Headphones was forgotten.");
+        await _app.WaitForTextAsync("Removed Sandbox Headphones.");
     }
 
     [Timeout(60_000)]
@@ -3800,19 +3800,24 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "System", "User and group manager");
         await _app.WaitForTextAsync("Sandbox User");
+        // As the original: one prompt each for the user name, the full name and the password.
         await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("Name, full name and password, then Enter.");
+        await _app.WaitForTextAsync("║ User name");
         await _app.TypeAsync("ann");
-        await _app.PressAsync("Tab");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("║ Full name");
         await _app.TypeAsync("Ann Example");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("ann was created.");
-        Assert.IsTrue(accounts.HasUser("ann"));
+        await _app.WaitForTextAsync("║ Password");
+        await _app.TypeAsync("secret-1");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(() => accounts.HasUser("ann"), "the user is created");
+        await _app.WaitForTextAsync("2 of 2 shown");
 
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("Delete the user ann? (y/n)");
-        await _app.TypeAsync("n");
-        await _app.WaitForTextGoneAsync("(y/n)");
+        await _app.WaitForTextAsync("Delete user \"sandbox-user\"?");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Delete user");
         Assert.IsTrue(accounts.HasUser("ann"));
     }
 

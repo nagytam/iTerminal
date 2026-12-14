@@ -1,15 +1,15 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
-            x:Class="iTerminal.Presentation.Xaml.Dialogs.UsersAndGroupsDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.UsersAndGroupsModel"
-            Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
-  <ix:ItemsListBox x:Name="AccountList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AccountRow" Size="Fill 1"
-                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding Name}" />
-  <TextBox x:Name="FullNameBox" Size="Fixed 1" Label="Full name" Text="{Binding FullName}" />
-  <PasswordBox x:Name="SecretBox" Size="Fixed 1" Label="Password" />
-  <TextBox x:Name="GroupBox" Size="Fixed 1" Label="Group" Text="{Binding Group}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.UsersAndGroupsModel.Footer}" />
-</StackPanel>
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ui="clr-namespace:iConsole.Controls;assembly=iConsole"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.UsersAndGroupsDialog"
+                x:Name="Board">
+  <ui:SegmentedControl x:Name="Listings" />
+  <TextBox x:Name="FilterBox" />
+  <panels:OwnedTable x:Name="Accounts" x:TypeArguments="iTerminal.Presentation.Xaml.Dialogs.UsersAndGroupsDialog+AccountRow" />
+  <bars:ScrollBar x:Name="Bar" />
+  <Label x:Name="SummaryLabel" />
+  <Label x:Name="StatusLabel" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>
