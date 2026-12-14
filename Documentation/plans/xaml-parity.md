@@ -43,7 +43,8 @@ language, task manager, screen manager, calculator, find files, command palette 
 
 ## Open: keys and commands
 
-- Date pop-up (Shift+Alt+F1) is not in the XAML application.
+- Date pop-up (Shift+Alt+F1): the window is ported with the original's labels and map. Not yet compared side by side, and the
+  status bar's "Calendar" button is not in the XAML bottom bar.
 - The XAML command palette still lists a few commands the original's does not (tools such as Stopwatch and Timers, Permissions, Runtime dependencies).
 
 ## Found in the original

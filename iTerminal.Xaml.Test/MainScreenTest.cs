@@ -3041,6 +3041,19 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ShiftAltF1_OpensTheDateTimeAndTimeZoneWindow_AndEscClosesIt()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Shift+Alt+F1");
+        await _app.WaitForTextAsync("Time zone:");
+        await _app.WaitForTextAsync("Date (UTC):");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Time zone:");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task CtrlF5_ListsTheInterfaces_ShowsTheDetails_CopiesTheAddress_AndFilters()
     {
         var clipboard = _app.GetRequiredService<iConsole.Services.ITextClipboardService>();

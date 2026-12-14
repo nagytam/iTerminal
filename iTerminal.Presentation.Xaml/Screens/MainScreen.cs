@@ -70,6 +70,7 @@ public sealed partial class MainScreen : XamlScreen
             new InsertNameCommand(this, CommandLineInsert.FolderPath) { Key = new iConsole.Data.Key(ConsoleKey.Enter, true, false, true) },
             new ClipboardFilesCommand(this, cut: false) { Key = new iConsole.Data.Key(ConsoleKey.Insert, false, false, true) },
             new PasteFilesCommand(this) { Key = new iConsole.Data.Key(ConsoleKey.Insert, true, false, false) },
+            new DateTimeCommand(this),
         ];
         FolderSelector = new FolderSelectorCommand(this);
         Bluetooth = new BluetoothCommand(this);
