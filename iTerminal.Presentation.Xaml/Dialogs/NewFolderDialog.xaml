@@ -1,9 +1,9 @@
 <StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.NewFolderDialog"
             DataType="iTerminal.Presentation.Xaml.Models.NewFolderModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
-  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding FolderName}" />
+  <TextBox x:Name="NameBox" Size="Fixed 1" Label="{Binding NameLabel, Mode=OneTime}" Text="{Binding FolderName}" />
   <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.NewFolderModel.Footer}" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" Letter="{Binding Letter, Mode=OneTime}" />
 </StackPanel>

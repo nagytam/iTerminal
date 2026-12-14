@@ -156,7 +156,13 @@ public sealed class NewFolderModel(string parent, bool isFile = false) : Observa
     private string _name = string.Empty;
     private string _error = string.Empty;
 
-    public string Heading => $"In {parent}";
+    public string NameLabel => UiText.Get("Label.Name", "Name");
+
+    public string ActionText => IsFile ? UiText.Get("Dialog.CreateFile", "Create file") : UiText.Get("Dialog.CreateFolder", "Create folder");
+
+    /// <summary>The button's letter: from the caption, not C or N, which Cancel and the name box hold.</summary>
+    public string Letter => ActionText.Split(' ', StringSplitOptions.RemoveEmptyEntries).Reverse().SelectMany(word => word)
+        .Where(letter => char.IsLetter(letter) && char.ToLowerInvariant(letter) is not ('c' or 'n')).Select(letter => letter.ToString()).FirstOrDefault() ?? string.Empty;
 
     /// <summary>True for Shift+F4's new file, false for F7's new folder; the messages say which.</summary>
     public bool IsFile => isFile;
@@ -180,8 +186,6 @@ public sealed class NewFolderModel(string parent, bool isFile = false) : Observa
         get => _error;
         private set => Set(ref _error, value);
     }
-
-    public static string Footer => "Enter create  Esc cancel";
 
     /// <summary>The name, trimmed; null, with the reason in <see cref="Error"/>, when it cannot be a new folder here.</summary>
     public string? Validate()
@@ -482,7 +486,15 @@ public sealed class CreateLinkModel : ObservableModel
     /// <summary>Whether a hard link can be asked for: only for a file.</summary>
     public bool CanHardLink => !TargetIsFolder;
 
-    public string TargetLine => $"to   {TargetPath}";
+    public string TargetLine => UiText.Get("Task.To", "to").PadRight(5) + TargetPath;
+
+    public string LinkLabel => UiText.Get("Field.Link", "Link");
+
+    public string HardLabel => UiText.Get("Field.HardLink", "Hard link (a second name for the file; same volume)");
+
+    public string RelativeLabel => UiText.Get("Field.RelativeTarget", "Relative target (the pair can be moved together)");
+
+    public string ActionText => UiText.Get("Button.Create", "Create");
 
     public string LinkPath
     {
@@ -513,8 +525,6 @@ public sealed class CreateLinkModel : ObservableModel
         get => _error;
         set => Set(ref _error, value ?? string.Empty);
     }
-
-    public static string Footer => "Enter create  Tab next  Space tick  Esc cancel";
 
     /// <summary>The link's full path; null, with the reason in <see cref="Error"/>, when no link can be made there.</summary>
     public string? Validate()

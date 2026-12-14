@@ -78,6 +78,9 @@ public sealed class SortModel : ObservableModel
 
     public IReadOnlyList<SortChoice> Choices { get; }
 
+    /// <summary>The key the panel is sorted by now, marked with a dot.</summary>
+    public SortKey AppliedKey => _applied.Key;
+
     public SortChoice? Current
     {
         get => _current;

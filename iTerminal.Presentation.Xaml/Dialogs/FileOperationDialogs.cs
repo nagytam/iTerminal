@@ -57,6 +57,8 @@ public sealed partial class NewFolderDialog : FormXamlDialog
 
     public NewFolderModel ViewModel { get; }
 
+    protected override bool IsForm => true;
+
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
 
     public override bool Accept()
@@ -201,7 +203,9 @@ public sealed partial class CreateLinkDialog : FormXamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => LinkBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(Math.Clamp(Parent.ViewSize.Width - 8, 50, 90), Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -228,6 +232,8 @@ public sealed partial class NewFileDialog : FormXamlDialog
     }
 
     public NewFolderModel ViewModel { get; }
+
+    protected override bool IsForm => true;
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
 

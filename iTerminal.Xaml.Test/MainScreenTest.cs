@@ -1161,7 +1161,7 @@ public class MainScreenTest
 
         // s chooses Size at once: the smallest first; the folder stays above the files.
         await _app.PressAsync("Shift+F11");
-        await _app.WaitForTextAsync("Order: ascending");
+        await _app.WaitForTextAsync("[ ] Reversed");
         await _app.TypeAsync("s");
         await _app.WaitForTextAsync("Sorted by size.");
         await _app.WaitUntilAsync(
@@ -1171,9 +1171,9 @@ public class MainScreenTest
 
         // r reverses and keeps the dialog open; Enter applies.
         await _app.PressAsync("Shift+F11");
-        await _app.WaitForTextAsync("• Size");
+        await _app.WaitForTextAsync("Size        •");
         await _app.TypeAsync("r");
-        await _app.WaitForTextAsync("Order: descending");
+        await _app.WaitForTextAsync("[x] Reversed");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Sorted by size, descending.");
         await _app.WaitUntilAsync(
