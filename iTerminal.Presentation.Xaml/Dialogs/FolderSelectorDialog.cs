@@ -73,6 +73,11 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                     ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -1 : 1);
                     FocusPage();
                     return true;
+                // As the original: Ctrl+Up and Ctrl+Down move along the strip of pages, and a plain Up or Down stays in the page's list.
+                case ConsoleKey.UpArrow or ConsoleKey.DownArrow when keyEvent.Control:
+                    ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.UpArrow ? -1 : 1);
+                    FocusPage();
+                    return true;
                 case ConsoleKey.Tab when PathBox.IsFocused && !keyEvent.Shift && !keyEvent.Control && ViewModel.Complete():
                     return true;
                 case ConsoleKey.Enter when ViewModel.WantsNetworkBrowser:

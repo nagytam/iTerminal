@@ -3824,6 +3824,27 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task FolderSelector_CtrlUpAndCtrlDown_MoveAlongThePages_AndPlainArrowsStayInTheList()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("[Favourites]");
+
+        // A plain Down goes to the page's own list, a Ctrl+Down to the strip, as in the original.
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("[Favourites]");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("[Drives]");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("[History]");
+        await _app.PressAsync("Ctrl+Up");
+        await _app.WaitForTextAsync("[Drives]");
+        await _app.PressAsync("Ctrl+Up");
+        await _app.WaitForTextAsync("[Favourites]");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task FolderSelector_JumpsToAPage_CompletesAPath_AndGoesWithCtrlG()
     {
         await GoToAsync(Path.Combine(_root, "docs"));

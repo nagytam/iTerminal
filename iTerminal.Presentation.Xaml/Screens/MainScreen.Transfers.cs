@@ -21,6 +21,11 @@ public sealed partial class MainScreen
             return;
         }
         _queuedTransfer = null;
+        // A copy that failed or ended before the idle pass has nothing left to show, and its own message must not be covered.
+        if (progress.Finished)
+        {
+            return;
+        }
         _ = ShowDialogAsync(new TransferProgressDialog(ThemeService, Services, progress));
     }
 }

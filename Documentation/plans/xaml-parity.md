@@ -68,3 +68,8 @@ if wanted.
 - XAML dialogs that have not been ported (the disk manager, for one) give the key bar no hints of their own.
 - Tools has separate Stopwatch, Timers, Alarms and World clock dialogs that the original does not: there the one Watch dialog
   holds all four as tabs. They are kept until someone decides to drop them.
+
+- The folder selector (Ctrl+F1) is not yet the original's layout: the original draws a numbered vertical strip of its nine pages (with the page
+  in angle brackets), its Favourites page has visible Add, Delete and Select buttons, and its footer names the Ctrl+Up/Down keys. The XAML
+  dialog has one heading row of the same names, the favourites keys are Ins and Del, and its footer names Ctrl+0-8. Ctrl+Up and Ctrl+Down
+  now switch pages as in the original. The SMB and FTP/SFTP pages are merged into "Servers" and "Network" and are not compared yet.
