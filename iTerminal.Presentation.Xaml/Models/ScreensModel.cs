@@ -1,5 +1,6 @@
 using System.Text;
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Screens;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -12,11 +13,10 @@ public sealed class ScreensModel(IScreen shown) : ObservableModel
 {
     public IReadOnlyList<string> Rows { get; } = shown.Desktop is not { } desktop
         ? []
-        : [.. desktop.Screens.ToList().Select(screen => DisplayName(screen.Name) + (ReferenceEquals(screen, shown) ? "  (current)" : string.Empty))];
+        : [.. desktop.Screens.ToList().Select(screen => " " + DisplayName(screen.Name)
+            + (ReferenceEquals(screen, shown) ? UiText.Get("ScreenManager.Current", "  (current)") : string.Empty))];
 
-    public string Summary => Rows.Count == 0 ? "No screens." : $"{Rows.Count} open screen{(Rows.Count == 1 ? string.Empty : "s")}.";
-
-    public static string Hint => "The open screens (the desktop shows one at a time).  Esc close";
+    public static string Hint => " The open screens (the desktop shows one at a time).  Esc:close";
 
     /// <summary>A screen's name as a person says it: without the namespace and the "Screen" suffix, the words spaced ("Main").</summary>
     public static string DisplayName(string? typeName)
@@ -39,6 +39,7 @@ public sealed class ScreensModel(IScreen shown) : ObservableModel
             }
             spaced.Append(name[i]);
         }
-        return spaced.ToString();
+        // The main screen is the one the original calls its terminal.
+        return spaced.ToString() == "Main" ? "Terminal" : spaced.ToString();
     }
 }

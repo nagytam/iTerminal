@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Tasks;
 using iConsole.Xaml;
@@ -12,12 +13,45 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class TaskManagerDialog : XamlDialog
 {
+    private iConsole.Controls.ScrollBar.ScrollBar? _scrollBar;
+
     public TaskManagerDialog(IThemeService themeService, IServiceProvider services, TaskManager tasks)
         : base("Task Manager", themeService)
     {
         ViewModel = new TaskManagerModel(tasks);
         ViewModel.Refresh();
         InitializeComponent(services, ViewModel);
+        _scrollBar = new iConsole.Controls.ScrollBar.ScrollBar(themeService) { ScrollableModel = TaskList.ScrollableModel };
+        AddControl(_scrollBar);
+        Title = ViewModel.Title;
+    }
+
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        if (_scrollBar is not null)
+        {
+            _scrollBar.Position = new Position(ViewSize.Width - 1, 1);
+            _scrollBar.ViewSize = new Size(1, Math.Max(0, ViewSize.Height - 2));
+        }
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (ViewModel.IsAsking)
+        {
+            yield return ("y / Del", UiText.Get("DialogHint.CancelTask", "Cancel the task"));
+            yield return ("Any other key", UiText.Get("DialogHint.KeepTaskRunning", "Keep the task running"));
+            yield break;
+        }
+        // With no task under the cursor these keys do nothing, so they are not named.
+        if (ViewModel.Current is null)
+        {
+            yield break;
+        }
+        yield return ("P", UiText.Get("DialogHint.PauseResumeTask", "Pause or resume the task"));
+        yield return ("Ctrl+↑/↓", UiText.Get("DialogHint.MoveQueuedTask", "Move a queued task"));
+        yield return ("Del", UiText.Get("DialogHint.CancelTask", "Cancel the task"));
     }
 
     public TaskManagerModel ViewModel { get; }
@@ -29,6 +63,7 @@ public sealed partial class TaskManagerDialog : XamlDialog
     public override void OnIdle()
     {
         ViewModel.Refresh();
+        Title = ViewModel.Title;
         base.OnIdle();
     }
 

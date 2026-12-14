@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Tasks;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -32,14 +33,14 @@ public sealed class TaskManagerModel(TaskManager tasks) : ObservableModel
         set => Set(ref _current, value);
     }
 
-    /// <summary>The count, or the question while a cancel waits for its answer.</summary>
-    public string Heading => _asked is { } asked ? $"Cancel \"{asked.DisplayName}\"? y or Del cancels it, any other key keeps it." : $"{_rows.Count} background tasks";
+    /// <summary>The dialog's title: the count, or the question while a cancel waits for its answer.</summary>
+    public string Title => _asked is { } asked
+        ? string.Format(UiText.Get("Dialog.TaskManagerCancelQuestion", "Cancel \"{0}\"?"), asked.DisplayName)
+        : string.Format(UiText.Get("Dialog.TaskManagerTitle", "Task Manager ({0})"), _rows.Count);
 
     public bool IsAsking => _asked is not null;
 
-    public static string Empty => " No background tasks are running.  Esc:close";
-
-    public static string Footer => "P pause/resume  Ctrl+Up/Down move queued  Del cancel  Esc close";
+    public static string Empty => UiText.Get("Empty.Tasks", " No background tasks are running.") + "  " + UiText.Get("Hint.Part.EscClose", "Esc:close");
 
     /// <summary>Reads the tasks again, when they or their pause states changed, keeping the cursor on the same task.</summary>
     public void Refresh()
@@ -52,7 +53,7 @@ public sealed class TaskManagerModel(TaskManager tasks) : ObservableModel
         var cursor = _current?.Task;
         Tasks = rows;
         Current = rows.FirstOrDefault(row => ReferenceEquals(row.Task, cursor)) ?? rows.FirstOrDefault();
-        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Title));
     }
 
     public void TogglePause()
@@ -77,7 +78,7 @@ public sealed class TaskManagerModel(TaskManager tasks) : ObservableModel
     public void AskCancel()
     {
         _asked = _current?.Task;
-        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(IsAsking));
     }
 
@@ -90,7 +91,7 @@ public sealed class TaskManagerModel(TaskManager tasks) : ObservableModel
         {
             await asked.CancellationTokenSource.CancelAsync();
         }
-        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(IsAsking));
     }
 }

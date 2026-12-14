@@ -1,7 +1,4 @@
-using iConsole.Buffers;
 using iConsole.Data;
-using iConsole.Display;
-using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -30,17 +27,7 @@ public sealed partial class SortDialog : FormXamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(34, Parent.ViewSize.Width), Math.Min(11, Parent.ViewSize.Height));
 
-    protected override void DrawChrome(IBuffer buffer)
-    {
-        base.DrawChrome(buffer);
-        var colors = ThemeService.CurrentColorScheme;
-        GetColor(colors, GetVisualState(), out var foreground, out _);
-        var width = (int)ViewSize.Width;
-        var footer = UiText.Get("Sort.Footer", " Enter:apply  Esc:close ").FitHints(Math.Max(0, width - 4));
-        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
-        var line = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colors.Background);
-        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(line.Count, 1), line);
-    }
+    protected override string BorderFooter => UiText.Get("Sort.Footer", " Enter:apply  Esc:close ");
 
     public override void OnInitializeLayout()
     {

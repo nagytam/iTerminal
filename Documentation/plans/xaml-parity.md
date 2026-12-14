@@ -32,10 +32,11 @@ by side with the original.
 ## Done: dialogs
 
 Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing), new folder,
-new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything).
+new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything), theme,
+language, task manager, screen manager.
 
 ## Open: dialogs
 
-- The remaining dialogs (about 107) have not been compared for frame, size, field order, buttons and keys.
+- The remaining dialogs (about 103) have not been compared for frame, size, field order, buttons and keys.
 - Copy and move skip an existing target; the original asks about each one, and shows a progress window.
 - Dialog labels of the other XAML dialogs are English only.

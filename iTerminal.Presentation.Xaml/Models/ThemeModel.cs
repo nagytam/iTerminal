@@ -50,10 +50,18 @@ public sealed class ThemeModel : ObservableModel
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(Hint));
+            }
+        }
     }
 
-    public static string Footer => "Up/Down choose  Enter apply  Esc close";
+    /// <summary>The row under the list: what the last Enter did, or before that the keys.</summary>
+    public string Hint => " " + (_status.Length > 0 ? _status
+        : iConsole.Localization.UiText.Get("Hint.Part.Apply", "Enter:apply") + "  " + iConsole.Localization.UiText.Get("Hint.Part.EscClose", "Esc:close"));
 
     /// <summary>Applies the theme under the cursor; false when this terminal cannot show it.</summary>
     public bool Apply()

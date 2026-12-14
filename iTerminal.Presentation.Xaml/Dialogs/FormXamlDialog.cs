@@ -1,4 +1,6 @@
+using iConsole.Buffers;
 using iConsole.Data;
+using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
 
@@ -25,6 +27,24 @@ public abstract class FormXamlDialog(string title, IThemeService themeService) :
     {
         yield return ("Tab", iConsole.Localization.UiText.Get("Hint.NextField", "Move to the next field"));
         yield return ("Shift+Tab", iConsole.Localization.UiText.Get("Hint.PreviousField", "Previous field"));
+    }
+
+    /// <summary>The words set into the bottom border, as the small chooser dialogs have them; empty for none.</summary>
+    protected virtual string BorderFooter => string.Empty;
+
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var width = (int)ViewSize.Width;
+        if (BorderFooter.Length == 0 || width < 4)
+        {
+            return;
+        }
+        var colors = ThemeService.CurrentColorScheme;
+        GetColor(colors, GetVisualState(), out var foreground, out _);
+        var bottom = iConsole.Display.Border.BottomLeft + iConsole.Display.Border.Horizontal.Repeat(width - 2) + iConsole.Display.Border.BottomRight;
+        var line = new iConsole.Display.ConxelString(iConsole.Helper.StringHelper.AlignCenter(bottom, BorderFooter.FitHints(width - 4)), foreground, colors.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(line.Count, 1), line);
     }
 
     public override void OnInitializeLayout()

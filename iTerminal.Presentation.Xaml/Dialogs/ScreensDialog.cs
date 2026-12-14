@@ -19,5 +19,5 @@ public sealed partial class ScreensDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => ScreenList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width * 8 / 10, Math.Min(10, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width * 8 / 10, Parent.ViewSize.Height * 8 / 10);
 }

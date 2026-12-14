@@ -1416,7 +1416,7 @@ public class MainScreenTest
         // Enter on Deutsch switches: the dialog opens again with its German title and the dot on Deutsch.
         await _app.PressAsync("Ctrl+Shift+F3");
         await _app.WaitForTextAsync("Deutsch");
-        await _app.TypeAsync("D");
+        await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.WaitUntilAsync(snapshot => !snapshot.Lines.Any(line => line.Contains("Français", StringComparison.Ordinal)), "the dialog closes");
         await _app.PressAsync("Ctrl+Shift+F3");
@@ -1519,7 +1519,7 @@ public class MainScreenTest
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("Cancel \"Waiting for the test\"?");
         await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("1 background tasks");
+        await _app.WaitForTextAsync("Task Manager (1)");
         Assert.IsFalse(task.CancellationTokenSource.IsCancellationRequested, "Any other key keeps the task running.");
 
         await _app.PressAsync("Delete");
@@ -2497,8 +2497,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await RunCommandAsync("Screens");
         await _app.WaitForTextAsync("Screen manager");
-        await _app.WaitForTextAsync("1 open screen.");
-        await _app.WaitForTextAsync("Main  (current)");
+        await _app.WaitForTextAsync("Terminal  (current)");
         await _app.PressAsync("Escape");
         await _app.WaitForTextGoneAsync("Screen manager");
     }

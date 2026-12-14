@@ -3,9 +3,7 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.TaskManagerDialog"
             DataType="iTerminal.Presentation.Xaml.Models.TaskManagerModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" />
   <ix:ItemsListBox x:Name="TaskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.TaskRow" Size="Fill 1"
                    ItemsSource="{Binding Tasks}" CurrentItem="{Binding Current}"
                    EmptyText="{x:Static iTerminal.Presentation.Xaml.Models.TaskManagerModel.Empty}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TaskManagerModel.Footer}" />
 </StackPanel>

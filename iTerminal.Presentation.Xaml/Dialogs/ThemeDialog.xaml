@@ -5,6 +5,6 @@
             Orientation="Vertical" Gap="0">
   <ix:ItemsListBox x:Name="ThemeList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ThemeRow" Size="Fill 1"
                    ItemsSource="{Binding Themes}" CurrentItem="{Binding Current}" EnableTypeAhead="True" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ThemeModel.Footer}" />
+  <Label x:Name="Gap" Size="Fixed 1" Text="" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Hint}" />
 </StackPanel>

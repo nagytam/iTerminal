@@ -27,6 +27,8 @@ public sealed class LanguageModel : ObservableModel
         _current = Languages.FirstOrDefault(row => row.InUse) ?? Languages[0];
     }
 
+    public ILocalizer Localizer => _localizer;
+
     public IReadOnlyList<LanguageRow> Languages { get; }
 
     public LanguageRow Current
@@ -40,8 +42,6 @@ public sealed class LanguageModel : ObservableModel
             }
         }
     }
-
-    public static string Footer => "Up/Down choose  Enter use  Esc close";
 
     /// <summary>Switches the interface to the language under the cursor; true when it was another than the one in use.</summary>
     public bool Apply()

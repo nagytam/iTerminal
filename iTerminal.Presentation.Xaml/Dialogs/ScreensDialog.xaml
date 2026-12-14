@@ -3,7 +3,6 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.ScreensDialog"
             DataType="iTerminal.Presentation.Xaml.Models.ScreensModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="SummaryLine" Size="Fixed 1" Text="{Binding Summary, Mode=OneTime}" IsBold="true" />
   <ix:ItemsListBox x:Name="ScreenList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Rows, Mode=OneTime}" />
-  <Label x:Name="HintLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ScreensModel.Hint}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ScreensModel.Hint}" IsEnabled="False" />
 </StackPanel>
