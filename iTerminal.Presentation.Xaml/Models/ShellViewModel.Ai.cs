@@ -18,26 +18,11 @@ public sealed partial class ShellViewModel
     private IAiChatService? _chatService;
     private ISpeechToTextService? _speech;
     private CancellationTokenSource? _answering;
-    private IReadOnlyList<string> _aiAnswer = [];
-    private string _aiHeading = "AI";
     private string _aiInput = string.Empty;
-    private int _aiScroll;
     private int _aiAt = -1;
     private long _aiChecked;
 
     public AiChatModel Chat => _chat;
-
-    public string AiHeading { get => _aiHeading; private set => Set(ref _aiHeading, value); }
-
-    public IReadOnlyList<string> AiAnswer
-    {
-        get => _aiAnswer;
-        private set
-        {
-            _aiAnswer = value;
-            OnPropertyChanged(nameof(AiAnswer));
-        }
-    }
 
     public string AiInput { get => _aiInput; set => Set(ref _aiInput, value); }
 
@@ -76,7 +61,6 @@ public sealed partial class ShellViewModel
             _asked.RemoveAt(0);
         }
         _aiAt = -1;
-        _aiScroll = 0;
         AiInput = string.Empty;
         _chat.Input = question;
         _chat.IsThinking = true;
@@ -113,8 +97,6 @@ public sealed partial class ShellViewModel
         AiInput = _aiAt < 0 ? string.Empty : _asked[_aiAt];
     }
 
-    public void ScrollAi(int lines) => _aiScroll = Math.Max(0, _aiScroll + lines);
-
     public void Voice()
     {
         if (_speech is { IsAvailable: true } speech)
@@ -123,44 +105,12 @@ public sealed partial class ShellViewModel
         }
     }
 
-    public void TickAi(int width)
+    /// <summary>Puts what the microphone heard into the question.</summary>
+    public void TickAi()
     {
         if (_speech?.TakeResult() is { } spoken && spoken.ReplaceLineEndings(" ").Trim() is { Length: > 0 } said)
         {
             AiInput = AiInput.Length == 0 ? said : $"{AiInput.TrimEnd()} {said}";
-        }
-        var state = _speech?.State switch
-        {
-            SpeechState.Recording => "recording… Alt+F1 stops",
-            SpeechState.Transcribing => "transcribing…",
-            _ => _chat.IsThinking ? "thinking… Esc cancels" : "Enter ask  Alt+F1 voice",
-        };
-        AiHeading = $"AI [{_chat.ModelInfo}]  {state}";
-        List<string> lines = [.. Wrap(_chat.LastResponse, Math.Max(20, width))];
-        _aiScroll = Math.Min(_aiScroll, Math.Max(0, lines.Count - 1));
-        string[] shown = [.. lines.Skip(_aiScroll).Take(20)];
-        if (!shown.SequenceEqual(_aiAnswer))
-        {
-            AiAnswer = shown;
-        }
-    }
-
-    private static IEnumerable<string> Wrap(string text, int width)
-    {
-        foreach (var paragraph in text.ReplaceLineEndings("\n").Split('\n'))
-        {
-            var rest = paragraph;
-            while (rest.Length > width)
-            {
-                var cut = rest.LastIndexOf(' ', width);
-                cut = cut <= 0 ? width : cut;
-                yield return rest[..cut];
-                rest = rest[cut..].TrimStart();
-            }
-            if (rest.Length > 0 || paragraph.Length == 0 && text.Length > 0)
-            {
-                yield return rest;
-            }
         }
     }
 }

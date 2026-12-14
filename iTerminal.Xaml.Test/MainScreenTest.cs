@@ -304,7 +304,8 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("inside.txt");
-        await _app.PressAsync("Tab");
+        // Tab from the right panel goes to the AI bar, as in the original; Shift+Tab goes back to the left one.
+        await _app.PressAsync("Shift+Tab");
     }
 
     [Timeout(60_000)]
@@ -480,11 +481,13 @@ public class MainScreenTest
     public async Task Frames_AroundThePanelsAndTheDialogs_AreDrawnWhole()
     {
         await _app.WaitForTextAsync("notes.txt");
-        var main = await _app.WaitForTextAsync(_root + "$ ");
+        var main = await _app.WaitUntilAsync(snapshot => snapshot.Line(12).StartsWith("AI  unavailable", StringComparison.Ordinal) && snapshot.Line(10).StartsWith("╚", StringComparison.Ordinal),
+            "the panels take the room the AI bar leaves");
         Assert.IsTrue(main.Line(1).StartsWith("╔", StringComparison.Ordinal), "The left panel's frame starts on the row under the menu.");
         Assert.IsTrue(main.Line(1).Contains(_root, StringComparison.Ordinal), "The panel's title is in its top line.");
-        Assert.IsTrue(main.Line(9).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the line about the row under the cursor.");
-        Assert.IsTrue(main.Line(12).StartsWith(_root + "$", StringComparison.Ordinal), "The command line is under the status line.");
+        Assert.IsTrue(main.Line(10).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the line about the row under the cursor.");
+        Assert.IsTrue(main.Line(12).StartsWith("AI  unavailable: no server", StringComparison.Ordinal), "Without a model the AI bar takes one line.");
+        Assert.IsTrue(main.Line(13).StartsWith("[F1-Help]", StringComparison.Ordinal), "The function keys are on the last line.");
 
         await _app.PressAsync("F1");
         var help = await _app.WaitForTextAsync("Esc to close");
@@ -2765,7 +2768,6 @@ public class MainScreenTest
     public async Task CommandLine_TypingGoesToIt_EnterRunsInThePanelFolder_AndF2ShowsTheOutput()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.WaitForTextAsync(_root + "$ ");
 
         // Typing goes to the command line; Backspace edits it, Esc clears it, and the panel keeps its keys meanwhile.
         await _app.TypeAsync("lx");
@@ -2810,7 +2812,10 @@ public class MainScreenTest
         await _app.TypeAsync("cd docs");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("inside.txt");
-        await _app.WaitForTextAsync(Path.Combine(_root, "docs") + "$ ");
+        // The command line shows while there is something on it, with the panel's folder.
+        await _app.TypeAsync("x");
+        await _app.WaitForTextAsync(Path.Combine(_root, "docs") + "$ x");
+        await _app.PressAsync("Esc");
 
         await _app.TypeAsync("cd nowhere");
         await _app.PressAsync("Enter");
@@ -2930,7 +2935,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressSequenceAsync("Down", "Enter", "Backspace");
         await _app.WaitForTextAsync(name);
-        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Tab");
+        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Shift+Tab");
         await _app.WaitUntilAsync(() => _app.Screen.Line(4)[..PanelWidth].Contains(name, StringComparison.Ordinal)
             && _app.Screen.Line(4)[PanelWidth..].Contains(name, StringComparison.Ordinal), "both panels list the file");
         await RunCommandAsync("Location");
@@ -4223,13 +4228,13 @@ public class MainScreenTest
     public async Task AiBar_AppearsWithAModel_AndAnswersAQuestion()
     {
         await _app.WaitForTextAsync("notes.txt");
-        Assert.IsFalse(_app.Screen.Contains("Alt+F1 voice"));
+        Assert.IsFalse(_app.Screen.Contains("[test-model]"));
         var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
         screen.ViewModel.Chat.ModelInfo = "test-model";
         // The model's server comes up after the application: the bar asks again and appears.
         ((FakeChat)_app.GetRequiredService<iTerminal.Application.AI.IAiChatService>()).ServerRuns = true;
-        await _app.WaitForTextAsync("AI [test-model]");
-        await _app.ClickAsync("Ask");
+        await _app.WaitForTextAsync("AI  [test-model]>");
+        await _app.ClickAsync("[test-model]");
         await _app.TypeAsync("why");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("You asked: why");
@@ -4738,7 +4743,7 @@ public class MainScreenTest
         await _app.PressAsync("F10");
         await _app.PressAsync("Ctrl+Shift+P");
         await _app.WaitForTextGoneAsync("fake$ ");
-        Assert.AreEqual(string.Empty, _app.Screen.Line(12).Split('$')[1].Trim(), "Nothing went to the command line.");
+        Assert.IsFalse(_app.Screen.Contains("$ ls"), "Nothing went to the command line.");
     }
 
     [TestMethod]
@@ -4747,7 +4752,7 @@ public class MainScreenTest
         var scanner = _app.GetRequiredService<iTerminal.Test.SandboxServices.MalwareScanner>();
         await PressOnNotesAsync();
         await ChooseAsync("File", "Scan with Microsoft Defender");
-        await _app.WaitForTextAsync("notes.txt.   Left");
+        await _app.WaitForTextAsync("No threats found in notes.txt.");
         CollectionAssert.AreEqual(new[] { System.IO.Path.Combine(_root, "notes.txt") }, scanner.Scanned.ToList());
 
         await _app.PressAsync("Ctrl+Shift+R");
@@ -5610,6 +5615,7 @@ internal sealed class FakeChat : iTerminal.Application.AI.IAiChatService
 
     public Task CheckAvailabilityAsync(iTerminal.Application.AI.AiChatModel model)
     {
+        model.ModelInfo = ServerRuns ? "test-model" : "no server";
         model.IsAvailable = ServerRuns;
         return Task.CompletedTask;
     }

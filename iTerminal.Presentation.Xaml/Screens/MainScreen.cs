@@ -179,6 +179,7 @@ public sealed partial class MainScreen : XamlScreen
             : null;
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
+        AiBar.Attach(ViewModel, services.GetRequiredService<IDateTimeProviderService>(), services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
         Keys.Press = key => HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', key.ConsoleKey, key.Shift, key.Alt, key.Control));
         Keys.CanPress = key => Commands.AsSnapshot().FirstOrDefault(command => command.ActiveKey == key)?.CanExecute() ?? true;
     }
@@ -934,18 +935,9 @@ public sealed partial class MainScreen : XamlScreen
 
     public override void OnIdle()
     {
-        // Shown only while a local model answers; showing the screen makes every child visible, so it is set on each pass.
         ViewModel.RecheckAi();
-        if (AiBar.IsVisible != ViewModel.Chat.IsAvailable)
-        {
-            AiBar.IsVisible = ViewModel.Chat.IsAvailable;
-            // The panels are sized by the room the bar leaves, so the whole screen is laid out again.
-            OnInitializeLayout();
-        }
-        if (AiBar.IsVisible)
-        {
-            ViewModel.TickAi((int)AiAnswerView.ViewSize.Width);
-        }
+        ViewModel.TickAi();
+        LayoutBottomRows();
         base.OnIdle();
         if (_languageChanged)
         {
@@ -1011,39 +1003,39 @@ public sealed partial class MainScreen : XamlScreen
     /// The command line takes what is typed while a panel has the focus. Enter, Backspace and Esc are the command line's while it holds
     /// text, and the panel's otherwise; so are the keypad's + - * (the mark keys) and Space.
     /// </summary>
-    /// <summary>The keys of the AI bar's question box.</summary>
-    private bool HandleAiKey(iConsole.Data.KeyEvent key)
+    /// <summary>
+    /// The rows under the panels: the AI bar at its height (the terminal inside the window takes its place), and the message and
+    /// command lines only while they have something to say. Showing the screen makes every child visible, so this is set on each pass.
+    /// </summary>
+    private void LayoutBottomRows()
     {
-        if (key.KeyPressType != iConsole.Data.KeyPressType.Down || !AiInputBox.IsFocused || key.Control)
+        var changed = false;
+        void Show(iConsole.Controls.IControl control, bool visible)
         {
-            return false;
+            if (control.IsVisible != visible)
+            {
+                control.IsVisible = visible;
+                changed = true;
+            }
         }
-        switch (key.ConsoleKey)
+
+        Show(AiBar, !_shellShown);
+        Show(Status, ViewModel.Status.Length > 0);
+        Show(CommandLine, ViewModel.CommandText.Length > 0);
+        if (_aiRows != AiBar.Rows)
         {
-            case ConsoleKey.F1 when key.Alt:
-                ViewModel.Voice();
-                return true;
-            case ConsoleKey.Enter:
-                ViewModel.Ask();
-                return true;
-            case ConsoleKey.Escape:
-                return ViewModel.CancelAi();
-            case ConsoleKey.UpArrow:
-                ViewModel.AiHistory(-1);
-                return true;
-            case ConsoleKey.DownArrow:
-                ViewModel.AiHistory(1);
-                return true;
-            case ConsoleKey.PageUp:
-                ViewModel.ScrollAi(-2);
-                return true;
-            case ConsoleKey.PageDown:
-                ViewModel.ScrollAi(2);
-                return true;
-            default:
-                return false;
+            _aiRows = AiBar.Rows;
+            (AiBar.Parent as iConsole.Controls.StackPanel)?.SetRule(AiBar, iConsole.Layouts.SizeRule.Fixed(_aiRows));
+            changed = true;
+        }
+        if (changed)
+        {
+            // The panels take the room the bar leaves, so the whole screen is laid out again.
+            OnInitializeLayout();
         }
     }
+
+    private int _aiRows = 1;
 
     /// <summary>The panel keys, which a panel offers here before its list sees them.</summary>
     private async Task<bool> HandlePanelKeyAsync(iConsole.Data.KeyEvent keyEvent)
@@ -1089,7 +1081,7 @@ public sealed partial class MainScreen : XamlScreen
         {
             return await pane.HandleKeyEventAsync(keyEvent);
         }
-        if (HandleAiKey(keyEvent))
+        if (await AiBar.HandleAiKeyAsync(keyEvent))
         {
             return true;
         }

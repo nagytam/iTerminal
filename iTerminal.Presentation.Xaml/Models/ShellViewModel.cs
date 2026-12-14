@@ -522,8 +522,8 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     private void UpdateStatus(string? message = null)
     {
-        Status = (message is null ? string.Empty : message + "   ")
-            + $"Left: {_leftEntries.Count} rows   Right: {_rightEntries.Count} rows";
+        // The frames count the rows; the line is for what there is to say.
+        Status = message ?? string.Empty;
     }
 
     private void Set(ref string field, string value, [CallerMemberName] string? name = null)

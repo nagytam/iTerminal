@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Helper;
 /// Paste for the dialogs that draw and edit their own text lines (the web browser's address bar, the mail
 /// composer): Ctrl+V or Shift+Insert, from the same clipboard the text boxes use.
 /// </summary>
-internal static class PasteHelper
+public static class PasteHelper
 {
     public static bool IsPasteKey(KeyEvent key) =>
         (key.Control && !key.Alt && !key.Shift && key.ConsoleKey == ConsoleKey.V)
