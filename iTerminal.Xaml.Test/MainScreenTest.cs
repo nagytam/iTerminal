@@ -1041,6 +1041,44 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task AltF5_RefusesPasswordsThatDiffer_AndAsksBeforeReplacingAnArchive()
+    {
+        var archive = Path.Combine(_root, "old.gz");
+        File.WriteAllText(archive, "old");
+        await _app.ResizeAsync(80, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.WaitForTextAsync("File: notes.txt");
+
+        // Format, level, password: a password that the confirmation does not repeat is refused.
+        await _app.PressAsync("Alt+F5");
+        await _app.WaitForTextAsync("Compress notes.txt");
+        await _app.PressSequenceAsync("Tab", "Tab", "Tab");
+        await _app.TypeAsync("secret");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("The passwords do not match.");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Compress notes.txt");
+
+        // GZIP writes over the archive, so it asks; any key but y keeps the old one.
+        await _app.PressAsync("Alt+F5");
+        await _app.WaitForTextAsync("Compress notes.txt");
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("old.gz");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Replace old.gz? (y/n)");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextGoneAsync("Replace old.gz? (y/n)");
+        Assert.AreEqual("old", File.ReadAllText(archive));
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Replace old.gz? (y/n)");
+        await _app.TypeAsync("y");
+        await _app.WaitForTextAsync("Packed 1 into old.gz.");
+        Assert.AreNotEqual("old", File.ReadAllText(archive));
+    }
+
+    [TestMethod]
     public async Task F5_CopiesToATypedFolder_AndReplacesAnExistingItemOnlyWhenTicked()
     {
         Directory.CreateDirectory(Path.Combine(_root, "elsewhere"));
@@ -1892,7 +1930,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Alt+F5");
-        await _app.WaitForTextAsync("Pack notes.txt into:");
+        await _app.WaitForTextAsync("Compress notes.txt");
         await _app.WaitForTextAsync("notes.zip");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Packed 1 into notes.zip.");

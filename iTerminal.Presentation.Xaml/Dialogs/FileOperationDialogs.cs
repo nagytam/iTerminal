@@ -426,18 +426,30 @@ public sealed partial class CompressDialog : FormXamlDialog
     private readonly Action<string, iTerminal.Application.Services.Archives.CompressionOptions> _accept;
 
     public CompressDialog(IThemeService themeService, IServiceProvider services, CompressModel model, Action<string, iTerminal.Application.Services.Archives.CompressionOptions> accept)
-        : base("Compress", themeService)
+        : base(model.Title, themeService)
     {
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        AddFields();
+        LevelSlider.ValueChanged += (_, _) => ViewModel.Level = (int)LevelSlider.Value;
+        ViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(CompressModel.Level))
+            {
+                ShowLevel();
+            }
+        };
+        ShowLevel();
     }
 
     public CompressModel ViewModel { get; }
 
+    protected override bool IsForm => true;
+
     protected override iConsole.Controls.IControl? InitialFocus => PathBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(17, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -447,6 +459,52 @@ public sealed partial class CompressDialog : FormXamlDialog
         }
         _accept(archive.Path, archive.Options);
         return true;
+    }
+
+    /// <summary>The question about an existing archive takes the next key first: y replaces it, any other keeps it.</summary>
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (ViewModel.IsAsking && keyEvent.KeyPressType == KeyPressType.Down)
+        {
+            var replace = char.ToLowerInvariant(keyEvent.KeyChar) == 'y';
+            ViewModel.Answer(replace);
+            if (replace && Accept())
+            {
+                Close();
+            }
+            return true;
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    /// <summary>The fields are declared in the markup, and go under the form's aligned captions here.</summary>
+    private void AddFields()
+    {
+        var panel = (iConsole.Controls.StackPanel)Root!;
+        foreach (var (caption, field) in new (string, iConsole.Controls.IControl)[]
+        {
+            (iConsole.Localization.UiText.Get("Form.Archive", "Archive"), PathBox),
+            (iConsole.Localization.UiText.Get("Form.Format", "Format"), FormatBox),
+            (iConsole.Localization.UiText.Get("Form.Level", "Level"), LevelSlider),
+            (iConsole.Localization.UiText.Get("Form.Password", "Password"), PasswordField),
+            (iConsole.Localization.UiText.Get("Form.Confirm", "Confirm"), ConfirmField),
+            (iConsole.Localization.UiText.Get("Form.Encryption", "Encryption"), EncryptionBox),
+        })
+        {
+            panel.Remove(field);
+            field.ViewSize = new Size(field.ViewSize.Width, 1);
+            Form.AddField(caption, field);
+        }
+    }
+
+    private void ShowLevel()
+    {
+        var format = ViewModel.Format.Format;
+        var level = ViewModel.Level;
+        LevelSlider.Minimum = format.MinLevel;
+        LevelSlider.Maximum = format.MaxLevel;
+        LevelSlider.Value = level;
+        LevelSlider.IsEnabled = format.HasLevels;
     }
 }
 
