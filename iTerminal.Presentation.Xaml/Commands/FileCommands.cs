@@ -696,8 +696,8 @@ public sealed class UserMenuCommand(MainScreen screen) : FileCommand(screen)
         var marked = Screen.ActivePanel.ViewModel.MarkedRows().Select(row => Path.Combine(folder, row.Name)).ToList();
         var context = new iTerminal.Application.Services.UserMenu.UserMenuContext(current, folder, Screen.ViewModel.TargetOf(side), marked);
         var menu = Screen.Services.GetRequiredService<iTerminal.Application.Services.UserMenu.IUserMenuService>();
-        var model = new UserMenuModel(menu.GetItems(current.Length == 0 ? null : Path.GetFileName(current)), menu.FilePath);
-        await Screen.ShowDialogAsync(new Dialogs.UserMenuDialog(Theme, Screen.Services, model,
+        var items = menu.GetItems(current.Length == 0 ? null : Path.GetFileName(current));
+        await Screen.ShowDialogAsync(new Dialogs.UserMenuDialog(Theme, Screen.Services, items, menu.FilePath,
             item => Begin(async () =>
             {
                 var failure = await menu.RunAsync(item, context);
