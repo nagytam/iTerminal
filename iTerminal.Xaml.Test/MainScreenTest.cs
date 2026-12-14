@@ -1285,11 +1285,11 @@ public class MainScreenTest
 
         // A pattern that takes nothing keeps the dialog open and says so.
         await _app.PressAsync("NumPlus");
-        await _app.WaitForTextAsync("Mark the rows whose name matches:");
+        await _app.WaitForTextAsync("Mark files");
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.none");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("No row matches *.none.");
+        await _app.WaitForTextAsync("No file matches *.none.");
 
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.log");

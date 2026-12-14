@@ -1,10 +1,10 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.MarkPatternDialog"
             DataType="iTerminal.Presentation.Xaml.Models.MarkPatternModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
   <TextBox x:Name="PatternBox" Size="Fixed 1" Label="Pattern" Text="{Binding Pattern}" />
   <CheckBox x:Name="FoldersBox" Size="Fixed 1" Label="Folders too" IsChecked="{Binding IncludeFolders}" />
   <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer, Mode=OneTime}" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" Letter="M" />
 </StackPanel>

@@ -159,27 +159,34 @@ public sealed partial class MarkPatternDialog : FormXamlDialog
     private readonly Func<MarkPatternModel, int> _apply;
 
     public MarkPatternDialog(IThemeService themeService, IServiceProvider services, MarkPatternModel model, Func<MarkPatternModel, int> apply)
-        : base(model.Marking ? "Mark" : "Unmark", themeService)
+        : base(model.Marking ? iConsole.Localization.UiText.Get("Dialog.MarkFiles", "Mark files") : iConsole.Localization.UiText.Get("Dialog.UnmarkFiles", "Unmark files"), themeService)
     {
         ViewModel = model;
         _apply = apply;
         InitializeComponent(services, ViewModel);
+        Buttons.Letter = model.Marking ? "M" : "U";
     }
 
     public MarkPatternModel ViewModel { get; }
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override iConsole.Controls.IControl? InitialFocus => PatternBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(60, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
         if (string.IsNullOrWhiteSpace(ViewModel.Pattern))
         {
-            ViewModel.Error = "Type a pattern, such as *.jpg;*.png.";
+            ViewModel.Error = iConsole.Localization.UiText.Get("Msg.TypePattern", "Type a pattern, such as *.jpg;*.png.");
             return false;
         }
         if (_apply(ViewModel) == 0)
         {
-            ViewModel.Error = ViewModel.Marking ? $"No row matches {ViewModel.Pattern.Trim()}." : $"No marked row matches {ViewModel.Pattern.Trim()}.";
+            ViewModel.Error = string.Format(ViewModel.Marking
+                ? iConsole.Localization.UiText.Get("Msg.NoFileMatches", "No file matches {0}.")
+                : iConsole.Localization.UiText.Get("Msg.NoMarkedFileMatches", "No marked file matches {0}."), ViewModel.Pattern.Trim());
             return false;
         }
         return true;

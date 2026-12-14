@@ -410,8 +410,6 @@ public sealed class MarkPatternModel(bool marking, string pattern) : ObservableM
 
     public bool Marking { get; } = marking;
 
-    public string Heading => Marking ? "Mark the rows whose name matches:" : "Unmark the rows whose name matches:";
-
     public string Pattern
     {
         get => _pattern;
@@ -436,8 +434,6 @@ public sealed class MarkPatternModel(bool marking, string pattern) : ObservableM
         set => Set(ref _error, value);
     }
 
-    public string Footer => Marking ? "Enter mark  Tab next  Space tick  Esc cancel" : "Enter unmark  Tab next  Space tick  Esc cancel";
-
     /// <summary>Whether <paramref name="entry"/> is one the pattern takes.</summary>
     public bool Matches(FileEntry entry)
     {
@@ -457,6 +453,8 @@ public sealed class MarkPatternModel(bool marking, string pattern) : ObservableM
         }
         return false;
     }
+
+    public string ActionText => Marking ? iConsole.Localization.UiText.Get("Menu.Mark", "Mark") : iConsole.Localization.UiText.Get("Menu.Unmark", "Unmark");
 }
 
 /// <summary>
