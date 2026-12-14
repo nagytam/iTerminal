@@ -62,6 +62,9 @@ public static class XamlDialogsApplicationBuilderExtension
         // The network manager reads the interfaces the application's network job keeps.
         services.AddSingleton<Models.INetworkInterfaceSource, Models.NetworkInfoInterfaceSource>();
 
+        // The key map (keymap.json) binds the XAML commands by name, so their assembly is one it scans.
+        services.AddSingleton<iTerminal.Application.Extensions.ICommandAssemblyContribution>(new XamlCommandAssembly(typeof(XamlCommandAssembly).Assembly));
+
         // Workspaces are of the XAML screen's two panels, not of the original application's.
         services.AddSingleton<XamlWorkspaceLayoutService>();
         services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceLayoutService>(provider => provider.GetRequiredService<XamlWorkspaceLayoutService>());

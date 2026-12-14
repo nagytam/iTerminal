@@ -26,7 +26,8 @@ by side with the original.
 - Panels: no file count for a folder under the cursor and no disguise warning text.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
 - Some XAML commands still have no description in F1 help and the palette, mostly the widgets' and the dialogs' own.
-- The user's `keymap.json` is not applied to the XAML commands.
+- The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
+  and dispatch reads `ActiveKey`. Not yet checked by starting the XAML app with a real file.
 - No splash screen or screen saver (not yet compared).
 
 ## Done: dialogs

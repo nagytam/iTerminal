@@ -3039,6 +3039,15 @@ public class MainScreenTest
         CollectionAssert.AreEqual(new[] { "shutdown", "start", "console sandbox-vm" }, virsh.Actions.ToArray());
     }
 
+    [TestMethod]
+    public void TheXamlCommandAssemblyIsOneTheKeyMapScans()
+    {
+        var contributions = _app.GetRequiredService<IEnumerable<iTerminal.Application.Extensions.ICommandAssemblyContribution>>();
+
+        CollectionAssert.Contains(contributions.Select(contribution => contribution.Assembly).ToList(),
+            typeof(iTerminal.Presentation.Xaml.Application.XamlCommandAssembly).Assembly);
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task ShiftAltF1_OpensTheDateTimeAndTimeZoneWindow_AndEscClosesIt()
