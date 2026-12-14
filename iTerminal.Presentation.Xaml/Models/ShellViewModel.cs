@@ -148,7 +148,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// every file's copy is compared with its source by SHA-256, and a move removes the source only when they all match.
     /// </summary>
     public async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
-        string? newName = null, bool verify = false)
+        string? newName = null, bool verify = false, TransferProgressModel? progress = null)
     {
         var done = move ? "Moved" : "Copied";
         if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
@@ -160,28 +160,38 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         var moved = new List<FileEntry>();
         var skipped = 0;
         var cancelled = false;
+        // The window's totals come from measuring the rows first; without a window nothing is measured.
+        var sizes = rows.Select(entry => progress is null ? (Files: 0L, Bytes: 0L) : Measure(Path.Combine(FolderOf(side), entry.Name))).ToList();
+        progress?.SetTotals(sizes.Sum(size => size.Files), sizes.Sum(size => size.Bytes));
+        var token = progress?.Token ?? CancellationToken.None;
         // One run asks about each item already at the target; its "apply to all" answer lasts for this run only.
         var resolver = overwrite || _conflicts is null ? null : new FileConflictResolver(FileConflictMode.Ask, _conflicts);
         try
         {
-            foreach (var entry in rows)
+            for (var index = 0; index < rows.Count; index++)
             {
+                var entry = rows[index];
+                var (files, bytes) = sizes[index];
+                token.ThrowIfCancellationRequested();
                 var source = Path.Combine(FolderOf(side), entry.Name);
                 var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : Path.Combine(targetFolder, entry.Name);
                 var replace = overwrite;
+                progress?.StartRow(entry.Name);
                 if (Exists(target) && !overwrite)
                 {
                     if (resolver is null)
                     {
                         Status = $"{entry.Name} already exists in the other panel.";
                         skipped++;
+                        progress?.RowDone(files, bytes);
                         continue;
                     }
                     var decision = await resolver.DecideAsync(new iConsole.Data.Url(source), new iConsole.Data.Url(target),
-                        (url, _) => Task.FromResult(Exists(url.FullName)), CancellationToken.None);
+                        (url, _) => Task.FromResult(Exists(url.FullName)), token);
                     if (decision.Skip)
                     {
                         skipped++;
+                        progress?.RowDone(files, bytes);
                         continue;
                     }
                     target = decision.Target.FullName;
@@ -189,7 +199,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                 }
                 if (verify)
                 {
-                    await _files.CopyAsync(source, target, replace);
+                    await _files.CopyAsync(source, target, replace, token);
                     await VerifyCopyAsync(source, target);
                     if (move)
                     {
@@ -205,9 +215,10 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                 }
                 else
                 {
-                    await (move ? _files.MoveAsync(source, target, replace) : _files.CopyAsync(source, target, replace));
+                    await (move ? _files.MoveAsync(source, target, replace, token) : _files.CopyAsync(source, target, replace, token));
                 }
                 moved.Add(entry);
+                progress?.RowDone(files, bytes);
             }
         }
         catch (OperationCanceledException)
@@ -223,6 +234,35 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         else if (cancelled || skipped > 0)
         {
             UpdateStatus(notes.Trim());
+        }
+    }
+
+    /// <summary>How many files a row holds and how many bytes they take, for the progress window. A folder counts its files; a file that cannot be read is left out.</summary>
+    public static (long Files, long Bytes) Measure(string path)
+    {
+        if (Directory.Exists(path))
+        {
+            long files = 0;
+            long bytes = 0;
+            foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+            {
+                files++;
+                bytes += SizeOf(file);
+            }
+            return (files, bytes);
+        }
+        return File.Exists(path) ? (1, SizeOf(path)) : (0, 0);
+    }
+
+    private static long SizeOf(string file)
+    {
+        try
+        {
+            return new FileInfo(file).Length;
+        }
+        catch (IOException)
+        {
+            return 0;
         }
     }
 

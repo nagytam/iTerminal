@@ -947,6 +947,7 @@ public sealed partial class MainScreen : XamlScreen
 
     public override void OnIdle()
     {
+        ShowQueuedTransferProgress();
         ViewModel.RecheckAi();
         ViewModel.TickAi();
         LayoutBottomRows();

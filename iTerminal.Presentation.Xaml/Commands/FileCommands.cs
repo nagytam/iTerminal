@@ -57,12 +57,12 @@ public abstract class FileCommand(MainScreen screen) : Command
     /// <summary>Asks for what the operation needs; its dialog's Enter calls <see cref="Begin"/>.</summary>
     protected abstract Task OpenAsync();
 
-    /// <summary>Runs the operation off the key handler; a second one while it runs is dropped, so two never interleave.</summary>
-    protected void Begin(Func<Task> work, string title)
+    /// <summary>Runs the operation off the key handler; a second one while it runs is dropped, so two never interleave. False when it was dropped.</summary>
+    protected bool Begin(Func<Task> work, string title)
     {
         if (Interlocked.Exchange(ref _running, 1) != 0)
         {
-            return;
+            return false;
         }
         _ = Task.Run(async () =>
         {
@@ -75,6 +75,7 @@ public abstract class FileCommand(MainScreen screen) : Command
                 Interlocked.Exchange(ref _running, 0);
             }
         });
+        return true;
     }
 
     /// <summary>
@@ -124,7 +125,25 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
             {
                 var verify = model.Verify;
                 settings?.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, verify.ToString());
-                Begin(() => Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify), Title);
+                // A transfer between drives has no progress to report, so it gets no window.
+                var progress = Screen.ViewModel.IsOnDrive(PanelSide.Left) || Screen.ViewModel.IsOnDrive(PanelSide.Right)
+                    ? null
+                    : new TransferProgressModel(Title, move ? "Moving" : "Copying");
+                if (Begin(async () =>
+                    {
+                        try
+                        {
+                            await Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify, progress);
+                        }
+                        finally
+                        {
+                            progress?.Finish();
+                        }
+                    }, Title) && progress is not null)
+                {
+                    // The dialog that asked is still closing; the window opens from the screen's next idle pass.
+                    Screen.ShowTransferProgressOnIdle(progress);
+                }
             }));
     }
 }

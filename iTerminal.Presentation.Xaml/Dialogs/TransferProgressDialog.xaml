@@ -1,0 +1,8 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.TransferProgressDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.TransferProgressModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="CurrentLine" Size="Fixed 1" Text="{Binding CurrentText}" />
+  <ProgressBar x:Name="Bar" Size="Fixed 1" Current="{Binding Percent}" Label="{Binding Stats}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer, Mode=OneTime}" />
+</StackPanel>
