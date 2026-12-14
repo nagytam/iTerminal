@@ -1,8 +1,48 @@
+using iConsole.Localization;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>Copy or move: what goes, the folder it goes to (the other panel's, changeable), and whether an item there may be replaced.</summary>
 public sealed class TransferModel(string verb, string name, string target, IReadOnlyList<string>? names = null) : ObservableModel
 {
+    /// <summary>The folder the rows are in, for the source line; and whether the one row is a folder, for the title.</summary>
+    public string SourceFolder { get; init; } = string.Empty;
+
+    public bool IsFolderRow { get; init; }
+
+    private bool _verify;
+
+    /// <summary>Every file is hashed at source and copy after it is copied, and a move removes the source only when they match.</summary>
+    public bool Verify
+    {
+        get => _verify;
+        set => Set(ref _verify, value);
+    }
+
+    /// <summary>The name the one row is to have there, when the box names it other than it is now.</summary>
+    public string? NewName { get; private set; }
+
+    public string Title => _names.Count > 1
+        ? string.Format(UiText.Get(Verb == "Move" ? "Transfer.TitleMoveItems" : "Transfer.TitleCopyItems", Verb + " {0} items"), _names.Count)
+        : Verb == "Move"
+            ? IsFolderRow ? UiText.Get("Transfer.TitleMoveFolder", "Move folder") : UiText.Get("Transfer.TitleMoveFile", "Move file")
+            : IsFolderRow ? UiText.Get("Transfer.TitleCopyFolder", "Copy folder") : UiText.Get("Transfer.TitleCopyFile", "Copy file");
+
+    public string SourceLine => UiText.Get("Label.Source", "Source") + ": " + (_names.Count > 1 ? Name + ": " + string.Join(", ", _names) : Under(SourceFolder, Name));
+
+    public string TargetLine => UiText.Get("Label.Target", "Target") + ": " + _target;
+
+    public string ToLabel => UiText.Get("Label.To", "To");
+
+    public string OverwriteLabel => UiText.Get("Label.Overwrite", "Overwrite");
+
+    public string VerifyLabel => UiText.Get("Label.VerifyAfterCopy", "Verify after copy");
+
+    public string Letter => Verb == "Move" ? "M" : "y";
+
+    /// <summary>A name under a folder or a drive's URL.</summary>
+    public static string Under(string folder, string name) =>
+        folder.Length == 0 ? name : folder.Contains("://", StringComparison.Ordinal) ? iTerminal.Application.Helper.UrlPath.Child(folder, name, isFolder: false) : Path.Combine(folder, name);
+
     private readonly IReadOnlyList<string> _names = names ?? [name];
 
     private string _target = target;
@@ -14,7 +54,6 @@ public sealed class TransferModel(string verb, string name, string target, IRead
 
     public string Name { get; } = name;
 
-    public string Heading => $"{Verb} {Name} to:";
 
     public string Target
     {
@@ -23,6 +62,7 @@ public sealed class TransferModel(string verb, string name, string target, IRead
         {
             if (Set(ref _target, value ?? string.Empty))
             {
+                OnPropertyChanged(nameof(TargetLine));
                 Error = string.Empty;
             }
         }
@@ -46,11 +86,11 @@ public sealed class TransferModel(string verb, string name, string target, IRead
         private set => Set(ref _error, value);
     }
 
-    public string Footer => $"Enter {Verb.ToLowerInvariant()}  Tab next  Space tick  Esc cancel";
 
     /// <summary>The target folder, made absolute; null, with the reason in <see cref="Error"/>, when the item may not go there.</summary>
     public string? Validate(string sourceFolder)
     {
+        NewName = null;
         var text = _target.Trim();
         if (text.Length == 0)
         {
@@ -60,6 +100,11 @@ public sealed class TransferModel(string verb, string name, string target, IRead
         // A drive's URL (the other panel shows an archive, the memory drive) is taken as it is: the drive says whether it can be written.
         if (text.Contains("://", StringComparison.Ordinal))
         {
+            // One row's box has its name on the URL: the drive is given the folder.
+            if (_names.Count == 1 && text.EndsWith("/" + Name, StringComparison.Ordinal))
+            {
+                text = text[..^Name.Length];
+            }
             if (string.Equals(text.TrimEnd('/'), sourceFolder.TrimEnd('/'), StringComparison.Ordinal))
             {
                 Error = _names.Count == 1 ? $"{Name} is already in that folder." : "They are already in that folder.";
@@ -77,18 +122,25 @@ public sealed class TransferModel(string verb, string name, string target, IRead
             Error = "That is not a folder path.";
             return null;
         }
+        // One row may be named anew: a path that is no folder, in a folder that is there.
+        if (_names.Count == 1 && !Directory.Exists(folder) && Path.GetDirectoryName(folder) is { } parent && Directory.Exists(parent)
+            && !text.EndsWith(Path.DirectorySeparatorChar) && !text.EndsWith('/'))
+        {
+            NewName = Path.GetFileName(folder) == Name ? null : Path.GetFileName(folder);
+            folder = parent;
+        }
         if (!Directory.Exists(folder))
         {
             Error = $"There is no folder {folder}.";
             return null;
         }
-        if (string.Equals(Path.TrimEndingDirectorySeparator(folder), Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceFolder)), StringComparison.Ordinal))
+        if (NewName is null && string.Equals(Path.TrimEndingDirectorySeparator(folder), Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceFolder)), StringComparison.Ordinal))
         {
             Error = _names.Count == 1 ? $"{Name} is already in that folder." : "They are already in that folder.";
             return null;
         }
         // With several rows, the ones already there are skipped; one alone is refused, so it is not silently left behind.
-        var existing = _names.Where(each => File.Exists(Path.Combine(folder, each)) || Directory.Exists(Path.Combine(folder, each))).ToList();
+        var existing = (NewName is { } renamed ? [renamed] : _names).Where(each => File.Exists(Path.Combine(folder, each)) || Directory.Exists(Path.Combine(folder, each))).ToList();
         if (!_overwrite && existing.Count == _names.Count)
         {
             Error = _names.Count == 1 ? $"{Name} already exists there. Tick Overwrite to replace it." : "They all exist there already. Tick Overwrite to replace them.";
@@ -198,6 +250,15 @@ public sealed class DeleteModel : ObservableModel
 
     public string Path => _path;
 
+    /// <summary>What the box shows: a local file as a file URL, as the original does; several rows by their names.</summary>
+    public string Url => _rows.Count == 1 && !_path.Contains("://", StringComparison.Ordinal) ? "file://" + _path : _path;
+
+    public string NameLabel => UiText.Get("Label.Name", "Name");
+
+    public string RecursiveLabel => UiText.Get("Field.RecursivelyDeleteFolder", "Recursively delete folder");
+
+    public string ActionText => UiText.Get("Menu.Delete", "Delete");
+
     public bool IsFolder { get; }
 
     /// <summary>A recycle bin is there to take it; where not, the box says so and the delete is for good.</summary>
@@ -239,8 +300,6 @@ public sealed class DeleteModel : ObservableModel
         private set => Set(ref _error, value);
     }
 
-    public static string Footer => "Enter delete  Tab next  Space tick  Esc cancel";
-
     /// <summary>False, with the reason in <see cref="Error"/>, for a folder with something in it when Recursive is not ticked.</summary>
     public bool Validate()
     {
@@ -277,7 +336,11 @@ public sealed class RenameModel(string folder, string name, bool isFolder = fals
     private bool _overwrite;
     private string _error = string.Empty;
 
-    public string Heading => $"Rename {_original} to:";
+    public string NameLabel => UiText.Get("Label.Name", "Name");
+
+    public string OverwriteLabel => UiText.Get("Label.Overwrite", "Overwrite");
+
+    public string ActionText => UiText.Get("Menu.Rename", "Rename");
 
     public string NewName
     {
@@ -309,7 +372,6 @@ public sealed class RenameModel(string folder, string name, bool isFolder = fals
         private set => Set(ref _error, value);
     }
 
-    public static string Footer => "Enter rename  Tab next  Space tick  Esc cancel";
 
     /// <summary>The new name, trimmed; null, with the reason in <see cref="Error"/>, when the row cannot take it.</summary>
     public string? Validate()

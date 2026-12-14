@@ -108,11 +108,24 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
             return;
         }
         var side = Screen.ActiveSide;
-        var model = new TransferModel(Title, ShellViewModel.Describe(entries), Screen.ViewModel.TargetOf(side), [.. entries.Select(entry => entry.Name)]);
+        var folderTo = Screen.ViewModel.TargetOf(side);
+        var one = entries.Count == 1;
+        var settings = Screen.Services.GetService<iTerminal.Application.Services.ISettingsService>();
+        // One row's box holds the whole path it gets there, so a new name can be typed; several rows' the folder they go into.
+        var model = new TransferModel(Title, ShellViewModel.Describe(entries), one ? TransferModel.Under(folderTo, entries[0].Name) : folderTo,
+            [.. entries.Select(entry => entry.Name)])
+        {
+            SourceFolder = Screen.ViewModel.FolderOf(side),
+            IsFolderRow = one && entries[0].IsFolder,
+            Verify = settings?.GetAsBool(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy) ?? false,
+        };
         await Screen.ShowDialogAsync(new Dialogs.TransferDialog(Theme, Screen.Services, model, Screen.ViewModel.FolderOf(side),
-            (folder, overwrite) => Begin(
-                () => move ? Screen.ViewModel.MoveAsync(side, entries, folder, overwrite) : Screen.ViewModel.CopyAsync(side, entries, folder, overwrite),
-                Title)));
+            (folder, newName, overwrite) =>
+            {
+                var verify = model.Verify;
+                settings?.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, verify.ToString());
+                Begin(() => Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify), Title);
+            }));
     }
 }
 

@@ -30,6 +30,12 @@ by side with the original.
 - The user's `keymap.json` is not applied to the XAML commands.
 - No splash screen or screen saver (not yet compared).
 
+## Done: dialogs
+
+Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing).
+
 ## Open: dialogs
 
-None has been compared side by side for frame, size, field order and keys.
+- The remaining dialogs (about 115) have not been compared for frame, size, field order, buttons and keys.
+- Copy and move skip an existing target; the original asks about each one, and shows a progress window.
+- Dialog labels of the other XAML dialogs are English only.

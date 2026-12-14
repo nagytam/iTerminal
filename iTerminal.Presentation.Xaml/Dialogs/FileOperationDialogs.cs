@@ -12,10 +12,10 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 public sealed partial class TransferDialog : FormXamlDialog
 {
     private readonly string _sourceFolder;
-    private readonly Action<string, bool> _accept;
+    private readonly Action<string, string?, bool> _accept;
 
-    public TransferDialog(IThemeService themeService, IServiceProvider services, TransferModel model, string sourceFolder, Action<string, bool> accept)
-        : base(model.Verb, themeService)
+    public TransferDialog(IThemeService themeService, IServiceProvider services, TransferModel model, string sourceFolder, Action<string, string?, bool> accept)
+        : base(model.Title, themeService)
     {
         ViewModel = model;
         _sourceFolder = sourceFolder;
@@ -25,7 +25,11 @@ public sealed partial class TransferDialog : FormXamlDialog
 
     public TransferModel ViewModel { get; }
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(11, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -33,7 +37,7 @@ public sealed partial class TransferDialog : FormXamlDialog
         {
             return false;
         }
-        _accept(folder, ViewModel.Overwrite);
+        _accept(folder, ViewModel.NewName, ViewModel.Overwrite);
         return true;
     }
 }
@@ -84,7 +88,16 @@ public sealed partial class DeleteDialog : FormXamlDialog
 
     public DeleteModel ViewModel { get; }
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+
+    /// <summary>The end of a long path is what matters: the name of what is about to be deleted.</summary>
+    public override async Task ShowAsync()
+    {
+        await base.ShowAsync();
+        PathBox.Select(ViewModel.Url.Length, 0);
+    }
 
     public override bool Accept()
     {
@@ -120,7 +133,9 @@ public sealed partial class RenameDialog : FormXamlDialog
         NameBox.Select(start, length);
     }
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(7, Parent.ViewSize.Height));
 
     public override bool Accept()
     {

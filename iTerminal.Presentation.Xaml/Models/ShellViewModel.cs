@@ -130,7 +130,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     /// <summary>Copies the rows into <paramref name="targetFolder"/>; one that exists there is skipped unless overwriting.</summary>
     public Task CopyAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite) =>
-        TransferAsync(side, entries, targetFolder, overwrite, "Copied", (source, target) => _files.CopyAsync(source, target, overwrite));
+        TransferAsync(side, entries, targetFolder, overwrite, move: false);
 
     /// <summary>Moves the row to the other panel's folder. Like copy, an existing item is not overwritten.</summary>
     public Task MoveAsync(PanelSide side, FileEntry entry) => MoveAsync(side, [entry], TargetOf(side), overwrite: false);
@@ -140,28 +140,72 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     /// <summary>Moves the rows into <paramref name="targetFolder"/>; one that exists there is skipped unless overwriting.</summary>
     public Task MoveAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite) =>
-        TransferAsync(side, entries, targetFolder, overwrite, "Moved", (source, target) => _files.MoveAsync(source, target, overwrite));
+        TransferAsync(side, entries, targetFolder, overwrite, move: true);
 
-    private async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, string done, Func<string, string, Task> transfer)
+    /// <summary>
+    /// Copies or moves the rows into <paramref name="targetFolder"/>, one row under <paramref name="newName"/> when given. Verified,
+    /// every file's copy is compared with its source by SHA-256, and a move removes the source only when they all match.
+    /// </summary>
+    public async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
+        string? newName = null, bool verify = false)
     {
+        var done = move ? "Moved" : "Copied";
         if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
         {
-            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, done == "Moved");
+            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, move);
             return;
         }
         var rows = entries.Where(IsOperable).ToList();
         var moved = new List<FileEntry>();
         foreach (var entry in rows)
         {
-            if (TargetFor(entry, targetFolder, overwrite) is { } target)
+            var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : TargetFor(entry, targetFolder, overwrite);
+            if (target is not null)
             {
-                await transfer(Path.Combine(FolderOf(side), entry.Name), target);
+                var source = Path.Combine(FolderOf(side), entry.Name);
+                if (verify)
+                {
+                    await _files.CopyAsync(source, target, overwrite);
+                    await VerifyCopyAsync(source, target);
+                    if (move)
+                    {
+                        if (Directory.Exists(source))
+                        {
+                            Directory.Delete(source, recursive: true);
+                        }
+                        else
+                        {
+                            File.Delete(source);
+                        }
+                    }
+                }
+                else
+                {
+                    await (move ? _files.MoveAsync(source, target, overwrite) : _files.CopyAsync(source, target, overwrite));
+                }
                 moved.Add(entry);
             }
         }
         if (moved.Count > 0)
         {
             Reload($"{done} {Describe(moved)}." + (moved.Count < rows.Count ? $" {rows.Count - moved.Count} already there, skipped." : string.Empty));
+        }
+    }
+
+    /// <summary>Compares every file of the source with its copy; the first that differs is named.</summary>
+    private static async Task VerifyCopyAsync(string source, string target)
+    {
+        var pairs = Directory.Exists(source)
+            ? Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories).Select(file => (From: file, To: Path.Combine(target, Path.GetRelativePath(source, file))))
+            : [(From: source, To: target)];
+        foreach (var (from, to) in pairs.ToList())
+        {
+            static Task<string> Hash(string path) => iTerminal.Application.Services.Checksums.ChecksumService.ComputeOneAsync(
+                new iConsole.Data.Url(path), null, iTerminal.Application.Services.Checksums.ChecksumAlgorithm.Sha256);
+            if (!File.Exists(to) || await Hash(from) != await Hash(to))
+            {
+                throw new IOException($"Verification failed: {to} is not the same as {from}.");
+            }
         }
     }
 

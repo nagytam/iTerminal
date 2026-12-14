@@ -381,7 +381,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("F5");
-        await _app.WaitForTextAsync("Copy notes.txt to:");
+        await _app.WaitForTextAsync("Copy file");
         Assert.IsFalse(File.Exists(Path.Combine(_root, "docs", "notes.txt")), "Nothing is copied before Enter.");
         await _app.PressAsync("Enter");
 
@@ -399,7 +399,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Shift+F6");
-        await _app.WaitForTextAsync("Move notes.txt to:");
+        await _app.WaitForTextAsync("Move file");
         await _app.PressAsync("Enter");
 
         await _app.WaitForTextAsync("Moved notes.txt.");
@@ -577,7 +577,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("F5");
-        await _app.WaitForTextAsync("Copy inside.txt to:");
+        await _app.WaitForTextAsync("Copy file");
         // The source folder is deleted after the dialog opened, so the copy itself fails.
         Directory.Delete(Path.Combine(_root, "docs"), recursive: true);
         await _app.PressAsync("Enter");
@@ -1049,11 +1049,11 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("F5");
-        await _app.WaitForTextAsync("Copy notes.txt to:");
+        await _app.WaitForTextAsync("Copy file");
 
         // The other panel's folder is offered; typed over, a folder that does not exist is refused in the dialog.
         await ClearTextBoxAsync();
-        await _app.TypeAsync("nowhere");
+        await _app.TypeAsync("nowhere/notes.txt");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("There is no folder");
 
@@ -1114,7 +1114,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("F6");
-        await _app.WaitForTextAsync("Rename notes.txt to:");
+        await _app.WaitForTextAsync("Name: [notes.txt");
 
         await ClearTextBoxAsync();
         await _app.TypeAsync("docs");
@@ -1137,7 +1137,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("F6");
-        await _app.WaitForTextAsync("Rename notes.txt to:");
+        await _app.WaitForTextAsync("Name: [notes.txt");
         await _app.TypeAsync("memo");
         await _app.PressAsync("Enter");
 
@@ -1198,7 +1198,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("2 marked");
 
         await _app.PressAsync("F5");
-        await _app.WaitForTextAsync("Copy 2 items to:");
+        await _app.WaitForTextAsync("Copy 2 items");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Copied 2 items.");
         Assert.IsTrue(File.Exists(Path.Combine(_root, "inside.txt")));
@@ -1877,7 +1877,7 @@ public class MainScreenTest
 
         // F5 from the left copies exactly the marked file across.
         await _app.PressAsync("F5");
-        await _app.WaitForTextAsync("Copy side.txt to:");
+        await _app.WaitForTextAsync("Copy file");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Copied side.txt.");
         Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "side.txt")));
