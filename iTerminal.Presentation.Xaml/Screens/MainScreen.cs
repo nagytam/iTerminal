@@ -195,6 +195,15 @@ public sealed partial class MainScreen : XamlScreen
             : null;
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
+        // The overlays go over the page, in the order the application attaches them: toasts, tooltips, hover panels.
+        _toasts = services.GetService<iConsole.Controls.ToastHost>();
+        foreach (var overlay in new iConsole.Controls.IControl?[] { _toasts, services.GetService<iConsole.Controls.ToolTipHost>(), services.GetService<iConsole.Controls.HoverPanelHost>() })
+        {
+            if (overlay is not null)
+            {
+                AddControl(overlay);
+            }
+        }
         AiBar.Attach(ViewModel, services.GetRequiredService<IDateTimeProviderService>(), services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
         LeftPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
         RightPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
@@ -204,6 +213,12 @@ public sealed partial class MainScreen : XamlScreen
     }
 
     public ShellViewModel ViewModel { get; }
+
+    private readonly iConsole.Controls.ToastHost? _toasts;
+
+    /// <summary>A click on a toast goes to the toast, not to the panel under it.</summary>
+    public override async Task<bool> HandleMouseEventAsync(iConsole.Data.MouseEvent mouseEvent) =>
+        _toasts is not null && await _toasts.HandleMouseEventAsync(mouseEvent) || await base.HandleMouseEventAsync(mouseEvent);
 
     /// <summary>The application's services, for the dialogs the screen opens.</summary>
     public IServiceProvider Services { get; }

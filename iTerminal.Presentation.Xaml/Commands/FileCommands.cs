@@ -1411,8 +1411,8 @@ public sealed class ContactsCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.K, true, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.ContactsDialog(Theme, Screen.Services, new ContactsModel(
-            Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Contacts.ContactStore>())));
+        Screen.ShowDialogAsync(new Dialogs.ContactsDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Contacts.ContactStore>()));
 }
 
 /// <summary>Tools > Recipes: the recipe book.</summary>
@@ -1459,11 +1459,8 @@ public sealed class WorkspacesCommand(MainScreen screen) : FileCommand(screen)
     protected override Task OpenAsync()
     {
         var workspaces = Screen.Services.GetRequiredService<iTerminal.Application.Services.Workspaces.IWorkspaceService>();
-        return Screen.ShowDialogAsync(new Dialogs.WorkspacesDialog(Theme, Screen.Services, new WorkspacesModel(workspaces), async name =>
-        {
-            var problems = await workspaces.RestoreAsync(name);
-            Screen.ViewModel.Status = problems.Count == 0 ? $"Workspace {name}." : string.Join(" ", problems);
-        }));
+        return Screen.ShowDialogAsync(new Dialogs.WorkspacesDialog(Theme, Screen.Services, workspaces,
+            Screen.Services.GetService<iConsole.Services.INotificationService>()));
     }
 }
 
@@ -1519,8 +1516,8 @@ public sealed class BenchmarkCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.B, true, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.BenchmarkDialog(Theme, Screen.Services, new BenchmarkModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>())));
+        Screen.ShowDialogAsync(new Dialogs.BenchmarkDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService>()));
 }
 
 /// <summary>Security > Edit metadata: the tags of an MP3 or FLAC, or the text of a JPEG or PNG, under the cursor.</summary>
@@ -1731,11 +1728,15 @@ public sealed class ScannerCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.I, true, false, true);
 
-    protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.ScannerDialog(Theme, Screen.Services, new ScannerModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Scanning.IScanService>(),
-            Screen.ViewModel.FolderOf(Screen.ActiveSide),
-            Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now)));
+    protected override Task OpenAsync()
+    {
+        var dialog = new Dialogs.ScannerDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Scanning.IScanService>());
+        // W saves into the folder the panel shows, when that is a local one.
+        var side = Screen.ActiveSide;
+        dialog.Load(Screen.ViewModel.DriveOf(side) is null ? Screen.ViewModel.FolderOf(side) : null);
+        return Screen.ShowDialogAsync(dialog);
+    }
 }
 
 /// <summary>Ctrl+Shift+G: keeps the active folder's repository in step with its remote.</summary>
@@ -1792,8 +1793,8 @@ public sealed class VoiceRecorderCommand(MainScreen screen) : FileCommand(screen
     public override string Description => "Record from the microphone to a WAV file, with an optional offline AI transcription (Whisper).";
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.VoiceRecorderDialog(Theme, Screen.Services, new VoiceRecorderModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Voice.IVoiceRecorderService>())));
+        Screen.ShowDialogAsync(new Dialogs.VoiceRecorderDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Voice.IVoiceRecorderService>()));
 }
 
 /// <summary>Alt+F3: the document library.</summary>

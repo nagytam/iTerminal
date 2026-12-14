@@ -1,9 +1,6 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.VoiceRecorderDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.VoiceRecorderModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="OptionsLine" Size="Fixed 1" Text="{Binding Options}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
-  <Label x:Name="ResultLine" Size="Fill 1" Text="{Binding Result}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.VoiceRecorderModel.Footer}" />
+  <panels:DrawingSurface x:Name="View" Size="Fill 1" />
 </StackPanel>

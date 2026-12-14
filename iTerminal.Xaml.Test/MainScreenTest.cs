@@ -3346,9 +3346,10 @@ public class MainScreenTest
         {
             store.Remove(old.Id);
         }
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+K");
-        await _app.WaitForTextAsync("0 contacts.");
+        await _app.WaitForTextAsync("No contacts. Press N to add one.");
 
         // The email is refused, and the form stays on it until it reads.
         await _app.PressAsync("n");
@@ -3356,34 +3357,33 @@ public class MainScreenTest
         await _app.TypeAsync("Ada Lovelace");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("not-an-email");
-        await _app.PressAsync("Enter");
+        await _app.PressSequenceAsync("Enter", "Enter", "Enter", "Enter");
         await _app.WaitForTextAsync("is not an email address");
-        Assert.IsTrue(_app.Screen.Contains("New contact"), "the form stays open");
+        Assert.IsTrue(_app.Screen.Contains("Tab/Shift+Tab move"), "the form stays open");
         Assert.AreEqual(0, store.Count);
         for (var i = 0; i < "not-an-email".Length; i++)
         {
             await _app.PressAsync("Backspace");
         }
         await _app.TypeAsync("ada@example.test");
-        await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Added Ada Lovelace.");
-        await _app.WaitForTextAsync("Ada Lovelace  ada@example.test");
+        await _app.PressSequenceAsync("Enter", "Enter", "Enter", "Enter");
+        await _app.WaitForTextGoneAsync("New contact");
+        await _app.WaitForTextAsync("ada@example.test");
         Assert.AreEqual("ada@example.test", store.Find().Single().Email);
 
         // The filter keeps the contacts that hold its words.
-        await _app.PressAsync("Shift+Tab");
-        await _app.TypeAsync("zzz");
-        await _app.WaitForTextAsync("0 of 1 contacts match.");
+        await _app.TypeAsync("/zzz");
+        await _app.WaitForTextAsync("No contact matches");
         await _app.PressSequenceAsync("Backspace", "Backspace", "Backspace");
         await _app.TypeAsync("lovelace");
-        await _app.WaitForTextAsync("1 of 1 contacts match.");
+        await _app.WaitForTextAsync("Filter: lovelace_");
 
         // D on the list asks; y deletes.
-        await _app.PressAsync("Tab");
+        await _app.PressAsync("Enter");
         await _app.PressAsync("d");
-        await _app.WaitForTextAsync("Delete the contact Ada Lovelace? (y/n)");
+        await _app.WaitForTextAsync("Delete \"Ada Lovelace\"? (y/n)");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("Deleted Ada Lovelace.");
+        await _app.WaitForTextAsync("No contact");
         Assert.AreEqual(0, store.Count);
     }
 
@@ -3495,11 +3495,11 @@ public class MainScreenTest
 
         // S saves the screen under the typed name.
         await _app.PressAsync("s");
-        await _app.WaitForTextAsync("Save as");
+        await _app.WaitForTextAsync("Save the screen as a workspace:");
         await _app.TypeAsync("Home");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Saved Home.");
-        await _app.WaitForTextAsync("1 ● Home");
+        await _app.WaitForTextAsync("Saved 'Home'.");
+        await _app.WaitForTextAsync("●  1 Home");
         await _app.PressAsync("Escape");
         await _app.WaitForTextGoneAsync("Workspaces ");
 
@@ -3507,22 +3507,22 @@ public class MainScreenTest
         await _app.PressSequenceAsync("Down", "Enter");
         await _app.WaitForTextAsync("inside.txt");
         await _app.PressAsync("Ctrl+Shift+F2");
-        await _app.WaitForTextAsync("○ Home");
+        await _app.WaitForTextAsync("○  1 Home");
         await _app.PressAsync("1");
-        await _app.WaitForTextAsync("Workspace Home.");
+        await _app.WaitForTextAsync("Workspace 'Home'");
         await _app.WaitForTextGoneAsync("inside.txt");
 
         await _app.PressAsync("Ctrl+Shift+F2");
-        await _app.WaitForTextAsync("1 ● Home");
+        await _app.WaitForTextAsync("●  1 Home");
         await _app.PressAsync("r");
-        await _app.WaitForTextAsync("Rename to");
+        await _app.WaitForTextAsync("Rename 'Home':");
         await _app.TypeAsync("Home2");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Renamed to Home2.");
+        await _app.WaitForTextAsync("Renamed to 'Home2'.");
         await _app.PressAsync("d");
-        await _app.WaitForTextAsync("Delete the workspace Home2? (y/n)");
+        await _app.WaitForTextAsync("Delete 'Home2'? y deletes");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("Deleted Home2.");
+        await _app.WaitForTextAsync("Deleted 'Home2'.");
         Assert.AreEqual(0, workspaces.GetAll().Count);
     }
 
@@ -3593,9 +3593,9 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+B");
-        await _app.WaitForTextAsync("Press Enter to run the benchmark.");
+        await _app.WaitForTextAsync("Enter starts the benchmark.");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Finished.");
+        await _app.WaitForTextAsync("Finished. Enter runs it again.");
         await _app.WaitForTextAsync("Overall score  2,000");
         await _app.WaitForTextAsync("Fake probe");
     }
@@ -3894,16 +3894,16 @@ public class MainScreenTest
     public async Task Scan_FromTheFeeder_SavesBothPagesInThePanelsFolder()
     {
         Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.Scanning>(_app.GetRequiredService<iTerminal.Application.Services.Scanning.IScanService>());
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+I");
-        await _app.WaitForTextAsync("Press S to scan.");
+        await _app.WaitForTextAsync("Choose a scanner and press Enter to scan.");
         await _app.TypeAsync("d");
-        await _app.WaitForTextAsync("Feeder  300 dpi");
+        await _app.WaitForTextAsync("Feeder (all pages)");
         await _app.TypeAsync("s");
-        await _app.WaitForTextAsync("Scanned 2 page(s)");
-        await _app.WaitForTextAsync("page 1/2");
+        await _app.WaitForTextAsync("Page 1 of 2");
         await _app.TypeAsync("w");
-        await _app.WaitForTextAsync("and 1 more.");
+        await _app.WaitForTextAsync("Saved to ");
         Assert.AreEqual(2, Directory.GetFiles(_root, "scan-*.png").Length);
     }
 
@@ -4008,13 +4008,13 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "Media", "Voice recorder");
-        await _app.WaitForTextAsync("Press Enter to record.");
+        await _app.WaitForTextAsync("Enter starts recording.");
         await _app.TypeAsync("t");
         await _app.WaitForTextAsync("AI transcription: off");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Recording 00:0");
         await _app.PressAsync("Escape");
-        await _app.WaitForTextAsync("Discarded.");
+        await _app.WaitForTextAsync("Recording discarded.");
     }
 
     [Timeout(60_000)]
@@ -4221,29 +4221,26 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+W");
-        await _app.WaitForTextAsync("No account yet.");
-        await _app.TypeAsync("s");
-        await _app.WaitForTextAsync("POP3 host");
+        await _app.WaitForTextAsync("Set up an account");
+        await _app.WaitForTextAsync("Incoming (POP3)");
         await _app.TypeAsync("Work");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("pop.example.test");
         await _app.PressSequenceAsync("Tab", "Tab", "Tab");
         await _app.TypeAsync("smtp.example.test");
-        await _app.PressAsync("Enter");
+        await _app.PressAsync("Ctrl+S");
 
         // The sandbox's inbox: nothing leaves the machine.
         await _app.WaitForTextAsync("Welcome");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Subject: Welcome");
+        await _app.WaitForTextAsync("R reply");
         await _app.TypeAsync("r");
         await _app.WaitForTextAsync("Re: Welcome");
         await _app.TypeAsync("Thank you.");
         await _app.PressAsync("Ctrl+S");
-        await _app.WaitForTextAsync("Sent.");
+        await _app.WaitForTextAsync("Sent to ");
         await _app.TypeAsync("d");
-        await _app.WaitForTextAsync("from the server? (y/n)");
-        await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("Nothing was deleted.");
+        await _app.WaitForTextAsync("Press D again to delete");
         var saved = _app.GetRequiredService<iTerminal.Application.Services.Mail.MailAccountStore>().Accounts.Single();
         Assert.AreEqual("smtp.example.test", saved.SmtpHost);
     }

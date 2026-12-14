@@ -4,6 +4,7 @@ using iConsole.Layouts;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Application.Services.Shell;
+using iTerminal.Domain.Model.Workspaces;
 using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,33 @@ public sealed partial class MainScreen
     private EmbeddedTerminalPane? _shellPane;
     private PanelSide _shellSide;
     private (int Ai, int Log, int Shell) _barRows = (1, BarRows, 6);
+
+    /// <summary>What is under the panels, as a workspace saves it.</summary>
+    public WorkspaceBar CurrentBar => (_fullLog, _bar) switch
+    {
+        (true, _) => WorkspaceBar.FullTerminal,
+        (false, BottomBar.CommandLine) => WorkspaceBar.Terminal,
+        (false, BottomBar.Shell) => WorkspaceBar.Shell,
+        _ => WorkspaceBar.Ai,
+    };
+
+    /// <summary>Puts a workspace's bar back. The caller sets the focus on a panel afterwards.</summary>
+    public void RestoreBar(WorkspaceBar bar)
+    {
+        if ((bar == WorkspaceBar.FullTerminal) != _fullLog)
+        {
+            ToggleCommandLog();
+        }
+        if (bar != WorkspaceBar.FullTerminal)
+        {
+            ShowBottomBar(bar switch
+            {
+                WorkspaceBar.Terminal => BottomBar.CommandLine,
+                WorkspaceBar.Shell => BottomBar.Shell,
+                _ => BottomBar.Ai,
+            });
+        }
+    }
 
     /// <summary>The shell of a new session: the drive's own where the panel shows one that has it, else the user's in the panel's folder.</summary>
     public ShellLaunch ChooseShellLaunch()

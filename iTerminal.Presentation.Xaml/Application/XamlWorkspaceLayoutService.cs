@@ -8,8 +8,7 @@ using iTerminal.Presentation.Xaml.Screens;
 namespace iTerminal.Presentation.Xaml.Application;
 
 /// <summary>
-/// The workspaces' view of the XAML screen: what the two panels show and how they are ordered, and putting that back. The XAML screen has
-/// no AI bar, only its command line, so the bar is always saved as the command line and ignored on restore.
+/// The workspaces' view of the XAML screen: what the two panels show, how they are ordered and what is under them, and putting that back.
 /// </summary>
 public sealed class XamlWorkspaceLayoutService : IWorkspaceLayoutService
 {
@@ -29,7 +28,7 @@ public sealed class XamlWorkspaceLayoutService : IWorkspaceLayoutService
             UrlOf(screen.ViewModel, PanelSide.Right),
             SortOf(screen.ViewModel, PanelSide.Left),
             SortOf(screen.ViewModel, PanelSide.Right),
-            WorkspaceBar.Terminal,
+            screen.CurrentBar,
             screen.ActiveSide == PanelSide.Right ? Right : Left);
     }
 
@@ -39,7 +38,12 @@ public sealed class XamlWorkspaceLayoutService : IWorkspaceLayoutService
         var problems = new List<string>();
         Apply(screen.ViewModel, PanelSide.Left, Left, layout.LeftUrl, layout.LeftSort, problems);
         Apply(screen.ViewModel, PanelSide.Right, Right, layout.RightUrl, layout.RightSort, problems);
-        (layout.FocusedPanel == Right ? screen.RightPanel : screen.LeftPanel).SetFocus();
+        screen.RestoreBar(layout.Bar);
+        // The bars take the focus when they open; the person's cursor goes back to the panel it was in.
+        if (layout.Bar != WorkspaceBar.FullTerminal)
+        {
+            (layout.FocusedPanel == Right ? screen.RightPanel : screen.LeftPanel).SetFocus();
+        }
         return Task.FromResult<IReadOnlyList<string>>(problems);
     }
 

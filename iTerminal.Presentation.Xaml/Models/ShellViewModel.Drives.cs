@@ -60,7 +60,8 @@ public sealed partial class ShellViewModel
         if (url.ContainerType == ContainerType.FileSystem)
         {
             LeaveDrive(side);
-            NavigateTo(side, url.FullName.Length > 0 ? url.FullName : url.Path);
+            // A folder URL ends in a separator; the panel names the folder without it.
+            NavigateTo(side, Path.TrimEndingDirectorySeparator(url.FullName.Length > 0 ? url.FullName : url.Path));
             return true;
         }
         if (_drives is null)
