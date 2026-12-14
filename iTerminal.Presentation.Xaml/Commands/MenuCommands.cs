@@ -21,7 +21,7 @@ public sealed class MarkCommand(MainScreen screen) : PanelCommand(screen)
 /// <summary>Edit > Mark All and Unmark All.</summary>
 public sealed class MarkAllCommand(MainScreen screen, bool mark) : PanelCommand(screen)
 {
-    public override string Title => mark ? "Mark All" : "Unmark All";
+    public override string Title => mark ? "Mark all" : "Unmark all";
 
     protected override Task OpenAsync()
     {

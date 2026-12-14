@@ -19,7 +19,7 @@ internal sealed class PanelShellCommand(MainScreen screen, IContentModelService 
 /// <summary>Ctrl+Shift+P: a shell in a pane under the panels; again with the pane focused hides it, its sessions still running.</summary>
 public sealed class EmbeddedShellCommand(MainScreen screen) : iConsole.Commands.Command
 {
-    public override string Title => "Embedded terminal";
+    public override string Title => "Shell";
 
     public override Key? Key { get; init; } = new(ConsoleKey.P, true, false, true);
 

@@ -5,6 +5,7 @@ using iConsole.Prompts;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.Services;
+using iTerminal.Presentation.Commands.CommandLine;
 using iTerminal.Presentation.Xaml.Commands;
 using iTerminal.Presentation.Xaml.Controls;
 using iTerminal.Presentation.Xaml.Models;
@@ -58,7 +59,17 @@ public sealed partial class MainScreen : XamlScreen
         FileTransfer = new FileTransferCommand(this);
         Print = new PrintCommand(this);
         SystemSettings = new SystemSettingsCommand(this);
-        AiModels = new AiModelsCommand(this);
+        AiModels = new AiModelsCommand(this, info: false);
+        _moreKeys =
+        [
+            new AiModelsCommand(this, info: true),
+            new InsertNameCommand(this, CommandLineInsert.FileName) { Key = new iConsole.Data.Key(ConsoleKey.Enter, false, true, false) },
+            new InsertNameCommand(this, CommandLineInsert.FileName) { Key = new iConsole.Data.Key(ConsoleKey.Enter, false, false, true) },
+            new InsertNameCommand(this, CommandLineInsert.Marked) { Key = new iConsole.Data.Key(ConsoleKey.Enter, true, false, false) },
+            new InsertNameCommand(this, CommandLineInsert.FolderPath) { Key = new iConsole.Data.Key(ConsoleKey.Enter, true, false, true) },
+            new ClipboardFilesCommand(this, cut: false) { Key = new iConsole.Data.Key(ConsoleKey.Insert, false, false, true) },
+            new PasteFilesCommand(this) { Key = new iConsole.Data.Key(ConsoleKey.Insert, true, false, false) },
+        ];
         FolderSelector = new FolderSelectorCommand(this);
         Bluetooth = new BluetoothCommand(this);
         UsersAndGroups = new UsersAndGroupsCommand(this);
@@ -444,6 +455,7 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand RestartContainer { get; }
 
     private readonly IReadOnlyList<MusicCommand> _music;
+    private readonly IReadOnlyList<iConsole.Commands.Command> _moreKeys;
 
     public ICommand HiddenFiles { get; }
 
@@ -756,7 +768,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Network);
         AddCommand(LabelFilter);
         foreach (var command in (ICommand[])[.. _navigation, .. _tools.Values, EditWith, FindLarge, FindOld, Mark, MarkAll, UnmarkAll, MusicPanels,
-            InfoListing, LongListing, BriefListing, VerifyEvidence, MalwareScan, Watch, EmbeddedShell])
+            InfoListing, LongListing, BriefListing, VerifyEvidence, MalwareScan, Watch, EmbeddedShell, .. _moreKeys])
         {
             AddCommand(command);
         }
@@ -987,7 +999,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, Up, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, BriefListing, CycleBar, SwitchBar, CommandLog, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, BriefListing, CycleBar, SwitchBar, CommandLog, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation, .. _moreKeys])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
@@ -1039,7 +1051,7 @@ public sealed partial class MainScreen : XamlScreen
             var text = ViewModel.CommandText;
             switch (keyEvent.ConsoleKey)
             {
-                case ConsoleKey.Enter when text.Length > 0:
+                case ConsoleKey.Enter when text.Length > 0 && !keyEvent.Shift:
                     ViewModel.RunCommandLine(ActiveSide);
                     return true;
                 case ConsoleKey.Backspace when text.Length > 0:

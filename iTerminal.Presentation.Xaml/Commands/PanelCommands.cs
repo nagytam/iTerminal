@@ -246,3 +246,52 @@ public sealed class UndoRenameCommand(MainScreen screen) : PanelCommand(screen)
         return Task.CompletedTask;
     }
 }
+
+/// <summary>
+/// Alt+Enter or Ctrl+Enter writes the name under the cursor on the command line, Shift+Enter the marked names, and Ctrl+Shift+Enter the
+/// panel's folder; a name holding a blank is quoted.
+/// </summary>
+public sealed class InsertNameCommand(MainScreen screen, iTerminal.Presentation.Commands.CommandLine.CommandLineInsert kind) : PanelCommand(screen)
+{
+    public override string Title => kind switch
+    {
+        iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.FileName => "File name to command line",
+        iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.Marked => "Marked files to command line",
+        _ => "Folder path to command line",
+    };
+
+    public override string Description => kind switch
+    {
+        iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.FileName => "Copy the name of the file under the cursor to the command line.",
+        iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.Marked => "Copy the names of the marked files (or the file under the cursor) to the command line.",
+        _ => "Copy the path of the folder this panel shows to the command line.",
+    };
+
+    public override bool CanExecute() => base.CanExecute() && Text() is not null;
+
+    /// <summary>What would be inserted now, or null when there is nothing to insert.</summary>
+    private string? Text()
+    {
+        if (kind == iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.FolderPath)
+        {
+            var folder = Path.TrimEndingDirectorySeparator(Screen.ViewModel.FolderOf(Screen.ActiveSide));
+            return folder.Length == 0 ? null : Quote(folder);
+        }
+        var entries = kind == iTerminal.Presentation.Commands.CommandLine.CommandLineInsert.Marked
+            ? ActiveSelection()
+            : ActiveOperableEntry() is { } current ? [current] : [];
+        return entries.Count == 0 ? null : string.Join(' ', entries.Select(entry => Quote(entry.Name)));
+    }
+
+    private static string Quote(string name) => iTerminal.Presentation.Model.TerminalModel.QuoteName(name);
+
+    protected override Task OpenAsync()
+    {
+        if (Text() is { } text)
+        {
+            var line = Screen.ViewModel.CommandText;
+            Screen.ViewModel.CommandText = line.Length == 0 || line.EndsWith(' ') ? line + text : line + " " + text;
+        }
+        return Task.CompletedTask;
+    }
+}

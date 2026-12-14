@@ -1,4 +1,4 @@
-using iConsole.Data;
+﻿using iConsole.Data;
 using System.Text.Json.Nodes;
 using iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -1779,6 +1779,24 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task AltAndShiftEnter_WriteNamesAndTheFolderOnTheCommandLine()
+    {
+        File.WriteAllText(Path.Combine(_root, "with blank.txt"), "x");
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("End");
+        await _app.PressAsync("Alt+Enter");
+        await _app.WaitForTextAsync("$ notes.txt");
+        await _app.PressAsync("Esc");
+        await _app.PressAsync("Shift+Enter");
+        await _app.WaitForTextAsync("$ notes.txt");
+        await _app.PressAsync("Esc");
+        await _app.PressAsync("Ctrl+Shift+Enter");
+        await _app.WaitForTextAsync("$ " + _root.TrimEnd('/'));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task ShiftF1_FindsACommandByName_AndRunsItOnTheFocusedPanel()
     {
         await _app.WaitForTextAsync("notes.txt");
@@ -1789,8 +1807,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("No command matches.");
         await ClearTextBoxAsync();
 
-        // "new fol" finds New folder, which runs as F7 would: its dialog opens over the panel.
-        await _app.TypeAsync("new fol");
+        // "create fol" finds Create folder, which runs as F7 would: its dialog opens over the panel.
+        await _app.TypeAsync("create fol");
         await _app.WaitForTextAsync("F7");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Create folder");
@@ -2494,7 +2512,7 @@ public class MainScreenTest
     public async Task ToolsScreens_ListsTheMainScreenAsTheCurrentOne()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await RunCommandAsync("Screens");
+        await RunCommandAsync("Screen manager");
         await _app.WaitForTextAsync("Screen manager");
         await _app.WaitForTextAsync("Terminal  (current)");
         await _app.PressAsync("Escape");
