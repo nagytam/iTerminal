@@ -3039,6 +3039,31 @@ public class MainScreenTest
         CollectionAssert.AreEqual(new[] { "shutdown", "start", "console sandbox-vm" }, virsh.Actions.ToArray());
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheInfoLine_CountsAFocusedFolder_AndWarnsAboutADisguisedFile()
+    {
+        // Rows: "..", the folders by name, then the files. The counted folder holds three files, one of them in a subfolder.
+        Directory.CreateDirectory(Path.Combine(_root, "counted", "inner"));
+        File.WriteAllText(Path.Combine(_root, "counted", "a.txt"), "a");
+        File.WriteAllText(Path.Combine(_root, "counted", "b.txt"), "b");
+        File.WriteAllText(Path.Combine(_root, "counted", "inner", "c.txt"), "c");
+        File.WriteAllText(Path.Combine(_root, "aaa.pdf.exe"), "x");
+        // The panel lists its folder when it is entered, so the new rows show after a visit to "docs" and back.
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("docs");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("counted");
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("Files: 3");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("Double extension: shows .pdf");
+    }
+
     [TestMethod]
     public void TheXamlCommandAssemblyIsOneTheKeyMapScans()
     {

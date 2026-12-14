@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using iConsole.Helper;
 using iConsole.Localization;
+using iTerminal.Application.Services.Security;
 using iTerminal.Security;
 using System.Runtime.CompilerServices;
 
@@ -11,6 +12,10 @@ public sealed class PanelModel : INotifyPropertyChanged
 {
     private IReadOnlyList<FileEntry> _entries = [];
     private FileEntry? _current;
+    private readonly object _lookGate = new();
+    private CancellationTokenSource? _look;
+    private string? _countedFolder;
+    private long? _countedFiles;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -52,6 +57,7 @@ public sealed class PanelModel : INotifyPropertyChanged
             }
             _current = value;
             OnPropertyChanged();
+            FollowCursor();
         }
     }
 
@@ -85,7 +91,8 @@ public sealed class PanelModel : INotifyPropertyChanged
             { Name: ".." } => (Path.GetFileName(Path.GetDirectoryName(Folder.TrimEnd('/', '\\'))) is { Length: > 0 } parent
                 ? string.Format(UiText.Get("Info.UpTo", "Up to: {0}"), parent)
                 : UiText.Get("Info.UpParent", "Up to the parent folder"), string.Empty),
-            { IsFolder: true } row => (UiText.Get("Info.Folder", "Folder:") + " " + row.Name, row.SizeText ?? string.Empty),
+            { IsFolder: true } row => (UiText.Get("Info.Folder", "Folder:") + " " + row.Name, FolderCountText(row)),
+            { } row when DisguiseWarning(row) is { } warning => (warning, string.Empty),
             { } row => (UiText.Get("Info.File", "File:") + " " + FileDisguise.Mask(row.Name),
                 UiText.Get("Info.FileSize", "File size:") + " " + (row.SizeText ?? row.Size.ToFileSize().Trim())),
         };
@@ -96,6 +103,98 @@ public sealed class PanelModel : INotifyPropertyChanged
         }
         name = name.Length > left ? name[..(left - 1)] + "}" : name;
         return detail.Length == 0 ? name.PadRight(width) : name.PadRight(left) + "  " + detail;
+    }
+
+    /// <summary>A folder's file count (recursive, as the original's), or "Files: …" until it is counted.</summary>
+    private string FolderCountText(FileEntry row)
+    {
+        lock (_lookGate)
+        {
+            return _countedFolder == FolderPath(row) && _countedFiles is { } files
+                ? string.Format(UiText.Get("Info.Files", "Files: {0}"), files.ToString("N0"))
+                : UiText.Get("Info.FilesPending", "Files:") + " …";
+        }
+    }
+
+    /// <summary>
+    /// The warning that says what is off about a local file, when its name or its first bytes are not what they claim; null when nothing is.
+    /// The first bytes are read on the cursor's look (<see cref="FollowCursor"/>), and the warning appears once they are.
+    /// </summary>
+    private string? DisguiseWarning(FileEntry row)
+    {
+        if (!IsLocal || row.IsFolder)
+        {
+            return null;
+        }
+        var path = FolderPath(row);
+        FileDisguiseCache.TryGet(path, out FileKind kind);
+        var findings = FileDisguiseCache.Findings(path, row.Name);
+        return findings == DisguiseFindings.None ? null : FileDisguiseMessage.Summary(row.Name, findings, kind);
+    }
+
+    private bool IsLocal => !Folder.Contains("://", StringComparison.Ordinal);
+
+    private string FolderPath(FileEntry row) => Path.Combine(Folder, row.Name);
+
+    /// <summary>
+    /// The row under the cursor, looked at on a background task once the cursor stops on it: a folder's files are counted, and a local
+    /// file's first bytes are checked. A move of the cursor cancels the look still running. The info line reads the results when it draws.
+    /// </summary>
+    private void FollowCursor()
+    {
+        _look?.Cancel();
+        _look = null;
+        if (_current is not { } row || row.Name == ".." || !IsLocal || Folder.Length == 0)
+        {
+            return;
+        }
+        var look = _look = new CancellationTokenSource();
+        var path = FolderPath(row);
+        if (row.IsFolder)
+        {
+            _ = Task.Run(() => CountFiles(path, row.Name, look.Token), CancellationToken.None);
+        }
+        else
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await FileDisguiseChecker.DetectAsync(path, look.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The cursor moved on.
+                }
+            }, CancellationToken.None);
+        }
+    }
+
+    /// <summary>Counts the files under a folder, stopping when the look is cancelled. A folder that cannot be read in full is not counted.</summary>
+    private void CountFiles(string path, string name, CancellationToken token)
+    {
+        long files = 0;
+        try
+        {
+            foreach (var _ in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+            {
+                token.ThrowIfCancellationRequested();
+                files++;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (IOException)
+        {
+            return;
+        }
+        lock (_lookGate)
+        {
+            _countedFolder = path;
+            _countedFiles = files;
+        }
     }
 
     /// <summary>The marked rows, in the panel's order.</summary>

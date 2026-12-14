@@ -1,4 +1,4 @@
-﻿# XAML application: parity with the original
+# XAML application: parity with the original
 
 The XAML application (`iTerminal.Xaml`, `iTerminal.Presentation.Xaml`) is to match the original's window frames, hot keys and
 layout, rewritten in XAML. This list records what is known to differ. An area is done when its screens have been compared side
@@ -23,7 +23,9 @@ by side with the original.
 
 ## Open: main screen
 
-- Panels: no file count for a folder under the cursor and no disguise warning text.
+- Panels: a folder under the cursor shows its file count ("Files: N", counted in the background), and a disguised file shows the
+  warning in place of its name, as the original's info line does. Both are checked by one end-to-end test; the warning is cut to the
+  panel's width as the original's is.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
 - Some XAML commands still have no description in F1 help and the palette, mostly the widgets' and the dialogs' own.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
