@@ -12,6 +12,9 @@ public sealed class Inset(IThemeService themeService) : Control(themeService)
 
     public int Sides { get; set; } = 1;
 
+    /// <summary>How many rows the child reaches under what follows it.</summary>
+    public int Below { get; set; }
+
     public void Add(IControl child, SizeRule? rule = null)
     {
         _ = rule;
@@ -24,7 +27,7 @@ public sealed class Inset(IThemeService themeService) : Control(themeService)
         if (_child is not null)
         {
             _child.Position = new Position(Sides, 0);
-            _child.ViewSize = new Size(Math.Max(0, ViewSize.Width - 2 * Sides), ViewSize.Height);
+            _child.ViewSize = new Size(Math.Max(0, ViewSize.Width - 2 * Sides), ViewSize.Height + Below);
         }
         base.OnInitializeLayout();
     }

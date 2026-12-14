@@ -991,7 +991,8 @@ public sealed class SystemInfoCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.F11, false, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.SystemInfoDialog(Theme, Screen.Services, Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>()));
+        Screen.ShowDialogAsync(new Dialogs.SystemInfoDialog(Theme, Screen.Services, Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>(),
+            Screen.Services.GetRequiredService<iConsole.Localization.ILocalizer>()));
 }
 
 /// <summary>Alt+F12: the process manager.</summary>

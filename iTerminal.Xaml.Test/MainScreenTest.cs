@@ -2172,15 +2172,15 @@ public class MainScreenTest
     {
         var sampler = (FakeSampler)_app.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>();
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 40);
         await _app.PressAsync("Ctrl+F11");
-        await _app.WaitForTextAsync("Collecting…");
+        await _app.WaitForTextAsync("Collecting system information…");
         Assert.AreEqual(1, sampler.Watchers, "The dialog watches the sampler while it is open.");
 
         sampler.Publish();
-        var report = await _app.WaitForTextAsync("Processor load:");
-        Assert.IsTrue(report.Lines.Any(line => line.Contains("Processor load:", StringComparison.Ordinal) && line.Contains("42 %", StringComparison.Ordinal)));
-        Assert.IsTrue(report.Lines.Any(line => line.Contains("Memory used:", StringComparison.Ordinal) && line.Contains("(75 %)", StringComparison.Ordinal)));
-        await _app.PressAsync("PageDown");
+        var report = await _app.WaitForTextAsync("Processor load  ");
+        Assert.IsTrue(report.Lines.Any(line => line.Contains("Processor load", StringComparison.Ordinal) && line.Contains("42 %", StringComparison.Ordinal)));
+        Assert.IsTrue(report.Lines.Any(line => line.Contains("Memory used", StringComparison.Ordinal) && line.Contains("75 %", StringComparison.Ordinal)));
         await _app.WaitForTextAsync("Test Processor 9000");
 
         await _app.PressAsync("Escape");
