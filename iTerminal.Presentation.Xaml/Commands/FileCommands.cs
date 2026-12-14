@@ -728,9 +728,18 @@ public sealed class DiskUsageCommand(MainScreen screen) : Command
         }
         var services = screen.Services;
         var side = screen.ActiveSide;
-        await screen.ShowDialogAsync(new Dialogs.DiskUsageDialog(services.GetRequiredService<IThemeService>(), services,
-            services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(), screen.ViewModel.FolderOf(side),
-            folder => screen.ViewModel.NavigateTo(side, folder)));
+        var dialog = new Dialogs.DiskUsageDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetRequiredService<iTerminal.Application.Services.DiskUsage.IDiskUsageService>(),
+            folder =>
+            {
+                screen.ViewModel.NavigateTo(side, folder);
+                return Task.CompletedTask;
+            });
+        // The folder under the cursor when there is one, else the one the panel shows.
+        var panel = side == PanelSide.Left ? screen.LeftPanel : screen.RightPanel;
+        var shown = screen.ViewModel.FolderOf(side);
+        dialog.Load(panel.ViewModel.Current is { IsFolder: true } row && row.Name != ".." ? Path.Combine(shown, row.Name) : shown);
+        await screen.ShowDialogAsync(dialog);
     }
 }
 

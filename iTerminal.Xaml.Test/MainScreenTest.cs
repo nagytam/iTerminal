@@ -4984,12 +4984,12 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "Files", "Disk usage");
-        await _app.WaitForTextAsync("G go to");
+        await _app.WaitForTextAsync("g:go to panel");
         await _app.WaitForTextAsync("docs");
         await _app.PressAsync("s");
         await _app.PressAsync("Home");
         await _app.PressAsync("g");
-        await _app.WaitForTextGoneAsync("G go to");
+        await _app.WaitForTextGoneAsync("g:go to panel");
         await _app.WaitForTextAsync("inside.txt");
     }
 
