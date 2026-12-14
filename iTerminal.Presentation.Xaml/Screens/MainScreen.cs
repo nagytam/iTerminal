@@ -1019,7 +1019,8 @@ public sealed partial class MainScreen : XamlScreen
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, Up, ClipboardCopy,
             ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, BriefListing, CycleBar, SwitchBar, CommandLog, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation, .. _moreKeys])
         {
-            if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
+            // The key the command answers to now, which the user's key map may have changed.
+            if (command.ActiveKey is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
             {
                 await command.RunAsync(null);

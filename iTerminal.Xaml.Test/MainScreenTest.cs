@@ -56,6 +56,18 @@ public class MainScreenTest
         File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
 
         // The application's own composition, with its data folder in the test's temporary folder and no logger file.
+        if (TestContext.TestName == nameof(KeyMap_RemapsACommand_AndTheOldKeyStopsOpeningIt))
+        {
+            // The user's own key map, written before start-up: the start reads it once.
+            Directory.CreateDirectory(_data);
+            File.WriteAllText(System.IO.Path.Combine(_data, iTerminal.Application.Services.KeyBindings.KeyMapFile.FileName), """
+                {
+                  "bindings": {
+                    "DateTimeCommand": "Ctrl+Shift+X"
+                  }
+                }
+                """);
+        }
         _app = await ConsoleAppDriver.StartAsync<MainScreen>(
             configureServices: (services, configuration) =>
             {
@@ -3820,6 +3832,19 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("[Tree]");
         await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task KeyMap_RemapsACommand_AndTheOldKeyStopsOpeningIt()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+Alt+F1");
+        await Task.Delay(500);
+        Assert.IsFalse(_app.Screen.Contains("UTC offset"), "the default key no longer opens the window");
+
+        await _app.PressAsync("Ctrl+Shift+X");
+        await _app.WaitForTextAsync("UTC offset");
     }
 
     [Timeout(60_000)]

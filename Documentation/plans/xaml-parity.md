@@ -29,7 +29,8 @@ by side with the original.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
 - Every XAML command in the Commands folder has its own description for F1 help and the palette. The widgets' and the dialogs' own commands are not checked yet.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
-  and dispatch reads `ActiveKey`. Not yet checked by starting the XAML app with a real file.
+  and dispatch reads `ActiveKey`. Checked in the running XAML app: a remapped command answers to its new key and not its old one. The
+  panel's own key loop used to read the default key, which is fixed.
 - No splash screen or screen saver (not yet compared).
 
 ## Done: dialogs
