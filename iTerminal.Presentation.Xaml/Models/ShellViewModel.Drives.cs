@@ -40,6 +40,9 @@ public sealed partial class ShellViewModel
     /// <summary>Where the drives come from; without it, the panels show local folders only.</summary>
     public void UseDrives(IDriveHost? drives) => _drives = drives;
 
+    /// <summary>Asks, file by file, what to do with an item already at a copy's or move's target. Without it an existing item is skipped.</summary>
+    public void UseConflicts(iConsole.Services.IConflictPromptService? conflicts) => _conflicts = conflicts;
+
     /// <summary>Whether the panel shows a drive rather than a local folder.</summary>
     public bool IsOnDrive(PanelSide side) => DriveOf(side) is not null;
 

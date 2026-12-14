@@ -139,13 +139,8 @@ public sealed class TransferModel(string verb, string name, string target, IRead
             Error = _names.Count == 1 ? $"{Name} is already in that folder." : "They are already in that folder.";
             return null;
         }
-        // With several rows, the ones already there are skipped; one alone is refused, so it is not silently left behind.
-        var existing = (NewName is { } renamed ? [renamed] : _names).Where(each => File.Exists(Path.Combine(folder, each)) || Directory.Exists(Path.Combine(folder, each))).ToList();
-        if (!_overwrite && existing.Count == _names.Count)
-        {
-            Error = _names.Count == 1 ? $"{Name} already exists there. Tick Overwrite to replace it." : "They all exist there already. Tick Overwrite to replace them.";
-            return null;
-        }
+        // Items already there are not refused here: the transfer asks about each one as it runs, as the original does. Overwrite
+        // is the answer to all of them.
         return folder;
     }
 }

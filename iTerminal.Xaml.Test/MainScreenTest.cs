@@ -1107,7 +1107,7 @@ public class MainScreenTest
     }
 
     [TestMethod]
-    public async Task F5_CopiesToATypedFolder_AndReplacesAnExistingItemOnlyWhenTicked()
+    public async Task F5_CopiesToATypedFolder_AndAsksAboutAnExistingItem()
     {
         Directory.CreateDirectory(Path.Combine(_root, "elsewhere"));
         File.WriteAllText(Path.Combine(_root, "elsewhere", "notes.txt"), "old");
@@ -1126,9 +1126,27 @@ public class MainScreenTest
         await ClearTextBoxAsync();
         await _app.TypeAsync("elsewhere");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("already exists there. Tick Overwrite");
-        Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")));
+        // Not ticked: the copy asks about the item already there. Skip keeps it.
+        await _app.WaitForTextAsync("is already in the target folder.");
+        await _app.PressAsync("Ctrl+S");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("1 already there, skipped.");
+        Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")), "Skip keeps the old file.");
+    }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_ExistingItemWithOverwriteTicked_IsReplacedWithoutAsking()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "elsewhere"));
+        File.WriteAllText(Path.Combine(_root, "elsewhere", "notes.txt"), "old");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy file");
+        await ClearTextBoxAsync();
+        await _app.TypeAsync("elsewhere");
         await _app.PressAsync("Tab");
         await _app.PressAsync("Spacebar");
         await _app.PressAsync("Enter");

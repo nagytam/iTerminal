@@ -16,6 +16,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     private readonly IDirectoryLister _lister;
     private readonly IFileSystemService _files;
     private readonly bool _useRecycleBin;
+    private iConsole.Services.IConflictPromptService? _conflicts;
     private iTerminal.Domain.Model.PanelViewOptions _options = new();
     private string _leftFolder;
     private string _rightFolder;
@@ -157,15 +158,38 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         }
         var rows = entries.Where(IsOperable).ToList();
         var moved = new List<FileEntry>();
-        foreach (var entry in rows)
+        var skipped = 0;
+        var cancelled = false;
+        // One run asks about each item already at the target; its "apply to all" answer lasts for this run only.
+        var resolver = overwrite || _conflicts is null ? null : new FileConflictResolver(FileConflictMode.Ask, _conflicts);
+        try
         {
-            var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : TargetFor(entry, targetFolder, overwrite);
-            if (target is not null)
+            foreach (var entry in rows)
             {
                 var source = Path.Combine(FolderOf(side), entry.Name);
+                var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : Path.Combine(targetFolder, entry.Name);
+                var replace = overwrite;
+                if (Exists(target) && !overwrite)
+                {
+                    if (resolver is null)
+                    {
+                        Status = $"{entry.Name} already exists in the other panel.";
+                        skipped++;
+                        continue;
+                    }
+                    var decision = await resolver.DecideAsync(new iConsole.Data.Url(source), new iConsole.Data.Url(target),
+                        (url, _) => Task.FromResult(Exists(url.FullName)), CancellationToken.None);
+                    if (decision.Skip)
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    target = decision.Target.FullName;
+                    replace = decision.Replace;
+                }
                 if (verify)
                 {
-                    await _files.CopyAsync(source, target, overwrite);
+                    await _files.CopyAsync(source, target, replace);
                     await VerifyCopyAsync(source, target);
                     if (move)
                     {
@@ -181,14 +205,24 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                 }
                 else
                 {
-                    await (move ? _files.MoveAsync(source, target, overwrite) : _files.CopyAsync(source, target, overwrite));
+                    await (move ? _files.MoveAsync(source, target, replace) : _files.CopyAsync(source, target, replace));
                 }
                 moved.Add(entry);
             }
         }
+        catch (OperationCanceledException)
+        {
+            // Cancel at a conflict ends the run; the rows already done stay done.
+            cancelled = true;
+        }
+        var notes = (skipped > 0 ? $" {skipped} already there, skipped." : string.Empty) + (cancelled ? " Cancelled." : string.Empty);
         if (moved.Count > 0)
         {
-            Reload($"{done} {Describe(moved)}." + (moved.Count < rows.Count ? $" {rows.Count - moved.Count} already there, skipped." : string.Empty));
+            Reload($"{done} {Describe(moved)}." + notes);
+        }
+        else if (cancelled || skipped > 0)
+        {
+            UpdateStatus(notes.Trim());
         }
     }
 
@@ -279,18 +313,6 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         await _files.MoveAsync(Path.Combine(folder, entry.Name), Path.Combine(folder, newName), overwrite);
         _renamed = (folder, entry.Name, newName);
         Reload($"Renamed {entry.Name} to {newName}.");
-    }
-
-    /// <summary>Where the row lands in <paramref name="targetFolder"/>; null, with the reason in the status line, when it may not go there.</summary>
-    private string? TargetFor(FileEntry entry, string targetFolder, bool overwrite)
-    {
-        var target = Path.Combine(targetFolder, entry.Name);
-        if (Exists(target) && !overwrite)
-        {
-            Status = $"{entry.Name} already exists in the other panel.";
-            return null;
-        }
-        return target;
     }
 
     /// <summary>The row is a file or folder of the panel, not the ".." row.</summary>
