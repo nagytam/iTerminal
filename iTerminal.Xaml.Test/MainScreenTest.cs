@@ -1378,7 +1378,7 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task ToolsUnitConverter_ConvertsAsTheValueAndTheUnitsChange_AndF6Swaps()
+    public async Task ToolsUnitConverter_ConvertsAsTheValueAndTheUnitsChange_AndCtrlSSwaps()
     {
         await OpenToolAsync("Unit Converter");
         await _app.WaitForTextAsync("Unit Converter — Length");
@@ -1388,8 +1388,8 @@ public class MainScreenTest
         await _app.TypeAsync("2.5");
         await _app.WaitForTextAsync("2.5 mm  =  0.25 cm");
 
-        // F6 swaps the units.
-        await _app.PressAsync("F6");
+        // Ctrl+S swaps the units, as the hint row says.
+        await _app.PressAsync("Ctrl+S");
         await _app.WaitForTextAsync("2.5 cm  =  25 mm");
 
         // A value that is not a number says so.
@@ -1881,7 +1881,7 @@ public class MainScreenTest
 
         // S lists by name: folders first, then files.
         await _app.TypeAsync("s");
-        await _app.WaitForTextAsync("by name");
+        await _app.WaitForTextAsync("BY NAME");
     }
 
     [Timeout(60_000)]

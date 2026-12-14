@@ -1,19 +1,10 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
-            x:Class="iTerminal.Presentation.Xaml.Dialogs.UnitConverterDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.UnitConverterModel"
-            Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
-  <TextBox x:Name="ValueBox" Size="Fixed 1" Label="Value" Text="{Binding Value}" />
-  <StackPanel x:Name="Lists" Size="Fill 1" Orientation="Horizontal" Gap="1">
-    <ix:ItemsListBox x:Name="CategoryList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.CategoryRow" Size="Fill 1"
-                     ItemsSource="{Binding Categories, Mode=OneTime}" CurrentItem="{Binding CurrentCategory}" />
-    <ix:ItemsListBox x:Name="FromList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.UnitRow" Size="Fill 1"
-                     ItemsSource="{Binding Units}" CurrentItem="{Binding FromUnit}" />
-    <ix:ItemsListBox x:Name="ToList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.UnitRow" Size="Fill 1"
-                     ItemsSource="{Binding Units}" CurrentItem="{Binding ToUnit}" />
-  </StackPanel>
-  <Button x:Name="SwapButton" Size="Fixed 1" Command="{Binding Swap}" />
-  <Label x:Name="ResultLine" Size="Fixed 1" Text="{Binding Result}" IsBold="true" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.UnitConverterModel.Footer}" />
-</StackPanel>
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:units="clr-namespace:iTerminal.Presentation.Model.UnitConverter;assembly=iTerminal.Presentation"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.UnitConverterDialog"
+                x:Name="Board">
+  <panels:OwnedListBox x:Name="CategoryList" x:TypeArguments="units:UnitCategory" />
+  <panels:OwnedListBox x:Name="FromList" x:TypeArguments="units:UnitDefinition" />
+  <panels:OwnedListBox x:Name="ToList" x:TypeArguments="units:UnitDefinition" />
+  <TextBox x:Name="ValueBox" />
+</panels:Surface>
