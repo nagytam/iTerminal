@@ -13,15 +13,18 @@ by side with the original.
   the bottom frame, the line about the row under the cursor, and marked rows in yellow.
 - Menu bar indicators: clock, connection, audio, battery, tasks, quotes, weather and keyboard layout, placed by the original's rules.
 - AI bar: one line saying why while no model answers, otherwise the framed box; Tab reaches it after the right panel.
-- Bottom line: the clickable function-key bar with its Shift, Ctrl and Alt layers, fitted on narrow screens as the original's.
+- Bottom line: the clickable function-key bar with its Shift, Ctrl and Alt layers, fitted on narrow screens as the original's,
+  and the area name and key hints while the AI bar, the command log or the shell has the focus.
+- Brief listing (Alt+Shift+F11).
+- File context menu (Menu key, right click, Edit menu).
+- Bottom bars: Ctrl+B cycle, the Ctrl+Shift+F switch menu, the shell at two fifths of the screen.
+- Command log: the bottom command line and the full screen (Ctrl+Shift+O), with Tab completion and Alt+P/Alt+N history.
 
 ## Open: main screen
 
-- Panels: no file count for a folder under the cursor, no disguise warning text, and no Brief (column) listing to compare.
-- Function-key bar: no area name and key hints while a dialog, the AI bar or the shell has the focus.
+- Panels: no file count for a folder under the cursor and no disguise warning text.
+- Function-key bar: no name and key hints while a dialog has the focus.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
-- Bottom bars: no Ctrl+B cycle or Ctrl+Shift+F switch between the AI bar, a terminal bar and a shell.
-- Command log panel (Ctrl+Shift+O) and the file context menu (Menu key) are missing.
 - F1 help is a short fixed list, not the commands of the current context.
 - The user's `keymap.json` is not applied to the XAML commands.
 - No splash screen or screen saver (not yet compared).

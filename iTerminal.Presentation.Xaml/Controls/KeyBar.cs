@@ -62,6 +62,28 @@ public sealed class KeyBar : Control
         || title.EndsWith("G-Sync", StringComparison.Ordinal)) || (CanPress?.Invoke(key) ?? true);
 
     private string _offered = string.Empty;
+    private string? _area;
+    private string _areaText = string.Empty;
+
+    /// <summary>The focused area that is not a panel — "AiChat", "Shell" or "Terminal" — or null.</summary>
+    public Func<string?>? Area { get; set; }
+
+    /// <summary>The buttons that act without a panel; the others go while another area has the focus.</summary>
+    private static readonly string[] AnywhereTitles = ["F1-Help", "Shift-F1-Commands", "F9-Tasks", "F10-Quit", "F12-Screens"];
+
+    private static string AreaText(string area)
+    {
+        var (name, hints) = area switch
+        {
+            "AiChat" => (UiText.Get("HotKey.AiChat", "AI chat"), UiText.Get("HotKey.Hints.AiChat",
+                "Enter:send  Up/Down:earlier questions  Esc:cancel  Alt-F1:voice  Ctrl-F2:model  Ctrl-B:next bar  Ctrl-Shift-F:switch")),
+            "Shell" => (UiText.Get("Menu.Shell", "Shell"), UiText.Get("HotKey.Hints.Shell",
+                "Ctrl-Shift-P:back  Ctrl-Shift-PgUp/PgDn:shells  Shift-PgUp/PgDn:scroll  Ctrl-Shift-W:close ended  Ctrl-B:next bar  Ctrl-Shift-F:switch")),
+            _ => (UiText.Get("Menu.Terminal", "Terminal"), UiText.Get("HotKey.Hints.Terminal",
+                "Enter:run  Tab:complete  Alt-P/Alt-N:history  Esc:clear or stop  Ctrl-W:delete word  Ctrl-B:next bar  Ctrl-Shift-F:switch")),
+        };
+        return "[" + name + "]  " + hints;
+    }
 
     private string Offered() => string.Concat(_buttons.Select(item => Offers(item.Source, item.Key) ? '1' : '0'));
 
@@ -95,11 +117,20 @@ public sealed class KeyBar : Control
     private void Arrange()
     {
         var shown = _buttons.Where(item => item.Key.Shift == _layer.Shift && item.Key.Control == _layer.Control && item.Key.Alt == _layer.Alt && Offers(item.Source, item.Key))
+            .Where(item => _area is null || AnywhereTitles.Contains(item.Source))
             .Select(item => item.Button).ToList();
         var budget = Math.Max(0, (int)ViewSize.Width - 13);
+        var full = _area is null ? string.Empty : AreaText(_area);
+        _areaText = full.Length <= budget ? full : full[..budget];
+        budget -= _areaText.Length;
         var naturals = shown.Select(button => button.Title.Length + 2).ToList();
         var widths = naturals.Sum() <= budget ? naturals : iTerminal.Presentation.Controls.StatusBar.HotKeys.FitTitlesToBudget(shown.Select(button => button.Title).ToList(), naturals, budget);
-        var x = 0;
+        var x = _areaText.Length;
+        // Buttons squeezed to nothing but brackets say nothing: they go.
+        if (widths.Any(width => width < 4))
+        {
+            widths = widths.Select(width => width < 4 ? 0 : width).ToList();
+        }
         foreach (var (button, _, _) in _buttons)
         {
             var index = shown.IndexOf(button);
@@ -130,8 +161,10 @@ public sealed class KeyBar : Control
             ? (WindowsPhysicalKeyboard.IsShiftHeld(), WindowsPhysicalKeyboard.IsControlHeld(), WindowsPhysicalKeyboard.IsAltHeld())
             : RecentKeyModifiers.Current;
         var offered = Offered();
-        if (_languageChanged || layer != _layer || offered != _offered)
+        var area = Area?.Invoke();
+        if (_languageChanged || layer != _layer || offered != _offered || area != _area)
         {
+            _area = area;
             _offered = offered;
             if (_languageChanged)
             {
@@ -150,6 +183,10 @@ public sealed class KeyBar : Control
         var colors = ThemeService.CurrentColorScheme;
         var width = (int)ViewSize.Width;
         buffer.Write(ZOrder, AbsolutePosition, ViewSize, new iConsole.Display.ConxelString(new string(' ', width), colors.Foreground, colors.Background));
+        if (_areaText.Length > 0)
+        {
+            buffer.Write(ZOrder, AbsolutePosition, new Size(_areaText.Length, 1), new iConsole.Display.ConxelString(_areaText, colors.Foreground, colors.Background));
+        }
         foreach (var button in Controls.AsSnapshot().Where(control => control.IsVisible))
         {
             button.Draw(buffer);

@@ -98,6 +98,10 @@ public sealed partial class MainScreen : XamlScreen
         QuickView = new SideViewCommand(this, Models.SideViewMode.QuickView);
         InfoListing = new SideViewCommand(this, Models.SideViewMode.Info);
         LongListing = new LongListingCommand(this);
+        CycleBar = new CycleBottomBarCommand(this);
+        SwitchBar = new SwitchBottomBarCommand(this);
+        CommandLog = new CommandLogCommand(this);
+        BriefListing = new BriefListingCommand(this);
         OpenEvidence = new OpenEvidenceCommand(this);
         AddEvidence = new AddEvidenceCommand(this);
         VerifyEvidence = new VerifyEvidenceCommand(this);
@@ -126,6 +130,7 @@ public sealed partial class MainScreen : XamlScreen
         Properties = new PropertiesCommand(this);
         Tools = new ToolsCommand(this);
         Palette = new CommandPaletteCommand(this);
+        ContextMenu = new ContextMenuCommand(this);
         UserMenu = new UserMenuCommand(this);
         DiskUsage = new DiskUsageCommand(this);
         Language = new LanguageCommand(this);
@@ -180,6 +185,9 @@ public sealed partial class MainScreen : XamlScreen
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
         AiBar.Attach(ViewModel, services.GetRequiredService<IDateTimeProviderService>(), services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
+        LeftPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
+        RightPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
+        Keys.Area = () => Log.IsFocused ? "Terminal" : AiBar.IsFocused ? "AiChat" : _shellPane is { IsFocused: true } ? "Shell" : null;
         Keys.Press = key => HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', key.ConsoleKey, key.Shift, key.Alt, key.Control));
         Keys.CanPress = key => Commands.AsSnapshot().FirstOrDefault(command => command.ActiveKey == key)?.CanExecute() ?? true;
     }
@@ -303,51 +311,6 @@ public sealed partial class MainScreen : XamlScreen
 
     public ICommand EmbeddedShell { get; }
 
-    private iTerminal.Presentation.Controls.Terminals.EmbeddedTerminalPane? _shellPane;
-    private bool _shellShown;
-    private PanelSide _shellSide;
-
-    /// <summary>The shell of a new session: the drive's own where the panel shows one that has it, else the user's in the panel's folder.</summary>
-    public iTerminal.Application.Services.Shell.ShellLaunch ChooseShellLaunch()
-    {
-        var configured = Services.GetService<iTerminal.Application.Services.ISettingsService>()?.Get(iTerminal.Application.Services.Shell.ShellLaunch.ShellSettingKey);
-        return (ViewModel.DriveOf(_shellSide) as iTerminal.Application.Services.Shell.IShellLaunchSource)?.GetShellLaunch(configured)
-            ?? iTerminal.Application.Services.Shell.ShellLaunch.Local(ViewModel.LocalFolderOf(_shellSide), configured);
-    }
-
-    public void ToggleEmbeddedShell()
-    {
-        if (_shellShown && _shellPane is { IsFocused: true })
-        {
-            _shellShown = false;
-            ShellSlot.IsVisible = false;
-            OnInitializeLayout();
-            (_shellSide == PanelSide.Right ? RightPanel : LeftPanel).Activate();
-            return;
-        }
-        if (IsPanelFocused)
-        {
-            _shellSide = ActiveSide;
-        }
-        if (_shellPane is null)
-        {
-            if (Services.GetService<iConsole.Pty.IPseudoTerminalService>() is not { IsSupported: true } terminals)
-            {
-                ViewModel.Status = "This system cannot run a terminal inside the window; Ctrl+O gives the shell the whole one.";
-                return;
-            }
-            var launcher = new PanelShellCommand(this, Services.GetRequiredService<iConsole.Interfaces.IContentModelService>(),
-                Services.GetRequiredService<iTerminal.Application.Services.Shell.IInteractiveShellService>());
-            _shellPane = new iTerminal.Presentation.Controls.Terminals.EmbeddedTerminalPane(terminals, launcher, ThemeService);
-            ShellSlot.Add(_shellPane, iConsole.Layouts.SizeRule.Fill(1));
-        }
-        _shellShown = true;
-        ShellSlot.IsVisible = true;
-        OnInitializeLayout();
-        _shellPane.SetFocus();
-        _shellPane.EnsureStarted();
-    }
-
     public ICommand Shell { get; }
 
     public ICommand QuickView { get; }
@@ -355,6 +318,18 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand InfoListing { get; }
 
     public ICommand LongListing { get; }
+
+    /// <summary>Ctrl+B: the next bottom bar.</summary>
+    public ICommand CycleBar { get; }
+
+    /// <summary>Ctrl+Shift+F: the bottom bar menu.</summary>
+    public ICommand SwitchBar { get; }
+
+    /// <summary>Ctrl+Shift+O: the full-screen command log.</summary>
+    public ICommand CommandLog { get; }
+
+    /// <summary>Alt+Shift+F11: the Brief listing.</summary>
+    public ICommand BriefListing { get; }
 
     public ICommand OpenEvidence { get; }
 
@@ -553,6 +528,9 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Palette { get; }
 
     /// <summary>Shift+F10: the user menu.</summary>
+    /// <summary>The Menu key: the menu of the row under the cursor.</summary>
+    public ICommand ContextMenu { get; }
+
     public ICommand UserMenu { get; }
 
     /// <summary>Ctrl+Shift+F12: disk usage.</summary>
@@ -739,6 +717,10 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Tools);
         AddCommand(Palette);
         AddCommand(UserMenu);
+        AddCommand(ContextMenu);
+        AddCommand(CycleBar);
+        AddCommand(SwitchBar);
+        AddCommand(CommandLog);
         AddCommand(DiskUsage);
         AddCommand(Language);
         AddCommand(Theme);
@@ -774,7 +756,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Network);
         AddCommand(LabelFilter);
         foreach (var command in (ICommand[])[.. _navigation, .. _tools.Values, EditWith, FindLarge, FindOld, Mark, MarkAll, UnmarkAll, MusicPanels,
-            InfoListing, LongListing, VerifyEvidence, MalwareScan, Watch, EmbeddedShell])
+            InfoListing, LongListing, BriefListing, VerifyEvidence, MalwareScan, Watch, EmbeddedShell])
         {
             AddCommand(command);
         }
@@ -803,6 +785,8 @@ public sealed partial class MainScreen : XamlScreen
         }
         ApplyLayout(PanelSide.Left);
         ShellSlot.IsVisible = false;
+        Log.IsVisible = false;
+        Log.Attach(ViewModel, Services.GetService<iTerminal.Application.Services.IDirectoryLister>(), () => ActiveSide);
         LeftPanel.PanelKeys = HandlePanelKeyAsync;
         RightPanel.PanelKeys = HandlePanelKeyAsync;
         LeftPanel.Activate();
@@ -964,12 +948,6 @@ public sealed partial class MainScreen : XamlScreen
             ApplyLayout(ActiveSide);
         }
         TickSideView();
-        // Showing the screen makes every child visible, so the hidden pane is hidden again.
-        if (ShellSlot.IsVisible != _shellShown)
-        {
-            ShellSlot.IsVisible = _shellShown;
-            OnInitializeLayout();
-        }
         RememberFolders();
         if (Interlocked.Exchange(ref _startupDialogsShown, 1) == 0)
         {
@@ -1003,47 +981,13 @@ public sealed partial class MainScreen : XamlScreen
     /// The command line takes what is typed while a panel has the focus. Enter, Backspace and Esc are the command line's while it holds
     /// text, and the panel's otherwise; so are the keypad's + - * (the mark keys) and Space.
     /// </summary>
-    /// <summary>
-    /// The rows under the panels: the AI bar at its height (the terminal inside the window takes its place), and the message and
-    /// command lines only while they have something to say. Showing the screen makes every child visible, so this is set on each pass.
-    /// </summary>
-    private void LayoutBottomRows()
-    {
-        var changed = false;
-        void Show(iConsole.Controls.IControl control, bool visible)
-        {
-            if (control.IsVisible != visible)
-            {
-                control.IsVisible = visible;
-                changed = true;
-            }
-        }
-
-        Show(AiBar, !_shellShown);
-        Show(Status, ViewModel.Status.Length > 0);
-        Show(CommandLine, ViewModel.CommandText.Length > 0);
-        if (_aiRows != AiBar.Rows)
-        {
-            _aiRows = AiBar.Rows;
-            (AiBar.Parent as iConsole.Controls.StackPanel)?.SetRule(AiBar, iConsole.Layouts.SizeRule.Fixed(_aiRows));
-            changed = true;
-        }
-        if (changed)
-        {
-            // The panels take the room the bar leaves, so the whole screen is laid out again.
-            OnInitializeLayout();
-        }
-    }
-
-    private int _aiRows = 1;
-
     /// <summary>The panel keys, which a panel offers here before its list sees them.</summary>
     private async Task<bool> HandlePanelKeyAsync(iConsole.Data.KeyEvent keyEvent)
     {
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, Up, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, BriefListing, CycleBar, SwitchBar, CommandLog, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())
@@ -1051,6 +995,11 @@ public sealed partial class MainScreen : XamlScreen
                 await command.RunAsync(null);
                 return true;
             }
+        }
+        if (keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift && keyEvent.ConsoleKey is ConsoleKey.P or ConsoleKey.N
+            && ViewModel.RecallCommand(keyEvent.ConsoleKey == ConsoleKey.P ? -1 : 1))
+        {
+            return true;
         }
         if (_sideView != Models.SideViewMode.None && keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.CommandText.Length == 0)
         {
@@ -1081,7 +1030,7 @@ public sealed partial class MainScreen : XamlScreen
         {
             return await pane.HandleKeyEventAsync(keyEvent);
         }
-        if (await AiBar.HandleAiKeyAsync(keyEvent))
+        if (Log.HandleLogKey(keyEvent) || await AiBar.HandleAiKeyAsync(keyEvent))
         {
             return true;
         }

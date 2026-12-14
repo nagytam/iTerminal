@@ -43,6 +43,7 @@
       <p:MenuItem Title="-" />
       <p:MenuItem Title="Copy Path&#9;Ctrl+Shift+Insert" Command="{Command CopyPath}" />
       <p:MenuItem Title="Copy Name&#9;Ctrl+Shift+N" Command="{Command CopyName}" />
+      <p:MenuItem Title="Context Menu&#9;Menu" Command="{Command ContextMenu}" />
       <p:MenuItem Title="Copy Files&#9;F5" Command="{Command Copy}" />
       <p:MenuItem Title="Move&#9;Shift+F6" Command="{Command Move}" />
       <p:MenuItem Title="Rename&#9;F6" Command="{Command Rename}" />
@@ -175,13 +176,14 @@
       <p:MenuItem Title="About&#9;Ctrl+Shift+Alt+F1" Command="{Command About}" />
     </p:MenuItem>
   </panels:IndicatorMenuBar>
-  <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">
+  <StackPanel x:Name="Panels" Size="Fill 1" Orientation="Horizontal" Gap="0">
     <panels:LinesControl x:Name="LeftView" Size="Fill 1" />
     <panels:FilePanel x:Name="LeftPanel" Size="Fill 1" Title="{Binding LeftTitle}" Entries="{Binding LeftEntries}" />
     <panels:FilePanel x:Name="RightPanel" Size="Fill 1" Title="{Binding RightTitle}" Entries="{Binding RightEntries}" />
     <panels:LinesControl x:Name="RightView" Size="Fill 1" />
   </StackPanel>
   <panels:AiBarView x:Name="AiBar" Size="Fixed 1" />
+  <panels:CommandLogView x:Name="Log" Size="Fixed 5" />
   <StackPanel x:Name="ShellSlot" Size="Fixed 6" Orientation="Vertical" Gap="0" />
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
   <Label Size="Fixed 1" x:Name="CommandLine" Text="{Binding Prompt}" />

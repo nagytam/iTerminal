@@ -217,6 +217,71 @@ public class MainScreenTest
         }
     }
 
+    /// <summary>The Menu key opens the row's menu with the screen's commands and their keys; a choice runs after the menu closes.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheContextMenu_OffersTheRowsCommands_AndRunsTheChosenOne()
+    {
+        await _app.ResizeAsync(80, 40);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await RunCommandAsync("Context menu");
+        var menu = await _app.WaitForTextAsync("Checksums");
+        foreach (var entry in new[] { "Open", "View", "Copy", "Move", "Delete", "Properties" })
+        {
+            Assert.IsTrue(menu.Contains(entry), entry);
+        }
+
+        await _app.ClickAsync("Checksums");
+        await _app.WaitForTextGoneAsync("Secure wipe");
+        await _app.WaitForTextAsync("SHA");
+    }
+
+    /// <summary>Alt+Shift+F11: the names in columns, read across; Right moves to the next one and Enter opens it.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AltShiftF11_ShowsTheBriefListing_InColumns()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Alt+Shift+F11");
+        await _app.WaitUntilAsync(snapshot => Left(snapshot, 1).StartsWith("..", StringComparison.Ordinal) && Left(snapshot, 1).Contains("│docs", StringComparison.Ordinal),
+            "two names share a row");
+
+        await _app.PressSequenceAsync("Right", "Enter");
+        await _app.WaitForTextAsync("inside.txt");
+
+        await _app.PressAsync("Alt+Shift+F11");
+        await _app.WaitForTextAsync("│Folder│");
+    }
+
+    /// <summary>Ctrl+Shift+O shows the command log over the panels, where a command runs and its output stays; Ctrl+B puts it under them.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlShiftO_ShowsTheCommandLog_AndCtrlB_PutsItUnderThePanels()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+O");
+        await _app.WaitForTextAsync("Terminal>");
+        await _app.WaitForTextGoneAsync("notes.txt");
+
+        await _app.TypeAsync("echo logged-output");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.Contains("║sandbox: echo logged-output", StringComparison.Ordinal)), "the output");
+
+        await _app.PressAsync("Ctrl+Shift+O");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.WaitForTextGoneAsync("Terminal>");
+
+        await _app.PressAsync("Ctrl+B");
+        await _app.WaitForTextAsync("Terminal>");
+        await _app.WaitForTextAsync("notes.txt");
+
+        // The key bar names the area that has the keyboard, and Alt+P brings back the command run before.
+        await _app.WaitForTextAsync("[Terminal]  Enter:run");
+        await _app.PressAsync("Alt+P");
+        await _app.WaitForTextAsync("Terminal>echo logged-output");
+    }
+
     /// <summary>Every row of the left panel, one after another.</summary>
     private static string LeftPanel(ConsoleSnapshot screen) => string.Join("\n", Enumerable.Range(1, 8).Select(row => Left(screen, row)));
 

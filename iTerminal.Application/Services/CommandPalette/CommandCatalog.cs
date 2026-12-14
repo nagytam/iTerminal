@@ -108,7 +108,7 @@ public static class CommandCatalog
 
         var consoleKey = key.ConsoleKey;
         if (consoleKey is >= ConsoleKey.F1 and <= ConsoleKey.F24
-            or ConsoleKey.Insert or ConsoleKey.Add or ConsoleKey.Subtract or ConsoleKey.Multiply)
+            or ConsoleKey.Insert or ConsoleKey.Add or ConsoleKey.Subtract or ConsoleKey.Multiply or ConsoleKey.Applications)
         {
             return false;
         }

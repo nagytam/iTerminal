@@ -100,6 +100,34 @@ public sealed partial class FilePanel : XamlPanel
         }
     }
 
+    /// <summary>Alt+Shift+F11: names in several columns, or back to the full rows.</summary>
+    public bool IsBrief { get => List.IsBrief; set => List.IsBrief = value; }
+
+    /// <summary>A right click on a row: the cursor is on it, and the screen opens its menu there.</summary>
+    public Func<Position, Task>? RowMenuRequested { get; set; }
+
+    /// <summary>The screen cell just inside the cursor row's name: where a menu opened by a key appears.</summary>
+    public Position CursorRowPoint() => new(List.AbsolutePosition.X,
+        List.AbsolutePosition.Y + Math.Max(0, (int)(List.ScrollableModel.CursorPosition.Y - List.ScrollableModel.ScrollPosition.Y)));
+
+    public override async Task<bool> HandleMouseEventAsync(MouseEvent mouseEvent)
+    {
+        if (mouseEvent.RightClicked && !mouseEvent.IsRelease && RowMenuRequested is { } menu)
+        {
+            var row = (int)(mouseEvent.Position.Y - List.AbsolutePosition.Y + List.ScrollableModel.ScrollPosition.Y);
+            if (mouseEvent.Position.Y >= List.AbsolutePosition.Y && mouseEvent.Position.Y < List.AbsolutePosition.Y + List.ViewSize.Height
+                && mouseEvent.Position.X >= List.AbsolutePosition.X && mouseEvent.Position.X < List.AbsolutePosition.X + List.ViewSize.Width
+                && row < ViewModel.Entries.Count)
+            {
+                Activate();
+                List.CurrentItem = ViewModel.Entries[row];
+                await menu(mouseEvent.Position);
+                return true;
+            }
+        }
+        return await base.HandleMouseEventAsync(mouseEvent);
+    }
+
     /// <summary>The row under the cursor, or null for an empty folder.</summary>
     public FileEntry? CurrentEntry => ViewModel.Current;
 

@@ -19,6 +19,21 @@ public sealed class SideViewCommand(MainScreen screen, SideViewMode mode) : Pane
 }
 
 /// <summary>Size and time beside each name of the active panel, or the names alone.</summary>
+public sealed class BriefListingCommand(MainScreen screen) : PanelCommand(screen)
+{
+    public override string Title => "Brief listing";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F11, true, true, false);
+
+    protected override Task OpenAsync()
+    {
+        var panel = Screen.ActivePanel;
+        panel.IsBrief = !panel.IsBrief;
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>The long listing: attributes, date and time in place of the size.</summary>
 public sealed class LongListingCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Long listing";

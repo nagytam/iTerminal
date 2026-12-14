@@ -79,6 +79,28 @@ public sealed partial class ShellViewModel
         }
     }
 
+    private int _recall = -1;
+    private string _draft = string.Empty;
+
+    /// <summary>Alt+P and Alt+N: the commands run before on the line, and past the newest the line that was being typed.</summary>
+    public bool RecallCommand(int step)
+    {
+        var log = CommandLog;
+        if (log.Count == 0 || log[^1].IsRunning)
+        {
+            return false;
+        }
+        // A line edited since it was recalled is a new draft.
+        if (_recall < 0 || _recall >= log.Count || log[_recall].Command != CommandText)
+        {
+            _draft = CommandText;
+            _recall = log.Count;
+        }
+        _recall = Math.Clamp(_recall + step, 0, log.Count);
+        CommandText = _recall == log.Count ? _draft : log[_recall].Command;
+        return true;
+    }
+
     /// <summary>Enter on the command line: runs what is typed in the folder of <paramref name="side"/>.</summary>
     public void RunCommandLine(PanelSide side)
     {
