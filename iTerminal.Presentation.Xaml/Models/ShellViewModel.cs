@@ -419,13 +419,13 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     }
 
     /// <summary>Unpacks each archive into its folder, and lists both panels again.</summary>
-    public async Task ExtractAsync(iTerminal.Application.Services.Archives.IArchiveExtractionService service, IReadOnlyList<(string Archive, string Folder)> plan, bool overwrite)
+    public async Task ExtractAsync(iTerminal.Application.Services.Archives.IArchiveExtractionService service, IReadOnlyList<(string Archive, string Folder)> plan, bool overwrite, string? password = null)
     {
         int extracted = 0, skipped = 0;
         foreach (var (archive, folder) in plan)
         {
             Directory.CreateDirectory(folder);
-            var result = await service.ExtractAsync(archive, folder, new iTerminal.Application.Services.Archives.ExtractionOptions(Overwrite: overwrite), null, CancellationToken.None);
+            var result = await service.ExtractAsync(archive, folder, new iTerminal.Application.Services.Archives.ExtractionOptions(string.IsNullOrEmpty(password) ? null : password, overwrite), null, CancellationToken.None);
             extracted += result.Extracted;
             skipped += result.Skipped;
         }

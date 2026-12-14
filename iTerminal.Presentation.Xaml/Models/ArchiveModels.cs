@@ -338,7 +338,24 @@ public sealed class ExtractModel : ObservableModel
 
     public IReadOnlyList<string> Archives { get; }
 
-    public string Heading => Archives.Count == 1 ? $"Unpack {Path.GetFileName(Archives[0])} into:" : $"Unpack {Archives.Count} archives into:";
+    public string Title => Archives.Count == 1
+        ? string.Format(UiText.Get("Extract.TitleOne", "Extract {0}"), Path.GetFileName(Archives[0]))
+        : string.Format(UiText.Get("Extract.TitleMany", "Extract {0} archives"), Archives.Count);
+
+    public string Source => UiText.Get("Label.Source", "Source") + ": " + string.Join(", ", Archives.Select(Path.GetFileName));
+
+    public string ToLabel => UiText.Get("Form.To", "To");
+
+    public string PasswordLabel => UiText.Get("Form.Password", "Password");
+
+    public string OwnFolderLabel => UiText.Get("Field.EachArchiveOwnFolder", "Each archive into a folder of its own");
+
+    public string OverwriteLabel => UiText.Get("Field.OverwriteExisting", "Overwrite files that are already there");
+
+    public string ActionText => UiText.Get("Menu.Extract", "Extract");
+
+    /// <summary>The password of a protected archive; empty for none.</summary>
+    public string Password { get; set; } = string.Empty;
 
     public string TargetFolder
     {
@@ -372,9 +389,23 @@ public sealed class ExtractModel : ObservableModel
     }
 
     /// <summary>Where the files land.</summary>
-    public string Landing => !_ownFolder
-        ? $"Files land in {_target}"
-        : Archives.Count == 1 ? $"Files land in {Path.Combine(_target, _service.FolderNameFor(Path.GetFileName(Archives[0])))}" : $"Each archive gets a folder of its own in {_target}";
+    public string Landing
+    {
+        get
+        {
+            if (Archives.Count == 0 || string.IsNullOrWhiteSpace(_target))
+            {
+                return string.Empty;
+            }
+            if (!_ownFolder)
+            {
+                return "Into: " + _target;
+            }
+            return Archives.Count == 1
+                ? "Into: " + Path.Combine(_target, _service.FolderNameFor(Path.GetFileName(Archives[0]))) + Path.DirectorySeparatorChar
+                : "Into: a folder per archive in " + _target;
+        }
+    }
 
     public string Error
     {
@@ -382,15 +413,13 @@ public sealed class ExtractModel : ObservableModel
         private set => Set(ref _error, value);
     }
 
-    public static string Footer => "Enter unpack  Tab next  Space tick  Esc cancel";
-
     /// <summary>The folder each archive unpacks into; null, with the reason in <see cref="Error"/>, when it cannot.</summary>
     public IReadOnlyList<(string Archive, string Folder)>? Validate()
     {
         var target = _target.Trim();
-        if (!Directory.Exists(target))
+        if (target.Length == 0)
         {
-            Error = $"The folder {target} does not exist.";
+            Error = UiText.Get("Extract.TypeFolder", "Type the folder to extract into.");
             return null;
         }
         if (Archives.Select(archive => _service.WhyCannotExtract(Path.GetFileName(archive))).FirstOrDefault(why => why is not null) is { } problem)

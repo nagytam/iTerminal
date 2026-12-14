@@ -1,12 +1,18 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.ExtractDialog"
             DataType="iTerminal.Presentation.Xaml.Models.ExtractModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
-  <TextBox x:Name="TargetBox" Size="Fixed 1" Label="Folder" Text="{Binding TargetFolder}" />
-  <CheckBox x:Name="OwnFolderBox" Size="Fixed 1" Label="Into a folder of its own" IsChecked="{Binding OwnFolder}" />
-  <CheckBox x:Name="OverwriteBox" Size="Fixed 1" Label="Overwrite files that are there" IsChecked="{Binding Overwrite}" />
+  <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding Source, Mode=OneTime}" />
+  <Label Size="Fixed 1" Text="" />
+  <panels:FieldForm x:Name="Fields" Size="Fixed 2">
+    <TextBox x:Name="TargetBox" Label="{Binding ToLabel, Mode=OneTime}" Text="{Binding TargetFolder}" MaxLength="4096" />
+    <PasswordBox x:Name="PasswordField" Label="{Binding PasswordLabel, Mode=OneTime}" Text="{Binding Password}" />
+  </panels:FieldForm>
+  <CheckBox x:Name="OwnFolderBox" Size="Fixed 1" Label="{Binding OwnFolderLabel, Mode=OneTime}" IsChecked="{Binding OwnFolder}" />
+  <CheckBox x:Name="OverwriteBox" Size="Fixed 1" Label="{Binding OverwriteLabel, Mode=OneTime}" IsChecked="{Binding Overwrite}" />
   <Label x:Name="LandingLine" Size="Fixed 1" Text="{Binding Landing}" />
-  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ExtractModel.Footer}" />
+  <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
+  <Label Size="Fill 1" Text="" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" Letter="E" />
 </StackPanel>

@@ -819,9 +819,9 @@ public sealed class ExtractCommand(MainScreen screen) : FileCommand(screen)
             Screen.ViewModel.Status = "Not an archive: mark archives, or put the cursor on one.";
             return;
         }
-        var model = new ExtractModel(service, archives, Screen.ViewModel.TargetOf(side));
+        var model = new ExtractModel(service, archives, Path.TrimEndingDirectorySeparator(Screen.ViewModel.TargetOf(side)) + Path.DirectorySeparatorChar);
         await Screen.ShowDialogAsync(new Dialogs.ExtractDialog(Theme, Screen.Services, model,
-            (plan, overwrite) => Begin(() => Screen.ViewModel.ExtractAsync(service, plan, overwrite), Title)));
+            (plan, overwrite) => Begin(() => Screen.ViewModel.ExtractAsync(service, plan, overwrite, model.Password), Title)));
     }
 }
 

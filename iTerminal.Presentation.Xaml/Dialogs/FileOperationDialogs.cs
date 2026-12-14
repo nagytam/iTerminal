@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -521,18 +521,21 @@ public sealed partial class ExtractDialog : FormXamlDialog
     private readonly Action<IReadOnlyList<(string Archive, string Folder)>, bool> _accept;
 
     public ExtractDialog(IThemeService themeService, IServiceProvider services, ExtractModel model, Action<IReadOnlyList<(string Archive, string Folder)>, bool> accept)
-        : base("Extract", themeService)
+        : base(model.Title, themeService)
     {
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        Fields.Attach();
     }
 
     public ExtractModel ViewModel { get; }
 
+    protected override bool IsForm => true;
+
     protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(10, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(14, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
