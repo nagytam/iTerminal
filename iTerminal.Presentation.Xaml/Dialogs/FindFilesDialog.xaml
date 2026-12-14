@@ -3,15 +3,20 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.FindFilesDialog"
             DataType="iTerminal.Presentation.Xaml.Models.FindFilesModel"
             Orientation="Vertical" Gap="0">
-  <TextBox x:Name="PatternBox" Size="Fixed 1" Label="Find" Text="{Binding Patterns}" />
-  <TextBox x:Name="ContainingBox" Size="Fixed 1" Label="Containing" Text="{Binding Containing}" />
-  <CheckBox x:Name="RegexBox" Size="Fixed 1" Label="Regular expression" IsChecked="{Binding IsRegex}" />
-  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="In" Text="{Binding Folder}" />
-  <TextBox x:Name="LargerBox" Size="Fixed 1" Label="Larger MB" Text="{Binding LargerMegabytes}" />
-  <TextBox x:Name="OlderBox" Size="Fixed 1" Label="Older days" Text="{Binding OlderDays}" />
-  <CheckBox x:Name="SubfoldersBox" Size="Fixed 1" Label="Include subfolders" IsChecked="{Binding IncludeSubfolders}" />
-  <ix:ItemsListBox x:Name="HitList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.HitRow" Size="Fill 1"
-                   EmptyText="No results yet." ItemsSource="{Binding Hits}" CurrentItem="{Binding CurrentHit}" />
+  <TextBox x:Name="PatternBox" Size="Fixed 1" Label="{Binding FindLabel, Mode=OneTime}" Placeholder="{Binding FindHint, Mode=OneTime}" Text="{Binding Patterns}" />
+  <StackPanel x:Name="TextRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <TextBox x:Name="ContainingBox" Size="Fill 1" Label="{Binding ContainingLabel, Mode=OneTime}" Placeholder="{Binding ContainingHint, Mode=OneTime}" Text="{Binding Containing}" />
+    <CheckBox x:Name="RegexBox" Size="Fixed 24" Label="{Binding RegexLabel, Mode=OneTime}" IsChecked="{Binding IsRegex}" />
+  </StackPanel>
+  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="{Binding FolderLabel, Mode=OneTime}" Text="{Binding Folder}" />
+  <StackPanel x:Name="FilterRow" Size="Fixed 1" Orientation="Horizontal" Gap="2">
+    <CheckBox x:Name="SubfoldersBox" Size="Fixed 30" Label="{Binding SubfoldersLabel, Mode=OneTime}" IsChecked="{Binding IncludeSubfolders}" />
+    <TextBox x:Name="LargerBox" Size="Fixed 26" Label="{Binding LargerLabel, Mode=OneTime}" Placeholder="{Binding BlankHint, Mode=OneTime}" Text="{Binding LargerMegabytes}" />
+    <TextBox x:Name="OlderBox" Size="Fixed 27" Label="{Binding OlderLabel, Mode=OneTime}" Placeholder="{Binding BlankHint, Mode=OneTime}" Text="{Binding OlderDays}" />
+  </StackPanel>
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FindFilesModel.Footer}" />
+  <Label x:Name="HeaderLine" Size="Fixed 1" Text="{Binding Header}" />
+  <ix:ItemsListBox x:Name="HitList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.HitRow" Size="Fill 1"
+                   ItemsSource="{Binding Hits}" CurrentItem="{Binding CurrentHit}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="" />
 </StackPanel>

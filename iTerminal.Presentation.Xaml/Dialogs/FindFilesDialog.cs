@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Application.Services.Search;
 using iTerminal.Presentation.Xaml.Models;
@@ -16,7 +17,7 @@ public sealed partial class FindFilesDialog : FormXamlDialog
     private readonly Action<FileSearchHit> _goTo;
 
     public FindFilesDialog(IThemeService themeService, IServiceProvider services, string folder, Action<FileSearchHit> goTo, Action? toPanel = null)
-        : base("Find files", themeService)
+        : base(UiText.Get("Menu.FindFiles", "Find Files"), themeService)
     {
         _toPanel = toPanel;
         ViewModel = new FindFilesModel(services.GetRequiredService<IFileSearchService>(), folder);
@@ -50,9 +51,33 @@ public sealed partial class FindFilesDialog : FormXamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
-    protected override Size? PreferredSize => Parent is null
-        ? null
-        : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", UiText.Get("DialogHint.SearchOrShowResult", "Search, or show the chosen result in the panel when the list has focus"));
+        yield return ("Up/Down", UiText.Get("DialogHint.ChooseResult", "Choose a result"));
+        yield return ("Ctrl+Home/End", UiText.Get("DialogHint.JumpFirstLastResult", "Jump to the first or last result"));
+        yield return ("Ctrl+P", UiText.Get("DialogHint.SendResultsToPanel", "Send the results to a panel"));
+        yield return ("Ctrl+X", UiText.Get("DialogHint.CancelSearch", "Cancel the search"));
+    }
+
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        Show();
+    }
+
+    /// <summary>The empty list's words, the header band and the hints follow the search.</summary>
+    private void Show()
+    {
+        var colors = ThemeService.CurrentColorScheme;
+        HitList.EmptyText = ViewModel.Empty;
+        StatusLine.ForegroundColor = ViewModel.IsError ? colors.Error : ViewModel.IsRunning ? iConsole.Display.Color.Yellow : colors.Foreground;
+        HeaderLine.ForegroundColor = HitList.IsFocused ? colors.SelectedFocusedForeground : colors.Foreground;
+        HeaderLine.BackgroundColor = HitList.IsFocused ? colors.SelectedFocusedBackground : colors.ButtonBackground;
+        HintLine.Text = iConsole.Helper.StringHelper.FitHints(ViewModel.Footer, (int)HintLine.ViewSize.Width);
+    }
 
     /// <summary>Enter: on a result, goes to it and closes; in a field, starts the search and moves to the results.</summary>
     public override bool Accept()
@@ -74,6 +99,7 @@ public sealed partial class FindFilesDialog : FormXamlDialog
     {
         base.OnIdle();
         ViewModel.OnIdle();
+        Show();
     }
 
     public override void Close()

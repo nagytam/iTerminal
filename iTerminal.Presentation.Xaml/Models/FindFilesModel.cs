@@ -1,3 +1,4 @@
+using iConsole.Localization;
 using System.Globalization;
 using iTerminal.Application.Services.Search;
 
@@ -16,7 +17,7 @@ public sealed record HitRow(FileSearchHit Hit, string Text)
 /// </summary>
 public sealed class FindFilesModel(IFileSearchService search, string folder) : ObservableModel
 {
-    private string _patterns = "*";
+    private string _patterns = string.Empty;
     private string _containing = string.Empty;
     private bool _isRegex;
     private string _folder = folder;
@@ -25,7 +26,7 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     private string _older = string.Empty;
     private IReadOnlyList<HitRow> _hits = [];
     private HitRow? _current;
-    private string _status = "Enter searches.";
+    private string _status = string.Empty;
     private int _version = -1;
     private bool _started;
 
@@ -76,8 +77,36 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     public IReadOnlyList<HitRow> Hits
     {
         get => _hits;
-        private set => Set(ref _hits, value);
+        private set
+        {
+            if (Set(ref _hits, value))
+            {
+                OnPropertyChanged(nameof(Header));
+            }
+        }
     }
+
+    /// <summary>The band over the results.</summary>
+    public string Header => $" Results ({_hits.Count:N0})";
+
+    public string FindLabel => UiText.Get("Field.Find", "Find");
+    public string FindHint => UiText.Get("Field.NameOrPattern", "name or pattern, e.g. *.log");
+    public string ContainingLabel => UiText.Get("Field.Containing", "Containing");
+    public string ContainingHint => UiText.Get("Field.TextInsideFiles", "text inside the files (optional)");
+    public string RegexLabel => UiText.Get("Field.RegularExpression", "Regular expression");
+    public string FolderLabel => UiText.Get("Field.In", "In");
+    public string SubfoldersLabel => UiText.Get("Field.IncludeSubfolders", "Include subfolders");
+    public string LargerLabel => UiText.Get("Field.LargerMb", "Larger MB");
+    public string OlderLabel => UiText.Get("Field.OlderDays", "Older days");
+    public string BlankHint => UiText.Get("Field.BlankAny", "blank: any");
+
+    /// <summary>What the empty list says: how to start, that it runs, or that nothing was found.</summary>
+    public string Empty => search.IsRunning ? " Searching…" : _started ? " Nothing found." : UiText.Get("Empty.FindFiles", " Type a name pattern and press Enter.");
+
+    /// <summary>True while the status is a complaint about the fields or a failed search.</summary>
+    public bool IsError { get; private set; }
+
+    public bool IsRunning => search.IsRunning;
 
     public HitRow? CurrentHit
     {
@@ -91,12 +120,15 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
         private set => Set(ref _status, value);
     }
 
-    public static string Footer => "Enter search / go  Ctrl+P to panel  Ctrl+X stop  Esc close";
+    public string Footer => string.Join("  ", search.IsRunning
+        ? [UiText.Get("Hint.Part.GoTo", "Enter:go to"), UiText.Get("Hint.Part.ToPanel", "Ctrl+P:to panel"), UiText.Get("Hint.Part.Stop", "Ctrl+X:stop"), UiText.Get("Hint.Part.NextField", "Tab:next field"), UiText.Get("Hint.Part.EscClose", "Esc:close")]
+        : new[] { UiText.Get("Hint.Part.SearchGoTo", "Enter:search / go to"), UiText.Get("Hint.Part.ResultsToPanel", "Ctrl+P:results to panel"), UiText.Get("Hint.Part.NextField", "Tab:next field"), UiText.Get("Hint.Part.Toggle", "Space:toggle"), UiText.Get("Hint.Part.EscClose", "Esc:close") });
 
     /// <summary>Starts the search, replacing one that runs; false, with the reason in the status, when the fields cannot make one.</summary>
     public bool Start()
     {
         var start = _folder.Trim();
+        IsError = true;
         if (!Directory.Exists(start))
         {
             Status = $"There is no folder {start}.";
@@ -124,6 +156,7 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
             megabytes is { } size ? (long)(size * 1024 * 1024) : null,
             days is { } age ? DateTime.Now.AddDays(-age) : null,
             _isRegex));
+        IsError = false;
         _started = true;
         _version = -1;
         Hits = [];

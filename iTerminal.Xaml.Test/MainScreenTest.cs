@@ -201,9 +201,9 @@ public class MainScreenTest
         Assert.AreEqual("[F1-Help][F2-Terminal][F3-View][F4-Edit][F5-Copy][F6-Rename][F7-Find][F8-Delete][F9-Tasks][F10-Quit][Calendar]", bar);
 
         await _app.ClickAsync(bar.IndexOf("F7-Find", StringComparison.Ordinal), 13);
-        await _app.WaitForTextAsync("Find files");
+        await _app.WaitForTextAsync("Find Files");
         await _app.PressAsync("Esc");
-        await _app.WaitForTextGoneAsync("Find files");
+        await _app.WaitForTextGoneAsync("Find Files");
 
         // A terminal tells of Shift only with a key, which the input job records; the virtual terminal has no such job.
         iConsole.Interop.RecentKeyModifiers.Record(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, true, false, false));
@@ -1320,7 +1320,7 @@ public class MainScreenTest
         File.WriteAllText(Path.Combine(_root, "docs", "deep", "other.md"), "only hay");
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("F7");
-        await _app.WaitForTextAsync("Find files");
+        await _app.WaitForTextAsync("Find Files");
 
         // Find *.md containing "needle", in the panel's folder and its subfolders.
         await ClearTextBoxAsync();
@@ -5006,11 +5006,11 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("F7");
-        await _app.WaitForTextAsync("Ctrl+P to panel");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Found 4 in ");
         await _app.PressAsync("Ctrl+P");
-        await _app.WaitForTextGoneAsync("Ctrl+P to panel");
+        await _app.WaitForTextGoneAsync("Include subfolders");
         await _app.WaitForTextAsync("search://");
     }
 
