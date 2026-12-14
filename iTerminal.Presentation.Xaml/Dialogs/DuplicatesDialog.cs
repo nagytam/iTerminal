@@ -1,106 +1,573 @@
+﻿using iConsole.Localization;
+using iConsole.Buffers;
 using iConsole.Data;
-using iConsole.Services;
+using iConsole.Dialogs;
 using iConsole.Xaml;
+using iTerminal.Presentation.Xaml.Controls;
+using iConsole.Display;
+using iConsole.Helper;
+using iConsole.Interfaces;
+using iConsole.Services;
+using iTerminal.Application.Formats.Services;
+using iTerminal.Presentation.Controls;
+using iTerminal.Presentation.Services;
+using iTerminal.Application.Services;
 using iTerminal.Application.Services.Duplicates;
-using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
-/// Ctrl+Shift+F6: the duplicate files under the active panel's folder. The deletion runs on a background task through the delegate the
-/// command gives, and the list is redrawn without what went. Its layout is in <c>DuplicatesDialog.xaml</c>.
+/// Ctrl+Shift+F6: the files with identical content under a folder, group by group; marked copies are deleted after a y/n. Its layout
+/// is in <c>DuplicatesDialog.xaml</c>.
 /// </summary>
 public sealed partial class DuplicatesDialog : XamlDialog
 {
-    private readonly Func<IReadOnlyList<string>, Task<IReadOnlySet<string>>> _delete;
-    private readonly Action<string> _goTo;
-    private Task<IReadOnlySet<string>>? _deleting;
+    private const int DateWidth = 16;
 
-    public DuplicatesDialog(IThemeService themeService, IServiceProvider services, IDuplicateFinderService service, string folder,
-        Func<IReadOnlyList<string>, Task<IReadOnlySet<string>>> delete, Action<string> goTo)
-        : base("Find duplicate files", themeService)
+    private readonly IDuplicateFinderService _service;
+    private readonly IFileSystem? _fileSystem;
+    private readonly Func<string, Task>? _goTo;
+    private readonly HashSet<string> _marked = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    private DuplicateScan? _scan;
+    private List<DuplicateGroup> _groups = [];
+    private List<Row> _rows = [];
+    private List<int> _fileRows = [];
+    private int _cursor;      // index into _fileRows
+    private int _top;         // index into _rows
+    private bool _loaded;
+    private bool _confirming;
+    private volatile string _status = string.Empty;
+    private volatile bool _statusIsError;
+    private int _deleting;
+    private readonly Lock _sync = new();
+
+    private readonly record struct Row(int Group, DuplicateFile? File);
+
+    public DuplicatesDialog(IThemeService themeService, IServiceProvider services, IDuplicateFinderService duplicates,
+        Func<string, Task>? goTo = null, IFileSystem? fileSystem = null)
+        : base(iConsole.Localization.UiText.Get("Dialog.DuplicateFiles", "Duplicate files"), themeService)
     {
-        _delete = delete;
+        _service = duplicates;
         _goTo = goTo;
-        ViewModel = new DuplicatesModel(service, folder);
-        InitializeComponent(services, ViewModel);
-        ViewModel.Start();
+        _fileSystem = fileSystem;
+        InitializeComponent(services);
     }
 
-    public DuplicatesModel ViewModel { get; }
+    public Action? Closed { get; set; }
 
-    protected override iConsole.Controls.IControl? InitialFocus => RowList;
+    protected override Size? PreferredSize => Parent is null ? null
+        : new Size((int)Math.Min(Math.Max(60, Parent.ViewSize.Width - 6), 150), (int)Math.Max(12, Parent.ViewSize.Height - 4));
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width * 9 / 10, Parent.ViewSize.Height * 9 / 10);
+
+    public DuplicateScan? Scan => _scan;
+
+    public IReadOnlyList<DuplicateGroup> Groups => _groups;
+
+    public IReadOnlyCollection<string> MarkedPaths => _marked;
+
+    public string Status => _status;
+
+    public DuplicateFile? Selected => _cursor >= 0 && _cursor < _fileRows.Count ? _rows[_fileRows[_cursor]].File : null;
+
+    public Task DeleteTask { get; private set; } = Task.CompletedTask;
+
+    public bool IsConfirmingDelete => _confirming;
+
+    public void Load(string folderPath) => StartScan(folderPath);
+
+
+    private void StartScan(string path)
+    {
+        _scan?.Cancel();
+        _scan = _service.Start(path);
+        _groups = [];
+        _marked.Clear();
+        _loaded = false;
+        _confirming = false;
+        _cursor = 0;
+        _top = 0;
+        BuildRows();
+        SetStatus(string.Empty, isError: false);
+    }
+
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        Surface.Place(Lines, 2, 1, Math.Max(1, ViewSize.Width - 4), Math.Max(1, ViewSize.Height - 3));
+        UpdateLines();
+    }
+
 
     public override void OnIdle()
     {
-        ViewModel.Tick();
-        if (_deleting is { IsCompleted: true } deleting)
-        {
-            _deleting = null;
-            ViewModel.Removed(deleting.IsCompletedSuccessfully ? deleting.Result : new HashSet<string>());
-        }
         base.OnIdle();
+        if (_scan is null)
+        {
+            return;
+        }
+
+        if (!_scan.IsComplete)
+        {
+            UpdateLines();
+        }
+        else if (!_loaded)
+        {
+            _loaded = true;
+            _groups = [.. _scan.Groups];
+            _cursor = 0;
+            _top = 0;
+            BuildRows();
+            UpdateLines();
+        }
     }
 
-    public override void Close()
+    private const int MaxStatusRows = 3;
+
+    private List<string> StatusLines()
     {
-        ViewModel.Cancel();
-        base.Close();
+        var wrapped = _status.WrapWords(Math.Max(20, (int)Lines.ViewSize.Width));
+        return wrapped.Count == 0 ? [string.Empty] : wrapped.Take(MaxStatusRows).ToList();
+    }
+
+    private int VisibleRows => Math.Max(1, (int)Lines.ViewSize.Height - HeaderLines - StatusLines().Count);
+
+    private void BuildRows()
+    {
+        var rows = new List<Row>();
+        var fileRows = new List<int>();
+        for (var g = 0; g < _groups.Count; g++)
+        {
+            rows.Add(new Row(g, null));
+            foreach (var file in _groups[g].Files)
+            {
+                fileRows.Add(rows.Count);
+                rows.Add(new Row(g, file));
+            }
+        }
+
+        _rows = rows;
+        _fileRows = fileRows;
+        _cursor = Math.Clamp(_cursor, 0, Math.Max(0, fileRows.Count - 1));
+    }
+
+    private static string Say(string key, string english, params object[] args) => string.Format(UiText.Get(key, english), args);
+
+    private void SetStatus(string status, bool isError)
+    {
+        _status = status;
+        _statusIsError = isError;
+        UpdateLines();
+    }
+
+    private long MarkedBytes() => _groups.Sum(g => g.Size * g.Files.Count(f => _marked.Contains(f.Path)));
+
+    private void UpdateLines()
+    {
+        // The deletion task rewrites the groups and the marks; a repaint must not read them half way.
+        lock (_sync)
+        {
+            BuildLines();
+        }
+    }
+
+    private void BuildLines()
+    {
+        var colorScheme = ThemeService.CurrentColorScheme;
+        var width = (int)Math.Max(20, Lines.ViewSize.Width);
+        var height = (int)Math.Max(1, Lines.ViewSize.Height);
+        var lines = new List<InfoLines.Line>();
+
+        void Status()
+        {
+            var status = StatusLines();
+            while (lines.Count < height - status.Count)
+            {
+                lines.Add(default);
+            }
+
+            foreach (var part in status)
+            {
+                lines.Add(new(part, _statusIsError ? colorScheme.Error : colorScheme.Foreground));
+            }
+
+            Lines.Lines = lines;
+            StateHasChanged();
+        }
+
+        if (_scan is null)
+        {
+            lines.Add(new(Say("DupFinder.NothingToSearch", "Nothing to search."), Color.Yellow));
+            Status();
+            return;
+        }
+
+        if (!_scan.IsComplete)
+        {
+            lines.Add(new(Say("DupFinder.Looking", "Looking for duplicates in {0}", DiskUsageDialog.FitPath(_scan.Path, width - 26)), colorScheme.Foreground));
+            lines.Add(new(_scan.Phase switch
+            {
+                DuplicateScanPhase.Listing => Say("DupFinder.Listing", "Listing files: {0:N0} so far", _scan.FilesScanned),
+                DuplicateScanPhase.Sampling => Say("DupFinder.Sampling", "Comparing the start of files that are the same size…"),
+                _ => Say("DupFinder.Hashing", "Reading files that still look alike: {0} of {1}", _scan.BytesHashed.ToFileSize(), _scan.BytesToHash.ToFileSize()),
+            }, Color.Yellow));
+            lines.Add(new(DiskUsageDialog.FitPath(_scan.Current, width), Color.Cyan));
+            lines.Add(default);
+            lines.Add(new(Say("DupFinder.EscStops", "Esc stops and closes."), colorScheme.Foreground));
+            Status();
+            return;
+        }
+
+        if (_scan.WasCancelled)
+        {
+            lines.Add(new("Cancelled.", Color.Yellow));
+            Status();
+            return;
+        }
+
+        lines.Add(new(DiskUsageDialog.FitPath(_scan.Path, width), Color.Cyan));
+        if (_groups.Count == 0)
+        {
+            lines.Add(new(string.Format(iConsole.Localization.UiText.Get("Duplicates.None", "No duplicate files among the {0:N0} files looked at."), _scan.FilesScanned), colorScheme.Foreground));
+            Status();
+            return;
+        }
+
+        var files = _groups.Sum(g => g.Files.Count);
+        lines.Add(new(
+            $"{_groups.Count:N0} group{(_groups.Count == 1 ? string.Empty : "s")}, {files:N0} files — {_groups.Sum(g => g.Wasted).ToFileSize()} could be freed"
+            + (_marked.Count > 0 ? $"   |   {_marked.Count:N0} marked, {MarkedBytes().ToFileSize()}" : string.Empty),
+            colorScheme.Foreground));
+        lines.Add(default);
+
+        var visible = VisibleRows;
+        var cursorRow = _fileRows.Count == 0 ? 0 : _fileRows[Math.Min(_cursor, _fileRows.Count - 1)];
+        if (cursorRow < _top)
+        {
+            // Show the group's heading with its first file when the cursor moves up onto it.
+            _top = cursorRow > 0 && _rows[cursorRow - 1].File is null ? cursorRow - 1 : cursorRow;
+        }
+        else if (cursorRow >= _top + visible)
+        {
+            _top = cursorRow - visible + 1;
+        }
+
+        var pathWidth = Math.Max(10, width - (2 + 4 + 2 + DateWidth));
+        for (var i = _top; i < _rows.Count && i < _top + visible; i++)
+        {
+            var row = _rows[i];
+            if (row.File is null)
+            {
+                var group = _groups[row.Group];
+                lines.Add(new(
+                    $"{group.Files.Count} × {group.Size.ToFileSize()}   {group.Wasted.ToFileSize()} wasted",
+                    Color.Cyan));
+                continue;
+            }
+
+            var isCursor = _fileRows.Count > 0 && i == _fileRows[Math.Min(_cursor, _fileRows.Count - 1)];
+            var mark = _marked.Contains(row.File.Path) ? "x" : " ";
+            var text = $"{(isCursor ? "▶" : " ")} [{mark}] {row.File.Path.Cut(pathWidth).ExpandRight(pathWidth)}  {row.File.Modified:yyyy-MM-dd HH:mm}";
+            Color? color = null;
+            if (isCursor) color = Color.Yellow;
+            else if (_marked.Contains(row.File.Path)) color = Color.Red;
+            lines.Add(new(text, color));
+        }
+
+        Status();
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (_confirming)
+        {
+            yield return ("Y", UiText.Get("DialogHint.DeleteMarkedFiles", "Delete the marked files"));
+            yield return ("Any other key", UiText.Get("DialogHint.DeleteNothing", "Delete nothing"));
+            yield break;
+        }
+
+        yield return ("Up/Down", UiText.Get("DialogHint.MoveOverFiles", "Move the cursor over the files"));
+        yield return ("PageUp/PageDown", UiText.Get("Hint.MovePageAtATime", "Move a page at a time"));
+        yield return ("Home/End", UiText.Get("DialogHint.JumpFirstLastFile", "Jump to the first or last file"));
+        yield return ("Space/Insert", UiText.Get("DialogHint.MarkFileAndMoveOn", "Mark or unmark the file and move on"));
+        yield return ("A", UiText.Get("DialogHint.MarkAllButOldest", "Mark all but the oldest of each set"));
+        yield return ("N", UiText.Get("DialogHint.MarkAllButNewest", "Mark all but the newest of each set"));
+        yield return ("U", UiText.Get("DialogHint.ClearMarks", "Clear the marks"));
+        yield return ("Delete/F8", UiText.Get("DialogHint.DeleteMarkedAsks", "Delete the marked files (asks first)"));
+        yield return ("R", UiText.Get("DialogHint.ScanAgain", "Scan again"));
+        yield return ("G/Enter", UiText.Get("DialogHint.ShowFileInPanel", "Show the file in the panel"));
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
-        if (keyEvent.KeyPressType != KeyPressType.Down)
+        if (_confirming)
         {
-            return await base.HandleKeyEventAsync(keyEvent);
-        }
-        var plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
-        if (ViewModel.IsAsking)
-        {
-            if (ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y') is { } paths)
+            _confirming = false;
+            if (keyEvent.ConsoleKey == ConsoleKey.Y && !keyEvent.Alt && !keyEvent.Control)
             {
-                _deleting = Task.Run(() => _delete(paths));
+                StartDelete();
             }
+            else
+            {
+                SetStatus(Say("DupFinder.Status.NothingDeleted", "Nothing was deleted."), isError: false);
+            }
+
             return true;
         }
-        if (plain && keyEvent.ConsoleKey == ConsoleKey.R)
-        {
-            ViewModel.Start();
-            return true;
-        }
-        if (plain && ViewModel.IsComplete && _deleting is null)
+
+        if (!keyEvent.Alt && !keyEvent.Control && _scan is { IsComplete: true } && _loaded && Interlocked.CompareExchange(ref _deleting, 0, 0) == 0)
         {
             switch (keyEvent.ConsoleKey)
             {
+                case ConsoleKey.UpArrow:
+                    MoveCursor(-1);
+                    return true;
+                case ConsoleKey.DownArrow:
+                    MoveCursor(1);
+                    return true;
+                case ConsoleKey.PageUp:
+                    MoveCursor(-VisibleRows);
+                    return true;
+                case ConsoleKey.PageDown:
+                    MoveCursor(VisibleRows);
+                    return true;
+                case ConsoleKey.Home:
+                    MoveCursor(-_fileRows.Count);
+                    return true;
+                case ConsoleKey.End:
+                    MoveCursor(_fileRows.Count);
+                    return true;
                 case ConsoleKey.Spacebar:
                 case ConsoleKey.Insert:
-                    ViewModel.Toggle();
+                    ToggleMark();
+                    MoveCursor(1);
                     return true;
                 case ConsoleKey.A:
-                    ViewModel.MarkAllButOne(keepOldest: true);
+                    MarkAllButOne(keepOldest: true);
                     return true;
                 case ConsoleKey.N:
-                    ViewModel.MarkAllButOne(keepOldest: false);
+                    MarkAllButOne(keepOldest: false);
                     return true;
                 case ConsoleKey.U:
-                    ViewModel.ClearMarks();
+                    ClearMarks();
                     return true;
                 case ConsoleKey.Delete:
                 case ConsoleKey.F8:
-                    ViewModel.AskDelete();
+                    RequestDelete();
+                    return true;
+                case ConsoleKey.R:
+                    StartScan(_scan.Path);
                     return true;
                 case ConsoleKey.G:
                 case ConsoleKey.Enter:
-                    if (ViewModel.Current?.File is { } file)
-                    {
-                        Close();
-                        _goTo(file.Path);
-                    }
+                    await GoToPanelAsync();
                     return true;
             }
         }
+
         return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    private const int HeaderLines = 3;
+
+    private bool IsListActive => !_confirming && _scan is { IsComplete: true } && _loaded && Interlocked.CompareExchange(ref _deleting, 0, 0) == 0;
+
+    public override async Task<bool> HandleMouseEventAsync(MouseEvent mouseEvent)
+    {
+        if (IsListActive && _fileRows.Count > 0)
+        {
+            if (mouseEvent.WheelDelta != 0 && AbsoluteBoundRect.Contains(mouseEvent.Position))
+            {
+                MoveCursor(mouseEvent.WheelDelta > 0 ? -3 : 3);
+                return true;
+            }
+
+            if (mouseEvent.LeftClicked && TryGetFileAt(mouseEvent.Position, out int fileIndex, out bool onBox))
+            {
+                _cursor = fileIndex;
+                if (onBox)
+                {
+                    ToggleMark();
+                }
+                else
+                {
+                    UpdateLines();
+                }
+
+                return true;
+            }
+        }
+
+        return await base.HandleMouseEventAsync(mouseEvent);
+    }
+
+    private bool TryGetFileAt(Position position, out int fileIndex, out bool onBox)
+    {
+        fileIndex = -1;
+        onBox = false;
+        long row = position.Y - Lines.AbsolutePosition.Y - HeaderLines;
+        long column = position.X - Lines.AbsolutePosition.X;
+        if (row < 0 || row >= VisibleRows || column < 0 || column >= Lines.ViewSize.Width)
+        {
+            return false;
+        }
+
+        int rowIndex = _top + (int)row;
+        fileIndex = _fileRows.IndexOf(rowIndex);
+        onBox = column is >= 2 and <= 4;
+        return fileIndex >= 0;
+    }
+
+    private void MoveCursor(int step)
+    {
+        _cursor = Math.Clamp(_cursor + step, 0, Math.Max(0, _fileRows.Count - 1));
+        UpdateLines();
+    }
+
+    public void ToggleMark()
+    {
+        if (Selected is not { } file)
+        {
+            return;
+        }
+
+        if (_marked.Remove(file.Path))
+        {
+            UpdateLines();
+            return;
+        }
+
+        var group = _groups.First(g => g.Files.Contains(file));
+        if (group.Files.Count(f => !_marked.Contains(f.Path)) <= 1)
+        {
+            SetStatus(Say("DupFinder.Status.KeepOne", "Keep at least one copy of each file — this is the last one not marked."), isError: true);
+            return;
+        }
+
+        _marked.Add(file.Path);
+        SetStatus(string.Empty, isError: false);
+    }
+
+    public void MarkAllButOne(bool keepOldest)
+    {
+        _marked.Clear();
+        foreach (var files in _groups.Select(group => group.Files))
+        {
+            var keep = keepOldest
+                ? files.OrderBy(f => f.Modified).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).First()
+                : files.OrderByDescending(f => f.Modified).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).First();
+            foreach (var file in files.Where(f => f != keep))
+            {
+                _marked.Add(file.Path);
+            }
+        }
+
+        SetStatus(Say("DupFinder.Status.Marked", "Marked {0} files, keeping the {1} of each group. Delete removes them.", _marked.Count.ToString("N0"), keepOldest ? Say("DupFinder.Keep.Oldest", "oldest") : Say("DupFinder.Keep.Newest", "newest")), isError: false);
+    }
+
+    public void ClearMarks()
+    {
+        _marked.Clear();
+        SetStatus(string.Empty, isError: false);
+    }
+
+    public void RequestDelete()
+    {
+        if (_marked.Count == 0)
+        {
+            SetStatus(Say("DupFinder.Status.NothingMarked", "Nothing is marked: Space marks a file, a marks all but the oldest copy of each."), isError: true);
+            return;
+        }
+
+        if (_fileSystem is null)
+        {
+            SetStatus(Say("DupFinder.Status.NotHere", "Deleting is not available here."), isError: true);
+            return;
+        }
+
+        _confirming = true;
+        var where = OperatingSystem.IsWindows() || OperatingSystem.IsLinux() ? Say("DupFinder.Where.Bin", "to the recycle bin") : Say("DupFinder.Where.Gone", "for good");
+        SetStatus(Say("DupFinder.Status.ConfirmDelete", "Delete {0} files ({1}) {2}? y/n", _marked.Count.ToString("N0"), MarkedBytes().ToFileSize(), where), isError: true);
+    }
+
+    private void StartDelete()
+    {
+        var fileSystem = _fileSystem;
+        if (fileSystem is null || Interlocked.Exchange(ref _deleting, 1) == 1)
+        {
+            return;
+        }
+
+        var paths = _marked.ToList();
+        SetStatus(Say("DupFinder.Status.Deleting", "Deleting {0} files…", paths.Count.ToString("N0")), isError: false);
+        DeleteTask = Task.Run(async () =>
+        {
+            var removed = new HashSet<string>(_marked.Comparer);
+            var failures = new List<string>();
+            foreach (var path in paths)
+            {
+                try
+                {
+                    if (await fileSystem.DeleteFileAsync(new Url(path), moveToRecycleBin: true, CancellationToken.None))
+                    {
+                        removed.Add(path);
+                    }
+                    else
+                    {
+                        failures.Add($"{Path.GetFileName(path)}: could not be deleted");
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failures.Add($"{Path.GetFileName(path)}: {exception.Message}");
+                }
+            }
+
+            lock (_sync)
+            {
+                _groups = [.. _groups.Select(g => g.Without(removed)).OfType<DuplicateGroup>()];
+                _marked.ExceptWith(removed);
+                BuildRows();
+            }
+
+            Interlocked.Exchange(ref _deleting, 0);
+            var text = removed.Count == 1
+                ? Say("DupFinder.Status.DeletedOne", "Deleted 1 file.")
+                : Say("DupFinder.Status.DeletedMany", "Deleted {0} files.", removed.Count.ToString("N0"));
+            SetStatus(failures.Count == 0 ? text : text + Say("DupFinder.Status.Failed", " {0} failed: {1}", failures.Count, failures[0]), isError: failures.Count > 0);
+        });
+    }
+
+    public async Task GoToPanelAsync()
+    {
+        if (Selected is not { } file || _goTo is null || file.Folder.Length == 0)
+        {
+            return;
+        }
+
+        Close();
+        await _goTo(file.Folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar);
+    }
+
+    public override void Close()
+    {
+        if (!BeginClose()) return;
+        Closed?.Invoke();
+        _scan?.Cancel();
+        base.Close();
+    }
+
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        var width = (int)ViewSize.Width;
+        var footer = (_confirming
+                ? " " + UiText.Get("Dup.ConfirmHints", "y:delete  any other key:cancel") + " "
+                : " " + UiText.Get("Dup.Hints", "Space or click:mark  a:keep oldest  n:keep newest  u:unmark  Del:delete  Enter or g:go to  r:rescan  Esc:close") + " ")
+            .FitHints(Math.Max(0, width - 4));
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var bottomLine = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(bottomLine.Count, 1), bottomLine);
     }
 }

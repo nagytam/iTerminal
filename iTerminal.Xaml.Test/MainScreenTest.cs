@@ -2068,26 +2068,26 @@ public class MainScreenTest
 
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+F6");
-        await _app.WaitForTextAsync("3 copies of");
-        await _app.WaitForTextAsync("1 groups");
+        await _app.WaitForTextAsync("3 × 9");
+        await _app.WaitForTextAsync("1 group,");
 
         // A marks all but the oldest; one more Space on the oldest is refused.
         await _app.PressAsync("a");
-        await _app.WaitForTextAsync("2 marked.");
-        var marked = await _app.WaitForTextAsync("* copy.txt");
-        Assert.IsTrue(marked.Lines.Any(line => line.Contains("docs/old-copy.txt", StringComparison.Ordinal) && !line.Contains('*')), "The oldest copy is kept.");
+        await _app.WaitForTextAsync("Marked 2 files");
+        var marked = await _app.WaitForTextAsync("Marked 2 files");
+        Assert.IsTrue(marked.Lines.Any(line => line.Contains("docs/old-copy.txt", StringComparison.Ordinal) && line.Contains("[ ]", StringComparison.Ordinal)), "The oldest copy is kept.");
         await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("One copy is always kept");
+        await _app.WaitForTextAsync("Keep at least one copy");
 
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("Delete 2 marked files? (y/n)");
+        await _app.WaitForTextAsync("Delete 2 files (");
         await _app.PressAsync("n");
-        await _app.WaitForTextAsync("2 marked.");
+        await _app.WaitForTextAsync("Nothing was deleted.");
         Assert.IsTrue(File.Exists(Path.Combine(_root, "copy.txt")), "n keeps them.");
 
         await _app.PressAsync("Delete");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("No duplicates left.");
+        await _app.WaitForTextAsync("Deleted 2 files.");
         Assert.IsFalse(File.Exists(Path.Combine(_root, "copy.txt")));
         Assert.IsFalse(File.Exists(Path.Combine(_root, "notes.txt")));
         Assert.IsTrue(File.Exists(Path.Combine(_root, "docs", "old-copy.txt")));

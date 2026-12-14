@@ -11123,6 +11123,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Closed" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Action</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="CommandLogger" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>ICommandLogger</xs:documentation>
@@ -11513,11 +11518,6 @@
           <xs:documentation>Int32</xs:documentation>
         </xs:annotation>
       </xs:attribute>
-      <xs:attribute name="Closed" use="optional" type="xs:string">
-        <xs:annotation>
-          <xs:documentation>Event (EventHandler): a method of the page, {Command Name} or {Binding Name}.</xs:documentation>
-        </xs:annotation>
-      </xs:attribute>
       <xs:attribute name="Closing" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Event (EventHandler&lt;CancelEventArgs&gt;): a method of the page, {Command Name} or {Binding Name}.</xs:documentation>
@@ -11548,7 +11548,6 @@
           <xs:documentation>Event (PropertyChangedEventHandler): a method of the page, {Command Name} or {Binding Name}.</xs:documentation>
         </xs:annotation>
       </xs:attribute>
-      <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="Size" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>The size rule in the parent StackPanel: Fixed 3, Fill 1 or Percent 50.</xs:documentation>

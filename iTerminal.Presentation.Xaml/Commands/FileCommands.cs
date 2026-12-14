@@ -922,17 +922,23 @@ public sealed class DuplicatesCommand(MainScreen screen) : FileCommand(screen)
         var shell = Screen.ViewModel;
         var side = Screen.ActiveSide;
         var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Duplicates.IDuplicateFinderService>();
-        await Screen.ShowDialogAsync(new Dialogs.DuplicatesDialog(Theme, Screen.Services, service, shell.FolderOf(side), shell.DeleteFilesAsync, path =>
-        {
-            if (Path.GetDirectoryName(path) is not { } folder)
+        var services = Screen.Services;
+        var dialog = new Dialogs.DuplicatesDialog(Theme, services, service,
+            folder =>
             {
-                return;
-            }
-            shell.NavigateTo(side, folder);
-            var panel = side == PanelSide.Left ? Screen.LeftPanel : Screen.RightPanel;
-            var name = Path.GetFileName(path);
-            panel.ViewModel.Current = panel.ViewModel.Entries.FirstOrDefault(entry => entry.Name == name) ?? panel.ViewModel.Current;
-        }));
+                shell.NavigateTo(side, folder);
+                return Task.CompletedTask;
+            },
+            services.GetRequiredService<iTerminal.Application.Services.IFileSystemService>())
+        {
+            // What was deleted is gone from the panels once the dialog is.
+            Closed = () => shell.Relist(string.Empty),
+        };
+        // The folder under the cursor when there is one, else the one the panel shows.
+        var panel = side == PanelSide.Left ? Screen.LeftPanel : Screen.RightPanel;
+        var shown = shell.FolderOf(side);
+        dialog.Load(panel.ViewModel.Current is { IsFolder: true } row && row.Name != ".." ? Path.Combine(shown, row.Name) : shown);
+        await Screen.ShowDialogAsync(dialog);
     }
 }
 
