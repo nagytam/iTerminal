@@ -56,9 +56,6 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         internal set => Set(ref _status, value);
     }
 
-    /// <summary>The function keys of the screen. Read once: the key line does not change while the screen is open.</summary>
-    public string Footer => "F5 Copy  F6 Move  F7 MkDir  F8 Delete  Tab Switch  Enter Open  Bksp Up  F10 Quit";
-
     /// <summary>The folder a panel shows.</summary>
     public string FolderOf(PanelSide side) => side == PanelSide.Left ? _leftFolder : _rightFolder;
 
@@ -509,7 +506,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         var rows = new List<FileEntry>();
         if (Directory.GetParent(folder) is not null)
         {
-            rows.Add(new FileEntry("..", IsFolder: true));
+            rows.Add(new FileEntry("..", IsFolder: true, Modified: Directory.GetParent(folder)!.LastWriteTime));
         }
         var options = _options;
         Comparison<string> names = options.NaturalOrder
@@ -519,7 +516,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
             .Where(child => options.ShowHidden || !child.IsHidden)
             .OrderBy(child => options.FoldersFirst && !child.IsFolder ? 1 : 0)
             .ThenBy(child => child.Name, Comparer<string>.Create(names))
-            .Select(child => new FileEntry(child.Name, child.IsFolder, child.Size, child.Modified)));
+            .Select(child => new FileEntry(child.Name, child.IsFolder, child.Size, child.Modified, Attributes: child.Attributes)));
         return rows;
     }
 

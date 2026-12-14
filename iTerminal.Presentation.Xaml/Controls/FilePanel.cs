@@ -1,4 +1,6 @@
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -17,6 +19,56 @@ public sealed partial class FilePanel : XamlPanel
     {
         ViewModel = new PanelModel();
         InitializeComponent(services, ViewModel);
+        _scrollBar = new iConsole.Controls.ScrollBar.ScrollBar(themeService) { ScrollableModel = List.ScrollableModel };
+        AddControl(_scrollBar);
+    }
+
+    private readonly iConsole.Controls.ScrollBar.ScrollBar _scrollBar;
+
+    protected override string FooterText => ViewModel.Footer;
+
+    /// <summary>
+    /// As the original's panel: the frame takes every row but the last, which holds the line about the row under the cursor, and the
+    /// scrollbar is drawn over the frame's right side.
+    /// </summary>
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        var width = (int)ViewSize.Width;
+        var height = (int)ViewSize.Height;
+        if (width < 3 || height < 4)
+        {
+            return;
+        }
+        List.Position = new Position(1, 1);
+        List.ViewSize = new Size(width - 2, height - 3);
+        List.OnInitializeLayout();
+        _scrollBar.Position = new Position(width - 1, 1);
+        _scrollBar.ViewSize = new Size(1, height - 3);
+    }
+
+    protected override void DrawChrome(iConsole.Buffers.IBuffer buffer)
+    {
+        var width = (int)ViewSize.Width;
+        var height = (int)ViewSize.Height;
+        var colors = ThemeService.CurrentColorScheme;
+        var title = string.IsNullOrEmpty(Title) ? string.Empty : Title.Shrink(Math.Max(0, width - 3)) ?? string.Empty;
+        DrawBorder(buffer, ZOrder, AbsolutePosition, new Size(width, Math.Max(0, height - 1)), title,
+            FooterText.Shrink(Math.Max(0, width - 3)) ?? string.Empty, colors, GetVisualState(), HighlightFocusedBorder);
+        _infoShown = ViewModel.Info(Math.Max(0, width - 1));
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + height - 1), new Size(width, 1),
+            new ConxelString(_infoShown.PadRight(width), colors.Foreground, colors.Background));
+    }
+
+    private string _infoShown = string.Empty;
+
+    public override void OnIdle()
+    {
+        base.OnIdle();
+        if (ViewModel.Info(Math.Max(0, (int)ViewSize.Width - 1)) != _infoShown)
+        {
+            StateHasChanged();
+        }
     }
 
     public PanelModel ViewModel { get; }
@@ -44,6 +96,7 @@ public sealed partial class FilePanel : XamlPanel
                 ViewModel.Entries = value;
             }
             _listedTitle = Title;
+            ViewModel.Folder = Title;
         }
     }
 

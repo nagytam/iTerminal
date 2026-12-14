@@ -1,4 +1,7 @@
 using System.ComponentModel;
+using iConsole.Helper;
+using iConsole.Localization;
+using iTerminal.Security;
 using System.Runtime.CompilerServices;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -49,23 +52,50 @@ public sealed class PanelModel : INotifyPropertyChanged
             }
             _current = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(Info));
         }
     }
 
-    /// <summary>The bottom line of the panel: how many rows are marked and their size, else about the row under the cursor.</summary>
-    public string Info
+    /// <summary>The bottom line of the frame: how many rows there are, and how many are marked with their size.</summary>
+    public string Footer
     {
         get
         {
+            var count = _entries.Count;
+            var footer = " " + (count == 1 ? UiText.Get("Panel.EntryOne", "1 entry") : string.Format(UiText.Get("Panel.EntryMany", "{0} entries"), count)) + " ";
             var marked = MarkedRows();
             if (marked.Count > 0)
             {
+                footer += string.Format(UiText.Get("Panel.Marked", "{0} marked"), marked.Count);
                 var bytes = marked.Where(row => !row.IsFolder).Sum(row => row.Size);
-                return $"{marked.Count} marked  {bytes.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} B";
+                footer += bytes > 0 ? $", {bytes.ToFileSize().Trim()} " : " ";
             }
-            return _current?.Info ?? "Empty folder";
+            return footer;
         }
+    }
+
+    /// <summary>The panel's folder, which the information line of the ".." row names.</summary>
+    public string Folder { get; set; } = string.Empty;
+
+    /// <summary>The line below the frame about the row under the cursor, in <paramref name="width"/> columns: its name, and its size at the right.</summary>
+    public string Info(int width)
+    {
+        var (name, detail) = _current switch
+        {
+            null => (string.Empty, string.Empty),
+            { Name: ".." } => (Path.GetFileName(Path.GetDirectoryName(Folder.TrimEnd('/', '\\'))) is { Length: > 0 } parent
+                ? string.Format(UiText.Get("Info.UpTo", "Up to: {0}"), parent)
+                : UiText.Get("Info.UpParent", "Up to the parent folder"), string.Empty),
+            { IsFolder: true } row => (UiText.Get("Info.Folder", "Folder:") + " " + row.Name, row.SizeText ?? string.Empty),
+            { } row => (UiText.Get("Info.File", "File:") + " " + FileDisguise.Mask(row.Name),
+                UiText.Get("Info.FileSize", "File size:") + " " + (row.SizeText ?? row.Size.ToFileSize().Trim())),
+        };
+        var left = width - (detail.Length == 0 ? 0 : detail.Length + 2);
+        if (left < 1)
+        {
+            return detail.Length > width ? detail[..Math.Max(0, width)] : detail;
+        }
+        name = name.Length > left ? name[..(left - 1)] + "}" : name;
+        return detail.Length == 0 ? name.PadRight(width) : name.PadRight(left) + "  " + detail;
     }
 
     /// <summary>The marked rows, in the panel's order.</summary>
@@ -141,7 +171,6 @@ public sealed class PanelModel : INotifyPropertyChanged
         _entries = [.. _entries.Select(change)];
         OnPropertyChanged(nameof(Entries));
         Current = cursor >= 0 && cursor < _entries.Count ? _entries[cursor] : _entries.FirstOrDefault();
-        OnPropertyChanged(nameof(Info));
     }
 
     private void OnPropertyChanged([CallerMemberName] string name = "") => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

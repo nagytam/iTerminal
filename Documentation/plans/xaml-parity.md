@@ -9,12 +9,16 @@ by side with the original.
 - Global hot keys.
 - Menu bar: the File, Edit, Navigate, Tools, Development and Help menus with the original's entries, order and key labels.
 - Find Files: the *Larger MB* and *Older days* fields.
+- Panels: the frame with the centred path, the name, size, date and time columns, the scrollbar, the entry and mark counts in
+  the bottom frame, the line about the row under the cursor, and marked rows in yellow.
+- Bottom line: the clickable function-key bar with its Shift, Ctrl and Alt layers, fitted on narrow screens as the original's.
 
 ## Open: main screen
 
-- Panels: no size, date and time columns, no scrollbar, no entry count in the bottom frame, no "Up to:" information lines.
+- Panels: no file count for a folder under the cursor, no disguise warning text, and no Brief (column) listing to compare.
+- Function-key bar: no area name and key hints while a dialog, the AI bar or the shell has the focus.
+- A status line and a command line stand above the key bar; the original has neither there.
 - Menu bar: no indicators (tasks, mute, online, battery, weather, quotes, clock).
-- Bottom line: the original's clickable function-key bar with its Shift, Ctrl and Alt layers is a fixed line of text.
 - AI bar: not framed, and hidden until a model answers; no Ctrl+B cycle or Ctrl+Shift+F switch.
 - Command log panel (Ctrl+Shift+O) and the file context menu (Menu key) are missing.
 - F1 help is a short fixed list, not the commands of the current context.

@@ -189,5 +189,5 @@
   <StackPanel x:Name="ShellSlot" Size="Fixed 6" Orientation="Vertical" Gap="0" />
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
   <Label Size="Fixed 1" x:Name="CommandLine" Text="{Binding Prompt}" />
-  <Label Size="Fixed 1" x:Name="Footer" Text="{Binding Footer, Mode=OneTime}" />
+  <panels:KeyBar x:Name="Keys" Size="Fixed 1" />
 </StackPanel>

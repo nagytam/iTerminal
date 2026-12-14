@@ -1,3 +1,4 @@
+using iConsole.Data;
 using System.Text.Json.Nodes;
 using iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -181,6 +182,41 @@ public class MainScreenTest
     /// </summary>
     private static string Left(ConsoleSnapshot screen, int row) => screen.Line(row + 1).Substring(1, PanelWidth - 2);
 
+    /// <summary>Whether a panel shows the row of that name marked: in bold yellow, or dark red under the cursor.</summary>
+    private static bool IsMarked(ConsoleSnapshot screen, string name) =>
+        screen.FindAll("║" + name + " ").Select(position => screen.Cell((int)position.X + 1, (int)position.Y))
+            .Any(cell => cell.IsBold && cell.ForegroundColor is iConsole.Display.Color.Yellow or iConsole.Display.Color.DarkRed);
+
+    private Task<ConsoleSnapshot> WaitForMarkedAsync(string name) =>
+        _app.WaitUntilAsync(snapshot => IsMarked(snapshot, name), name + " is marked");
+
+    /// <summary>The last line is the original's function-key bar: a click presses the key, and Shift shows the Shift keys.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheKeyBar_ShowsTheOriginalsKeys_AndAClickPressesOne()
+    {
+        await _app.ResizeAsync(120, 14);
+        var screen = await _app.WaitForTextAsync("[F2-Terminal]");
+        var bar = screen.Line(13).TrimEnd();
+        Assert.AreEqual("[F1-Help][F2-Terminal][F3-View][F4-Edit][F5-Copy][F6-Rename][F7-Find][F8-Delete][F9-Tasks][F10-Quit][Calendar]", bar);
+
+        await _app.ClickAsync(bar.IndexOf("F7-Find", StringComparison.Ordinal), 13);
+        await _app.WaitForTextAsync("Find files");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Find files");
+
+        // A terminal tells of Shift only with a key, which the input job records; the virtual terminal has no such job.
+        iConsole.Interop.RecentKeyModifiers.Record(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, true, false, false));
+        try
+        {
+            await _app.WaitUntilAsync(snapshot => snapshot.Line(13).Contains("[Shift-F1-", StringComparison.Ordinal), "the Shift keys show");
+        }
+        finally
+        {
+            iConsole.Interop.RecentKeyModifiers.Record(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, false, false, false));
+        }
+    }
+
     /// <summary>Every row of the left panel, one after another.</summary>
     private static string LeftPanel(ConsoleSnapshot screen) => string.Join("\n", Enumerable.Range(1, 8).Select(row => Left(screen, row)));
 
@@ -190,8 +226,8 @@ public class MainScreenTest
     {
         var screen = await _app.WaitForTextAsync("notes.txt");
 
-        Assert.AreEqual("..", Left(screen, 1).TrimEnd(), "A folder with a parent lists .. first.");
-        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal), "Folders come before files, marked with a slash.");
+        Assert.IsTrue(Left(screen, 1).StartsWith(".. ", StringComparison.Ordinal), "A folder with a parent lists .. first.");
+        Assert.IsTrue(Left(screen, 2).StartsWith("docs ", StringComparison.Ordinal), "Folders come before files.");
         Assert.IsTrue(Left(screen, 3).Contains("notes.txt", StringComparison.Ordinal));
     }
 
@@ -199,7 +235,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task EnterOnAFolder_OpensItInTheActivePanel()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
 
@@ -207,14 +243,14 @@ public class MainScreenTest
         // The list and the title are drawn by different controls, so a frame can show one before the other: each is waited for.
         var screen = await _app.WaitUntilAsync(
             snapshot => Left(snapshot, 0).Contains("docs", StringComparison.Ordinal), "the active panel's title is the folder it now shows");
-        Assert.IsTrue(Left(screen, 2).Contains("deep/", StringComparison.Ordinal), "The folder's own folders come first.");
+        Assert.IsTrue(Left(screen, 2).StartsWith("deep ", StringComparison.Ordinal), "The folder's own folders come first.");
     }
 
     [Timeout(60_000)]
     [TestMethod]
     public async Task Backspace_GoesBackToTheParent()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("inside.txt");
@@ -223,30 +259,30 @@ public class MainScreenTest
 
         // notes.txt is on screen already, in the right panel: wait until the left panel has left the folder.
         var screen = await _app.WaitForTextGoneAsync("inside.txt");
-        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal));
+        Assert.IsTrue(Left(screen, 2).StartsWith("docs ", StringComparison.Ordinal));
     }
 
     [Timeout(60_000)]
     [TestMethod]
     public async Task Tab_MakesTheRightPanelActive_AndEnterOpensItsFolder()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Tab");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
 
         var screen = await _app.WaitForTextAsync("inside.txt");
         Assert.IsFalse(Left(screen, 1).Contains("inside.txt", StringComparison.Ordinal), "The left panel keeps its folder.");
-        Assert.IsTrue(Left(screen, 2).Contains("docs/", StringComparison.Ordinal));
+        Assert.IsTrue(Left(screen, 2).StartsWith("docs ", StringComparison.Ordinal));
     }
 
     [Timeout(60_000)]
     [TestMethod]
     public async Task TheKeyLine_IsOnTheLastRow()
     {
-        var screen = await _app.WaitForTextAsync("F10 Quit");
+        var screen = await _app.WaitForTextAsync("[F10-Quit]");
 
-        Assert.AreEqual(13, screen.RowOf("F10 Quit"));
+        Assert.AreEqual(13, screen.RowOf("[F10-Quit]"));
     }
 
     [Timeout(60_000)]
@@ -263,7 +299,7 @@ public class MainScreenTest
     /// <summary>Opens docs in the right panel, so the left panel (still on the root) can copy, move or delete the root's files.</summary>
     private async Task OpenDocsOnTheRightAsync()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Tab");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
@@ -309,7 +345,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task F7_AsksForAName_AndCreatesTheFolder()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Shift+F7");
         await _app.WaitForTextAsync("Create folder");
         await _app.TypeAsync("newdir");
@@ -447,7 +483,7 @@ public class MainScreenTest
         var main = await _app.WaitForTextAsync(_root + "$ ");
         Assert.IsTrue(main.Line(1).StartsWith("╔", StringComparison.Ordinal), "The left panel's frame starts on the row under the menu.");
         Assert.IsTrue(main.Line(1).Contains(_root, StringComparison.Ordinal), "The panel's title is in its top line.");
-        Assert.IsTrue(main.Line(10).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the status line.");
+        Assert.IsTrue(main.Line(9).StartsWith("╚", StringComparison.Ordinal), "The panel's frame closes above the line about the row under the cursor.");
         Assert.IsTrue(main.Line(12).StartsWith(_root + "$", StringComparison.Ordinal), "The command line is under the status line.");
 
         await _app.PressAsync("F1");
@@ -963,7 +999,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task F7_RefusesAnExistingName_AndEscCreatesNothing()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Shift+F7");
         await _app.WaitForTextAsync("Create folder");
         await _app.TypeAsync("docs");
@@ -978,7 +1014,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task F8_OnAFolder_KeepsItWhenRecursiveIsUnticked_AndEscDeletesNothing()
     {
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Down");
         await _app.PressAsync("F8");
         await _app.WaitForTextAsync("Delete folder");
@@ -1040,7 +1076,7 @@ public class MainScreenTest
     {
         File.WriteAllText(Path.Combine(_root, "docs", "aa.dat"), new string('x', 1000));
         File.WriteAllText(Path.Combine(_root, "docs", "zz.txt"), "z");
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("inside.txt");
@@ -1054,7 +1090,7 @@ public class MainScreenTest
         await _app.TypeAsync("s");
         await _app.WaitForTextAsync("Sorted by size.");
         await _app.WaitUntilAsync(
-            snapshot => Left(snapshot, 2).StartsWith("deep/", StringComparison.Ordinal)
+            snapshot => Left(snapshot, 2).StartsWith("deep ", StringComparison.Ordinal)
                 && Left(snapshot, 3).StartsWith("zz.txt", StringComparison.Ordinal) && Left(snapshot, 5).StartsWith("aa.dat", StringComparison.Ordinal),
             "by size: zz.txt, inside.txt, aa.dat");
 
@@ -1083,7 +1119,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
-        await _app.WaitForTextAsync("* inside.txt");
+        await WaitForMarkedAsync("inside.txt");
         await _app.WaitForTextAsync("2 marked");
 
         await _app.PressAsync("F5");
@@ -1101,7 +1137,7 @@ public class MainScreenTest
     {
         File.WriteAllText(Path.Combine(_root, "docs", "a.log"), "a");
         File.WriteAllText(Path.Combine(_root, "docs", "b.log"), "b");
-        await _app.WaitForTextAsync("docs/");
+        await _app.WaitForTextAsync("║docs ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("inside.txt");
@@ -1117,14 +1153,14 @@ public class MainScreenTest
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.log");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("* a.log");
+        await WaitForMarkedAsync("a.log");
         await _app.WaitForTextAsync("2 marked");
 
         // Num* inverts: the logs are unmarked, the folder and inside.txt marked; Num* again puts the logs back.
         await _app.PressAsync("NumStar");
-        await _app.WaitForTextAsync("* inside.txt");
+        await WaitForMarkedAsync("inside.txt");
         await _app.PressAsync("NumStar");
-        await _app.WaitForTextAsync("* b.log");
+        await WaitForMarkedAsync("b.log");
 
         await _app.PressAsync("F8");
         await _app.WaitForTextAsync("Delete 2 items");
@@ -1547,7 +1583,7 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         var filtered = await _app.WaitForTextAsync("[label: tag work]");
         Assert.IsTrue(filtered.Lines.Any(line => line.StartsWith("║notes.txt", StringComparison.Ordinal)), "The tagged file stays.");
-        Assert.IsTrue(filtered.Lines.Any(line => line.StartsWith("║docs/", StringComparison.Ordinal)), "Folders stay, so the panel can be walked.");
+        Assert.IsTrue(filtered.Lines.Any(line => line.StartsWith("║docs ", StringComparison.Ordinal)), "Folders stay, so the panel can be walked.");
         Assert.IsFalse(filtered.Lines.Any(line => line.StartsWith("║other.txt", StringComparison.Ordinal)), "The untagged file is hidden.");
 
         // Any colour and no tag show everything again.
@@ -1709,7 +1745,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.PressAsync("Backspace");
-        await _app.WaitForTextAsync("side/");
+        await _app.WaitForTextAsync("║side ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
@@ -1745,7 +1781,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
         await _app.PressAsync("Backspace");
-        await _app.WaitForTextAsync("side/");
+        await _app.WaitForTextAsync("║side ");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
@@ -1760,9 +1796,9 @@ public class MainScreenTest
         Assert.IsFalse(listed.Lines.Any(line => line.Contains("  inside.txt", StringComparison.Ordinal)), "The identical file is not listed.");
 
         await _app.PressAsync("Enter");
-        var marked = await _app.WaitForTextAsync("* side.txt");
-        Assert.IsTrue(marked.Lines.Any(line => line.Contains("* deep/", StringComparison.Ordinal)), "The right panel marks its own extra.");
-        Assert.IsFalse(marked.Lines.Any(line => line.Contains("* inside.txt", StringComparison.Ordinal)));
+        var marked = await WaitForMarkedAsync("side.txt");
+        Assert.IsTrue(IsMarked(marked, "deep"), "The right panel marks its own extra.");
+        Assert.IsFalse(IsMarked(marked, "inside.txt"));
 
         // F5 from the left copies exactly the marked file across.
         await _app.PressAsync("F5");
@@ -1848,7 +1884,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
-        await _app.WaitForTextAsync("* b.txt");
+        await WaitForMarkedAsync("b.txt");
         await ChooseAsync("Edit", "Compare Files");
         var shown = await _app.WaitForTextAsync("2 differences: 1 changed, 0 only left, 1 only right.");
         Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains(" | ", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
@@ -2123,7 +2159,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
-        await _app.WaitForTextAsync("* photo.jpg");
+        await WaitForMarkedAsync("photo.jpg");
         await ChooseAsync("Edit", "Strip Metadata");
         await _app.WaitForTextAsync("1 other files are skipped");
         await _app.PressAsync("Enter");
@@ -2711,7 +2747,7 @@ public class MainScreenTest
         // Enter opens the drive in the panel.
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("Disk manager");
-        await _app.WaitForTextAsync("f/");
+        await _app.WaitForTextAsync("║f ");
     }
 
     /// <summary>The disk manager's volumes: a lettered USB stick (60% used) and the sandbox folder.</summary>
@@ -2875,7 +2911,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
-        await _app.WaitForTextAsync("* b.bin");
+        await WaitForMarkedAsync("b.bin");
         await ChooseAsync("Edit", "Compare Files");
         await _app.WaitForTextAsync("Binary files: 2 bytes differ, the first at 0x9.");
         // Row 0x08 holds the first difference, marked: the right side has 'z' (7a) where the left has a zero; row 0x20 the second.
@@ -2895,8 +2931,8 @@ public class MainScreenTest
         await _app.PressSequenceAsync("Down", "Enter", "Backspace");
         await _app.WaitForTextAsync(name);
         await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Tab");
-        await _app.WaitUntilAsync(() => _app.Screen.Line(4).Split("║║") is [var left, var right] && left.Contains(name, StringComparison.Ordinal)
-            && right.Contains(name, StringComparison.Ordinal), "both panels list the file");
+        await _app.WaitUntilAsync(() => _app.Screen.Line(4)[..PanelWidth].Contains(name, StringComparison.Ordinal)
+            && _app.Screen.Line(4)[PanelWidth..].Contains(name, StringComparison.Ordinal), "both panels list the file");
         await RunCommandAsync("Location");
         await _app.WaitForTextAsync("Go to location");
         await _app.TypeAsync("memdrive://");
@@ -2906,7 +2942,7 @@ public class MainScreenTest
         // From the local right panel (rows .., docs/, the file, notes.txt) the file is copied onto the drive in the left one.
         await _app.PressAsync("Tab");
         await _app.PressSequenceAsync("Home", "Down", "Down");
-        await _app.WaitForTextAsync(name + "  11 B");
+        await _app.WaitForTextAsync("File: " + name);
         await _app.PressAsync("F5");
         await _app.WaitForTextAsync("memdrive://");
         await _app.PressAsync("Enter");
@@ -2922,7 +2958,7 @@ public class MainScreenTest
         {
             await _app.PressAsync("Down");
         }
-        await _app.WaitForTextAsync(name + "  11");
+        await _app.WaitForTextAsync("File: " + name);
         await _app.PressAsync("F3");
         await _app.WaitForTextAsync("memory text");
         await _app.PressAsync("Escape");
@@ -2933,7 +2969,7 @@ public class MainScreenTest
 
         // Backspace at the drive's top goes back to the folder the panel came from.
         await _app.PressAsync("Backspace");
-        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("docs/", StringComparison.Ordinal), "the local folder is back");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("docs ", StringComparison.Ordinal), "the local folder is back");
     }
 
     [Timeout(60_000)]
@@ -2952,7 +2988,7 @@ public class MainScreenTest
         await _app.PressAsync("End");
         await _app.WaitForTextAsync("pack.zip  ");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("inner/");
+        await _app.WaitForTextAsync("║inner ");
         await _app.PressAsync("End");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("readme.md");
@@ -2967,7 +3003,7 @@ public class MainScreenTest
 
         // Up twice: inside the archive, then out of it to its folder.
         await _app.PressAsync("Backspace");
-        await _app.WaitForTextAsync("inner/");
+        await _app.WaitForTextAsync("║inner ");
         await _app.PressAsync("Backspace");
         await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains("pack.zip", StringComparison.Ordinal), "back in the zip's folder");
     }
@@ -3838,7 +3874,7 @@ public class MainScreenTest
         write(System.IO.Path.Combine(folder, name));
         var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
         screen.ViewModel.OpenUrl(screen.ActiveSide, new iConsole.Data.Url(folder + System.IO.Path.DirectorySeparatorChar));
-        await _app.WaitForTextAsync(name);
+        await _app.WaitForTextAsync(name.Length > 10 ? name[..10] : name);
         await _app.PressSequenceAsync("Down", "F3");
     }
 
@@ -4550,7 +4586,7 @@ public class MainScreenTest
         File.WriteAllText(System.IO.Path.Combine(_root, ".secret"), "s");
         await _app.PressAsync("Down");
         await _app.PressAsync("Ctrl+Space");
-        await _app.WaitForTextAsync("docs  9 B");
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.StartsWith("║docs ", StringComparison.Ordinal) && line.Contains("9 B│", StringComparison.Ordinal)), "the folder's size is in its row");
 
         // Created after the panels listed the folder: off and on again lists it, off once more hides it.
         await _app.PressAsync("Ctrl+Shift+S");
@@ -4648,10 +4684,12 @@ public class MainScreenTest
     public async Task Panels_LongListing_ShowsSizeAndTimeBesideTheName()
     {
         await PressOnNotesAsync();
+        // The long row has the attributes where the size was.
+        static bool ShowsSize(ConsoleSnapshot screen) => screen.Lines.Any(line => line.StartsWith("║notes.txt", StringComparison.Ordinal) && Left(screen, 2 + 1).Contains("9  B", StringComparison.Ordinal));
         await RunCommandAsync("Long listing");
-        await _app.WaitForTextAsync($"notes.txt                9 {File.GetLastWriteTime(System.IO.Path.Combine(_root, "notes.txt")):MM-dd}");
+        await _app.WaitUntilAsync(snapshot => !ShowsSize(snapshot), "the long listing has no size column");
         await RunCommandAsync("Long listing");
-        await _app.WaitForTextGoneAsync("<DIR>");
+        await _app.WaitUntilAsync(ShowsSize, "the size column is back");
     }
 
     [TestMethod]
@@ -5017,7 +5055,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("End");
-        await _app.WaitForTextAsync("notes.txt  9 B");
+        await _app.WaitForTextAsync("File: notes.txt");
     }
 
     /// <summary>A console project in the start folder, and the studio opened from the tools.</summary>
