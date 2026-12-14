@@ -3575,6 +3575,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Send echo requests to a host");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Type a host name or an address first.");
+        // As the original: the tool box has the focus, so Tab goes on to the target.
+        await _app.PressAsync("Tab");
         await _app.TypeAsync("example.test");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Pinging example.test with 4 echo requests:");

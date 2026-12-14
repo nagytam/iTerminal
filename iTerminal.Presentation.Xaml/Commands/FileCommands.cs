@@ -1535,8 +1535,8 @@ public sealed class NetworkToolsCommand(MainScreen screen) : FileCommand(screen)
     public override string Description => "Ping, traceroute, DNS and reverse DNS lookups, whois, a port check and web headers, for a host you type.";
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.NetworkToolsDialog(Theme, Screen.Services, new NetworkToolsModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTools.INetworkToolService>())));
+        Screen.ShowDialogAsync(new Dialogs.NetworkToolsDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTools.INetworkToolService>()));
 }
 
 /// <summary>Ctrl+Shift+B: the performance benchmark.</summary>
