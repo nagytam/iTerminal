@@ -4886,6 +4886,55 @@ public class MainScreenTest
         }
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task NetworkBrowser_LogsInToAHost_AndForgetsTheLogin()
+    {
+        var passwords = _app.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
+        var model = new iTerminal.Presentation.Xaml.Models.NetworkBrowserModel(
+            new LoginOnlyDiscovery(), _app.GetRequiredService<iTerminal.Application.Services.INetworkProfileService>(), passwords);
+        async Task UntilAsync(Func<bool> done)
+        {
+            for (var pass = 0; pass < 500 && !done(); pass++)
+            {
+                await Task.Delay(10);
+                model.Tick();
+            }
+            Assert.IsTrue(done(), model.Status);
+        }
+
+        model.Scan();
+        await UntilAsync(() => model.Rows.Any(row => row.Label.Contains("login required", StringComparison.Ordinal)));
+        model.Current = model.Rows.First(row => row.IsSmb);
+        Assert.IsTrue(model.AskLogin());
+        model.UserName = "ann";
+        model.Login("wrong");
+        await UntilAsync(() => model.Status.Contains("failed", StringComparison.Ordinal));
+        Assert.IsTrue(model.AskLogin());
+        model.Login("secret");
+        await UntilAsync(() => model.Rows.Any(row => row.Share == "private"));
+        var id = iTerminal.Domain.Model.Network.SmbLoginKey.Id("192.0.2.7", "ann");
+        Assert.IsTrue(passwords.List().Any(entry => entry.Id == id), model.Status);
+
+        model.Current = model.Rows.First(row => row.Share == "private");
+        model.AskLogout();
+        model.Answer(true);
+        Assert.IsFalse(model.Rows.Any(row => row.Share == "private"));
+        Assert.IsFalse(passwords.List().Any(entry => entry.Id == id));
+    }
+
+    private sealed class LoginOnlyDiscovery : iTerminal.Application.Services.INetworkDiscoveryService
+    {
+        public async IAsyncEnumerable<iTerminal.Domain.Model.Network.DiscoveredHost> ScanAsync(CancellationToken cancellationToken = default)
+        {
+            await Task.Yield();
+            yield return new(System.Net.IPAddress.Parse("192.0.2.7"), SshAvailable: false, SmbAvailable: true, Shares: []);
+        }
+
+        public Task<iTerminal.Domain.Model.Network.SmbListing?> ListSharesWithLoginAsync(string host, string username, string password, CancellationToken cancellationToken = default) =>
+            Task.FromResult(password == "secret" ? new iTerminal.Domain.Model.Network.SmbListing(["private"], 3) : null);
+    }
+
     private sealed class FakeMicrophones : iTerminal.Application.Services.Music.IAudioInputDeviceService
     {
         public IReadOnlyList<iTerminal.Application.Media.Audio.AudioDevice> GetDevices() =>

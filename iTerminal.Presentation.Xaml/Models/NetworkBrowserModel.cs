@@ -18,6 +18,9 @@ public enum HostKind
 /// <summary>One row: a saved connection, or a host (or a share of it) the scan found.</summary>
 public sealed record HostRow(string Label, HostKind Kind, string Host, string? Share, NetworkConnectionProfile? Profile)
 {
+    /// <summary>The user whose login showed this share, or null when anyone sees it.</summary>
+    public string? Login { get; init; }
+
     public bool IsSmb => Kind is HostKind.SmbShare or HostKind.SmbHost || Profile?.Protocol == NetworkProtocol.Smb;
 
     public override string ToString() => Label;
@@ -29,9 +32,9 @@ public sealed record HostRow(string Label, HostKind Kind, string Host, string? S
 /// connects; on a found host it fills the form, and the form's Enter connects with its user name, password and share, saving the
 /// connection (its password in the password manager, never in the URL) when asked. D deletes a saved connection after a y.
 /// </summary>
-public sealed class NetworkBrowserModel : ObservableModel, IDisposable
+public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter connect / fill the form  D delete saved  R rescan  Tab form  Esc close";
+    public const string Footer = "Enter connect/fill  D delete  L log in  O log out  R rescan  Tab  Esc close";
 
     private readonly INetworkDiscoveryService _discovery;
     private readonly INetworkProfileService _profiles;
@@ -100,7 +103,7 @@ public sealed class NetworkBrowserModel : ObservableModel, IDisposable
         set => Set(ref _save, value);
     }
 
-    public bool IsAsking => _pendingDelete is not null;
+    public bool IsAsking => _pendingDelete is not null || _pendingLogout is not null;
 
     public bool IsScanning => _scanTask is { IsCompleted: false };
 
@@ -120,6 +123,7 @@ public sealed class NetworkBrowserModel : ObservableModel, IDisposable
                 _found.Enqueue(host);
             }
         }, token);
+        ListSavedLogins();
     }
 
     /// <summary>The hosts found since the last pass, and the scan's end.</summary>
@@ -131,6 +135,7 @@ public sealed class NetworkBrowserModel : ObservableModel, IDisposable
             _discovered.AddRange(RowsOf(host));
             changed = true;
         }
+        changed |= ApplyLogins();
         if (changed)
         {
             Rebuild();
@@ -158,8 +163,10 @@ public sealed class NetworkBrowserModel : ObservableModel, IDisposable
         {
             return UrlOf(profile);
         }
+        _loginHost = null;
         _target = row;
         Share = row.Share ?? string.Empty;
+        UserName = row.Login ?? UserName;
         OnPropertyChanged(nameof(FormHeading));
         Status = row.IsSmb && row.Share is null ? "Type the user name, the password and the share." : "Type the user name and the password (empty: the SSH key).";
         return null;
@@ -223,6 +230,11 @@ public sealed class NetworkBrowserModel : ObservableModel, IDisposable
 
     public void Answer(bool yes)
     {
+        if (_pendingLogout is { } host)
+        {
+            Logout(host, yes);
+            return;
+        }
         if (_pendingDelete is not { Profile: { } profile })
         {
             return;

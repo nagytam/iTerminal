@@ -74,10 +74,26 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
                 case ConsoleKey.R:
                     ViewModel.Scan();
                     return true;
+                case ConsoleKey.L:
+                    if (ViewModel.AskLogin())
+                    {
+                        UserBox.SetFocus();
+                    }
+                    return true;
+                case ConsoleKey.O:
+                    ViewModel.AskLogout();
+                    return true;
             }
         }
         if (plain && keyEvent.ConsoleKey == ConsoleKey.Enter && !HostList.IsFocused)
         {
+            if (ViewModel.IsLoggingIn)
+            {
+                ViewModel.Login(PassBox.Text);
+                PassBox.Text = string.Empty;
+                HostList.SetFocus();
+                return true;
+            }
             if (ViewModel.Connect(PassBox.Text) is { } url)
             {
                 Open(url);
