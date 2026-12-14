@@ -18,11 +18,12 @@ public sealed class FieldForm(IThemeService themeService) : FormPanel(themeServi
         _declared.Add(child);
     }
 
-    public void Attach()
+    /// <param name="captions">The captions of children that carry none of their own, in order.</param>
+    public void Attach(params string[] captions)
     {
-        foreach (var child in _declared)
+        foreach (var (child, index) in _declared.Select((child, index) => (child, index)))
         {
-            var caption = string.Empty;
+            var caption = index < captions.Length ? captions[index] : string.Empty;
             // A password box is a text box, so both are taken here.
             if (child is TextBox box)
             {

@@ -401,44 +401,6 @@ public sealed partial class SyncDialog : FormXamlDialog
     }
 }
 
-/// <summary>
-/// Shift+F2: compares the panels' folders. The first Enter compares in the background and lists the differences; the next marks in each
-/// panel what that side has newer, and closes. Its layout is in <c>CompareDialog.xaml</c>.
-/// </summary>
-public sealed partial class CompareDialog : FormXamlDialog
-{
-    private readonly Action<iTerminal.Presentation.Services.Compare.CompareResult> _mark;
-
-    public CompareDialog(IThemeService themeService, IServiceProvider services, CompareModel model, Action<iTerminal.Presentation.Services.Compare.CompareResult> mark)
-        : base("Compare folders", themeService)
-    {
-        ViewModel = model;
-        _mark = mark;
-        InitializeComponent(services, ViewModel);
-    }
-
-    public CompareModel ViewModel { get; }
-
-    protected override iConsole.Controls.IControl? InitialFocus => ModeBox;
-
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
-
-    public override void OnIdle()
-    {
-        ViewModel.Tick();
-        base.OnIdle();
-    }
-
-    public override bool Accept()
-    {
-        if (ViewModel.Confirm() is not { } result)
-        {
-            return false;
-        }
-        _mark(result);
-        return true;
-    }
-}
 
 /// <summary>Alt+F5: the archive the marked rows are packed into, its format and level. Its layout is in <c>CompressDialog.xaml</c>.</summary>
 public sealed partial class CompressDialog : FormXamlDialog

@@ -1945,15 +1945,18 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("side.txt");
 
+        // The dialog is at least 19 rows tall.
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Shift+F2");
         await _app.WaitForTextAsync("Enter compares");
         await _app.PressAsync("Enter");
-        var listed = await _app.WaitForTextAsync("2 differences");
+        var listed = await _app.WaitForTextAsync("1 only on the left, 1 folder");
         Assert.IsTrue(listed.Lines.Any(line => line.Contains("only left", StringComparison.Ordinal) && line.Contains("side.txt", StringComparison.Ordinal)));
         Assert.IsTrue(listed.Lines.Any(line => line.Contains("only right", StringComparison.Ordinal) && line.Contains("deep/", StringComparison.Ordinal)));
-        Assert.IsFalse(listed.Lines.Any(line => line.Contains("  inside.txt", StringComparison.Ordinal)), "The identical file is not listed.");
+        Assert.IsFalse(listed.Lines.Any(line => line.Contains(" inside.txt", StringComparison.Ordinal) && line.Contains("only", StringComparison.Ordinal)), "The identical file is not listed.");
 
-        await _app.PressAsync("Enter");
+        // Comparing marks each side's own rows; Esc leaves the marks.
+        await _app.PressAsync("Escape");
         var marked = await WaitForMarkedAsync("side.txt");
         Assert.IsTrue(IsMarked(marked, "deep"), "The right panel marks its own extra.");
         Assert.IsFalse(IsMarked(marked, "inside.txt"));

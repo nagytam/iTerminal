@@ -759,20 +759,26 @@ public sealed class CompareCommand(MainScreen screen) : FileCommand(screen)
     protected override async Task OpenAsync()
     {
         var shell = Screen.ViewModel;
-        var model = new CompareModel(shell.Files, shell.FolderOf(PanelSide.Left), shell.FolderOf(PanelSide.Right));
-        await Screen.ShowDialogAsync(new Dialogs.CompareDialog(Theme, Screen.Services, model, result =>
-        {
-            Mark(Screen.LeftPanel.ViewModel, CompareModel.NewerOn(result, leftSide: true));
-            Mark(Screen.RightPanel.ViewModel, CompareModel.NewerOn(result, leftSide: false));
-        }));
+        await Screen.ShowDialogAsync(new Dialogs.CompareDialog(Theme, Screen.Services, shell.FolderOf(PanelSide.Left), shell.FolderOf(PanelSide.Right),
+            shell.Files,
+            result => (Mark(Screen.LeftPanel.ViewModel, NewerOn(result, leftSide: true)), Mark(Screen.RightPanel.ViewModel, NewerOn(result, leftSide: false))),
+            shell.SynchronizeAsync));
     }
 
     /// <summary>Marks exactly <paramref name="names"/> in the panel: the marks it had are cleared first.</summary>
-    private static void Mark(PanelModel panel, IReadOnlySet<string> names)
+    private static int Mark(PanelModel panel, IReadOnlySet<string> names)
     {
         panel.SetMarks(_ => true, mark: false);
         panel.SetMarks(row => names.Contains(row.Name), mark: true);
+        return names.Count;
     }
+
+    /// <summary>Which rows of a panel are marked: the top-level names this side has and the other lacks or holds older.</summary>
+    private static IReadOnlySet<string> NewerOn(iTerminal.Presentation.Services.Compare.CompareResult result, bool leftSide) =>
+        result.Items.Where(item => item.IsTopLevel && (leftSide
+                ? item.Kind is iTerminal.Presentation.Services.Compare.DiffKind.LeftOnly or iTerminal.Presentation.Services.Compare.DiffKind.LeftNewer
+                : item.Kind is iTerminal.Presentation.Services.Compare.DiffKind.RightOnly or iTerminal.Presentation.Services.Compare.DiffKind.RightNewer))
+            .Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
 }
 
 /// <summary>Alt+F5: packs the marked rows, or the one under the cursor, into an archive.</summary>
