@@ -2,8 +2,21 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.AboutDialog"
             DataType="iTerminal.Presentation.Xaml.Models.AboutModel"
             Orientation="Vertical" Gap="0">
-  <Label Size="Fixed 1" x:Name="ProductName" Text="{Binding Product}" />
-  <Label Size="Fixed 1" x:Name="Version" Text="{Binding Version}" />
-  <Label Size="Fill 1" x:Name="Description" Text="The XAML build of iTerminal: the same services and dialogs as the application, in markup." />
-  <Label Size="Fixed 1" x:Name="EscHint" Text="Esc to close" />
+  <Label x:Name="EmblemRows" Size="Fixed 1" Text="" />
+  <Label x:Name="ProductLine" Size="Fixed 1" />
+  <Label x:Name="MottoLine" Size="Fixed 1" />
+  <Label x:Name="CopyrightLine" Size="Fixed 1" />
+  <Label x:Name="TaglineLine" Size="Fixed 1" />
+  <StackPanel x:Name="DetailRow" Size="Fixed 4" Orientation="Horizontal" Gap="0">
+    <Label x:Name="DetailMargin" Size="Fixed 1" Text="" />
+    <KeyValueList x:Name="DetailList" Size="Fill 1" Gap="3" />
+  </StackPanel>
+  <Label Size="Fixed 1" Text="" />
+  <StackPanel x:Name="ColorRow" Size="Fixed 2" Orientation="Horizontal" Gap="0">
+    <Label x:Name="ColorMargin" Size="Fixed 1" Text="" />
+    <ColorMap x:Name="Colors" Size="Fill 1" />
+  </StackPanel>
+  <Label Size="Fixed 1" Text="" />
+  <Label x:Name="HintLine" Size="Fixed 1" />
+  <Label x:Name="CloseLine" Size="Fixed 1" />
 </StackPanel>

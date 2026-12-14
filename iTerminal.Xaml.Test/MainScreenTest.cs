@@ -537,11 +537,11 @@ public class MainScreenTest
         await _app.ClickAsync("Help");
         await _app.ClickAsync("About");
 
-        var screen = await _app.WaitForTextAsync("iTerminal (XAML)");
+        var screen = await _app.WaitForTextAsync("iTerminal BETA");
         Assert.IsTrue(screen.Find("Version ") is not null, "The version is on the About box.");
 
         await _app.PressAsync("Esc");
-        await _app.WaitForTextGoneAsync("iTerminal (XAML)");
+        await _app.WaitForTextGoneAsync("iTerminal BETA");
     }
 
     /// <summary>The panels and the dialogs are framed: a double-line border with the title in the top line, and closed at the bottom.</summary>
