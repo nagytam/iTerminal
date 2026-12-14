@@ -3524,22 +3524,15 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task SoftwareUpdates_ListsThem_AsksBeforeInstalling_AndChecksAgain()
+    public async Task SoftwareUpdates_ListsThem_InstallsOnEnter_AndChecksAgain()
     {
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "System", "Software updates");
         await _app.WaitForTextAsync("Fake: 2 update(s) waiting to be installed.");
         await _app.WaitForTextAsync("alpha  1.0 -> 1.1  [main]");
 
-        // Enter asks first; n installs nothing.
+        // Enter installs, as in the original: the system's own tool asks what it needs to.
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Install 2 updates with Fake? (y/n)");
-        await _app.PressAsync("n");
-        await _app.WaitForTextAsync("Nothing was installed.");
-        Assert.AreEqual(0, _systemUpdates.Installs);
-
-        await _app.PressAsync("Enter");
-        await _app.PressAsync("y");
         await _app.WaitForTextAsync("Fake: the system is up to date.");
         await _app.WaitForTextAsync("Installed.");
         Assert.AreEqual(1, _systemUpdates.Installs);

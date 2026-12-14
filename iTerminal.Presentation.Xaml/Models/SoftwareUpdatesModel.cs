@@ -1,3 +1,4 @@
+﻿using iConsole.Localization;
 using iTerminal.Application.Services.SoftwareUpdates;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -10,25 +11,23 @@ public sealed record UpdateRow(SoftwareUpdate Update)
         var change = Update.CurrentVersion.Length > 0 && Update.NewVersion.Length > 0
             ? $"{Update.CurrentVersion} -> {Update.NewVersion}"
             : Update.NewVersion;
-        return change.Length == 0 ? $"{Update.Name}  [{Update.Source}]" : $"{Update.Name}  {change}  [{Update.Source}]";
+        return change.Length == 0 ? $" {Update.Name}  [{Update.Source}]" : $" {Update.Name}  {change}  [{Update.Source}]";
     }
 }
 
 /// <summary>
 /// Tools > Software updates: the operating system's pending updates. The list is read when the dialog opens and on F5; Enter installs them
-/// all, after a y, through the system's own tool. The check and the install run on their own tasks and land in <see cref="Tick"/>.
+/// all through the system's own tool. The check and the install run on their own tasks and land in <see cref="Tick"/>.
 /// </summary>
 public sealed class SoftwareUpdatesModel(ISoftwareUpdateService service) : ObservableModel
 {
-    public const string Footer = "Enter install all  F5 check again  Esc close";
-
     private IReadOnlyList<UpdateRow> _rows = [];
     private string _headline = string.Empty;
+    private string _empty = string.Empty;
     private string _note = string.Empty;
     private string _result = string.Empty;
     private Task<SoftwareUpdateCheck>? _check;
     private Task<SoftwareUpdateResult>? _install;
-    private bool _asking;
 
     public IReadOnlyList<UpdateRow> Rows
     {
@@ -38,6 +37,13 @@ public sealed class SoftwareUpdatesModel(ISoftwareUpdateService service) : Obser
             _rows = value;
             OnPropertyChanged(nameof(Rows));
         }
+    }
+
+    /// <summary>What the list says while it is empty.</summary>
+    public string Empty
+    {
+        get => _empty;
+        private set => Set(ref _empty, value);
     }
 
     public string Headline
@@ -59,49 +65,32 @@ public sealed class SoftwareUpdatesModel(ISoftwareUpdateService service) : Obser
         private set => Set(ref _result, value);
     }
 
-    public bool IsAsking => _asking;
-
     public void Check()
     {
         if (!service.IsSupported)
         {
-            Headline = "No supported update service was found on this system.";
+            Headline = UiText.Get("SoftwareUpdates.Unsupported", "No supported update service was found on this system.");
             return;
         }
         if (_install is not null)
         {
             return;
         }
-        Headline = $"Checking {service.DisplayName} for updates…";
+        Headline = string.Format(UiText.Get("SoftwareUpdates.CheckingFrom", "Checking {0} for updates…"), service.DisplayName);
+        Empty = UiText.Get("SoftwareUpdates.Checking", "Checking for updates…");
         Rows = [];
         Note = string.Empty;
         _check = Task.Run(() => service.CheckAsync(CancellationToken.None));
     }
 
-    /// <summary>Enter: asks before installing. Nothing while a check or an install runs, or when nothing is listed.</summary>
-    public void AskInstall()
+    /// <summary>Installs every update listed. Nothing while a check or an install runs, or when nothing is listed.</summary>
+    public void Install()
     {
-        if (_check is not null || _install is not null || _rows.Count == 0)
+        if (_check is not null || _install is not null || _rows.Count == 0 || !service.IsSupported)
         {
             return;
         }
-        _asking = true;
-        Result = $"Install {_rows.Count} update{(_rows.Count == 1 ? string.Empty : "s")} with {service.DisplayName}? (y/n)";
-    }
-
-    public void Answer(bool yes)
-    {
-        if (!_asking)
-        {
-            return;
-        }
-        _asking = false;
-        if (!yes)
-        {
-            Result = "Nothing was installed.";
-            return;
-        }
-        Result = $"Installing with {service.DisplayName}…";
+        Result = string.Format(UiText.Get("SoftwareUpdates.Installing", "Installing with {0}…"), service.DisplayName);
         _install = Task.Run(() => service.InstallAsync(CancellationToken.None));
     }
 
@@ -112,13 +101,14 @@ public sealed class SoftwareUpdatesModel(ISoftwareUpdateService service) : Obser
             _check = null;
             var check = done.IsFaulted ? SoftwareUpdateCheck.Fail(done.Exception?.GetBaseException().Message ?? "failed") : done.Result;
             Rows = [.. check.Updates.Select(update => new UpdateRow(update))];
-            Headline = !check.Success ? $"The check failed: {check.Error}"
-                : check.Updates.Count == 0 ? $"{service.DisplayName}: the system is up to date."
-                : $"{service.DisplayName}: {check.Updates.Count} update(s) waiting to be installed.";
+            Empty = UiText.Get("SoftwareUpdates.NoUpdates", "No updates are waiting.");
+            Headline = !check.Success ? string.Format(UiText.Get("SoftwareUpdates.CheckFailed", "The check failed: {0}"), check.Error)
+                : check.Updates.Count == 0 ? string.Format(UiText.Get("SoftwareUpdates.UpToDate", "{0}: the system is up to date."), service.DisplayName)
+                : string.Format(UiText.Get("SoftwareUpdates.Found", "{0}: {1} update(s) waiting to be installed."), service.DisplayName, check.Updates.Count);
             Note = string.Join("  ", new[]
             {
-                check.RestartPending ? "A restart is needed to finish the updates already installed." : string.Empty,
-                check.Deferred.Count > 0 ? $"{check.Deferred.Count} more are not installed by the upgrade yet." : string.Empty,
+                check.RestartPending ? UiText.Get("SoftwareUpdates.RestartPending", "A restart is needed to finish the updates already installed.") : string.Empty,
+                check.Deferred.Count > 0 ? string.Format(UiText.Get("SoftwareUpdates.Deferred", "{0} more are not installed by the upgrade yet (a phased rollout or kept back)."), check.Deferred.Count) : string.Empty,
             }.Where(text => text.Length > 0));
         }
         if (_install is { IsCompleted: true } installed)
