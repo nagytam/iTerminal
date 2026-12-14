@@ -1410,9 +1410,9 @@ public sealed class ToDoCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.Y, false, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.ToDoDialog(Theme, Screen.Services, new ToDoModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.ToDo.ToDoStore>(),
-            Screen.Services.GetRequiredService<IDateTimeProviderService>())));
+        Screen.ShowDialogAsync(new Dialogs.ToDoDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<IDateTimeProviderService>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.ToDo.ToDoStore>()));
 }
 
 /// <summary>Ctrl+Shift+H: the environment variables of this session, the user and the machine.</summary>

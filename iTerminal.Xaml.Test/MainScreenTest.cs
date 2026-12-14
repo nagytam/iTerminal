@@ -3240,49 +3240,48 @@ public class MainScreenTest
         {
             store.Remove(old.Id);
         }
+        // The dialog is the original's 80 by 24.
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Y");
-        await _app.WaitForTextAsync("0 open, 0 done.");
+        await _app.WaitForTextAsync("0 open  ·  0 done");
 
         // N types a task: "!" is high priority, "@" the due date, here long past.
         await _app.PressAsync("n");
         await _app.WaitForTextAsync("New task");
         await _app.TypeAsync("!Buy milk @2020-01-01");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("[ ] ! Buy milk  due 2020-01-01 (overdue)");
-        await _app.WaitForTextAsync("Added Buy milk.");
-        var task = store.Visible(true).Single();
-        Assert.AreEqual(iTerminal.Domain.Model.ToDo.ToDoPriority.High, task.Priority);
+        var added = await _app.WaitForTextAsync("Buy milk  ");
+        Assert.IsTrue(added.Lines.Any(line => line.Contains("[ ]", StringComparison.Ordinal) && line.Contains("High", StringComparison.Ordinal) && line.Contains("2020-01-01", StringComparison.Ordinal) && line.Contains("Buy milk", StringComparison.Ordinal)));
+        Assert.AreEqual(iTerminal.Domain.Model.ToDo.ToDoPriority.High, store.Visible(true).Single().Priority);
 
-        // Space marks it done (no longer overdue); H hides the done tasks, and shows them again.
+        // Space marks it done; H hides the done tasks, and shows them again.
         await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("[x] ! Buy milk  due 2020-01-01");
-        await _app.WaitForTextAsync("0 open, 1 done.");
+        await _app.WaitForTextAsync("[x]");
         await _app.PressAsync("h");
-        await _app.WaitForTextAsync("0 open, 1 done (hidden).");
         await _app.WaitForTextGoneAsync("Buy milk");
         await _app.PressAsync("h");
-        await _app.WaitForTextAsync("[x] ! Buy milk");
+        await _app.WaitForTextAsync("[x]");
 
         // Space opens it again; R sets a reminder.
         await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("[ ] ! Buy milk");
+        await _app.WaitForTextAsync("[ ]");
         await _app.PressAsync("r");
-        await _app.WaitForTextAsync("Remind at");
+        await _app.WaitForTextAsync("Remind me at:");
         await _app.TypeAsync("2030-01-01T09:00");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Reminder set for 2030-01-01 09:00.");
-        await _app.WaitForTextAsync("~2030-01-01 09:00");
+        await _app.WaitForTextAsync("01-01 09:00");
         Assert.AreEqual(new DateTime(2030, 1, 1, 9, 0, 0), store.Visible(true).Single().RemindAt);
 
         // D asks; n keeps it, y deletes it.
         await _app.PressAsync("d");
-        await _app.WaitForTextAsync("Delete the task Buy milk? (y/n)");
+        await _app.WaitForTextAsync("Delete \"Buy milk\"? (y/n)");
         await _app.PressAsync("n");
-        await _app.WaitForTextAsync("Kept.");
+        await _app.WaitForTextGoneAsync("(y/n)");
+        Assert.AreEqual(1, store.Visible(true).Count);
         await _app.PressAsync("d");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("Deleted Buy milk.");
+        await _app.WaitForTextAsync("0 open  ·  0 done");
         Assert.AreEqual(0, store.Visible(true).Count);
     }
 

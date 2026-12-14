@@ -1,4 +1,4 @@
-# XAML application: parity with the original
+﻿# XAML application: parity with the original
 
 The XAML application (`iTerminal.Xaml`, `iTerminal.Presentation.Xaml`) is to match the original's window frames, hot keys and
 layout, rewritten in XAML. This list records what is known to differ. An area is done when its screens have been compared side
@@ -33,11 +33,11 @@ by side with the original.
 
 Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing), new folder,
 new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything), theme,
-language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about, remote connections, environment variables, contacts, performance benchmark, workspaces, voice recorder, scanner, mail, permissions, start-up warnings, mark by pattern, software updates, user menu, watch, extract, multi-rename, compare folders, system information, process manager, checksums, disk usage, duplicate files, network tools, unit converter, plugin manager, Bluetooth devices, users and groups.
+language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about, remote connections, environment variables, contacts, performance benchmark, workspaces, voice recorder, scanner, mail, permissions, start-up warnings, mark by pattern, software updates, user menu, watch, extract, multi-rename, compare folders, system information, process manager, checksums, disk usage, duplicate files, network tools, unit converter, plugin manager, Bluetooth devices, users and groups, to-do list.
 
 ## Open: dialogs
 
-- The remaining dialogs (about 71) have not been compared for frame, size, field order, buttons and keys.
+- The remaining dialogs (about 70) have not been compared for frame, size, field order, buttons and keys.
 - Copy and move skip an existing target; the original asks about each one, and shows a progress window.
 - Dialog labels of the other XAML dialogs are English only.
 
@@ -58,6 +58,8 @@ mail, permissions, start-up warnings). The screens match exactly, but these page
 if wanted.
 
 ## Open: found while comparing
+
+- The original to-do dialog never shows its empty-list text or column titles while there are no tasks (the dialog paints over the table). The XAML dialog does the same.
 
 - XAML dialogs that have not been ported (the disk manager, for one) give the key bar no hints of their own.
 - Tools has separate Stopwatch, Timers, Alarms and World clock dialogs that the original does not: there the one Watch dialog
