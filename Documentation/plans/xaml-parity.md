@@ -24,7 +24,6 @@ by side with the original.
 ## Open: main screen
 
 - Panels: no file count for a folder under the cursor and no disguise warning text.
-- Function-key bar: no name and key hints while a dialog has the focus.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
 - Some XAML commands still have no description in F1 help and the palette, mostly the widgets' and the dialogs' own.
 - The user's `keymap.json` is not applied to the XAML commands.

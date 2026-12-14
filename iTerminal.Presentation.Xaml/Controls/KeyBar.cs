@@ -33,6 +33,24 @@ public sealed class KeyBar : Control
     private (bool Shift, bool Control, bool Alt) _layer;
     private volatile bool _languageChanged;
 
+    private string? _dialog;
+
+    /// <summary>The focused dialog's name and keys, "[Rename]  Esc:close  …", or null when no dialog has the focus.</summary>
+    private string? DialogText()
+    {
+        for (var control = GetRootControl().GetFocusedControl(); control is not null; control = control.Parent)
+        {
+            if (control is iConsole.Dialogs.Dialog dialog)
+            {
+                // The keys every dialog answers come first: the row is cut from the right.
+                var common = UiText.Get("HotKey.Hints.Dialog", "Esc:close  Tab:next field  Shift-Tab:previous field");
+                var own = dialog.GetKeyHints().Distinct().Select(hint => hint.Key + ":" + hint.Description);
+                return "[" + dialog.Title + "]  " + string.Join("  ", [common, .. own]);
+            }
+        }
+        return null;
+    }
+
     public KeyBar(IThemeService themeService, ILocalizer? localizer = null)
         : base(themeService)
     {
@@ -120,7 +138,7 @@ public sealed class KeyBar : Control
             .Where(item => _area is null || AnywhereTitles.Contains(item.Source))
             .Select(item => item.Button).ToList();
         var budget = Math.Max(0, (int)ViewSize.Width - 13);
-        var full = _area is null ? string.Empty : AreaText(_area);
+        var full = _area is not null ? AreaText(_area) : _dialog ?? string.Empty;
         _areaText = full.Length <= budget ? full : full[..budget];
         budget -= _areaText.Length;
         var naturals = shown.Select(button => button.Title.Length + 2).ToList();
@@ -162,9 +180,11 @@ public sealed class KeyBar : Control
             : RecentKeyModifiers.Current;
         var offered = Offered();
         var area = Area?.Invoke();
-        if (_languageChanged || layer != _layer || offered != _offered || area != _area)
+        var dialog = area is null ? DialogText() : null;
+        if (_languageChanged || layer != _layer || offered != _offered || area != _area || dialog != _dialog)
         {
             _area = area;
+            _dialog = dialog;
             _offered = offered;
             if (_languageChanged)
             {

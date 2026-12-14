@@ -17,6 +17,13 @@ public abstract class FormXamlDialog(string title, IThemeService themeService) :
     /// <summary>True for a form laid out as the original's: a blank line at the top, the fields indented, a button row at the bottom.</summary>
     protected virtual bool IsForm => false;
 
+    /// <summary>What every form shares: Tab and Shift+Tab move between the fields.</summary>
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Tab", iConsole.Localization.UiText.Get("Hint.NextField", "Move to the next field"));
+        yield return ("Shift+Tab", iConsole.Localization.UiText.Get("Hint.PreviousField", "Previous field"));
+    }
+
     public override void OnInitializeLayout()
     {
         base.OnInitializeLayout();

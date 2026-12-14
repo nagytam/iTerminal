@@ -53,6 +53,15 @@ public sealed partial class SortDialog : FormXamlDialog
         }
     }
 
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down", UiText.Get("DialogHint.MoveOverSortModes", "Move the cursor over the sort modes"));
+        yield return ("Home/End", UiText.Get("DialogHint.JumpFirstLastMode", "Jump to the first or last mode"));
+        yield return ("Enter", UiText.Get("DialogHint.SortByModeUnderCursor", "Sort by the mode under the cursor"));
+        yield return ("Letter", UiText.Get("DialogHint.SortByLetterAtOnce", "Sort by the mode marked with that letter at once"));
+        yield return ("R/Space", UiText.Get("DialogHint.ReverseSortOrder", "Reverse the sort order"));
+    }
+
     public override bool Accept()
     {
         _apply(ViewModel.Chosen);
