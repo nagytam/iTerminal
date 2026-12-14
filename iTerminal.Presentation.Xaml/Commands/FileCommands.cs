@@ -125,7 +125,7 @@ public sealed class CopyCommand(MainScreen screen) : TransferCommand(screen, mov
 /// <summary>F6: moves the active row, to the other panel's folder unless another is typed.</summary>
 public sealed class MoveCommand(MainScreen screen) : TransferCommand(screen, move: true)
 {
-    public override Key? Key { get; init; } = new(ConsoleKey.F6, false, false, false);
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, false);
 }
 
 /// <summary>Shift+F6: the rename dialog on the active row, then the rename in its folder.</summary>
@@ -133,7 +133,7 @@ public sealed class RenameCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Rename";
 
-    public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, false);
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, false, false, false);
 
     protected override async Task OpenAsync()
     {
@@ -209,7 +209,7 @@ public sealed class FindFilesCommand(MainScreen screen) : Command
 {
     public override string Title => "Find files";
 
-    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, true, false);
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -239,7 +239,7 @@ public sealed class MakeFolderCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "New folder";
 
-    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
+    public override Key? Key { get; init; } = new(ConsoleKey.F7, true, false, false);
 
     protected override async Task OpenAsync()
     {
@@ -374,7 +374,7 @@ public sealed class AboutCommand(MainScreen screen) : Command
 {
     public override string Title => "About";
 
-    public override Key? Key { get; init; }
+    public override Key? Key { get; init; } = new(ConsoleKey.F1, true, true, true);
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -383,12 +383,12 @@ public sealed class AboutCommand(MainScreen screen) : Command
     }
 }
 
-/// <summary>Alt+Enter: the properties of the active row.</summary>
+/// <summary>Ctrl+F12: the properties of the active row.</summary>
 public sealed class PropertiesCommand(MainScreen screen) : Command
 {
     public override string Title => "Properties";
 
-    public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, true, false);
+    public override Key? Key { get; init; } = new(ConsoleKey.F12, false, false, true);
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -533,6 +533,8 @@ public sealed class ThemeCommand(MainScreen screen) : Command
 {
     public override string Title => "Theme";
 
+    public override Key? Key { get; init; } = new(ConsoleKey.F6, false, true, false);
+
     public override async Task ExecuteAsync(object? args)
     {
         var services = screen.Services;
@@ -545,6 +547,8 @@ public sealed class ThemeCommand(MainScreen screen) : Command
 public sealed class TaskManagerCommand(MainScreen screen) : Command
 {
     public override string Title => "Tasks";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F9, false, false, false);
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -791,6 +795,8 @@ public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Compare files";
 
+    public override Key? Key { get; init; } = new(ConsoleKey.F10, false, false, true);
+
     protected override async Task OpenAsync()
     {
         var shell = Screen.ViewModel;
@@ -935,6 +941,8 @@ public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Settings";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F8, true, false, false);
 
     protected override Task OpenAsync()
     {
@@ -1101,6 +1109,8 @@ public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Screens";
 
+    public override Key? Key { get; init; } = new(ConsoleKey.F12, false, false, false);
+
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.ScreensDialog(Theme, Screen.Services, new ScreensModel(Screen)));
 }
@@ -1128,6 +1138,8 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
 public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Mount image";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F11, true, false, true);
 
     protected override Task OpenAsync()
     {

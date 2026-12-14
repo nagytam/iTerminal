@@ -161,6 +161,8 @@ public sealed partial class MainScreen : XamlScreen
         VirtualMachines = new VirtualMachinesCommand(this);
         Network = new NetworkCommand(this);
         LabelFilter = new LabelFilterCommand(this);
+        _navigation = NavigationCommands.All(this);
+        _toolKeys = [.. services.GetServices<IXamlTool>().Where(tool => tool.Key is not null).Select(tool => new ToolKeyCommand(this, tool))];
         InitializeComponent(services, ViewModel);
     }
 
@@ -386,6 +388,10 @@ public sealed partial class MainScreen : XamlScreen
         }
         _sideReading = Task.Run(() => Models.SideView.Read(mode, path, isFolder));
     }
+
+    private readonly IReadOnlyList<PanelCommand> _navigation;
+
+    private readonly IReadOnlyList<ToolKeyCommand> _toolKeys;
 
     public ICommand StartStopContainer { get; }
 
@@ -696,6 +702,10 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(VirtualMachines);
         AddCommand(Network);
         AddCommand(LabelFilter);
+        foreach (var command in (ICommand[])[.. _navigation, .. _toolKeys])
+        {
+            AddCommand(command);
+        }
     }
 
     public override async Task OnInitializeAsync()
@@ -940,7 +950,7 @@ public sealed partial class MainScreen : XamlScreen
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
         foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
-            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music])
+            ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt
                 && key.Control == keyEvent.Control && command.CanExecute())

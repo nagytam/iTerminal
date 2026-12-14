@@ -18,7 +18,8 @@ public static class WidgetsXamlApplicationBuilderExtension
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Menu.CurrencyConverter", "Currency Converter"),
             "Convert amounts at the ECB's daily rates.",
-            provider => new CurrencyConverterDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new CurrencyConverterDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F5, true, false, true)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Dialog.Weather", "Weather"),
             "Weather now, the next 24 hours and the next 7 days.",
@@ -30,11 +31,13 @@ public static class WidgetsXamlApplicationBuilderExtension
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Menu.Encyclopedia", "Encyclopedia"),
             "Look a term up in Wikipedia, Wiktionary or Britannica.",
-            provider => new EncyclopediaDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new EncyclopediaDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.W, true, false, true)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Menu.Translator", "Translator"),
             "Translate a text, with a translation API or an AI model.",
-            provider => new TranslatorDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new TranslatorDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F4, true, false, true)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Dialog.Travel", "Timetables"),
             "The next departures from a stop near you.",
@@ -42,25 +45,31 @@ public static class WidgetsXamlApplicationBuilderExtension
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Dialog.Stocks", "Stocks"),
             "A watchlist of stocks with live quotes.",
-            provider => new StocksDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new StocksDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F7, false, true, false)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Dialog.MarketTerminal", "Market Terminal"),
             "Look up a security: its price, chart and ranges.",
-            provider => new MarketTerminalDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new MarketTerminalDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F7, true, true, false)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Dialog.Map", "Map"),
             "OpenStreetMap as text, online or offline.",
-            provider => new MapDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new MapDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F10, false, true, false)));
         services.AddSingleton<IXamlTool>(new Tool(
             UiText.Get("Radio.Title", "Online radio"),
             "Internet radio stations: play, keep favourites, add your own.",
-            provider => new RadioDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new RadioDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.Y, true, false, true)));
         return services;
     }
 
-    private sealed class Tool(string title, string description, Func<IServiceProvider, Dialog> create) : IXamlTool
+    private sealed class Tool(string title, string description, Func<IServiceProvider, Dialog> create, iConsole.Data.Key? key = null) : IXamlTool
     {
         public string Title { get; } = title;
+
+        public iConsole.Data.Key? Key { get; } = key;
 
         public string Description { get; } = description;
 

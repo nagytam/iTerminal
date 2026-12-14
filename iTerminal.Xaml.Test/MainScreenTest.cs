@@ -296,7 +296,7 @@ public class MainScreenTest
         await OpenDocsOnTheRightAsync();
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.PressAsync("F6");
+        await _app.PressAsync("Shift+F6");
         await _app.WaitForTextAsync("Move notes.txt to:");
         await _app.PressAsync("Enter");
 
@@ -310,7 +310,7 @@ public class MainScreenTest
     public async Task F7_AsksForAName_AndCreatesTheFolder()
     {
         await _app.WaitForTextAsync("docs/");
-        await _app.PressAsync("F7");
+        await _app.PressAsync("Shift+F7");
         await _app.WaitForTextAsync("Create folder");
         await _app.TypeAsync("newdir");
         await _app.PressAsync("Enter");
@@ -485,7 +485,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.PressAsync("Alt+Enter");
+        await _app.PressAsync("Ctrl+F12");
 
         var screen = await _app.WaitForTextAsync("9 bytes");
         Assert.IsTrue(screen.Lines.Any(line => line.Contains("notes.txt", StringComparison.Ordinal)), "The name is shown.");
@@ -937,7 +937,7 @@ public class MainScreenTest
     public async Task F7_RefusesAnExistingName_AndEscCreatesNothing()
     {
         await _app.WaitForTextAsync("docs/");
-        await _app.PressAsync("F7");
+        await _app.PressAsync("Shift+F7");
         await _app.WaitForTextAsync("Create folder");
         await _app.TypeAsync("docs");
         await _app.PressAsync("Enter");
@@ -975,7 +975,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.PressAsync("Shift+F6");
+        await _app.PressAsync("F6");
         await _app.WaitForTextAsync("Rename notes.txt to:");
 
         await ClearTextBoxAsync();
@@ -998,7 +998,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.PressAsync("Shift+F6");
+        await _app.PressAsync("F6");
         await _app.WaitForTextAsync("Rename notes.txt to:");
         await _app.TypeAsync("memo");
         await _app.PressAsync("Enter");
@@ -1115,7 +1115,7 @@ public class MainScreenTest
         File.WriteAllText(Path.Combine(_root, "docs", "deep", "needle.md"), "hay\nthe needle is here\nhay");
         File.WriteAllText(Path.Combine(_root, "docs", "deep", "other.md"), "only hay");
         await _app.WaitForTextAsync("notes.txt");
-        await _app.PressAsync("Alt+F7");
+        await _app.PressAsync("F7");
         await _app.WaitForTextAsync("Find files");
 
         // Find *.md containing "needle", in the panel's folder and its subfolders.
@@ -4540,7 +4540,7 @@ public class MainScreenTest
     public async Task Panels_UndoRename_GivesTheOldNameBack()
     {
         await PressOnNotesAsync();
-        await _app.PressAsync("Shift+F6");
+        await _app.PressAsync("F6");
         await _app.WaitForTextAsync("Rename");
         await _app.TypeAsync("x");
         await _app.PressAsync("Enter");
@@ -4757,7 +4757,7 @@ public class MainScreenTest
         var path = System.IO.Path.Combine(_root, "notes.txt");
         origins.Mark(path, new iTerminal.Application.Services.Origin.FileOrigin(3, null, "https://example.test/notes.txt", null, null));
         await PressOnNotesAsync();
-        await _app.PressAsync("Alt+Enter");
+        await _app.PressAsync("Ctrl+F12");
 
         await _app.WaitForTextAsync("Downloaded from https://example.test/notes.txt");
         await _app.WaitForTextAsync("Created ");
@@ -4837,7 +4837,7 @@ public class MainScreenTest
     public async Task FindFiles_CtrlP_SendsTheResultsToThePanel()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.PressAsync("Alt+F7");
+        await _app.PressAsync("F7");
         await _app.WaitForTextAsync("Ctrl+P to panel");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Found 4 in ");
@@ -4921,6 +4921,31 @@ public class MainScreenTest
         model.Answer(true);
         Assert.IsFalse(model.Rows.Any(row => row.Share == "private"));
         Assert.IsFalse(passwords.List().Any(entry => entry.Id == id));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheOriginalsGlobalKeys_OpenTheSameThings()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        foreach (var (key, title) in new[] { ("Ctrl+A", "Calculator"), ("Shift+F8", "Settings"), ("F9", "Task"), ("Alt+F6", "Theme") })
+        {
+            await _app.PressAsync(key);
+            await _app.WaitForTextAsync(title);
+            await _app.PressAsync("Escape");
+            await _app.WaitUntilAsync(_ => screen.IsPanelFocused, $"{key}'s dialog closed");
+        }
+
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Ctrl+PageUp");
+        await _app.WaitForTextGoneAsync("inside.txt");
+
+        await _app.PressSequenceAsync("Down", "Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        await _app.PressAsync("Ctrl+U");
+        await _app.WaitUntilAsync(_ => screen.ViewModel.RightTitle.EndsWith("docs", StringComparison.Ordinal), "the panels swap");
     }
 
     private sealed class LoginOnlyDiscovery : iTerminal.Application.Services.INetworkDiscoveryService

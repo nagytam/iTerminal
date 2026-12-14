@@ -14,11 +14,13 @@ public static class XamlToolsApplicationBuilderExtension
         services.AddSingleton<IXamlTool>(new XamlTool(
             UiText.Get("Dialog.Calculator", "Calculator"),
             "Basic, scientific and programming calculator.",
-            provider => new CalculatorDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new CalculatorDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.A, false, false, true)));
         services.AddSingleton<IXamlTool>(new XamlTool(
             UiText.Get("Dialog.UnitConverter", "Unit Converter"),
             "Length, mass, temperature, speed, storage and more.",
-            provider => new UnitConverterDialog(provider.GetRequiredService<IThemeService>(), provider)));
+            provider => new UnitConverterDialog(provider.GetRequiredService<IThemeService>(), provider),
+            new iConsole.Data.Key(ConsoleKey.F5, true, true, false)));
         services.AddSingleton<IXamlTool>(new XamlTool(
             "Stopwatch",
             "Start, stop and take laps.",
