@@ -3027,23 +3027,24 @@ public class MainScreenTest
     {
         var clipboard = _app.GetRequiredService<iConsole.Services.ITextClipboardService>();
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F5");
         await _app.WaitForTextAsync("Network manager");
-        await _app.WaitForTextAsync("2 interfaces, 1 up.");
-        await _app.WaitForTextAsync("● eth0");
-        await _app.WaitForTextAsync("○ wlan0");
+        await _app.WaitForTextAsync("2 of 2 interfaces, 1 up");
+        await _app.WaitForTextAsync("eth0   ");
+        await _app.WaitForTextAsync("wlan0   ");
         await _app.WaitForTextAsync("Gateway 192.168.1.1   DNS 1.1.1.1");
         await _app.WaitForTextAsync("Speed 1 Gbit/s");
 
-        await _app.PressAsync("c");
-        await _app.WaitForTextAsync("Copied 192.168.1.20.");
+        await _app.PressAsync("Ctrl+C");
+        await _app.WaitForTextAsync("Copied 192.168.1.20 to the clipboard.");
         Assert.AreEqual("192.168.1.20", await clipboard.GetTextAsync());
 
         await _app.PressAsync("Tab");
         await _app.TypeAsync("wlan");
-        await _app.WaitForTextAsync("1 of 2 interfaces match \"wlan\".");
-        await _app.WaitForTextGoneAsync("● eth0");
-        await _app.WaitForTextAsync("wlan0: Wireless adapter");
+        await _app.WaitForTextAsync("1 of 2 interfaces, 1 up");
+        await _app.WaitForTextGoneAsync("eth0   ");
+        await _app.WaitForTextAsync("MAC 66:77:88:99:aa:bb");
     }
 
     /// <summary>Two interfaces, read the same every time: eth0 up at 1 Gbps, wlan0 down.</summary>

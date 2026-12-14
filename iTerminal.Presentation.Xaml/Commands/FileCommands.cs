@@ -1338,8 +1338,10 @@ public sealed class NetworkCommand(MainScreen screen) : Command
     public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, true);
 
     public override Task ExecuteAsync(object? args) =>
-        screen.ShowDialogAsync(new Dialogs.NetworkDialog(screen.ThemeService, screen.Services, new NetworkModel(
-            screen.Services.GetRequiredService<INetworkInterfaceSource>(), screen.Services.GetRequiredService<ITextClipboardService>(), () => DateTime.UtcNow)));
+        screen.ShowDialogAsync(new Dialogs.NetworkDialog(screen.ThemeService, screen.Services,
+            screen.Services.GetRequiredService<iTerminal.Presentation.Model.NetworkInfoModel>(),
+            screen.Services.GetRequiredService<INetworkInterfaceSource>(),
+            screen.Services.GetService<iTerminal.Application.Services.BackgroundStart.IBackgroundStartService>()));
 }
 
 /// <summary>Go > Location: shows a folder or a drive's URL (<c>memdrive://</c>, an archive, a remote share) in the active panel.</summary>
