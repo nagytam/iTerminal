@@ -15,6 +15,7 @@ public static class WidgetsXamlApplicationBuilderExtension
 {
     public static IServiceCollection AddXamlWidgets(this IServiceCollection services)
     {
+        WidgetIndicators.Add(services);
         services.AddSingleton<IXamlTool>(new Tool("Currency",
             UiText.Get("Menu.CurrencyConverter", "Currency Converter"),
             "Convert amounts at the ECB's daily rates.",

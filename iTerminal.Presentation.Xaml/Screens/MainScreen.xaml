@@ -6,7 +6,7 @@
             x:Class="iTerminal.Presentation.Xaml.Screens.MainScreen"
             DataType="iTerminal.Presentation.Xaml.Models.ShellViewModel"
             Orientation="Vertical" Gap="0">
-  <p:MenuBar x:Name="Menu" Size="Fixed 1">
+  <panels:IndicatorMenuBar x:Name="Menu" Size="Fixed 1">
     <p:MenuItem Title="File" HotKeyChar="F">
       <p:MenuItem Title="View&#9;F3" Command="{Command ViewFile}" />
       <p:MenuItem Title="Quick View&#9;Ctrl+F3" Command="{Command QuickView}" />
@@ -174,7 +174,7 @@
       <p:MenuItem Title="-" />
       <p:MenuItem Title="About&#9;Ctrl+Shift+Alt+F1" Command="{Command About}" />
     </p:MenuItem>
-  </p:MenuBar>
+  </panels:IndicatorMenuBar>
   <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">
     <panels:LinesControl x:Name="LeftView" Size="Fill 1" />
     <panels:FilePanel x:Name="LeftPanel" Size="Fill 1" Title="{Binding LeftTitle}" Entries="{Binding LeftEntries}" />

@@ -178,6 +178,7 @@ public sealed partial class MainScreen : XamlScreen
             ? new iTerminal.Presentation.Commands.CheckForUpdatesCommand(updates)
             : null;
         InitializeComponent(services, ViewModel);
+        Menu.Attach(services);
         Keys.Press = key => HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', key.ConsoleKey, key.Shift, key.Alt, key.Control));
         Keys.CanPress = key => Commands.AsSnapshot().FirstOrDefault(command => command.ActiveKey == key)?.CanExecute() ?? true;
     }
