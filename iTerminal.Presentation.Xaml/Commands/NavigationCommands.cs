@@ -145,6 +145,7 @@ public sealed class DriveToggleCommand(MainScreen screen, string title, Containe
     : PanelCommand(screen)
 {
     public override string Title => title;
+    public override string Description => "Switch the panel between its drives.";
 
     public override Key? Key { get; init; } = new(key, false, false, true);
 

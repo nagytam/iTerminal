@@ -123,6 +123,7 @@ public sealed class FolderSizeCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class CopyTextCommand(MainScreen screen, bool path) : PanelCommand(screen)
 {
     public override string Title => path ? "Copy the path of the entry" : "Copy the name of the entry";
+    public override string Description => "Copy the name or the path of the row under the cursor to the clipboard.";
 
     public override Key? Key { get; init; } = path ? new(ConsoleKey.Insert, true, false, true) : new(ConsoleKey.N, true, false, true);
 
@@ -149,6 +150,7 @@ public sealed class CopyTextCommand(MainScreen screen, bool path) : PanelCommand
 public sealed class ClipboardFilesCommand(MainScreen screen, bool cut) : PanelCommand(screen)
 {
     public override string Title => cut ? "Cut to clipboard" : "Copy to clipboard";
+    public override string Description => "Copy or cut the marked files to the clipboard, to paste them elsewhere.";
 
     public override Key? Key { get; init; } = new(cut ? ConsoleKey.X : ConsoleKey.C, false, false, true);
 
@@ -237,6 +239,7 @@ public sealed class ShellCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class UndoRenameCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Undo rename";
+    public override string Description => "Undo the last rename.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Z, false, false, true);
 

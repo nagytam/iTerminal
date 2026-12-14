@@ -22,6 +22,7 @@ public sealed class MarkCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class MarkAllCommand(MainScreen screen, bool mark) : PanelCommand(screen)
 {
     public override string Title => mark ? "Mark all" : "Unmark all";
+    public override string Description => "Mark every row of the panel, or clear all the marks.";
 
     protected override Task OpenAsync()
     {
@@ -53,6 +54,7 @@ public sealed class ToolCommand(MainScreen screen, IXamlTool tool) : PanelComman
     public IXamlTool Tool => tool;
 
     public override string Title => tool.Title;
+    public override string Description => "Run this tool from the Tools menu.";
 
     public override Key? Key { get; init; } = tool.Key;
 

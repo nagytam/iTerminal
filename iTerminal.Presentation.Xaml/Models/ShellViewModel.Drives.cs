@@ -1,6 +1,7 @@
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Application.Services.Archives;
+using iTerminal.Application.Services;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -257,63 +258,98 @@ public sealed partial class ShellViewModel
     /// Copy or move between a drive and a local folder (or two drives): each file is read through its side's file system and written through
     /// the other's. Folders are not taken off a drive yet, and say so.
     /// </summary>
-    private async Task TransferWithDrivesAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move)
+    private async Task TransferWithDrivesAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
+        TransferProgressModel? progress = null)
     {
         var source = DriveOf(side);
         var target = DriveOf(side == PanelSide.Left ? PanelSide.Right : PanelSide.Left);
+        var token = progress?.Token ?? CancellationToken.None;
+        var rows = entries.Where(IsOperable).ToList();
+        var files = rows.Where(row => !row.IsFolder).ToList();
+        progress?.SetTotals(files.Count, files.Sum(row => row.Size));
+        // One run asks about each file already at the target, as a local copy does.
+        var resolver = overwrite || _conflicts is null ? null : new FileConflictResolver(FileConflictMode.Ask, _conflicts);
         var done = 0;
         var skipped = new List<string>();
-        foreach (var entry in entries.Where(IsOperable))
+        var cancelled = false;
+        try
         {
-            if (entry.IsFolder)
+            foreach (var entry in rows)
             {
-                skipped.Add(entry.Name + " (a folder)");
-                continue;
-            }
-            var sourceUrl = entry.Url ?? new Url(Path.Combine(FolderOf(side), entry.Name));
-            var bytes = source is null
-                ? await File.ReadAllBytesAsync(Path.Combine(FolderOf(side), entry.Name))
-                : (await source.ReadFileAsync(sourceUrl))?.Content;
-            if (bytes is null)
-            {
-                skipped.Add(entry.Name + " (could not be read)");
-                continue;
-            }
-            if (target is null)
-            {
-                var path = Path.Combine(targetFolder, entry.Name);
-                if (File.Exists(path) && !overwrite)
+                token.ThrowIfCancellationRequested();
+                progress?.StartRow(entry.Name);
+                if (entry.IsFolder)
                 {
-                    skipped.Add(entry.Name + " (exists)");
+                    skipped.Add(entry.Name + " (a folder)");
                     continue;
                 }
-                await File.WriteAllBytesAsync(path, bytes);
-            }
-            else
-            {
-                var targetUrl = new Url(iTerminal.Application.Helper.UrlPath.Child(target.Url.FullUrl, entry.Name, isFolder: false));
-                if (target.ExistsFile(targetUrl) && !overwrite)
+                var sourceUrl = entry.Url ?? new Url(Path.Combine(FolderOf(side), entry.Name));
+                var bytes = source is null
+                    ? await File.ReadAllBytesAsync(Path.Combine(FolderOf(side), entry.Name), token)
+                    : (await source.ReadFileAsync(sourceUrl))?.Content;
+                if (bytes is null)
                 {
-                    skipped.Add(entry.Name + " (exists)");
+                    skipped.Add(entry.Name + " (could not be read)");
+                    progress?.RowDone(1, entry.Size);
                     continue;
                 }
-                await target.WriteFileAsync(targetUrl, new MemoryStream(bytes));
-            }
-            if (move)
-            {
-                if (source is null)
+                if (target is null)
                 {
-                    File.Delete(Path.Combine(FolderOf(side), entry.Name));
+                    var path = Path.Combine(targetFolder, entry.Name);
+                    if (File.Exists(path) && !overwrite)
+                    {
+                        var decision = resolver is null ? null
+                            : await resolver.DecideAsync(sourceUrl, new Url(path), (url, _) => Task.FromResult(File.Exists(url.FullName)), token);
+                        if (decision is null || decision.Skip)
+                        {
+                            skipped.Add(entry.Name + " (exists)");
+                            progress?.RowDone(1, entry.Size);
+                            continue;
+                        }
+                        path = decision.Target.FullName;
+                    }
+                    await File.WriteAllBytesAsync(path, bytes, token);
                 }
                 else
                 {
-                    source.DeleteFile(sourceUrl, moveToRecycleBin: false);
+                    var targetUrl = new Url(iTerminal.Application.Helper.UrlPath.Child(target.Url.FullUrl, entry.Name, isFolder: false));
+                    if (target.ExistsFile(targetUrl) && !overwrite)
+                    {
+                        var decision = resolver is null ? null
+                            : await resolver.DecideAsync(sourceUrl, targetUrl, (url, _) => Task.FromResult(target.ExistsFile(url)), token);
+                        if (decision is null || decision.Skip)
+                        {
+                            skipped.Add(entry.Name + " (exists)");
+                            progress?.RowDone(1, entry.Size);
+                            continue;
+                        }
+                        targetUrl = decision.Target;
+                    }
+                    await target.WriteFileAsync(targetUrl, new MemoryStream(bytes), token);
                 }
+                if (move)
+                {
+                    if (source is null)
+                    {
+                        File.Delete(Path.Combine(FolderOf(side), entry.Name));
+                    }
+                    else
+                    {
+                        source.DeleteFile(sourceUrl, moveToRecycleBin: false);
+                    }
+                }
+                done++;
+                progress?.RowDone(1, entry.Size);
             }
-            done++;
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancel, at a conflict or from the window: the files already done stay done.
+            cancelled = true;
         }
         _driveMessage = $"{(move ? "Moved" : "Copied")} {done} file{(done == 1 ? string.Empty : "s")}"
-            + (skipped.Count == 0 ? "." : $"; not {string.Join(", ", skipped)}.");
+            + (skipped.Count == 0 ? "." : $"; not {string.Join(", ", skipped)}.")
+            + (cancelled ? " Cancelled." : string.Empty);
         source?.Refresh(forceRefresh: true);
         target?.Refresh(forceRefresh: true);
         Reload(_driveMessage);

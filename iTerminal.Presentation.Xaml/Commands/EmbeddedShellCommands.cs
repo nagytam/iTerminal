@@ -13,6 +13,7 @@ namespace iTerminal.Presentation.Xaml.Commands;
 internal sealed class PanelShellCommand(MainScreen screen, IContentModelService contentModels, IInteractiveShellService shell)
     : InteractiveShellCommand(contentModels, shell)
 {
+    public override string Description => "Run a shell command in the panel's folder.";
     public override ShellLaunch ChooseLaunch() => screen.ChooseShellLaunch();
 }
 
@@ -20,6 +21,7 @@ internal sealed class PanelShellCommand(MainScreen screen, IContentModelService 
 public sealed class EmbeddedShellCommand(MainScreen screen) : iConsole.Commands.Command
 {
     public override string Title => "Shell";
+    public override string Description => "Open the embedded shell on the bottom bar.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.P, true, false, true);
 

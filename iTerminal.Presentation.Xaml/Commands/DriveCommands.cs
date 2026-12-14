@@ -8,6 +8,7 @@ namespace iTerminal.Presentation.Xaml.Commands;
 public sealed class ContainerCommand(MainScreen screen, bool restart) : PanelCommand(screen)
 {
     public override string Title => restart ? "Restart container" : "Start / stop container";
+    public override string Description => "Start or stop the container under the cursor, or restart it.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F9, true, false, restart);
 
@@ -27,6 +28,7 @@ public sealed class ContainerCommand(MainScreen screen, bool restart) : PanelCom
 public sealed class MusicCommand(MainScreen screen, MusicAction action, string title, Key key) : PanelCommand(screen)
 {
     public override string Title => title;
+    public override string Description => "Open the music library or a music panel.";
 
     public override Key? Key { get; init; } = key;
 

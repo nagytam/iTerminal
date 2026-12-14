@@ -9,6 +9,7 @@ namespace iTerminal.Presentation.Xaml.Commands;
 public sealed class OpenCommand(MainScreen screen) : Command
 {
     public override string Title => "Open";
+    public override string Description => "Open the row under the cursor: a folder is entered, a file runs with its program.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
 
@@ -27,6 +28,7 @@ public sealed class OpenCommand(MainScreen screen) : Command
 public sealed class GoUpCommand(MainScreen screen) : Command
 {
     public override string Title => "Up";
+    public override string Description => "Go up to the parent folder.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Backspace, false, false, false);
 

@@ -125,10 +125,7 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
             {
                 var verify = model.Verify;
                 settings?.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, verify.ToString());
-                // A transfer between drives has no progress to report, so it gets no window.
-                var progress = Screen.ViewModel.IsOnDrive(PanelSide.Left) || Screen.ViewModel.IsOnDrive(PanelSide.Right)
-                    ? null
-                    : new TransferProgressModel(Title, move ? "Moving" : "Copying");
+                var progress = new TransferProgressModel(Title, move ? "Moving" : "Copying");
                 if (Begin(async () =>
                     {
                         try
@@ -151,12 +148,14 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
 /// <summary>F5: copies the active row, to the other panel's folder unless another is typed.</summary>
 public sealed class CopyCommand(MainScreen screen) : TransferCommand(screen, move: false)
 {
+    public override string Description => "Copy the marked files and folders, or the one under the cursor, to the other panel's folder.";
     public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, false);
 }
 
 /// <summary>F6: moves the active row, to the other panel's folder unless another is typed.</summary>
 public sealed class MoveCommand(MainScreen screen) : TransferCommand(screen, move: true)
 {
+    public override string Description => "Move the marked files and folders, or the one under the cursor, to the other panel's folder.";
     public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, false);
 }
 
@@ -227,6 +226,7 @@ public sealed class MarkPatternCommand(MainScreen screen, bool marking) : Comman
     private string _lastPattern = "*";
 
     public override string Title => marking ? "Mark by pattern" : "Unmark by pattern";
+    public override string Description => "Mark or unmark the rows whose names match a pattern.";
 
     public override Key? Key { get; init; } = new(marking ? ConsoleKey.Add : ConsoleKey.Subtract, false, false, false);
 
@@ -246,6 +246,7 @@ public sealed class MarkPatternCommand(MainScreen screen, bool marking) : Comman
 public sealed class FindFilesCommand(MainScreen screen, string title = "Find files", string largerMegabytes = "", string olderDays = "") : Command
 {
     public override string Title => title;
+    public override string Description => "Find files by name, size, date and content.";
 
     // The large and old file finders are Find files with its size or age filled in, and have no key of their own.
     public override Key? Key { get; init; } = largerMegabytes.Length + olderDays.Length > 0 ? null : new(ConsoleKey.F7, false, false, false);
@@ -280,6 +281,7 @@ public sealed class FindFilesCommand(MainScreen screen, string title = "Find fil
 public sealed class MakeFolderCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Create folder";
+    public override string Description => "Create a folder in the active panel.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F7, true, false, false);
 
@@ -295,6 +297,7 @@ public sealed class MakeFolderCommand(MainScreen screen) : FileCommand(screen)
 public sealed class MakeFileCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Create file";
+    public override string Description => "Create an empty file in the active panel.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F4, true, false, false);
 
@@ -364,6 +367,7 @@ public sealed class ViewCommand(MainScreen screen) : Command
 public sealed class SaveTextCommand(Dialogs.EditorDialog dialog) : Command
 {
     public override string Title => "Save";
+    public override string Description => "Save the text being edited.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
 
@@ -468,6 +472,7 @@ public sealed class PropertiesCommand(MainScreen screen) : Command
 public sealed class GoCommand(Dialogs.GoToLineDialog dialog) : Command
 {
     public override string Title => "Go";
+    public override string Description => "Go to the folder, drive or URL typed in the location box.";
 
 
     public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
@@ -483,6 +488,7 @@ public sealed class GoCommand(Dialogs.GoToLineDialog dialog) : Command
 public sealed class GoToLineCommand(Dialogs.EditorDialog editor) : Command
 {
     public override string Title => "Go to line";
+    public override string Description => "Go to a line number in the viewer or the editor.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.G, false, false, true);
 
@@ -497,6 +503,7 @@ public sealed class GoToLineCommand(Dialogs.EditorDialog editor) : Command
 public sealed class RunSearchCommand(Dialogs.SearchDialog dialog) : Command
 {
     public override string Title => "Search";
+    public override string Description => "Run the search in the search panel.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
 
@@ -511,6 +518,7 @@ public sealed class RunSearchCommand(Dialogs.SearchDialog dialog) : Command
 public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IServiceProvider services, iConsole.Controls.Viewers.TextViewerControl text) : Command
 {
     public override string Title => "Search";
+    public override string Description => "Open the search panel.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
 
@@ -525,6 +533,7 @@ public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IService
 public sealed class LaunchToolCommand(Dialogs.ToolsDialog tools, iConsole.Controls.IControl screen, IServiceProvider services) : Command
 {
     public override string Title => "Open";
+    public override string Description => "Open the file or folder with the tool it is associated with.";
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -541,6 +550,7 @@ public sealed class LaunchToolCommand(Dialogs.ToolsDialog tools, iConsole.Contro
 public sealed class ToolsCommand(MainScreen screen) : Command
 {
     public override string Title => "Tools";
+    public override string Description => "Open the list of tools.";
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -594,6 +604,7 @@ public sealed class CreateLinkCommand(MainScreen screen) : FileCommand(screen)
 public sealed class ThemeCommand(MainScreen screen) : Command
 {
     public override string Title => "Themes";
+    public override string Description => "Choose the colour theme.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F6, false, true, false);
 
@@ -609,6 +620,7 @@ public sealed class ThemeCommand(MainScreen screen) : Command
 public sealed class TaskManagerCommand(MainScreen screen) : Command
 {
     public override string Title => "Task manager";
+    public override string Description => "Show the running tasks and their progress.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F9, false, false, false);
 
@@ -624,6 +636,7 @@ public sealed class TaskManagerCommand(MainScreen screen) : Command
 public sealed class LabelsCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Colour Labels and Tags";
+    public override string Description => "Set colour labels and tags on the marked rows.";
 
     protected override async Task OpenAsync()
     {
@@ -766,6 +779,7 @@ public sealed class DiskUsageCommand(MainScreen screen) : Command
 public sealed class SyncCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Synchronise folders";
+    public override string Description => "Synchronise the two panels' folders.";
 
     protected override async Task OpenAsync()
     {
@@ -965,6 +979,7 @@ public sealed class DuplicatesCommand(MainScreen screen) : FileCommand(screen)
 public sealed class EncryptCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Encrypt / Decrypt Files";
+    public override string Description => "Encrypt or decrypt the marked files with a password.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.E, true, false, true);
 
@@ -1043,6 +1058,7 @@ public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Process manager";
+    public override string Description => "List the running processes and end one.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F12, false, true, false);
 
@@ -1151,6 +1167,7 @@ public sealed class StripMetadataCommand(MainScreen screen) : FileCommand(screen
 public sealed class OpenWithCommand(MainScreen screen, bool edit = false) : FileCommand(screen)
 {
     public override string Title => edit ? "Edit with…" : "Open with…";
+    public override string Description => "Open the file with a program chosen from the list.";
 
     public override Key? Key { get; init; } = edit ? new(ConsoleKey.F4, false, false, true) : new(ConsoleKey.F3, true, false, false);
 
@@ -1232,6 +1249,7 @@ public sealed class SignatureCommand(MainScreen screen) : FileCommand(screen)
 public sealed class StreamsCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Streams and Attributes";
+    public override string Description => "Show the alternate data streams and the attributes of a file.";
 
     protected override Task OpenAsync()
     {
@@ -1251,6 +1269,7 @@ public sealed class ScreensCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Screen manager";
+    public override string Description => "List the open screens and switch between them.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F12, false, false, false);
 
@@ -1283,6 +1302,7 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
 public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Mount image";
+    public override string Description => "Mount a disk image as a drive.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F11, true, false, true);
 
@@ -1337,6 +1357,7 @@ public sealed class TerminalCommand(MainScreen screen) : Command
 public sealed class VirtualMachinesCommand(MainScreen screen) : Command
 {
     public override string Title => "Virtual machine manager";
+    public override string Description => "Start, stop and open the virtual machines.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F9, true, true, false);
 
@@ -1353,6 +1374,7 @@ public sealed class VirtualMachinesCommand(MainScreen screen) : Command
 public sealed class NetworkCommand(MainScreen screen) : Command
 {
     public override string Title => "Network manager";
+    public override string Description => "Show the network interfaces with their addresses, speed and traffic.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, true);
 
@@ -1367,6 +1389,7 @@ public sealed class NetworkCommand(MainScreen screen) : Command
 public sealed class LocationCommand(MainScreen screen) : Command
 {
     public override string Title => "Location";
+    public override string Description => "Show the current location, and go to another one.";
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -1404,6 +1427,7 @@ public sealed class NetworkBrowserCommand(MainScreen screen) : FileCommand(scree
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Network Browser";
+    public override string Description => "Browse the network for hosts and shares.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F8, true, true, false);
 
@@ -1566,6 +1590,7 @@ public sealed class BenchmarkCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Performance benchmark";
+    public override string Description => "Measure the speed of the disks and the processor.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.B, true, false, true);
 
@@ -1578,6 +1603,7 @@ public sealed class BenchmarkCommand(MainScreen screen) : FileCommand(screen)
 public sealed class MetadataCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Edit metadata";
+    public override string Description => "Edit or strip the metadata of the file under the cursor.";
 
     protected override async Task OpenAsync()
     {
@@ -1678,6 +1704,7 @@ public sealed class FolderSelectorCommand(MainScreen screen) : FileCommand(scree
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Select drive or folder";
+    public override string Description => "Choose a drive or a folder to show in the panel.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F1, false, false, true);
 
@@ -1717,6 +1744,7 @@ public sealed class UsersAndGroupsCommand(MainScreen screen) : FileCommand(scree
     protected override bool WorksOnDrives => true;
 
     public override string Title => "User and group manager";
+    public override string Description => "Manage the users and groups of this machine.";
 
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.UsersAndGroupsDialog(Theme, Screen.Services,
@@ -1748,6 +1776,7 @@ public sealed class PackagesCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Packages";
+    public override string Description => "Manage the installed packages.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F8, false, true, false);
 
@@ -1762,6 +1791,7 @@ public sealed class TorrentsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "BitTorrent";
+    public override string Description => "Manage the BitTorrent downloads.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F1, true, false, true);
 
@@ -1814,6 +1844,7 @@ public sealed class ConnectionsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Remote connections";
+    public override string Description => "Manage the saved remote connections (FTP, SFTP, SMB).";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F2, false, true, false);
 
@@ -1832,6 +1863,7 @@ public sealed class GameCommand(MainScreen screen, string title, Func<iTerminal.
     protected override bool WorksOnDrives => true;
 
     public override string Title => title;
+    public override string Description => "Play a game in a window.";
 
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.GameDialog(Theme, Screen.Services, new GameModel(game(),
@@ -1858,6 +1890,7 @@ public sealed class DocumentsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Documents";
+    public override string Description => "Search the indexed documents.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F3, false, true, false);
 

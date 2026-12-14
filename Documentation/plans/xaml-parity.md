@@ -27,7 +27,7 @@ by side with the original.
   warning in place of its name, as the original's info line does. Both are checked by one end-to-end test; the warning is cut to the
   panel's width as the original's is.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
-- Some XAML commands still have no description in F1 help and the palette, mostly the widgets' and the dialogs' own.
+- Every XAML command in the Commands folder has its own description for F1 help and the palette. The widgets' and the dialogs' own commands are not checked yet.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
   and dispatch reads `ActiveKey`. Not yet checked by starting the XAML app with a real file.
 - No splash screen or screen saver (not yet compared).
@@ -41,7 +41,7 @@ language, task manager, screen manager, calculator, find files, command palette 
 ## Open: dialogs
 
 - The remaining dialogs (about 69) have not been compared for frame, size, field order, buttons and keys.
-- Copy and move skip an existing target; the original asks about each one, and shows a progress window.
+- Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A drive's folders are still skipped, and a drive file is read whole into memory.
 - Dialog labels of the other XAML dialogs are English only.
 
 ## Open: keys and commands

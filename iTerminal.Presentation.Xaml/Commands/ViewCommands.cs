@@ -8,6 +8,7 @@ namespace iTerminal.Presentation.Xaml.Commands;
 public sealed class SideViewCommand(MainScreen screen, SideViewMode mode) : PanelCommand(screen)
 {
     public override string Title => mode == SideViewMode.QuickView ? "Quick view" : "Info listing";
+    public override string Description => "Show a quick view or an info listing beside the panel.";
 
     public override Key? Key { get; init; } = mode == SideViewMode.QuickView ? new(ConsoleKey.F3, false, false, true) : null;
 

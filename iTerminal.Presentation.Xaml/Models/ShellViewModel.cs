@@ -153,7 +153,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         var done = move ? "Moved" : "Copied";
         if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
         {
-            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, move);
+            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, move, progress);
             return;
         }
         var rows = entries.Where(IsOperable).ToList();
