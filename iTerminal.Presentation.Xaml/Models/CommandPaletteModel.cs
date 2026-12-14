@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.CommandPalette;
 
@@ -7,7 +8,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A command of the palette: its title, its key and what it does.</summary>
 public sealed record PaletteRow(PaletteEntry Entry)
 {
-    public override string ToString() => $"{Entry.Title,-28} {Entry.Key,-14} {Entry.Description}";
+    public override string ToString() => Entry.Title;
 }
 
 /// <summary>
@@ -54,14 +55,24 @@ public sealed class CommandPaletteModel : ObservableModel
     public PaletteRow? Current
     {
         get => _current;
-        set => Set(ref _current, value);
+        set
+        {
+            if (Set(ref _current, value))
+            {
+                OnPropertyChanged(nameof(Description));
+            }
+        }
     }
 
-    public string CountLine => $"{_matches.Count} of {_all.Count} commands";
+    /// <summary>What the chosen command does, over the bottom edge.</summary>
+    public string Description => " " + (_current?.Entry.Description ?? string.Empty);
 
-    public static string Empty => " No command matches.";
+    public string RunLabel => UiText.Get("Field.Run", "Run");
 
-    public static string Footer => "Type to filter  Up/Down choose  Enter run  Esc close";
+    public string RunHint => UiText.Get("Field.TypeToFilterCommands", "type to filter commands");
+
+    /// <summary>The words in the bottom border: how much the query left, and the keys.</summary>
+    public string Footer => string.Format(UiText.Get("Palette.Footer", " {0} of {1}  ↑↓:choose  Enter:run  Esc:close "), _matches.Count, _all.Count);
 
     /// <summary>Up/Down from the query box: the cursor moves in the list while the query keeps the keyboard.</summary>
     public void Move(int delta)
@@ -94,6 +105,5 @@ public sealed class CommandPaletteModel : ObservableModel
     {
         Matches = [.. CommandCatalog.Filter(_all, _query, Recent()).Select(entry => new PaletteRow(entry))];
         Current = _matches.FirstOrDefault();
-        OnPropertyChanged(nameof(CountLine));
     }
 }

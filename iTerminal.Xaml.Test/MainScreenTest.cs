@@ -793,10 +793,10 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+F1");
-        await _app.WaitForTextAsync("Type to filter");
+        await _app.WaitForTextAsync("Run: [");
         await _app.TypeAsync(title);
         await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("Type to filter");
+        await _app.WaitForTextGoneAsync("Run: [");
     }
 
     /// <summary>
@@ -1783,7 +1783,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+F1");
-        await _app.WaitForTextAsync(" commands");
+        await _app.WaitForTextAsync("↑↓:choose");
 
         await _app.TypeAsync("zzzz");
         await _app.WaitForTextAsync("No command matches.");
