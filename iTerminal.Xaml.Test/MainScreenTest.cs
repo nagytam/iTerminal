@@ -1346,7 +1346,7 @@ public class MainScreenTest
     public async Task ToolsCalculator_TypesAndEvaluates_AndItsButtonsRunInEachMode()
     {
         await OpenToolAsync("Calculator");
-        await _app.WaitForTextAsync("[Basic]");
+        await _app.WaitForTextAsync("< Basic >");
 
         // Typed: Enter is "=".
         await _app.TypeAsync("12+30");
@@ -1356,25 +1356,24 @@ public class MainScreenTest
         // Scientific: the square root button.
         await _app.PressAsync("Delete");
         await _app.PressAsync("Ctrl+Right");
-        await _app.WaitForTextAsync("[Scientific]");
+        await _app.WaitForTextAsync("< Scientific >");
         await _app.TypeAsync("81");
-        await _app.ClickAsync("√");
+        await _app.ClickAsync("sqrt");
         await _app.WaitForTextAsync(" 9");
 
         // Programming: 255 shown in hexadecimal, and A-F type as digits there.
         await _app.PressAsync("Delete");
         await _app.PressAsync("Ctrl+Right");
-        await _app.WaitForTextAsync("[Programming]");
+        await _app.WaitForTextAsync("< Programming >");
         await _app.TypeAsync("255");
         await _app.ClickAsync("HEX");
-        await _app.WaitForTextAsync("base: Hexadecimal");
+        await _app.WaitForTextAsync("[Hexadecimal]");
         await _app.WaitForTextAsync(" FF");
         await _app.TypeAsync("1f");
         await _app.WaitForTextAsync(" 1F");
 
-        // The basic keypad is there in every mode, below the mode's own rows.
-        var screen = await _app.WaitForTextAsync("[  =  ]");
-        Assert.IsTrue(screen.RowOf("[  =  ]") > screen.RowOf("[ HEX ]"));
+        // The base in use is marked on its key.
+        await _app.WaitForTextAsync("[HEX]");
     }
 
     [Timeout(60_000)]

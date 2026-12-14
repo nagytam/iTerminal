@@ -1,3 +1,4 @@
+using iConsole.Localization;
 using iConsole.Commands;
 using iTerminal.Presentation.Model.Calculator;
 
@@ -23,12 +24,12 @@ public sealed class CalculatorModel : ObservableModel
         Five = Key("5", () => E.InputDigit('5'), () => Dig(5));
         Six = Key("6", () => E.InputDigit('6'), () => Dig(6));
         Multiply = Key("*", () => E.ApplyOperator("*"));
-        ClearAll = Key("C", () => E.Clear());
+        ClearAll = Key("AC", () => E.Clear());
         One = Key("1", () => E.InputDigit('1'));
         Two = Key("2", () => E.InputDigit('2'), () => Dig(2));
         Three = Key("3", () => E.InputDigit('3'), () => Dig(3));
         Subtract = Key("-", () => E.ApplyOperator("-"));
-        Negate = Key("±", () => E.ToggleSign());
+        Negate = Key("+/-", () => E.ToggleSign());
         Zero = Key("0", () => E.InputDigit('0'));
         Point = Key(".", () => E.InputDecimalPoint(), () => !IsProgramming);
         PercentKey = Key("%", () => E.Percent());
@@ -37,22 +38,22 @@ public sealed class CalculatorModel : ObservableModel
         Sin = Key("sin", () => E.ApplyUnary("sin"));
         Cos = Key("cos", () => E.ApplyUnary("cos"));
         Tan = Key("tan", () => E.ApplyUnary("tan"));
-        Sqrt = Key("√", () => E.ApplyUnary("sqrt"));
-        Square = Key("x²", () => E.ApplyUnary("sqr"));
+        Sqrt = Key("sqrt", () => E.ApplyUnary("sqrt"));
+        Square = Key("x^2", () => E.ApplyUnary("sqr"));
         Ln = Key("ln", () => E.ApplyUnary("ln"));
         Log = Key("log", () => E.ApplyUnary("log"));
         Inverse = Key("1/x", () => E.ApplyUnary("inv"));
         Factorial = Key("n!", () => E.ApplyUnary("fact"));
-        Pi = Key("π", () => E.InputConstant("pi"));
+        Pi = Key("Pi", () => E.InputConstant("pi"));
         MemoryClear = Key("MC", () => E.MemoryClear());
         MemoryRecall = Key("MR", () => E.MemoryRecall());
         MemoryAdd = Key("M+", () => E.MemoryAdd());
         MemorySubtract = Key("M-", () => E.MemorySubtract());
         MemoryStore = Key("MS", () => E.MemoryStore());
-        Binary = Key("BIN", () => E.SetNumeralBase(NumeralBase.Binary));
-        Octal = Key("OCT", () => E.SetNumeralBase(NumeralBase.Octal));
-        DecimalBase = Key("DEC", () => E.SetNumeralBase(NumeralBase.Decimal));
-        Hexadecimal = Key("HEX", () => E.SetNumeralBase(NumeralBase.Hexadecimal));
+        Binary = Key(() => E.NumeralBase == NumeralBase.Binary ? "[BIN]" : "BIN", () => E.SetNumeralBase(NumeralBase.Binary));
+        Octal = Key(() => E.NumeralBase == NumeralBase.Octal ? "[OCT]" : "OCT", () => E.SetNumeralBase(NumeralBase.Octal));
+        DecimalBase = Key(() => E.NumeralBase == NumeralBase.Decimal ? "[DEC]" : "DEC", () => E.SetNumeralBase(NumeralBase.Decimal));
+        Hexadecimal = Key(() => E.NumeralBase == NumeralBase.Hexadecimal ? "[HEX]" : "HEX", () => E.SetNumeralBase(NumeralBase.Hexadecimal));
         Not = Key("NOT", () => E.ApplyUnary("not"));
         And = Key("AND", () => E.ApplyOperator("and"));
         Or = Key("OR", () => E.ApplyOperator("or"));
@@ -66,6 +67,12 @@ public sealed class CalculatorModel : ObservableModel
         HexE = Key("E", () => E.InputDigit('E'), () => IsHex);
         HexF = Key("F", () => E.InputDigit('F'), () => IsHex);
         Modulo = Key("MOD", () => E.ApplyOperator("mod"));
+        Back = Key(UiText.Get("Calc.Back", "Back"), () => E.Backspace());
+        Angle = Key(() => E.AngleUnit == AngleUnit.Degrees ? "Deg" : "Rad",
+            () => E.AngleUnit = E.AngleUnit == AngleUnit.Degrees ? AngleUnit.Radians : AngleUnit.Degrees);
+        Euler = Key("e", () => E.InputConstant("e"));
+        Cube = Key("x^3", () => E.ApplyUnary("cube"));
+        Power = Key("x^y", () => E.ApplyOperator("pow"));
     }
 
     /// <summary>The width the display is right-aligned to; set by the dialog.</summary>
@@ -77,19 +84,22 @@ public sealed class CalculatorModel : ObservableModel
 
     public bool IsProgramming => _engine.Mode == CalculatorMode.Programming;
 
-    /// <summary>The modes, the current one in brackets.</summary>
-    public string ModeLine => string.Join("  ", Enum.GetValues<CalculatorMode>().Select(mode => mode == _engine.Mode ? $"[{mode}]" : $" {mode} "))
-        + (IsProgramming ? $"   base: {_engine.NumeralBase}" : string.Empty);
+    /// <summary>The line over the expression: the memory flag, and in programming the base in use.</summary>
+    public string Header => (_engine.Memory != 0 ? "M  " : string.Empty) + "Calculator" + (IsProgramming ? $"  [{_engine.NumeralBase}]" : string.Empty);
 
-    /// <summary>The memory flag and the expression so far.</summary>
-    public string Expression => (_engine.Memory != 0 ? "M  " : string.Empty) + _engine.Expression;
+    /// <summary>On a short dialog the memory flag and the base lead the expression, the title line having been dropped.</summary>
+    public bool IsCompact { get; set; }
+
+    public string Expression => IsCompact
+        ? ((_engine.Memory != 0 ? "M  " : string.Empty) + (IsProgramming ? $"[{_engine.NumeralBase}]" : string.Empty) + " " + _engine.Expression).TrimStart()
+        : _engine.Expression;
 
     /// <summary>The number shown, right-aligned.</summary>
     public string Display => _engine.Display.PadLeft(Math.Max(1, Width));
 
     public bool IsError => _engine.IsError;
 
-    public static string Footer => "0-9 . + - * / ^ %  Enter =  Bksp back  Del clear  Space press  Ctrl+←/→ mode  Esc close";
+    public static string Footer => UiText.Get("Hints.Calculator", "0-9 . + - * / ^ %  Enter:=  Bksp:back  Del/c:clear  Space:press button  Ctrl+←/→:mode  Esc:close");
 
     public ICommand Seven { get; }
 
@@ -195,6 +205,16 @@ public sealed class CalculatorModel : ObservableModel
 
     public ICommand Modulo { get; }
 
+    public ICommand Back { get; }
+
+    public ICommand Angle { get; }
+
+    public ICommand Euler { get; }
+
+    public ICommand Cube { get; }
+
+    public ICommand Power { get; }
+
     /// <summary>A typed key: a digit (a hex digit in hexadecimal), an operator, = or Enter, Backspace, Delete or c. False for any other.</summary>
     public bool Type(char character, ConsoleKey key)
     {
@@ -241,12 +261,15 @@ public sealed class CalculatorModel : ObservableModel
         return handled;
     }
 
-    /// <summary>Ctrl+→ and Ctrl+←: the next or the previous mode.</summary>
-    public void CycleMode(int delta)
+    /// <summary>The page shown says the mode.</summary>
+    public void SetMode(int page)
     {
         var modes = Enum.GetValues<CalculatorMode>();
-        _engine.SetMode(modes[(Array.IndexOf(modes, _engine.Mode) + delta + modes.Length) % modes.Length]);
-        Changed();
+        if (page >= 0 && page < modes.Length && _engine.Mode != modes[page])
+        {
+            _engine.SetMode(modes[page]);
+            Changed();
+        }
     }
 
     /// <summary>Every shown value is read again, after a key or a mode change.</summary>
@@ -270,16 +293,18 @@ public sealed class CalculatorModel : ObservableModel
         return true;
     }
 
-    private ICommand Key(string title, Action action, Func<bool>? canExecute = null) => new CalculatorKey(title, () =>
+    private ICommand Key(string title, Action action, Func<bool>? canExecute = null) => Key(() => title, action, canExecute);
+
+    private ICommand Key(Func<string> title, Action action, Func<bool>? canExecute = null) => new CalculatorKey(title, () =>
     {
         action();
         Changed();
     }, canExecute);
 
     /// <summary>A key of the keypad: what its button shows, does, and whether it can run now.</summary>
-    private sealed class CalculatorKey(string title, Action action, Func<bool>? canExecute) : Command
+    private sealed class CalculatorKey(Func<string> title, Action action, Func<bool>? canExecute) : Command
     {
-        public override string Title => title;
+        public override string Title => title();
 
         public override bool CanExecute() => base.CanExecute() && (canExecute?.Invoke() ?? true);
 
