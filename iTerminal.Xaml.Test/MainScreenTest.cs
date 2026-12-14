@@ -3950,9 +3950,11 @@ public class MainScreenTest
         var connections = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Alt+F2");
-        await _app.WaitForTextAsync("B browse  N add");
+        await _app.WaitForTextAsync("B browse files  N new");
         await _app.TypeAsync("n");
         await _app.TypeAsync("Build box");
+        // Past the Type segments to the host.
+        await _app.PressAsync("Tab");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("build.example.test");
         await _app.PressAsync("Enter");
@@ -3966,7 +3968,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Session with Build box ended");
 
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("Remove Build box? (y/n)");
+        await _app.WaitForTextAsync("Delete \"Build box\"? Press y");
         await _app.TypeAsync("y");
         await _app.WaitUntilAsync(_ => connections.GetAll().Count == 0, "removed");
     }

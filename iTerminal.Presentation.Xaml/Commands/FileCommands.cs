@@ -1766,9 +1766,7 @@ public sealed class ConnectionsCommand(MainScreen screen) : FileCommand(screen)
         var side = Screen.ActiveSide;
         var connections = Screen.Services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
         var model = new ConnectionsModel(connections, Screen.Services.GetRequiredService<iTerminal.Application.Services.Shell.IInteractiveShellService>());
-        return Screen.ShowDialogAsync(new Dialogs.ConnectionsDialog(Theme, Screen.Services, model,
-            row => new Dialogs.ConnectionFormDialog(Theme, Screen.Services, new ConnectionFormModel(connections, row?.Connection)),
-            url => Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(url))));
+        return Screen.ShowDialogAsync(new Dialogs.ConnectionsDialog(Theme, Screen.Services, model, url => Screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(url))));
     }
 }
 

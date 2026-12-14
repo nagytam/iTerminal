@@ -42,6 +42,13 @@ internal static class XamlValueText
                 }
                 error = "expected a whole number";
                 return null;
+            case SpecialType.System_Int64:
+                if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var large))
+                {
+                    return large.ToString(CultureInfo.InvariantCulture) + "L";
+                }
+                error = "expected a whole number";
+                return null;
             case SpecialType.System_Double:
                 if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var real))
                 {

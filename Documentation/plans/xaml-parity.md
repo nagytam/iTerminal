@@ -33,11 +33,11 @@ by side with the original.
 
 Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing), new folder,
 new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything), theme,
-language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about.
+language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about, remote connections.
 
 ## Open: dialogs
 
-- The remaining dialogs (about 98) have not been compared for frame, size, field order, buttons and keys.
+- The remaining dialogs (about 97) have not been compared for frame, size, field order, buttons and keys.
 - Copy and move skip an existing target; the original asks about each one, and shows a progress window.
 - Dialog labels of the other XAML dialogs are English only.
 
@@ -45,3 +45,7 @@ language, task manager, screen manager, calculator, find files, command palette 
 
 - Date pop-up (Shift+Alt+F1) is not in the XAML application.
 - The XAML command palette still lists a few commands the original's does not (tools such as Stopwatch and Timers, Permissions, Runtime dependencies).
+
+## Found in the original
+
+- Remote connections (Alt+F2): on the virtual terminal the original's edit form draws no fields, only its heading and status. The XAML form shows them. Check in a real terminal.
