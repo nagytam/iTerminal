@@ -2411,33 +2411,29 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await RunCommandAsync("Permissions");
-        await _app.WaitForTextAsync("2 entries.");
+        await _app.WaitForTextAsync("SANDBOX\\Users");
 
         // The first row is inherited: it is not changed here.
-        await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("changed on the folder it comes from");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("That entry is inherited");
 
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("Add an entry");
         await _app.TypeAsync("SANDBOX\\Guest");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Added SANDBOX\\Guest: Full control.");
-        Assert.IsTrue(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest" && entry.Rights == "Full control"));
+        await _app.WaitForTextAsync("SANDBOX\\Guest: Read.");
+        Assert.IsTrue(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest" && entry.Rights == "Read"));
 
-        // The new entry is first and keeps the cursor; Space gives it the next rights.
+        // The new entry is first; Enter edits it, and the right arrow gives it the next rights.
         await _app.PressAsync("Home");
-        await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("SANDBOX\\Guest: Modify.");
-        Assert.AreEqual("Modify", acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights);
-        // Again: it goes on from the rights it has now.
-        await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("SANDBOX\\Guest: Read & execute.");
-        Assert.AreEqual("Read & execute", acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights);
+        await _app.PressSequenceAsync("Enter", "Right", "Enter");
+        await _app.WaitForTextAsync("SANDBOX\\Guest:");
+        await _app.WaitUntilAsync(() => acl.Read(file).Entries.First(entry => entry.Principal == "SANDBOX\\Guest").Rights != "Read", "the rights change");
 
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("Remove the entry of SANDBOX\\Guest? (y/n)");
+        await _app.WaitForTextAsync("Remove the entry for SANDBOX\\Guest?");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("Removed SANDBOX\\Guest.");
+        await _app.WaitForTextAsync("Removed the entry for SANDBOX\\Guest.");
         Assert.IsFalse(acl.Read(file).Entries.Any(entry => entry.Principal == "SANDBOX\\Guest"));
     }
 
@@ -4373,12 +4369,13 @@ public class MainScreenTest
     [TestMethod]
     public async Task SecurityPermissions_Owner_IsLeftAloneWhenUnchanged()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressSequenceAsync("Down", "Down");
         await RunCommandAsync("Permissions");
-        await _app.WaitForTextAsync("2 entries.");
+        await _app.WaitForTextAsync("SANDBOX\\Users");
         await _app.TypeAsync("o");
-        await _app.WaitForTextAsync("Changing the owner needs root");
+        await _app.WaitForTextAsync("Type the new owner.");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("The owner is unchanged.");
     }

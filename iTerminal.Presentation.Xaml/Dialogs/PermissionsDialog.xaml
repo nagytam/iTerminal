@@ -1,11 +1,6 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.PermissionsDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.PermissionsModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
-  <ix:ItemsListBox x:Name="EntryList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AclRow" Size="Fill 1"
-                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.PermissionsModel.Footer}" />
+  <panels:DrawingSurface x:Name="View" Size="Fill 1" />
 </StackPanel>

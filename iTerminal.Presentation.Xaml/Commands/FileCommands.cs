@@ -1150,7 +1150,9 @@ public sealed class PermissionsCommand(MainScreen screen) : FileCommand(screen)
         }
         var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), row.Name);
         var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.AccessControl.IAccessControlService>();
-        return Screen.ShowDialogAsync(new Dialogs.PermissionsDialog(Theme, Screen.Services, new PermissionsModel(service, path)));
+        var dialog = new Dialogs.PermissionsDialog(Theme, Screen.Services, service);
+        dialog.Load(path);
+        return Screen.ShowDialogAsync(dialog);
     }
 }
 

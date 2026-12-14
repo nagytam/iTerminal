@@ -1,4 +1,4 @@
-using iConsole.Commands;
+﻿using iConsole.Commands;
 using iConsole.Drivers;
 using iConsole.Interfaces;
 using iConsole.Prompts;
@@ -1001,7 +1001,7 @@ public sealed partial class MainScreen : XamlScreen
         }
         var location = Services.GetService<iTerminal.Application.Hosting.IDatabaseLocation>();
         Func<string?>? stop = location is { IsInMemory: true } ? location.StopOtherInstance : null;
-        await ShowDialogAsync(new Dialogs.StartupWarningDialog(ThemeService, Services, new Models.StartupWarningModel([.. warnings], stop)));
+        await ShowDialogAsync(new Dialogs.StartupWarningDialog(ThemeService, Services, [.. warnings], stop));
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-using iConsole.Controls;
+﻿using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Localization;
 using iConsole.Services;
@@ -139,9 +139,13 @@ public sealed partial class PropertiesDialog : FormXamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
-    private async Task ShowPermissionsAsync() =>
-        await ShowDialogAsync(new PermissionsDialog(ThemeService, _services, new PermissionsModel(
-            _services.GetRequiredService<iTerminal.Application.Services.AccessControl.IAccessControlService>(), ViewModel.Path)));
+    private async Task ShowPermissionsAsync()
+    {
+        var dialog = new PermissionsDialog(ThemeService, _services,
+            _services.GetRequiredService<iTerminal.Application.Services.AccessControl.IAccessControlService>());
+        dialog.Load(ViewModel.Path);
+        await ShowDialogAsync(dialog);
+    }
 
     /// <summary>Windows has attributes and a creation date that can be set; elsewhere there are permission bits.</summary>
     private void KeepWhatTheSystemHas()
