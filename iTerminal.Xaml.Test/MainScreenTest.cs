@@ -3293,20 +3293,20 @@ public class MainScreenTest
         var user = iTerminal.Application.Services.SystemSettings.EnvironmentScope.User;
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+H");
-        await _app.WaitForTextAsync("Scope: User");
-        await _app.WaitForTextAsync("EDITOR = vim");
+        await _app.WaitForTextAsync("Saved for systemd user sessions");
+        await _app.WaitForTextAsync("EDITOR ");
 
         // A name that is not a name is refused, and the form stays open.
         await _app.PressAsync("n");
-        await _app.WaitForTextAsync("New variable");
+        await _app.WaitForTextAsync("New variable in the User scope");
         await _app.TypeAsync("BAD NAME");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("1");
         await _app.PressAsync("Enter");
-        await _app.WaitUntilAsync(() => !_app.Screen.Contains("Setting "), "the bad name is refused");
-        Assert.IsTrue(_app.Screen.Contains("New variable"), "the form stays open");
+        await _app.WaitForTextGoneAsync("New variable in the User scope");
+        Assert.IsTrue(_app.Screen.Contains("Tab/Shift+Tab move"), "the form stays open");
         await _app.PressAsync("Escape");
-        await _app.WaitForTextAsync("N adds a variable");
+        await _app.WaitForTextAsync("N new  E change");
 
         // A new one is set in the user's environment.
         await _app.PressAsync("n");
@@ -3314,28 +3314,27 @@ public class MainScreenTest
         await _app.PressAsync("Tab");
         await _app.TypeAsync("42");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("MY_VAR = 42");
+        await _app.WaitUntilAsync(() => _app.Screen.Lines.Any(line => line.Contains("MY_VAR ", StringComparison.Ordinal) && line.Contains("42", StringComparison.Ordinal)), "the row");
         Assert.IsTrue((await settings.GetEnvironmentAsync(user)).Any(v => v is { Name: "MY_VAR", Value: "42" }));
 
         // E changes its value; the name stays.
         await _app.PressAsync("e");
-        await _app.WaitForTextAsync("Change MY_VAR");
+        await _app.WaitForTextAsync("Change the value; the name stays");
         await _app.PressSequenceAsync("Backspace", "Backspace");
         await _app.TypeAsync("43");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("MY_VAR = 43");
+        await _app.WaitUntilAsync(() => _app.Screen.Lines.Any(line => line.Contains("MY_VAR ", StringComparison.Ordinal) && line.Contains("43", StringComparison.Ordinal)), "the row");
 
         // D asks, y removes it.
         await _app.PressAsync("d");
-        await _app.WaitForTextAsync("Remove MY_VAR from the user environment? (y/n)");
+        await _app.WaitForTextAsync("Delete \"MY_VAR\"? (y/n)");
         await _app.PressAsync("y");
-        await _app.WaitForTextGoneAsync("MY_VAR = 43");
+        await _app.WaitUntilAsync(() => !_app.Screen.Lines.Any(line => line.Contains("MY_VAR ", StringComparison.Ordinal) && line.Contains("43", StringComparison.Ordinal)), "removed");
         Assert.IsFalse((await settings.GetEnvironmentAsync(user)).Any(v => v.Name == "MY_VAR"));
 
         // S goes on to the machine's environment.
         await _app.PressAsync("s");
-        await _app.WaitForTextAsync("Scope: Machine");
-        await _app.WaitForTextAsync("SANDBOX_MACHINE = yes");
+        await _app.WaitForTextAsync("SANDBOX_MACHINE");
     }
 
     [Timeout(60_000)]

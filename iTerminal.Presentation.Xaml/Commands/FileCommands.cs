@@ -1,4 +1,4 @@
-using iConsole.Commands;
+﻿using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Prompts;
 using iConsole.Services;
@@ -1394,9 +1394,9 @@ public sealed class EnvironmentCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.H, true, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.EnvironmentDialog(Theme, Screen.Services, new EnvironmentModel(
+        Screen.ShowDialogAsync(new Dialogs.EnvironmentDialog(Theme, Screen.Services,
             Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISystemSettingsService>(),
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISessionEnvironment>())));
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.SystemSettings.ISessionEnvironment>()));
 }
 
 /// <summary>Ctrl+Shift+K: the contacts.</summary>
