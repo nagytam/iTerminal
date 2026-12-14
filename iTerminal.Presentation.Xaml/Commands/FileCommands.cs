@@ -1007,7 +1007,8 @@ public sealed class ProcessesCommand(MainScreen screen) : FileCommand(screen)
     protected override Task OpenAsync()
     {
         var service = Screen.Services.GetRequiredService<ProcessService>();
-        return Screen.ShowDialogAsync(new Dialogs.ProcessesDialog(Theme, Screen.Services, new ProcessesModel(service.Sample, ProcessService.Kill)));
+        return Screen.ShowDialogAsync(new Dialogs.ProcessesDialog(Theme, Screen.Services, service,
+            Screen.Services.GetRequiredService<iConsole.Services.ITimeProvider>()));
     }
 }
 

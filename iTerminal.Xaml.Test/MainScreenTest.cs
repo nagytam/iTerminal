@@ -2198,22 +2198,22 @@ public class MainScreenTest
         {
             var id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
             await _app.WaitForTextAsync("notes.txt");
+            await _app.ResizeAsync(120, 30);
             await _app.PressAsync("Alt+F12");
-            await _app.WaitForTextAsync("processes,");
+            await _app.WaitForTextAsync("processes ·");
             await _app.TypeAsync(id);
-            await _app.WaitForTextAsync("1 processes,");
+            await _app.WaitForTextAsync("1 of ");
             await _app.PressAsync("Tab");
             await _app.PressAsync("Delete");
-            await _app.WaitForTextAsync($"({id})? (y/n)");
+            await _app.WaitForTextAsync($"(PID {id})?  y:yes");
             await _app.PressAsync("n");
-            await _app.WaitForTextAsync("1 processes,");
+            await _app.WaitForTextAsync("1 of ");
             Assert.IsFalse(child.HasExited, "n leaves it running.");
 
             await _app.PressAsync("Delete");
             await _app.PressAsync("y");
-            await _app.WaitForTextAsync($"Ended");
             Assert.IsTrue(child.WaitForExit(10_000), "y ends it.");
-            await _app.WaitForTextAsync("0 processes,");
+            await _app.WaitForTextAsync("0 of ");
         }
         finally
         {
