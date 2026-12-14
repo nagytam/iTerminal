@@ -325,18 +325,31 @@ public sealed partial class MultiRenameDialog : FormXamlDialog
     private readonly Action<IReadOnlyList<iTerminal.Application.Rename.RenameRow>> _accept;
 
     public MultiRenameDialog(IThemeService themeService, IServiceProvider services, MultiRenameModel model, Action<IReadOnlyList<iTerminal.Application.Rename.RenameRow>> accept)
-        : base("Multi-rename", themeService)
+        : base(iConsole.Localization.UiText.Get("Dialog.MultiRename", "Multi-rename"), themeService)
     {
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        // A preview is read, not chosen: a focusable list would take Enter ahead of the Rename button.
+        PreviewList.CanFocus = false;
     }
 
     public MultiRenameModel ViewModel { get; }
 
+    protected override bool IsForm => true;
+
+    protected override int FormTop => 1;
+
     protected override iConsole.Controls.IControl? InitialFocus => PatternBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null
+        : new Size(Math.Clamp((int)Parent.ViewSize.Width - 8, 60, 110), Math.Clamp((int)Parent.ViewSize.Height - 4, 18, 34));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", iConsole.Localization.UiText.Get("DialogHint.MultiRename", "Rename the files shown in the preview"));
+        yield return ("Esc", iConsole.Localization.UiText.Get("DialogHint.CloseWithoutChanging", "Close without changing anything"));
+    }
 
     public override bool Accept()
     {

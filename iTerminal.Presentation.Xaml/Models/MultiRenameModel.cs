@@ -1,3 +1,4 @@
+using iConsole.Localization;
 using iConsole.Data;
 using iTerminal.Application.Rename;
 
@@ -51,19 +52,23 @@ public sealed class MultiRenameModel : ObservableModel
     public int OkCount { get; private set; }
 
     /// <summary>"old -> new", and why a row is not renamed.</summary>
-    public string Preview { get; private set; } = string.Empty;
+    public IReadOnlyList<string> Preview { get; private set; } = [];
 
-    public string CountLine => $"{OkCount} to rename, {Plan.Count - OkCount} not renamed";
+    public string PatternLabel => UiText.Get("Label.Pattern", "Pattern");
+
+    public string FindLabel => UiText.Get("Label.Find", "Find");
+
+    public string ReplaceLabel => UiText.Get("Label.Replace", "Replace");
+
+    public string ActionText => UiText.Get("Menu.Rename", "Rename");
+
+    public string CountLine => string.Format(UiText.Get("Multi.Count", "{0} to rename, {1} not renamed"), OkCount, Plan.Count - OkCount);
 
     public string Error
     {
         get => _error;
         private set => Set(ref _error, value);
     }
-
-    public static string Hint => "[C] name  [E] extension  [N] counter  [N:3] counter of 3 digits";
-
-    public static string Footer => "Enter rename  Tab next  Esc cancel";
 
     /// <summary>The renames to run, the rows that are Ok; null, with the reason in <see cref="Error"/>, when there is none.</summary>
     public IReadOnlyList<RenameRow>? Accept()
@@ -90,7 +95,7 @@ public sealed class MultiRenameModel : ObservableModel
         var entries = _rows.Select((row, index) => (row.Name, MultiRenamePattern.Expand(_pattern, row.Name, row.IsFolder, index + 1, _find, _replace))).ToList();
         Plan = MultiRenamePlanner.Plan(entries, _folderNames, OperatingSystem.IsWindows());
         OkCount = Plan.Count(row => row.Status == RenameStatus.Ok);
-        Preview = string.Join('\n', Plan.Take(PreviewLimit).Select(Format));
+        Preview = [.. Plan.Take(PreviewLimit).Select(Format)];
         OnPropertyChanged(nameof(Plan));
         OnPropertyChanged(nameof(Preview));
         OnPropertyChanged(nameof(CountLine));
@@ -100,16 +105,16 @@ public sealed class MultiRenameModel : ObservableModel
     {
         var status = row.Status switch
         {
-            RenameStatus.Unchanged => "unchanged",
-            RenameStatus.CaseOnly => "change of case only, not renamed",
-            RenameStatus.Empty => "empty",
-            RenameStatus.InvalidName => "invalid name",
-            RenameStatus.Blocked => "blocked by another entry",
-            RenameStatus.Duplicate => "duplicate",
-            RenameStatus.Exists => "already exists",
+            RenameStatus.Unchanged => UiText.Get("Multi.Status.Unchanged", "unchanged"),
+            RenameStatus.CaseOnly => UiText.Get("Multi.Status.CaseOnly", "change of case only, not renamed"),
+            RenameStatus.Empty => UiText.Get("Multi.Status.Empty", "empty"),
+            RenameStatus.InvalidName => UiText.Get("Multi.Status.InvalidName", "invalid name"),
+            RenameStatus.Blocked => UiText.Get("Multi.Status.Blocked", "blocked by another entry"),
+            RenameStatus.Duplicate => UiText.Get("Multi.Status.Duplicate", "duplicate"),
+            RenameStatus.Exists => UiText.Get("Multi.Status.Exists", "already exists"),
             _ => string.Empty,
         };
-        var line = $"{row.OldName} -> {row.NewName}";
+        var line = string.Format(UiText.Get("Multi.Row", "{0} -> {1}"), row.OldName, row.NewName);
         return status.Length == 0 ? line : line + "  " + status;
     }
 }
