@@ -4,86 +4,142 @@
             DataType="iTerminal.Presentation.Xaml.Models.SettingsModel"
             Orientation="Vertical" Gap="0">
   <ix:TabView x:Name="Pages" Size="Fill 1" Orientation="Vertical">
-    <ix:TabItem x:Name="GeneralPage" Header="1-General">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <CheckBox x:Name="SixelBox" Size="Fixed 1" Label="Draw pictures as Sixel bitmaps" IsChecked="{Binding Sixel}" />
-        <TextBlock Size="Fill 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Pointers}" />
+    <ix:TabItem x:Name="GeneralPage" Header="General">
+      <StackPanel x:Name="GeneralStack" Orientation="Vertical" Gap="0">
+        <TextBlock x:Name="GeneralText" Size="Fixed 3" Text="" />
+        <Label Size="Fixed 1" Text="" />
+        <CheckBox x:Name="SixelBox" Size="Fixed 1" Label="{Binding SixelLabel, Mode=OneTime}" IsChecked="{Binding Sixel}" />
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="PanelsPage" Header="2-Panels">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <CheckBox x:Name="HiddenBox" Size="Fixed 1" Label="Show hidden files and folders" IsChecked="{Binding ShowHidden}" />
-        <CheckBox x:Name="FoldersFirstBox" Size="Fixed 1" Label="Keep folders ahead of files" IsChecked="{Binding FoldersFirst}" />
-        <CheckBox x:Name="NaturalBox" Size="Fixed 1" Label="Sort numbers in names by value (file2 before file10)" IsChecked="{Binding NaturalOrder}" />
-        <ix:ItemsComboBox x:Name="LeftOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fixed 1" Label="Left order"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding LeftOrder}" />
-        <CheckBox x:Name="LeftReversedBox" Size="Fixed 1" Label="Left reversed" IsChecked="{Binding LeftReversed}" />
-        <ix:ItemsComboBox x:Name="RightOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fixed 1" Label="Right order"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding RightOrder}" />
-        <CheckBox x:Name="RightReversedBox" Size="Fixed 1" Label="Right reversed" IsChecked="{Binding RightReversed}" />
+    <ix:TabItem x:Name="NetworkPage" Header="Network">
+      <StackPanel x:Name="NetworkStack" Orientation="Vertical" Gap="0">
+        <Label Size="Fixed 1" Text="{Binding HostsLine, Mode=OneTime}" />
+        <Label Size="Fixed 1" Text="{Binding InterfacesLine, Mode=OneTime}" />
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="IndicatorsPage" Header="3-Indicators">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <CheckBox Size="Fixed 1" Label="Date" IsChecked="{Binding DateIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Time" IsChecked="{Binding TimeIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Online status" IsChecked="{Binding OnlineIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Audio selector" IsChecked="{Binding AudioIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Battery" IsChecked="{Binding BatteryIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Task status" IsChecked="{Binding TaskIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Ethereum quote" IsChecked="{Binding EthereumIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Bitcoin quote" IsChecked="{Binding BitcoinIndicator}" />
-        <CheckBox Size="Fixed 1" Label="Weather" IsChecked="{Binding WeatherIndicator}" />
+    <ix:TabItem x:Name="IndicatorsPage" Header="Indicators">
+      <StackPanel x:Name="IndicatorsStack" Orientation="Vertical" Gap="0">
+        <StackPanel x:Name="IndicatorColumns" Size="Fill 1" Orientation="Horizontal" Gap="0">
+          <StackPanel x:Name="IndicatorLeft" Size="Fill 1" Orientation="Vertical" Gap="0">
+            <CheckBox x:Name="DateBox" Size="Fixed 1" Label="{Binding DateLabel, Mode=OneTime}" IsChecked="{Binding DateIndicator}" />
+            <CheckBox x:Name="TimeBox" Size="Fixed 1" Label="{Binding TimeLabel, Mode=OneTime}" IsChecked="{Binding TimeIndicator}" />
+            <CheckBox x:Name="OnlineBox" Size="Fixed 1" Label="{Binding OnlineLabel, Mode=OneTime}" IsChecked="{Binding OnlineIndicator}" />
+            <CheckBox x:Name="AudioBox" Size="Fixed 1" Label="{Binding AudioLabel, Mode=OneTime}" IsChecked="{Binding AudioIndicator}" />
+            <CheckBox x:Name="BatteryBox" Size="Fixed 1" Label="{Binding BatteryLabel, Mode=OneTime}" IsChecked="{Binding BatteryIndicator}" />
+          </StackPanel>
+          <StackPanel x:Name="IndicatorRight" Size="Fill 1" Orientation="Vertical" Gap="0">
+            <CheckBox x:Name="TaskBox" Size="Fixed 1" Label="{Binding TaskLabel, Mode=OneTime}" IsChecked="{Binding TaskIndicator}" />
+            <CheckBox x:Name="EthereumBox" Size="Fixed 1" Label="{Binding EthereumLabel, Mode=OneTime}" IsChecked="{Binding EthereumIndicator}" />
+            <CheckBox x:Name="BitcoinBox" Size="Fixed 1" Label="{Binding BitcoinLabel, Mode=OneTime}" IsChecked="{Binding BitcoinIndicator}" />
+            <CheckBox x:Name="WeatherBox" Size="Fixed 1" Label="{Binding WeatherLabel, Mode=OneTime}" IsChecked="{Binding WeatherIndicator}" />
+          </StackPanel>
+        </StackPanel>
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="ScreenSaverPage" Header="4-Screen saver">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.ScreenSaverChoice" Size="Fixed 1" Label="Effect"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.ScreenSavers}" SelectedItem="{Binding ScreenSaver}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.IdleChoice" Size="Fixed 1" Label="Start after"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.IdleTimes}" SelectedItem="{Binding IdleTime}" />
-      </StackPanel>
-    </ix:TabItem>
-    <ix:TabItem x:Name="MusicPage" Header="5-Music">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <TextBox x:Name="MusicFolderBox" Size="Fixed 1" Label="Music folder" Text="{Binding MusicFolder, Mode=TwoWay}" />
+    <ix:TabItem x:Name="MusicPage" Header="Music">
+      <StackPanel x:Name="MusicStack" Orientation="Vertical" Gap="0">
+        <Label Size="Fixed 1" Text="{Binding MusicFolderLabel, Mode=OneTime}" />
+        <TextBox x:Name="MusicFolderBox" Size="Fixed 1" Text="{Binding MusicFolder, Mode=TwoWay}" />
+        <Label Size="Fixed 1" Text="" />
         <Label x:Name="MusicHintLine" Size="Fixed 1" Text="{Binding MusicHint}" />
-        <ix:ItemsComboBox x:Name="VolumeBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeChoice" Size="Fixed 1" Label="Volume"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Volumes}" SelectedItem="{Binding Volume}" />
+        <Label Size="Fixed 1" Text="" />
+        <StackPanel x:Name="VolumeRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label x:Name="VolumeLine" Size="Fixed 8" Text="{Binding VolumeLabel, Mode=OneTime}" />
+          <Slider x:Name="VolumeSlider" Size="Fixed 40" ShowValue="True" />
+        </StackPanel>
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="DocumentsPage" Header="6-Documents">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <TextBox x:Name="DocumentsFolderBox" Size="Fixed 1" Label="Documents folder" Text="{Binding DocumentsFolder, Mode=TwoWay}" />
+    <ix:TabItem x:Name="DocumentsPage" Header="Documents">
+      <StackPanel x:Name="DocumentsStack" Orientation="Vertical" Gap="0">
+        <Label Size="Fixed 1" Text="{Binding DocumentsFolderLabel, Mode=OneTime}" />
+        <TextBox x:Name="DocumentsFolderBox" Size="Fixed 1" Text="{Binding DocumentsFolder, Mode=TwoWay}" />
+        <Label Size="Fixed 1" Text="" />
         <Label x:Name="DocumentsHintLine" Size="Fixed 1" Text="{Binding DocumentsHint}" />
-        <CheckBox x:Name="OcrBox" Size="Fixed 1" Label="Read text from images (OCR, needs Tesseract)" IsChecked="{Binding Ocr}" />
+        <Label Size="Fixed 1" Text="" />
+        <CheckBox x:Name="OcrBox" Size="Fixed 1" Label="{Binding OcrLabel, Mode=OneTime}" IsChecked="{Binding Ocr}" />
+        <Label x:Name="OcrHintLine" Size="Fixed 1" Text="{Binding OcrHint}" />
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="AudioPage" Header="7-Audio">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <ix:ItemsComboBox x:Name="OutputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" Label="Output (music)"
-                          ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding OutputDevice}" />
-        <ix:ItemsComboBox x:Name="InputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" Label="Input (microphone)"
-                          ItemsSource="{Binding InputDevices}" SelectedItem="{Binding InputDevice}" />
+    <ix:TabItem x:Name="PanelsPage" Header="Panels">
+      <StackPanel x:Name="PanelsStack" Orientation="Vertical" Gap="0">
+        <Separator x:Name="OrderRule" Size="Fixed 1" />
+        <StackPanel x:Name="LeftRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <ix:ItemsComboBox x:Name="LeftOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fill 1" Label="{Binding LeftOrderLabel, Mode=OneTime}" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding LeftOrder}" />
+          <Label Size="Fixed 2" Text="" />
+          <CheckBox x:Name="LeftReversedBox" Size="Fixed 14" Label="{Binding ReversedLabel, Mode=OneTime}" IsChecked="{Binding LeftReversed}" />
+        </StackPanel>
+        <Label x:Name="OrderGap" Size="Fixed 1" Text="" />
+        <StackPanel x:Name="RightRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <ix:ItemsComboBox x:Name="RightOrderBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OrderChoice" Size="Fill 1" Label="{Binding RightOrderLabel, Mode=OneTime}" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.Orders}" SelectedItem="{Binding RightOrder}" />
+          <Label Size="Fixed 2" Text="" />
+          <CheckBox x:Name="RightReversedBox" Size="Fixed 14" Label="{Binding ReversedLabel, Mode=OneTime}" IsChecked="{Binding RightReversed}" />
+        </StackPanel>
+        <Label x:Name="ListingGap" Size="Fixed 1" Text="" />
+        <Separator x:Name="ListingRule" Size="Fixed 1" />
+        <CheckBox x:Name="HiddenBox" Size="Fixed 1" Label="{Binding HiddenLabel, Mode=OneTime}" IsChecked="{Binding ShowHidden}" />
+        <CheckBox x:Name="FoldersFirstBox" Size="Fixed 1" Label="{Binding FoldersFirstLabel, Mode=OneTime}" IsChecked="{Binding FoldersFirst}" />
+        <CheckBox x:Name="NaturalBox" Size="Fixed 1" Label="{Binding NaturalLabel, Mode=OneTime}" IsChecked="{Binding NaturalOrder}" />
+        <Label x:Name="HintGap" Size="Fixed 1" Text="" />
+        <Label Size="Fixed 1" Text="{Binding OrderHint, Mode=OneTime}" />
       </StackPanel>
     </ix:TabItem>
-    <ix:TabItem x:Name="BackgroundPage" Header="8-Background">
-      <StackPanel Orientation="Vertical" Gap="0">
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Folder index"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding FolderIndexStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Document library"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DocumentLibraryStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Music library"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding MusicLibraryStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Local AI server"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding OllamaStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Update check"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding UpdateCheckStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Dependency check"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DependencyCheckStart}" />
-        <ix:ItemsComboBox x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fixed 1" Label="Network interfaces"
-                          ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding NetworkStart}" />
-        <Label Size="Fixed 1" Text="Applies the next time iTerminal starts." />
+    <ix:TabItem x:Name="BackgroundPage" Header="Background">
+      <StackPanel x:Name="BackgroundStack" Orientation="Vertical" Gap="0">
+        <StackPanel x:Name="BgRow0" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding FolderIndexLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="FolderIndexBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding FolderIndexStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow1" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding DocumentLibraryLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="DocumentLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DocumentLibraryStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow2" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding MusicLibraryLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="MusicLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding MusicLibraryStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow3" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding OllamaServerLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="OllamaServerBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding OllamaStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow4" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding UpdateCheckLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="UpdateCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding UpdateCheckStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow5" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding RuntimeDependencyCheckLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="RuntimeDependencyCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DependencyCheckStart}" />
+        </StackPanel>
+        <StackPanel x:Name="BgRow6" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 46" Text="{Binding NetworkInfoLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="NetworkInfoBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding NetworkStart}" />
+        </StackPanel>
+        <Label Size="Fixed 1" Text="" />
+        <TextBlock Size="Fixed 2" Text="{Binding BackgroundHint, Mode=OneTime}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="ScreenSaverPage" Header="ScreenSaver">
+      <StackPanel x:Name="ScreenSaverStack" Orientation="Vertical" Gap="0">
+        <StackPanel x:Name="EffectRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 30" Text="{Binding EffectLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="EffectBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ScreenSaverChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.ScreenSavers}" SelectedItem="{Binding ScreenSaver}" />
+        </StackPanel>
+        <StackPanel x:Name="DelayRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+          <Label Size="Fixed 30" Text="{Binding DelayLabel, Mode=OneTime}" />
+          <NumericUpDown x:Name="IdleBox" Size="Fill 1" />
+        </StackPanel>
+        <Label Size="Fixed 1" Text="" />
+        <TextBlock Size="Fixed 2" Text="{Binding ScreenSaverHint, Mode=OneTime}" />
+      </StackPanel>
+    </ix:TabItem>
+    <ix:TabItem x:Name="AudioPage" Header="Audio">
+      <StackPanel x:Name="AudioStack" Orientation="Vertical" Gap="0">
+        <Label Size="Fixed 1" Text="{Binding OutputLabel, Mode=OneTime}" />
+        <ix:ItemsComboBox x:Name="OutputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding OutputDevice}" />
+        <Label Size="Fixed 1" Text="" />
+        <Label Size="Fixed 1" Text="{Binding InputLabel, Mode=OneTime}" />
+        <ix:ItemsComboBox x:Name="InputBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DeviceChoice" Size="Fixed 1" ItemsSource="{Binding InputDevices}" SelectedItem="{Binding InputDevice}" />
+        <Label Size="Fixed 1" Text="" />
+        <Label Size="Fixed 1" Text="{Binding AudioHint, Mode=OneTime}" />
       </StackPanel>
     </ix:TabItem>
   </ix:TabView>

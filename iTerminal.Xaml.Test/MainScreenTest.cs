@@ -2237,9 +2237,17 @@ public class MainScreenTest
         await _app.PressAsync("Spacebar");
         await _app.WaitUntilAsync(() => settings.GetAsBool(iTerminal.Domain.Data.Settings.SixelEnabled, true) == false, "the Sixel switch is saved at once");
 
-        // The next page: the panels' options.
-        await _app.PressAsync("Ctrl+Down");
-        await _app.WaitForTextAsync("Show hidden files and folders");
+        // The sixth page: the panels' options.
+        foreach (var page in new[] { "Saved hosts", "Enable date", "Music folder:", "Documents folder:", "Left panel order" })
+        {
+            await _app.PressAsync("Ctrl+Down");
+            await _app.WaitForTextAsync(page);
+        }
+        // Past the two orders and their Reversed boxes to the first listing switch.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
         await _app.PressAsync("Spacebar");
         await _app.WaitUntilAsync(() => settings.GetAsBool(iTerminal.Application.Panels.PanelViewOptionsSettings.ShowHiddenKey, true) == false, "saved");
         await _app.PressAsync("Escape");
@@ -5043,6 +5051,7 @@ public class MainScreenTest
 
         model.MusicFolder = Path.Combine(_root, "docs");
         StringAssert.StartsWith(model.MusicHint, "Folder found");
+        Assert.IsFalse(model.HasPlayer);
         model.DocumentsFolder = Path.Combine(_root, "nowhere");
         Assert.AreEqual("Folder does not exist yet.", model.DocumentsHint);
         model.LeftReversed = true;
@@ -5063,8 +5072,8 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "Settings");
-        await _app.WaitForTextAsync("1-General");
-        foreach (var shown in new[] { "Left order", "Date", "Effect", "Music folder", "Documents folder", "Input (microphone)", "Network interfaces" })
+        await _app.WaitForTextAsync("1-Global");
+        foreach (var shown in new[] { "Saved hosts", "Enable date", "Music folder:", "Documents folder:", "Left panel order", "Folder index", "Effect", "Input device" })
         {
             await _app.PressAsync("Ctrl+Down");
             await _app.WaitForTextAsync(shown);

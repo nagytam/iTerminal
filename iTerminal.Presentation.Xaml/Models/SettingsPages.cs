@@ -1,4 +1,5 @@
 using System.Globalization;
+using iConsole.Localization;
 using iTerminal.Application.Media.Audio;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.BackgroundStart;
@@ -15,20 +16,14 @@ public sealed record DeviceChoice(string Id, string Name)
     public override string ToString() => Name;
 }
 
-/// <summary>A choice of the volume box.</summary>
-public sealed record VolumeChoice(int Percent)
-{
-    public override string ToString() => $"{Percent}%";
-}
-
 /// <summary>A choice of a background service's start box.</summary>
 public sealed record StartChoice(BackgroundStartMode Mode)
 {
     public override string ToString() => Mode switch
     {
         BackgroundStartMode.Immediately => "Immediately",
-        BackgroundStartMode.Delayed => $"Delayed ({BackgroundStartService.DelayedStart.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)} s)",
-        _ => "On demand",
+        BackgroundStartMode.Delayed => string.Format(UiText.Get("SettingsPage.Delayed", "Delayed ({0:0} s)"), BackgroundStartService.DelayedStart.TotalSeconds),
+        _ => UiText.Get("SettingsPage.OnDemand", "On demand"),
     };
 }
 
@@ -100,16 +95,18 @@ public sealed partial class SettingsModel
 
     // ------------------------------------------------------------ Music and documents
 
-    public static IReadOnlyList<VolumeChoice> Volumes { get; } = [.. Enumerable.Range(0, 21).Select(step => new VolumeChoice(step * 5))];
+    /// <summary>Without a player there is no volume to set.</summary>
+    public bool HasPlayer => _player is not null;
 
-    public VolumeChoice Volume
+    /// <summary>The playback volume, 0 to 100; the player keeps it.</summary>
+    public int VolumeLevel
     {
-        get => new((int)Math.Round((_player?.Volume ?? 100) / 5.0) * 5);
+        get => _player?.Volume ?? 0;
         set
         {
-            if (value is not null && _player is not null && _player.Volume != value.Percent)
+            if (_player is not null && _player.Volume != value)
             {
-                _player.Volume = value.Percent;
+                _player.Volume = value;
             }
         }
     }
@@ -125,7 +122,7 @@ public sealed partial class SettingsModel
         }
     }
 
-    public string MusicHint => FolderHint(MusicFolder, MusicLibraryPaths.ResolveMusicFolder(_settings), "the system Music folder");
+    public string MusicHint => FolderHint(MusicFolder, MusicLibraryPaths.ResolveMusicFolder(_settings), "SettingsPage.MusicDefault", "Empty uses the system Music folder: {0}");
 
     public string DocumentsFolder
     {
@@ -138,13 +135,21 @@ public sealed partial class SettingsModel
         }
     }
 
-    public string DocumentsHint => FolderHint(DocumentsFolder, DocumentLibraryPaths.ResolveDocumentsFolder(_settings), "the default folder");
+    public string DocumentsHint => FolderHint(DocumentsFolder, DocumentLibraryPaths.ResolveDocumentsFolder(_settings), "SettingsPage.DocumentsDefault", "Empty uses the default folder: {0}");
 
     public bool Ocr
     {
         get => _settings.GetAsBool(AppSettings.DocumentsOcrEnabled) ?? false;
-        set => SetBool(AppSettings.DocumentsOcrEnabled, value);
+        set
+        {
+            SetBool(AppSettings.DocumentsOcrEnabled, value);
+            OnPropertyChanged(nameof(OcrHint));
+        }
     }
+
+    public string OcrHint => Ocr
+        ? UiText.Get("SettingsPage.Ocr", "Needs Tesseract on PATH. Applies to images indexed from now on.")
+        : UiText.Get("SettingsPage.OcrOff", "Images are indexed by their embedded captions only.");
 
     // ------------------------------------------------------------ Audio
 
@@ -199,6 +204,18 @@ public sealed partial class SettingsModel
 
     public StartChoice NetworkStart { get => Start(BackgroundServices.NetworkInfo); set => SetStart(BackgroundServices.NetworkInfo, value); }
 
+    public string FolderIndexLabel => BackgroundLabel(BackgroundServices.FolderIndex);
+    public string DocumentLibraryLabel => BackgroundLabel(BackgroundServices.DocumentLibrary);
+    public string MusicLibraryLabel => BackgroundLabel(BackgroundServices.MusicLibrary);
+    public string OllamaServerLabel => BackgroundLabel(BackgroundServices.OllamaServer);
+    public string UpdateCheckLabel => BackgroundLabel(BackgroundServices.UpdateCheck);
+    public string RuntimeDependencyCheckLabel => BackgroundLabel(BackgroundServices.RuntimeDependencyCheck);
+    public string NetworkInfoLabel => BackgroundLabel(BackgroundServices.NetworkInfo);
+
+    public string BackgroundHint => string.Format(UiText.Get("Settings.BgHint", "Applies the next time iTerminal starts. Delayed starts after {0} s, or sooner when the feature is opened."), BackgroundStartService.DelayedStart.TotalSeconds.ToString("0", CultureInfo.InvariantCulture));
+
+    private static string BackgroundLabel(string id) => BackgroundServices.All.First(service => service.Id == id).Label;
+
     private StartChoice Start(string id) => new(BackgroundStartService.ParseMode(_settings.Get(BackgroundStartService.SettingKey(id)), id));
 
     private void SetStart(string id, StartChoice? choice)
@@ -220,10 +237,10 @@ public sealed partial class SettingsModel
         }
     }
 
-    private static string FolderHint(string typed, string effective, string fallback) =>
-        typed.Length == 0 ? $"Empty uses {fallback}: {effective}"
-        : Directory.Exists(effective) ? "Folder found; it is indexed in the background."
-        : "Folder does not exist yet.";
+    private static string FolderHint(string typed, string effective, string key, string english) =>
+        typed.Length == 0 ? string.Format(UiText.Get(key, english), effective)
+        : Directory.Exists(effective) ? UiText.Get("SettingsPage.FolderFound", "Folder found — it is indexed in the background.")
+        : UiText.Get("SettingsPage.FolderMissing", "Folder does not exist yet.");
 
     private static IReadOnlyList<DeviceChoice> Choices(IReadOnlyList<AudioDevice>? devices) =>
         [.. (devices ?? []).Select(device => new DeviceChoice(device.Id, device.Name))];
