@@ -21,6 +21,8 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     private bool _isRegex;
     private string _folder = folder;
     private bool _subfolders = true;
+    private string _larger = string.Empty;
+    private string _older = string.Empty;
     private IReadOnlyList<HitRow> _hits = [];
     private HitRow? _current;
     private string _status = "Enter searches.";
@@ -55,6 +57,20 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     {
         get => _subfolders;
         set => Set(ref _subfolders, value);
+    }
+
+    /// <summary>Only files at least this many megabytes long; empty for any size.</summary>
+    public string LargerMegabytes
+    {
+        get => _larger;
+        set => Set(ref _larger, value ?? string.Empty);
+    }
+
+    /// <summary>Only files not changed for this many days; empty for any age.</summary>
+    public string OlderDays
+    {
+        get => _older;
+        set => Set(ref _older, value ?? string.Empty);
     }
 
     public IReadOnlyList<HitRow> Hits
@@ -98,12 +114,36 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
                 return false;
             }
         }
+        if (!TryParseOptional(_larger, out var megabytes) || !TryParseOptional(_older, out var days))
+        {
+            Status = "Larger MB and Older days are numbers, or blank.";
+            return false;
+        }
         var patterns = string.IsNullOrWhiteSpace(_patterns) ? "*" : _patterns.Trim();
-        _ = search.StartAsync(new FileSearchQuery(Path.GetFullPath(start), patterns, _containing, _subfolders, ContainingIsRegex: _isRegex));
+        _ = search.StartAsync(new FileSearchQuery(Path.GetFullPath(start), patterns, _containing, _subfolders,
+            megabytes is { } size ? (long)(size * 1024 * 1024) : null,
+            days is { } age ? DateTime.Now.AddDays(-age) : null,
+            _isRegex));
         _started = true;
         _version = -1;
         Hits = [];
         Status = "Searching…";
+        return true;
+    }
+
+    /// <summary>A blank is no limit; anything else must be a number that is not negative.</summary>
+    private static bool TryParseOptional(string text, out double? value)
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return true;
+        }
+        if (!double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || number is not (>= 0 and <= 1_000_000_000))
+        {
+            return false;
+        }
+        value = number;
         return true;
     }
 

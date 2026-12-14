@@ -7,147 +7,172 @@
             DataType="iTerminal.Presentation.Xaml.Models.ShellViewModel"
             Orientation="Vertical" Gap="0">
   <p:MenuBar x:Name="Menu" Size="Fixed 1">
-    <p:MenuItem Title="File">
-      <p:MenuItem Title="New folder" Command="{Command NewFolder}" />
-      <p:MenuItem Title="New file" Command="{Command NewFile}" />
-      <p:MenuItem Title="View" Command="{Command ViewFile}" />
-      <p:MenuItem Title="Open with" Command="{Command OpenWith}" />
-      <p:MenuItem Title="Edit" Command="{Command Edit}" />
-      <p:MenuItem Title="Copy" Command="{Command Copy}" />
-      <p:MenuItem Title="Move" Command="{Command Move}" />
-      <p:MenuItem Title="Delete" Command="{Command Delete}" />
-      <p:MenuItem Title="Create link" Command="{Command CreateLink}" />
-      <p:MenuItem Title="Edit link" Command="{Command EditLink}" />
-      <p:MenuItem Title="Properties" Command="{Command Properties}" />
-      <p:MenuItem Title="Quit" Command="{Command Quit}" />
+    <p:MenuItem Title="File" HotKeyChar="F">
+      <p:MenuItem Title="View&#9;F3" Command="{Command ViewFile}" />
+      <p:MenuItem Title="Quick View&#9;Ctrl+F3" Command="{Command QuickView}" />
+      <p:MenuItem Title="Edit&#9;F4" Command="{Command Edit}" />
+      <p:MenuItem Title="Open With…&#9;Shift+F3" Command="{Command OpenWith}" />
+      <p:MenuItem Title="Edit With…&#9;Ctrl+F4" Command="{Command EditWith}" />
+      <p:MenuItem Title="Find Files&#9;F7" Command="{Command FindFiles}" />
+      <p:MenuItem Title="Find Large Files" Command="{Command FindLarge}" />
+      <p:MenuItem Title="Find Old Files" Command="{Command FindOld}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Create Folder&#9;Shift+F7" Command="{Command NewFolder}" />
+      <p:MenuItem Title="Create File&#9;Shift+F4" Command="{Command NewFile}" />
+      <p:MenuItem Title="Rename&#9;F6" Command="{Command Rename}" />
+      <p:MenuItem Title="Create Link&#9;Ctrl+L" Command="{Command CreateLink}" />
+      <p:MenuItem Title="Edit Link&#9;Ctrl+Shift+L" Command="{Command EditLink}" />
+      <p:MenuItem Title="Compress&#9;Alt+F5" Command="{Command Compress}" />
+      <p:MenuItem Title="Extract&#9;Shift+F5" Command="{Command Extract}" />
+      <p:MenuItem Title="Checksums&#9;Shift+F12" Command="{Command Checksum}" />
+      <p:MenuItem Title="Hash Manifest…&#9;Shift+Alt+F3" Command="{Command Manifest}" />
+      <p:MenuItem Title="Signatures&#9;Ctrl+Shift+F7" Command="{Command Signatures}" />
+      <p:MenuItem Title="Print&#9;Ctrl+P" Command="{Command Print}" />
+      <p:MenuItem Title="Secure Wipe&#9;Ctrl+Shift+F8" Command="{Command Wipe}" />
+      <p:MenuItem Title="Encrypt / Decrypt…&#9;Ctrl+Shift+E" Command="{Command Encrypt}" />
+      <p:MenuItem Title="Scan with Microsoft Defender" Command="{Command MalwareScan}" />
+      <p:MenuItem Title="Streams and Attributes…" Command="{Command Streams}" />
+      <p:MenuItem Title="Properties&#9;Ctrl+F12" Command="{Command Properties}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Quit&#9;F10" Command="{Command Quit}" />
     </p:MenuItem>
-    <p:MenuItem Title="Command">
-      <p:MenuItem Title="Find files" Command="{Command FindFiles}" />
-      <p:MenuItem Title="Sort by" Command="{Command Sort}" />
+    <p:MenuItem Title="Edit" HotKeyChar="E">
+      <p:MenuItem Title="Copy to Clipboard&#9;Ctrl+C" Command="{Command ClipboardCopy}" />
+      <p:MenuItem Title="Cut to Clipboard&#9;Ctrl+X" Command="{Command ClipboardCut}" />
+      <p:MenuItem Title="Paste from Clipboard&#9;Ctrl+V" Command="{Command ClipboardPaste}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Copy Path&#9;Ctrl+Shift+Insert" Command="{Command CopyPath}" />
+      <p:MenuItem Title="Copy Name&#9;Ctrl+Shift+N" Command="{Command CopyName}" />
+      <p:MenuItem Title="Copy Files&#9;F5" Command="{Command Copy}" />
+      <p:MenuItem Title="Move&#9;Shift+F6" Command="{Command Move}" />
+      <p:MenuItem Title="Rename&#9;F6" Command="{Command Rename}" />
       <p:MenuItem Title="Multi-rename" Command="{Command MultiRename}" />
-      <p:MenuItem Title="Compress" Command="{Command Compress}" />
-      <p:MenuItem Title="Extract" Command="{Command Extract}" />
-      <p:MenuItem Title="Compare files" Command="{Command DiffFiles}" />
-      <p:MenuItem Title="Compare folders" Command="{Command Compare}" />
-      <p:MenuItem Title="Synchronize folders" Command="{Command Synchronize}" />
+      <p:MenuItem Title="Undo rename or move&#9;Ctrl+Z" Command="{Command UndoRename}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Delete&#9;F8" Command="{Command Delete}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Mark&#9;Insert" Command="{Command Mark}" />
+      <p:MenuItem Title="Mark by Pattern&#9;Num+" Command="{Command MarkPattern}" />
+      <p:MenuItem Title="Unmark by Pattern&#9;Num-" Command="{Command UnmarkPattern}" />
+      <p:MenuItem Title="Invert Marks&#9;Num*" Command="{Command InvertMarks}" />
+      <p:MenuItem Title="Mark All" Command="{Command MarkAll}" />
+      <p:MenuItem Title="Unmark All" Command="{Command UnmarkAll}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Compare Folders&#9;Shift+F2" Command="{Command Compare}" />
+      <p:MenuItem Title="Synchronise Folders" Command="{Command Synchronize}" />
+      <p:MenuItem Title="Strip Metadata" Command="{Command StripMetadata}" />
+      <p:MenuItem Title="Colour Labels and Tags" Command="{Command Labels}" />
+      <p:MenuItem Title="Filter by Label" Command="{Command LabelFilter}" />
+      <p:MenuItem Title="Compare Files&#9;Ctrl+F10" Command="{Command DiffFiles}" />
     </p:MenuItem>
-    <p:MenuItem Title="Security">
-      <p:MenuItem Title="Checksums" Command="{Command Checksum}" />
-      <p:MenuItem Title="Hash manifest" Command="{Command Manifest}" />
-      <p:MenuItem Title="Signatures" Command="{Command Signatures}" />
-      <p:MenuItem Title="Encrypt / decrypt" Command="{Command Encrypt}" />
-      <p:MenuItem Title="Secure wipe" Command="{Command Wipe}" />
-      <p:MenuItem Title="Passwords" Command="{Command Passwords}" />
-      <p:MenuItem Title="Strip metadata" Command="{Command StripMetadata}" />
-      <p:MenuItem Title="Edit metadata" Command="{Command Metadata}" />
-      <p:MenuItem Title="Permissions" Command="{Command Permissions}" />
-      <p:MenuItem Title="Streams" Command="{Command Streams}" />
-      <p:MenuItem Title="Scan with Defender" Command="{Command MalwareScan}" />
+    <p:MenuItem Title="Navigate" HotKeyChar="N">
+      <p:MenuItem Title="Go To Folder&#9;Ctrl+F1" Command="{Command FolderSelector}" />
+      <p:MenuItem Title="Switch Panels&#9;Ctrl+U" Command="{Command SwitchPanels}" />
+      <p:MenuItem Title="Zoom Panel&#9;Ctrl+Shift+Z" Command="{Command ZoomPanel}" />
+      <p:MenuItem Title="Same Folder in Other Panel&#9;Ctrl+Shift+D" Command="{Command SameFolder}" />
+      <p:MenuItem Title="Show Hidden Files&#9;Ctrl+Shift+S" Command="{Command HiddenFiles}" />
+      <p:MenuItem Title="Sort By…&#9;Shift+F11" Command="{Command Sort}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Git History&#9;Ctrl+F6" Command="{Command GitHistory}" />
+      <p:MenuItem Title="Recycle Bin&#9;Ctrl+F8" Command="{Command RecycleBin}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Shell&#9;Ctrl+O" Command="{Command Shell}" />
     </p:MenuItem>
-    <p:MenuItem Title="Mark">
-      <p:MenuItem Title="Mark by pattern" Command="{Command MarkPattern}" />
-      <p:MenuItem Title="Unmark by pattern" Command="{Command UnmarkPattern}" />
-      <p:MenuItem Title="Invert marks" Command="{Command InvertMarks}" />
-      <p:MenuItem Title="Labels" Command="{Command Labels}" />
-      <p:MenuItem Title="Filter by label" Command="{Command LabelFilter}" />
-      <p:MenuItem Title="Copy to clipboard" Command="{Command ClipboardCopy}" />
-      <p:MenuItem Title="Cut to clipboard" Command="{Command ClipboardCut}" />
-      <p:MenuItem Title="Paste from clipboard" Command="{Command ClipboardPaste}" />
-      <p:MenuItem Title="Copy name" Command="{Command CopyName}" />
-      <p:MenuItem Title="Copy path" Command="{Command CopyPath}" />
+    <p:MenuItem Title="Tools" HotKeyChar="T">
+      <p:MenuItem Title="Terminal&#9;F2" Command="{Command Terminal}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Disk Manager&#9;Alt+F9" Command="{Command DiskManager}" />
+      <p:MenuItem Title="Network Manager&#9;Ctrl+F5" Command="{Command Network}" />
+      <p:MenuItem Title="iPhone Browser&#9;Alt+F11" Command="{Command IPhone}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Settings&#9;Shift+F8" Command="{Command Settings}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Task Manager&#9;F9" Command="{Command Tasks}" />
+      <p:MenuItem Title="Process Manager&#9;Alt+F12" Command="{Command Processes}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Scan…&#9;Ctrl+Shift+I" Command="{Command Scanner}" />
+      <p:MenuItem Title="System Info&#9;Ctrl+F11" Command="{Command SystemInfo}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Files">
+        <p:MenuItem Title="Documents&#9;Alt+F3" Command="{Command Documents}" />
+        <p:MenuItem Title="Packages&#9;Alt+F8" Command="{Command Packages}" />
+        <p:MenuItem Title="Disk usage&#9;Ctrl+Shift+F12" Command="{Command DiskUsage}" />
+        <p:MenuItem Title="Find duplicate files&#9;Ctrl+Shift+F6" Command="{Command Duplicates}" />
+      </p:MenuItem>
+      <p:MenuItem Title="Media">
+        <p:MenuItem Title="Music player&#9;Ctrl+Shift+M / Ctrl+F7" Command="{Command MusicPanels}" />
+        <p:MenuItem Title="Voice recorder" Command="{Command VoiceRecorder}" />
+        <p:MenuItem Title="YouTube" Command="{Command YouTube}" />
+        <p:MenuItem Title="Online radio&#9;Ctrl+Shift+Y" Command="{Command Radio}" />
+      </p:MenuItem>
+      <p:MenuItem Title="Network">
+        <p:MenuItem Title="Network Browser&#9;Shift+Alt+F8" Command="{Command NetworkHosts}" />
+        <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
+        <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
+        <p:MenuItem Title="Mail&#9;Ctrl+W" Command="{Command Mail}" />
+        <p:MenuItem Title="Web Browser&#9;Ctrl+S" Command="{Command Browser}" />
+        <p:MenuItem Title="BitTorrent&#9;Ctrl+Shift+F1" Command="{Command Torrents}" />
+        <p:MenuItem Title="Remote connections&#9;Alt+F2" Command="{Command Connections}" />
+      </p:MenuItem>
+      <p:MenuItem Title="Office">
+        <p:MenuItem Title="Calculator&#9;Ctrl+A" Command="{Command Calculator}" />
+        <p:MenuItem Title="Unit Converter&#9;Shift+Alt+F5" Command="{Command UnitConverter}" />
+        <p:MenuItem Title="Calendar&#9;Ctrl+D" Command="{Command Calendar}" />
+        <p:MenuItem Title="Watch&#9;Ctrl+Shift+T" Command="{Command Watch}" />
+        <p:MenuItem Title="To-do list&#9;Ctrl+Y" Command="{Command ToDo}" />
+        <p:MenuItem Title="Contacts&#9;Ctrl+Shift+K" Command="{Command Contacts}" />
+        <p:MenuItem Title="Passwords&#9;Ctrl+Shift+X" Command="{Command Passwords}" />
+        <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
+        <p:MenuItem Title="Stocks&#9;Alt+F7" Command="{Command Stocks}" />
+        <p:MenuItem Title="Market Terminal&#9;Shift+Alt+F7" Command="{Command MarketTerminal}" />
+        <p:MenuItem Title="Map&#9;Alt+F10" Command="{Command Map}" />
+        <p:MenuItem Title="Translator&#9;Ctrl+Shift+F4" Command="{Command Translator}" />
+        <p:MenuItem Title="Currency Converter&#9;Ctrl+Shift+F5" Command="{Command Currency}" />
+        <p:MenuItem Title="Weather" Command="{Command Weather}" />
+        <p:MenuItem Title="Encyclopedia&#9;Ctrl+Shift+W" Command="{Command Encyclopedia}" />
+        <p:MenuItem Title="Timetables" Command="{Command Timetables}" />
+      </p:MenuItem>
+      <p:MenuItem Title="Games">
+        <p:MenuItem Title="Tic-Tac-Toe" Command="{Command TicTacToeCommand}" />
+        <p:MenuItem Title="Chess" Command="{Command ChessCommand}" />
+        <p:MenuItem Title="Go" Command="{Command GoCommand}" />
+        <p:MenuItem Title="Nine Men's Morris" Command="{Command MorrisCommand}" />
+        <p:MenuItem Title="Snake" Command="{Command SnakeCommand}" />
+        <p:MenuItem Title="Tetris" Command="{Command TetrisCommand}" />
+        <p:MenuItem Title="Risk" Command="{Command RiskCommand}" />
+        <p:MenuItem Title="Swiss Jass" Command="{Command JassCommand}" />
+      </p:MenuItem>
+      <p:MenuItem Title="System">
+        <p:MenuItem Title="Theme Manager&#9;Alt+F6" Command="{Command Theme}" />
+        <p:MenuItem Title="User and group manager" Command="{Command UsersAndGroups}" />
+        <p:MenuItem Title="Environment variables&#9;Ctrl+Shift+H" Command="{Command Environment}" />
+        <p:MenuItem Title="Performance benchmark&#9;Ctrl+Shift+B" Command="{Command Benchmark}" />
+        <p:MenuItem Title="Bluetooth devices&#9;Ctrl+Shift+J" Command="{Command Bluetooth}" />
+        <p:MenuItem Title="Workspaces&#9;Ctrl+Shift+F2" Command="{Command Workspaces}" />
+        <p:MenuItem Title="Language…&#9;Ctrl+Shift+F3" Command="{Command Language}" />
+        <p:MenuItem Title="Plugin manager…" Command="{Command Plugins}" />
+        <p:MenuItem Title="System settings&#9;Ctrl+Shift+F10" Command="{Command SystemSettings}" />
+        <p:MenuItem Title="Runtime Dependencies" Command="{Command Dependencies}" />
+        <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
+        <p:MenuItem Title="Restart as administrator&#9;Ctrl+Shift+A" Command="{Command RestartElevated}" />
+        <p:MenuItem Title="Run as administrator&#9;Ctrl+Shift+R" Command="{Command RunElevated}" />
+      </p:MenuItem>
     </p:MenuItem>
-    <p:MenuItem Title="Tools">
-      <p:MenuItem Title="Widgets" Command="{Command Tools}" />
-      <p:MenuItem Title="Settings" Command="{Command Settings}" />
-      <p:MenuItem Title="Language" Command="{Command Language}" />
-      <p:MenuItem Title="Theme" Command="{Command Theme}" />
-      <p:MenuItem Title="User menu" Command="{Command UserMenu}" />
-      <p:MenuItem Title="Disk usage" Command="{Command DiskUsage}" />
-      <p:MenuItem Title="Duplicate files" Command="{Command Duplicates}" />
-      <p:MenuItem Title="Workspaces" Command="{Command Workspaces}" />
-      <p:MenuItem Title="Quick view" Command="{Command QuickView}" />
-      <p:MenuItem Title="Info listing" Command="{Command InfoListing}" />
-      <p:MenuItem Title="Long listing" Command="{Command LongListing}" />
-      <p:MenuItem Title="Shell" Command="{Command Shell}" />
-      <p:MenuItem Title="Embedded terminal" Command="{Command EmbeddedShell}" />
+    <p:MenuItem Title="Development" HotKeyChar="D">
+      <p:MenuItem Title="Git&#9;Ctrl+G" Command="{Command GitClient}" />
+      <p:MenuItem Title="Docker containers&#9;Ctrl+F9" Command="{Command Docker}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Development studio" Command="{Command Studio}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Virtual machine manager&#9;Shift+Alt+F9" Command="{Command VirtualMachines}" />
     </p:MenuItem>
-    <p:MenuItem Title="System">
-      <p:MenuItem Title="Disk manager" Command="{Command DiskManager}" />
-      <p:MenuItem Title="Mount image" Command="{Command DiskImage}" />
-      <p:MenuItem Title="Virtual machines" Command="{Command VirtualMachines}" />
-      <p:MenuItem Title="Network" Command="{Command Network}" />
-      <p:MenuItem Title="Environment" Command="{Command Environment}" />
-      <p:MenuItem Title="System information" Command="{Command SystemInfo}" />
-      <p:MenuItem Title="Processes" Command="{Command Processes}" />
-      <p:MenuItem Title="Tasks" Command="{Command Tasks}" />
-      <p:MenuItem Title="Screens" Command="{Command Screens}" />
-      <p:MenuItem Title="Runtime dependencies" Command="{Command Dependencies}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Help">
-      <p:MenuItem Title="Keys" Command="{Command Help}" />
-      <p:MenuItem Title="Commands" Command="{Command Palette}" />
-      <p:MenuItem Title="About" Command="{Command About}" />
-      <p:MenuItem Title="Run as administrator" Command="{Command RunElevated}" />
-      <p:MenuItem Title="Restart as administrator" Command="{Command RestartElevated}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Apps">
-      <p:MenuItem Title="To-do list" Command="{Command ToDo}" />
-      <p:MenuItem Title="Contacts" Command="{Command Contacts}" />
-      <p:MenuItem Title="Recipes" Command="{Command Recipes}" />
-      <p:MenuItem Title="Calendar" Command="{Command Calendar}" />
-      <p:MenuItem Title="Print" Command="{Command Print}" />
-      <p:MenuItem Title="Scan" Command="{Command Scanner}" />
-      <p:MenuItem Title="Voice recorder" Command="{Command VoiceRecorder}" />
-      <p:MenuItem Title="Documents" Command="{Command Documents}" />
-      <p:MenuItem Title="Evidence notebook" Command="{Command OpenEvidence}" />
-      <p:MenuItem Title="Add evidence" Command="{Command AddEvidence}" />
-      <p:MenuItem Title="Verify evidence" Command="{Command VerifyEvidence}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Setup">
-      <p:MenuItem Title="Software updates" Command="{Command SoftwareUpdates}" />
-      <p:MenuItem Title="Plugin manager" Command="{Command Plugins}" />
-      <p:MenuItem Title="Package manager" Command="{Command Packages}" />
-      <p:MenuItem Title="Benchmark" Command="{Command Benchmark}" />
-      <p:MenuItem Title="System settings" Command="{Command SystemSettings}" />
-      <p:MenuItem Title="AI manager" Command="{Command AiModels}" />
-      <p:MenuItem Title="Bluetooth" Command="{Command Bluetooth}" />
-      <p:MenuItem Title="Users and groups" Command="{Command UsersAndGroups}" />
-      <p:MenuItem Title="Watch" Command="{Command Watch}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Games">
-      <p:MenuItem Title="Tic-Tac-Toe" Command="{Command TicTacToeCommand}" />
-      <p:MenuItem Title="Chess" Command="{Command ChessCommand}" />
-      <p:MenuItem Title="Go" Command="{Command GoCommand}" />
-      <p:MenuItem Title="Nine Men's Morris" Command="{Command MorrisCommand}" />
-      <p:MenuItem Title="Snake" Command="{Command SnakeCommand}" />
-      <p:MenuItem Title="Tetris" Command="{Command TetrisCommand}" />
-      <p:MenuItem Title="Swiss Jass" Command="{Command JassCommand}" />
-      <p:MenuItem Title="Risk" Command="{Command RiskCommand}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Net">
-      <p:MenuItem Title="Network tools" Command="{Command NetworkTools}" />
-      <p:MenuItem Title="File transfer" Command="{Command FileTransfer}" />
-      <p:MenuItem Title="Torrents" Command="{Command Torrents}" />
-      <p:MenuItem Title="Web browser" Command="{Command Browser}" />
-      <p:MenuItem Title="Mail" Command="{Command Mail}" />
-      <p:MenuItem Title="Git" Command="{Command GitClient}" />
-      <p:MenuItem Title="Git sync" Command="{Command GitSync}" />
-      <p:MenuItem Title="Connections" Command="{Command Connections}" />
-      <p:MenuItem Title="Start / stop container" Command="{Command StartStopContainer}" />
-      <p:MenuItem Title="Restart container" Command="{Command RestartContainer}" />
-    </p:MenuItem>
-    <p:MenuItem Title="Go">
-      <p:MenuItem Title="Open" Command="{Command Open}" />
-      <p:MenuItem Title="Up" Command="{Command Up}" />
-      <p:MenuItem Title="Folder selector" Command="{Command FolderSelector}" />
-      <p:MenuItem Title="Location" Command="{Command Location}" />
-      <p:MenuItem Title="iPhone" Command="{Command IPhone}" />
-      <p:MenuItem Title="Network hosts" Command="{Command NetworkHosts}" />
-      <p:MenuItem Title="Same folder in other panel" Command="{Command SameFolder}" />
-      <p:MenuItem Title="Zoom panel" Command="{Command ZoomPanel}" />
-      <p:MenuItem Title="Hidden files" Command="{Command HiddenFiles}" />
-      <p:MenuItem Title="Folder size" Command="{Command FolderSize}" />
-      <p:MenuItem Title="Undo rename" Command="{Command UndoRename}" />
+    <p:MenuItem Title="Help" HotKeyChar="H">
+      <p:MenuItem Title="Help&#9;F1" Command="{Command Help}" />
+      <p:MenuItem Title="Command Palette&#9;Shift+F1" Command="{Command Palette}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="Check for Updates" Command="{Command CheckForUpdates}" />
+      <p:MenuItem Title="-" />
+      <p:MenuItem Title="About&#9;Ctrl+Shift+Alt+F1" Command="{Command About}" />
     </p:MenuItem>
   </p:MenuBar>
   <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="0">

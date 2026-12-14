@@ -162,7 +162,21 @@ public sealed partial class MainScreen : XamlScreen
         Network = new NetworkCommand(this);
         LabelFilter = new LabelFilterCommand(this);
         _navigation = NavigationCommands.All(this);
-        _toolKeys = [.. services.GetServices<IXamlTool>().Where(tool => tool.Key is not null).Select(tool => new ToolKeyCommand(this, tool))];
+        _tools = services.GetServices<IXamlTool>().Select(tool => new ToolCommand(this, tool)).ToDictionary(command => command.Tool.Id);
+        SwitchPanels = Navigation("Swap panels");
+        GitHistory = Navigation("Git history");
+        RecycleBin = Navigation("Recycle bin");
+        Docker = Navigation("Docker containers");
+        EditWith = new OpenWithCommand(this, edit: true);
+        FindLarge = new FindFilesCommand(this, "Find Large Files", largerMegabytes: "100");
+        FindOld = new FindFilesCommand(this, "Find Old Files", olderDays: "365");
+        Mark = new MarkCommand(this);
+        MarkAll = new MarkAllCommand(this, mark: true);
+        UnmarkAll = new MarkAllCommand(this, mark: false);
+        MusicPanels = new MusicPanelsCommand(this);
+        CheckForUpdates = services.GetService<iTerminal.Presentation.Jobs.UpdateCheckJob>() is { } updates
+            ? new iTerminal.Presentation.Commands.CheckForUpdatesCommand(updates)
+            : null;
         InitializeComponent(services, ViewModel);
     }
 
@@ -391,7 +405,60 @@ public sealed partial class MainScreen : XamlScreen
 
     private readonly IReadOnlyList<PanelCommand> _navigation;
 
-    private readonly IReadOnlyList<ToolKeyCommand> _toolKeys;
+    private readonly IReadOnlyDictionary<string, ToolCommand> _tools;
+
+    private PanelCommand Navigation(string title) => _navigation.First(command => command.Title == title);
+
+    public ICommand SwitchPanels { get; }
+
+    public ICommand GitHistory { get; }
+
+    public ICommand RecycleBin { get; }
+
+    public ICommand Docker { get; }
+
+    public ICommand EditWith { get; }
+
+    public ICommand FindLarge { get; }
+
+    public ICommand FindOld { get; }
+
+    public ICommand Mark { get; }
+
+    public ICommand MarkAll { get; }
+
+    public ICommand UnmarkAll { get; }
+
+    public ICommand MusicPanels { get; }
+
+    public ICommand? Calculator => _tools.GetValueOrDefault("Calculator");
+
+    public ICommand? UnitConverter => _tools.GetValueOrDefault("UnitConverter");
+
+    public ICommand? Stocks => _tools.GetValueOrDefault("Stocks");
+
+    public ICommand? MarketTerminal => _tools.GetValueOrDefault("MarketTerminal");
+
+    public ICommand? Map => _tools.GetValueOrDefault("Map");
+
+    public ICommand? Translator => _tools.GetValueOrDefault("Translator");
+
+    public ICommand? Currency => _tools.GetValueOrDefault("Currency");
+
+    public ICommand? Weather => _tools.GetValueOrDefault("Weather");
+
+    public ICommand? Encyclopedia => _tools.GetValueOrDefault("Encyclopedia");
+
+    public ICommand? Timetables => _tools.GetValueOrDefault("Timetables");
+
+    public ICommand? YouTube => _tools.GetValueOrDefault("YouTube");
+
+    public ICommand? Radio => _tools.GetValueOrDefault("Radio");
+
+    public ICommand? Studio => _tools.GetValueOrDefault("Studio");
+
+    /// <summary>Help > Check for Updates; null where the application has no update check.</summary>
+    public ICommand? CheckForUpdates { get; }
 
     public ICommand StartStopContainer { get; }
 
@@ -702,7 +769,8 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(VirtualMachines);
         AddCommand(Network);
         AddCommand(LabelFilter);
-        foreach (var command in (ICommand[])[.. _navigation, .. _toolKeys])
+        foreach (var command in (ICommand[])[.. _navigation, .. _tools.Values, EditWith, FindLarge, FindOld, Mark, MarkAll, UnmarkAll, MusicPanels,
+            InfoListing, LongListing, VerifyEvidence, MalwareScan, Watch, EmbeddedShell])
         {
             AddCommand(command);
         }
@@ -949,7 +1017,7 @@ public sealed partial class MainScreen : XamlScreen
     {
         // Before the panel's list, which takes Space and Insert whatever is held with them; with something to take, Ctrl+C
         // copies rather than quits.
-        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, ClipboardCopy,
+        foreach (var command in (ICommand[])[HiddenFiles, SameFolder, ZoomPanel, FolderSize, CopyName, CopyPath, Up, ClipboardCopy,
             ClipboardCut, ClipboardPaste, UndoRename, StartStopContainer, RestartContainer, QuickView, InfoListing, LongListing, OpenEvidence, AddEvidence, VerifyEvidence, Shell, EmbeddedShell, RunElevated, RestartElevated, MalwareScan, Watch, .. _music, .. _navigation])
         {
             if (command.Key is { } key && key.ConsoleKey == keyEvent.ConsoleKey && key.Shift == keyEvent.Shift && key.Alt == keyEvent.Alt

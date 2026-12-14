@@ -205,11 +205,12 @@ public sealed class MarkPatternCommand(MainScreen screen, bool marking) : Comman
 }
 
 /// <summary>Alt+F7: the Find files dialog, starting in the active panel's folder; a result chosen there is shown in that panel.</summary>
-public sealed class FindFilesCommand(MainScreen screen) : Command
+public sealed class FindFilesCommand(MainScreen screen, string title = "Find files", string largerMegabytes = "", string olderDays = "") : Command
 {
-    public override string Title => "Find files";
+    public override string Title => title;
 
-    public override Key? Key { get; init; } = new(ConsoleKey.F7, false, false, false);
+    // The large and old file finders are Find files with its size or age filled in, and have no key of their own.
+    public override Key? Key { get; init; } = largerMegabytes.Length + olderDays.Length > 0 ? null : new(ConsoleKey.F7, false, false, false);
 
     public override async Task ExecuteAsync(object? args)
     {
@@ -219,7 +220,7 @@ public sealed class FindFilesCommand(MainScreen screen) : Command
         }
         var side = screen.ActiveSide;
         var theme = screen.Services.GetRequiredService<IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: () => screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(iConsole.Data.Container.SEARCH_RESULTS)), goTo: hit =>
+        var dialog = new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: () => screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(iConsole.Data.Container.SEARCH_RESULTS)), goTo: hit =>
         {
             var folder = Path.GetDirectoryName(hit.Path);
             if (folder is null)
@@ -230,7 +231,10 @@ public sealed class FindFilesCommand(MainScreen screen) : Command
             var panel = side == PanelSide.Left ? screen.LeftPanel : screen.RightPanel;
             var name = Path.GetFileName(hit.Path);
             panel.ViewModel.Current = panel.ViewModel.Entries.FirstOrDefault(entry => entry.Name == name) ?? panel.ViewModel.Current;
-        }));
+        });
+        dialog.ViewModel.LargerMegabytes = largerMegabytes;
+        dialog.ViewModel.OlderDays = olderDays;
+        await screen.ShowDialogAsync(dialog);
     }
 }
 
@@ -1021,11 +1025,11 @@ public sealed class StripMetadataCommand(MainScreen screen) : FileCommand(screen
 }
 
 /// <summary>Shift+F3: the programs the file under the cursor can be opened with.</summary>
-public sealed class OpenWithCommand(MainScreen screen) : FileCommand(screen)
+public sealed class OpenWithCommand(MainScreen screen, bool edit = false) : FileCommand(screen)
 {
-    public override string Title => "Open with";
+    public override string Title => edit ? "Edit with" : "Open with";
 
-    public override Key? Key { get; init; } = new(ConsoleKey.F3, true, false, false);
+    public override Key? Key { get; init; } = edit ? new(ConsoleKey.F4, false, false, true) : new(ConsoleKey.F3, true, false, false);
 
     protected override Task OpenAsync()
     {
@@ -1038,13 +1042,23 @@ public sealed class OpenWithCommand(MainScreen screen) : FileCommand(screen)
         var associations = Screen.Services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileAssociationService>();
         var launcher = Screen.Services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileLauncher>();
         return Screen.ShowDialogAsync(new Dialogs.OpenWithDialog(Theme, Screen.Services, associations, path, dialog => Screen.ShowDialogAsync(dialog),
-            program => _ = Task.Run(async () =>
+            program =>
             {
-                var outcome = program is null ? await launcher.OpenWithSystemDefaultAsync(path) : await launcher.LaunchAsync(program, path);
-                shell.Relist(outcome.Started
-                    ? $"Opened {row.Name} with {program?.Name ?? "the system's program"}."
-                    : $"Could not open {row.Name}: {outcome.Failure}");
-            })));
+                // "The built-in editor" of Edit with is the entry without a program.
+                if (program is null && edit)
+                {
+                    _ = Screen.Edit.RunAsync(null);
+                    return;
+                }
+                _ = Task.Run(async () =>
+                {
+                    var outcome = program is null ? await launcher.OpenWithSystemDefaultAsync(path) : await launcher.LaunchAsync(program, path);
+                    shell.Relist(outcome.Started
+                        ? $"Opened {row.Name} with {program?.Name ?? "the system's program"}."
+                        : $"Could not open {row.Name}: {outcome.Failure}");
+                });
+            },
+            edit ? iTerminal.Application.Services.FileAssociations.FileAssociationKind.Edit : iTerminal.Application.Services.FileAssociations.FileAssociationKind.Open));
     }
 }
 

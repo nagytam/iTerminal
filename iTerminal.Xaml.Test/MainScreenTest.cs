@@ -344,7 +344,10 @@ public class MainScreenTest
         var screen = await _app.WaitForTextAsync("notes.txt");
 
         Assert.IsTrue(screen.Line(0).Contains("File", StringComparison.Ordinal), "The File menu is on the menu row.");
-        Assert.IsTrue(screen.Line(0).Contains("Go", StringComparison.Ordinal), "The Go menu is on the menu row.");
+        foreach (var menu in new[] { "File", "Edit", "Navigate", "Tools", "Development", "Help" })
+        {
+            Assert.IsTrue(screen.Line(0).Contains(menu, StringComparison.Ordinal), $"The {menu} menu is on the menu row.");
+        }
     }
 
     [Timeout(60_000)]
@@ -598,16 +601,10 @@ public class MainScreenTest
     public async Task ToolsWidgets_OpensTheCurrencyConverter_WhichConverts_AndF6Swaps()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Widgets");
-        await _app.WaitForTextAsync("Currency Converter");
-        // Typing a title's first letters moves the cursor to it, and the line below describes the tool under the cursor.
-        await _app.TypeAsync("Currency");
-        await _app.WaitForTextAsync("ECB");
-
-        await _app.PressAsync("Enter");
+        await ChooseAsync("Tools", "Office", "Currency Converter");
         // The rates are stale on a first run, so the dialog downloads them: the sandbox answers with 1 EUR = 2 USD.
-        var converter = await _app.WaitForTextAsync("1.00 EUR  =  2.00 USD");
+        await _app.WaitForTextAsync("1.00 EUR  =  2.00 USD");
+        var converter = await _app.WaitForTextAsync("Rates of 2026-10-16 downloaded.");
         Assert.IsTrue(converter.Lines.Any(line => line.Contains("Rates of 2026-10-16 downloaded.", StringComparison.Ordinal)), "The status says which rates are in use.");
         Assert.IsTrue(converter.Lines.Any(line => line.Contains("1 USD = 0.50 EUR", StringComparison.Ordinal)), "The rate is shown both ways.");
 
@@ -652,13 +649,43 @@ public class MainScreenTest
     private async Task OpenToolAsync(string title)
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Widgets");
-        await _app.WaitForTextAsync("Currency Converter");
-        await _app.TypeAsync(title.Split(' ')[0]);
-        await _app.WaitForTextAsync(title);
+        await RunCommandAsync(title);
+    }
+
+    /// <summary>Runs a command by name through the command palette, for the ones the menu bar does not list.</summary>
+    private async Task RunCommandAsync(string title)
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Shift+F1");
+        await _app.WaitForTextAsync("Type to filter");
+        await _app.TypeAsync(title);
         await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("Currency Converter");
+        await _app.WaitForTextGoneAsync("Type to filter");
+    }
+
+    /// <summary>
+    /// Clicks down a path of the menu bar. The menus are longer than the suite's short screen, so it is made taller while one is open.
+    /// </summary>
+    private async Task ChooseAsync(params string[] path)
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(80, 60);
+        foreach (var item in path)
+        {
+            // The entry whose whole label this is: "System" must not take the "System Info" above it.
+            var screen = await _app.WaitForTextAsync(item);
+            var at = screen.FindAll(item).First(position =>
+            {
+                if ((int)position.Y == 0)
+                {
+                    return true;
+                }
+                var after = screen.Line((int)position.Y)[((int)position.X + item.Length)..];
+                return after.Length == 0 || after.StartsWith("  ", StringComparison.Ordinal) || !char.IsLetterOrDigit(after.TrimStart()[..1].FirstOrDefault());
+            });
+            await _app.ClickAsync((int)at.X, (int)at.Y);
+        }
+        await _app.ResizeAsync(80, 14);
     }
 
     [Timeout(60_000)]
@@ -1284,8 +1311,7 @@ public class MainScreenTest
     public async Task ToolsTheme_MarksTheThemeInUse_AndEnterAppliesAnother_StayingOpen()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Theme");
+        await ChooseAsync("Tools", "System", "Theme Manager");
         var dialog = await _app.WaitForTextAsync("Mainframe");
         Assert.IsTrue(dialog.Lines.Any(line => line.Contains("● Default", StringComparison.Ordinal)), "The theme in use is marked.");
 
@@ -1304,8 +1330,7 @@ public class MainScreenTest
         var task = new WaitingTask();
         await _app.GetRequiredService<iConsole.Tasks.TaskManager>().Add(task);
 
-        await _app.ClickAsync("System");
-        await _app.ClickAsync("Tasks");
+        await ChooseAsync("Tools", "Task Manager");
         await _app.WaitForTextAsync("Waiting for the test");
 
         await _app.TypeAsync("p");
@@ -1475,8 +1500,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Mark");
-        await _app.ClickAsync("Labels");
+        await ChooseAsync("Edit", "Colour Labels and Tags");
         await _app.WaitForTextAsync("Colour labels and tags");
 
         await _app.TypeAsync("work, urgent, work");
@@ -1491,8 +1515,7 @@ public class MainScreenTest
         CollectionAssert.AreEqual(new[] { "work", "urgent" }, label.Tags.ToArray(), "Repeats are dropped.");
 
         // Opened again, the dialog shows what the file has.
-        await _app.ClickAsync("Mark");
-        await _app.ClickAsync("Labels");
+        await ChooseAsync("Edit", "Colour Labels and Tags");
         await _app.WaitForTextAsync("work, urgent");
     }
 
@@ -1512,8 +1535,7 @@ public class MainScreenTest
         await _app.PressAsync("Backspace");
         await _app.WaitForTextAsync("other.txt");
 
-        await _app.ClickAsync("Mark");
-        await _app.ClickAsync("Filter by label");
+        await ChooseAsync("Edit", "Filter by Label");
         await _app.WaitForTextAsync("Filter by label");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("a, b");
@@ -1529,8 +1551,7 @@ public class MainScreenTest
         Assert.IsFalse(filtered.Lines.Any(line => line.StartsWith("║other.txt", StringComparison.Ordinal)), "The untagged file is hidden.");
 
         // Any colour and no tag show everything again.
-        await _app.ClickAsync("Mark");
-        await _app.ClickAsync("Filter by label");
+        await ChooseAsync("Edit", "Filter by Label");
         await _app.WaitForTextAsync("Folders stay listed.");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Filter cleared.");
@@ -1553,8 +1574,7 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("2 marked");
 
-        await _app.ClickAsync("Command");
-        await _app.ClickAsync("Multi-rename");
+        await ChooseAsync("Edit", "Multi-rename");
         await _app.WaitForTextAsync("0 to rename, 2 not renamed");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Nothing to rename");
@@ -1679,8 +1699,7 @@ public class MainScreenTest
 
         // Left: the root, right: docs, which is inside it: refused.
         await OpenDocsOnTheRightAsync();
-        await _app.ClickAsync("Command");
-        await _app.ClickAsync("Synchronize folders");
+        await ChooseAsync("Edit", "Synchronise Folders");
         await _app.WaitForTextAsync("Enter compares the folders");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("cannot be synchronised with one of its own subfolders");
@@ -1697,8 +1716,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("side.txt");
 
         // Without subfolders, both ways: each side gets the other's file.
-        await _app.ClickAsync("Command");
-        await _app.ClickAsync("Synchronize folders");
+        await ChooseAsync("Edit", "Synchronise Folders");
         await _app.WaitForTextAsync("Enter compares the folders");
         await _app.PressAsync("Tab");
         await _app.PressAsync("Spacebar");
@@ -1831,8 +1849,7 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("* b.txt");
-        await _app.ClickAsync("Command");
-        await _app.ClickAsync("Compare files");
+        await ChooseAsync("Edit", "Compare Files");
         var shown = await _app.WaitForTextAsync("2 differences: 1 changed, 0 only left, 1 only right.");
         Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains(" | ", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
         Assert.IsTrue(shown.Lines.Any(line => line.Contains(" > ", StringComparison.Ordinal) && line.Contains("five", StringComparison.Ordinal)));
@@ -2021,8 +2038,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync(".hidden");
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
 
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Settings");
+        await ChooseAsync("Tools", "Settings");
         await _app.WaitForTextAsync("Draw pictures as Sixel bitmaps");
         await _app.PressAsync("Spacebar");
         await _app.WaitUntilAsync(() => settings.GetAsBool(iTerminal.Domain.Data.Settings.SixelEnabled, true) == false, "the Sixel switch is saved at once");
@@ -2108,8 +2124,7 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("* photo.jpg");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Strip metadata");
+        await ChooseAsync("Edit", "Strip Metadata");
         await _app.WaitForTextAsync("1 other files are skipped");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Enter again to strip.");
@@ -2193,8 +2208,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Permissions");
+        await RunCommandAsync("Permissions");
         await _app.WaitForTextAsync("2 entries.");
 
         // The first row is inherited: it is not changed here.
@@ -2282,8 +2296,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Streams");
+        await ChooseAsync("File", "Streams and Attributes");
         await _app.WaitForTextAsync("Streams of notes.txt");
         await _app.WaitForTextAsync("ZoneId=3");
         await _app.WaitForTextAsync("── text ──");
@@ -2305,8 +2318,7 @@ public class MainScreenTest
     public async Task ToolsScreens_ListsTheMainScreenAsTheCurrentOne()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("System");
-        await _app.ClickAsync("Screens");
+        await RunCommandAsync("Screens");
         await _app.WaitForTextAsync("Screen manager");
         await _app.WaitForTextAsync("1 open screen.");
         await _app.WaitForTextAsync("Main  (current)");
@@ -2505,8 +2517,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         _dependencies.Clear();
-        await _app.ClickAsync("System");
-        await _app.ClickAsync("Runtime dependencies");
+        await ChooseAsync("Tools", "System", "Runtime Dependencies");
         await _app.WaitForTextAsync("Every runtime dependency is installed and up to date.");
     }
 
@@ -2636,8 +2647,7 @@ public class MainScreenTest
         await _app.PressAsync("Home");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
-        await _app.ClickAsync("System");
-        await _app.ClickAsync("Mount image");
+        await RunCommandAsync("Mount image");
         await _app.WaitForTextAsync("Disk image");
         await _app.WaitForTextAsync("disk.iso");
         await _app.PressAsync("Enter");
@@ -2646,8 +2656,7 @@ public class MainScreenTest
 
         // Opened on another file, the box is empty; a path that is not an image is refused.
         await _app.PressAsync("Down");
-        await _app.ClickAsync("System");
-        await _app.ClickAsync("Mount image");
+        await RunCommandAsync("Mount image");
         await _app.WaitForTextAsync("An .iso, .vhd or .vhdx file.");
         await _app.TypeAsync(Path.Combine(_root, "notes.txt"));
         await _app.PressAsync("Enter");
@@ -2867,8 +2876,7 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("* b.bin");
-        await _app.ClickAsync("Command");
-        await _app.ClickAsync("Compare files");
+        await ChooseAsync("Edit", "Compare Files");
         await _app.WaitForTextAsync("Binary files: 2 bytes differ, the first at 0x9.");
         // Row 0x08 holds the first difference, marked: the right side has 'z' (7a) where the left has a zero; row 0x20 the second.
         var screen = await _app.WaitForTextAsync("00008 4900 4b4c 004e 4f00 I.KL.NO.    | 00008 497a 4b4c 004e 4f00 IzKL.NO.");
@@ -2889,8 +2897,7 @@ public class MainScreenTest
         await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Tab");
         await _app.WaitUntilAsync(() => _app.Screen.Line(4).Split("║║") is [var left, var right] && left.Contains(name, StringComparison.Ordinal)
             && right.Contains(name, StringComparison.Ordinal), "both panels list the file");
-        await _app.ClickAsync("Go");
-        await _app.ClickAsync("Location");
+        await RunCommandAsync("Location");
         await _app.WaitForTextAsync("Go to location");
         await _app.TypeAsync("memdrive://");
         await _app.PressAsync("Enter");
@@ -2970,8 +2977,7 @@ public class MainScreenTest
     public async Task IPhoneBrowser_ListsTheDevices_AndEnterOpensTheChosenOneAsADrive()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Go");
-        await _app.ClickAsync("iPhone");
+        await ChooseAsync("Tools", "iPhone Browser");
         await _app.WaitForTextAsync("iPhone browser");
         await _app.WaitForTextAsync("2 devices found.");
         await _app.WaitForTextAsync("Test iPhone (iPhone14,2)  0000-TEST-UDID");
@@ -3185,8 +3191,7 @@ public class MainScreenTest
     {
         var recipes = _app.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>();
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Apps");
-        await _app.ClickAsync("Recipes");
+        await ChooseAsync("Tools", "Office", "Recipes");
         await _app.WaitForTextAsync("of them your own.");
         await _app.WaitForTextAsync("Ingredients:");
         await _app.PressAsync("e");
@@ -3324,8 +3329,7 @@ public class MainScreenTest
     public async Task SoftwareUpdates_ListsThem_AsksBeforeInstalling_AndChecksAgain()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Setup");
-        await _app.ClickAsync("Software updates");
+        await ChooseAsync("Tools", "System", "Software updates");
         await _app.WaitForTextAsync("Fake: 2 update(s) waiting to be installed.");
         await _app.WaitForTextAsync("alpha  1.0 -> 1.1  [main]");
 
@@ -3354,8 +3358,7 @@ public class MainScreenTest
         try
         {
             await _app.WaitForTextAsync("notes.txt");
-            await _app.ClickAsync("Setup");
-            await _app.ClickAsync("Plugin manager");
+            await ChooseAsync("Tools", "System", "Plugin manager");
             await _app.WaitForTextAsync("[ ] junk.dll");
             await _app.WaitForTextAsync("not loaded");
             await _app.PressAsync("Spacebar");
@@ -3372,8 +3375,7 @@ public class MainScreenTest
     public async Task NetworkTools_NeedsATarget_ThenShowsTheToolsOutput()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Net");
-        await _app.ClickAsync("Network tools");
+        await ChooseAsync("Tools", "Network", "Network tools");
         await _app.WaitForTextAsync("Send echo requests to a host");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Type a host name or an address first.");
@@ -3411,8 +3413,7 @@ public class MainScreenTest
         await _app.PressAsync("Home");
         await _app.PressSequenceAsync("Down", "Down");
         await _app.WaitForTextAsync("dot.png  ");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Edit metadata");
+        await RunCommandAsync("Edit metadata");
         await _app.WaitForTextAsync("Image text");
         await _app.TypeAsync("A single dot");
         await _app.PressAsync("Enter");
@@ -3432,8 +3433,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("song.mp3");
         await _app.PressAsync("End");
         await _app.WaitForTextAsync("song.mp3  ");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Edit metadata");
+        await RunCommandAsync("Edit metadata");
         await _app.WaitForTextAsync("Tags — song.mp3");
         await _app.TypeAsync("Morning");
         await _app.PressSequenceAsync("Tab", "Tab", "Tab");
@@ -3453,8 +3453,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("End");
-        await _app.ClickAsync("Net");
-        await _app.ClickAsync("File transfer");
+        await ChooseAsync("Tools", "Network", "File transfer");
         await _app.WaitForTextAsync("http://192.0.2.1:8080/token/");
         await _app.WaitForTextAsync("Requests served: 0");
         CollectionAssert.AreEqual(new[] { Path.Combine(_root, "notes.txt") }, _share.Shared.ToArray());
@@ -3601,8 +3600,7 @@ public class MainScreenTest
     {
         var accounts = _app.GetRequiredService<iTerminal.Test.SandboxServices.SystemSettings.UsersAndGroups>();
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Setup");
-        await _app.ClickAsync("Users and groups");
+        await ChooseAsync("Tools", "System", "User and group manager");
         await _app.WaitForTextAsync("Sandbox User");
         await _app.TypeAsync("n");
         await _app.WaitForTextAsync("Name, full name and password, then Enter.");
@@ -3775,8 +3773,7 @@ public class MainScreenTest
     public async Task Games_TicTacToe_PlaysAMove_AndAsksBeforeStartingOver()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Games");
-        await _app.ClickAsync("Tic-Tac-Toe");
+        await ChooseAsync("Tools", "Games", "Tic-Tac-Toe");
         await _app.WaitForTextAsync("against the computer");
         await _app.WaitForTextAsync("X to move.");
         await _app.PressAsync("Enter");
@@ -3795,8 +3792,7 @@ public class MainScreenTest
     public async Task Games_Chess_DrawsItsBoard()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Games");
-        await _app.ClickAsync("Chess");
+        await ChooseAsync("Tools", "Games", "Chess");
         await _app.WaitForTextAsync("against the computer");
         await _app.PressSequenceAsync("Up", "Enter", "Escape");
         await _app.WaitForTextGoneAsync("against the computer");
@@ -3807,8 +3803,7 @@ public class MainScreenTest
     public async Task VoiceRecorder_RecordsFromTheSandboxMicrophone_AndEscDiscards()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Apps");
-        await _app.ClickAsync("Voice recorder");
+        await ChooseAsync("Tools", "Media", "Voice recorder");
         await _app.WaitForTextAsync("Press Enter to record.");
         await _app.TypeAsync("t");
         await _app.WaitForTextAsync("AI transcription: off");
@@ -4179,8 +4174,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressSequenceAsync("Down", "Down");
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Permissions");
+        await RunCommandAsync("Permissions");
         await _app.WaitForTextAsync("2 entries.");
         await _app.TypeAsync("o");
         await _app.WaitForTextAsync("Changing the owner needs root");
@@ -4622,8 +4616,7 @@ public class MainScreenTest
     private async Task GoToAsync(string url)
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Go");
-        await _app.ClickAsync("Location");
+        await RunCommandAsync("Location");
         await _app.WaitForTextAsync("Go to location");
         await _app.TypeAsync(url);
         await _app.PressAsync("Enter");
@@ -4644,8 +4637,7 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Quick view");
 
         await _app.PressAsync("Down");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Info listing");
+        await RunCommandAsync("Info listing");
         await _app.WaitForTextAsync("Info: notes.txt");
         await _app.WaitForTextAsync("Size: 9 B");
         await _app.PressAsync("Escape");
@@ -4656,11 +4648,9 @@ public class MainScreenTest
     public async Task Panels_LongListing_ShowsSizeAndTimeBesideTheName()
     {
         await PressOnNotesAsync();
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Long listing");
+        await RunCommandAsync("Long listing");
         await _app.WaitForTextAsync($"notes.txt                9 {File.GetLastWriteTime(System.IO.Path.Combine(_root, "notes.txt")):MM-dd}");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Long listing");
+        await RunCommandAsync("Long listing");
         await _app.WaitForTextGoneAsync("<DIR>");
     }
 
@@ -4676,8 +4666,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Added notes.txt to the evidence");
         Assert.IsTrue(Directory.EnumerateFiles(notebook, "*", SearchOption.AllDirectories).Any(file => File.ReadAllText(file) == "root file"));
 
-        await _app.ClickAsync("Apps");
-        await _app.ClickAsync("Verify evidence");
+        await RunCommandAsync("Verify evidence");
         // The sandbox has no time stamp authority, and verifying says so.
         await _app.WaitForTextAsync("No RFC 3161 time stamp");
     }
@@ -4719,8 +4708,7 @@ public class MainScreenTest
     {
         var scanner = _app.GetRequiredService<iTerminal.Test.SandboxServices.MalwareScanner>();
         await PressOnNotesAsync();
-        await _app.ClickAsync("Security");
-        await _app.ClickAsync("Scan with Defender");
+        await ChooseAsync("File", "Scan with Microsoft Defender");
         await _app.WaitForTextAsync("notes.txt.   Left");
         CollectionAssert.AreEqual(new[] { System.IO.Path.Combine(_root, "notes.txt") }, scanner.Scanned.ToList());
 
@@ -4793,8 +4781,7 @@ public class MainScreenTest
     public async Task DiskUsage_G_GoesToTheFolder()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Disk usage");
+        await ChooseAsync("Tools", "Files", "Disk usage");
         await _app.WaitForTextAsync("G go to");
         await _app.WaitForTextAsync("docs");
         await _app.PressAsync("s");
@@ -4876,8 +4863,7 @@ public class MainScreenTest
     public async Task Settings_ShowsEveryPage()
     {
         await _app.WaitForTextAsync("notes.txt");
-        await _app.ClickAsync("Tools");
-        await _app.ClickAsync("Settings");
+        await ChooseAsync("Tools", "Settings");
         await _app.WaitForTextAsync("1-General");
         foreach (var shown in new[] { "Left order", "Date", "Effect", "Music folder", "Documents folder", "Input (microphone)", "Network interfaces" })
         {

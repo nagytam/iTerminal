@@ -1,7 +1,6 @@
 using iConsole.Data;
 using iTerminal.Presentation.Xaml.Models;
 using iTerminal.Presentation.Xaml.Screens;
-using iTerminal.Presentation.Xaml.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Commands;
@@ -153,14 +152,4 @@ public sealed class DriveToggleCommand(MainScreen screen, string title, Containe
         }
         return Task.CompletedTask;
     }
-}
-
-/// <summary>The key of a tool of the Tools dialog, such as Ctrl+A for the calculator.</summary>
-public sealed class ToolKeyCommand(MainScreen screen, IXamlTool tool) : PanelCommand(screen)
-{
-    public override string Title => tool.Title;
-
-    public override Key? Key { get; init; } = tool.Key;
-
-    protected override Task OpenAsync() => Screen.ShowDialogAsync(tool.Create(Screen.Services));
 }

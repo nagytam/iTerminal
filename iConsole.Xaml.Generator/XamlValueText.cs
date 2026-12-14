@@ -28,6 +28,13 @@ internal static class XamlValueText
                 }
                 error = "expected true or false";
                 return null;
+            case SpecialType.System_Char:
+                if (text.Length == 1)
+                {
+                    return "'" + (text[0] is '\'' or '\\' ? "\\" : string.Empty) + text + "'";
+                }
+                error = "expected one character";
+                return null;
             case SpecialType.System_Int32:
                 if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole))
                 {

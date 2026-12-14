@@ -7,6 +7,8 @@
   <TextBox x:Name="ContainingBox" Size="Fixed 1" Label="Containing" Text="{Binding Containing}" />
   <CheckBox x:Name="RegexBox" Size="Fixed 1" Label="Regular expression" IsChecked="{Binding IsRegex}" />
   <TextBox x:Name="FolderBox" Size="Fixed 1" Label="In" Text="{Binding Folder}" />
+  <TextBox x:Name="LargerBox" Size="Fixed 1" Label="Larger MB" Text="{Binding LargerMegabytes}" />
+  <TextBox x:Name="OlderBox" Size="Fixed 1" Label="Older days" Text="{Binding OlderDays}" />
   <CheckBox x:Name="SubfoldersBox" Size="Fixed 1" Label="Include subfolders" IsChecked="{Binding IncludeSubfolders}" />
   <ix:ItemsListBox x:Name="HitList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.HitRow" Size="Fill 1"
                    EmptyText="No results yet." ItemsSource="{Binding Hits}" CurrentItem="{Binding CurrentHit}" />

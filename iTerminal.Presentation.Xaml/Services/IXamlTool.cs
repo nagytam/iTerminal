@@ -14,6 +14,9 @@ public interface IXamlTool
     /// <summary>What it does: the line under the list while the tool is under the cursor.</summary>
     string Description { get; }
 
+    /// <summary>The name the menu finds the tool by, the same in every language.</summary>
+    string Id { get; }
+
     /// <summary>The key that opens the tool from the panels, or null for one reached only through the menu.</summary>
     iConsole.Data.Key? Key => null;
 

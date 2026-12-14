@@ -19,6 +19,8 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
 
     private sealed class StudioTool : IXamlTool
     {
+        public string Id => "Studio";
+
         public string Title => "Development studio";
 
         public string Description => "Solutions and projects: edit, build, run, test, NuGet packages and SDKs.";

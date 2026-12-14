@@ -18,14 +18,15 @@ public sealed partial class OpenWithDialog : XamlDialog
     private readonly Action<FileAssociation?> _open;
 
     public OpenWithDialog(IThemeService themeService, IServiceProvider services, IFileAssociationService associations, string filePath,
-        Func<iConsole.Dialogs.Dialog, Task> show, Action<FileAssociation?> open)
-        : base("Open with", themeService)
+        Func<iConsole.Dialogs.Dialog, Task> show, Action<FileAssociation?> open,
+        FileAssociationKind kind = FileAssociationKind.Open)
+        : base(kind == FileAssociationKind.Edit ? "Edit with" : "Open with", themeService)
     {
         _services = services;
         _associations = associations;
         _show = show;
         _open = open;
-        ViewModel = new OpenWithModel(associations, filePath);
+        ViewModel = new OpenWithModel(associations, filePath, kind);
         InitializeComponent(services, ViewModel);
         ViewModel.Tick();
     }
@@ -63,7 +64,7 @@ public sealed partial class OpenWithDialog : XamlDialog
                     _open(row.Association);
                     return true;
                 case ConsoleKey.Insert:
-                    await _show(new FileAssociationDialog(ThemeService, _services, new FileAssociationModel(_associations, ViewModel.FileName, null)));
+                    await _show(new FileAssociationDialog(ThemeService, _services, new FileAssociationModel(_associations, ViewModel.FileName, null, ViewModel.Kind)));
                     return true;
                 case ConsoleKey.F4 when ViewModel.Current?.Association is { } program:
                     await _show(new FileAssociationDialog(ThemeService, _services, new FileAssociationModel(_associations, ViewModel.FileName, program)));

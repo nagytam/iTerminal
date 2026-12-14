@@ -20,7 +20,7 @@ public sealed record OpenWithRow(FileAssociation? Association, bool IsDefault)
 /// the system's own association. Enter opens the file with the row; Ins adds a program, F4 changes one, Del removes one after a y/n, and
 /// Space makes one the default. The list follows the service's <see cref="IFileAssociationService.Version"/>.
 /// </summary>
-public sealed class OpenWithModel(IFileAssociationService associations, string filePath) : ObservableModel
+public sealed class OpenWithModel(IFileAssociationService associations, string filePath, FileAssociationKind kind = FileAssociationKind.Open) : ObservableModel
 {
     private IReadOnlyList<OpenWithRow> _rows = [];
     private OpenWithRow? _current;
@@ -33,7 +33,9 @@ public sealed class OpenWithModel(IFileAssociationService associations, string f
 
     public string FileName => Path.GetFileName(filePath);
 
-    public string Heading => $"Open {FileName} with:";
+    public FileAssociationKind Kind => kind;
+
+    public string Heading => kind == FileAssociationKind.Edit ? $"Edit {FileName} with:" : $"Open {FileName} with:";
 
     public IReadOnlyList<OpenWithRow> Rows
     {
@@ -65,7 +67,7 @@ public sealed class OpenWithModel(IFileAssociationService associations, string f
             return;
         }
         _version = associations.Version;
-        var programs = associations.GetFor(FileName, FileAssociationKind.Open);
+        var programs = associations.GetFor(FileName, kind);
         var at = _current;
         var rows = programs.Select((program, index) => new OpenWithRow(program, index == 0)).Append(new OpenWithRow(null, false)).ToList();
         Rows = rows;
@@ -126,8 +128,12 @@ public sealed class FileAssociationModel : ObservableModel
     private bool _inTerminal;
     private string _error = string.Empty;
 
-    public FileAssociationModel(IFileAssociationService associations, string fileName, FileAssociation? existing)
+    private readonly FileAssociationKind _kind;
+
+    public FileAssociationModel(IFileAssociationService associations, string fileName, FileAssociation? existing,
+        FileAssociationKind kind = FileAssociationKind.Open)
     {
+        _kind = existing?.Kind ?? kind;
         _associations = associations;
         _existing = existing;
         _name = existing?.Name ?? string.Empty;
@@ -169,7 +175,7 @@ public sealed class FileAssociationModel : ObservableModel
             return false;
         }
         var name = _name.Trim().Length > 0 ? _name.Trim() : _command.Trim().Split(' ')[0];
-        _associations.Save(new FileAssociation(_existing?.Id ?? Guid.NewGuid().ToString("N"), name, _patterns.Trim(), _command.Trim(), FileAssociationKind.Open, _inTerminal));
+        _associations.Save(new FileAssociation(_existing?.Id ?? Guid.NewGuid().ToString("N"), name, _patterns.Trim(), _command.Trim(), _kind, _inTerminal));
         return true;
     }
 }
