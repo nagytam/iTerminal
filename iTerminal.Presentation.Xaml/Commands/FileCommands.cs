@@ -847,10 +847,18 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
             Screen.ViewModel.Status = "Checksums are of a file: put the cursor on one.";
             return;
         }
-        var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Checksums.IChecksumService>();
+        var services = Screen.Services;
         var path = Path.Combine(Screen.ViewModel.FolderOf(Screen.ActiveSide), row.Name);
-        await Screen.ShowDialogAsync(new Dialogs.ChecksumDialog(Theme, Screen.Services, new ChecksumModel(service, Screen.ViewModel.Files, path)));
-        Screen.ViewModel.Relist($"Checksums of {row.Name}.");
+        var dialog = new Dialogs.ChecksumDialog(Theme, services,
+            services.GetRequiredService<iTerminal.Application.Services.Checksums.IChecksumService>(),
+            services.GetRequiredService<iTerminal.Application.Services.Reputation.IHashReputationService>(),
+            services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>(),
+            services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileLauncher>(),
+            services.GetService<iTerminal.Application.Services.Checksums.IPublisherSignatureService>());
+        dialog.Load(new iConsole.Data.Url(path), Screen.ViewModel.Files);
+        // A saved .sha256 file shows up in the panel once the dialog is gone.
+        dialog.Closed = () => Screen.ViewModel.Relist(string.Empty);
+        await Screen.ShowDialogAsync(dialog);
     }
 }
 

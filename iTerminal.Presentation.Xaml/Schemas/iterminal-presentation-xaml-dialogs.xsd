@@ -4368,11 +4368,17 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Closed" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Action</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="CommandLogger" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>ICommandLogger</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Compare" use="optional" type="xs:string" />
       <xs:attribute name="ContextMenu" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>ContextMenu</xs:documentation>
@@ -4756,11 +4762,6 @@
       <xs:attribute name="ZOrder" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Int32</xs:documentation>
-        </xs:annotation>
-      </xs:attribute>
-      <xs:attribute name="Closed" use="optional" type="xs:string">
-        <xs:annotation>
-          <xs:documentation>Event (EventHandler): a method of the page, {Command Name} or {Binding Name}.</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="Closing" use="optional" type="xs:string">

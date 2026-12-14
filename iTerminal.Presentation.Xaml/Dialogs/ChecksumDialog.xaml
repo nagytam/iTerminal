@@ -1,11 +1,13 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            xmlns:shared="clr-namespace:iTerminal.Presentation.Controls;assembly=iTerminal.Presentation"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.ChecksumDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.ChecksumModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
-  <TextBlock x:Name="HashBlock" Size="Fixed 4" Text="{Binding Hashes}" />
-  <TextBox x:Name="ExpectedBox" Size="Fixed 1" Label="Compare" Text="{Binding Expected}" />
-  <Label x:Name="VerdictLine" Size="Fixed 1" Text="{Binding Verdict}" IsBold="true" />
-  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.ChecksumModel.Footer}" />
+  <StackPanel x:Name="Rows" Size="Fill 1" Orientation="Vertical" Gap="0">
+    <panels:Inset x:Name="InfoRow" Size="Fixed 8"><shared:InfoLines x:Name="Info" /></panels:Inset>
+    <Label Size="Fixed 1" Text="" />
+    <panels:Inset Size="Fixed 1"><TextBox x:Name="CompareBox" /></panels:Inset>
+    <panels:Inset Size="Fixed 2"><shared:InfoLines x:Name="VerdictLines" /></panels:Inset>
+    <panels:Inset Size="Fixed 3"><shared:InfoLines x:Name="ReputationLines" /></panels:Inset>
+  </StackPanel>
 </StackPanel>

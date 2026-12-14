@@ -2000,6 +2000,8 @@ public class MainScreenTest
     [TestMethod]
     public async Task ShiftF12_ShowsTheChecksums_ComparesATypedOne_AndF2WritesTheSha256File()
     {
+        // The dialog needs more than 14 rows for what it says under the compare box.
+        await _app.ResizeAsync(100, 30);
         var file = Path.Combine(_root, "notes.txt");
         var sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
         var md5 = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(File.ReadAllBytes(file)));
@@ -2011,21 +2013,21 @@ public class MainScreenTest
         await _app.WaitForTextAsync(md5);
 
         await _app.TypeAsync(md5);
-        await _app.WaitForTextAsync("✓ The MD5 matches.");
+        await _app.WaitForTextAsync("✓ Matches the MD5.");
         await ClearTextBoxAsync(md5.Length);
         await _app.TypeAsync(new string('0', 64));
-        await _app.WaitForTextAsync("✗ The SHA-256 does NOT match.");
+        await _app.WaitForTextAsync("✗ Does NOT match the SHA-256.");
 
         await _app.PressAsync("F2");
-        await _app.WaitForTextAsync("Wrote notes.txt.sha256.");
+        await _app.WaitForTextAsync("Saved notes.txt.sha256.");
         Assert.AreEqual(sha256 + " *notes.txt", File.ReadAllText(file + ".sha256").TrimEnd());
         await _app.PressAsync("F2");
-        await _app.WaitForTextAsync("already there and matches");
+        await _app.WaitForTextAsync("notes.txt.sha256 already says so.");
 
         // Opened again, the written checksum is checked without being asked.
         await _app.PressAsync("Escape");
         await _app.PressAsync("Shift+F12");
-        await _app.WaitForTextAsync("✓ Matches the SHA-256 in");
+        await _app.WaitForTextAsync("✓ matches notes.txt.sha256");
     }
 
     [Timeout(60_000)]
@@ -4957,6 +4959,8 @@ public class MainScreenTest
     [TestMethod]
     public async Task Checksums_CopyTheHash_AndAskVirusTotalOnRequestOnly()
     {
+        // The dialog needs more than 14 rows for what it says under the compare box.
+        await _app.ResizeAsync(100, 30);
         var reputation = _app.GetRequiredService<iTerminal.Test.SandboxServices.HashReputation>();
         var passwords = _app.GetRequiredService<iTerminal.Application.Services.IPasswordManager>();
         passwords.Unlock();
@@ -4967,10 +4971,10 @@ public class MainScreenTest
         Assert.AreEqual(0, reputation.Hashes.Count, "Nothing is asked before F4.");
 
         await _app.PressAsync("F3");
-        await _app.WaitForTextAsync("Copied the SHA-256.");
+        await _app.WaitForTextAsync("Copied the SHA-256 to the clipboard.");
         var copied = await _app.GetRequiredService<iConsole.Services.ITextClipboardService>().GetTextAsync();
         await _app.PressAsync("F4");
-        await _app.WaitForTextAsync("VirusTotal: 2 malicious, 1 suspicious of 70.");
+        await _app.WaitForTextAsync("VirusTotal: 3/70 engines flag this file");
         CollectionAssert.AreEqual(new[] { copied }, reputation.Hashes.ToList());
         Assert.AreEqual("test-key", reputation.LastKey);
     }

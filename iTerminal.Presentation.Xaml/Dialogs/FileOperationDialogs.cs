@@ -523,58 +523,6 @@ public sealed partial class ExtractDialog : FormXamlDialog
     }
 }
 
-/// <summary>Shift+F12: the file's checksums, compared with a typed or written one. Its layout is in <c>ChecksumDialog.xaml</c>.</summary>
-public sealed partial class ChecksumDialog : iConsole.Xaml.XamlDialog
-{
-    public ChecksumDialog(IThemeService themeService, IServiceProvider services, ChecksumModel model)
-        : base("Checksums", themeService)
-    {
-        _services = services;
-        ViewModel = model;
-        InitializeComponent(services, ViewModel);
-    }
-
-    public ChecksumModel ViewModel { get; }
-
-    private readonly IServiceProvider _services;
-
-    public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
-    {
-        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
-        {
-            switch (keyEvent.ConsoleKey)
-            {
-                case ConsoleKey.F3:
-                    await ViewModel.CopyAsync(_services.GetRequiredService<ITextClipboardService>());
-                    return true;
-                case ConsoleKey.F4:
-                    ViewModel.LookUp(_services.GetRequiredService<iTerminal.Application.Services.Reputation.IHashReputationService>(),
-                        _services.GetService<iTerminal.Application.Services.IPasswordManager>());
-                    return true;
-                case ConsoleKey.F5:
-                    await ViewModel.OpenPageAsync(_services.GetRequiredService<iTerminal.Application.Services.FileAssociations.IFileLauncher>());
-                    return true;
-            }
-        }
-        return await base.HandleKeyEventAsync(keyEvent);
-    }
-
-    protected override iConsole.Controls.IControl? InitialFocus => ExpectedBox;
-
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(150, Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
-
-    public override void OnInitializeCommands()
-    {
-        base.OnInitializeCommands();
-        AddCommand(ViewModel.Write);
-    }
-
-    public override void OnIdle()
-    {
-        ViewModel.Tick();
-        base.OnIdle();
-    }
-}
 
 /// <summary>Ctrl+Shift+L: changes where a link leads. Its layout is in <c>EditLinkDialog.xaml</c>.</summary>
 public sealed partial class EditLinkDialog : FormXamlDialog
