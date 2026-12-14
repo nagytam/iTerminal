@@ -1,4 +1,4 @@
-using iConsole.Data;
+﻿using iConsole.Data;
 using iConsole.Services;
 using iTerminal.Application.Services.Watch;
 using iTerminal.Domain.Model.Watch;
@@ -19,9 +19,8 @@ public sealed class WatchCommand(MainScreen screen) : iConsole.Commands.Command
     public override Task ExecuteAsync(object? args)
     {
         var services = screen.Services;
-        var clock = services.GetRequiredService<iConsole.Services.IDateTimeProviderService>();
-        var model = new Models.WatchModel(services.GetRequiredService<WatchStore>(), services.GetRequiredService<WatchTimers>(),
-            services.GetRequiredService<WatchStopwatch>(), () => clock.UtcNow);
-        return screen.ShowDialogAsync(new Dialogs.WatchDialog(services.GetRequiredService<IThemeService>(), services, model));
+        return screen.ShowDialogAsync(new Dialogs.WatchDialog(services.GetRequiredService<IThemeService>(), services,
+            services.GetRequiredService<iConsole.Services.IDateTimeProviderService>(), services.GetRequiredService<WatchStore>(),
+            services.GetRequiredService<WatchTimers>(), services.GetRequiredService<WatchStopwatch>()));
     }
 }

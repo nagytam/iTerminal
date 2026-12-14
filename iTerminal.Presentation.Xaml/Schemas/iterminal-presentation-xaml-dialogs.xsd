@@ -47266,6 +47266,7 @@
           <xs:documentation>Event (PropertyChangedEventHandler): a method of the page, {Command Name} or {Binding Name}.</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="Size" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>The size rule in the parent StackPanel: Fixed 3, Fill 1 or Percent 50.</xs:documentation>

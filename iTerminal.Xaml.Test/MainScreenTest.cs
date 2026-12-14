@@ -4989,35 +4989,37 @@ public class MainScreenTest
     [TestMethod]
     public async Task Watch_RunsTheStopwatch_AndAddsAndRemovesATimer()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+T");
-        await _app.WaitForTextAsync("[World clock]");
+        await _app.WaitForTextAsync("< World clock >");
 
         await _app.PressSequenceAsync("Right", "Right");
-        await _app.WaitForTextAsync("[Stopwatch]");
+        await _app.WaitForTextAsync("< Stopwatch >");
         await _app.PressAsync("Space");
-        await _app.WaitForTextAsync("running");
+        await _app.WaitForTextAsync("Running");
         await _app.PressAsync("l");
-        await _app.WaitForTextAsync("Lap 1");
+        await _app.WaitForTextAsync("Laps");
         await _app.PressAsync("Space");
         await _app.PressAsync("r");
-        await _app.WaitForTextGoneAsync("Lap 1");
+        await _app.WaitForTextAsync("No laps yet.");
 
         await _app.PressAsync("Right");
-        await _app.WaitForTextAsync("[Timers]");
+        await _app.WaitForTextAsync("< Timers >");
         await _app.PressAsync("n");
         await _app.TypeAsync("05:00 Eggs");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Running  Eggs");
+        await _app.WaitForTextAsync("  Eggs");
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("(y/n)");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("Nothing here yet.");
+        await _app.WaitForTextAsync("No timers. Press N");
     }
 
     [TestMethod]
     public async Task FindFiles_CtrlP_SendsTheResultsToThePanel()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("F7");
         await _app.WaitForTextAsync("Ctrl+P:results to panel");
@@ -5031,6 +5033,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task Settings_SavesTheFoldersAudioAndOrder()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         var model = new iTerminal.Presentation.Xaml.Models.SettingsModel(settings, _ => { });
@@ -5058,6 +5061,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task Settings_ShowsEveryPage()
     {
+        await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
         await ChooseAsync("Tools", "Settings");
         await _app.WaitForTextAsync("1-Global");

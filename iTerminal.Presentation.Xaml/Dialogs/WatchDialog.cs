@@ -1,76 +1,89 @@
-using iConsole.Data;
+﻿using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Presentation.Xaml.Models;
+using iConsole.Xaml;
+using iTerminal.Application.Services.Watch;
+using iTerminal.Domain.Model.Watch;
+using iTerminal.Presentation.Xaml.Controls;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>Ctrl+Shift+T: the world clock, alarms, stopwatch and timers. Its layout is in <c>WatchDialog.xaml</c>.</summary>
-public sealed partial class WatchDialog : FormXamlDialog
+public sealed partial class WatchDialog : XamlDialog
 {
-    public WatchDialog(IThemeService themeService, IServiceProvider services, WatchModel model)
-        : base("Watch", themeService)
+    private const int DialogWidth = 76;
+    private const int DialogHeight = 26;
+
+    private readonly WatchTabPage[] _pages;
+
+    public WatchDialog(
+        IThemeService themeService,
+        IServiceProvider services,
+        IDateTimeProviderService dateTimeProviderService,
+        WatchStore store,
+        WatchTimers timers,
+        WatchStopwatch stopwatch)
+        : base(UiText.Get("Dialog.Watch", "Watch"), themeService)
     {
-        ViewModel = model;
-        ViewModel.Tick();
-        InitializeComponent(services, ViewModel);
-    }
-
-    public WatchModel ViewModel { get; }
-
-    protected override iConsole.Controls.IControl? InitialFocus => RowList;
-
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
-
-    /// <summary>Enter in the box adds what it holds; the dialog stays open.</summary>
-    public override bool Accept()
-    {
-        if (EntryBox.IsFocused && ViewModel.Add())
+        InitializeComponent(services);
+        _pages =
+        [
+            new WatchWorldClockTabPage(store, dateTimeProviderService, themeService),
+            new WatchAlarmTabPage(store, dateTimeProviderService, themeService),
+            new WatchStopwatchTabPage(stopwatch, dateTimeProviderService, themeService),
+            new WatchTimersTabPage(timers, dateTimeProviderService, themeService),
+        ];
+        foreach (var page in _pages)
         {
-            RowList.SetFocus();
+            Pages.AddTabPage(page);
         }
-        return false;
     }
 
-    public override void OnIdle()
+    protected override Size? PreferredSize => new Size(DialogWidth, DialogHeight);
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        ViewModel.Tick();
-        base.OnIdle();
+        if (Pages.FocusedPage is WatchTabPage page)
+        {
+            foreach (var hint in page.GetKeyHints())
+            {
+                yield return hint;
+            }
+        }
+
+        yield return ("Left/Right", UiText.Get("DialogHint.ChangeTab", "Change tab"));
+    }
+
+    public override async Task ShowAsync()
+    {
+        // The dialog is built once and opened many times: an entry or a question left open last time is dropped.
+        foreach (var page in _pages)
+        {
+            page.CancelPendingInput();
+        }
+
+        await base.ShowAsync();
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
-        if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && !EntryBox.IsFocused)
+        bool plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
+        if (Pages.FocusedPage is WatchTabPage { HasPendingInput: true } page)
         {
-            if (ViewModel.IsAsking && keyEvent.ConsoleKey != ConsoleKey.Escape)
+            if (keyEvent.ConsoleKey == ConsoleKey.Escape && plain)
             {
-                ViewModel.Answer(keyEvent.ConsoleKey == ConsoleKey.Y);
+                page.CancelPendingInput();
+                StateHasChanged();
                 return true;
             }
-            switch (keyEvent.ConsoleKey)
+
+            // The arrows belong to the text being typed, so the tab does not change under it.
+            if (keyEvent.ConsoleKey is ConsoleKey.LeftArrow or ConsoleKey.RightArrow && plain)
             {
-                case ConsoleKey.LeftArrow:
-                    ViewModel.Switch(-1);
-                    return true;
-                case ConsoleKey.RightArrow:
-                    ViewModel.Switch(1);
-                    return true;
-                case ConsoleKey.Spacebar:
-                    ViewModel.Toggle();
-                    return true;
-                case ConsoleKey.L:
-                    ViewModel.Lap();
-                    return true;
-                case ConsoleKey.R:
-                    ViewModel.Restart();
-                    return true;
-                case ConsoleKey.Delete:
-                    ViewModel.AskRemove();
-                    return true;
-                case ConsoleKey.N or ConsoleKey.Insert when ViewModel.Page != WatchPage.Stopwatch:
-                    EntryBox.SetFocus();
-                    return true;
+                return true;
             }
         }
+
         return await base.HandleKeyEventAsync(keyEvent);
     }
 }
