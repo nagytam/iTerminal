@@ -58,6 +58,8 @@ public sealed class OpenEvidenceCommand(MainScreen screen) : EvidenceCommand(scr
 {
     public override string Title => "Evidence notebook";
 
+    public override string Description => "Show the evidence notebook in the focused panel, choosing the folder it is kept in. Press again to go back.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.Q, true, false, true);
 
     protected override Task OpenAsync() => WithNotebookAsync(() => Task.CompletedTask, choose: true);
@@ -67,6 +69,8 @@ public sealed class OpenEvidenceCommand(MainScreen screen) : EvidenceCommand(scr
 public sealed class AddEvidenceCommand(MainScreen screen) : EvidenceCommand(screen)
 {
     public override string Title => "Add evidence";
+
+    public override string Description => "Add to the evidence notebook: files from the other panel, a note, a voice recording, clipboard text or a web address.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Delete, true, false, true);
 
@@ -92,6 +96,8 @@ public sealed class AddEvidenceCommand(MainScreen screen) : EvidenceCommand(scre
 public sealed class VerifyEvidenceCommand(MainScreen screen) : EvidenceCommand(screen)
 {
     public override string Title => "Verify evidence notebook";
+
+    public override string Description => "Check that every entry in the evidence notebook still matches its recorded SHA-256 and size.";
 
     protected override Task OpenAsync() => WithNotebookAsync(async () =>
     {

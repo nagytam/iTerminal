@@ -9,6 +9,8 @@ public sealed class MarkCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Mark";
 
+    public override string Description => "Mark or unmark the row under the cursor and step down.";
+
     protected override Task OpenAsync()
     {
         Screen.ActivePanel.ViewModel.ToggleMark();
@@ -32,6 +34,8 @@ public sealed class MarkAllCommand(MainScreen screen, bool mark) : PanelCommand(
 public sealed class MusicPanelsCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Music player";
+
+    public override string Description => "Show the music catalog and the playlist as the two file panels.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.M, true, false, true);
 

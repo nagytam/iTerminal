@@ -19,13 +19,14 @@ by side with the original.
 - File context menu (Menu key, right click, Edit menu).
 - Bottom bars: Ctrl+B cycle, the Ctrl+Shift+F switch menu, the shell at two fifths of the screen.
 - Command log: the bottom command line and the full screen (Ctrl+Shift+O), with Tab completion and Alt+P/Alt+N history.
+- F1 help: the original's help dialog, listing the commands of the current context.
 
 ## Open: main screen
 
 - Panels: no file count for a folder under the cursor and no disguise warning text.
 - Function-key bar: no name and key hints while a dialog has the focus.
 - A message line and a command line appear above the key bar while there is something on them; the original has neither there.
-- F1 help is a short fixed list, not the commands of the current context.
+- Some XAML commands still have no description in F1 help and the palette, mostly the widgets' and the dialogs' own.
 - The user's `keymap.json` is not applied to the XAML commands.
 - No splash screen or screen saver (not yet compared).
 

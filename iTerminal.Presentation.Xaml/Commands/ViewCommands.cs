@@ -23,6 +23,8 @@ public sealed class BriefListingCommand(MainScreen screen) : PanelCommand(screen
 {
     public override string Title => "Brief listing";
 
+    public override string Description => "Show the entries in several name columns, or back to one column.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F11, true, true, false);
 
     protected override Task OpenAsync()
@@ -37,6 +39,8 @@ public sealed class BriefListingCommand(MainScreen screen) : PanelCommand(screen
 public sealed class LongListingCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Long listing";
+
+    public override string Description => iConsole.Localization.UiText.Get("Listing.LongDescription", "Show each entry's attributes, date and time, with no size column, or back to the normal listing.");
 
     protected override Task OpenAsync()
     {

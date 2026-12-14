@@ -9,6 +9,8 @@ namespace iConsole.Commands;
 /// </summary>
 public class SelectListItemCommand<T>(IScrollableModel scrollableModel, IListBoxModel<T> listBoxModel) : Command
 {
+    public override string Title => "Choose";
+
     public override Key? Key { get; init; } =
         new Key(ConsoleKey.Enter, false, false, false);
 

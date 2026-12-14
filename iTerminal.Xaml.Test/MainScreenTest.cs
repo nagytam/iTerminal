@@ -493,12 +493,16 @@ public class MainScreenTest
     public async Task F1_ShowsTheKeys_AndEscCloses()
     {
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(80, 60);
         await _app.PressAsync("F1");
 
-        await _app.WaitForTextAsync("Esc to close");
+        // The commands that run here and now, under the focused panel's name, as the original lists them.
+        var help = await _app.WaitForTextAsync("Available commands:");
+        Assert.IsTrue(help.Contains("Focused control: Left panel"), "The panel is named.");
+        Assert.IsFalse(help.Contains("Command`1"), "No command shows its type's name.");
         await _app.PressAsync("Esc");
 
-        await _app.WaitForTextGoneAsync("Esc to close");
+        await _app.WaitForTextGoneAsync("Available commands:");
     }
 
     [Timeout(60_000)]
@@ -555,12 +559,12 @@ public class MainScreenTest
         Assert.IsTrue(main.Line(13).StartsWith("[F1-Help]", StringComparison.Ordinal), "The function keys are on the last line.");
 
         await _app.PressAsync("F1");
-        var help = await _app.WaitForTextAsync("Esc to close");
+        var help = await _app.WaitForTextAsync("Esc: close this help");
         Assert.IsTrue(help.Line(0).StartsWith("╔", StringComparison.Ordinal) && help.Line(0).Contains("Help", StringComparison.Ordinal), "The help dialog's frame carries its title.");
         Assert.IsTrue(help.Line(help.Height - 1).StartsWith("╚", StringComparison.Ordinal), "The help dialog's frame closes at the bottom.");
         Assert.IsTrue(help.Line(1).StartsWith("║", StringComparison.Ordinal) && help.Line(1).EndsWith("║", StringComparison.Ordinal), "The dialog's text is inside its sides.");
         await _app.PressAsync("Esc");
-        await _app.WaitForTextGoneAsync("Esc to close");
+        await _app.WaitForTextGoneAsync("Esc: close this help");
     }
 
     [Timeout(60_000)]
@@ -776,6 +780,9 @@ public class MainScreenTest
         await _app.ResizeAsync(80, 60);
         foreach (var item in path)
         {
+            // Repainted first: a resize or a menu still being drawn would put the click on another row.
+            await _app.WaitForIdleAsync(TimeSpan.FromSeconds(5));
+
             // The entry whose whole label this is: "System" must not take the "System Info" above it.
             var screen = await _app.WaitForTextAsync(item);
             var at = screen.FindAll(item).First(position =>

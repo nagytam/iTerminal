@@ -11,6 +11,8 @@ public sealed class RunElevatedCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Run as administrator";
 
+    public override string Description => "Run the program under the cursor with administrator (root) rights.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.R, true, false, true);
 
     protected override bool WorksOnDrives => false;
@@ -46,6 +48,8 @@ public sealed class RestartElevatedCommand(MainScreen screen) : PanelCommand(scr
 {
     public override string Title => "Restart as administrator";
 
+    public override string Description => "Start iTerminal again with administrator (root) rights, and close this copy.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.A, true, false, true);
 
     public override bool CanExecute() => base.CanExecute() && Screen.Services.GetService<IElevationService>() is { IsSupported: true, IsElevated: false };
@@ -72,6 +76,8 @@ public sealed class RestartElevatedCommand(MainScreen screen) : PanelCommand(scr
 public sealed class MalwareScanCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Scan with Microsoft Defender";
+
+    public override string Description => "Scan the marked files and folders (or the one under the cursor) for malware with Microsoft Defender.";
 
     protected override bool WorksOnDrives => false;
 

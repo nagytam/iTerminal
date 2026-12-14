@@ -40,6 +40,8 @@ public sealed class RefreshCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Refresh";
 
+    public override string Description => "Reload the current folder content.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.R, false, false, true);
 
     protected override Task OpenAsync()
@@ -61,6 +63,8 @@ public sealed class ParentFolderCommand(MainScreen screen) : PanelCommand(screen
 {
     public override string Title => "Parent folder";
 
+    public override string Description => "Go to the parent folder of the current location.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.PageUp, false, false, true);
 
     protected override Task OpenAsync()
@@ -74,6 +78,8 @@ public sealed class ParentFolderCommand(MainScreen screen) : PanelCommand(screen
 public sealed class RootFolderCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Root folder";
+
+    public override string Description => "Jump to the root of the current drive or container.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Oem5, false, false, true);
 
@@ -97,6 +103,8 @@ public sealed class SwapPanelsCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Swap panels";
 
+    public override string Description => "Swap the folders shown in the left and right panels.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.U, false, false, true);
 
     protected override Task OpenAsync()
@@ -115,6 +123,8 @@ public sealed class SwapPanelsCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class ReverseSortCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Reverse the sort order";
+
+    public override string Description => iConsole.Localization.UiText.Describe("Flip the sort direction of the focused panel, saved for the next start-up.");
 
     public override Key? Key { get; init; } = new(ConsoleKey.U, true, false, true);
 

@@ -23,6 +23,8 @@ public sealed class HiddenFilesCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Show or hide hidden files";
 
+    public override string Description => iConsole.Localization.UiText.Describe("Show or hide hidden files and folders in both panels.");
+
     public override Key? Key { get; init; } = new(ConsoleKey.S, true, false, true);
 
     protected override Task OpenAsync()
@@ -43,6 +45,8 @@ public sealed class HiddenFilesCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class SameFolderCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Same folder in the other panel";
+
+    public override string Description => iConsole.Localization.UiText.Describe("Show the folder of the focused panel in the other panel too.");
 
     public override Key? Key { get; init; } = new(ConsoleKey.D, true, false, true);
 
@@ -67,6 +71,8 @@ public sealed class ZoomPanelCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Zoom the focused panel";
 
+    public override string Description => iConsole.Localization.UiText.Describe("Show the focused file panel across the whole width, or both panels again.");
+
     public override Key? Key { get; init; } = new(ConsoleKey.Z, true, false, true);
 
     protected override Task OpenAsync()
@@ -80,6 +86,8 @@ public sealed class ZoomPanelCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class FolderSizeCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Folder size";
+
+    public override string Description => "Calculate the size of the folder under the cursor (or of the marked folders).";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Spacebar, false, false, true);
 
@@ -169,6 +177,8 @@ public sealed class PasteFilesCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Paste from clipboard";
 
+    public override string Description => "Copy or move the files on the system clipboard into the folder this panel shows.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.V, false, false, true);
 
     protected override bool WorksOnDrives => false;
@@ -199,6 +209,8 @@ public sealed class PasteFilesCommand(MainScreen screen) : PanelCommand(screen)
 public sealed class ShellCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Shell";
+
+    public override string Description => "Open an interactive shell where the focused panel is — a local folder, a Docker container, an SSH host; exit comes back.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.O, false, false, true);
 

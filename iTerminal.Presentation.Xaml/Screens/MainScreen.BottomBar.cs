@@ -316,8 +316,9 @@ public sealed partial class MainScreen
         Show(Status, !_fullLog && ViewModel.Status.Length > 0);
         Show(CommandLine, !_fullLog && _bar != BottomBar.CommandLine && ViewModel.CommandText.Length > 0);
 
-        // The shell takes two fifths of the room between the menu and the key bar, at least four rows.
-        var shellRows = Math.Max(4, ((int)ViewSize.Height - 2) * 2 / 5);
+        // The shell takes two fifths of the room between the menu and the key bar, at least four rows. Only while it is shown: a
+        // hidden pane's height must not lay the screen out again when the window changes, under an open menu.
+        var shellRows = _bar == BottomBar.Shell ? Math.Max(4, ((int)ViewSize.Height - 2) * 2 / 5) : _barRows.Shell;
         var rows = (Ai: AiBar.Rows, Log: _fullLog ? 0 : BarRows, Shell: shellRows);
         if (rows != _barRows)
         {

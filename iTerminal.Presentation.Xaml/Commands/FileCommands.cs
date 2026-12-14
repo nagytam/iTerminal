@@ -133,6 +133,8 @@ public sealed class RenameCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Rename";
 
+    public override string Description => "Rename the selected file or folder.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F6, false, false, false);
 
     protected override async Task OpenAsync()
@@ -152,6 +154,8 @@ public sealed class RenameCommand(MainScreen screen) : FileCommand(screen)
 public sealed class SortCommand(MainScreen screen) : Command
 {
     public override string Title => "Sort by";
+
+    public override string Description => "Order the panel's rows by name, extension, size or date, either way.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F11, true, false, false);
 
@@ -173,6 +177,8 @@ public sealed class SortCommand(MainScreen screen) : Command
 public sealed class InvertMarksCommand(MainScreen screen) : Command
 {
     public override string Title => "Invert marks";
+
+    public override string Description => "Mark every unmarked file and unmark every marked one.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Multiply, false, false, false);
 
@@ -273,6 +279,8 @@ public sealed class DeleteCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Delete";
 
+    public override string Description => "Delete the marked files and folders, or the one under the cursor.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F8, false, false, false);
 
     protected override async Task OpenAsync()
@@ -296,6 +304,8 @@ public sealed class DeleteCommand(MainScreen screen) : FileCommand(screen)
 public sealed class ViewCommand(MainScreen screen) : Command
 {
     public override string Title => "View";
+
+    public override string Description => "Open the selected file in the viewer.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F3, false, false, false);
 
@@ -339,6 +349,8 @@ public sealed class EditCommand(MainScreen screen) : Command
 {
     public override string Title => "Edit";
 
+    public override string Description => "Open the selected file in the editor; a binary opens in its hex view.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F4, false, false, false);
 
     /// <summary>Shown here, not from a background task: opening a dialog changes the control tree.</summary>
@@ -364,12 +376,17 @@ public sealed class HelpCommand(MainScreen screen) : Command
 {
     public override string Title => "Help";
 
+    public override string Description => "Show the commands available in the current context.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F1, false, false, false);
 
     public override async Task ExecuteAsync(object? args)
     {
-        var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.HelpDialog(theme, screen.Services));
+        // The framework's help, as in the original: the commands that run here and now, then every command.
+        var help = screen.Services.GetRequiredService<iConsole.Dialogs.HelpDialog>();
+        help.ContextControl = screen.GetRootControl();
+        help.ContextFocus = screen.IsPanelFocused ? screen.ActivePanel : screen.GetRootControl().GetFocusedControl() ?? screen;
+        await screen.ShowDialogAsync(help);
     }
 }
 
@@ -377,6 +394,8 @@ public sealed class HelpCommand(MainScreen screen) : Command
 public sealed class AboutCommand(MainScreen screen) : Command
 {
     public override string Title => "About";
+
+    public override string Description => "Show application information and version details.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F1, true, true, true);
 
@@ -391,6 +410,8 @@ public sealed class AboutCommand(MainScreen screen) : Command
 public sealed class PropertiesCommand(MainScreen screen) : Command
 {
     public override string Title => "Properties";
+
+    public override string Description => "Show the selected entry's size, dates and link target, and change its attributes or permissions.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F12, false, false, true);
 
@@ -415,6 +436,7 @@ public sealed class PropertiesCommand(MainScreen screen) : Command
 public sealed class GoCommand(Dialogs.GoToLineDialog dialog) : Command
 {
     public override string Title => "Go";
+
 
     public override Key? Key { get; init; } = new(ConsoleKey.Enter, false, false, false);
 
@@ -500,6 +522,8 @@ public sealed class LanguageCommand(MainScreen screen) : Command
 {
     public override string Title => "Language";
 
+    public override string Description => "Choose the language of the menus, hints and dialogs: English, Deutsch, Français, Español, Italiano or Magyar.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F3, true, false, true);
 
     public override async Task ExecuteAsync(object? args)
@@ -514,6 +538,8 @@ public sealed class LanguageCommand(MainScreen screen) : Command
 public sealed class CreateLinkCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Create link";
+
+    public override string Description => "Make a symbolic or hard link to the selected file or folder.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.L, false, false, true);
 
@@ -588,6 +614,8 @@ public sealed class LabelFilterCommand(MainScreen screen) : Command
 {
     public override string Title => "Filter by label";
 
+    public override string Description => "Show only the files with a colour or a tag in the panel. Any colour and a blank tag show everything.";
+
     public override async Task ExecuteAsync(object? args)
     {
         var side = screen.ActiveSide;
@@ -602,6 +630,8 @@ public sealed class LabelFilterCommand(MainScreen screen) : Command
 public sealed class MultiRenameCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Multi-rename";
+
+    public override string Description => "Rename the marked files and folders, or the one under the cursor, by a pattern.";
 
     protected override async Task OpenAsync()
     {
@@ -622,6 +652,8 @@ public sealed class CommandPaletteCommand(MainScreen screen) : Command
 {
     public override string Title => "Command palette";
 
+    public override string Description => "Find any command by name and run it; its key is shown beside it.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F1, true, false, false);
 
     public override async Task ExecuteAsync(object? args)
@@ -638,6 +670,8 @@ public sealed class CommandPaletteCommand(MainScreen screen) : Command
 public sealed class UserMenuCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "User menu";
+
+    public override string Description => "Run one of your own commands on the file under the cursor (the F2 menu of mc).";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F10, true, false, false);
 
@@ -668,6 +702,8 @@ public sealed class UserMenuCommand(MainScreen screen) : FileCommand(screen)
 public sealed class DiskUsageCommand(MainScreen screen) : Command
 {
     public override string Title => "Disk usage";
+
+    public override string Description => "Show where the space went under this folder: every level by size, with bars.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F12, true, false, true);
 
@@ -703,6 +739,8 @@ public sealed class CompareCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Compare folders";
 
+    public override string Description => "Compare the two panels' folders, list the differences and mark what to copy across.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F2, true, false, false);
 
     protected override async Task OpenAsync()
@@ -729,6 +767,8 @@ public sealed class CompressCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Compress";
 
+    public override string Description => "Pack the marked files and folders, or the one under the cursor, into a new or existing archive.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F5, false, true, false);
 
     protected override async Task OpenAsync()
@@ -750,6 +790,8 @@ public sealed class CompressCommand(MainScreen screen) : FileCommand(screen)
 public sealed class ExtractCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Extract";
+
+    public override string Description => "Unpack the marked archives, or the one under the cursor, into a folder.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F5, true, false, false);
 
@@ -775,6 +817,8 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Checksums";
 
+    public override string Description => "Compute the selected file's MD5, SHA-1, SHA-256 and SHA-512, and compare them with a checksum.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F12, true, false, false);
 
     protected override async Task OpenAsync()
@@ -798,6 +842,8 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
 public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Compare files";
+
+    public override string Description => "Show two files side by side with their differences: the cursor file against the other panel's, or two marked files.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F10, false, false, true);
 
@@ -830,6 +876,8 @@ public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 public sealed class DuplicatesCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Find duplicate files";
+
+    public override string Description => "Find files with identical content under this folder, then mark and delete the extra copies.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F6, true, false, true);
 
@@ -894,6 +942,8 @@ public sealed class WipeCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Secure wipe";
 
+    public override string Description => "Overwrite the marked files and folders (or the one under the cursor) and delete them so they cannot be recovered.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F8, true, false, true);
 
     protected override async Task OpenAsync()
@@ -916,6 +966,8 @@ public sealed class SystemInfoCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "System information";
+
+    public override string Description => "Show system information for the current machine.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F11, false, false, true);
 
@@ -946,6 +998,8 @@ public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Settings";
 
+    public override string Description => "Open application settings.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F8, true, false, false);
 
     protected override Task OpenAsync()
@@ -964,6 +1018,8 @@ public sealed class SettingsCommand(MainScreen screen) : FileCommand(screen)
 public sealed class ManifestCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Hash manifest";
+
+    public override string Description => "Create a SHA256SUMS-style manifest for the marked rows or the whole folder, or verify the folder against one.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F3, true, true, false);
 
@@ -985,6 +1041,8 @@ public sealed class ManifestCommand(MainScreen screen) : FileCommand(screen)
 public sealed class EditLinkCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Edit link";
+
+    public override string Description => "Change the target of the selected symbolic or hard link.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.L, true, false, true);
 
@@ -1010,6 +1068,8 @@ public sealed class EditLinkCommand(MainScreen screen) : FileCommand(screen)
 public sealed class StripMetadataCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Strip metadata";
+
+    public override string Description => "Remove the camera, GPS, author and comment text from the marked JPEG and PNG files (or the one under the cursor). The files are overwritten.";
 
     protected override Task OpenAsync()
     {
@@ -1067,6 +1127,8 @@ public sealed class PermissionsCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Permissions";
 
+    public override string Description => "Edit the access control list and the owner of this entry.";
+
     protected override Task OpenAsync()
     {
         if (ActiveOperableEntry() is not { } row)
@@ -1083,6 +1145,8 @@ public sealed class PermissionsCommand(MainScreen screen) : FileCommand(screen)
 public sealed class SignatureCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Signatures";
+
+    public override string Description => "Check the signatures of the file under the cursor (OpenPGP, Authenticode, key file) and sign it.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F7, true, false, true);
 
@@ -1136,6 +1200,8 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Runtime dependencies";
 
+    public override string Description => "Install or update the components iTerminal downloads (Playwright and its Chromium).";
+
     protected override Task OpenAsync()
     {
         var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.RuntimeDependencies.IRuntimeDependencyService>();
@@ -1171,6 +1237,8 @@ public sealed class DiskManagerCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Disk manager";
 
+    public override string Description => "Show available disks and disk details.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F9, false, true, false);
 
     protected override Task OpenAsync()
@@ -1191,6 +1259,8 @@ public sealed class DiskManagerCommand(MainScreen screen) : FileCommand(screen)
 public sealed class TerminalCommand(MainScreen screen) : Command
 {
     public override string Title => "Terminal";
+
+    public override string Description => "Open the terminal dialog.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, false);
 
@@ -1247,6 +1317,8 @@ public sealed class IPhoneBrowserCommand(MainScreen screen) : FileCommand(screen
 
     public override string Title => "iPhone browser";
 
+    public override string Description => "Browse a connected iPhone / iPad and mount it as a drive.";
+
     // Alt+F11: Alt+I would be the panel's type-to-search, and Ctrl+I arrives as Tab.
     public override Key? Key { get; init; } = new(ConsoleKey.F11, false, true, false);
 
@@ -1287,6 +1359,8 @@ public sealed class ToDoCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "To-do list";
 
+    public override string Description => "Open the task list: subjects, due dates and priorities, with done tasks kept below.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.Y, false, false, true);
 
     protected override Task OpenAsync() =>
@@ -1301,6 +1375,8 @@ public sealed class EnvironmentCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Environment variables";
+
+    public override string Description => "View, add, change and delete environment variables for this session, the user or the machine.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.H, true, false, true);
 
@@ -1317,6 +1393,8 @@ public sealed class ContactsCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Contacts";
 
+    public override string Description => "Open the contact manager: names, email addresses, phone numbers and companies, with a filter.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.K, true, false, true);
 
     protected override Task OpenAsync() =>
@@ -1331,6 +1409,8 @@ public sealed class RecipesCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Recipes";
 
+    public override string Description => "Browse favourite recipes from Switzerland, Germany, France, Italy and Hungary, and keep your own with their ingredients and steps.";
+
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.RecipesDialog(Theme, Screen.Services, new RecipesModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Recipes.IRecipeService>())));
@@ -1342,6 +1422,8 @@ public sealed class PasswordsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Passwords";
+
+    public override string Description => "Open the password manager: every saved network, mail and service password.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.X, true, false, true);
 
@@ -1356,6 +1438,8 @@ public sealed class WorkspacesCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Workspaces";
+
+    public override string Description => "Open the workspace manager: save the screen layout (both panels, their sort order and the bottom bar) under a name, and switch back to any saved one.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F2, true, false, true);
 
@@ -1377,6 +1461,8 @@ public sealed class PluginsCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Plugin manager";
 
+    public override string Description => "Load or unload the viewer and editor plug-ins in the plug-in folder.";
+
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.PluginsDialog(Theme, Screen.Services, new PluginsModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Plugins.IPluginManagerService>())));
@@ -1389,6 +1475,8 @@ public sealed class SoftwareUpdatesCommand(MainScreen screen) : FileCommand(scre
 
     public override string Title => "Software updates";
 
+    public override string Description => iConsole.Localization.UiText.Get("SoftwareUpdates.CommandDescription", "Show the pending Windows or Linux updates and install them.");
+
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.SoftwareUpdatesDialog(Theme, Screen.Services, new SoftwareUpdatesModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>())));
@@ -1400,6 +1488,8 @@ public sealed class NetworkToolsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Network tools";
+
+    public override string Description => "Ping, traceroute, DNS and reverse DNS lookups, whois, a port check and web headers, for a host you type.";
 
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.NetworkToolsDialog(Theme, Screen.Services, new NetworkToolsModel(
@@ -1454,6 +1544,8 @@ public sealed class FileTransferCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "File transfer";
 
+    public override string Description => "Share the selected files on this network: a QR code and a link open them in a phone's browser while this dialog is open.";
+
     protected override Task OpenAsync()
     {
         var folder = Screen.ViewModel.FolderOf(Screen.ActiveSide);
@@ -1467,6 +1559,8 @@ public sealed class FileTransferCommand(MainScreen screen) : FileCommand(screen)
 public sealed class PrintCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Print";
+
+    public override string Description => "Print the file under the cursor and manage the print queue: hold, resume and cancel jobs.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.P, false, false, true);
 
@@ -1488,6 +1582,8 @@ public sealed class SystemSettingsCommand(MainScreen screen) : FileCommand(scree
 
     public override string Title => "System settings";
 
+    public override string Description => "Change the computer name, workgroup, environment variables and time zone.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.F10, true, false, true);
 
     protected override Task OpenAsync() =>
@@ -1501,6 +1597,8 @@ public sealed class AiModelsCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "AI manager";
+
+    public override string Description => "List the AI model sources and their models; use, download, delete, load or unload a model.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, true);
 
@@ -1540,6 +1638,8 @@ public sealed class BluetoothCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Bluetooth devices";
 
+    public override string Description => "Scan for, connect, pair and forget Bluetooth devices.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.J, true, false, true);
 
     protected override Task OpenAsync() =>
@@ -1565,6 +1665,8 @@ public sealed class CalendarCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Calendar";
+
+    public override string Description => "Open the month calendar, with the day's meetings.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.D, false, false, true);
 
@@ -1612,6 +1714,8 @@ public sealed class ScannerCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Scan";
 
+    public override string Description => "Scan a page or the document feeder, preview it and save it.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.I, true, false, true);
 
     protected override Task OpenAsync() =>
@@ -1625,6 +1729,8 @@ public sealed class ScannerCommand(MainScreen screen) : FileCommand(screen)
 public sealed class GitSyncCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Git sync";
+
+    public override string Description => "Open the git sync: the branches, the pull and push options, and any conflicts.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.G, true, false, true);
 
@@ -1672,6 +1778,8 @@ public sealed class VoiceRecorderCommand(MainScreen screen) : FileCommand(screen
 
     public override string Title => "Voice recorder";
 
+    public override string Description => "Record from the microphone to a WAV file, with an optional offline AI transcription (Whisper).";
+
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.VoiceRecorderDialog(Theme, Screen.Services, new VoiceRecorderModel(
             Screen.Services.GetRequiredService<iTerminal.Application.Services.Voice.IVoiceRecorderService>())));
@@ -1703,6 +1811,8 @@ public sealed class GitCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Git";
 
+    public override string Description => "Open the Git client (changed files, staging, commit history).";
+
     public override Key? Key { get; init; } = new(ConsoleKey.G, false, false, true);
 
     protected override Task OpenAsync() =>
@@ -1716,6 +1826,8 @@ public sealed class MailCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Mail";
+
+    public override string Description => "Open the mail client: the inbox (POP3), sending (SMTP) and the address book (LDAP).";
 
     public override Key? Key { get; init; } = new(ConsoleKey.W, false, false, true);
 
@@ -1734,6 +1846,8 @@ public sealed class BrowserCommand(MainScreen screen) : FileCommand(screen)
     protected override bool WorksOnDrives => true;
 
     public override string Title => "Web browser";
+
+    public override string Description => "Open the Web Browser: a full-screen, text-mode browser with tabs, bookmarks, history, find and forms.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
 

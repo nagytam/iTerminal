@@ -8,6 +8,8 @@ public sealed class ContextMenuCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Context menu";
 
+    public override string Description => iConsole.Localization.UiText.Describe("Open the menu of what can be done with the entry under the cursor.");
+
     public override string KeyDisplayText => "Menu";
 
     public override Key? Key { get; init; } = new(ConsoleKey.Applications, false, false, false);

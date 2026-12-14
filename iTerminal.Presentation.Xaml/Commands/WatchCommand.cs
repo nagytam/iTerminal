@@ -12,6 +12,8 @@ public sealed class WatchCommand(MainScreen screen) : iConsole.Commands.Command
 {
     public override string Title => "Watch";
 
+    public override string Description => "Open the watch: a world clock, alarms, a stopwatch and timers.";
+
     public override Key? Key { get; init; } = new(ConsoleKey.T, true, false, true);
 
     public override Task ExecuteAsync(object? args)
