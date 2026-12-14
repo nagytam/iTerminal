@@ -4209,6 +4209,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="LocalTimeZone" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Func&lt;TimeZoneInfo&gt;</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="MinimumSize" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Size</xs:documentation>

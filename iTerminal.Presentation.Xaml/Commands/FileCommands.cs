@@ -1715,10 +1715,10 @@ public sealed class CalendarCommand(MainScreen screen) : FileCommand(screen)
     public override Key? Key { get; init; } = new(ConsoleKey.D, false, false, true);
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.CalendarDialog(Theme, Screen.Services, new CalendarModel(
+        Screen.ShowDialogAsync(new Dialogs.CalendarDialog(Theme, Screen.Services,
+            Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>(),
             Screen.Services.GetRequiredService<iTerminal.Presentation.Model.Calendar.MeetingStore>(),
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTime.INetworkTimeService>(),
-            Screen.Services.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now)));
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.NetworkTime.INetworkTimeService>()));
 }
 
 /// <summary>Alt+F8: the system's package manager.</summary>

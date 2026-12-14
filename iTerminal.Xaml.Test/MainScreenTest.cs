@@ -3827,8 +3827,9 @@ public class MainScreenTest
         var store = _app.GetRequiredService<iTerminal.Presentation.Model.Calendar.MeetingStore>();
         var tomorrow = DateOnly.FromDateTime(_app.GetRequiredService<iConsole.Services.IDateTimeProviderService>().Now).AddDays(1);
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+D");
-        await _app.WaitForTextAsync("Mo  Tu  We");
+        await _app.WaitForTextAsync("Mo Tu We Th");
         await _app.PressAsync("Right");
         await _app.TypeAsync("n");
         await _app.TypeAsync("nonsense");
