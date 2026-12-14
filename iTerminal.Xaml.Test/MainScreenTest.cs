@@ -4934,6 +4934,24 @@ public class MainScreenTest
         await _app.WaitUntilAsync(_ => screen.ViewModel.RightTitle.EndsWith("docs", StringComparison.Ordinal), "the panels swap");
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheMenuBar_FollowsTheChosenLanguage()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var localizer = _app.GetRequiredService<iConsole.Localization.ILocalizer>();
+        var before = localizer.LanguageCode;
+        try
+        {
+            localizer.SetLanguage("de");
+            await _app.WaitForTextAsync("Datei");
+        }
+        finally
+        {
+            localizer.SetLanguage(before);
+        }
+    }
+
     private sealed class LoginOnlyDiscovery : iTerminal.Application.Services.INetworkDiscoveryService
     {
         public async IAsyncEnumerable<iTerminal.Domain.Model.Network.DiscoveredHost> ScanAsync(CancellationToken cancellationToken = default)

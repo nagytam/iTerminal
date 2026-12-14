@@ -790,6 +790,13 @@ public sealed partial class MainScreen : XamlScreen
                 }
             }
         }
+        if (Services.GetService<iConsole.Localization.ILocalizer>() is { } localizer)
+        {
+            _localizer = localizer;
+            // The language can change on any thread; the idle pass re-reads the labels on the UI thread.
+            localizer.LanguageChanged += (_, _) => _languageChanged = true;
+            LocalizeMenu();
+        }
         ApplyLayout(PanelSide.Left);
         ShellSlot.IsVisible = false;
         LeftPanel.PanelKeys = HandlePanelKeyAsync;
@@ -798,6 +805,23 @@ public sealed partial class MainScreen : XamlScreen
     }
 
     private int _startupDialogsShown;
+
+    private iConsole.Localization.ILocalizer? _localizer;
+    private volatile bool _languageChanged;
+
+    /// <summary>The menu titles and entries in the chosen language; their widths change, so the screen is laid out again.</summary>
+    private void LocalizeMenu()
+    {
+        if (_localizer is null)
+        {
+            return;
+        }
+        foreach (var item in Menu.Controls.OfType<iConsole.Controls.MenuItem>().ToList())
+        {
+            item.Localize(_localizer);
+        }
+        OnInitializeLayout();
+    }
 
     /// <summary>
     /// The start-up dialogs open on the first idle pass, once the screen is up and its panel has the focus: opened while the screen was
@@ -920,6 +944,12 @@ public sealed partial class MainScreen : XamlScreen
             ViewModel.TickAi((int)AiAnswerView.ViewSize.Width);
         }
         base.OnIdle();
+        if (_languageChanged)
+        {
+            _languageChanged = false;
+            LocalizeMenu();
+            GetRootControl()?.Refresh();
+        }
         if (Interlocked.Exchange(ref _pendingView, null) is { } view)
         {
             ViewModel.Status = string.Empty;
