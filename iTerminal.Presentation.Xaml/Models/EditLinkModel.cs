@@ -27,7 +27,8 @@ public sealed class EditLinkModel : ObservableModel
 
     public string LinkPath { get; }
 
-    public string Heading => $"Point {Path.GetFileName(LinkPath)} at:";
+    /// <summary>The line under the target: which link this is, as the original shows it.</summary>
+    public string LinkLine => $"link {LinkPath}";
 
     public string Target
     {
@@ -57,7 +58,11 @@ public sealed class EditLinkModel : ObservableModel
     /// <summary>Whether this name can be edited at all, once the disk has answered.</summary>
     public bool IsEditable => _info is { } info && (info.IsSymbolic || (info.NameCount > 1 && !info.IsFolder));
 
-    public static string Footer => "Enter save  Tab next  Space tick  Esc cancel";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Enter", "Save"), ("Tab", "Next"), ("Space", "Tick"), ("Esc", "Cancel"),
+    ];
 
     /// <summary>On the idle passes: the link's present state, once the disk has answered.</summary>
     public void Tick()

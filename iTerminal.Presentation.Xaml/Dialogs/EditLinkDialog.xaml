@@ -2,10 +2,11 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.EditLinkDialog"
             DataType="iTerminal.Presentation.Xaml.Models.EditLinkModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
   <TextBox x:Name="TargetBox" Size="Fixed 1" Label="Target" Text="{Binding Target}" />
-  <CheckBox x:Name="HardBox" Size="Fixed 1" Label="Hard link" IsChecked="{Binding Hard}" />
-  <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="Write the target relative to the link's folder" IsChecked="{Binding Relative}" />
+  <Label x:Name="LinkLine" Size="Fixed 1" Text="{Binding LinkLine, Mode=OneTime}" />
+  <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" />
+  <CheckBox x:Name="HardBox" Size="Fixed 1" Label="Hard link (a second name for the file; same volume)" IsChecked="{Binding Hard}" />
+  <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="Relative target (the pair can be moved together)" IsChecked="{Binding Relative}" />
   <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EditLinkModel.Footer}" />
 </StackPanel>

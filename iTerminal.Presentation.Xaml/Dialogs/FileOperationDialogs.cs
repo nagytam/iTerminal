@@ -541,7 +541,9 @@ public sealed partial class EditLinkDialog : FormXamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => EditLinkModel.KeyHints;
 
     public override void OnIdle()
     {
