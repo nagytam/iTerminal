@@ -84,7 +84,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 
 - **Streams and Attributes** (File menu, with a file selected; the cursor on `..` does nothing in either app): both open a dialog titled "Streams and attributes" with the file's streams below. The original's title carries a "— Streams" tab label, and the XAML dialog says "Streams of notes.txt" in its body. The panels behind differ because the seeds differ, so no similarity figure is given.
 
-Not yet compared (9): Labels, Find large files, Find old files, Label filter, Multi-rename, Strip metadata, AI manager, Copy and Move. Find large files and Find old files are rows of the File menu with no key; Multi-rename is in the Edit menu; the others need their menu paths found first.
+- **Find Large Files and Find Old Files** (File menu, with a file selected): both apps open the same "Find Files" dialog with a preset (Larger MB 100, or Older days 365). The title, the fields and the results area match. The XAML dialog adds a "Regular expression" checkbox on the Containing row, which the original does not show; that is an extra option, kept.
+
+Not yet compared (7): Labels, Label filter, Multi-rename, Strip metadata, AI manager, Copy and Move. Multi-rename is in the Edit menu; the others need their menu paths found first.
 
 ## Known differences, decided by default
 
