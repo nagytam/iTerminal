@@ -2501,7 +2501,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Ctrl+Shift+F7");
-        await _app.WaitForTextAsync("Signatures of notes.txt");
+        await _app.WaitForTextAsync("File  notes.txt");
         await _app.WaitForTextAsync("No valid signature.");
 
         // gpg is not there: F2 says so and offers F4.
@@ -2511,7 +2511,7 @@ public class MainScreenTest
         await _app.TypeAsync(Path.Combine(_sandbox, "private.pem"));
         await _app.PressAsync("F4");
         await _app.WaitUntilAsync(() => File.Exists(file + ".sig"), "the detached signature is written");
-        await _app.WaitForTextAsync("UnknownSigner");
+        await _app.WaitForTextAsync("PEM: ");
 
         await ClearTextBoxAsync(Path.Combine(_sandbox, "private.pem").Length);
         await _app.TypeAsync(Path.Combine(_sandbox, "public.pem"));

@@ -6,6 +6,6 @@
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
   <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
   <TextBox x:Name="KeyBox" Size="Fixed 1" Label="Key" Text="{Binding Key}" />
+  <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer, Mode=OneTime}" />
 </StackPanel>

@@ -21,7 +21,8 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
     private Task<(string? Message, IReadOnlyList<SignatureVerdict> Verdicts)>? _work;
     private Action? _next;
 
-    public string Heading => $"Signatures of {Path.GetFileName(filePath)}";
+    /// <summary>The heading, as the original's: the file's name.</summary>
+    public string Heading => $"File  {Path.GetFileName(filePath)}";
 
     public IReadOnlyList<string> Verdicts
     {
@@ -50,7 +51,12 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
 
     public bool IsBusy => _work is not null;
 
-    public string Footer => "F2 sign with gpg  F3 Authenticode  F4 sign with the PEM key  F5 check with the PEM public key  R check again";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("F2", "Sign with gpg"), ("F3", "Authenticode"), ("F4", "Sign with the PEM key"), ("F5", "Check with the PEM public key"),
+        ("R", "Check again"), ("Esc", "Close"),
+    ];
 
     public void Start() => Run(async () =>
     {
@@ -147,6 +153,21 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         });
     }
 
+    /// <summary>A verdict as the original lists it: a mark for the status, the method's name, then the message and the signer.</summary>
     private static string Line(SignatureVerdict verdict) =>
-        $"{verdict.Method,-12} {verdict.Status,-13} {verdict.Message}{(verdict.Signer.Length > 0 ? "  (" + verdict.Signer + ")" : string.Empty)}";
+        $"{Mark(verdict.Status)} {MethodName(verdict.Method)}: {verdict.Message}{(verdict.Signer.Length > 0 ? "  (" + verdict.Signer + ")" : string.Empty)}";
+
+    private static string Mark(SignatureStatus status) => status switch
+    {
+        SignatureStatus.Valid => "✓",
+        SignatureStatus.Invalid => "✗",
+        _ => "–",
+    };
+
+    private static string MethodName(SignatureMethod method) => method switch
+    {
+        SignatureMethod.Gpg => "OpenPGP",
+        SignatureMethod.Authenticode => "Authenticode",
+        _ => "PEM",
+    };
 }
