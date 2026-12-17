@@ -9,7 +9,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 public sealed partial class SystemSettingsDialog : XamlDialog
 {
     public SystemSettingsDialog(IThemeService themeService, IServiceProvider services, SystemSettingsModel model)
-        : base("System settings", themeService)
+        : base("System Settings", themeService)
     {
         ViewModel = model;
         InitializeComponent(services, ViewModel);
@@ -19,7 +19,9 @@ public sealed partial class SystemSettingsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => SettingList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(98, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => SystemSettingsModel.KeyHints;
 
     public override void OnIdle()
     {

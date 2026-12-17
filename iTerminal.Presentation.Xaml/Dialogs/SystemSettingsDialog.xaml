@@ -3,10 +3,11 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.SystemSettingsDialog"
             DataType="iTerminal.Presentation.Xaml.Models.SystemSettingsModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" />
+  <Label x:Name="NoteLine" Size="Fixed 1" Text="{Binding Note}" />
   <ix:ItemsListBox x:Name="SettingList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.SettingRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="RestartLine" Size="Fixed 1" Text="{Binding RestartNote}" />
   <TextBox x:Name="ValueBox" Size="Fixed 1" Label="Value" Text="{Binding Input}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.SystemSettingsModel.Footer}" />
 </StackPanel>

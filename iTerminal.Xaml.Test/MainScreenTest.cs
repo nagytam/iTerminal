@@ -3795,7 +3795,7 @@ public class MainScreenTest
         Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.SystemSettings>(settings);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+F10");
-        await _app.WaitForTextAsync("Computer name: SANDBOX");
+        await _app.WaitForTextAsync("Computer name  : SANDBOX");
         await _app.PressAsync("Right");
         await _app.WaitForTextAsync("EDITOR = vim");
         await _app.PressAsync("Insert");

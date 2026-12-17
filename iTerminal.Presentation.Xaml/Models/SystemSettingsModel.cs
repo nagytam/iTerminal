@@ -22,7 +22,17 @@ public sealed record SettingRow(string Text, string Key, string Value)
 /// </summary>
 public sealed class SystemSettingsModel : ObservableModel
 {
-    public const string Footer = "←/→ section  Enter edit  Ins add  Del remove  S scope  F5 reread  Esc close";
+    /// <summary>The key hints, in the key bar.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("←/→", "Section"), ("Enter", "Edit"), ("Ins", "Add"), ("Del", "Remove"), ("S", "Scope"), ("F5", "Read again"), ("Esc", "Close"),
+    ];
+
+    /// <summary>The line under the heading: what the Computer section is for.</summary>
+    public string Note => _section == SettingsSection.Computer ? "The name this machine goes by on the network." : string.Empty;
+
+    /// <summary>The line under the rows: a new name or workgroup takes effect after a restart.</summary>
+    public string RestartNote => _section == SettingsSection.Computer ? "A new computer name or workgroup takes effect after a restart." : string.Empty;
 
     private readonly ISystemSettingsService _service;
     private IReadOnlyList<SettingRow> _rows = [];
@@ -43,7 +53,7 @@ public sealed class SystemSettingsModel : ObservableModel
 
     public string Heading => _section switch
     {
-        SettingsSection.Computer => "[Computer]  Environment   Time zone",
+        SettingsSection.Computer => "[Computer]   Environment    Time zone",
         SettingsSection.Environment => $" Computer  [Environment]  Time zone    {_scope} variables",
         _ => " Computer   Environment  [Time zone]",
     };
@@ -68,9 +78,16 @@ public sealed class SystemSettingsModel : ObservableModel
 
     public SettingsSection Section => _section;
 
+    private void SectionChanged()
+    {
+        OnPropertyChanged(nameof(Note));
+        OnPropertyChanged(nameof(RestartNote));
+    }
+
     public void Switch(int step)
     {
         _section = (SettingsSection)(((int)_section + step + 3) % 3);
+        SectionChanged();
         OnPropertyChanged(nameof(Heading));
         Status = string.Empty;
         _current = null;
@@ -229,9 +246,9 @@ public sealed class SystemSettingsModel : ObservableModel
         var membership = identity.IsDomainMember ? "Domain" : "Workgroup";
         return
         [
-            new($"Computer name: {identity.ComputerName}", "computer name", identity.ComputerName),
-            new($"{membership}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
-            new($"Description: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
+            new($"{"Computer name",-15}: {identity.ComputerName}", "computer name", identity.ComputerName),
+            new($"{membership,-15}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
+            new($"{"Description",-15}: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
         ];
     }
 }

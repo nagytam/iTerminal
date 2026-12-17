@@ -18,7 +18,7 @@
     </panels:FieldForm>
   </panels:Inset>
   <panels:Inset Size="Fixed 1"><CheckBox x:Name="DeleteBox" /></panels:Inset>
-  <Label Size="Fixed 1" Text="" />
+  <Label Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
   <panels:DiffList x:Name="Differences" Size="Fill 1" />
   <panels:Inset Size="Fixed 1"><Label x:Name="StatusLine" /></panels:Inset>
   <Label Size="Fixed 1" Text="" />
