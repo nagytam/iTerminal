@@ -3841,7 +3841,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+F1");
-        await _app.WaitForTextAsync("[Favourites]");
+        await _app.WaitForTextAsync("< 0-Favourites");
         await _app.PressAsync("Insert");
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         await _app.WaitUntilAsync(_ => settings.Get("Favourites")?.Contains(Path.GetFileName(_root), StringComparison.Ordinal) == true, "the favourite is kept");
@@ -3853,10 +3853,10 @@ public class MainScreenTest
 
         // Favourites, Drives, History, Places, Tree.
         await _app.PressSequenceAsync("Right", "Right", "Right", "Right");
-        await _app.WaitForTextAsync("[Tree]");
+        await _app.WaitForTextAsync("< 4-Folder Tree");
         await _app.WaitForTextAsync("docs/");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("[Tree]");
+        await _app.WaitForTextGoneAsync("< 4-Folder Tree");
         await _app.WaitForTextAsync("inside.txt");
     }
 
@@ -3879,19 +3879,19 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+F1");
-        await _app.WaitForTextAsync("[Favourites]");
+        await _app.WaitForTextAsync("< 0-Favourites");
 
         // A plain Down goes to the page's own list, a Ctrl+Down to the strip, as in the original.
         await _app.PressAsync("Down");
-        await _app.WaitForTextAsync("[Favourites]");
+        await _app.WaitForTextAsync("< 0-Favourites");
         await _app.PressAsync("Ctrl+Down");
-        await _app.WaitForTextAsync("[Drives]");
+        await _app.WaitForTextAsync("< 1-Drives");
         await _app.PressAsync("Ctrl+Down");
-        await _app.WaitForTextAsync("[History]");
+        await _app.WaitForTextAsync("< 2-Recent");
         await _app.PressAsync("Ctrl+Up");
-        await _app.WaitForTextAsync("[Drives]");
+        await _app.WaitForTextAsync("< 1-Drives");
         await _app.PressAsync("Ctrl+Up");
-        await _app.WaitForTextAsync("[Favourites]");
+        await _app.WaitForTextAsync("< 0-Favourites");
     }
 
     [Timeout(60_000)]
@@ -3903,13 +3903,13 @@ public class MainScreenTest
         await GoToAsync(_root);
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+F1");
-        await _app.WaitForTextAsync("[Favourites]");
-        await _app.PressAsync("Ctrl+5");
-        await _app.WaitForTextAsync("[Path]");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+6");
+        await _app.WaitForTextAsync("< 6-Path");
         await _app.TypeAsync(Path.Combine(_root, "do"));
         await _app.PressAsync("Tab");
         await _app.PressAsync("Ctrl+G");
-        await _app.WaitForTextGoneAsync("[Path]");
+        await _app.WaitForTextGoneAsync("< 6-Path");
         await _app.WaitForTextAsync("inside.txt");
     }
 
@@ -4490,12 +4490,14 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+F1");
-        await _app.WaitForTextAsync("[Favourites]");
+        await _app.WaitForTextAsync("< 0-Favourites");
         // Left of the first page are the last ones.
         await _app.PressAsync("Left");
-        await _app.WaitForTextAsync("Browse the network…");
+        await _app.WaitForTextAsync("< 8-FTP/SFTP");
         await _app.PressAsync("Left");
-        await _app.WaitForTextAsync("[Servers]");
+        await _app.WaitForTextAsync("Browse the network…");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< 8-FTP/SFTP");
         await _app.PressAsync("Insert");
         await _app.WaitForTextAsync("Protocol");
         await _app.TypeAsync("Backup");
@@ -4506,7 +4508,7 @@ public class MainScreenTest
         var saved = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>().GetAll();
         Assert.AreEqual("backup.example.test", saved.Single(each => each.Name == "Backup").Host);
         await _app.PressAsync("Left");
-        await _app.WaitForTextAsync("SSH user@host");
+        await _app.WaitForTextAsync("Browse the network…");
     }
 
     [Timeout(60_000)]

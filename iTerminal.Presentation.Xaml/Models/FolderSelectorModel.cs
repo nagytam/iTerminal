@@ -20,13 +20,21 @@ public sealed record PlaceRow(string Text, string Location)
 /// </summary>
 public sealed class FolderSelectorModel : ObservableModel
 {
-    public const string Footer = "Enter go  ←/→ Ctrl+0-8 page  Ins add  Del remove  Tab complete  Esc cancel";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Enter", "Go"), ("Up/Down", "Move"), ("Ctrl+Up/Down", "Page"), ("F1", "Help"), ("Esc", "Cancel"),
+    ];
+
+    /// <summary>Names of the nine pages, as the original numbers them: 0-Favourites to 8-FTP/SFTP.</summary>
+    private static readonly string[] PageNames = ["Favourites", "Drives", "Recent", "Places", "Folder Tree", "SSH", "Path", "SMB", "FTP/SFTP"];
 
     private const string Browse = "browse:";
 
     private const string FavouritesKey = "Favourites";
 
-    private static readonly string[] Pages = ["Favourites", "Drives", "History", "Places", "Tree", "Path", "SSH", "Servers", "Network"];
+    // The ids of the pages in the order of PageNames: the same pages, numbered as the original numbers them.
+    private static readonly string[] Pages = ["Favourites", "Drives", "History", "Places", "Tree", "SSH", "Path", "Network", "Servers"];
 
     private readonly ISettingsService _settings;
     private readonly FolderHistoryService _history;
@@ -54,7 +62,13 @@ public sealed class FolderSelectorModel : ObservableModel
         Fill();
     }
 
-    public string Heading => string.Join("  ", Pages.Select((name, index) => index == _page ? $"[{name}]" : name));
+    /// <summary>The list's empty text: on the Favourites page, what adding one does, as the original's says.</summary>
+    public string EmptyText => Pages[_page] == "Favourites" ? "No favourites yet — Add to favourites saves the folder the panel is showing." : string.Empty;
+
+    /// <summary>The strip of pages down the left, as the original draws it: the selected page marked with &lt; and &gt;.</summary>
+    public IReadOnlyList<string> Strip => [.. PageNames.Select((name, index) => index == _page
+        ? $"< {index}-{name}".PadRight(18) + ">"
+        : $"  {index}-{name}".PadRight(19))];
 
     public IReadOnlyList<PlaceRow> Rows
     {
@@ -93,7 +107,8 @@ public sealed class FolderSelectorModel : ObservableModel
         _removing = null;
         _treeRoot = _current;
         Path = Pages[_page] == "SSH" ? string.Empty : _current;
-        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Strip));
+        OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(BoxLabel));
         Status = string.Empty;
         Fill();

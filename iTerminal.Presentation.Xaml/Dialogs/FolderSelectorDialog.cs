@@ -29,7 +29,9 @@ public sealed partial class FolderSelectorDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PlaceList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => FolderSelectorModel.KeyHints;
 
     public override void OnIdle()
     {
