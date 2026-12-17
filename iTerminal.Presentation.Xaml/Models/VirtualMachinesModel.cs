@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iTerminal.Application.Services.VirtualMachines;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -6,8 +7,9 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A virtual machine in the list: a glyph and the hypervisor's own word for its state.</summary>
 public sealed record MachineRow(VirtualMachine Machine)
 {
+    /// <summary>The row as the original lists it: a state glyph, the state, the name and the hypervisor, in columns under the header.</summary>
     public override string ToString() =>
-        $"{Glyph(Machine.State)} {Machine.Name,-28} {Machine.StateText,-14} {Machine.Hypervisor}";
+        $"{Glyph(Machine.State)} {Machine.StateText,-14}{Machine.Name.PadRight(VirtualMachinesModel.NameWidth)} {Machine.Hypervisor}";
 
     public bool Equals(MachineRow? other) => other is not null && other.Machine.Name == Machine.Name && other.Machine.Hypervisor == Machine.Hypervisor;
 
@@ -15,11 +17,11 @@ public sealed record MachineRow(VirtualMachine Machine)
 
     public static string Glyph(VirtualMachineState state) => state switch
     {
-        VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked => "▶",
-        VirtualMachineState.Paused or VirtualMachineState.PowerManagementSuspended => "‖",
-        VirtualMachineState.ShutOff => "■",
-        VirtualMachineState.InShutdown => "▽",
-        VirtualMachineState.Crashed => "✗",
+        VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked => "●",
+        VirtualMachineState.Paused or VirtualMachineState.PowerManagementSuspended => "◐",
+        VirtualMachineState.ShutOff => "○",
+        VirtualMachineState.InShutdown => "◌",
+        VirtualMachineState.Crashed => "×",
         _ => "?",
     };
 }
@@ -38,7 +40,7 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
 
     private IReadOnlyList<MachineRow> _rows = [];
     private MachineRow? _current;
-    private string _status = "Reading…";
+    private string _status = string.Empty;
     private string _command = string.Empty;
     private string _summary = string.Empty;
     private Task<IReadOnlyList<VirtualMachine>>? _listing;
@@ -60,6 +62,7 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
             if (Set(ref _current, value))
             {
                 Command = value is null ? string.Empty : Describe(value.Machine);
+                OnPropertyChanged(nameof(DetailLine));
             }
         }
     }
@@ -67,7 +70,13 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(DetailLine));
+            }
+        }
     }
 
     /// <summary>The command line the selected machine's next action runs, so the hypervisor's own interface is not hidden.</summary>
@@ -85,6 +94,21 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
     }
 
     public bool IsAsking => _pending is not null;
+
+    /// <summary>The width of the name column, as the original's: wide enough for the longest name, and never narrower than 24.</summary>
+    public const int NameWidth = 24;
+
+    /// <summary>The column titles over the list, aligned with <see cref="MachineRow"/>.</summary>
+    public static string Header => " " + string.Concat(
+        UiText.Get("VirtualMachineManager.Column.State", "State").PadRight(16),
+        UiText.Get("VirtualMachineManager.Column.Name", "Name").PadRight(NameWidth),
+        " ",
+        UiText.Get("VirtualMachineManager.Column.Hypervisor", "Hypervisor"));
+
+    /// <summary>The selected machine's first detail line, as the original's: its glyph, name, state and hypervisor. A question or a result replaces it.</summary>
+    public string DetailLine => IsAsking || Status.Length > 0 ? Status : Current is { } row
+        ? $" {MachineRow.Glyph(row.Machine.State)} {row.Machine.Name}: {row.Machine.StateText} ({row.Machine.Hypervisor})"
+        : string.Empty;
 
     public static string Footer => "S start  D shut down  Shift+X power off  R restart  P pause/resume  V save  C console  F5 read again";
 
@@ -172,13 +196,14 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
                 // command line go by its new state.
                 _current = next;
                 OnPropertyChanged(nameof(Current));
+                OnPropertyChanged(nameof(DetailLine));
                 Command = next is null ? string.Empty : Describe(next.Machine);
-                Summary = _rows.Count == 0
-                    ? "no machines"
-                    : string.Join(", ", _rows.GroupBy(row => row.Machine.State).Select(group => $"{group.Count()} {group.First().Machine.StateText}"));
-                if (_status == "Reading…")
+                var running = _rows.Count(row => row.Machine.State is VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked);
+                var stopped = _rows.Count(row => row.Machine.State == VirtualMachineState.ShutOff);
+                Summary = _rows.Count == 0 ? string.Empty : $"{running} running, {stopped} stopped, {_rows.Count - running - stopped} other";
+                if (_rows.Count == 0 && _status.Length == 0)
                 {
-                    Status = _rows.Count == 0 ? "No virtual machines were found." : $"{_rows.Count} machines.";
+                    Status = "No virtual machines were found.";
                 }
             }
         }
@@ -197,7 +222,7 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
     private string Describe(VirtualMachine machine)
     {
         var next = machine.State == VirtualMachineState.ShutOff ? VirtualMachineAction.Start : VirtualMachineAction.Shutdown;
-        return service.DescribeCommand(machine, next) is { } line ? $"{Verb(next)}: {line}" : string.Empty;
+        return service.DescribeCommand(machine, next) is { } line ? $" Command: {line}" : string.Empty;
     }
 
     private static string Verb(VirtualMachineAction action) => action switch

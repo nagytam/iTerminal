@@ -2906,9 +2906,10 @@ public class MainScreenTest
     {
         var drives = _app.GetRequiredService<iTerminal.Test.SandboxServices.DriveActions>();
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(140, 40);
         await _app.PressAsync("Alt+F9");
         await _app.WaitForTextAsync("Disk manager");
-        await _app.WaitForTextAsync("2 drives.");
+        await _app.WaitForTextAsync("2 of 2 drives, all types");
         await _app.WaitForTextAsync("E:\\");
         await _app.WaitForTextAsync("USBSTICK");
         await _app.WaitForTextAsync("14.9 GB");
@@ -3031,9 +3032,9 @@ public class MainScreenTest
         var virsh = _app.GetRequiredService<iTerminal.Test.SandboxServices.VirtCli>();
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+Alt+F9");
-        await _app.WaitForTextAsync("Virtual machine manager (1 running)");
-        await _app.WaitForTextAsync("▶ sandbox-vm");
-        await _app.WaitForTextAsync("Shut down: virsh");
+        await _app.WaitForTextAsync("Virtual machine manager · 1 running, 0 stopped, 0 other");
+        await _app.WaitForTextAsync("● running");
+        await _app.WaitForTextAsync("Command: virsh");
 
         // Shutting down asks first; n keeps it running.
         await _app.PressAsync("d");
@@ -3044,13 +3045,13 @@ public class MainScreenTest
 
         await _app.PressAsync("d");
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("■ sandbox-vm");
-        await _app.WaitForTextAsync("Virtual machine manager (1 shut off)");
-        await _app.WaitForTextAsync("Start: virsh");
+        await _app.WaitForTextAsync("○ shut off");
+        await _app.WaitForTextAsync("Virtual machine manager · 0 running, 1 stopped, 0 other");
+        await _app.WaitForTextAsync("Command: virsh");
 
         // Enter starts a shut-off machine; C opens its console.
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("▶ sandbox-vm");
+        await _app.WaitForTextAsync("● running");
         await _app.PressAsync("c");
         await _app.WaitUntilAsync(() => virsh.Actions.Contains("console sandbox-vm"), "the console is launched");
         CollectionAssert.AreEqual(new[] { "shutdown", "start", "console sandbox-vm" }, virsh.Actions.ToArray());

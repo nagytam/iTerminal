@@ -29,12 +29,23 @@ public sealed partial class DiskManagerDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => DiskList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(16, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
 
     public override void OnIdle()
     {
         ViewModel.Tick();
         base.OnIdle();
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Open");
+        yield return ("E", "Eject");
+        yield return ("F", "Format");
+        yield return ("M", "Disk image");
+        yield return ("R", "Refresh");
+        yield return ("/", "Filter");
+        yield return ("Esc", "Close");
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -47,6 +58,21 @@ public sealed partial class DiskManagerDialog : XamlDialog
         if (ViewModel.IsAsking && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {
             ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
+            return true;
+        }
+        // In the filter the letters are typed; Enter or Down leaves it for the list.
+        if (FilterBox.IsFocused)
+        {
+            if (keyEvent.ConsoleKey is ConsoleKey.Enter or ConsoleKey.DownArrow)
+            {
+                DiskList.SetFocus();
+                return true;
+            }
+            return await base.HandleKeyEventAsync(keyEvent);
+        }
+        if (plain && keyEvent.KeyChar == '/')
+        {
+            FilterBox.SetFocus();
             return true;
         }
         if (plain)

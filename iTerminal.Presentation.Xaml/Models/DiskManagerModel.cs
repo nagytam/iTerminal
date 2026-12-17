@@ -6,7 +6,8 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A volume the disk manager lists.</summary>
 /// <param name="Root">Where it is mounted: <c>E:\</c> on Windows, <c>/media/usb</c> elsewhere.</param>
 /// <param name="Kind">Fixed, Removable, Network, CD-ROM, …</param>
-public sealed record DiskEntry(string Root, string Label, string FileSystem, string Kind, long? TotalBytes, long? FreeBytes, bool IsRemovable);
+/// <param name="IsVolume">A disk or a drive letter: a cloud or memory drive is listed too, but ejecting, formatting and imaging do not apply to it.</param>
+public sealed record DiskEntry(string Root, string Label, string FileSystem, string Kind, long? TotalBytes, long? FreeBytes, bool IsRemovable, bool IsVolume = true);
 
 /// <summary>The volumes the disk manager lists.</summary>
 public interface IDiskList
@@ -14,13 +15,17 @@ public interface IDiskList
     IReadOnlyList<DiskEntry> Read();
 }
 
-/// <summary>The volumes the application's drive job found (cloud and memory drives are not volumes, and are left out).</summary>
+/// <summary>The drives the application's drive job found: its volumes, and the cloud and memory drives, as the original lists them.</summary>
 public sealed class DriveInfoDiskList(iTerminal.Presentation.Model.DriveInfoModel drives) : IDiskList
 {
     public IReadOnlyList<DiskEntry> Read() =>
-        [.. drives.Drives.ToList().Where(drive => drive.DriveInfo is not null).Select(drive => new DiskEntry(
-            drive.DriveInfo!.Name, drive.VolumeLabel, drive.FileSystem, drive.DriveInfo.DriveType.ToString(), drive.TotalBytes, drive.FreeBytes,
-            drive.DriveInfo.DriveType == DriveType.Removable))];
+        [.. drives.Drives.ToList().Where(IsListed).Select(drive => drive.DriveInfo is { } info
+            ? new DiskEntry(info.Name, drive.VolumeLabel, drive.FileSystem, info.DriveType.ToString(), drive.TotalBytes, drive.FreeBytes,
+                info.DriveType == DriveType.Removable)
+            : new DiskEntry(drive.Name, string.Empty, string.Empty, drive.IsCloud ? "Cloud" : "Memory", null, null, false, IsVolume: false))];
+
+    private static bool IsListed(iTerminal.Domain.Data.Drive drive) =>
+        drive.DriveInfo is not null || drive.IsCloud || drive.Url?.ContainerType == ContainerType.MemoryDrive;
 }
 
 /// <summary>A row of the disk manager's table.</summary>
@@ -31,7 +36,7 @@ public sealed record VolumeRow(DiskEntry Disk)
         var used = Disk is { TotalBytes: > 0 and var total, FreeBytes: { } free }
             ? Bar((double)(total - free) / total)
             : "-";
-        return $"{Fit(Disk.Root, 12),-12} {Fit(Disk.Label, 10),-10} {Fit(Disk.Kind, 9),-9} {Fit(Disk.FileSystem, 6),-6} {Size(Disk.TotalBytes),8} {Size(Disk.FreeBytes),8}  {used}";
+        return $"{Fit(Disk.Root, 20),-20} {Fit(Disk.Label, 12),-12} {Fit(Disk.Kind, 9),-9} {Fit(Disk.FileSystem, 12),-12} {Size(Disk.TotalBytes),9} {Size(Disk.FreeBytes),9}  {used}";
     }
 
     public bool Equals(VolumeRow? other) => other is not null && other.Disk.Root == Disk.Root;
@@ -79,9 +84,47 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     private Task<DriveActionResult>? _work;
     private string? _pendingEject;
 
-    public static string Header => $"{"Drive",-12} {"Label",-10} {"Type",-9} {"FS",-6} {"Total",8} {"Free",8}  Used";
+    public static string Header => $"{"Drive",-20} {"Label",-12} {"Type",-9} {"File system",-12} {"Total",9} {"Free",9}  Used";
 
-    public static string Footer => "Enter open  E eject  F format  M disk image  R read again  Esc close";
+    public static string Footer => "Enter open  E eject  F format  M disk image  R read again  / filter  Esc close";
+
+    private IReadOnlyList<VolumeRow> _all = [];
+    private string _filter = string.Empty;
+
+    /// <summary>What the list is filtered by: a part of a drive, label, type or file system, any case.</summary>
+    public string Filter
+    {
+        get => _filter;
+        set
+        {
+            if (Set(ref _filter, value))
+            {
+                Rows = Filtered();
+                Current = _rows.FirstOrDefault();
+                Status = _rows.Count == 0 && _all.Count > 0 ? "No drive matches the filter." : Summary;
+            }
+        }
+    }
+
+    /// <summary>The count under the list, as the original's: how many drives are shown of how many.</summary>
+    public string Summary => _all.Count == 0 ? "No drives were found yet." : $"{_rows.Count} of {_all.Count} drives, all types";
+
+    /// <summary>The selected drive's first detail line, as the original's.</summary>
+    public string DetailLine => Current is { } row ? $" Drive       {row.Disk.Root}" : string.Empty;
+
+    /// <summary>The selected drive's second detail line: what kind of drive it is.</summary>
+    public string TypeLine => Current is { } row ? " Type        " + Describe(row.Disk) : string.Empty;
+
+    private static string Describe(DiskEntry disk) => disk.IsVolume ? disk.Kind : disk.Kind == "Cloud"
+        ? "Cloud drive (its files are on the service, read through its account)"
+        : "Memory drive (lives in this program and is saved to its database)";
+
+    private IReadOnlyList<VolumeRow> Filtered()
+    {
+        var text = _filter.Trim();
+        return [.. _all.Where(row => text.Length == 0 || new[] { row.Disk.Root, row.Disk.Label, row.Disk.Kind, row.Disk.FileSystem }
+            .Any(field => field.Contains(text, StringComparison.OrdinalIgnoreCase)))];
+    }
 
     public IReadOnlyList<VolumeRow> Rows
     {
@@ -92,7 +135,14 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     public VolumeRow? Current
     {
         get => _current;
-        set => Set(ref _current, value);
+        set
+        {
+            if (Set(ref _current, value))
+            {
+                OnPropertyChanged(nameof(DetailLine));
+                OnPropertyChanged(nameof(TypeLine));
+            }
+        }
     }
 
     public string Status
@@ -106,11 +156,14 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     public void Read()
     {
         var at = _current;
-        Rows = [.. disks.Read().Select(disk => new VolumeRow(disk))];
+        _all = [.. disks.Read().Select(disk => new VolumeRow(disk))];
+        Rows = Filtered();
         Current = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
+        OnPropertyChanged(nameof(DetailLine));
+        OnPropertyChanged(nameof(TypeLine));
         if (_work is null && _pendingEject is null)
         {
-            Status = _rows.Count == 0 ? "No drives were found yet." : $"{_rows.Count} drives.";
+            Status = Summary;
         }
     }
 
@@ -123,6 +176,11 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
 
     public void AskEject()
     {
+        if (_current is { Disk.IsVolume: false })
+        {
+            Status = "Only a disk can be ejected.";
+            return;
+        }
         if (_current is not { } row || !Ready())
         {
             return;
@@ -151,6 +209,11 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     /// <summary>F: the format form's model, or null with the reason in the status line.</summary>
     public FormatDriveModel? Format()
     {
+        if (_current is { Disk.IsVolume: false })
+        {
+            Status = "Only a disk can be formatted.";
+            return null;
+        }
         if (_current is not { } row || !Ready())
         {
             return null;

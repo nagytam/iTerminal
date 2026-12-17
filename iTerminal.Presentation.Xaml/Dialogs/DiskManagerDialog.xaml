@@ -3,9 +3,11 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskManagerDialog"
             DataType="iTerminal.Presentation.Xaml.Models.DiskManagerModel"
             Orientation="Vertical" Gap="0">
+  <TextBox x:Name="FilterBox" Size="Fixed 1" Label="Filter:" Text="{Binding Filter, Mode=TwoWay}" />
   <Label x:Name="HeaderLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.DiskManagerModel.Header}" IsBold="true" />
   <ix:ItemsListBox x:Name="DiskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="DetailLine" Size="Fixed 1" Text="{Binding DetailLine}" />
+  <Label x:Name="TypeLine" Size="Fixed 1" Text="{Binding TypeLine}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.DiskManagerModel.Footer}" />
 </StackPanel>

@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.Services.VirtualMachines;
@@ -23,17 +24,29 @@ public sealed partial class VirtualMachinesDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => MachineList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(16, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
 
     public override void OnIdle()
     {
         ViewModel.Tick();
-        var title = ViewModel.Summary.Length == 0 ? BaseTitle : $"{BaseTitle} ({ViewModel.Summary})";
+        var title = ViewModel.Summary.Length == 0 ? BaseTitle : $"{BaseTitle} · {ViewModel.Summary}";
         if (Title != title)
         {
             Title = title;
         }
         base.OnIdle();
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter / S", UiText.Get("DialogHint.StartVirtualMachine", "Start"));
+        yield return ("D", UiText.Get("DialogHint.ShutDownVirtualMachine", "Shut down (y/n)"));
+        yield return ("Shift+X", UiText.Get("DialogHint.PowerOffVirtualMachine", "Power off (y/n)"));
+        yield return ("R", UiText.Get("DialogHint.RestartVirtualMachine", "Restart (y/n)"));
+        yield return ("P", UiText.Get("DialogHint.PauseResumeVirtualMachine", "Pause or resume"));
+        yield return ("V", UiText.Get("DialogHint.SaveVirtualMachine", "Save state (y/n)"));
+        yield return ("C", UiText.Get("DialogHint.ConsoleVirtualMachine", "Open the console"));
+        yield return ("F5", UiText.Get("DialogHint.RefreshVirtualMachines", "Refresh"));
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
