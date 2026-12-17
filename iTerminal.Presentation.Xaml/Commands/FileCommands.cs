@@ -1850,9 +1850,30 @@ public sealed class GitSyncCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.G, true, false, true);
 
-    protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.GitSyncDialog(Theme, Screen.Services, new GitSyncModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.Git.IGitService>(), Screen.ViewModel.FolderOf(Screen.ActiveSide))));
+    /// <summary>Offered only in a folder of a working tree, as the original does: a check for a .git entry up the folder chain.</summary>
+    protected override Task OpenAsync()
+    {
+        var folder = Screen.ViewModel.FolderOf(Screen.ActiveSide);
+        if (!IsInWorkingTree(folder))
+        {
+            Screen.ViewModel.Status = "Git sync is for a folder of a git working tree.";
+            return Task.CompletedTask;
+        }
+        return Screen.ShowDialogAsync(new Dialogs.GitSyncDialog(Theme, Screen.Services, new GitSyncModel(
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.Git.IGitService>(), folder)));
+    }
+
+    private static bool IsInWorkingTree(string folder)
+    {
+        for (var current = folder; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+        {
+            if (Directory.Exists(Path.Combine(current, ".git")) || File.Exists(Path.Combine(current, ".git")))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 /// <summary>Alt+F2: the saved remote connections.</summary>
