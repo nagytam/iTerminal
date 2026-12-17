@@ -39,7 +39,9 @@ public sealed partial class EditorDialog : XamlDialog
     public override void OnIdle()
     {
         // The line the cursor is on, of the file's lines; the column is not offered by the shared viewer yet.
-        InfoLine.Text = $"Ln {Text.CursorLine}/{Text.TextModel.Lines.Count}     {(Text.IsReadOnly ? "Read-only" : "Writable")}   {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        var lines = Text.TextModel.Lines;
+        var lineLength = lines.Count == 0 ? 0 : lines[(int)Math.Clamp(Text.CursorLine - 1, 0, lines.Count - 1)].Length;
+        InfoLine.Text = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{lineLength + 1}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
         base.OnIdle();
     }
 

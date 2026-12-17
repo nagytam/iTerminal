@@ -106,9 +106,13 @@ These differences stay, pending a different choice from the user:
 - **Folder selector, FTP/SFTP page:** the saved-servers page lists every protocol together; the original splits them.
 - **Drive folder copies:** left out. The drive interface has no listing call, so a folder copy on a drive is not offered.
 - **Command palette:** the XAML list has 155 commands against the original's 116. The XAML superset is kept.
-- **Editor info row:** no encoding name and no column; the shared viewer does not report them.
+- **Editor info row:** the encoding is always UTF-8 (the XAML editor reads and writes UTF-8 only; the original detects the encoding). The column is shown as `Col n/len`, with len the line length plus one; that rule is not yet checked against the original on a matching file.
 - **Mount image (Ctrl+Shift+F11):** the XAML opens an empty dialog where the original does nothing when the cursor is not on an image.
 
 ## Git client (Ctrl+G), compared in a git repository with one commit
 
 Original: all sections on screen at once: the branch line, Unstaged and Staged lists, Branches, Commits, and a diff pane for the selected file. XAML: one section at a time (Changes, Branches, Log), switched with Tab, with the diff for the selection. Both have the same features (stage, checkout, commit, amend, branch, merge, push, delete branch); the difference is the layout, so it is a design choice. The XAML's Changes section shows the branch line and the untracked file (`? docs/inside.txt`), matching the original's content for that file. Not matched: the one-screen layout. This needs a decision (see the question to the user), not a fix.
+
+## Editor (F4) info row
+
+Now shows `UTF-8     Ln n/count Col c/len     Writable  Unchanged`, in the original's order and spacing. The encoding is fixed at UTF-8 (see known differences). Checked on screen on a one-line file.
