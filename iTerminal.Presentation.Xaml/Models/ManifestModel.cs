@@ -9,7 +9,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A choice of the algorithm box.</summary>
 public sealed record AlgorithmChoice(ChecksumAlgorithm Algorithm)
 {
-    public override string ToString() => $"{ChecksumService.DisplayName(Algorithm)} ({HashManifest.FileName(Algorithm)})";
+    public override string ToString() => ChecksumService.DisplayName(Algorithm);
 }
 
 /// <summary>
@@ -23,7 +23,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
     private AlgorithmChoice _algorithm = Algorithms.First(choice => choice.Algorithm == ChecksumAlgorithm.Sha256);
     private IReadOnlyList<string> _rows = [];
     private string? _current;
-    private string _status = "F2 creates the manifest, F3 checks the folder against it.";
+    private string _status = "F2 creates a manifest, F3 verifies one.";
     private Task<string>? _work;
     private ManifestProgress? _progress;
     private CancellationTokenSource? _cancellation;
@@ -31,7 +31,11 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
 
     public static IReadOnlyList<AlgorithmChoice> Algorithms { get; } = [.. ChecksumService.Algorithms.Select(algorithm => new AlgorithmChoice(algorithm))];
 
-    public string Heading => roots.Count == 0 ? $"The whole of {folder}" : $"{roots.Count} marked rows in {folder}";
+    /// <summary>The folder the manifest is for, as the original's first line.</summary>
+    public string FolderLine => $" Folder: {folder}";
+
+    /// <summary>What the manifest covers: the whole tree, or the marked rows.</summary>
+    public string CoversLine => roots.Count == 0 ? " Covers: the whole folder tree" : $" Covers: {roots.Count} marked rows";
 
     public AlgorithmChoice Algorithm
     {
@@ -65,7 +69,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
 
     public bool IsBusy => _work is not null;
 
-    public static string Footer => "F2 create  F3 verify  Esc stop, or close";
+
 
     /// <summary>F2: hashes the files and writes the manifest; the failures, if any, are listed.</summary>
     public void Create()

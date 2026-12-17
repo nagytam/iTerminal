@@ -23,7 +23,14 @@ public sealed partial class ManifestDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => AlgorithmBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width * 9 / 10, Parent.ViewSize.Height * 9 / 10);
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(110, Parent.ViewSize.Width), Math.Min(30, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("F2", "Create the manifest");
+        yield return ("F3", "Verify against a manifest");
+        yield return ("Esc", "Stop a running check, or close");
+    }
 
     public override void OnIdle()
     {

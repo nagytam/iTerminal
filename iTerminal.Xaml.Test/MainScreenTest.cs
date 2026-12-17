@@ -2290,16 +2290,32 @@ public class MainScreenTest
             "the panels no longer show the dot file");
     }
 
+    private static bool TryReadAll(string path, out string text)
+    {
+        try
+        {
+            text = File.ReadAllText(path);
+            return true;
+        }
+        catch (IOException)
+        {
+            text = string.Empty;
+            return false;
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task ShiftAltF3_CreatesTheManifest_AndVerifyFindsAChangedAndAnExtraFile()
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+Alt+F3");
-        await _app.WaitForTextAsync("The whole of");
+        await _app.WaitForTextAsync("Covers: the whole folder tree");
         await _app.PressAsync("F2");
-        await _app.WaitUntilAsync(() => File.Exists(Path.Combine(_root, "SHA256SUMS")), "the manifest is written");
-        var written = File.ReadAllText(Path.Combine(_root, "SHA256SUMS"));
+        // The file exists before its last row is written: wait until every row is in it, and until the app has let go of it.
+        string written = string.Empty;
+        await _app.WaitUntilAsync(() => TryReadAll(Path.Combine(_root, "SHA256SUMS"), out written) && written.Contains(" *docs/inside.txt", StringComparison.Ordinal),
+            "the manifest is written");
         StringAssert.Contains(written, " *notes.txt");
         StringAssert.Contains(written, " *docs/inside.txt");
 
