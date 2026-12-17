@@ -19,31 +19,103 @@ public sealed partial class PasswordsDialog : XamlDialog
     {
         ViewModel = model;
         InitializeComponent(services, ViewModel);
+        FormPanel.IsVisible = false;
+        PlainPassBox.IsVisible = false;
         ViewModel.Load();
+    }
+
+    private bool? _formShown;
+
+    /// <summary>The form takes the place of the list while it is open, as the original's edit mode does.</summary>
+    private void SyncForm()
+    {
+        bool open = ViewModel.FormOpen;
+        if (open == _formShown && FormPanel.IsVisible == open)
+        {
+            return;
+        }
+        _formShown = open;
+        FormPanel.IsVisible = open;
+        PasswordList.IsVisible = !open;
+        ColumnLine.IsVisible = !open;
+        HeaderLine.IsVisible = !open;
+        if (!open)
+        {
+            PasswordList.SetFocus();
+        }
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (ViewModel.FormOpen)
+        {
+            yield return ("Tab", "Next field");
+            yield return ("Ctrl+S", "Save");
+            yield return ("Ctrl+R", "Show or hide the password");
+            yield return ("Esc", "Back to the list");
+            yield break;
+        }
+        yield return ("Up/Down", "Choose");
+        yield return ("N", "New");
+        yield return ("Enter / E", "Edit");
+        yield return ("D", "Delete (asks first)");
+        yield return ("V", "Show or hide passwords");
+        yield return ("Esc", "Close");
     }
 
     public PasswordsModel ViewModel { get; }
 
     protected override IControl? InitialFocus => PasswordList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(24, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
 
-    private IControl[] Fields => [TitleBox, UserBox, CategoryBox, PassBox, NotesBox];
+    private IControl[] Fields => [TitleBox, UserBox, CategoryBox, ActivePassBox, NotesBox];
+
+    /// <summary>The box the password is typed in: masked, or plain while it is shown (V or Ctrl+R).</summary>
+    private TextBox ActivePassBox => _revealed ? PlainPassBox : PassBox;
+
+    private bool _revealed;
+
+    private string Password => ActivePassBox.Text ?? string.Empty;
+
+    private void SetPassword(string text)
+    {
+        PassBox.Text = text;
+        PlainPassBox.Text = text;
+    }
+
+    /// <summary>V in the list, or Ctrl+R in the form: shows or hides the password, keeping what is typed.</summary>
+    private void ToggleReveal()
+    {
+        string text = Password;
+        _revealed = !_revealed;
+        SetPassword(text);
+        PassBox.IsVisible = !_revealed;
+        PlainPassBox.IsVisible = _revealed;
+    }
+
+    private void ResetReveal()
+    {
+        _revealed = false;
+        PassBox.IsVisible = true;
+        PlainPassBox.IsVisible = false;
+    }
 
     public override void OnIdle()
     {
-        var typed = PassBox.Text ?? string.Empty;
+        var typed = Password;
         if (typed != _rated)
         {
             _rated = typed;
             ViewModel.Rate(typed);
         }
+        SyncForm();
         base.OnIdle();
     }
 
     public override void Close()
     {
-        PassBox.Text = string.Empty;
+        SetPassword(string.Empty);
         base.Close();
     }
 
@@ -72,11 +144,19 @@ public sealed partial class PasswordsDialog : XamlDialog
                 Fields[(at + (keyEvent.Shift ? Fields.Length - 1 : 1)) % Fields.Length].SetFocus();
                 return true;
             }
+            if (keyEvent.ConsoleKey == ConsoleKey.R && keyEvent.Control && !keyEvent.Alt)
+            {
+                ToggleReveal();
+                return true;
+            }
             if ((keyEvent.ConsoleKey == ConsoleKey.S && keyEvent.Control && !keyEvent.Alt) || (keyEvent.ConsoleKey == ConsoleKey.Enter && plain))
             {
-                if (ViewModel.Commit(PassBox.Text ?? string.Empty))
+                if (ViewModel.Commit(Password))
                 {
-                    PassBox.Text = string.Empty;
+                    SetPassword(string.Empty);
+                    ResetReveal();
+                    ViewModel.CloseForm();
+                    SyncForm();
                     PasswordList.SetFocus();
                 }
                 return true;
@@ -88,13 +168,17 @@ public sealed partial class PasswordsDialog : XamlDialog
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.N or ConsoleKey.Insert:
-                    PassBox.Text = ViewModel.BeginNew();
+                    SetPassword(ViewModel.BeginNew());
+                    ResetReveal();
+                    SyncForm();
                     TitleBox.SetFocus();
                     return true;
                 case ConsoleKey.E or ConsoleKey.F2 or ConsoleKey.Enter:
                     if (ViewModel.BeginEdit() is { } password)
                     {
-                        PassBox.Text = password;
+                        SetPassword(password);
+                        ResetReveal();
+                        SyncForm();
                         TitleBox.SetFocus();
                     }
                     return true;
@@ -103,6 +187,7 @@ public sealed partial class PasswordsDialog : XamlDialog
                     return true;
                 case ConsoleKey.V:
                     ViewModel.ToggleReveal();
+                    ToggleReveal();
                     return true;
             }
         }
@@ -111,9 +196,11 @@ public sealed partial class PasswordsDialog : XamlDialog
 
     private void BackToList()
     {
-        PassBox.Text = string.Empty;
+        SetPassword(string.Empty);
+        ResetReveal();
         ViewModel.CloseForm();
         ViewModel.Load();
+        SyncForm();
         PasswordList.SetFocus();
     }
 }

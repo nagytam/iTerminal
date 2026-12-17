@@ -7,8 +7,11 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>One saved password in the list; the password is dots until V shows it.</summary>
 public sealed record PasswordRow(PasswordEntry Entry, bool Reveal)
 {
+    /// <summary>The row as the original lists it: the category, the title and the user name. The passwords show in the form, under V.</summary>
     public override string ToString() =>
-        $"{Entry.Title,-24} {Entry.Username,-20} {Entry.Category,-8} {(Reveal ? Entry.Password : new string('•', Math.Min(8, Entry.Password.Length)))}";
+        $"{Entry.Category,-10} {Clip(Entry.Title, 30),-30} {Entry.Username}";
+
+    private static string Clip(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
 }
 
 /// <summary>
@@ -18,7 +21,13 @@ public sealed record PasswordRow(PasswordEntry Entry, bool Reveal)
 /// </summary>
 public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
 {
-    public const string Footer = "N new  E edit  D delete  V show passwords  Ctrl+S save  Esc back/close";
+    public const string Empty = "Nothing saved yet. N adds a password.";
+
+    /// <summary>The column titles over the list, aligned with <see cref="PasswordRow"/>.</summary>
+    public const string ColumnHeader = "Category   Title                          Username";
+
+    /// <summary>Whether the form is open: the list gives way to it, as in the original's edit mode.</summary>
+    public bool FormOpen => _formOpen;
 
     public static readonly IReadOnlyList<string> Categories = [.. Enum.GetNames<PasswordCategory>()];
 
@@ -42,6 +51,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(Header));
         }
     }
 
@@ -51,7 +61,8 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         set => Set(ref _current, value);
     }
 
-    public string Header => $"{"Title",-24} {"Username",-20} {"Kind",-8} Password";
+    /// <summary>The status over the list, as the original's: how many are saved, and that the store is unlocked.</summary>
+    public string Header => IsAvailable ? $"{_rows.Count} saved  ·  unlocked" : string.Empty;
 
     public string EntryTitle { get => _title; set => Set(ref _title, value); }
 
@@ -96,7 +107,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         OnPropertyChanged(nameof(Current));
         if (!IsAsking)
         {
-            Status = $"{Rows.Count} saved passwords.";
+            Status = string.Empty;
         }
     }
 
@@ -178,6 +189,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         _formOpen = false;
         _editing = null;
         Strength = string.Empty;
+        OnPropertyChanged(nameof(FormOpen));
         OnPropertyChanged(nameof(FormHeading));
     }
 
@@ -211,6 +223,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     private void Open()
     {
         _formOpen = true;
+        OnPropertyChanged(nameof(FormOpen));
         OnPropertyChanged(nameof(FormHeading));
         Status = "Tab moves between the fields; Ctrl+S or Enter saves, Esc cancels.";
     }

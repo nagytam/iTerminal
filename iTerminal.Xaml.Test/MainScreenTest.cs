@@ -3523,7 +3523,7 @@ public class MainScreenTest
         }
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+X");
-        await _app.WaitForTextAsync("0 saved passwords.");
+        await _app.WaitForTextAsync("0 saved  ·  unlocked");
 
         // A password without a title is refused.
         await _app.PressAsync("n");
@@ -3543,11 +3543,15 @@ public class MainScreenTest
         Assert.AreEqual("admin", saved.Username);
         Assert.IsFalse(_app.Screen.Contains("hunter2"), "the password is not shown");
 
-        // V shows it, and V hides it again.
-        await _app.PressAsync("v");
+        // E opens the entry in the form; Ctrl+R shows its password there, and Ctrl+R hides it again, as in the original.
+        await _app.PressAsync("e");
+        await _app.WaitForTextAsync("Change Router");
+        await _app.PressAsync("Ctrl+R");
         await _app.WaitForTextAsync("hunter2");
-        await _app.PressAsync("v");
+        await _app.PressAsync("Ctrl+R");
         await _app.WaitForTextGoneAsync("hunter2");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextAsync("1 saved  ·  unlocked");
 
         // E changes the title; the password stays.
         await _app.PressAsync("e");
