@@ -7,8 +7,9 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A package with its version and, when there is one, the newer version.</summary>
 public sealed record PackageRow(PackageInfo Package)
 {
+    /// <summary>The row as the original lists it: the name, the id in brackets, the version, and the newer one when there is one.</summary>
     public override string ToString() =>
-        $"{Package.Name,-28} {Package.Version}{(Package.AvailableVersion is { Length: > 0 } newer ? $" -> {newer}" : string.Empty)}";
+        $"{Package.Name}  [{Package.Id}]  {Package.Version}{(Package.AvailableVersion is { Length: > 0 } newer ? $" -> {newer}" : string.Empty)}";
 }
 
 /// <summary>
@@ -17,7 +18,14 @@ public sealed record PackageRow(PackageInfo Package)
 /// </summary>
 public sealed class PackagesModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter install/uninstall  S search  I installed  R refresh  X stop";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Space/Enter", "Uninstall or install"), ("s", "Search"), ("r", "Refresh"), ("x", "Cancel"), ("PgUp/PgDn", "Output"), ("Esc", "Close"),
+    ];
+
+    /// <summary>The line over the list: the installed packages or what the search found, and the output beside them.</summary>
+    public string ColumnHeading => _searching ? $" Found ({Rows.Count})   Output" : $" Installed ({Rows.Count})   Output";
 
     private readonly IPackageManagerService _service;
     private readonly ConcurrentQueue<string> _output = new();
@@ -25,8 +33,8 @@ public sealed class PackagesModel : ObservableModel, IDisposable
     private PackageRow? _current;
     private string _query = string.Empty;
     private string _heading = string.Empty;
-    private string _status = string.Empty;
     private bool _searching;
+    private string _status = string.Empty;
     private PackageRow? _asking;
     private Task<PackageQueryResult>? _listing;
     private Task<int>? _run;
@@ -45,6 +53,7 @@ public sealed class PackagesModel : ObservableModel, IDisposable
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(ColumnHeading));
         }
     }
 
@@ -64,7 +73,7 @@ public sealed class PackagesModel : ObservableModel, IDisposable
     public void ShowInstalled()
     {
         _searching = false;
-        Heading = $"{_service.DisplayName}: installed packages";
+        Heading = _service.DisplayName;
         List(() => _service.GetInstalledPackagesAsync());
     }
 
@@ -77,7 +86,7 @@ public sealed class PackagesModel : ObservableModel, IDisposable
             return;
         }
         _searching = true;
-        Heading = $"{_service.DisplayName}: found for \"{query}\"";
+        Heading = _service.DisplayName;
         List(() => _service.SearchPackagesAsync(query));
     }
 

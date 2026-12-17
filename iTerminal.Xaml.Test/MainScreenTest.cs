@@ -3993,7 +3993,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Alt+F8");
-        await _app.WaitForTextAsync("FakePM: installed packages");
+        await _app.WaitForTextAsync("FakePM");
         await _app.WaitForTextAsync("2.45.0 -> 2.46.0");
         await _app.TypeAsync("s");
         await _app.TypeAsync("Python");
@@ -4003,7 +4003,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Install Python 3.12 (Python.Python.3.12)? (y/n)");
         await _app.TypeAsync("y");
         await _app.WaitForTextAsync("Finished.");
-        await _app.WaitForTextAsync("FakePM: installed packages");
+        await _app.WaitForTextAsync("FakePM");
     }
 
     [Timeout(60_000)]

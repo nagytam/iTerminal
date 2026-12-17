@@ -9,7 +9,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 public sealed partial class PackagesDialog : XamlDialog
 {
     public PackagesDialog(IThemeService themeService, IServiceProvider services, PackagesModel model)
-        : base("Package manager", themeService)
+        : base("Packages", themeService)
     {
         ViewModel = model;
         InitializeComponent(services, ViewModel);
@@ -19,7 +19,9 @@ public sealed partial class PackagesDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PackageList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(130, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => PackagesModel.KeyHints;
 
     public override void OnIdle()
     {
