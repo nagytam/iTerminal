@@ -16,7 +16,7 @@ public sealed partial class EncryptionDialog : XamlDialog
     private bool _reported;
 
     public EncryptionDialog(IThemeService themeService, IServiceProvider services, EncryptionModel model, Func<IReadOnlyList<string>, Task> deleteOriginals, Action<string> finished)
-        : base("Encryption", themeService)
+        : base("Encrypt / decrypt files", themeService)
     {
         ViewModel = model;
         _deleteOriginals = deleteOriginals;
@@ -28,7 +28,9 @@ public sealed partial class EncryptionDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PassBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(14, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => EncryptionModel.KeyHints;
 
     public override void OnIdle()
     {

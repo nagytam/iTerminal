@@ -41,8 +41,22 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
 
     public bool IsEncrypting => Mode == EncryptionMode.Encrypt;
 
-    public string Heading => (IsEncrypting ? "Encrypt " : "Decrypt ") + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} files")
-        + (IsEncrypting ? " to .enc files" : string.Empty);
+    /// <summary>The source line, as the original shows it: the one file's name, or how many files there are.</summary>
+    public string Source => "Source: " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} files");
+
+    /// <summary>The mode line. The mode follows the files, so it is shown, not chosen.</summary>
+    public string ModeLine => "Mode: " + (IsEncrypting ? "Encrypt" : "Decrypt");
+
+    /// <summary>The two lines under the passphrase when encrypting: where the output goes, and what a lost passphrase costs.</summary>
+    public static string NoteFirst => "Writes name.enc beside each file; the passphrase is never stored.";
+
+    public static string NoteSecond => "Lose the passphrase and the data cannot be recovered.";
+
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Enter", "Run"), ("Tab", "Next"), ("Esc", "Close (stops a run)"),
+    ];
 
     public EncryptionStage Stage
     {
@@ -56,7 +70,6 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         private set => Set(ref _status, value);
     }
 
-    public static string Footer => "Enter run  Tab next  Esc close (stops a run)";
 
     /// <summary>Starts the run, or says why not; the passphrase goes straight to the service.</summary>
     public bool Start(string passphrase, string confirmation)

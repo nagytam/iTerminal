@@ -2133,7 +2133,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Ctrl+Shift+E");
-        await _app.WaitForTextAsync("Encrypt notes.txt to .enc files");
+        await _app.WaitForTextAsync("Source: notes.txt");
 
         // A short or mismatched passphrase is refused, and the passphrase is never drawn.
         await _app.TypeAsync("short");
@@ -2165,7 +2165,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt.enc");
         await _app.PressAsync("End");
         await _app.PressAsync("Ctrl+Shift+E");
-        await _app.WaitForTextAsync("Decrypt notes.txt.enc");
+        await _app.WaitForTextAsync("Mode: Decrypt");
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
