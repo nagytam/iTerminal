@@ -25,10 +25,14 @@ public sealed class PackagesModel : ObservableModel, IDisposable
     ];
 
     /// <summary>The line over the list: the installed packages or what the search found, and the output beside them.</summary>
-    public string ColumnHeading => _searching ? $" Found ({Rows.Count})   Output" : $" Installed ({Rows.Count})   Output";
+    public string ColumnHeading => (_searching ? $" Found ({Rows.Count})" : $" Installed ({Rows.Count})").PadRight(60) + "Output";
 
     private readonly IPackageManagerService _service;
     private readonly ConcurrentQueue<string> _output = new();
+    private readonly List<string> _log = [];
+
+    /// <summary>The output of the last command, the newest lines last, as the pane beside the list shows them.</summary>
+    public IReadOnlyList<string> Output { get; private set; } = [];
     private IReadOnlyList<PackageRow> _rows = [];
     private PackageRow? _current;
     private string _query = string.Empty;
@@ -125,6 +129,8 @@ public sealed class PackagesModel : ObservableModel, IDisposable
         }
         var install = _searching;
         Status = $"{(install ? "Installing" : "Uninstalling")} {row.Package.Name}…";
+        _log.Clear();
+        Output = [];
         _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         var token = _cancellation.Token;
@@ -139,9 +145,21 @@ public sealed class PackagesModel : ObservableModel, IDisposable
     {
         // The end is read before the queue is drained, so the last line is not missed.
         var finished = _run is { IsCompleted: true } done ? done : null;
+        var added = false;
         while (_output.TryDequeue(out var line))
         {
             Status = line;
+            _log.Add(line);
+            added = true;
+        }
+        if (added)
+        {
+            // The pane keeps the last lines of a long run, not all of them.
+            if (_log.Count > 500)
+            {
+                _log.RemoveRange(0, _log.Count - 500);
+            }
+            Output = [.. _log];
         }
         if (finished is not null)
         {
