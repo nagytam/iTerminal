@@ -78,7 +78,7 @@ Found so far: 15 original dialog commands in `iTerminal.Presentation.Dialogs/Com
 Compared so far, reached from Tools > Network > Network tools (the original's submenu row is found by its screen position, since its label is padded): **Network tools matches**; the text of the dialog is the same in both apps (similarity 0.89 over the dialog rows, the difference is the panel behind it and the clock). Compared, from the Tools menu (System and Network submenus, opened in a fresh app for each):
 
 - **File transfer** (Tools > Network): the same title and "Selected: 0"; the difference is the panel behind the dialog.
-- **Plugin manager…** (Tools > System): the same message; the wrap width differs. The dialog width still needs measuring against the original's.
+- **Plugin manager…** (Tools > System): the same message; the dialog is 76 columns wide in both apps; the wrap differs only because the temporary data path has a different length in each test run.
 - **Software updates** (Tools > System): the layout matches; the text is fixture data (the XAML fake update service reports two updates, the original reports APT as up to date).
 - **User and group manager** (Tools > System): the same title and header; the difference is the panel behind it.
 
