@@ -9,4 +9,8 @@
   <CheckBox x:Name="HardBox" Size="Fixed 1" Label="Hard link (a second name for the file; same volume)" IsChecked="{Binding Hard}" />
   <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="Relative target (the pair can be moved together)" IsChecked="{Binding Relative}" />
   <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="SaveButton" Size="Fill 1" />
+    <Button x:Name="CancelButton" Size="Fill 1" />
+  </StackPanel>
 </StackPanel>
