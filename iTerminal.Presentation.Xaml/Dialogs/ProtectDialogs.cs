@@ -1,3 +1,4 @@
+using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -22,6 +23,29 @@ public sealed partial class EncryptionDialog : XamlDialog
         _deleteOriginals = deleteOriginals;
         _finished = finished;
         InitializeComponent(services, ViewModel);
+        RunButton.Title = "Run";
+        RunButton.Command = new ButtonCommand("Run", RunAsync);
+        CancelButton.Title = "Cancel";
+        CancelButton.Command = new ButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
+    }
+
+    /// <summary>One of the buttons: it runs the same action as its key.</summary>
+    private sealed class ButtonCommand(string title, Func<Task> run) : Command
+    {
+        public override string Title => title;
+
+        public override Task ExecuteAsync(object? args) => run();
+    }
+
+    /// <summary>Run: starts the encryption with the passphrase in the boxes, as Enter does.</summary>
+    private Task RunAsync()
+    {
+        if (ViewModel.Stage == EncryptionStage.Typing && ViewModel.Start(PassBox.Text, ConfirmBox.Text))
+        {
+            PassBox.Text = string.Empty;
+            ConfirmBox.Text = string.Empty;
+        }
+        return Task.CompletedTask;
     }
 
     public EncryptionModel ViewModel { get; }

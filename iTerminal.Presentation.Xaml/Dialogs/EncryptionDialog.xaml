@@ -11,4 +11,8 @@
   <Label x:Name="NoteFirstLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.NoteFirst}" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
   <Label x:Name="NoteSecondLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.NoteSecond}" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
   <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="RunButton" Size="Fill 1" />
+    <Button x:Name="CancelButton" Size="Fill 1" />
+  </StackPanel>
 </StackPanel>
