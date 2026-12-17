@@ -2184,7 +2184,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Ctrl+Shift+F8");
-        await _app.WaitForTextAsync("Wipe notes.txt: overwrite, then delete.");
+        await _app.WaitForTextAsync("Wipe notes.txt");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("About to destroy notes.txt");
         await _app.PressAsync("Tab");

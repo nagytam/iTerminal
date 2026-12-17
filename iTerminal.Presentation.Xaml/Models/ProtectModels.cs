@@ -177,9 +177,9 @@ public sealed record WipeChoice(WipePattern Pattern)
 {
     public override string ToString() => Pattern switch
     {
-        WipePattern.Random => "one pass of random bytes",
-        WipePattern.ThreePass => "three passes (DoD 5220.22-M)",
-        _ => "seven passes",
+        WipePattern.Random => "1 pass of random bytes",
+        WipePattern.ThreePass => "3 passes (DoD 5220.22-M)",
+        _ => "7 passes",
     };
 }
 
@@ -199,9 +199,26 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
 
     public static IReadOnlyList<WipeChoice> Patterns { get; } = [.. Enum.GetValues<WipePattern>().Select(pattern => new WipeChoice(pattern))];
 
-    public string Heading => "Wipe " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items") + ": overwrite, then delete. This cannot be undone.";
+    /// <summary>The heading, as the original's: the one name, or how many items.</summary>
+    public string Heading => "Wipe " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items");
 
-    public static string Limits => "An overwrite cannot reach copies an SSD, a snapshot, a backup or a copy-on-write file system keeps elsewhere.";
+    /// <summary>The pass keys hint under the method, as the original shows it.</summary>
+    public static string PassKeys => "1: one pass   3: three   7: seven   (or ↑↓)";
+
+    /// <summary>What a wipe does and what it cannot reach, in the lines the original gives them.</summary>
+    public static IReadOnlyList<string> Limits { get; } =
+    [
+        "The contents are overwritten and the names removed.",
+        "This cannot be undone.",
+        "It cannot reach copies that snapshots, backups,",
+        "copy-on-write file systems or SSDs keep.",
+    ];
+
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Enter", "Arm"), ("1/3/7 or ↑↓", "Passes"), ("Esc", "Close"),
+    ];
 
     public WipeChoice Pattern
     {
@@ -225,7 +242,6 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
 
     public bool IsOver { get; private set; }
 
-    public static string Footer => "Enter, then Enter again: wipe  Esc close (stops a wipe)";
 
     /// <summary>Enter: arms it the first time, runs it the second.</summary>
     public void Confirm()
