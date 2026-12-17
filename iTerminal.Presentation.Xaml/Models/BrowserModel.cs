@@ -7,7 +7,15 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>The web browser page's state over the browser model the original window uses: tabs, history, bookmarks, forms and saving.</summary>
 public sealed class BrowserModel : ObservableModel
 {
-    public const string Keys = "^L address  Tab link  Enter open  Bksp back  ^T/^W tab  ^D mark  F2/F4 lists";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("F1", "Help"), ("Ctrl+L", "Address"), ("Tab", "Links"), ("Enter", "Open"), ("Backspace", "Back"),
+        ("Ctrl+T / Ctrl+W", "New or close tab"), ("Ctrl+D", "Mark"), ("F2 / F4", "Bookmarks and lists"), ("Esc", "Close"),
+    ];
+
+    /// <summary>The title of the page in the active tab, for the dialog's title.</summary>
+    public string PageTitle => Tab.Title;
 
     private readonly WebBrowserModel _browser;
     private string _tabs = string.Empty;
@@ -39,8 +47,11 @@ public sealed class BrowserModel : ObservableModel
             WebBrowserModel.EnsureLayout(Tab, width);
         }
         var tabs = _browser.Tabs;
-        Tabs = string.Join(" ", tabs.Select((tab, i) => i == _browser.ActiveIndex ? $"[{i + 1} {Short(tab.Title)}]" : $" {i + 1} {Short(tab.Title)} "));
-        Address = Tab.Url;
+        Tabs = " " + string.Join("  ", tabs.Select((tab, i) => $"{i + 1} {Short(tab.Title)}")) + "  +";
+        // The toolbar as the original draws it: back, forward, reload, bookmark, then the address in a box.
+        string box = Tab.Url;
+        int inner = Math.Max(0, width - 16);
+        Address = $"◀  ▶  ⟳  ☆ [{box.PadRight(inner)}]";
         lock (Tab.Sync)
         {
             Status = Tab.IsLoading ? $"Loading {Tab.LoadingUrl}…"

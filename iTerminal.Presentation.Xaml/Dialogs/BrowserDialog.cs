@@ -27,11 +27,19 @@ public sealed partial class BrowserDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => BrowserModel.KeyHints;
+
     private int PageHeight => Math.Max(1, (int)PageView.ViewSize.Height);
 
     public override void OnIdle()
     {
         ViewModel.Tick((int)PageView.ViewSize.Width);
+        // The original's title names the page: "Web Browser — <page title>".
+        string title = $"Web Browser — {ViewModel.PageTitle}";
+        if (Title != title)
+        {
+            Title = title;
+        }
         PageView.Show(ViewModel.Tab);
         base.OnIdle();
     }
