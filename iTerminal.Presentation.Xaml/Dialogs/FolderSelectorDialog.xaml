@@ -9,6 +9,11 @@
     <StackPanel Orientation="Vertical" Gap="0" Size="Fill 1">
       <ix:ItemsListBox x:Name="PlaceList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PlaceRow" Size="Fill 1"
                        ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" EmptyText="{Binding EmptyText}" />
+      <StackPanel x:Name="FavouriteButtons" Orientation="Horizontal" Gap="1" Size="Fixed 3" IsVisible="{Binding IsFavouritesPage}">
+        <Button x:Name="AddButton" Size="Fill 1" />
+        <Button x:Name="DeleteButton" Size="Fill 1" />
+        <Button x:Name="SelectButton" Size="Fill 1" />
+      </StackPanel>
       <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Text="{Binding Path}" />
       <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
     </StackPanel>

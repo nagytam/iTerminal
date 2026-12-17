@@ -62,6 +62,9 @@ public sealed class FolderSelectorModel : ObservableModel
         Fill();
     }
 
+    /// <summary>Whether the Favourites page is showing: only there are the favourite buttons offered.</summary>
+    public bool IsFavouritesPage => Pages[_page] == "Favourites";
+
     /// <summary>The list's empty text: on the Favourites page, what adding one does, as the original's says.</summary>
     public string EmptyText => Pages[_page] == "Favourites" ? "No favourites yet — Add to favourites saves the folder the panel is showing." : string.Empty;
 
@@ -109,6 +112,7 @@ public sealed class FolderSelectorModel : ObservableModel
         Path = Pages[_page] == "SSH" ? string.Empty : _current;
         OnPropertyChanged(nameof(Strip));
         OnPropertyChanged(nameof(EmptyText));
+        OnPropertyChanged(nameof(IsFavouritesPage));
         OnPropertyChanged(nameof(BoxLabel));
         Status = string.Empty;
         Fill();

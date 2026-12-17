@@ -1,3 +1,4 @@
+using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -23,6 +24,33 @@ public sealed partial class FolderSelectorDialog : XamlDialog
         _services = services;
         _theme = themeService;
         InitializeComponent(services, ViewModel);
+        AddButton.Title = "Add to favourites";
+        AddButton.Command = new FavouriteCommand("Add to favourites", () => { ViewModel.AddFavourite(); return Task.CompletedTask; }, () => true);
+        DeleteButton.Title = "Delete favourite";
+        DeleteButton.Command = new FavouriteCommand("Delete favourite", () => { ViewModel.AskRemove(); return Task.CompletedTask; }, () => ViewModel.Rows.Count > 0);
+        SelectButton.Title = "Select favourite";
+        SelectButton.Command = new FavouriteCommand("Select favourite", SelectFavouriteAsync, () => ViewModel.Rows.Count > 0);
+    }
+
+    /// <summary>One of the favourite buttons: it runs the same action as its key.</summary>
+    private sealed class FavouriteCommand(string title, Func<Task> run, Func<bool> enabled) : Command
+    {
+        public override string Title => title;
+
+        public override bool CanExecute() => enabled();
+
+        public override Task ExecuteAsync(object? args) => run();
+    }
+
+    /// <summary>Enter on a favourite: goes to it, as the key does.</summary>
+    private Task SelectFavouriteAsync()
+    {
+        if (ViewModel.Validate() is { } url)
+        {
+            Close();
+            _go(url);
+        }
+        return Task.CompletedTask;
     }
 
     public FolderSelectorModel ViewModel { get; }
