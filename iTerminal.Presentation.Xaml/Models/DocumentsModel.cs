@@ -16,7 +16,14 @@ public sealed record DocumentRow(DocumentEntry Entry, string Snippet)
 /// </summary>
 public sealed class DocumentsModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter show  Ctrl+R rescan  Ctrl+T preview  Esc clear/close";
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public static readonly (string Key, string Description)[] KeyHints =
+    [
+        ("Enter", "Reveal"), ("Ctrl+T", "Preview"), ("Ctrl+R", "Rescan"), ("Tab", "Focus"), ("Esc", "Close"),
+    ];
+
+    /// <summary>The column titles over the results and the preview, as the original's: the count of results, then the preview.</summary>
+    public string ColumnHeading => $" Results ({Rows.Count})                                              Preview";
 
     private const int Limit = 200;
 
@@ -49,6 +56,7 @@ public sealed class DocumentsModel : ObservableModel, IDisposable
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(ColumnHeading));
         }
     }
 

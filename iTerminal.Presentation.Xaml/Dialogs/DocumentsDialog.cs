@@ -11,7 +11,7 @@ public sealed partial class DocumentsDialog : XamlDialog
     private readonly Action<string> _show;
 
     public DocumentsDialog(IThemeService themeService, IServiceProvider services, DocumentsModel model, Action<string> show)
-        : base("Document manager", themeService)
+        : base("Documents", themeService)
     {
         ViewModel = model;
         _show = show;
@@ -22,7 +22,9 @@ public sealed partial class DocumentsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => QueryBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(22, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(130, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => DocumentsModel.KeyHints;
 
     public override void OnIdle()
     {

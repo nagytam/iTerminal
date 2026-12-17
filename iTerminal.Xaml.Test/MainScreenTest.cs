@@ -4169,7 +4169,7 @@ public class MainScreenTest
         await _app.TypeAsync("tomatoes");
         await _app.WaitForTextAsync("Water the");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("Document manager");
+        await _app.WaitForTextGoneAsync("Documents");
         await _app.WaitForTextAsync("documents");
     }
 
