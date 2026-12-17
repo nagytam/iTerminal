@@ -32,7 +32,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
         }
     }
 
-    public IReadOnlyList<string> Output => Lines(_current?.Output, "No output.");
+    public IReadOnlyList<string> Output => Lines(_current?.Output, _current is null ? "No terminal command has been run yet." : "No output.");
 
     public IReadOnlyList<string> Errors => Lines(_current?.Error, "No errors.");
 
@@ -49,7 +49,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
             run.ExitCode is { } code ? $"Exit code: {code}" : string.Empty,
         ];
 
-    public static string Footer => "Ctrl+←/→ change tab  ↑/↓ on the Commands tab choose  Esc close";
+    public static string Footer => "Ctrl+1..4 or Ctrl+Left/Right:page   Up/Down:scroll   Esc:close";
 
     /// <summary>On the idle passes: the log, when a command started or ended; the cursor stays on its command, or goes to the newest.</summary>
     public void Tick()

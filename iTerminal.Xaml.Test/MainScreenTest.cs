@@ -2977,15 +2977,20 @@ public class MainScreenTest
         await _app.WaitForTextAsync("ls -la: done  sandbox: ls -la");
         await _app.WaitForTextGoneAsync("$ ls -la");
 
+        await _app.ResizeAsync(140, 40);
         await _app.PressAsync("F2");
         await _app.WaitForTextAsync("Terminal - ls -la");
         await _app.WaitForTextAsync("sandbox: ls -la");
         await _app.PressAsync("Ctrl+Right");
+        // The pages are Output, Error, Environment Variables and Command, as in the original: the run's details sit under its list.
+        await _app.PressAsync("Ctrl+Right");
+        await _app.PressAsync("Ctrl+Right");
         await _app.PressAsync("Ctrl+Right");
         await _app.WaitForTextAsync("Exit code: 0");
         await _app.WaitForTextAsync("Folder:    " + _root);
-        await _app.PressAsync("Ctrl+Right");
-        await _app.PressAsync("Ctrl+Right");
+        await _app.PressAsync("Ctrl+2");
+        await _app.WaitForTextAsync("No errors.");
+        await _app.PressAsync("Ctrl+3");
         var variable = iTerminal.Application.Services.Shell.CommandEnvironment.Describe().Split(Environment.NewLine)[0];
         await _app.WaitForTextAsync(variable[..Math.Min(40, variable.Length)]);
         await _app.PressAsync("Escape");

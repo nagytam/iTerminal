@@ -4,21 +4,21 @@
             DataType="iTerminal.Presentation.Xaml.Models.TerminalModel"
             Orientation="Vertical" Gap="0">
   <ix:TabView x:Name="Tabs" Size="Fill 1">
-    <ix:TabItem Header="Output">
+    <ix:TabItem Header="1-Output" HotConsoleKey="D1">
       <ix:ItemsListBox x:Name="OutputList" x:TypeArguments="x:String" ItemsSource="{Binding Output}" />
     </ix:TabItem>
-    <ix:TabItem Header="Errors">
+    <ix:TabItem Header="2-Error" HotConsoleKey="D2">
       <ix:ItemsListBox x:Name="ErrorList" x:TypeArguments="x:String" ItemsSource="{Binding Errors}" />
     </ix:TabItem>
-    <ix:TabItem Header="Details">
-      <ix:ItemsListBox x:Name="DetailList" x:TypeArguments="x:String" ItemsSource="{Binding Details}" />
-    </ix:TabItem>
-    <ix:TabItem Header="Commands">
-      <ix:ItemsListBox x:Name="RunList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.CommandRun"
-                       ItemsSource="{Binding Runs}" CurrentItem="{Binding Current}" />
-    </ix:TabItem>
-    <ix:TabItem Header="Environment">
+    <ix:TabItem Header="3-Environment Variables" HotConsoleKey="D3">
       <ix:ItemsListBox x:Name="EnvironmentList" x:TypeArguments="x:String" ItemsSource="{Binding Environment}" />
+    </ix:TabItem>
+    <ix:TabItem Header="4-Command" HotConsoleKey="D4">
+      <StackPanel Orientation="Vertical" Gap="0">
+        <ix:ItemsListBox x:Name="RunList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.CommandRun" Size="Fill 2"
+                         ItemsSource="{Binding Runs}" CurrentItem="{Binding Current}" />
+        <ix:ItemsListBox x:Name="DetailList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Details}" />
+      </StackPanel>
     </ix:TabItem>
   </ix:TabView>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TerminalModel.Footer}" />
