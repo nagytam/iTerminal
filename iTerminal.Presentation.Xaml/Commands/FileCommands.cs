@@ -369,6 +369,23 @@ public sealed class SaveTextCommand(Dialogs.EditorDialog dialog) : Command
     public override string Title => "Save";
     public override string Description => "Save the text being edited.";
 
+    public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        if (await dialog.ViewModel.SaveAsync(dialog.CurrentLines()))
+        {
+            dialog.Text.IsDirty = false;
+        }
+    }
+}
+
+/// <summary>Ctrl+S: the same save as F2, which the original editor also takes.</summary>
+public sealed class SaveTextShortcutCommand(Dialogs.EditorDialog dialog) : Command
+{
+    public override string Title => "Save";
+    public override string Description => "Save the text being edited (Ctrl+S, the same as F2).";
+
     public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
 
     public override async Task ExecuteAsync(object? args)

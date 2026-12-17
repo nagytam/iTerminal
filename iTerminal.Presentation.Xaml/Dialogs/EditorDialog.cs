@@ -19,12 +19,13 @@ public sealed partial class EditorDialog : XamlDialog
     private readonly int _line;
 
     public EditorDialog(IThemeService themeService, IServiceProvider services, string path, int line = 0)
-        : base("Edit", themeService)
+        : base(path + "  Esc:close", themeService)
     {
         _line = line;
         _prompts = services.GetRequiredService<IPromptService>();
         ViewModel = new EditorModel(services.GetRequiredService<IFileSystemService>(), path);
         Save = new SaveTextCommand(this);
+        SaveShortcut = new SaveTextShortcutCommand(this);
         GoToLine = new GoToLineCommand(this);
         Services = services;
         InitializeComponent(services, ViewModel);
@@ -47,6 +48,19 @@ public sealed partial class EditorDialog : XamlDialog
     /// <summary>Ctrl+S: writes the text back to the file.</summary>
     public ICommand Save { get; }
 
+    /// <summary>Ctrl+S: the same save as F2.</summary>
+    public ICommand SaveShortcut { get; }
+
+    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("F2", "Save");
+        yield return ("F3", "Find next");
+        yield return ("F7", "Search");
+        yield return ("Ctrl+G", "Go to line");
+        yield return ("Esc", "Close");
+    }
+
     /// <summary>Ctrl+G: asks for a line number.</summary>
     public ICommand GoToLine { get; }
 
@@ -60,6 +74,7 @@ public sealed partial class EditorDialog : XamlDialog
     {
         base.OnInitializeCommands();
         AddCommand(Save);
+        AddCommand(SaveShortcut);
         AddCommand(GoToLine);
         AddCommand(Search);
         AddCommand(FindNext);

@@ -663,7 +663,7 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("Enter go");
         var editor = await _app.WaitForTextAsync("root file");
-        Assert.IsTrue(editor.Lines.Any(line => line.Contains("Ctrl+S Save", StringComparison.Ordinal)), "The editor is still open under the dialog.");
+        Assert.IsTrue(editor.Lines.Any(line => line.Contains("F2 Save", StringComparison.Ordinal)), "The editor is still open under the dialog.");
         await _app.PressAsync("Esc");
     }
 

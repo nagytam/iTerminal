@@ -40,7 +40,7 @@ public sealed class EditorModel(IFileSystemService files, string path) : INotify
 
         var text = Encoding.UTF8.GetString(file.Content);
         LineEnding = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        Status = "Ctrl+S Save   F7 Search   Esc Close";
+        Status = "F2 Save   F7 Search   Esc Close";
         return text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
     }
 
@@ -52,7 +52,7 @@ public sealed class EditorModel(IFileSystemService files, string path) : INotify
         try
         {
             await files.WriteFileAsync(path, stream);
-            Status = $"Saved {Title}.   Ctrl+S Save   F7 Search   Esc Close";
+            Status = $"Saved {Title}.   F2 Save   F7 Search   Esc Close";
             return true;
         }
         catch (IOException)

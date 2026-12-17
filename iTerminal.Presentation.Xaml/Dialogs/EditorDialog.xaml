@@ -5,7 +5,6 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.EditorDialog"
             DataType="iTerminal.Presentation.Xaml.Models.EditorModel"
             Orientation="Vertical" Gap="0">
-  <Label Size="Fixed 1" x:Name="FileName" Text="{Binding Title}" />
   <p:TextEditorControl x:Name="Text" Size="Fill 1" />
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
 </StackPanel>
