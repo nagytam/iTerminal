@@ -15,12 +15,45 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
     private readonly Action<Url> _open;
 
     public NetworkBrowserDialog(IThemeService themeService, IServiceProvider services, NetworkBrowserModel model, Action<Url> open)
-        : base("Network browser", themeService)
+        : base("Network Browser", themeService)
     {
         ViewModel = model;
         _open = open;
         InitializeComponent(services, ViewModel);
+        FormPanel.IsVisible = false;
         ViewModel.Scan();
+    }
+
+    private bool? _formShown;
+
+    /// <summary>Shows the form while the model has a host to fill it for; when it goes, the focus returns to the list.</summary>
+    private void SyncForm()
+    {
+        bool show = ViewModel.ShowForm;
+        if (show == _formShown && FormPanel.IsVisible == show)
+        {
+            return;
+        }
+        _formShown = show;
+        FormPanel.IsVisible = show;
+        if (!show)
+        {
+            HostList.SetFocus();
+        }
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (ViewModel.ShowForm)
+        {
+            yield return ("Enter", "Connect");
+            yield return ("Esc", "Back");
+            yield break;
+        }
+        yield return ("Enter", "Connect");
+        yield return ("r", "Rescan");
+        yield return ("d", "Delete saved");
+        yield return ("Esc", "Close");
     }
 
     public NetworkBrowserModel ViewModel { get; }
@@ -32,6 +65,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
     public override void OnIdle()
     {
         ViewModel.Tick();
+        SyncForm();
         base.OnIdle();
     }
 
@@ -54,6 +88,12 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
             ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
             return true;
         }
+        if (keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.ShowForm && !ViewModel.IsAsking)
+        {
+            ViewModel.Back();
+            SyncForm();
+            return true;
+        }
         if (plain && HostList.IsFocused)
         {
             switch (keyEvent.ConsoleKey)
@@ -65,6 +105,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
                     }
                     else if (ViewModel.Current is not null)
                     {
+                        SyncForm();
                         UserBox.SetFocus();
                     }
                     return true;
@@ -77,6 +118,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
                 case ConsoleKey.L:
                     if (ViewModel.AskLogin())
                     {
+                        SyncForm();
                         UserBox.SetFocus();
                     }
                     return true;

@@ -3281,7 +3281,7 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+Alt+F8");
-        await _app.WaitForTextAsync("Network browser");
+        await _app.WaitForTextAsync("Network Browser");
         await _app.WaitForTextAsync("192.0.2.17 (SSH)");
         await _app.WaitForTextAsync("192.0.2.17\\photos (SMB)");
         await _app.WaitForTextAsync("Scan finished: 2 found, 0 saved.");
@@ -3294,7 +3294,7 @@ public class MainScreenTest
         await _app.TypeAsync("secret");
         await _app.PressSequenceAsync("Tab", "Tab", "Spacebar");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("Network browser");
+        await _app.WaitForTextGoneAsync("Network Browser");
         await _app.WaitForTextAsync("ssh://ada@192.0.2.17");
         var profiles = _app.GetRequiredService<iTerminal.Application.Services.INetworkProfileService>();
         var saved = profiles.GetAll().Single(profile => profile.Host == "192.0.2.17");

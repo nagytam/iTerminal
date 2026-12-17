@@ -34,7 +34,23 @@ public sealed record HostRow(string Label, HostKind Kind, string Host, string? S
 /// </summary>
 public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter connect/fill  D delete  L log in  O log out  R rescan  Tab  Esc close";
+    public const string Heading = "Network Browser";
+
+    /// <summary>The count over the list, as the original's.</summary>
+    public string HostsHeading => $" Hosts ({_rows.Count})";
+
+    /// <summary>The form is shown once a host is chosen or a login starts: the list alone is the first screen, as in the original.</summary>
+    public bool ShowForm => _target is not null;
+
+    /// <summary>Esc in the form: back to the list.</summary>
+    public void Back()
+    {
+        _target = null;
+        _loginHost = null;
+        Status = string.Empty;
+        OnPropertyChanged(nameof(ShowForm));
+        OnPropertyChanged(nameof(FormHeading));
+    }
 
     private readonly INetworkDiscoveryService _discovery;
     private readonly INetworkProfileService _profiles;
@@ -67,6 +83,7 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(HostsHeading));
         }
     }
 
@@ -167,6 +184,7 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
         _target = row;
         Share = row.Share ?? string.Empty;
         UserName = row.Login ?? UserName;
+        OnPropertyChanged(nameof(ShowForm));
         OnPropertyChanged(nameof(FormHeading));
         Status = row.IsSmb && row.Share is null ? "Type the user name, the password and the share." : "Type the user name and the password (empty: the SSH key).";
         return null;

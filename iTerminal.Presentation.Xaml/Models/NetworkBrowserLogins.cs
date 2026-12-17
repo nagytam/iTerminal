@@ -29,6 +29,7 @@ public sealed partial class NetworkBrowserModel
         }
         _loginHost = row.Host;
         _target = row;
+        OnPropertyChanged(nameof(ShowForm));
         OnPropertyChanged(nameof(FormHeading));
         Status = $"Type the user name and password for {row.Host}, then Enter.";
         return true;
