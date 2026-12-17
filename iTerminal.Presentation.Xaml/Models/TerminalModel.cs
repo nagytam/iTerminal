@@ -32,7 +32,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
         }
     }
 
-    public IReadOnlyList<string> Output => Lines(_current?.Output, _current is null ? "No terminal command has been run yet." : "No output.");
+    public IReadOnlyList<string> Output => Lines(_current?.Output, _current is null ? " No terminal command has been run yet." : " No output.");
 
     public IReadOnlyList<string> Errors => Lines(_current?.Error, "No errors.");
 
