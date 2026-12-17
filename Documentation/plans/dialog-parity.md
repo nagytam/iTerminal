@@ -86,7 +86,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 
 - **Find Large Files and Find Old Files** (File menu, with a file selected): both apps open the same "Find Files" dialog with a preset (Larger MB 100, or Older days 365). The title, the fields and the results area match. The XAML dialog adds a "Regular expression" checkbox on the Containing row, which the original does not show; that is an extra option, kept.
 
-Not yet compared (7): Labels, Label filter, Multi-rename, Strip metadata, AI manager, Copy and Move. Multi-rename is in the Edit menu; the others need their menu paths found first.
+- **Multi-rename** (Edit menu, with a file selected): both apps show the same fields (Pattern, Find, Replace), the same preview line ("0 to rename, 1 not renamed") and the same row. The panels behind differ because the seeds differ. Matches.
+
+Not yet compared (6): Labels, Label filter, Strip metadata, AI manager, Copy and Move. Labels, Label filter and Strip metadata are in the File or Edit menu files; the others need their menu paths found first.
 
 ## Known differences, decided by default
 
