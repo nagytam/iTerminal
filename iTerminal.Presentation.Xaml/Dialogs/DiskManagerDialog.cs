@@ -1,3 +1,4 @@
+using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -22,8 +23,48 @@ public sealed partial class DiskManagerDialog : XamlDialog
         _imageDialog = imageDialog;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
+        OpenButton.Title = "Open";
+        OpenButton.Command = new DiskCommand("Open", () => Task.Run(OpenSelected), () => ViewModel.Current is not null, ThemeService);
+        EjectButton.Title = "Eject";
+        EjectButton.Command = new DiskCommand("Eject", () => Task.Run(ViewModel.AskEject), () => ViewModel.Current is not null, ThemeService);
+        FormatButton.Title = "Format";
+        FormatButton.Command = new DiskCommand("Format", FormatAsync, () => ViewModel.Current is not null, ThemeService);
+        ImageButton.Title = "Disk image";
+        ImageButton.Command = new DiskCommand("Disk image", ImageAsync, () => true, ThemeService);
+        RefreshButton.Title = "Refresh";
+        RefreshButton.Command = new DiskCommand("Refresh", () => Task.Run(ViewModel.Read), () => true, ThemeService);
         ViewModel.Read();
     }
+
+    /// <summary>One of the buttons: it runs the same action as its key.</summary>
+    private sealed class DiskCommand(string title, Func<Task> run, Func<bool> enabled, IThemeService themeService) : Command
+    {
+        public override string Title => title;
+
+        public override bool CanExecute() => enabled();
+
+        public override Task ExecuteAsync(object? args) => run();
+    }
+
+    private void OpenSelected()
+    {
+        if (ViewModel.Current is not { } row)
+        {
+            return;
+        }
+        Close();
+        _open(row.Disk.Root);
+    }
+
+    private async Task FormatAsync()
+    {
+        if (ViewModel.Format() is { } form)
+        {
+            await ShowDialogAsync(new FormatDriveDialog(ThemeService, _services, form, ViewModel.Report));
+        }
+    }
+
+    private async Task ImageAsync() => await ShowDialogAsync(_imageDialog());
 
     public DiskManagerModel ViewModel { get; }
 
@@ -79,21 +120,17 @@ public sealed partial class DiskManagerDialog : XamlDialog
         {
             switch (keyEvent.ConsoleKey)
             {
-                case ConsoleKey.Enter when ViewModel.Current is { } row:
-                    Close();
-                    _open(row.Disk.Root);
+                case ConsoleKey.Enter when ViewModel.Current is not null:
+                    OpenSelected();
                     return true;
                 case ConsoleKey.E:
                     ViewModel.AskEject();
                     return true;
                 case ConsoleKey.F:
-                    if (ViewModel.Format() is { } form)
-                    {
-                        await ShowDialogAsync(new FormatDriveDialog(ThemeService, _services, form, ViewModel.Report));
-                    }
+                    await FormatAsync();
                     return true;
                 case ConsoleKey.M:
-                    await ShowDialogAsync(_imageDialog());
+                    await ImageAsync();
                     return true;
                 case ConsoleKey.R:
                     ViewModel.Read();
