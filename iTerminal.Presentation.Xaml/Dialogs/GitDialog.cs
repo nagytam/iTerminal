@@ -29,6 +29,12 @@ public sealed partial class GitDialog : XamlDialog
     public override void OnIdle()
     {
         ViewModel.Tick();
+        // Outside a repository the list has nothing to show: the reason takes the body, at the top.
+        bool inRepository = ViewModel.InRepository;
+        if (List.IsVisible != inRepository)
+        {
+            List.IsVisible = inRepository;
+        }
         base.OnIdle();
     }
 

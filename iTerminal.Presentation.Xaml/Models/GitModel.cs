@@ -60,6 +60,9 @@ public sealed class GitModel : ObservableModel
 
     public string Heading { get => _heading; private set => Set(ref _heading, value); }
 
+    /// <summary>Whether the folder is in a repository: outside one, the list is hidden and the reason fills the body.</summary>
+    public bool InRepository => _snapshot.Root is not null;
+
     public string Status { get => _status; private set => Set(ref _status, value); }
 
     public IReadOnlyList<GitRow> Rows
@@ -273,7 +276,7 @@ public sealed class GitModel : ObservableModel
                 _snapshot = read.Result;
                 if (Status == "Reading the repository…")
                 {
-                    Status = _snapshot.Root is null ? $"{_folder} is not in a git repository." : string.Empty;
+                    Status = _snapshot.Root is null ? $"Not a git repository: {_folder}" : string.Empty;
                 }
                 Show();
             }
@@ -294,7 +297,7 @@ public sealed class GitModel : ObservableModel
             _scroll = 0;
             Scroll(0);
         }
-        if (_patchStale && _patchRead is null)
+        if (_patchStale && _patchRead is null && _snapshot.Root is not null)
         {
             _patchStale = false;
             var root = _snapshot.Root;
@@ -333,7 +336,19 @@ public sealed class GitModel : ObservableModel
 
     private void Show()
     {
+        if (_snapshot.Root is null)
+        {
+            // What the original shows for a folder outside a repository: the reason, and how to get the view.
+            Heading = "No repository";
+            Rows = [];
+            OnPropertyChanged(nameof(InRepository));
+            _patch = [$"Not a git repository: {_folder}", string.Empty, "  Open a folder inside a repository in the panel, then press Ctrl+G again."];
+            Diff = [.. _patch];
+            Status = $"Not a git repository: {_folder}";
+            return;
+        }
         var status = _snapshot.Status;
+        OnPropertyChanged(nameof(InRepository));
         Heading = _snapshot.Root is null
             ? "No repository"
             : $"{status.Branch}{(status.Upstream is null ? string.Empty : $" → {status.Upstream} +{status.Ahead} -{status.Behind}")}" +
