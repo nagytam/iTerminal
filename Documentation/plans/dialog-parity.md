@@ -88,7 +88,11 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 
 - **Multi-rename** (Edit menu, with a file selected): both apps show the same fields (Pattern, Find, Replace), the same preview line ("0 to rename, 1 not renamed") and the same row. The panels behind differ because the seeds differ. Matches.
 
-Not yet compared (6): Labels, Label filter, Strip metadata, AI manager, Copy and Move. Labels, Label filter and Strip metadata are in the File or Edit menu files; the others need their menu paths found first.
+- **Colour Labels and Tags** (Edit menu, file selected): **differs.** The original has Apply and Cancel buttons and the line "Blank tags remove them. Tags are separated by commas." The XAML dialog has neither: it has the Colour and Tags fields and a key bar only. To fix: add the two buttons and the explanatory line.
+- **Filter by Label** (Edit menu): **differs.** The original has Apply and Cancel buttons; the XAML has none. The explanatory line is worded differently ("Folders stay listed, so the panel can still be walked." against "Folders stay listed. Any colour and no tag show everything again."). To fix: add the buttons and use the original's wording.
+- **Strip Metadata** (Edit menu, file selected): **differs in wording.** The original says "Strip 0 JPEG/PNG files, 1 other skipped", names what is removed and what is kept, warns that files are overwritten, and says "Nothing to strip: mark JPEG or PNG files first." The XAML says the same count, lists what is removed and kept, and says that nothing changes until confirmed, but has no overwrite warning and no "Nothing to strip" message. To fix: add the overwrite warning and the empty-selection message.
+
+Not yet compared (3): AI manager, Copy and Move. Those need their menu paths found first. The three rows above are compared and each has a fix still to make.
 
 ## Known differences, decided by default
 
