@@ -5,11 +5,16 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>One torrent: its name, state, progress and speeds.</summary>
 public sealed record TorrentRow(TorrentItem Item)
 {
+    /// <summary>The row as the original lists it: name, state, done, size, down, up and peers, in the columns of <see cref="TorrentsModel.ColumnHeader"/>.</summary>
     public override string ToString() =>
-        $"{Item.Name,-28} {Item.Status,-11} {Item.Progress,6:0.0}%  ↓{Rate(Item.DownloadRate)} ↑{Rate(Item.UploadRate)}  {Item.Peers}p"
-        + (Item.Error is { Length: > 0 } error ? $"  {error}" : string.Empty);
+        $"{Clip(Item.Name, 30),-30} {Item.Status,-8} {Item.Progress,5:0.0}% {Size(Item.Size),9} {Rate(Item.DownloadRate),10} {Rate(Item.UploadRate),10} {Item.Peers,4}";
 
-    private static string Rate(long bytes) => bytes >= 1_000_000 ? $"{bytes / 1_000_000.0:0.0}M" : $"{bytes / 1000}k";
+    private static string Clip(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
+
+    public static string Rate(long bytes) => bytes <= 0 ? "-" : bytes >= 1_000_000 ? $"{bytes / 1_000_000.0:0.0} MB/s" : $"{bytes / 1000} kB/s";
+
+    private static string Size(long bytes) => bytes >= 1_000_000_000 ? $"{bytes / 1_000_000_000.0:0.0} GB"
+        : bytes >= 1_000_000 ? $"{bytes / 1_000_000.0:0.0} MB" : $"{bytes / 1000} kB";
 }
 
 /// <summary>
@@ -18,7 +23,38 @@ public sealed record TorrentRow(TorrentItem Item)
 /// </summary>
 public sealed class TorrentsModel : ObservableModel
 {
-    public const string Footer = "A add  Space pause/resume  Del remove  O open folder  Esc close";
+    public const string Empty = "No torrents yet. A adds a magnet link, a .torrent file or its URL.";
+
+    /// <summary>The column titles over the list, aligned with <see cref="TorrentRow"/>.</summary>
+    public const string ColumnHeader = "Name                           State      Done       Size       Down         Up Peer";
+
+    private bool _adding;
+
+    /// <summary>The add form is open: the list gives way to it, as in the original.</summary>
+    public bool Adding => _adding;
+
+    /// <summary>The totals over the list, as the original's: how many torrents, and the download and upload speeds together.</summary>
+    public string Header
+    {
+        get
+        {
+            long down = _rows.Sum(row => row.Item.DownloadRate);
+            long up = _rows.Sum(row => row.Item.UploadRate);
+            return $"{_rows.Count} torrents  ·  down {TorrentRow.Rate(down)}  ·  up {TorrentRow.Rate(up)}";
+        }
+    }
+
+    public void OpenAdd()
+    {
+        _adding = true;
+        OnPropertyChanged(nameof(Adding));
+    }
+
+    public void CloseAdd()
+    {
+        _adding = false;
+        OnPropertyChanged(nameof(Adding));
+    }
 
     private readonly ITorrentService _torrents;
     private IReadOnlyList<TorrentRow> _rows = [];
@@ -48,6 +84,7 @@ public sealed class TorrentsModel : ObservableModel
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(Header));
         }
     }
 
@@ -71,6 +108,7 @@ public sealed class TorrentsModel : ObservableModel
             return false;
         }
         Source = string.Empty;
+        CloseAdd();
         Status = "Adding…";
         Apply(async () =>
         {

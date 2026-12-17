@@ -11,22 +11,62 @@ public sealed partial class TorrentsDialog : XamlDialog
     private readonly Action<string> _open;
 
     public TorrentsDialog(IThemeService themeService, IServiceProvider services, TorrentsModel model, Action<string> open)
-        : base("BitTorrent manager", themeService)
+        : base("BitTorrent", themeService)
     {
         ViewModel = model;
         _open = open;
         InitializeComponent(services, ViewModel);
+        FormPanel.IsVisible = false;
+    }
+
+    private bool? _formShown;
+
+    /// <summary>The add form takes the place of the list while it is open, as the original's add mode does.</summary>
+    private void SyncForm()
+    {
+        bool open = ViewModel.Adding;
+        if (open == _formShown && FormPanel.IsVisible == open)
+        {
+            return;
+        }
+        _formShown = open;
+        FormPanel.IsVisible = open;
+        TorrentList.IsVisible = !open;
+        ColumnLine.IsVisible = !open;
+        HeaderLine.IsVisible = !open;
+        if (!open)
+        {
+            TorrentList.SetFocus();
+        }
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (ViewModel.Adding)
+        {
+            yield return ("Enter", "Add the torrent");
+            yield return ("Tab", "Next field");
+            yield return ("Esc", "Back to the list");
+            yield break;
+        }
+        yield return ("Up/Down", "Choose a torrent");
+        yield return ("A / N", "Add a magnet link or .torrent");
+        yield return ("Space", "Pause or resume");
+        yield return ("D/Delete", "Remove the torrent (asks first)");
+        yield return ("O", "Open the save folder in the active panel");
+        yield return ("Esc", "Close");
     }
 
     public TorrentsModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => TorrentList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(18, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(98, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
 
     public override void OnIdle()
     {
         ViewModel.Tick();
+        SyncForm();
         base.OnIdle();
     }
 
@@ -43,14 +83,15 @@ public sealed partial class TorrentsDialog : XamlDialog
             {
                 if (keyEvent.ConsoleKey == ConsoleKey.Escape)
                 {
-                    TorrentList.SetFocus();
+                    ViewModel.CloseAdd();
+                    SyncForm();
                     return true;
                 }
                 if (keyEvent.ConsoleKey == ConsoleKey.Enter)
                 {
                     if (ViewModel.Add())
                     {
-                        TorrentList.SetFocus();
+                        SyncForm();
                     }
                     return true;
                 }
@@ -59,6 +100,8 @@ public sealed partial class TorrentsDialog : XamlDialog
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.A or ConsoleKey.N:
+                    ViewModel.OpenAdd();
+                    SyncForm();
                     SourceBox.SetFocus();
                     return true;
                 case ConsoleKey.Spacebar:

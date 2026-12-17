@@ -3,10 +3,14 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.TorrentsDialog"
             DataType="iTerminal.Presentation.Xaml.Models.TorrentsModel"
             Orientation="Vertical" Gap="0">
+  <Label x:Name="HeaderLine" Size="Fixed 1" Text="{Binding Header}" />
+  <Label x:Name="ColumnLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TorrentsModel.ColumnHeader}" />
   <ix:ItemsListBox x:Name="TorrentList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.TorrentRow" Size="Fill 1"
-                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <TextBox x:Name="SourceBox" Size="Fixed 1" Label="Add" Text="{Binding Source}" />
-  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Save to" Text="{Binding Folder}" />
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}"
+                   EmptyText="{x:Static iTerminal.Presentation.Xaml.Models.TorrentsModel.Empty}" />
+  <StackPanel x:Name="FormPanel" Orientation="Vertical" Gap="0" Size="Fixed 2">
+    <TextBox x:Name="SourceBox" Size="Fixed 1" Label="Add" Text="{Binding Source}" />
+    <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Save to" Text="{Binding Folder}" />
+  </StackPanel>
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TorrentsModel.Footer}" />
 </StackPanel>
