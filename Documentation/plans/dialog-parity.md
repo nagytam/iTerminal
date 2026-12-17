@@ -94,7 +94,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 
 - **AI manager** (Ctrl+F2 in both apps): **differs.** The original shows the active model and whether it is available, the model details, the session count and whether thinking is on, the model sources with their status (Ollama, llama.cpp, each running or not), and a list of models. The XAML shows only "Chat uses: <model> (Ollama)" and a source list, which in the test harness holds one fake source. To fix: port the status lines, the session line and the sources' running state, and the models list. Values differ by machine in both, so compare the labels, not the figures.
 
-Not yet compared (2): Copy and Move. They act on files as well as opening a dialog; find their menu rows first.
+- **Copy** (F5) and **Move** (Shift+F6), with a file selected: both apps show the same "Copy file" and "Move file" dialogs, with Source, To, Target, the Overwrite and Verify checkboxes, and the Copy or Move and Cancel buttons. The paths differ only by the temporary seed. Matches. (These are the dialogs behind the commands; the Copy and Move commands run their action.)
+
+Not yet compared: none of the 15 menu-only dialogs remains, but AI manager differs (above).
 
 ## Known differences, decided by default
 
