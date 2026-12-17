@@ -75,7 +75,14 @@ Every dialog that the original and the XAML app open from the same key, both at 
 
 Found so far: 15 original dialog commands in `iTerminal.Presentation.Dialogs/Commands` define no key: AI manager, Copy, Labels, File transfer, Find large files, Find old files, Label filter, Move, Multi-rename, Network tools, Plugin manager, Software updates, Streams, Strip metadata, User groups. The earlier count of 27 is not yet matched to a list; the rest may be in other folders. Copy and Move act on files as well as opening a dialog.
 
-Compared so far, reached from Tools > Network > Network tools (the original's submenu row is found by its screen position, since its label is padded): **Network tools matches**; the text of the dialog is the same in both apps (similarity 0.89 over the dialog rows, the difference is the panel behind it and the clock). The other 14 are not compared yet.
+Compared so far, reached from Tools > Network > Network tools (the original's submenu row is found by its screen position, since its label is padded): **Network tools matches**; the text of the dialog is the same in both apps (similarity 0.89 over the dialog rows, the difference is the panel behind it and the clock). Compared, from the Tools menu (System and Network submenus, opened in a fresh app for each):
+
+- **File transfer** (Tools > Network): the same title and "Selected: 0"; the difference is the panel behind the dialog.
+- **Plugin manager…** (Tools > System): the same message; the wrap width differs. The dialog width still needs measuring against the original's.
+- **Software updates** (Tools > System): the layout matches; the text is fixture data (the XAML fake update service reports two updates, the original reports APT as up to date).
+- **User and group manager** (Tools > System): the same title and header; the difference is the panel behind it.
+
+Not yet compared (10): Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata, AI manager, Copy and Move. Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata and AI manager are not on the Tools menu, so they need their own menu paths found first.
 
 ## Known differences, decided by default
 
