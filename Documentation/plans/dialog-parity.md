@@ -82,7 +82,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 - **Software updates** (Tools > System): the layout matches; the text is fixture data (the XAML fake update service reports two updates, the original reports APT as up to date).
 - **User and group manager** (Tools > System): the same title and header; the difference is the panel behind it.
 
-Not yet compared (10): Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata, AI manager, Copy and Move. Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata and AI manager are not on the Tools menu, so they need their own menu paths found first.
+- **Streams and Attributes** (File menu, with a file selected; the cursor on `..` does nothing in either app): both open a dialog titled "Streams and attributes" with the file's streams below. The original's title carries a "— Streams" tab label, and the XAML dialog says "Streams of notes.txt" in its body. The panels behind differ because the seeds differ, so no similarity figure is given.
+
+Not yet compared (9): Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata, AI manager, Copy and Move. Labels, Find large files, Find old files, Label filter, Multi-rename, Streams, Strip metadata and AI manager are not on the Tools menu, so they need their own menu paths found first.
 
 ## Known differences, decided by default
 
