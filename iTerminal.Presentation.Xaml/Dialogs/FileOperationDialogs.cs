@@ -267,13 +267,17 @@ public sealed partial class FileLabelsDialog : FormXamlDialog
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        ApplyButton.Title = "Apply";
+        ApplyButton.Command = new DialogButtonCommand("Apply", () => { if (Accept()) { Close(); } return Task.CompletedTask; });
+        CancelButton.Title = "Cancel";
+        CancelButton.Command = new DialogButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
     }
 
     public FileLabelsModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => TagsBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(10, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -297,13 +301,17 @@ public sealed partial class LabelFilterDialog : FormXamlDialog
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        ApplyButton.Title = "Apply";
+        ApplyButton.Command = new DialogButtonCommand("Apply", () => { if (Accept()) { Close(); } return Task.CompletedTask; });
+        CancelButton.Title = "Cancel";
+        CancelButton.Command = new DialogButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
     }
 
     public LabelFilterModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => ColourBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(70, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -572,4 +580,12 @@ public sealed partial class EditLinkDialog : FormXamlDialog
         _save(() => ViewModel.SaveAsync(change));
         return true;
     }
+}
+
+/// <summary>A button of a small form dialog: it runs the same action as its key.</summary>
+internal sealed class DialogButtonCommand(string title, Func<Task> run) : iConsole.Commands.Command
+{
+    public override string Title => title;
+
+    public override Task ExecuteAsync(object? args) => run();
 }

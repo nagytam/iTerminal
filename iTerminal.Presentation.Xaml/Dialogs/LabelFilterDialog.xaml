@@ -8,5 +8,9 @@
   <TextBox x:Name="TagBox" Size="Fixed 1" Label="Tag" Text="{Binding Tag}" />
   <Label x:Name="InfoLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.LabelFilterModel.Info}" />
   <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="ApplyButton" Size="Fill 1" />
+    <Button x:Name="CancelButton" Size="Fill 1" />
+  </StackPanel>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.LabelFilterModel.Footer}" />
 </StackPanel>

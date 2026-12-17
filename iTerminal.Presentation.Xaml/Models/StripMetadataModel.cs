@@ -20,6 +20,8 @@ public sealed class StripMetadataModel(IReadOnlyList<string> paths) : Observable
         ? $"Strip the metadata from {Describe(Images)}."
         : $"Strip the metadata from {Describe(Images)}; {paths.Count - Images.Count} other files are skipped (only JPEG and PNG).";
 
+    public static string Overwrite => "The files are overwritten; the removed text cannot be recovered.";
+
     public static string Removed => "Removed: camera and EXIF data, GPS position, XMP and IPTC, author, comments and text. Kept: the picture and its colour profile.";
 
     public string Status
@@ -41,7 +43,7 @@ public sealed class StripMetadataModel(IReadOnlyList<string> paths) : Observable
         }
         if (Images.Count == 0)
         {
-            Status = "Nothing to strip: only JPEG and PNG files are written.";
+            Status = "Nothing to strip: mark JPEG or PNG files first.";
             return;
         }
         if (!_armed)

@@ -4,6 +4,7 @@
             Orientation="Vertical" Gap="0">
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
   <TextBlock x:Name="RemovedBlock" Size="Fixed 2" Text="{x:Static iTerminal.Presentation.Xaml.Models.StripMetadataModel.Removed}" />
+  <Label x:Name="OverwriteLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.StripMetadataModel.Overwrite}" />
   <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.StripMetadataModel.Footer}" />
 </StackPanel>

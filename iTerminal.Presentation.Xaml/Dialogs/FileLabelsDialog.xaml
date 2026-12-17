@@ -7,6 +7,11 @@
   <ix:ItemsComboBox x:Name="ColourBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ColourChoice" Size="Fixed 1"
                     Label="Colour" ItemsSource="{Binding Colours, Mode=OneTime}" SelectedItem="{Binding Colour}" />
   <TextBox x:Name="TagsBox" Size="Fixed 1" Label="Tags" Text="{Binding Tags}" />
+  <Label x:Name="TagsHintLine" Size="Fixed 1" Text="Blank tags remove them. Tags are separated by commas." />
   <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="ApplyButton" Size="Fill 1" />
+    <Button x:Name="CancelButton" Size="Fill 1" />
+  </StackPanel>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FileLabelsModel.Footer}" />
 </StackPanel>

@@ -1758,7 +1758,7 @@ public class MainScreenTest
 
         // Any colour and no tag show everything again.
         await ChooseAsync("Edit", "Filter by Label");
-        await _app.WaitForTextAsync("Folders stay listed.");
+        await _app.WaitForTextAsync("Folders stay listed,");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Filter cleared.");
         await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.StartsWith("║other.txt", StringComparison.Ordinal)), "every file is listed again");

@@ -149,7 +149,7 @@ public sealed class LabelFilterModel : ObservableModel
         private set => Set(ref _message, value);
     }
 
-    public static string Info => "Folders stay listed. Any colour and no tag show everything again.";
+    public static string Info => "Folders stay listed, so the panel can still be walked.";
 
     public static string Footer => "Enter apply  Tab next  Up/Down or a letter: colour  Esc cancel";
 
