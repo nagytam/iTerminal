@@ -88,9 +88,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 
 - **Multi-rename** (Edit menu, with a file selected): both apps show the same fields (Pattern, Find, Replace), the same preview line ("0 to rename, 1 not renamed") and the same row. The panels behind differ because the seeds differ. Matches.
 
-- **Colour Labels and Tags** (Edit menu, file selected): **fixed.** The dialog now has Apply and Cancel buttons and the line "Blank tags remove them. Tags are separated by commas." Its height is 10 rows.
-- **Filter by Label** (Edit menu): **fixed.** The dialog has Apply and Cancel buttons and the original's wording, "Folders stay listed, so the panel can still be walked."
-- **Strip Metadata** (Edit menu, file selected): **fixed.** The dialog shows the overwrite warning "The files are overwritten; the removed text cannot be recovered." and the empty-selection message "Nothing to strip: mark JPEG or PNG files first." The XAML keeps its own description of what is removed and kept, and says nothing changes until Enter is pressed twice.
+- **Colour Labels and Tags** (Edit menu, file selected): **fixed.** The dialog now has Apply and Cancel buttons and the line "Blank tags remove them. Tags are separated by commas." Its height is 10 rows. Checked on screen.
+- **Filter by Label** (Edit menu): **fixed.** The dialog has Apply and Cancel buttons and the original's wording, "Folders stay listed, so the panel can still be walked." Checked on screen.
+- **Strip Metadata** (Edit menu, file selected): **fixed.** The dialog shows the overwrite warning "The files are overwritten; the removed text cannot be recovered." and the empty-selection message "Nothing to strip: mark JPEG or PNG files first." The XAML keeps its own description of what is removed and kept, and says nothing changes until Enter is pressed twice. Checked on screen with pictures selected; the empty-selection message is covered by the unit tests only, not on screen.
 
 Not yet compared (3): AI manager, Copy and Move. Those need their menu paths found first. The three rows above are compared and each has a fix still to make.
 
