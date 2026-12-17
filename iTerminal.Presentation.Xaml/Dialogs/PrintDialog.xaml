@@ -9,5 +9,4 @@
   <ix:ItemsListBox x:Name="JobList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PrintRow" Size="Fill 1"
                    ItemsSource="{Binding Jobs}" CurrentItem="{Binding Current}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.PrintModel.Footer}" />
 </StackPanel>

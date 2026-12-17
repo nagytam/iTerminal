@@ -3753,10 +3753,10 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("End");
         await _app.PressAsync("Ctrl+P");
-        await _app.WaitForTextAsync("Printer  Office (default)  [1/1]  idle");
+        await _app.WaitForTextAsync("Printer    Office (default)  [1/1]  idle");
         await _app.WaitForTextAsync("report.pdf");
         await _app.TypeAsync("+");
-        await _app.WaitForTextAsync("Copies   2");
+        await _app.WaitForTextAsync("Copies     2");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Sent.");
         Assert.AreEqual(("Office", Path.Combine(_root, "notes.txt"), 2), _printers.Printed);

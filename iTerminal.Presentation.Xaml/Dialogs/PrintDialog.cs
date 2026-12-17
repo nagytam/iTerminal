@@ -19,7 +19,17 @@ public sealed partial class PrintDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => JobList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(84, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(84, Parent.ViewSize.Width), Math.Min(21, Parent.ViewSize.Height));
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Print");
+        yield return ("←→", "Printer");
+        yield return ("+/-", "Copies");
+        yield return ("P", "Hold or resume");
+        yield return ("Del", "Cancel");
+        yield return ("Esc", "Close");
+    }
 
     public override void OnIdle()
     {

@@ -16,7 +16,7 @@ public sealed record PrintRow(PrintJob Job)
 /// </summary>
 public sealed class PrintModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter print  ←→ printer  +/- copies  P hold/resume  Del cancel  F5 refresh";
+
 
     private const string PrinterSetting = "Print.Printer";
 
@@ -48,13 +48,13 @@ public sealed class PrintModel : ObservableModel, IDisposable
         _listing = Task.Run(() => service.ListPrintersAsync(token), token);
     }
 
-    public string FileLine => $"File     {(_file is null ? "(no file under the cursor; the queue only)" : Path.GetFileName(_file))}";
+    public string FileLine => $" {"File",-11}{(_file is null ? "(no file under the cursor; the queue only)" : Path.GetFileName(_file))}";
 
     public string PrinterLine => Chosen is { } printer
-        ? $"Printer  {printer.Name}{(printer.IsDefault ? " (default)" : string.Empty)}  [{_printer + 1}/{_printers.Count}]  {printer.Status}"
-        : $"Printer  {(_listing is null ? _listFailure ?? "No printers are installed." : "Reading the printers…")}";
+        ? $" {"Printer",-11}{printer.Name}{(printer.IsDefault ? " (default)" : string.Empty)}  [{_printer + 1}/{_printers.Count}]  {printer.Status}"
+        : $" {"Printer",-11}{(_listing is null ? _listFailure ?? "No printers are installed." : "Reading the printers…")}";
 
-    public string CopiesLine => $"Copies   {_copies}";
+    public string CopiesLine => $" {"Copies",-11}{_copies}";
 
     public IReadOnlyList<PrintRow> Jobs
     {
