@@ -92,7 +92,9 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 - **Filter by Label** (Edit menu): **fixed.** The dialog has Apply and Cancel buttons and the original's wording, "Folders stay listed, so the panel can still be walked." Checked on screen.
 - **Strip Metadata** (Edit menu, file selected): **fixed.** The dialog shows the overwrite warning "The files are overwritten; the removed text cannot be recovered." and the empty-selection message "Nothing to strip: mark JPEG or PNG files first." The XAML keeps its own description of what is removed and kept, and says nothing changes until Enter is pressed twice. Checked on screen with pictures selected; the empty-selection message is covered by the unit tests only, not on screen.
 
-Not yet compared (3): AI manager, Copy and Move. Those need their menu paths found first. The three rows above are compared and each has a fix still to make.
+- **AI manager** (Ctrl+F2 in both apps): **differs.** The original shows the active model and whether it is available, the model details, the session count and whether thinking is on, the model sources with their status (Ollama, llama.cpp, each running or not), and a list of models. The XAML shows only "Chat uses: <model> (Ollama)" and a source list, which in the test harness holds one fake source. To fix: port the status lines, the session line and the sources' running state, and the models list. Values differ by machine in both, so compare the labels, not the figures.
+
+Not yet compared (2): Copy and Move. They act on files as well as opening a dialog; find their menu rows first.
 
 ## Known differences, decided by default
 
