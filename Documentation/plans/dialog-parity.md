@@ -73,4 +73,15 @@ Every dialog that the original and the XAML app open from the same key, both at 
 
 ## Original dialogs reached only from menus (no key)
 
-27 original dialog commands have no key; not dumped yet.
+Found so far: 15 original dialog commands in `iTerminal.Presentation.Dialogs/Commands` define no key: AI manager, Copy, Labels, File transfer, Find large files, Find old files, Label filter, Move, Multi-rename, Network tools, Plugin manager, Software updates, Streams, Strip metadata, User groups. The earlier count of 27 is not yet matched to a list; the rest may be in other folders. None is compared yet. Copy and Move act on files as well as opening a dialog.
+
+## Known differences, decided by default
+
+These differences stay, pending a different choice from the user:
+
+- **Folder selector, SMB page:** "Browse the network…" opens the Network Browser rather than listing hosts inline. The original's SMB page scans and lists hosts itself.
+- **Folder selector, FTP/SFTP page:** the saved-servers page lists every protocol together; the original splits them.
+- **Drive folder copies:** left out. The drive interface has no listing call, so a folder copy on a drive is not offered.
+- **Command palette:** the XAML list has 155 commands against the original's 116. The XAML superset is kept.
+- **Editor info row:** no encoding name and no column; the shared viewer does not report them.
+- **Mount image (Ctrl+Shift+F11):** the XAML opens an empty dialog where the original does nothing when the cursor is not on an image.
