@@ -73,7 +73,9 @@ Every dialog that the original and the XAML app open from the same key, both at 
 
 ## Original dialogs reached only from menus (no key)
 
-Found so far: 15 original dialog commands in `iTerminal.Presentation.Dialogs/Commands` define no key: AI manager, Copy, Labels, File transfer, Find large files, Find old files, Label filter, Move, Multi-rename, Network tools, Plugin manager, Software updates, Streams, Strip metadata, User groups. The earlier count of 27 is not yet matched to a list; the rest may be in other folders. None is compared yet. Copy and Move act on files as well as opening a dialog.
+Found so far: 15 original dialog commands in `iTerminal.Presentation.Dialogs/Commands` define no key: AI manager, Copy, Labels, File transfer, Find large files, Find old files, Label filter, Move, Multi-rename, Network tools, Plugin manager, Software updates, Streams, Strip metadata, User groups. The earlier count of 27 is not yet matched to a list; the rest may be in other folders. Copy and Move act on files as well as opening a dialog.
+
+Compared so far, reached from Tools > Network > Network tools (the original's submenu row is found by its screen position, since its label is padded): **Network tools matches**; the text of the dialog is the same in both apps (similarity 0.89 over the dialog rows, the difference is the panel behind it and the clock). The other 14 are not compared yet.
 
 ## Known differences, decided by default
 
