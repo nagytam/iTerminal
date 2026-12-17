@@ -3,9 +3,8 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.OpenWithDialog"
             DataType="iTerminal.Presentation.Xaml.Models.OpenWithModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
   <ix:ItemsListBox x:Name="ProgramList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OpenWithRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.OpenWithModel.Footer}" />
 </StackPanel>

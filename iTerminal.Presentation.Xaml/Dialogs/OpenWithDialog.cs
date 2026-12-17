@@ -20,7 +20,7 @@ public sealed partial class OpenWithDialog : XamlDialog
     public OpenWithDialog(IThemeService themeService, IServiceProvider services, IFileAssociationService associations, string filePath,
         Func<iConsole.Dialogs.Dialog, Task> show, Action<FileAssociation?> open,
         FileAssociationKind kind = FileAssociationKind.Open)
-        : base(kind == FileAssociationKind.Edit ? "Edit with" : "Open with", themeService)
+        : base(TitleFor(filePath, kind), themeService)
     {
         _services = services;
         _associations = associations;
@@ -36,6 +36,20 @@ public sealed partial class OpenWithDialog : XamlDialog
     protected override iConsole.Controls.IControl? InitialFocus => ProgramList;
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
+
+    /// <summary>The title names the file, as the original's does: "Edit readme.txt with".</summary>
+    private static string TitleFor(string filePath, FileAssociationKind kind) =>
+        $"{(kind == FileAssociationKind.Edit ? "Edit" : "Open")} {Path.GetFileName(filePath)} with";
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Open");
+        yield return ("Ins", "Add");
+        yield return ("F4", "Change");
+        yield return ("Del", "Remove");
+        yield return ("Space", "Default");
+        yield return ("Esc", "Close");
+    }
 
     public override void OnIdle()
     {
