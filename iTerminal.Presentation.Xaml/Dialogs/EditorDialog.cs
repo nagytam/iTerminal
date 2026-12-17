@@ -32,6 +32,15 @@ public sealed partial class EditorDialog : XamlDialog
         Search = new OpenSearchCommand(this, services, Text);
         FindNext = new iConsole.Commands.FindNextCommand(Text.SearchModel, Text.ScrollableModel);
         FindPrevious = new iConsole.Commands.FindPreviousCommand(Text.SearchModel, Text.ScrollableModel);
+        ReadOnlyToggle = new ToggleReadOnlyCommand(Text);
+        Replace = new ReplaceTextCommand(this, services);
+    }
+
+    public override void OnIdle()
+    {
+        // The line the cursor is on, of the file's lines; the column is not offered by the shared viewer yet.
+        InfoLine.Text = $"Ln {Text.CursorLine}/{Text.TextModel.Lines.Count}     {(Text.IsReadOnly ? "Read-only" : "Writable")}   {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        base.OnIdle();
     }
 
     /// <summary>F7: asks for a text to find.</summary>
@@ -48,6 +57,12 @@ public sealed partial class EditorDialog : XamlDialog
     /// <summary>Ctrl+S: writes the text back to the file.</summary>
     public ICommand Save { get; }
 
+    /// <summary>F6: switches the editor between writable and read-only.</summary>
+    public ICommand ReadOnlyToggle { get; }
+
+    /// <summary>Ctrl+R: the replace dialog.</summary>
+    public ICommand Replace { get; }
+
     /// <summary>Ctrl+S: the same save as F2.</summary>
     public ICommand SaveShortcut { get; }
 
@@ -56,7 +71,9 @@ public sealed partial class EditorDialog : XamlDialog
     {
         yield return ("F2", "Save");
         yield return ("F3", "Find next");
+        yield return ("F6", "Read-only");
         yield return ("F7", "Search");
+        yield return ("Ctrl+R", "Replace");
         yield return ("Ctrl+G", "Go to line");
         yield return ("Esc", "Close");
     }
@@ -75,6 +92,8 @@ public sealed partial class EditorDialog : XamlDialog
         base.OnInitializeCommands();
         AddCommand(Save);
         AddCommand(SaveShortcut);
+        AddCommand(ReadOnlyToggle);
+        AddCommand(Replace);
         AddCommand(GoToLine);
         AddCommand(Search);
         AddCommand(FindNext);

@@ -546,6 +546,19 @@ public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IService
     }
 }
 
+/// <summary>Ctrl+R in the editor: the replace dialog, over the editor's text.</summary>
+public sealed class ReplaceTextCommand(Dialogs.EditorDialog dialog, IServiceProvider services) : Command
+{
+    public override string Title => "Replace";
+    public override string Description => "Replace text in the file being edited.";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.R, false, false, true);
+
+    public override Task ExecuteAsync(object? args) =>
+        dialog.ShowDialogAsync(new iConsole.Dialogs.ReplaceTextDialog(dialog.Text, services.GetRequiredService<iConsole.Services.IBeepService>(),
+            services.GetRequiredService<iConsole.Services.IDateTimeProviderService>(), services.GetRequiredService<iConsole.Services.IThemeService>()));
+}
+
 /// <summary>Enter on a row of the Tools dialog: closes the list and opens the tool over the screen.</summary>
 public sealed class LaunchToolCommand(Dialogs.ToolsDialog tools, iConsole.Controls.IControl screen, IServiceProvider services) : Command
 {

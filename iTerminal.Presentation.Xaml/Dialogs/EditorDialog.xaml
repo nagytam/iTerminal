@@ -6,5 +6,6 @@
             DataType="iTerminal.Presentation.Xaml.Models.EditorModel"
             Orientation="Vertical" Gap="0">
   <p:TextEditorControl x:Name="Text" Size="Fill 1" />
+  <Label Size="Fixed 1" x:Name="InfoLine" />
   <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
 </StackPanel>
