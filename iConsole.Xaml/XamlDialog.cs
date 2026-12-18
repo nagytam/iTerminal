@@ -31,6 +31,12 @@ public abstract class XamlDialog(string title, IThemeService themeService) : Dia
     /// </summary>
     protected virtual IControl? InitialFocus => null;
 
+    /// <summary>
+    /// Whether the bottom line of the screen names this dialog and offers its keys while it has the focus. The default is yes; a dialog
+    /// whose keys are all in its own box says so here, as the original's Settings dialog does.
+    /// </summary>
+    public virtual bool ShowsKeyBarHints => true;
+
     private Action? _stateRefresh;
 
     /// <summary>

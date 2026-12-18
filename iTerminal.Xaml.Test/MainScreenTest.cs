@@ -4197,11 +4197,11 @@ public class MainScreenTest
         await _app.ResizeAsync(100, 40);
         await _app.PressAsync("Ctrl+Shift+G");
         await _app.WaitForTextAsync("done-work  (merged)");
-        await _app.TypeAsync("c");
-        await _app.WaitForTextAsync("done-work? (y/n)");
+        await _app.PressAsync("Alt+C");
+        await _app.WaitForTextAsync("Delete 1 local branch(es) merged into main? (y/n)");
         await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("Nothing was deleted.");
-        await _app.TypeAsync("c");
+        await _app.WaitForTextAsync("Cancelled.");
+        await _app.PressAsync("Alt+C");
         await _app.TypeAsync("y");
         await _app.WaitForTextAsync("Deleted 1 merged branch(es).");
         await _app.PressAsync("Enter");

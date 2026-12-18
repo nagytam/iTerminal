@@ -42,6 +42,11 @@ public sealed class KeyBar : Control
         {
             if (control is iConsole.Dialogs.Dialog dialog)
             {
+                // A dialog that keeps its keys in its own box names itself on no bottom line, as the original's Settings does.
+                if (dialog is iConsole.Xaml.XamlDialog { ShowsKeyBarHints: false })
+                {
+                    return null;
+                }
                 // The keys every dialog answers come first: the row is cut from the right.
                 var common = UiText.Get("HotKey.Hints.Dialog", "Esc:close  Tab:next field  Shift-Tab:previous field");
                 var own = dialog.GetKeyHints().Distinct().Select(hint => hint.Key + ":" + hint.Description);
