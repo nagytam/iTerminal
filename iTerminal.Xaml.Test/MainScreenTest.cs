@@ -1136,7 +1136,8 @@ public class MainScreenTest
         await _app.PressAsync("F4");
         var text = await _app.WaitForTextGoneAsync("00000000  72 6F");
         Assert.IsTrue(text.Lines.Any(line => line.Contains("root file", StringComparison.Ordinal)), "The text is back.");
-        Assert.IsTrue(text.Lines.Any(line => line.Contains("F7 Search", StringComparison.Ordinal)), "The text status is back.");
+        // The status line is drawn on the next idle pass after the switch, so it is waited for rather than read at once.
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.Contains("F7 Search", StringComparison.Ordinal)), "the text status to come back");
         await _app.PressAsync("Esc");
     }
 
