@@ -179,6 +179,49 @@ public class MainScreenTest
                     [iTerminal.Composition.iTerminalApplicationBuilderExtension.DataDirectoryKey] = _data,
                 },
             });
+        // The start-up splash is up until its time is out or a key closes it. The tests that press keys on start close it first,
+        // as the original suite does; the splash tests watch it open.
+        if (TestContext.TestName is not (nameof(TheSplash_IsUpAtStartUp_AndClosesOnItsOwn) or nameof(TheSplash_ClosesAtOnce_OnEsc)))
+        {
+            await DismissSplashAsync();
+        }
+    }
+
+    /// <summary>Closes the start-up splash the way a user does: Esc, or the time running out when it is not up yet.</summary>
+    private async Task DismissSplashAsync()
+    {
+        const string Splash = "Welcome to iTerminal";
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SplashDialog || !_app.Screen.Contains(Splash),
+            "the splash to open, or to be gone");
+        if (_app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SplashDialog)
+        {
+            await _app.PressAsync("Esc");
+        }
+        await _app.WaitForTextGoneAsync(Splash);
+    }
+
+    /// <summary>The start-up splash is up over the panels with the keyboard, and closes by itself after its display time.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheSplash_IsUpAtStartUp_AndClosesOnItsOwn()
+    {
+        await _app.WaitForTextAsync("Welcome to iTerminal");
+        Assert.IsTrue(_app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SplashDialog, "the splash has the keyboard at start-up");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is not iTerminal.Presentation.Xaml.Dialogs.SplashDialog, "the splash closes");
+        await _app.WaitForTextGoneAsync("Welcome to iTerminal");
+        await _app.WaitForTextAsync("notes.txt");
+    }
+
+    /// <summary>Esc closes the start-up splash at once, and the panels are shown again.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TheSplash_ClosesAtOnce_OnEsc()
+    {
+        await _app.WaitForTextAsync("Welcome to iTerminal");
+        Assert.IsTrue(await _app.PressAsync("Esc"), "Esc is handled by the splash");
+        await _app.WaitForTextGoneAsync("Welcome to iTerminal");
+        Assert.IsFalse(_app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SplashDialog);
+        await _app.WaitForTextAsync("notes.txt");
     }
 
     [TestCleanup]
