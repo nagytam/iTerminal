@@ -205,13 +205,16 @@ public sealed class GitModel : ObservableModel
         }
     }
 
-    /// <summary>The heading of the details pane: what it shows for the highlighted row, as the original names it.</summary>
+    /// <summary>
+    /// The heading of the details pane: what it shows for the highlighted row, as the original names it. The dialog adds the reader's
+    /// position in a long patch to it.
+    /// </summary>
     public string DetailTitle => Highlighted?.Item switch
     {
         (GitFileStatus file, bool staged) => $"{(staged ? "Staged" : "Working tree")}: {file.Path}",
         GitBranch branch => $"Branch: {branch.Name}",
-        GitCommit commit => $"Commit: {commit.ShortHash}",
-        GitStash stash => $"Stash: stash@{{{stash.Index}}}",
+        GitCommit commit => $"Commit {commit.ShortHash}",
+        GitStash => "Stash",
         _ => "Details",
     };
 
@@ -530,7 +533,7 @@ public sealed class GitModel : ObservableModel
             $" Branches ({_snapshot.Branches.Count(branch => !branch.IsRemote)})");
         Fill(Commits, _snapshot.Commits.Select(commit => new GitRow(commit, $" {commit.ShortHash} {commit.Subject}")).ToList(),
             $" Commits ({_snapshot.Commits.Count})");
-        Fill(Stashes, _snapshot.Stashes.Select(stash => new GitRow(stash, $" stash@{{{stash.Index}}} {stash.Message}")).ToList(),
+        Fill(Stashes, _snapshot.Stashes.Select(stash => new GitRow(stash, $" {{{stash.Index}}} {stash.Message}")).ToList(),
             $" Stashes ({_snapshot.Stashes.Count})");
         _patchStale = true;
     }
