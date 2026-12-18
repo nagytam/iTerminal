@@ -19,12 +19,14 @@ public sealed partial class PackagesDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PackageList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(130, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    /// <summary>95 percent of the screen, centred, as the original opens.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => PackagesModel.KeyHints;
 
     public override void OnIdle()
     {
+        ViewModel.OutputRows = (int)OutputView.ViewSize.Height;
         ViewModel.Tick();
         base.OnIdle();
     }
@@ -44,16 +46,18 @@ public sealed partial class PackagesDialog : XamlDialog
                 ViewModel.Answer(char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
                 return true;
             }
-            if (QueryBox.IsFocused)
+            if (ViewModel.IsTyping)
             {
-                if (keyEvent.ConsoleKey is ConsoleKey.Enter or ConsoleKey.Escape)
+                switch (keyEvent.ConsoleKey)
                 {
-                    if (keyEvent.ConsoleKey == ConsoleKey.Enter)
-                    {
+                    case ConsoleKey.Enter:
                         ViewModel.Search();
-                    }
-                    PackageList.SetFocus();
-                    return true;
+                        PackageList.SetFocus();
+                        return true;
+                    case ConsoleKey.Escape:
+                        ViewModel.CancelSearch();
+                        PackageList.SetFocus();
+                        return true;
                 }
                 return await base.HandleKeyEventAsync(keyEvent);
             }
@@ -62,14 +66,20 @@ public sealed partial class PackagesDialog : XamlDialog
                 case ConsoleKey.Enter or ConsoleKey.Spacebar:
                     ViewModel.AskMainAction();
                     return true;
-                case ConsoleKey.S:
-                    QueryBox.SetFocus();
-                    QueryBox.SelectAll();
+                case ConsoleKey.PageUp:
+                    ViewModel.ScrollOutput(-10);
                     return true;
-                case ConsoleKey.I:
+                case ConsoleKey.PageDown:
+                    ViewModel.ScrollOutput(10);
+                    return true;
+                case ConsoleKey.S:
+                    ViewModel.BeginSearch();
+                    QueryBox.SetFocus();
+                    return true;
+                case ConsoleKey.I when !ViewModel.IsRunning:
                     ViewModel.ShowInstalled();
                     return true;
-                case ConsoleKey.R:
+                case ConsoleKey.R when !ViewModel.IsRunning:
                     ViewModel.Refresh();
                     return true;
                 case ConsoleKey.X:
