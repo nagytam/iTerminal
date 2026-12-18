@@ -1,22 +1,26 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
-            xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
-            x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskManagerDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.DiskManagerModel"
-            Orientation="Vertical" Gap="0">
-  <TextBox x:Name="FilterBox" Size="Fixed 1" Label="Filter:" Text="{Binding Filter, Mode=TwoWay}" />
-  <Label x:Name="HeaderLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.DiskManagerModel.Header}" IsBold="true" />
-  <ix:ItemsListBox x:Name="DiskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeRow" Size="Fill 1"
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ix="clr-namespace:iConsole.Xaml"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskManagerDialog"
+                DataType="iTerminal.Presentation.Xaml.Models.DiskManagerModel">
+  <TextBox x:Name="FilterBox" Label="Filter" Text="{Binding Filter, Mode=TwoWay}" />
+  <Label x:Name="HeaderLine" Text="{Binding Header}" IsBold="true" />
+  <ix:ItemsListBox x:Name="DiskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeRow"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <Label x:Name="DetailLine" Size="Fixed 1" Text="{Binding DetailLine}" />
-  <Label x:Name="TypeLine" Size="Fixed 1" Text="{Binding TypeLine}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
-    <Button x:Name="OpenButton" Size="Fixed 8" />
-    <Button x:Name="EjectButton" Size="Fixed 8" />
-    <Button x:Name="FormatButton" Size="Fixed 9" />
-    <Button x:Name="ImageButton" Size="Fixed 13" />
-    <Button x:Name="RefreshButton" Size="Fixed 10" />
-    <buttons:CloseButton x:Name="Done" Size="Fill 1" />
-  </StackPanel>
-</StackPanel>
+  <bars:ScrollBar x:Name="Scroll" />
+  <Label x:Name="Detail0" />
+  <Label x:Name="Detail1" />
+  <Label x:Name="Detail2" />
+  <Label x:Name="Detail3" />
+  <Label x:Name="Detail4" />
+  <Label x:Name="Detail5" />
+  <Label x:Name="StatusLabel" />
+  <Button x:Name="OpenButton" />
+  <Button x:Name="EjectButton" />
+  <Button x:Name="FormatButton" />
+  <Button x:Name="ImageButton" />
+  <Button x:Name="RefreshButton" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>

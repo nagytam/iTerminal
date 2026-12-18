@@ -28,21 +28,98 @@ public sealed class DriveInfoDiskList(iTerminal.Presentation.Model.DriveInfoMode
         drive.DriveInfo is not null || drive.IsCloud || drive.Url?.ContainerType == ContainerType.MemoryDrive;
 }
 
-/// <summary>A row of the disk manager's table.</summary>
-public sealed record VolumeRow(DiskEntry Disk)
+/// <summary>A row of the disk manager's table: the drive, and the text the table draws for it at the width the table had when it was built.</summary>
+public sealed record VolumeRow(DiskEntry Disk, string Text)
 {
-    public override string ToString()
-    {
-        var used = Disk is { TotalBytes: > 0 and var total, FreeBytes: { } free }
-            ? Bar((double)(total - free) / total)
-            : "-";
-        return $"{Fit(Disk.Root, 20),-20} {Fit(Disk.Label, 12),-12} {Fit(Disk.Kind, 9),-9} {Fit(Disk.FileSystem, 12),-12} {Size(Disk.TotalBytes),9} {Size(Disk.FreeBytes),9}  {used}";
-    }
+    public override string ToString() => Text;
 
     public bool Equals(VolumeRow? other) => other is not null && other.Disk.Root == Disk.Root;
 
     public override int GetHashCode() => Disk.Root.GetHashCode(StringComparison.Ordinal);
+}
 
+/// <summary>The table's columns, in the order they are drawn.</summary>
+public enum DiskColumn { Drive, Label, Type, FileSystem, Total, Free, Used }
+
+/// <summary>The columns that fit a table, and how they are laid out, as the original does.</summary>
+public static class DiskColumns
+{
+    /// <summary>Cells of the usage bar, and the percentage after it in a field of three and a sign.</summary>
+    public const int UsageBarCells = 10;
+    public const int UsedWidth = UsageBarCells + 5;
+    public const int TotalWidth = 9;
+    public const int FreeWidth = 9;
+    public const int LabelWidth = 14;
+    public const int TypeWidth = 10;
+    public const int FileSystemWidth = 11;
+
+    /// <summary>The narrowest the drive column may get before an optional column is left out.</summary>
+    public const int MinDriveWidth = 14;
+
+    private static readonly DiskColumn[] OptionalColumns = [DiskColumn.Label, DiskColumn.Type, DiskColumn.FileSystem];
+
+    /// <summary>The columns that fit a table of this width: the drive, total, free and used always, and the others while the drive keeps its minimum.</summary>
+    public static List<DiskColumn> For(int tableWidth)
+    {
+        int usable = tableWidth - 1;
+        var chosen = new List<DiskColumn> { DiskColumn.Drive, DiskColumn.Total, DiskColumn.Free, DiskColumn.Used };
+        foreach (var optional in OptionalColumns)
+        {
+            chosen.Add(optional);
+            if (DriveWidthFor(chosen, usable) < MinDriveWidth)
+            {
+                chosen.Remove(optional);
+            }
+        }
+
+        return [.. chosen.OrderBy(column => column)];
+    }
+
+    /// <summary>The drive column's width for the columns that are shown in a usable width.</summary>
+    public static int DriveWidthFor(IReadOnlyList<DiskColumn> columns, int usable) =>
+        usable - columns.Sum(FixedWidthOf) - (columns.Count - 1);
+
+    public static int FixedWidthOf(DiskColumn column) => column switch
+    {
+        DiskColumn.Label => LabelWidth,
+        DiskColumn.Type => TypeWidth,
+        DiskColumn.FileSystem => FileSystemWidth,
+        DiskColumn.Total => TotalWidth,
+        DiskColumn.Free => FreeWidth,
+        DiskColumn.Used => UsedWidth,
+        _ => 0,
+    };
+
+    /// <summary>Whether a column's figures are right-aligned: the sizes and the usage.</summary>
+    public static bool IsRightAligned(DiskColumn column) => column is DiskColumn.Total or DiskColumn.Free or DiskColumn.Used;
+
+    public static string Title(DiskColumn column) => column switch
+    {
+        DiskColumn.Drive => "Drive",
+        DiskColumn.Label => "Label",
+        DiskColumn.Type => "Type",
+        DiskColumn.FileSystem => "File system",
+        DiskColumn.Total => "Total",
+        DiskColumn.Free => "Free",
+        _ => "Used",
+    };
+
+    /// <summary>The cells of a row or of the header, in the order of the columns, at the drive column's width.</summary>
+    public static string Line(IReadOnlyList<DiskColumn> columns, int driveWidth, Func<DiskColumn, string> cell)
+    {
+        var parts = columns.Select(column =>
+        {
+            var width = column == DiskColumn.Drive ? driveWidth : FixedWidthOf(column);
+            var text = Fit(cell(column), width);
+            return IsRightAligned(column) ? text.PadLeft(width) : text.PadRight(width);
+        });
+        return string.Join(' ', parts);
+    }
+
+    /// <summary>The text, or its start and an ellipsis when it is wider than the column.</summary>
+    private static string Fit(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
+
+    /// <summary>A size as the original shows it: bytes, or one decimal in the largest unit that fits.</summary>
     public static string Size(long? bytes)
     {
         if (bytes is not { } value)
@@ -57,39 +134,51 @@ public sealed record VolumeRow(DiskEntry Disk)
             size /= 1024;
             unit++;
         }
-        return $"{size:0.#} {units[unit]}";
+        return unit == 0 ? $"{value} B" : $"{size:0.#} {units[unit]}";
     }
 
-    private static string Bar(double fraction)
-    {
-        var filled = (int)Math.Round(Math.Clamp(fraction, 0, 1) * 5);
-        return new string('█', filled) + new string('░', 5 - filled) + $" {fraction * 100:0}%";
-    }
-
-    /// <summary>The text, or its start and an ellipsis when it is wider than the column.</summary>
-    private static string Fit(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
+    /// <summary>A usage bar of <see cref="UsageBarCells"/> cells and the percentage it stands for.</summary>
+    public static string UsageBar(double used) =>
+        iConsole.Controls.Charts.Gauge.BuildBar(used, UsageBarCells) + $" {used * 100,3:0}%";
 }
 
 /// <summary>
 /// Alt+F9: the volumes as a table (drive, label, type, file system, total, free, used), and what can be done to the one under the cursor
 /// (<see cref="IDriveActionsService"/>): Enter opens it in the panel, E ejects it after a y (one a panel shows is said to be in use), F
 /// formats it in a dialog of its own that wants the drive letter typed back, refused for the system drive and any drive in use, M mounts
-/// or unmounts a disk image, R reads the list again. An action runs on a background task and the status line says so until it ends.
+/// or unmounts a disk image, R reads the list again. "/" filters it, T shows one kind of drive, and Ctrl+Left and Ctrl+Right, with Ctrl+Down,
+/// choose and reverse the sort. An action runs on a background task and the status line says so until it ends.
 /// </summary>
 public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actions, Func<IEnumerable<string>> panelFolders) : ObservableModel
 {
+    /// <summary>The kinds the T key cycles through; the first shows every drive.</summary>
+    public enum KindFilter { All, Fixed, Removable, Network, Optical }
+
+    /// <summary>The table's width when the dialog has not measured it yet: the dialog's default frame, less its border and scroll bar.</summary>
+    private const int DefaultTableWidth = 108;
+
+    private IReadOnlyList<DiskEntry> _all = [];
     private IReadOnlyList<VolumeRow> _rows = [];
     private VolumeRow? _current;
     private string _status = string.Empty;
     private Task<DriveActionResult>? _work;
     private string? _pendingEject;
-
-    public static string Header => $"{"Drive",-20} {"Label",-12} {"Type",-9} {"File system",-12} {"Total",9} {"Free",9}  Used";
-
-    public static string Footer => "Enter open  E eject  F format  M disk image  R read again  / filter  Esc close";
-
-    private IReadOnlyList<VolumeRow> _all = [];
     private string _filter = string.Empty;
+    private KindFilter _kind = KindFilter.All;
+    private DiskColumn? _sortColumn;
+    private bool _sortDescending;
+    private int _tableWidth = DefaultTableWidth;
+    private bool _loaded;
+    private IReadOnlyList<DiskColumn> _columns = DiskColumns.For(DefaultTableWidth);
+
+    /// <summary>The drive column's width at the table's current width.</summary>
+    private int DriveWidth => Math.Max(4, DiskColumns.DriveWidthFor(_columns, _tableWidth - 1));
+
+    /// <summary>The header over the table, aligned with the rows at the current width.</summary>
+    public string Header => DiskColumns.Line(_columns, DriveWidth, column => DiskColumns.Title(column));
+
+    /// <summary>The bottom line of the dialog's frame; the key bar shows the others.</summary>
+    public static string Footer => "Enter:open  E:eject  F:format  M:disk image  R:refresh  /:filter  Esc:close";
 
     /// <summary>What the list is filtered by: a part of a drive, label, type or file system, any case.</summary>
     public string Filter
@@ -99,32 +188,61 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         {
             if (Set(ref _filter, value))
             {
-                Rows = Filtered();
-                Current = _rows.FirstOrDefault();
-                Status = _rows.Count == 0 && _all.Count > 0 ? "No drive matches the filter." : Summary;
+                Status = string.Empty;
+                Rebuild();
             }
         }
     }
 
-    /// <summary>The count under the list, as the original's: how many drives are shown of how many.</summary>
-    public string Summary => _all.Count == 0 ? "No drives were found yet." : $"{_rows.Count} of {_all.Count} drives, all types";
+    /// <summary>The count under the list, as the original's: how many drives are shown of how many, and of which kind.</summary>
+    public string Summary => $"{_rows.Count} of {_all.Count} drives, {KindText}";
 
-    /// <summary>The selected drive's first detail line, as the original's.</summary>
-    public string DetailLine => Current is { } row ? $" Drive       {row.Disk.Root}" : string.Empty;
+    /// <summary>The line under the list: the last action's result or question, else the count, or that work is going on.</summary>
+    public string StatusLine => Status.Length > 0 ? Status : _work is not null ? "Working..." : Summary;
 
-    /// <summary>The selected drive's second detail line: what kind of drive it is.</summary>
-    public string TypeLine => Current is { } row ? " Type        " + Describe(row.Disk) : string.Empty;
+    /// <summary>The text of the list while it is empty, as the original's.</summary>
+    public string EmptyText => !_loaded ? " Reading the drives…"
+        : _filter.Trim().Length > 0 || _kind != KindFilter.All ? " No drive matches the filter."
+        : " No drives found.";
 
-    private static string Describe(DiskEntry disk) => disk.IsVolume ? disk.Kind : disk.Kind == "Cloud"
-        ? "Cloud drive (its files are on the service, read through its account)"
-        : "Memory drive (lives in this program and is saved to its database)";
-
-    private IReadOnlyList<VolumeRow> Filtered()
+    /// <summary>The six lines of facts under the table for the drive under the cursor; the rest are empty.</summary>
+    public IReadOnlyList<string> DetailLines
     {
-        var text = _filter.Trim();
-        return [.. _all.Where(row => text.Length == 0 || new[] { row.Disk.Root, row.Disk.Label, row.Disk.Kind, row.Disk.FileSystem }
-            .Any(field => field.Contains(text, StringComparison.OrdinalIgnoreCase)))];
+        get
+        {
+            var lines = new string[DetailRowCount];
+            Array.Fill(lines, string.Empty);
+            if (_current is not { } row)
+            {
+                return lines;
+            }
+
+            var disk = row.Disk;
+            if (!disk.IsVolume)
+            {
+                lines[0] = Detail("Drive", disk.Root);
+                lines[1] = Detail("Type", disk.Kind == "Cloud"
+                    ? "Cloud drive (lives on the provider's servers)"
+                    : "Memory drive (lives in this program and is saved to its database)");
+                return lines;
+            }
+
+            lines[0] = Detail("Drive", $"{disk.Root}   {(string.IsNullOrEmpty(disk.Label) ? "(no label)" : disk.Label)}");
+            lines[1] = Detail("Type", $"{disk.Kind}   {disk.FileSystem}");
+            if (disk.TotalBytes is { } total && disk.FreeBytes is { } free)
+            {
+                lines[2] = Detail("Space", $"{DiskColumns.Size(free)} free of {DiskColumns.Size(total)}");
+                if (total > 0)
+                {
+                    lines[3] = Detail("Used", DiskColumns.UsageBar((double)(total - free) / total));
+                }
+            }
+            return lines;
+        }
     }
+
+    /// <summary>How many lines of facts the details pane holds.</summary>
+    public const int DetailRowCount = 6;
 
     public IReadOnlyList<VolumeRow> Rows
     {
@@ -139,8 +257,7 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         {
             if (Set(ref _current, value))
             {
-                OnPropertyChanged(nameof(DetailLine));
-                OnPropertyChanged(nameof(TypeLine));
+                OnPropertyChanged(nameof(DetailLines));
             }
         }
     }
@@ -153,17 +270,70 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
 
     public bool IsAsking => _pendingEject is not null;
 
+    /// <summary>The table's width changed: its columns are laid out again at that width.</summary>
+    public void Resize(int tableWidth)
+    {
+        if (tableWidth == _tableWidth)
+        {
+            return;
+        }
+        _tableWidth = tableWidth;
+        _columns = DiskColumns.For(tableWidth);
+        Rebuild();
+        OnPropertyChanged(nameof(Header));
+    }
+
+    /// <summary>Sorts by a column; the same column again reverses the order.</summary>
+    public void SortBy(DiskColumn column)
+    {
+        if (column == _sortColumn)
+        {
+            _sortDescending = !_sortDescending;
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortDescending = DiskColumns.IsRightAligned(column);
+        }
+        Rebuild();
+    }
+
+    /// <summary>Ctrl+Left and Ctrl+Right: the next or the previous visible column becomes the sort column.</summary>
+    public void StepSort(int step)
+    {
+        int current = _sortColumn is { } sort ? _columns.ToList().IndexOf(sort) : -1;
+        int next = current < 0 ? (step > 0 ? 0 : _columns.Count - 1) : (current + step + _columns.Count) % _columns.Count;
+        SortBy(_columns[next]);
+    }
+
+    /// <summary>Ctrl+Down: the sort is reversed, on the drive column when none was chosen yet.</summary>
+    public void ReverseSort() => SortBy(_sortColumn ?? DiskColumn.Drive);
+
+    /// <summary>T: the next kind of drive, then all of them again.</summary>
+    public void CycleKind()
+    {
+        _kind = (KindFilter)(((int)_kind + 1) % Enum.GetValues<KindFilter>().Length);
+        Status = string.Empty;
+        Rebuild();
+    }
+
+    private string KindText => _kind switch
+    {
+        KindFilter.Fixed => "Fixed",
+        KindFilter.Removable => "Removable",
+        KindFilter.Network => "Network",
+        KindFilter.Optical => "CD-ROM",
+        _ => "all types",
+    };
+
     public void Read()
     {
-        var at = _current;
-        _all = [.. disks.Read().Select(disk => new VolumeRow(disk))];
-        Rows = Filtered();
-        Current = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
-        OnPropertyChanged(nameof(DetailLine));
-        OnPropertyChanged(nameof(TypeLine));
+        _all = [.. disks.Read()];
+        _loaded = true;
+        Rebuild();
         if (_work is null && _pendingEject is null)
         {
-            Status = Summary;
+            Status = string.Empty;
         }
     }
 
@@ -243,6 +413,87 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         Status = work.IsFaulted ? work.Exception?.GetBaseException().Message ?? "Failed." : work.Result.Message;
     }
 
+    /// <summary>Esc takes an eject question away first, then the filter.</summary>
+    public bool TakeBackOneLayer()
+    {
+        if (_pendingEject is not null)
+        {
+            _pendingEject = null;
+            Status = string.Empty;
+            return true;
+        }
+        if (_filter.Length > 0)
+        {
+            Filter = string.Empty;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Rebuilds the rows from the listing: the filter, the kind, the sort and the width; the cursor stays on its drive.</summary>
+    private void Rebuild()
+    {
+        var at = _current;
+        var text = _filter.Trim();
+        var shown = _all.Where(disk => Matches(disk, text) && MatchesKind(disk));
+        var ordered = Sorted(shown).ToList();
+        var driveWidth = DriveWidth;
+        Rows = [.. ordered.Select(disk => new VolumeRow(disk, DiskColumns.Line(_columns, driveWidth, column => Cell(disk, column))))];
+        Current = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(StatusLine));
+        OnPropertyChanged(nameof(EmptyText));
+        OnPropertyChanged(nameof(Header));
+    }
+
+    private static string Cell(DiskEntry disk, DiskColumn column) => column switch
+    {
+        DiskColumn.Drive => disk.Root,
+        DiskColumn.Label => disk.Label,
+        DiskColumn.Type => disk.Kind,
+        DiskColumn.FileSystem => disk.FileSystem,
+        DiskColumn.Total => DiskColumns.Size(disk.TotalBytes),
+        DiskColumn.Free => DiskColumns.Size(disk.FreeBytes),
+        _ => disk.TotalBytes is > 0 and var total && disk.FreeBytes is { } free
+            ? DiskColumns.UsageBar((double)(total - free) / total)
+            : "-",
+    };
+
+    private static bool Matches(DiskEntry disk, string text) => text.Length == 0 || new[] { disk.Root, disk.Label, disk.Kind, disk.FileSystem }
+        .Any(field => field.Contains(text, StringComparison.OrdinalIgnoreCase));
+
+    private bool MatchesKind(DiskEntry disk) => _kind switch
+    {
+        KindFilter.All => true,
+        KindFilter.Fixed => disk.Kind == "Fixed",
+        KindFilter.Removable => disk.Kind == "Removable",
+        KindFilter.Network => disk.Kind == "Network",
+        _ => disk.Kind == "CDRom",
+    };
+
+    private IEnumerable<DiskEntry> Sorted(IEnumerable<DiskEntry> disks) => _sortColumn switch
+    {
+        null => disks,
+        DiskColumn.Label => Order(disks, disk => disk.Label),
+        DiskColumn.Type => Order(disks, disk => disk.Kind),
+        DiskColumn.FileSystem => Order(disks, disk => disk.FileSystem),
+        DiskColumn.Total => Order(disks, disk => disk.TotalBytes ?? -1),
+        DiskColumn.Free => Order(disks, disk => disk.FreeBytes ?? -1),
+        DiskColumn.Used => Order(disks, disk => disk.TotalBytes is > 0 and var total && disk.FreeBytes is { } free
+            ? (double)(total - free) / total
+            : -1),
+        _ => Order(disks, disk => disk.Root),
+    };
+
+    private IEnumerable<DiskEntry> Order<TKey>(IEnumerable<DiskEntry> disks, Func<DiskEntry, TKey> key)
+        where TKey : IComparable<TKey>
+    {
+        var byKey = _sortDescending ? disks.OrderByDescending(key) : disks.OrderBy(key);
+        return byKey.ThenBy(disk => disk.Root, StringComparer.CurrentCultureIgnoreCase);
+    }
+
+    private static string Detail(string label, string value) => label.PadRight(12) + value;
+
     private bool Ready()
     {
         if (_work is null)
@@ -271,7 +522,7 @@ public sealed class FormatDriveModel(IDriveActionsService actions, DiskEntry dis
     private string _message = "Everything on this drive will be erased.";
     private Task<DriveActionResult>? _work;
 
-    public string Heading => $"Format {disk.Root}  ({disk.Kind}, {VolumeRow.Size(disk.TotalBytes)})";
+    public string Heading => $"Format {disk.Root}  ({disk.Kind}, {DiskColumns.Size(disk.TotalBytes)})";
 
     public static IReadOnlyList<string> FileSystems => DriveActionsService.FileSystems;
 
