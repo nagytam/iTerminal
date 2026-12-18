@@ -21,10 +21,11 @@ public sealed record SignatureNotice(string Title, string Body, bool Failed);
 /// </summary>
 public sealed class SignatureModel(ISignatureService service, string filePath) : ObservableModel
 {
-    /// <summary>The width a verdict line wraps to: the box's inner width, less the indent the dialog gives its rows.</summary>
+    /// <summary>The width a row is cut to: the box's inner width, as the original's rows are shrunk to it.</summary>
     private const int VerdictWidth = 76;
 
     private SigningCapabilities? _capabilities;
+    private IReadOnlyList<string> _verdictRows = ["Checking…"];
     private IReadOnlyList<string> _verdicts = ["Checking…"];
     private string? _currentVerdict;
     private string _key = string.Empty;
@@ -36,6 +37,7 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
     /// <summary>The heading, as the original's: the file's name.</summary>
     public string Heading => $"File  {Path.GetFileName(filePath)}";
 
+    /// <summary>The rows the box lists: the verdicts, then (after a signing or a refused request) a blank row and the status, as the original's box.</summary>
     public IReadOnlyList<string> Verdicts
     {
         get => _verdicts;
@@ -144,21 +146,48 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         if (work.IsFaulted)
         {
             var failure = $"Failed: {work.Exception?.GetBaseException().Message}";
-            Status = failure;
+            ShowStatus(failure);
             _notice = new SignatureNotice("Signing failed", failure, true);
             return;
         }
         var (message, failed, verdicts) = work.Result;
-        Verdicts = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.SelectMany(VerdictRows)];
-        CurrentVerdict = _verdicts[0];
+        _verdictRows = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.SelectMany(VerdictRows)];
+        CurrentVerdict = _verdictRows[0];
         if (message is not null)
         {
-            Status = message;
+            ShowStatus(message);
             _notice = new SignatureNotice(failed ? "Signing failed" : "File signed", $"{Path.GetFileName(filePath)}: {message}", failed);
+        }
+        else
+        {
+            Publish();
         }
     }
 
-    private void Refuse(string message, string title = "Signing failed") => _notice = new SignatureNotice(title, message, true);
+    /// <summary>A refused request: its message is the status row, and a notification, as the original reports it.</summary>
+    private void Refuse(string message, string title = "Signing failed")
+    {
+        ShowStatus(message);
+        _notice = new SignatureNotice(title, message, true);
+    }
+
+    private void ShowStatus(string message)
+    {
+        Status = message;
+        Publish();
+    }
+
+    /// <summary>The verdict rows, then the status under a blank row once there is one.</summary>
+    private void Publish()
+    {
+        var rows = new List<string>(_verdictRows);
+        if (_status.Length > 0)
+        {
+            rows.Add(string.Empty);
+            rows.Add(_status);
+        }
+        Verdicts = rows;
+    }
 
     private string? KeyPath()
     {
@@ -186,34 +215,23 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
     }
 
     /// <summary>
-    /// A verdict as the original lists it, wrapped to the box's width: the mark, the method's name and the message, then the signer and the
-    /// facts of the file's signature packet on rows of their own, each indented. The list cannot wrap a row, so the rows are split here.
+    /// A verdict as the original lists it: the mark, the method's name and the message, then the signer and the facts of the file's signature
+    /// packet on rows of their own, each indented. Each row is shrunk to the box's width, as the original shrinks it, so one row stays one row.
     /// </summary>
     private static IEnumerable<string> VerdictRows(SignatureVerdict verdict)
     {
-        foreach (var row in Wrapped($"{Mark(verdict.Status)} {MethodName(verdict.Method)}: {verdict.Message}", string.Empty, "  "))
-        {
-            yield return row;
-        }
+        yield return $"{Mark(verdict.Status)} {MethodName(verdict.Method)}: {verdict.Message}".Shrink(VerdictWidth) ?? string.Empty;
         if (verdict.Signer.Length > 0)
         {
-            foreach (var row in Wrapped("by " + verdict.Signer, "    ", "      "))
-            {
-                yield return row;
-            }
+            yield return ("    by " + verdict.Signer).Shrink(VerdictWidth) ?? string.Empty;
         }
         if (verdict.Packet is { } packet)
         {
-            // Facts about the file's first signature packet, not a verdict: the signer goes on its own rows.
-            foreach (var row in Wrapped(PacketFacts(packet), "    ", "      ").Concat(Wrapped(PacketSigner(packet), "    ", "      ")))
-            {
-                yield return row;
-            }
+            // Facts about the file's first signature packet, not a verdict: the signer goes on its own row.
+            yield return ("    " + PacketFacts(packet)).Shrink(VerdictWidth) ?? string.Empty;
+            yield return ("    " + PacketSigner(packet)).Shrink(VerdictWidth) ?? string.Empty;
         }
     }
-
-    private static IEnumerable<string> Wrapped(string text, string firstIndent, string nextIndent) =>
-        text.WrapWords(VerdictWidth - firstIndent.Length).Select((part, index) => (index == 0 ? firstIndent : nextIndent) + part);
 
     private static string PacketFacts(OpenPgpSignaturePacket packet)
     {

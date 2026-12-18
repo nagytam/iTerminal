@@ -4125,7 +4125,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+F1");
         await _app.WaitForTextAsync("BitTorrent");
-        await _app.WaitForTextAsync("torrents  ·  down");
+        await _app.WaitForTextAsync("No torrents yet");
         await _app.TypeAsync("a");
         await _app.TypeAsync("magnet:?xt=urn:btih:abc");
         await _app.PressAsync("Enter");

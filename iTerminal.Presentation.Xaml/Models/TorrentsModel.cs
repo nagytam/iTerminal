@@ -65,17 +65,6 @@ public sealed class TorrentsModel : ObservableModel
     /// <summary>The add form is open: the list gives way to it, as in the original.</summary>
     public bool Adding => _adding;
 
-    /// <summary>The totals over the list, as the original's: how many torrents, and the download and upload speeds together.</summary>
-    public string Header
-    {
-        get
-        {
-            long down = _rows.Sum(row => row.Item.DownloadRate);
-            long up = _rows.Sum(row => row.Item.UploadRate);
-            return $" {_rows.Count} torrents  ·  down {TorrentRow.Rate(down)}  ·  up {TorrentRow.Rate(up)}";
-        }
-    }
-
     /// <summary>The progress bar and percentage of the highlighted torrent, under the list.</summary>
     public string Progress
     {
@@ -153,7 +142,6 @@ public sealed class TorrentsModel : ObservableModel
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
-            OnPropertyChanged(nameof(Header));
         }
     }
 
