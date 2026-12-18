@@ -32,6 +32,8 @@ public class MainScreenTest
     private readonly FakePrinters _printers = new();
     private string _data = string.Empty;
     private ConsoleAppDriver _app = null!;
+    // The application's clock: the screen saver starts after its idle time, and a test moves the clock on instead of waiting.
+    private readonly IdleClock _idle = new();
 
     private sealed class FixedStartFolder(string path) : IStartFolder
     {
@@ -92,6 +94,8 @@ public class MainScreenTest
                 iTerminal.Application.DevelopmentStudio.Xaml.Application.DevelopmentStudioXamlApplicationBuilderExtension.AddXamlDevelopmentStudio(services);
                 // The original suite's sandbox: nothing reaches the network, the machine's devices, its clipboard or its bins.
                 iTerminal.Test.TerminalApp.AddSandbox(services, _sandbox);
+                services.RemoveAll<iConsole.Services.ITimeProvider>();
+                services.AddSingleton<iConsole.Services.ITimeProvider>(_idle);
         // No sound leaves the machine the tests run on: with no backend the player has no output.
         services.RemoveAll<iTerminal.Application.Media.Audio.IAudioOutputBackend>();
             services.RemoveAll<iTerminal.Application.Services.Music.IAudioInputDeviceService>();
@@ -230,6 +234,99 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Welcome to iTerminal");
         Assert.IsFalse(_app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SplashDialog);
         await _app.WaitForTextAsync("notes.txt");
+    }
+
+    private bool IsScreenSaverUp => _app.FocusedModal is iTerminal.Presentation.Xaml.ScreenSavers.ScreenSaverOverlay;
+
+    /// <summary>The name of the row under the cursor of the active panel: a key that reaches the panel moves it.</summary>
+    private string? FocusedRow => _app.Desktop.Screens.OfType<MainScreen>().Single().ActivePanel.CurrentEntry?.Name;
+
+    private void ConfigureScreenSaver(iTerminal.Presentation.ScreenSavers.ScreenSaverKind kind, int minutes)
+    {
+        var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
+        settings.Set(iTerminal.Domain.Data.Settings.ScreenSaverEffect, kind.ToString());
+        settings.Set(iTerminal.Domain.Data.Settings.ScreenSaverIdleMinutes, minutes.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// The settings are read twice a second and the idle pass runs between, so a "did not start" is only seen after that much time.
+    /// </summary>
+    private static Task SettleAsync() => Task.Delay(1200);
+
+    /// <summary>Starts after the chosen idle time, with the chosen kind, and covers the panels while it runs.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Starfield)]
+    [DataRow(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.MatrixRain)]
+    [DataRow(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Clock)]
+    public async Task ScreenSaver_StartsAfterItsIdleTime_WithTheChosenKind(iTerminal.Presentation.ScreenSavers.ScreenSaverKind kind)
+    {
+        ConfigureScreenSaver(kind, minutes: 2);
+        _idle.Advance(TimeSpan.FromMinutes(1));
+        await SettleAsync();
+        Assert.IsFalse(IsScreenSaverUp, "one minute idle is short of the two the setting asks for");
+        Assert.IsTrue(_app.Screen.Contains("notes.txt"), "the panels are shown while the screen saver waits");
+
+        _idle.Advance(TimeSpan.FromMinutes(1.5));
+        await _app.WaitUntilAsync(() => IsScreenSaverUp, "the screen saver starts once the idle time has passed");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Contains("notes.txt"), "the screen saver covers the panels");
+        await _app.WaitUntilAsync(snapshot => Drawn(kind, snapshot), $"the {kind} screen saver is drawn");
+    }
+
+    /// <summary>What each kind draws: the clock its block digits, the rain its green glyphs, the starfield its stars.</summary>
+    private static bool Drawn(iTerminal.Presentation.ScreenSavers.ScreenSaverKind kind, ConsoleSnapshot snapshot) => kind switch
+    {
+        iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Clock => snapshot.Lines.Any(line => line.Contains('█')),
+        iTerminal.Presentation.ScreenSavers.ScreenSaverKind.MatrixRain => Enumerable.Range(0, snapshot.Height)
+            .Any(y => Enumerable.Range(0, snapshot.Width).Any(x => snapshot.CharAt(x, y) != ' ' && snapshot.ForegroundAt(x, y) is iConsole.Display.Color.Green or iConsole.Display.Color.DarkGreen)),
+        _ => snapshot.Lines.Any(line => line.Any(character => character is '*' or '+' or '#' or '.')),
+    };
+
+    /// <summary>
+    /// A key press through the driver, and the activity it is. The production input job notes every key press; the test job
+    /// (<c>VirtualTerminalInputJob</c>) is not given the activity service, so the press is noted here as production notes it.
+    /// </summary>
+    private async Task<bool> PressKeyAsync(string chord)
+    {
+        var handled = await _app.PressAsync(chord);
+        _app.GetRequiredService<iConsole.Services.IUserActivityService>().NoteActivity();
+        return handled;
+    }
+
+    /// <summary>A key press wakes the screen, and the key is used up doing so: the panel under the screen saver does not move.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ScreenSaver_AKeyWakesTheScreen_AndIsNotPassedOnToThePanels()
+    {
+        ConfigureScreenSaver(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Clock, minutes: 1);
+        var before = FocusedRow;
+        _idle.Advance(TimeSpan.FromMinutes(1.5));
+        await _app.WaitUntilAsync(() => IsScreenSaverUp, "the screen saver is up");
+
+        Assert.IsTrue(await PressKeyAsync("Down"), "the screen saver takes the key");
+        await _app.WaitUntilAsync(() => !IsScreenSaverUp, "the key wakes the screen");
+        await SettleAsync();
+        Assert.IsFalse(IsScreenSaverUp, "a key press does not start it again: the key restarted the idle clock");
+        Assert.AreEqual(before, FocusedRow, "the key that woke the screen is not passed on to the panel");
+
+        Assert.IsTrue(await PressKeyAsync("Down"), "a key after waking is handled");
+        await _app.WaitUntilAsync(() => FocusedRow != before, "a key after waking reaches the panel");
+    }
+
+    /// <summary>Off never starts the screen saver, however long the terminal is left alone; choosing a kind starts it at once.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ScreenSaver_Off_NeverStarts()
+    {
+        ConfigureScreenSaver(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Off, minutes: 1);
+        _idle.Advance(TimeSpan.FromMinutes(30));
+        await SettleAsync();
+        Assert.IsFalse(IsScreenSaverUp, "Off keeps the screen saver down");
+        Assert.IsTrue(_app.Screen.Contains("notes.txt"), "the panels stay on the screen");
+
+        // The same idle time starts a kind as soon as one is chosen: it was Off that kept the screen saver down.
+        ConfigureScreenSaver(iTerminal.Presentation.ScreenSavers.ScreenSaverKind.Clock, minutes: 1);
+        await _app.WaitUntilAsync(() => IsScreenSaverUp, "the chosen kind starts after the idle time that has already passed");
     }
 
     [TestCleanup]
@@ -6848,4 +6945,25 @@ internal sealed class FakeWorktrees : iTerminal.Application.DevelopmentStudio.Co
         Trees.RemoveAll(tree => tree.WorktreePath == worktreePath);
         return Task.CompletedTask;
     }
+}
+
+/// <summary>
+/// The application's clock in the tests: the real one, moved on by the time a test advances it. An idle time of minutes passes at
+/// once, and nothing else changes: the real clock still runs under it.
+/// </summary>
+internal sealed class IdleClock : iConsole.Services.ITimeProvider
+{
+    private readonly iConsole.Services.ITimeProvider _real = new iConsole.Services.SystemTimeProvider();
+    private long _advancedMilliseconds;
+
+    private long Advanced => Interlocked.Read(ref _advancedMilliseconds);
+
+    public DateTime Now => _real.Now.AddMilliseconds(Advanced);
+
+    public DateTime UtcNow => _real.UtcNow.AddMilliseconds(Advanced);
+
+    public long MonotonicMilliseconds => _real.MonotonicMilliseconds + Advanced;
+
+    /// <summary>Moves the clock on by <paramref name="duration"/>.</summary>
+    public void Advance(TimeSpan duration) => Interlocked.Add(ref _advancedMilliseconds, (long)duration.TotalMilliseconds);
 }

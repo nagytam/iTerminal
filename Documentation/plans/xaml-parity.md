@@ -28,6 +28,9 @@ by side with the original.
   Not yet drag-movable (Ctrl+F7, Ctrl+F8).
 - Folder selector (Ctrl+F1): the original's frame, boxed page strip, footer on the border and favourites buttons (`FolderSelectorDialog`).
 - Splash screen at start-up (`SplashDialog`): the same box cell for cell. It closes from the screen's idle pass, not a timer thread.
+- Screen saver (`ScreenSaverOverlay` and the Starfield, Matrix rain and Clock effects in `iTerminal.Presentation.Xaml/ScreenSavers`):
+  the same kinds, idle minutes and dismissal as the original. Compared in dumps of both apps: the same colours and glyph sets, the same
+  clock box and date line, the panels covered and restored. The frames are random, so they are compared by structure, not cell by cell.
 - Overwrite question during copy and move (`ConflictPromptDialog`, `XamlConflictPromptService`): the original's 74×12 box and keys
   (Ctrl+O, Ctrl+S, Ctrl+R, Ctrl+N, Ctrl+L, Ctrl+C, Space for the tick, Esc).
 - Editor replace (Ctrl+R in the editor): `ReplaceTextDialog`, with the original's rows and buttons.
@@ -44,7 +47,6 @@ by side with the original.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
   and dispatch reads `ActiveKey`. Checked in the running XAML app: a remapped command answers to its new key and not its old one. The
   panel's own key loop used to read the default key, which is fixed.
-- No screen saver (not yet compared). The splash screen is ported (see Done).
 
 ## Done: dialogs
 

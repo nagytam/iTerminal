@@ -9,6 +9,7 @@ using iTerminal.Presentation.Commands.CommandLine;
 using iTerminal.Presentation.Xaml.Commands;
 using iTerminal.Presentation.Xaml.Controls;
 using iTerminal.Presentation.Xaml.Models;
+using iTerminal.Presentation.Xaml.ScreenSavers;
 using iTerminal.Presentation.Xaml.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -217,6 +218,22 @@ public sealed partial class MainScreen : XamlScreen
         Keys.Area = () => Log.IsFocused ? "Terminal" : AiBar.IsFocused ? "AiChat" : _shellPane is { IsFocused: true } ? "Shell" : null;
         Keys.Press = key => HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', key.ConsoleKey, key.Shift, key.Alt, key.Control));
         Keys.CanPress = key => Commands.AsSnapshot().FirstOrDefault(command => command.ActiveKey == key)?.CanExecute() ?? true;
+        // Last of all, as the original screen adds it: the screen saver covers everything, and while it runs it is the control that
+        // takes the keys and the clicks. Its settings and its idle clock are the application's, so it is built from those.
+        AddScreenSaver(services);
+    }
+
+    private void AddScreenSaver(IServiceProvider services)
+    {
+        var settings = services.GetService<iTerminal.Application.Services.ISettingsService>();
+        var activity = services.GetService<iConsole.Services.IUserActivityService>();
+        var time = services.GetService<iConsole.Services.ITimeProvider>();
+        if (settings is null || activity is null || time is null)
+        {
+            return;
+        }
+
+        AddControl(new ScreenSaverOverlay(ThemeService, settings, activity, time, services.GetService<iConsole.Services.ConsoleOwnership>()));
     }
 
     public ShellViewModel ViewModel { get; }
