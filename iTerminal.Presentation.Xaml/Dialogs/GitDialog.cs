@@ -4,6 +4,7 @@ using iConsole.Layouts;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
@@ -166,10 +167,52 @@ public sealed partial class GitDialog : XamlDialog
         }
     }
 
+    /// <summary>The key hints of the key bar and the help: the keys the dialog answers, as the original lists them.</summary>
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (ViewModel.IsAsking)
+        {
+            yield return ("Y", "Confirm");
+            yield return ("N / Esc", "Cancel");
+            yield break;
+        }
+
+        yield return ("Tab", "Next section (changes, branches, log, stashes)");
+        yield return ("Enter/Space", "Stage or unstage, check out, pop, or show the commit");
+        yield return ("s / u", "Stage or unstage the file");
+        yield return ("a", "Stage or unstage everything, or apply the stash");
+        yield return ("d", "Discard the file's changes (asks first)");
+        yield return ("c", "Commit what is staged");
+        yield return ("C", "Amend the last commit");
+        yield return ("n", "New branch");
+        yield return ("m", "Merge the branch");
+        yield return ("D", "Delete the branch (asks first)");
+        yield return ("f", "Fetch");
+        yield return ("p / P", "Pull / push");
+        yield return ("S", "Stash the changes");
+        yield return ("x", "Drop the stash (asks first)");
+        yield return ("A", "Abort the merge, while one is in progress");
+        yield return ("r", "Refresh");
+        yield return ("PageUp/PageDown", "Scroll the patch");
+        yield return ("?", "Help");
+    }
+
+    /// <summary>?: the framework's help over this dialog, with the keys it answers and the commands that run here.</summary>
+    private Task ShowHelpAsync()
+    {
+        var help = _services.GetRequiredService<iConsole.Dialogs.HelpDialog>();
+        help.ContextControl = this;
+        help.ContextFocus = GetFocusedControl() ?? this;
+        return ShowDialogAsync(help);
+    }
+
     private async Task<bool> HandleCharacterAsync(char key)
     {
         switch (key)
         {
+            case '?':
+                await ShowHelpAsync();
+                return true;
             case 'p':
                 ViewModel.Pull();
                 return true;
