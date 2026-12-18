@@ -211,6 +211,8 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
 {
     private WipeChoice _pattern = Patterns[0];
     private bool _armed;
+    // The byte count of the arming message is measured on a worker, never on the key handler; it lands in Tick().
+    private Task<long>? _measuring;
     private string _status = "Enter:continue";
     private Task<WipeResult>? _work;
     private WipeProgress? _progress;
@@ -274,8 +276,9 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         if (!_armed)
         {
             _armed = true;
-            var bytes = service.Measure(paths, _pattern.Pattern);
-            Status = $"About to destroy {string.Join(", ", paths.Select(Path.GetFileName))} ({bytes:N0} bytes to write). Enter again to wipe.";
+            var measurePattern = _pattern.Pattern;
+            _measuring = Task.Run(() => service.Measure(paths, measurePattern));
+            Status = "Measuring…";
             return;
         }
         _cancellation = new CancellationTokenSource();
@@ -291,6 +294,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         if (_armed && !IsRunning && !IsOver)
         {
             _armed = false;
+            _measuring = null;
             Status = "Withdrawn. Enter arms the wipe again.";
         }
     }
@@ -300,6 +304,16 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
     /// <summary>On the idle passes: the byte count, then the outcome; true once, when the wipe has just ended.</summary>
     public bool Tick()
     {
+        if (_work is null && _measuring is { IsCompleted: true } measuring)
+        {
+            _measuring = null;
+            if (_armed)
+            {
+                var bytes = measuring.IsCompletedSuccessfully ? measuring.Result : 0;
+                Status = $"About to destroy {string.Join(", ", paths.Select(Path.GetFileName))} ({bytes:N0} bytes to write). Enter again to wipe.";
+            }
+            return false;
+        }
         if (_work is null)
         {
             return false;
