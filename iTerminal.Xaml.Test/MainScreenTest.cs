@@ -4081,8 +4081,10 @@ public class MainScreenTest
         Git(_root, "branch", "done-work");
 
         await _app.WaitForTextAsync("notes.txt");
+        // The box opens maximized, so its list needs the screen's rows: the branch lists are below the header.
+        await _app.ResizeAsync(100, 40);
         await _app.PressAsync("Ctrl+Shift+G");
-        await _app.WaitForTextAsync("done-work   (merged)");
+        await _app.WaitForTextAsync("done-work  (merged)");
         await _app.TypeAsync("c");
         await _app.WaitForTextAsync("done-work? (y/n)");
         await _app.TypeAsync("n");

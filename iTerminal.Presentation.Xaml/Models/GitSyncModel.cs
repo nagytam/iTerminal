@@ -31,9 +31,26 @@ public sealed class GitSyncModel : ObservableModel
         Reload();
     }
 
-    private sealed record Outcome(string? Status, IReadOnlyList<string> Rows, string? Root, string? Main, IReadOnlyList<string> Merged);
+    private sealed record Outcome(string? Status, IReadOnlyList<string> Rows, string? Root, string? Main, IReadOnlyList<string> Merged, string BranchLine);
 
-    public string Options => $"Pull: {_mode}   Push after the pull: {(_push ? "yes" : "no")}";
+    private string _repositoryLine = string.Empty;
+    private string _branchLine = string.Empty;
+
+    /// <summary>The repository the sync acts on: the root, or the folder when it is not in one.</summary>
+    public string RepositoryLine { get => _repositoryLine; private set => Set(ref _repositoryLine, value); }
+
+    /// <summary>The branch, and its upstream with how far it is ahead and behind.</summary>
+    public string BranchLine { get => _branchLine; private set => Set(ref _branchLine, value); }
+
+    /// <summary>The pull mode, as the original's box names it. M changes it.</summary>
+    public string PullLine => "Pull: [" + (_mode == GitPullMode.Rebase ? "Rebase the local commits onto the upstream" : "Merge the upstream into the local branch") + "]  (M changes it)";
+
+    /// <summary>The push option, ticked or not. P changes it.</summary>
+    public string PushLine => (_push ? "▣" : "□") + " Push after the pull";
+
+    public static string CleanupLine => "[ Clean up merged (C) ]";
+
+    /// <summary>The rows of the list: the conflicts, the local branches with the merged ones marked, then the remote branches.</summary>
 
     public IReadOnlyList<string> Rows
     {
@@ -52,13 +69,13 @@ public sealed class GitSyncModel : ObservableModel
     public void NextMode()
     {
         _mode = _mode == GitPullMode.Rebase ? GitPullMode.Merge : GitPullMode.Rebase;
-        OnPropertyChanged(nameof(Options));
+        OnPropertyChanged(nameof(PullLine));
     }
 
     public void TogglePush()
     {
         _push = !_push;
-        OnPropertyChanged(nameof(Options));
+        OnPropertyChanged(nameof(PushLine));
     }
 
     public void Reload() => Run("Reading the repository…", _ => Task.FromResult<string?>(null));
@@ -169,6 +186,8 @@ public sealed class GitSyncModel : ObservableModel
         }
         var outcome = done.Result;
         (_root, _main, _merged) = (outcome.Root, outcome.Main, outcome.Merged);
+        RepositoryLine = "Repository: " + (outcome.Root ?? _folder);
+        BranchLine = outcome.BranchLine;
         Rows = outcome.Rows;
         Status = outcome.Status ?? (outcome.Root is null ? "This folder is not in a git repository." : "Ready.");
     }
@@ -186,7 +205,7 @@ public sealed class GitSyncModel : ObservableModel
             var root = known ?? await _git.GetRepositoryRootAsync(folder);
             if (root is null)
             {
-                return new Outcome(null, [], null, null, []);
+                return new Outcome(null, [], null, null, [], "Branch: —");
             }
             var said = await action(root);
             var status = await _git.GetStatusAsync(root);
@@ -198,11 +217,24 @@ public sealed class GitSyncModel : ObservableModel
                 .. branches.Where(branch => !branch.IsRemote && !branch.IsCurrent && branch.Name != main && branch.Name != status.Branch
                     && refs?.Contains("refs/heads/" + branch.Name) == true).Select(branch => branch.Name),
             ];
-            var rows = new List<string> { $"{status.Branch} → {status.Upstream ?? "(no upstream)"}   ahead {status.Ahead}, behind {status.Behind}" };
-            rows.AddRange(branches.Select(branch => $"{(branch.IsCurrent ? "*" : " ")} {branch.Name}{(merged.Contains(branch.Name) ? "   (merged)" : string.Empty)}"));
-            return new Outcome(said, rows, root, main, merged);
+            var conflicts = status.Unstaged.Where(file => file.IsConflicted).Select(file => file.Path).ToList();
+            var rows = new List<string> { "Conflicts (resolve, stage, then sync again)" };
+            rows.AddRange(conflicts.Count == 0 ? [" No conflicts."] : conflicts.Select(path => $" ! {path}"));
+            rows.Add(string.Empty);
+            rows.Add(main is null ? "Local branches" : $"Local branches  (merged = already in {main})");
+            rows.AddRange(branches.Where(branch => !branch.IsRemote).Select(branch =>
+                $" {(branch.IsCurrent ? "*" : " ")} {branch.Name}{(branch.Upstream is null ? string.Empty : "  → " + branch.Upstream)}{MergedTag(refs, "refs/heads/" + branch.Name)}"));
+            rows.Add(string.Empty);
+            rows.Add("Remote branches");
+            rows.AddRange(branches.Where(branch => branch.IsRemote).Select(branch => $"   {branch.Name}{MergedTag(refs, "refs/remotes/" + branch.Name)}"));
+            var branchName = status.Branch.Length == 0 ? "—" : status.Branch;
+            var upstream = status.Upstream is null ? "no upstream" : $"{status.Upstream}  ↑{status.Ahead} ↓{status.Behind}";
+            return new Outcome(said, rows, root, main, merged, $"Branch: {branchName}  ({upstream})");
         });
     }
+
+    /// <summary>"  (merged)" when the branch's tip is already in the main branch.</summary>
+    private static string MergedTag(IReadOnlyCollection<string>? refs, string fullName) => refs?.Contains(fullName) == true ? "  (merged)" : string.Empty;
 
     private static string FirstLine(string output) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim() ?? string.Empty;
 }

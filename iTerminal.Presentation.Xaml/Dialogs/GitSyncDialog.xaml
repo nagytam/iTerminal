@@ -3,7 +3,12 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.GitSyncDialog"
             DataType="iTerminal.Presentation.Xaml.Models.GitSyncModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="OptionsLine" Size="Fixed 1" Text="{Binding Options}" IsBold="true" />
+  <Label x:Name="RepositoryLine" Size="Fixed 1" Text="{Binding RepositoryLine}" />
+  <Label x:Name="BranchLine" Size="Fixed 1" Text="{Binding BranchLine}" />
+  <Label x:Name="PullLine" Size="Fixed 1" Text="{Binding PullLine}" />
+  <Label x:Name="PushLine" Size="Fixed 1" Text="{Binding PushLine}" />
+  <Label x:Name="CleanupLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitSyncModel.CleanupLine}" />
+  <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
   <ix:ItemsListBox x:Name="BranchList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Rows}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitSyncModel.Footer}" />
