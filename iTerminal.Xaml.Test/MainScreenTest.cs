@@ -4869,10 +4869,11 @@ public class MainScreenTest
         await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F1");
         await _app.WaitForTextAsync("< 0-Favourites");
-        await _app.PressAsync("Insert");
+        // As the original: Ctrl+A adds the folder the panel shows, Ctrl+D asks before it removes the favourite under the cursor.
+        await _app.PressAsync("Ctrl+A");
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         await _app.WaitUntilAsync(_ => settings.Get("Favourites")?.Contains(Path.GetFileName(_root), StringComparison.Ordinal) == true, "the favourite is kept");
-        await _app.PressAsync("Delete");
+        await _app.PressAsync("Ctrl+D");
         await _app.WaitForTextAsync("from the favourites? (y/n)");
         await _app.PressAsync("y");
         await _app.WaitForTextGoneAsync("from the favourites?");
@@ -4940,6 +4941,94 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+G");
         await _app.WaitForTextGoneAsync("< 6-Path");
         await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_PathBox_ShowsItsPlaceholder_AndSuggestsAVisitedFolder()
+    {
+        await GoToAsync(Path.Combine(_root, "docs"));
+        await _app.WaitForTextAsync("inside.txt");
+        await GoToAsync(_root);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+6");
+        await _app.WaitForTextAsync("< 6-Path");
+        // The empty box shows the example, as the original's does.
+        await _app.WaitForTextAsync("e.g. /home/me, C:\\Users, ssh://host/path");
+
+        // A typed part of a visited folder lists it in a box under the text, as the original's completion list does.
+        await _app.TypeAsync(Path.Combine(_root, "do"));
+        await _app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("╔") && l.Contains("╗")), "the suggestion box is drawn");
+        await _app.WaitForTextAsync("file://");
+        Assert.IsTrue(_app.Screen.Lines.Any(l => l.Contains("║file://", StringComparison.Ordinal)), _app.Screen.Dump());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_DrivesListTheCloudRowsWithTheirReason_AndTheSshBoxShowsItsPlaceholder()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 1-Drives");
+        // The cloud drives that are not signed in are listed, each with the reason, as the original lists them.
+        await _app.WaitForTextAsync("Cloud sign-in not configured");
+        await _app.WaitForTextAsync("Select drive");
+
+        await _app.PressAsync("Ctrl+5");
+        await _app.WaitForTextAsync("< 5-SSH");
+        await _app.WaitForTextAsync("user@host");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_RecentAndPlaces_ShowTheFolderNamesAndThePlacesOfTheApp()
+    {
+        await GoToAsync(Path.Combine(_root, "docs"));
+        await _app.WaitForTextAsync("inside.txt");
+        await GoToAsync(_root);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+
+        // Recent: each visited folder is its name, two spaces, then its path, as the original shows it.
+        await _app.PressAsync("Ctrl+Down");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 2-Recent");
+        await _app.WaitForTextAsync(Path.GetFileName(_root) + "  " + _root);
+
+        // Places: the operating system's folders with their names, then the app's own drives.
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 3-Places");
+        await _app.WaitForTextAsync("musiccatalog://");
+        await _app.WaitForTextAsync("memdrive://");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_FtpPage_OffersNewServer_AndNOpensTheForm()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+8");
+        await _app.WaitForTextAsync("< 8-FTP/SFTP");
+        await _app.WaitForTextAsync("No FTP or SFTP servers are saved. Press N to add one.");
+        // The page's two buttons, as the original's: Select folder, then New server.
+        await _app.WaitForTextAsync("Select folder");
+        await _app.WaitForTextAsync("New server…");
+
+        await _app.PressAsync("N");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.ConnectionFormDialog, "the add-a-server form");
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.FolderSelectorDialog, "back on the selector");
     }
 
     [Timeout(60_000)]
