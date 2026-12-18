@@ -1,12 +1,12 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
-            x:Class="iTerminal.Presentation.Xaml.Dialogs.PrintDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.PrintModel"
-            Orientation="Vertical" Gap="0">
-  <Label x:Name="FileLine" Size="Fixed 1" Text="{Binding FileLine, Mode=OneTime}" />
-  <Label x:Name="PrinterLine" Size="Fixed 1" Text="{Binding PrinterLine}" />
-  <Label x:Name="CopiesLine" Size="Fixed 1" Text="{Binding CopiesLine}" />
-  <ix:ItemsListBox x:Name="JobList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PrintRow" Size="Fill 1"
-                   ItemsSource="{Binding Jobs}" CurrentItem="{Binding Current}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-</StackPanel>
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:models="clr-namespace:iTerminal.Presentation.Xaml.Models"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.PrintDialog"
+                x:Name="Board">
+  <Label x:Name="FileLine" />
+  <Label x:Name="PrinterLine" />
+  <Label x:Name="CopiesLine" />
+  <panels:OwnedTable x:Name="Queue" x:TypeArguments="models:PrintRow" />
+  <Label x:Name="StatusLine" />
+  <Label x:Name="HintLine" />
+</panels:Surface>
