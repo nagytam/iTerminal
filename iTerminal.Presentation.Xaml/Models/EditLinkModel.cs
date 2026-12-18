@@ -15,7 +15,7 @@ public sealed class EditLinkModel : ObservableModel
     private LinkInfo? _info;
     private string _target = string.Empty;
     private bool _hard;
-    private bool _relative = true;
+    private bool _relative;
     private string _status = "Looking at the link…";
 
     public EditLinkModel(ILinkService links, string linkPath)
