@@ -127,6 +127,14 @@ public sealed partial class RenameDialog : FormXamlDialog
 
     public RenameModel ViewModel { get; }
 
+    /// <summary>The original's own three hints; the form's Tab and Shift+Tab hints are not listed.</summary>
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", iConsole.Localization.UiText.Get("Hint.RenameTheEntry", "Rename the entry"));
+        yield return ("Tab", iConsole.Localization.UiText.Get("Hint.NextField", "Move to the next field"));
+        yield return ("Esc", iConsole.Localization.UiText.Get("Hint.CloseWithoutRenaming", "Close without renaming"));
+    }
+
     /// <summary>The name, without its extension, is selected once the dialog is up, so typing replaces it.</summary>
     public override async Task ShowAsync()
     {
@@ -552,8 +560,6 @@ public sealed partial class EditLinkDialog : FormXamlDialog
     protected override bool IsForm => true;
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(13, Parent.ViewSize.Height));
-
-    public override IEnumerable<(string Key, string Description)> GetKeyHints() => EditLinkModel.KeyHints;
 
     public override void OnIdle()
     {

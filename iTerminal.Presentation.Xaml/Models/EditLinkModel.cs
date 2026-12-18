@@ -16,7 +16,8 @@ public sealed class EditLinkModel : ObservableModel
     private string _target = string.Empty;
     private bool _hard;
     private bool _relative;
-    private string _status = "Looking at the link…";
+    private string _status = iConsole.Localization.UiText.Get("Msg.ReadingLink", "Reading the link…");
+    private string _error = string.Empty;
 
     public EditLinkModel(ILinkService links, string linkPath)
     {
@@ -49,20 +50,22 @@ public sealed class EditLinkModel : ObservableModel
         set => Set(ref _relative, value);
     }
 
+    /// <summary>The kind of link, as the original's line under the link: a symbolic link's target, or how many names a hard link has.</summary>
     public string Status
     {
         get => _status;
         private set => Set(ref _status, value);
     }
 
+    /// <summary>The reason a change is refused, shown under the check boxes as the original's "Error: ..." lines.</summary>
+    public string Error
+    {
+        get => _error;
+        private set => Set(ref _error, value.Length == 0 ? string.Empty : string.Format(iConsole.Localization.UiText.Get("Msg.ErrorPrefix", "Error: {0}"), value));
+    }
+
     /// <summary>Whether this name can be edited at all, once the disk has answered.</summary>
     public bool IsEditable => _info is { } info && (info.IsSymbolic || (info.NameCount > 1 && !info.IsFolder));
-
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
-    public static readonly (string Key, string Description)[] KeyHints =
-    [
-        ("Enter", "Save"), ("Tab", "Next"), ("Space", "Tick"), ("Esc", "Cancel"),
-    ];
 
     /// <summary>On the idle passes: the link's present state, once the disk has answered.</summary>
     public void Tick()
@@ -74,7 +77,8 @@ public sealed class EditLinkModel : ObservableModel
         if (_inspection.IsFaulted)
         {
             _info = new LinkInfo(null, 1, false);
-            Status = $"Could not look at it: {_inspection.Exception?.GetBaseException().Message}";
+            Status = string.Empty;
+            Error = _inspection.Exception?.GetBaseException().Message ?? string.Empty;
             return;
         }
         var info = _inspection.Result;
@@ -84,22 +88,26 @@ public sealed class EditLinkModel : ObservableModel
             Target = info.SymbolicTarget!;
             Hard = false;
             Relative = !Path.IsPathRooted(info.SymbolicTarget);
-            Status = $"A symbolic link to {info.SymbolicTarget}.";
+            Status = info.IsFolder ? iConsole.Localization.UiText.Get("Msg.SymlinkFolder", "A symbolic link to a folder.") : iConsole.Localization.UiText.Get("Msg.SymlinkFile", "A symbolic link to a file.");
         }
         else if (info.NameCount > 1 && !info.IsFolder)
         {
             Hard = true;
-            Status = $"A file with {info.NameCount} names: this one can be pointed at another file.";
+            Status = string.Format(iConsole.Localization.UiText.Get("Msg.HardLinkNames", "A hard link: this file has {0} names. Type the file this name should lead to."), info.NameCount);
         }
         else
         {
-            Status = "Not a link: a file with only one name would lose its data if pointed elsewhere.";
+            Status = string.Empty;
+            Error = info.IsFolder
+                ? iConsole.Localization.UiText.Get("Link.FolderNotLink", "A folder is not a link.")
+                : iConsole.Localization.UiText.Get("Link.NotALink", "This is not a link, and the file has no other name; pointing it elsewhere would lose it.");
         }
     }
 
-    /// <summary>The replacement to make, or null with the reason in <see cref="Status"/>.</summary>
+    /// <summary>The replacement to make, or null with the reason in <see cref="Error"/>.</summary>
     public (LinkKind Kind, string Target, bool Relative)? Validate()
     {
+        Error = string.Empty;
         if (!IsEditable)
         {
             return null;
@@ -107,19 +115,19 @@ public sealed class EditLinkModel : ObservableModel
         var target = _target.Trim();
         if (target.Length == 0)
         {
-            Status = "Type where the link should lead.";
+            Error = iConsole.Localization.UiText.Get("Link.TypeLead", "Type where the link should lead.");
             return null;
         }
         var folder = Path.GetDirectoryName(LinkPath) ?? string.Empty;
         var resolved = Path.GetFullPath(Path.IsPathRooted(target) ? target : Path.Combine(folder, target));
         if (!File.Exists(resolved) && !Directory.Exists(resolved))
         {
-            Status = $"{target} does not exist.";
+            Error = $"{target} does not exist.";
             return null;
         }
         if (_hard && Directory.Exists(resolved))
         {
-            Status = "A hard link leads to a file, not a folder.";
+            Error = "A hard link leads to a file, not a folder.";
             return null;
         }
         return (_hard ? LinkKind.Hard : LinkKind.Symbolic, resolved, _relative);

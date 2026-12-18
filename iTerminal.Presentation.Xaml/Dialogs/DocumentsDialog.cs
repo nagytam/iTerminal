@@ -25,7 +25,20 @@ public sealed partial class DocumentsDialog : XamlDialog
     /// <summary>95 percent of the screen, centred, as the original opens.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
-    public override IEnumerable<(string Key, string Description)> GetKeyHints() => DocumentsModel.KeyHints;
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        // The original's hints, in its order and wording.
+        yield return ("Type", iConsole.Localization.UiText.Get("DialogHint.SearchDocuments", "Search the documents"));
+        yield return ("Up/Down", iConsole.Localization.UiText.Get("DialogHint.ChooseResult", "Choose a result"));
+        yield return ("Enter", iConsole.Localization.UiText.Get("DialogHint.ShowDocumentInPanel", "Show the document in the panel"));
+        yield return ("Esc", iConsole.Localization.UiText.Get("DialogHint.ClearSearchThenClose", "Clear the search, then close"));
+        yield return ("Ctrl+R", iConsole.Localization.UiText.Get("DialogHint.ScanDocumentsAgain", "Scan the documents again"));
+        yield return ("Ctrl+X", iConsole.Localization.UiText.Get("DialogHint.CancelScan", "Cancel the scan"));
+        yield return ("Ctrl+T", iConsole.Localization.UiText.Get("DialogHint.ShowHidePreview", "Show or hide the preview"));
+        yield return ("Shift+Alt+F6", ViewModel.IsSemantic
+            ? iConsole.Localization.UiText.Get("DialogHint.SearchByWords", "Search by words instead of meaning")
+            : iConsole.Localization.UiText.Get("DialogHint.SearchByMeaning", "Search by meaning instead of words"));
+    }
 
     public override void OnIdle()
     {

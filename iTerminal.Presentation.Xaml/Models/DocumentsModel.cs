@@ -36,11 +36,6 @@ public sealed record DocumentRow(DocumentEntry Entry, DocumentSearchMatch Match,
 /// </summary>
 public sealed class DocumentsModel : ObservableModel, IDisposable
 {
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
-    public static readonly (string Key, string Description)[] KeyHints =
-    [
-        ("Enter", "Reveal"), ("Ctrl+T", "Preview"), ("Ctrl+R", "Rescan"), ("Tab", "Focus"), ("Esc", "Close"),
-    ];
 
     /// <summary>The most results a search returns, as the original's.</summary>
     private const int Limit = 500;
@@ -120,6 +115,9 @@ public sealed class DocumentsModel : ObservableModel, IDisposable
 
     /// <summary>Whether the preview pane is shown; Ctrl+T toggles it, and the results take the whole width while it is hidden.</summary>
     public bool IsPreviewing => _previewing;
+
+    /// <summary>Whether the search is by meaning (Shift+Alt+F6) rather than by words.</summary>
+    public bool IsSemantic => _semantic;
 
     /// <summary>The width the preview is wrapped to; the dialog sets it from the pane's width, and the text is wrapped again when it changes.</summary>
     public int PreviewWidth
