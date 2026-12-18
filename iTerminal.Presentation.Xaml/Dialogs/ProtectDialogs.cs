@@ -1,5 +1,8 @@
+using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -126,7 +129,18 @@ public sealed partial class WipeDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
-    public override IEnumerable<(string Key, string Description)> GetKeyHints() => WipeModel.KeyHints;
+    /// <summary>The footer sits in the border, as the original draws it; the key bar keeps only the keys every dialog answers.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        var width = (int)ViewSize.Width;
+        var footer = ViewModel.Footer.FitHints(Math.Max(0, width - 4));
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var bottomLine = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(bottomLine.Count, 1), bottomLine);
+    }
 
     public override void OnIdle()
     {
@@ -147,6 +161,12 @@ public sealed partial class WipeDialog : XamlDialog
     {
         if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.Enter && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
         {
+            // The footer says Enter:close once the wipe is over; before that Enter arms it, then runs it.
+            if (ViewModel.IsOver)
+            {
+                Close();
+                return true;
+            }
             ViewModel.Confirm();
             return true;
         }
