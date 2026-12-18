@@ -1,15 +1,18 @@
 <StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.EncryptionDialog"
             DataType="iTerminal.Presentation.Xaml.Models.EncryptionModel"
             Orientation="Vertical" Gap="0">
+  <Label x:Name="TopSpacerLine" Size="Fixed 1" Text="" />
   <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding Source, Mode=OneTime}" />
-  <Label x:Name="ModeLine" Size="Fixed 1" Text="{Binding ModeLine, Mode=OneTime}" />
   <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
+  <ix:ItemsComboBox x:Name="ModeBox" x:TypeArguments="iTerminal.Application.Services.Encryption.EncryptionMode" Size="Fixed 1" Label="Mode"
+                    ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Modes}" SelectedItem="{Binding Mode}" />
   <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Passphrase" />
-  <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Confirm" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
-  <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
-  <Label x:Name="NoteFirstLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.NoteFirst}" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
-  <Label x:Name="NoteSecondLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.NoteSecond}" IsVisible="{Binding IsEncrypting, Mode=OneTime}" />
+  <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Confirm" IsVisible="{Binding IsEncrypting}" />
+  <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" />
+  <Label x:Name="NoteFirstLine" Size="Fixed 1" Text="{Binding FirstNote}" />
+  <Label x:Name="NoteSecondLine" Size="Fixed 1" Text="{Binding SecondNote}" />
   <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
   <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
     <Button x:Name="RunButton" Size="Fill 1" />

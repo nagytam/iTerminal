@@ -35,22 +35,41 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
 
     public IReadOnlyList<string> Paths => paths;
 
-    public EncryptionMode Mode { get; } = paths.All(path => path.EndsWith(FileEncryptionService.Extension, StringComparison.OrdinalIgnoreCase))
+    private EncryptionMode _mode = paths.All(path => path.EndsWith(FileEncryptionService.Extension, StringComparison.OrdinalIgnoreCase))
         ? EncryptionMode.Decrypt
         : EncryptionMode.Encrypt;
+
+    /// <summary>The modes the Mode box offers.</summary>
+    public static IReadOnlyList<EncryptionMode> Modes { get; } = [EncryptionMode.Encrypt, EncryptionMode.Decrypt];
+
+    /// <summary>
+    /// Encrypt or decrypt. It starts as the files suggest (files that are all .enc decrypt), and the Mode box changes it until the run starts.
+    /// </summary>
+    public EncryptionMode Mode
+    {
+        get => _mode;
+        set
+        {
+            if (_stage == EncryptionStage.Typing && Set(ref _mode, value))
+            {
+                OnPropertyChanged(nameof(IsEncrypting));
+                OnPropertyChanged(nameof(FirstNote));
+                OnPropertyChanged(nameof(SecondNote));
+            }
+        }
+    }
 
     public bool IsEncrypting => Mode == EncryptionMode.Encrypt;
 
     /// <summary>The source line, as the original shows it: the one file's name, or how many files there are.</summary>
     public string Source => "Source: " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} files");
 
-    /// <summary>The mode line. The mode follows the files, so it is shown, not chosen.</summary>
-    public string ModeLine => "Mode: " + (IsEncrypting ? "Encrypt" : "Decrypt");
+    /// <summary>The two lines under the passphrase: where the output goes, and (when encrypting) what a lost passphrase costs.</summary>
+    public string FirstNote => IsEncrypting
+        ? "Writes name.enc beside each file; the passphrase is never stored."
+        : "Writes the original beside each .enc file; nothing is overwritten.";
 
-    /// <summary>The two lines under the passphrase when encrypting: where the output goes, and what a lost passphrase costs.</summary>
-    public static string NoteFirst => "Writes name.enc beside each file; the passphrase is never stored.";
-
-    public static string NoteSecond => "Lose the passphrase and the data cannot be recovered.";
+    public string SecondNote => IsEncrypting ? "Lose the passphrase and the data cannot be recovered." : string.Empty;
 
     /// <summary>The key hints, in the key bar as the original shows them.</summary>
     public static readonly (string Key, string Description)[] KeyHints =

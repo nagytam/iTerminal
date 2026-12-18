@@ -19,7 +19,8 @@ public sealed partial class GitSyncDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => BranchList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(18, Parent.ViewSize.Height));
+    /// <summary>Opens maximized, as the original does: the branch and conflict lists get the whole screen.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
     public override void OnIdle()
     {

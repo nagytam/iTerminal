@@ -6,5 +6,5 @@
   <ix:ItemsListBox x:Name="ProgramList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.OpenWithRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
   <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Note}" />
 </StackPanel>

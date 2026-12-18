@@ -21,6 +21,7 @@ public class MainScreenTest
 {
 
 
+
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
@@ -2167,7 +2168,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt.enc");
         await _app.PressAsync("End");
         await _app.PressAsync("Ctrl+Shift+E");
-        await _app.WaitForTextAsync("Mode: Decrypt");
+        await _app.WaitForTextAsync("Mode: [Decrypt");
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
@@ -2426,7 +2427,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Shift+F3");
-        await _app.WaitForTextAsync("No program is chosen for these files yet");
+        await _app.WaitForTextAsync("System default");
 
         // Ins: a new program for *.txt.
         await _app.PressAsync("Insert");
@@ -2435,7 +2436,7 @@ public class MainScreenTest
         await _app.PressAsync("Tab");
         await _app.TypeAsync("My editor");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Enter uses My editor for these files.");
+        await _app.WaitForTextAsync("myeditor --wait");
         await _app.WaitForTextAsync("● My editor  (*.txt)");
 
         // Enter on it closes the dialog and opens the file with it (the sandbox only records the launch).
@@ -4081,8 +4082,10 @@ public class MainScreenTest
         Git(_root, "branch", "done-work");
 
         await _app.WaitForTextAsync("notes.txt");
+        // The box opens maximized, so its list needs the screen's rows: the branch lists are below the header.
+        await _app.ResizeAsync(100, 40);
         await _app.PressAsync("Ctrl+Shift+G");
-        await _app.WaitForTextAsync("done-work   (merged)");
+        await _app.WaitForTextAsync("done-work  (merged)");
         await _app.TypeAsync("c");
         await _app.WaitForTextAsync("done-work? (y/n)");
         await _app.TypeAsync("n");

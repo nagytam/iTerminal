@@ -52,7 +52,7 @@ public sealed partial class EncryptionDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PassBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(14, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(72, Parent.ViewSize.Width), Math.Min(14, Parent.ViewSize.Height));
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => EncryptionModel.KeyHints;
 
