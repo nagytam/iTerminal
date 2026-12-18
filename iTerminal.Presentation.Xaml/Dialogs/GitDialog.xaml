@@ -5,9 +5,29 @@
             DataType="iTerminal.Presentation.Xaml.Models.GitModel"
             Orientation="Vertical" Gap="0">
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
-  <ix:ItemsListBox x:Name="List" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
-                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <c:LinesControl x:Name="Patch" Size="Fill 1" Lines="{Binding Diff}" />
+  <StackPanel x:Name="Columns" Orientation="Horizontal" Size="Fill 1" Gap="1">
+    <StackPanel x:Name="Lists" Orientation="Vertical" Size="Fill 2" Gap="0">
+      <Label x:Name="UnstagedTitle" Size="Fixed 1" Text="{Binding UnstagedTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="UnstagedList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding UnstagedRows}" CurrentItem="{Binding UnstagedCurrent}" />
+      <Label x:Name="StagedTitle" Size="Fixed 1" Text="{Binding StagedTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="StagedList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding StagedRows}" CurrentItem="{Binding StagedCurrent}" />
+      <Label x:Name="BranchesTitle" Size="Fixed 1" Text="{Binding BranchesTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="BranchesList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding BranchesRows}" CurrentItem="{Binding BranchesCurrent}" />
+      <Label x:Name="CommitsTitle" Size="Fixed 1" Text="{Binding CommitsTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="CommitsList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding CommitsRows}" CurrentItem="{Binding CommitsCurrent}" />
+      <Label x:Name="StashesTitle" Size="Fixed 1" Text="{Binding StashesTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="StashesList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding StashesRows}" CurrentItem="{Binding StashesCurrent}" />
+    </StackPanel>
+    <StackPanel x:Name="Details" Orientation="Vertical" Size="Fill 3" Gap="0">
+      <Label x:Name="DetailTitle" Size="Fixed 1" Text="{Binding DetailTitle}" IsBold="true" />
+      <c:LinesControl x:Name="Patch" Size="Fill 1" Lines="{Binding Diff}" />
+    </StackPanel>
+  </StackPanel>
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="KeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitModel.Keys}" />
   <Label x:Name="MoreKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitModel.MoreKeys}" />

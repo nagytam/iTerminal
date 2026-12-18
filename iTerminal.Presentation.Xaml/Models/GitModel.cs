@@ -3,18 +3,57 @@ using iTerminal.Domain.Model.Git;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
+/// <summary>The five lists of the git client, in the order the original shows them: the unstaged and staged changes, branches, commits and stashes.</summary>
 public enum GitSection
 {
-    Changes,
+    Unstaged,
+    Staged,
     Branches,
-    Log,
+    Commits,
     Stashes,
 }
 
-/// <summary>A line of the list: a changed file, a branch, a commit or a stash.</summary>
+/// <summary>A line of a list: a changed file, a branch, a commit or a stash.</summary>
 public sealed record GitRow(object Item, string Text)
 {
     public override string ToString() => Text;
+}
+
+/// <summary>
+/// One of the git client's lists: its heading with the count, its rows and the row that is highlighted. The highlighted row is what
+/// the keys act on while this list has the focus.
+/// </summary>
+public sealed class GitList(GitSection section, Action<GitSection> highlighted) : ObservableModel
+{
+    private string _title = string.Empty;
+    private IReadOnlyList<GitRow> _rows = [];
+    private GitRow? _current;
+
+    public GitSection Section { get; } = section;
+
+    public string Title { get => _title; set => Set(ref _title, value); }
+
+    public IReadOnlyList<GitRow> Rows
+    {
+        get => _rows;
+        set
+        {
+            _rows = value;
+            OnPropertyChanged(nameof(Rows));
+        }
+    }
+
+    public GitRow? Current
+    {
+        get => _current;
+        set
+        {
+            if (Set(ref _current, value))
+            {
+                highlighted(Section);
+            }
+        }
+    }
 }
 
 /// <summary>
@@ -23,7 +62,7 @@ public sealed record GitRow(object Item, string Text)
 /// </summary>
 public sealed class GitModel : ObservableModel
 {
-    public const string Keys = "Tab section  Enter stage/checkout/show  c commit  C amend  n branch  m merge";
+    public const string Keys = "Tab list  Enter stage/checkout/show  c commit  C amend  n branch  m merge";
 
     public const string MoreKeys = "a all  d discard  D delete  f fetch  p/P pull/push  S stash  x drop  r refresh";
 
@@ -34,9 +73,8 @@ public sealed class GitModel : ObservableModel
 
     private readonly IGitService _git;
     private readonly string _folder;
+    private readonly GitList[] _lists;
     private Snapshot _snapshot = new(null, GitRepositoryStatus.Empty, [], [], [], false);
-    private IReadOnlyList<GitRow> _rows = [];
-    private GitRow? _current;
     private IReadOnlyList<string> _diff = [];
     private IReadOnlyList<string> _patch = [];
     private int _scroll;
@@ -55,8 +93,60 @@ public sealed class GitModel : ObservableModel
     {
         _git = git;
         _folder = folder;
+        Unstaged = new GitList(GitSection.Unstaged, OnHighlighted);
+        Staged = new GitList(GitSection.Staged, OnHighlighted);
+        Branches = new GitList(GitSection.Branches, OnHighlighted);
+        Commits = new GitList(GitSection.Commits, OnHighlighted);
+        Stashes = new GitList(GitSection.Stashes, OnHighlighted);
+        _lists = [Unstaged, Staged, Branches, Commits, Stashes];
+        Forward(Unstaged, nameof(Unstaged));
+        Forward(Staged, nameof(Staged));
+        Forward(Branches, nameof(Branches));
+        Forward(Commits, nameof(Commits));
+        Forward(Stashes, nameof(Stashes));
         Refresh();
     }
+
+    private GitList Unstaged { get; }
+
+    private GitList Staged { get; }
+
+    private GitList Branches { get; }
+
+    private GitList Commits { get; }
+
+    private GitList Stashes { get; }
+
+    // The bindings name one property each, so every list's heading, rows and highlight are flat properties here.
+    public string UnstagedTitle => Unstaged.Title;
+
+    public IReadOnlyList<GitRow> UnstagedRows => Unstaged.Rows;
+
+    public GitRow? UnstagedCurrent { get => Unstaged.Current; set => Unstaged.Current = value; }
+
+    public string StagedTitle => Staged.Title;
+
+    public IReadOnlyList<GitRow> StagedRows => Staged.Rows;
+
+    public GitRow? StagedCurrent { get => Staged.Current; set => Staged.Current = value; }
+
+    public string BranchesTitle => Branches.Title;
+
+    public IReadOnlyList<GitRow> BranchesRows => Branches.Rows;
+
+    public GitRow? BranchesCurrent { get => Branches.Current; set => Branches.Current = value; }
+
+    public string CommitsTitle => Commits.Title;
+
+    public IReadOnlyList<GitRow> CommitsRows => Commits.Rows;
+
+    public GitRow? CommitsCurrent { get => Commits.Current; set => Commits.Current = value; }
+
+    public string StashesTitle => Stashes.Title;
+
+    public IReadOnlyList<GitRow> StashesRows => Stashes.Rows;
+
+    public GitRow? StashesCurrent { get => Stashes.Current; set => Stashes.Current = value; }
 
     public string Heading { get => _heading; private set => Set(ref _heading, value); }
 
@@ -65,27 +155,15 @@ public sealed class GitModel : ObservableModel
 
     public string Status { get => _status; private set => Set(ref _status, value); }
 
-    public IReadOnlyList<GitRow> Rows
+    /// <summary>The heading of the details pane: what it shows for the highlighted row, as the original names it.</summary>
+    public string DetailTitle => Highlighted?.Item switch
     {
-        get => _rows;
-        private set
-        {
-            _rows = value;
-            OnPropertyChanged(nameof(Rows));
-        }
-    }
-
-    public GitRow? Current
-    {
-        get => _current;
-        set
-        {
-            if (Set(ref _current, value))
-            {
-                _patchStale = true;
-            }
-        }
-    }
+        (GitFileStatus file, bool staged) => $"{(staged ? "Staged" : "Working tree")}: {file.Path}",
+        GitBranch branch => $"Branch: {branch.Name}",
+        GitCommit commit => $"Commit: {commit.ShortHash}",
+        GitStash stash => $"Stash: stash@{{{stash.Index}}}",
+        _ => "Details",
+    };
 
     public IReadOnlyList<string> Diff
     {
@@ -97,19 +175,37 @@ public sealed class GitModel : ObservableModel
         }
     }
 
+    /// <summary>The section whose list has the focus. The keys act on its highlighted row, and the details pane shows it.</summary>
     public GitSection Section => _section;
+
+    /// <summary>Records which list has the focus, as the dialog's focus moves.</summary>
+    public void Focus(GitSection section)
+    {
+        if (_section != section)
+        {
+            _section = section;
+            OnPropertyChanged(nameof(DetailTitle));
+            _patchStale = true;
+        }
+    }
+
+    /// <summary>The highlighted row of the focused list, or null when that list is empty.</summary>
+    private GitRow? Highlighted => _lists[(int)_section].Current;
+
+    /// <summary>A list's own change reaches the bindings of this model, under the list's name.</summary>
+    private void Forward(GitList list, string name) => list.PropertyChanged += (_, e) => OnPropertyChanged(name + e.PropertyName);
+
+    /// <summary>A list's highlight moved: the details pane follows it.</summary>
+    private void OnHighlighted(GitSection section)
+    {
+        _patchStale = true;
+        OnPropertyChanged(nameof(DetailTitle));
+    }
 
     public bool IsAsking => _asked is not null;
 
     /// <summary>Whether an action is running. Reading the repository again does not count: an action may start meanwhile.</summary>
     public bool IsBusy => _action is not null;
-
-    public void NextSection()
-    {
-        _section = (GitSection)(((int)_section + 1) % 4);
-        _current = null;
-        Show();
-    }
 
     public void Refresh()
     {
@@ -132,7 +228,7 @@ public sealed class GitModel : ObservableModel
     /// <summary>Enter or Space on the highlighted line.</summary>
     public void Activate()
     {
-        switch (_current?.Item)
+        switch (Highlighted?.Item)
         {
             case (GitFileStatus, bool):
                 ToggleStage();
@@ -153,7 +249,7 @@ public sealed class GitModel : ObservableModel
 
     public void ToggleStage()
     {
-        if (_current?.Item is (GitFileStatus file, bool staged))
+        if (Highlighted?.Item is (GitFileStatus file, bool staged))
         {
             Run(staged ? $"Unstaging {file.Path}…" : $"Staging {file.Path}…", staged ? $"Unstaged {file.Path}." : $"Staged {file.Path}.",
                 root => staged ? _git.UnstageAsync(root, file.Path) : _git.StageAsync(root, file.Path));
@@ -178,7 +274,7 @@ public sealed class GitModel : ObservableModel
 
     public void Discard()
     {
-        if (_current?.Item is (GitFileStatus file, false))
+        if (Highlighted?.Item is (GitFileStatus file, false))
         {
             Ask($"Discard the changes of {file.Path}? (y/n)", $"Discarded {file.Path}.", root => _git.DiscardAsync(root, file.Path, file.IsUntracked));
         }
@@ -195,7 +291,7 @@ public sealed class GitModel : ObservableModel
 
     public void Merge()
     {
-        if (_current?.Item is GitBranch { IsCurrent: false } branch)
+        if (Highlighted?.Item is GitBranch { IsCurrent: false } branch)
         {
             Run($"Merging {branch.Name}…", $"Merged {branch.Name}.", root => _git.MergeBranchAsync(root, branch.Name));
         }
@@ -203,7 +299,7 @@ public sealed class GitModel : ObservableModel
 
     public void DeleteBranch()
     {
-        if (_current?.Item is GitBranch { IsCurrent: false, IsRemote: false } branch)
+        if (Highlighted?.Item is GitBranch { IsCurrent: false, IsRemote: false } branch)
         {
             Ask($"Delete the branch {branch.Name}? (y/n)", $"Deleted {branch.Name}.", root => _git.DeleteBranchAsync(root, branch.Name, force: false));
         }
@@ -231,7 +327,7 @@ public sealed class GitModel : ObservableModel
 
     public void Drop()
     {
-        if (_current?.Item is GitStash stash)
+        if (Highlighted?.Item is GitStash stash)
         {
             Ask($"Drop stash@{{{stash.Index}}}? (y/n)", "Dropped.", root => _git.StashDropAsync(root, stash.Index));
         }
@@ -301,7 +397,7 @@ public sealed class GitModel : ObservableModel
         {
             _patchStale = false;
             var root = _snapshot.Root;
-            _patchRead = (root, _current?.Item) switch
+            _patchRead = (root, Highlighted?.Item) switch
             {
                 ({ } at, (GitFileStatus file, bool staged)) => Task.Run(() => _git.GetDiffAsync(at, file.Path, staged, file.IsUntracked)),
                 ({ } at, GitCommit commit) => Task.Run(() => _git.GetCommitDiffAsync(at, commit.ShortHash)),
@@ -340,32 +436,44 @@ public sealed class GitModel : ObservableModel
         {
             // What the original shows for a folder outside a repository: the reason, and how to get the view.
             Heading = "No repository";
-            Rows = [];
+            foreach (GitList list in _lists)
+            {
+                Fill(list, [], list.Section.ToString());
+            }
             OnPropertyChanged(nameof(InRepository));
             _patch = [$"Not a git repository: {_folder}", string.Empty, "  Open a folder inside a repository in the panel, then press Ctrl+G again."];
             Diff = [.. _patch];
             Status = $"Not a git repository: {_folder}";
             return;
         }
+
         var status = _snapshot.Status;
         OnPropertyChanged(nameof(InRepository));
-        Heading = _snapshot.Root is null
-            ? "No repository"
-            : $"{status.Branch}{(status.Upstream is null ? string.Empty : $" → {status.Upstream} +{status.Ahead} -{status.Behind}")}" +
-              $"{(_snapshot.Merging ? "  MERGING (A aborts)" : string.Empty)}   [{_section}]";
-        var keep = _current?.Text;
-        var at = _current is null ? 0 : Math.Max(0, _rows.ToList().IndexOf(_current));
-        IEnumerable<GitRow> rows = _section switch
-        {
-            GitSection.Changes => status.Staged.Select(file => new GitRow((file, true), $"staged    {file.IndexStatus} {file.Path}"))
-                .Concat(status.Unstaged.Select(file => new GitRow((file, false), $"unstaged  {(file.IsUntracked ? '?' : file.WorkTreeStatus)} {file.Path}"))),
-            GitSection.Branches => _snapshot.Branches.Select(branch => new GitRow(branch, $"{(branch.IsCurrent ? '*' : ' ')} {branch.Name}")),
-            GitSection.Log => _snapshot.Commits.Select(commit => new GitRow(commit, $"{commit.ShortHash} {commit.Subject}  — {commit.Author}, {commit.RelativeDate}")),
-            _ => _snapshot.Stashes.Select(stash => new GitRow(stash, $"stash@{{{stash.Index}}} {stash.Message}")),
-        };
-        Rows = [.. rows];
-        _current = Rows.FirstOrDefault(row => row.Text == keep) ?? (Rows.Count == 0 ? null : Rows[Math.Min(at, Rows.Count - 1)]);
-        OnPropertyChanged(nameof(Current));
+        Heading = $"{status.Branch}{(status.Upstream is null ? string.Empty : $" → {status.Upstream} +{status.Ahead} -{status.Behind}")}" +
+                  $"{(_snapshot.Merging ? "  MERGING (A aborts)" : string.Empty)}";
+        Fill(Unstaged, status.Unstaged.Select(file => new GitRow((file, false), $"{(file.IsUntracked ? '?' : file.WorkTreeStatus)} {file.Path}")).ToList(),
+            $"Unstaged ({status.Unstaged.Count})");
+        Fill(Staged, status.Staged.Select(file => new GitRow((file, true), $"{file.IndexStatus} {file.Path}")).ToList(),
+            $"Staged ({status.Staged.Count})");
+        Fill(Branches, _snapshot.Branches.Select(branch => new GitRow(branch, $"{(branch.IsCurrent ? '*' : ' ')} {branch.Name}")).ToList(),
+            $"Branches ({_snapshot.Branches.Count(branch => !branch.IsRemote)})");
+        Fill(Commits, _snapshot.Commits.Select(commit => new GitRow(commit, $"{commit.ShortHash} {commit.Subject}  — {commit.Author}, {commit.RelativeDate}")).ToList(),
+            $"Commits ({_snapshot.Commits.Count})");
+        Fill(Stashes, _snapshot.Stashes.Select(stash => new GitRow(stash, $"stash@{{{stash.Index}}} {stash.Message}")).ToList(),
+            $"Stashes ({_snapshot.Stashes.Count})");
         _patchStale = true;
+    }
+
+    /// <summary>
+    /// Sets a list's heading and rows. The highlight stays on the same row when it is still there, and otherwise moves to the row at the
+    /// same position, as the single list did.
+    /// </summary>
+    private static void Fill(GitList list, IReadOnlyList<GitRow> rows, string title)
+    {
+        var keep = list.Current?.Text;
+        var at = list.Current is null ? 0 : Math.Max(0, list.Rows.ToList().IndexOf(list.Current));
+        list.Title = title;
+        list.Rows = rows;
+        list.Current = rows.FirstOrDefault(row => row.Text == keep) ?? (rows.Count == 0 ? null : rows[Math.Min(at, rows.Count - 1)]);
     }
 }

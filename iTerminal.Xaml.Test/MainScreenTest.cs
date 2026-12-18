@@ -4328,7 +4328,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("new.txt");
 
         await _app.PressAsync("Ctrl+G");
-        await _app.WaitForTextAsync("unstaged  ? new.txt");
+        await _app.WaitForTextAsync("Unstaged (1)");
+        await _app.WaitForTextAsync("? new.txt");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Staged new.txt.");
         await _app.TypeAsync("c");
@@ -4344,7 +4345,7 @@ public class MainScreenTest
 
         File.AppendAllText(System.IO.Path.Combine(folder, "new.txt"), "more\n");
         await _app.TypeAsync("r");
-        await _app.WaitForTextAsync("unstaged  M new.txt");
+        await _app.WaitForTextAsync("M new.txt");
         await _app.TypeAsync("d");
         await _app.WaitForTextAsync("Discard the changes of new.txt? (y/n)");
         await _app.TypeAsync("n");
@@ -4353,6 +4354,8 @@ public class MainScreenTest
         await _app.TypeAsync("d");
         await _app.TypeAsync("y");
         await _app.WaitForTextAsync("Discarded new.txt.");
+        await _app.PressSequenceAsync("Tab", "Tab");
+        await _app.WaitForTextAsync("Branch: ");
         Assert.IsFalse(File.ReadAllText(System.IO.Path.Combine(folder, "new.txt")).Contains("more", StringComparison.Ordinal));
     }
 

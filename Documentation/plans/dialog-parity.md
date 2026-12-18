@@ -111,7 +111,7 @@ These differences stay, pending a different choice from the user:
 
 ## Git client (Ctrl+G), compared in a git repository with one commit
 
-Original: all sections on screen at once: the branch line, Unstaged and Staged lists, Branches, Commits, and a diff pane for the selected file. XAML: one section at a time (Changes, Branches, Log), switched with Tab, with the diff for the selection. Both have the same features (stage, checkout, commit, amend, branch, merge, push, delete branch); the difference is the layout, so it is a design choice. The XAML's Changes section shows the branch line and the untracked file (`? docs/inside.txt`), matching the original's content for that file. Not matched: the one-screen layout. This needs a decision (see the question to the user), not a fix.
+Original: all sections on screen at once: the branch line, Unstaged, Staged, Branches, Commits and Stashes lists down the left, and a details pane on the right for the highlighted row. XAML now shows the same: the branch line, the five headed lists with their counts, and the details pane, whose heading names the highlighted row ("Working tree: <path>", "Staged: <path>", "Branch: <name>", "Commit: <hash>", "Stash: stash@{n}"). Tab moves the focus from list to list, as the original's Tab moves between panels; the keys act on the focused list. Both have the same features (stage, checkout, commit, amend, branch, merge, push, delete branch). The key line differs: the XAML footer lists the keys for all sections, the original changes its footer with the section. Checked on screen at 140×40 and covered by `Git_StagesCommitsAndBranches_AndDiscardsOnlyAfterAYes`, which now also checks Tab moves to Branches.
 
 ## Editor (F4) info row
 

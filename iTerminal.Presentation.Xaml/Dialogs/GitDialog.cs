@@ -22,18 +22,19 @@ public sealed partial class GitDialog : XamlDialog
 
     public GitModel ViewModel { get; }
 
-    protected override iConsole.Controls.IControl? InitialFocus => List;
+    protected override iConsole.Controls.IControl? InitialFocus => UnstagedList;
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
     public override void OnIdle()
     {
         ViewModel.Tick();
-        // Outside a repository the list has nothing to show: the reason takes the body, at the top.
+        SyncFocus();
+        // Outside a repository the lists have nothing to show: the reason takes the body.
         bool inRepository = ViewModel.InRepository;
-        if (List.IsVisible != inRepository)
+        if (Lists.IsVisible != inRepository)
         {
-            List.IsVisible = inRepository;
+            Lists.IsVisible = inRepository;
         }
         base.OnIdle();
     }
@@ -52,9 +53,6 @@ public sealed partial class GitDialog : XamlDialog
             }
             switch (keyEvent.ConsoleKey)
             {
-                case ConsoleKey.Tab:
-                    ViewModel.NextSection();
-                    return true;
                 case ConsoleKey.Enter or ConsoleKey.Spacebar:
                     ViewModel.Activate();
                     return true;
@@ -71,6 +69,31 @@ public sealed partial class GitDialog : XamlDialog
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    /// <summary>Tells the model which list has the focus; Tab moves the focus between the lists, as the base dialog does.</summary>
+    private void SyncFocus()
+    {
+        if (UnstagedList.IsFocused)
+        {
+            ViewModel.Focus(GitSection.Unstaged);
+        }
+        else if (StagedList.IsFocused)
+        {
+            ViewModel.Focus(GitSection.Staged);
+        }
+        else if (BranchesList.IsFocused)
+        {
+            ViewModel.Focus(GitSection.Branches);
+        }
+        else if (CommitsList.IsFocused)
+        {
+            ViewModel.Focus(GitSection.Commits);
+        }
+        else if (StashesList.IsFocused)
+        {
+            ViewModel.Focus(GitSection.Stashes);
+        }
     }
 
     private async Task<bool> HandleCharacterAsync(char key)
