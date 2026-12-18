@@ -6,11 +6,13 @@
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fixed 1">
     <Label x:Name="ColumnLine" Size="Fill 2" Text="{Binding ColumnHeading}" />
+    <Label x:Name="HeadingGap" Size="Fixed 1" Text="" />
     <Label x:Name="OutputHeading" Size="Fill 3" Text=" Output" />
   </StackPanel>
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fill 1">
     <c:PackageRowsListBox x:Name="PackageList" Size="Fill 2" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}"
                           EmptyText="{Binding EmptyText}" />
+    <Label x:Name="ColumnGap" Size="Fixed 1" Text="" />
     <c:LinesControl x:Name="OutputView" Size="Fill 3" Lines="{Binding Output}" />
   </StackPanel>
   <TextBox x:Name="QueryBox" Size="Fixed 1" Label="Search query" Text="{Binding Query}"
