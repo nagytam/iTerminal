@@ -9,7 +9,10 @@
       <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
       <Label x:Name="SpacerTopLine" Size="Fixed 1" Text="" />
       <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
-      <TextBox x:Name="KeyBox" Size="Fixed 1" Label="Key" Text="{Binding Key}" />
+      <StackPanel x:Name="KeyRow" Orientation="Horizontal" Size="Fixed 1" Gap="0">
+        <TextBox x:Name="KeyBox" Size="Fill 1" Label="Key" Text="{Binding Key}" />
+        <Label x:Name="KeyMargin" Size="Fixed 1" Text="" />
+      </StackPanel>
       <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
     </StackPanel>
   </StackPanel>
