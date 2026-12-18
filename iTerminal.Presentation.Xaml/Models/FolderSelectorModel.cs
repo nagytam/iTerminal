@@ -2,6 +2,7 @@ using iConsole.Data;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.Remote;
 using iTerminal.Domain.Model;
+using iTerminal.Domain.Model.Remote;
 using iTerminal.Presentation.Model;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -267,7 +268,11 @@ public sealed class FolderSelectorModel : ObservableModel
                         .Select(folder => new PlaceRow(System.IO.Path.GetFileName(folder) + "/", folder))]);
                 break;
             case "Servers":
-                Show([.. _connections.GetAll().Select(each => new PlaceRow($"{(each.Name.Length > 0 ? each.Name : each.Host)}  {each.DriveUrl}", each.DriveUrl))]);
+                // The FTP/SFTP page: only the FTP and SSH connections, the SSH ones as SFTP, sorted by host, as the original lists them.
+                Show([.. _connections.GetAll()
+                    .Where(each => each.Protocol is RemoteProtocol.Ftp or RemoteProtocol.Ssh)
+                    .OrderBy(each => each.Host, StringComparer.OrdinalIgnoreCase)
+                    .Select(each => new PlaceRow($"{(each.Protocol == RemoteProtocol.Ftp ? "FTP  " : "SFTP ")} {(each.Name.Length > 0 ? each.Name : each.Host)}  {each.DriveUrl}", each.DriveUrl))]);
                 break;
             case "Network":
                 Show([new PlaceRow("Browse the network…", Browse)]);

@@ -103,7 +103,7 @@ Not yet compared: none of the 15 menu-only dialogs remains; AI manager's header 
 These differences stay, pending a different choice from the user:
 
 - **Folder selector, SMB page:** "Browse the network…" opens the Network Browser rather than listing hosts inline. The original's SMB page scans and lists hosts itself.
-- **Folder selector, FTP/SFTP page:** the saved-servers page lists every protocol together; the original splits them.
+- **Folder selector, FTP/SFTP page:** fixed in part. The page lists only FTP and SSH connections, the SSH ones as SFTP, sorted by host, as the original does. Its rows are `FTP  <name>  <url>` and `SFTP <name>  <url>`; the original's rows show user, host and folder in one column, and its empty text is not copied.
 - **Drive folder copies:** left out. The drive interface has no listing call, so a folder copy on a drive is not offered.
 - **Command palette:** the XAML list has 155 commands against the original's 116. The XAML superset is kept.
 - **Editor info row:** the encoding is always UTF-8 (the XAML editor reads and writes UTF-8 only; the original detects the encoding). The column is shown as `Col n/len`, with len the line length plus one; that rule is not yet checked against the original on a matching file.
