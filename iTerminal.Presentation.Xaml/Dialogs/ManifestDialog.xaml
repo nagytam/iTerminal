@@ -11,7 +11,7 @@
     <Label Size="Fixed 1" Text="" />
   </StackPanel>
   <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
-  <ix:ItemsListBox x:Name="RowList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <ix:ItemsListBox x:Name="RowList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ManifestRow" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusLine}" />
   <Label Size="Fixed 1" Text="" />
 </StackPanel>

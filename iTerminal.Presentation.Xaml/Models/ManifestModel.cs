@@ -12,6 +12,12 @@ public sealed record AlgorithmChoice(ChecksumAlgorithm Algorithm)
     public override string ToString() => ChecksumService.DisplayName(Algorithm);
 }
 
+/// <summary>A row of the list: its status (the colour) and its text, the status word, the path and the detail.</summary>
+public sealed record ManifestRow(ManifestStatus Status, string Text)
+{
+    public override string ToString() => Text;
+}
+
 /// <summary>
 /// Shift+Alt+F3: a hash manifest (<c>SHA256SUMS</c>) of the marked rows or the whole folder tree, and a check of the folder against one
 /// (<see cref="HashManifest"/>). F2 creates it beside the files, never over a manifest that says something else; F3 verifies: every row is
@@ -21,13 +27,13 @@ public sealed record AlgorithmChoice(ChecksumAlgorithm Algorithm)
 public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyList<string> roots, string? manifest) : ObservableModel
 {
     private AlgorithmChoice _algorithm = Algorithms.First(choice => choice.Algorithm == ChecksumAlgorithm.Sha256);
-    private IReadOnlyList<string> _rows = [];
-    private string? _current;
+    private IReadOnlyList<ManifestRow> _rows = [];
+    private ManifestRow? _current;
     private string _status = "F2 creates a manifest, F3 verifies one.";
     private Task<string>? _work;
     private ManifestProgress? _progress;
     private CancellationTokenSource? _cancellation;
-    private IReadOnlyList<string>? _found;
+    private IReadOnlyList<ManifestRow>? _found;
 
     public static IReadOnlyList<AlgorithmChoice> Algorithms { get; } = [.. ChecksumService.Algorithms.Select(algorithm => new AlgorithmChoice(algorithm))];
 
@@ -49,13 +55,13 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         }
     }
 
-    public IReadOnlyList<string> Rows
+    public IReadOnlyList<ManifestRow> Rows
     {
         get => _rows;
         private set => Set(ref _rows, value);
     }
 
-    public string? Current
+    public ManifestRow? Current
     {
         get => _current;
         set => Set(ref _current, value);
@@ -106,10 +112,10 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         {
             var verified = await HashManifest.VerifyAsync(path, Folder, files, progress, null, token);
             _found = [.. verified.Items.Select(Line)];
-            return verified.IsClean
-                ? $"All {verified.Count(ManifestStatus.Ok)} files match {Path.GetFileName(path)}."
-                : $"{Path.GetFileName(path)}: {verified.Count(ManifestStatus.Ok)} OK, {verified.Count(ManifestStatus.Changed)} changed, "
-                  + $"{verified.Count(ManifestStatus.Missing)} missing, {verified.Count(ManifestStatus.Extra)} extra, {verified.Count(ManifestStatus.Unreadable)} unreadable.";
+            return string.Format(UiText.Get("Manifest.Summary", "{0}: {1} OK, {2} changed, {3} missing, {4} extra, {5} unreadable."),
+                Path.GetFileName(path),
+                verified.Count(ManifestStatus.Ok), verified.Count(ManifestStatus.Changed), verified.Count(ManifestStatus.Missing),
+                verified.Count(ManifestStatus.Extra), verified.Count(ManifestStatus.Unreadable));
         });
     }
 
@@ -168,8 +174,8 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
     }
 
     /// <summary>A row as the original's list draws it: the status word in a column of eleven, the path, and the detail after a dash.</summary>
-    private static string Line(ManifestItem item) =>
-        $" {Kind(item.Status),-11} {item.Path}{(item.Detail is { Length: > 0 } detail ? " — " + detail : string.Empty)}";
+    private static ManifestRow Line(ManifestItem item) => new(item.Status,
+        $" {Kind(item.Status),-11} {item.Path}{(item.Detail is { Length: > 0 } detail ? " — " + detail : string.Empty)}");
 
     private static string Kind(ManifestStatus status) => status switch
     {

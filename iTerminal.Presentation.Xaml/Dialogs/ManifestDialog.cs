@@ -5,6 +5,7 @@ using iConsole.Helper;
 using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Application.Services.Checksums;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
@@ -21,6 +22,13 @@ public sealed partial class ManifestDialog : XamlDialog
         ViewModel = model;
         _finished = finished;
         InitializeComponent(services, ViewModel);
+        // The rows' colours as the original's list shows them: OK green, extra yellow, the rest (changed, missing, unreadable) the error colour.
+        RowList.ItemForeground = row => row.Status switch
+        {
+            ManifestStatus.Ok => Color.Green,
+            ManifestStatus.Extra => Color.Yellow,
+            _ => ThemeService.CurrentColorScheme.Error,
+        };
     }
 
     public ManifestModel ViewModel { get; }

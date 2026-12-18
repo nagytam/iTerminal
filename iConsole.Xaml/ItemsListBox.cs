@@ -1,6 +1,7 @@
 using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Data;
+using iConsole.Display;
 using iConsole.Model;
 using iConsole.Services;
 
@@ -95,6 +96,15 @@ public class ItemsListBox<T> : ListBox<T>
     /// command (open the folder) still runs while the list has the focus.
     /// </summary>
     public ICommand? ItemCommand { get; set; }
+
+    /// <summary>
+    /// The foreground of a row, by its item: a status colour, say. It applies to the rows that are not selected, as
+    /// <see cref="ListBox{T}.GetItemForegroundOverride"/> does; the cursor's row keeps the selection highlight.
+    /// </summary>
+    public Func<T, Color?>? ItemForeground { get; set; }
+
+    protected override Color? GetItemForegroundOverride(int index) =>
+        ItemForeground is { } foreground && index < ListModel.ListItems.Count ? foreground(ListModel.ListItems[index].Item) : null;
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
