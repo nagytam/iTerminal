@@ -207,6 +207,8 @@ public sealed partial class MainScreen : XamlScreen
             }
         }
         AiBar.Attach(ViewModel, services.GetRequiredService<IDateTimeProviderService>(), services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
+        _dateTime = new DateTimePopUp(ThemeService, services);
+        _dateTime.Dismissed += (_, _) => CloseDateTimePopUp();
         LeftPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
         RightPanel.RowMenuRequested = at => ShowFileMenuAsync(at);
         Keys.Area = () => Log.IsFocused ? "Terminal" : AiBar.IsFocused ? "AiChat" : _shellPane is { IsFocused: true } ? "Shell" : null;
@@ -216,11 +218,46 @@ public sealed partial class MainScreen : XamlScreen
 
     public ShellViewModel ViewModel { get; }
 
+    private readonly DateTimePopUp _dateTime;
+
+    /// <summary>Whether the date pop-up is on the screen.</summary>
+    public bool IsDateTimePopUpShown => _dateTime.IsShown;
+
+    /// <summary>Shift+Alt+F1 and the bar's [Calendar]: puts the date pop-up over the panels, which keep the keyboard.</summary>
+    public void ShowDateTimePopUp()
+    {
+        if (_dateTime.IsShown)
+        {
+            return;
+        }
+        _dateTime.IsShown = true;
+        _dateTime.IsVisible = true;
+        AddControl(_dateTime);
+        // Adding a control does not lay it out or raise it: the pop-up is placed and put above the panels here.
+        _dateTime.OnInitializeZOrder();
+        _dateTime.OnInitializeLayout();
+    }
+
+    /// <summary>Takes the date pop-up off the screen; the panels beneath it are drawn again.</summary>
+    public void CloseDateTimePopUp()
+    {
+        if (!_dateTime.IsShown)
+        {
+            return;
+        }
+        _dateTime.IsShown = false;
+        _dateTime.IsVisible = false;
+        RemoveControl(_dateTime);
+        GetRootControl().Refresh(0);
+    }
+
     private readonly iConsole.Controls.ToastHost? _toasts;
 
-    /// <summary>A click on a toast goes to the toast, not to the panel under it.</summary>
+    /// <summary>A click on a toast or on the date pop-up goes to it, not to the panel under it.</summary>
     public override async Task<bool> HandleMouseEventAsync(iConsole.Data.MouseEvent mouseEvent) =>
-        _toasts is not null && await _toasts.HandleMouseEventAsync(mouseEvent) || await base.HandleMouseEventAsync(mouseEvent);
+        _toasts is not null && await _toasts.HandleMouseEventAsync(mouseEvent)
+        || _dateTime.IsShown && await _dateTime.HandleMouseEventAsync(mouseEvent)
+        || await base.HandleMouseEventAsync(mouseEvent);
 
     /// <summary>The application's services, for the dialogs the screen opens.</summary>
     public IServiceProvider Services { get; }
@@ -1050,6 +1087,13 @@ public sealed partial class MainScreen : XamlScreen
 
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
     {
+        // The date pop-up closes on Esc or Enter, and they do not reach the panels while it is up.
+        if (_dateTime.IsShown && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift
+            && keyEvent.ConsoleKey is ConsoleKey.Escape or ConsoleKey.Enter)
+        {
+            CloseDateTimePopUp();
+            return true;
+        }
         // Ctrl+F10 is Compare files while it can run. The File menu's Quit takes F10 with any Ctrl and would otherwise quit first;
         // where Compare files cannot run, the key still quits, as the original's does.
         if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.F10 && keyEvent.Control && !keyEvent.Shift && !keyEvent.Alt

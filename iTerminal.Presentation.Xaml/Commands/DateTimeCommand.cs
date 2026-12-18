@@ -1,12 +1,10 @@
 using iConsole.Commands;
 using iConsole.Data;
-using iConsole.Services;
 using iTerminal.Presentation.Xaml.Screens;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Commands;
 
-/// <summary>Shift+Alt+F1: the date, time and time zone window, with the world map.</summary>
+/// <summary>Shift+Alt+F1 and the bar's [Calendar]: the date, time and time zone pop-up, with the world map. Not while it is shown.</summary>
 public sealed class DateTimeCommand(MainScreen screen) : Command
 {
     public override string Title => "Date, time and time zone";
@@ -15,9 +13,11 @@ public sealed class DateTimeCommand(MainScreen screen) : Command
 
     public override Key? Key { get; init; } = new(ConsoleKey.F1, true, true, false);
 
-    public override async Task ExecuteAsync(object? args)
+    public override bool CanExecute() => !screen.IsDateTimePopUpShown;
+
+    public override Task ExecuteAsync(object? args)
     {
-        var theme = screen.Services.GetRequiredService<IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.DateTimeDialog(theme, screen.Services));
+        screen.ShowDateTimePopUp();
+        return Task.CompletedTask;
     }
 }

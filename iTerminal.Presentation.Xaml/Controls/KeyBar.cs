@@ -65,7 +65,8 @@ public sealed class KeyBar : Control
             var key = KeyOf(title);
             _buttons.Add((NewButton(title, key), key, title));
         }
-        _calendar = NewButton("Calendar", new Key(ConsoleKey.D, false, false, true));
+        // The original's [Calendar] opens the date pop-up, Shift+Alt+F1, not the calendar.
+        _calendar = NewButton("Calendar", new Key(ConsoleKey.F1, true, true, false));
         if (localizer is not null)
         {
             // The language can change on any thread; the idle pass re-reads the labels on the UI thread.
