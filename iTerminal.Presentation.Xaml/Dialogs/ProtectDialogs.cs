@@ -5,6 +5,7 @@ using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Application.Services.Wipe;
 using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -126,8 +127,6 @@ public sealed partial class WipeDialog : XamlDialog
 
     public WipeModel ViewModel { get; }
 
-    protected override iConsole.Controls.IControl? InitialFocus => PatternBox;
-
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
     /// <summary>The footer sits in the border, as the original draws it; the key bar keeps only the keys every dialog answers.</summary>
@@ -170,6 +169,27 @@ public sealed partial class WipeDialog : XamlDialog
             }
             ViewModel.Confirm();
             return true;
+        }
+        if (keyEvent.KeyPressType == KeyPressType.Down && ViewModel.IsChoosing && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            switch (keyEvent.ConsoleKey)
+            {
+                case ConsoleKey.D1 or ConsoleKey.NumPad1:
+                    ViewModel.Choose(WipePattern.Random);
+                    return true;
+                case ConsoleKey.D3 or ConsoleKey.NumPad3:
+                    ViewModel.Choose(WipePattern.ThreePass);
+                    return true;
+                case ConsoleKey.D7 or ConsoleKey.NumPad7:
+                    ViewModel.Choose(WipePattern.SevenPass);
+                    return true;
+                case ConsoleKey.UpArrow or ConsoleKey.LeftArrow:
+                    ViewModel.Step(-1);
+                    return true;
+                case ConsoleKey.DownArrow or ConsoleKey.RightArrow:
+                    ViewModel.Step(1);
+                    return true;
+            }
         }
         if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {

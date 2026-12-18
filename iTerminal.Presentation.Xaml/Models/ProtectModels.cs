@@ -199,7 +199,7 @@ public sealed record WipeChoice(WipePattern Pattern)
     public override string ToString() => Pattern switch
     {
         WipePattern.Random => "1 pass of random bytes",
-        WipePattern.ThreePass => "3 passes (DoD 5220.22-M)",
+        WipePattern.ThreePass => "3 passes (zeros, ones, random)",
         _ => "7 passes",
     };
 }
@@ -231,7 +231,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         : Limits;
 
     /// <summary>The pass keys hint under the method, as the original shows it.</summary>
-    public static string PassKeys => "1: one pass   3: three   7: seven   (or ↑↓)";
+    public static string PassKeys => "        1: one pass   3: three   7: seven   (or ↑↓)";
 
     /// <summary>What a wipe does and what it cannot reach, in the lines the original gives them.</summary>
     public static IReadOnlyList<string> Limits { get; } =
@@ -257,9 +257,36 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         {
             if (value is not null && Set(ref _pattern, value))
             {
+                OnPropertyChanged(nameof(MethodLine));
                 Disarm();
             }
         }
+    }
+
+    /// <summary>The method's line, as the original shows it: the name, changed by the pass keys.</summary>
+    public string MethodLine => "Method  " + _pattern;
+
+    /// <summary>True while the method can be chosen: before the first Enter arms the wipe, and not while it runs.</summary>
+    public bool IsChoosing => !_armed && !IsRunning && !IsOver;
+
+    /// <summary>The pass keys (1, 3, 7) and the arrows pick a method, only while choosing.</summary>
+    public void Choose(WipePattern pattern)
+    {
+        if (IsChoosing)
+        {
+            Pattern = Patterns.First(choice => choice.Pattern == pattern);
+        }
+    }
+
+    /// <summary>The arrows step through the methods in their order, only while choosing.</summary>
+    public void Step(int delta)
+    {
+        if (!IsChoosing)
+        {
+            return;
+        }
+        var index = Patterns.ToList().FindIndex(choice => choice.Pattern == _pattern.Pattern);
+        Pattern = Patterns[Math.Clamp(index + delta, 0, Patterns.Count - 1)];
     }
 
     public string Status

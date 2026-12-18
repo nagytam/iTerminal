@@ -2240,6 +2240,23 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task CtrlShiftF8_PassKeysPickTheMethod_AndTheArrowsStepThroughIt()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.PressAsync("Ctrl+Shift+F8");
+        await _app.WaitForTextAsync("Method  1 pass of random bytes");
+        await _app.PressAsync("3");
+        await _app.WaitForTextAsync("Method  3 passes (zeros, ones, random)");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("Method  7 passes");
+        await _app.PressAsync("Up");
+        await _app.WaitForTextAsync("Method  3 passes (zeros, ones, random)");
+        await _app.PressAsync("Escape");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task CtrlF11_ShowsTheSamplersSnapshot_WhileItHoldsAWatch()
     {
         var sampler = (FakeSampler)_app.GetRequiredService<iTerminal.Application.Services.SystemInfo.ISystemSampler>();
