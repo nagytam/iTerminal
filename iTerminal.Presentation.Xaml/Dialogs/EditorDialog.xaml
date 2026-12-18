@@ -1,10 +1,12 @@
 <StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            xsi:schemaLocation="clr-namespace:iConsole.Controls.Editors ../Schemas/iconsole-controls-editors.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
+            xsi:schemaLocation="clr-namespace:iConsole.Controls.Editors ../Schemas/iconsole-controls-editors.xsd clr-namespace:iTerminal.Presentation.Xaml.Controls ../Schemas/iterminal-presentation-xaml-controls.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
             xmlns:p="clr-namespace:iConsole.Controls.Editors"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.EditorDialog"
             DataType="iTerminal.Presentation.Xaml.Models.EditorModel"
             Orientation="Vertical" Gap="0">
   <p:TextEditorControl x:Name="Text" Size="Fill 1" />
+  <panels:HexDumpView x:Name="Hex" Size="Fill 1" />
   <Label Size="Fixed 1" x:Name="InfoLine" />
 </StackPanel>

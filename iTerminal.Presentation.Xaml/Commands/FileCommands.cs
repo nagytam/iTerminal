@@ -371,13 +371,7 @@ public sealed class SaveTextCommand(Dialogs.EditorDialog dialog) : Command
 
     public override Key? Key { get; init; } = new(ConsoleKey.F2, false, false, false);
 
-    public override async Task ExecuteAsync(object? args)
-    {
-        if (await dialog.ViewModel.SaveAsync(dialog.CurrentLines()))
-        {
-            dialog.Text.IsDirty = false;
-        }
-    }
+    public override async Task ExecuteAsync(object? args) => await dialog.SaveAsync();
 }
 
 /// <summary>Ctrl+S: the same save as F2, which the original editor also takes.</summary>
@@ -388,13 +382,7 @@ public sealed class SaveTextShortcutCommand(Dialogs.EditorDialog dialog) : Comma
 
     public override Key? Key { get; init; } = new(ConsoleKey.S, false, false, true);
 
-    public override async Task ExecuteAsync(object? args)
-    {
-        if (await dialog.ViewModel.SaveAsync(dialog.CurrentLines()))
-        {
-            dialog.Text.IsDirty = false;
-        }
-    }
+    public override async Task ExecuteAsync(object? args) => await dialog.SaveAsync();
 }
 
 /// <summary>F4: opens the active file in the editor. A folder cannot be edited, so it does nothing.</summary>
@@ -420,8 +408,40 @@ public sealed class EditCommand(MainScreen screen) : Command
         }
         var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
         var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
-        await screen.ShowDialogAsync(new Dialogs.EditorDialog(theme, screen.Services, path));
+        await screen.ShowDialogAsync(new Dialogs.EditorDialog(theme, screen.Services, path, openAsHex: OpensAsHex(path)));
     }
+
+    /// <summary>
+    /// A file the text editor does not take (a binary, by its extension) opens as its bytes, as the original's F4 does; a file too large to
+    /// hold in the hex view stays a text, as before.
+    /// </summary>
+    internal static bool OpensAsHex(string path)
+    {
+        if (iTerminal.Presentation.Commands.EditTextFileDialogCommand.SupportedExtensions.Contains(Path.GetExtension(path).TrimStart('.')))
+        {
+            return false;
+        }
+
+        try
+        {
+            return File.Exists(path) && new FileInfo(path).Length <= iConsole.Dialogs.TextFileEditorDialog.MaxHexBytes;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+}
+
+/// <summary>F4 in the editor: switches between the text and the hex view of the file's bytes.</summary>
+public sealed class EditorHexCommand(Dialogs.EditorDialog editor) : Command
+{
+    public override string Title => "Hex view";
+    public override string Description => "Switch the editor between the text and the hex view of the file's bytes.";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F4, false, false, false);
+
+    public override Task ExecuteAsync(object? args) => editor.ToggleHexModeAsync();
 }
 
 /// <summary>F1: the help of the main screen.</summary>
@@ -546,19 +566,26 @@ public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IService
     }
 }
 
-/// <summary>F5 in the viewer: asks for a byte offset and goes to the line it falls on.</summary>
-public sealed class GoToOffsetCommand(iConsole.Controls.IControl owner, IServiceProvider services, Models.ViewerModel file, iConsole.Controls.Viewers.TextViewerControl text) : Command
+/// <summary>F5 in the viewer: asks for a byte offset and goes to it, the line it falls on in the text or the byte in the hex dump.</summary>
+public sealed class GoToOffsetCommand(Dialogs.ViewerDialog viewer) : Command
 {
     public override string Title => "Go to offset";
     public override string Description => "Go to a byte offset in the file.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, false);
 
-    public override async Task ExecuteAsync(object? args)
-    {
-        var theme = services.GetRequiredService<iConsole.Services.IThemeService>();
-        await owner.ShowDialogAsync(new Dialogs.GoToOffsetDialog(theme, services, file, text));
-    }
+    public override Task ExecuteAsync(object? args) => viewer.ShowGoToOffsetAsync();
+}
+
+/// <summary>F4 in the viewer: switches between the text and the hex dump of the file's bytes.</summary>
+public sealed class ViewerHexCommand(Dialogs.ViewerDialog viewer) : Command
+{
+    public override string Title => "Hex view";
+    public override string Description => "Switch the viewer between the text and the hex dump of the file's bytes.";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F4, false, false, false);
+
+    public override Task ExecuteAsync(object? args) => viewer.ToggleHexModeAsync();
 }
 
 /// <summary>Ctrl+R in the editor: the replace dialog, over the editor's text.</summary>

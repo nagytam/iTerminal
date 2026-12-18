@@ -1,6 +1,5 @@
 using iConsole.Data;
 using iConsole.Localization;
-using iConsole.Controls.Viewers;
 using iConsole.Services;
 using iTerminal.Presentation.Xaml.Models;
 
@@ -9,21 +8,19 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>
 /// F5 in the viewer: a byte offset, decimal or hexadecimal (<c>0x1F</c>, <c>1Fh</c>), and the viewer goes to the line it falls on. Enter goes
 /// there and Esc closes; an offset past the end goes to the last line, and anything that is not an offset says so. Its layout is in
-/// <c>GoToOffsetDialog.xaml</c>.
+/// <c>GoToOffsetDialog.xaml</c>. The viewer says where the offset goes: the line it falls on in the text, or the byte in the hex dump.
 /// </summary>
 public sealed partial class GoToOffsetDialog : FormXamlDialog
 {
-    private readonly ViewerModel _file;
-    private readonly TextViewerControl _text;
+    private readonly Action<long> _goTo;
 
     /// <summary>The box opens holding "0x0"; the first character typed replaces it rather than following it.</summary>
     private bool _replaceOnType = true;
 
-    public GoToOffsetDialog(IThemeService themeService, IServiceProvider services, ViewerModel file, TextViewerControl text)
+    public GoToOffsetDialog(IThemeService themeService, IServiceProvider services, Action<long> goTo)
         : base(UiText.Get("Editor.GoToOffset", "Go to offset"), themeService)
     {
-        _file = file;
-        _text = text;
+        _goTo = goTo;
         ViewModel = new GoToOffsetModel();
         InitializeComponent(services, ViewModel);
         OffsetBox.Label = UiText.Get("Editor.Offset", "Offset");
@@ -52,7 +49,7 @@ public sealed partial class GoToOffsetDialog : FormXamlDialog
             return false;
         }
 
-        _text.ShowLine(_file.LineOf(offset), 0);
+        _goTo(offset);
         ViewModel.Message = string.Empty;
         return true;
     }
