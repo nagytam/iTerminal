@@ -5,7 +5,7 @@ using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
-/// <summary>Ctrl+F2: the AI models. Its layout is in <c>AiModelsDialog.xaml</c>.</summary>
+/// <summary>Ctrl+F2: the AI models. Its layout is in <c>AiModelsDialog.xaml</c>, and the key hints are the original's.</summary>
 public sealed partial class AiModelsDialog : XamlDialog
 {
     public AiModelsDialog(IThemeService themeService, IServiceProvider services, AiModelsModel model)
@@ -13,13 +13,36 @@ public sealed partial class AiModelsDialog : XamlDialog
     {
         ViewModel = model;
         InitializeComponent(services, ViewModel);
+        ActivateButton.Title = "Activate";
+        ActivateButton.Command = new DialogButtonCommand("Activate", () => { ViewModel.Activate(); return Task.CompletedTask; });
+        DownloadButton.Title = "Download";
+        DownloadButton.Command = new DialogButtonCommand("Download", () => { DownloadBox.SetFocus(); DownloadBox.SelectAll(); return Task.CompletedTask; });
+        DeleteButton.Title = "Delete";
+        DeleteButton.Command = new DialogButtonCommand("Delete", () => { ViewModel.AskDelete(); return Task.CompletedTask; });
+        LoadButton.Title = "Load";
+        LoadButton.Command = new DialogButtonCommand("Load", () => { ViewModel.SetLoaded(true); return Task.CompletedTask; });
+        UnloadButton.Title = "Unload";
+        UnloadButton.Command = new DialogButtonCommand("Unload", () => { ViewModel.SetLoaded(false); return Task.CompletedTask; });
+        CloseButton.Title = "Close";
+        CloseButton.Command = new DialogButtonCommand("Close", () => { Close(); return Task.CompletedTask; });
     }
 
     public AiModelsModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => ModelList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    /// <summary>The original's size: four fifths of the screen, centred.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter / A", "Use this model");
+        yield return ("D", "Download");
+        yield return ("Del", "Delete");
+        yield return ("L", "Load");
+        yield return ("U", "Unload");
+        yield return ("F5", "Refresh");
+    }
 
     public override void OnIdle()
     {

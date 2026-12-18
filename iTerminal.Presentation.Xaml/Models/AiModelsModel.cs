@@ -60,8 +60,6 @@ public sealed record AiModelRow(IAiModelSource Source, string Name, AiLocalModel
 /// </summary>
 public sealed class AiModelsModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Enter use  D download  Del delete  L load  U unload  F5 reread";
-
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ListingTimeout = TimeSpan.FromSeconds(10);
 
@@ -76,7 +74,8 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private AiModelRow? _current;
     private string _download = string.Empty;
     private string _status = string.Empty;
-    private string _modelNote = string.Empty;
+    private string _modelEmptyText = string.Empty;
+    private string _sourceEmptyText = string.Empty;
     private string _modelDetail = string.Empty;
     private string _activeLine = string.Empty;
     private string _availableLine = string.Empty;
@@ -160,8 +159,11 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         }
     }
 
-    /// <summary>Why the model list is empty or unusable, when it is.</summary>
-    public string ModelNote { get => _modelNote; private set => Set(ref _modelNote, value); }
+    /// <summary>The text the model list shows when it has no rows: why it is empty or unusable.</summary>
+    public string ModelEmptyText { get => _modelEmptyText; private set => Set(ref _modelEmptyText, value); }
+
+    /// <summary>The text the source list shows when it has no rows.</summary>
+    public string SourceEmptyText { get => _sourceEmptyText; private set => Set(ref _sourceEmptyText, value); }
 
     /// <summary>The highlighted model's name and whether it is downloaded and loaded.</summary>
     public string ModelDetail { get => _modelDetail; private set => Set(ref _modelDetail, value); }
@@ -278,6 +280,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
             Rebuild();
         }
         RefreshHeader();
+        RefreshNotes();
     }
 
     /// <summary>What the lists show: every source's state and models, and the chat's model. A change rebuilds the lists.</summary>
@@ -356,11 +359,11 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         AiModelChoice active = _selection.Active;
         ActiveLine = Row("Active", $"{active.ModelId}  ({active.SourceName}, {active.BaseUrl})");
         AvailableLine = Row("Available", (_chat.IsAvailable ? "Yes" : "No") + "  " + _chat.ModelInfo);
-        DetailsLine = Row("Details", DescribeDetails());
+        DetailsLine = Row("Model Details", DescribeDetails());
         int messages = _chat.History.Count;
         int user = _chat.History.Count(message => message.Role == "user");
         int assistant = _chat.History.Count(message => message.Role == "assistant");
-        SessionLine = Row("Session", $"{messages} messages ({user} user, {assistant} assistant)  Thinking: {(_chat.IsThinking ? "Yes" : "No")}");
+        SessionLine = Row("Session", $"{messages} ({user} user, {assistant} assistant)  Thinking: {(_chat.IsThinking ? "Yes" : "No")}");
     }
 
     /// <summary>A label column of fixed width, then the value.</summary>
@@ -369,10 +372,10 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     /// <summary>The details of the active model as its source reports them, or why there are none.</summary>
     private string DescribeDetails()
     {
-        const string unavailable = "not available — the server is unreachable or does not report them";
+        const string unavailable = "  Not available — the server is unreachable or does not report them.";
         if (!_loaded)
         {
-            return "loading from the model server…";
+            return "  Loading from the model server…";
         }
 
         var active = _selection.Active;
@@ -396,25 +399,28 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         return parts.Count == 0 ? unavailable : string.Join(", ", parts);
     }
 
-    /// <summary>The note under the model list and the detail line of the highlighted model.</summary>
+    /// <summary>The empty texts of the two lists and the detail line of the highlighted model.</summary>
     private void RefreshNotes()
     {
-        ModelNote = NoteFor(_currentSource);
+        SourceEmptyText = _sources.Count == 0
+            ? " No model source is set up. Ollama is always listed; remote endpoints come from AI:Sources."
+            : _loaded ? string.Empty : " Reading the model sources…";
+        ModelEmptyText = ModelEmptyTextFor(_currentSource);
         ModelDetail = _current is { } row
             ? $" {row.Name}: {(row.Local is null ? "not downloaded" : row.Local.Loaded ? "loaded" : "not loaded")}"
             : string.Empty;
     }
 
-    private string NoteFor(AiSourceRow? row)
+    private string ModelEmptyTextFor(AiSourceRow? row)
     {
+        if (_sources.Count == 0)
+        {
+            return string.Empty;
+        }
+
         if (!_loaded)
         {
             return " Reading the model sources…";
-        }
-
-        if (_sources.Count == 0)
-        {
-            return " No model source is set up. Ollama is always listed; remote endpoints come from AI:Sources.";
         }
 
         if (row is null)
@@ -431,11 +437,6 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         if (state.Status is not { Reachable: true })
         {
             return $" {state.Source.Name} does not answer at {state.Source.Address}. Start it, then press F5.";
-        }
-
-        if (Rows.Count > 0)
-        {
-            return string.Empty;
         }
 
         return state.Source.CanManageModels
