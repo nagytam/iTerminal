@@ -37,11 +37,24 @@ by side with the original.
 
 Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing), new folder,
 new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything), theme,
-language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about, remote connections, environment variables, contacts, performance benchmark, workspaces, voice recorder, scanner, mail, permissions, start-up warnings, mark by pattern, software updates, user menu, watch, extract, multi-rename, compare folders, system information, process manager, checksums, disk usage, duplicate files, network tools, unit converter, plugin manager, Bluetooth devices, users and groups, to-do list, calendar.
+language, task manager, screen manager, calculator, find files, command palette (layout and command names), settings (nine pages), about, remote connections, environment variables, contacts, workspaces, voice recorder, scanner, mail, permissions, start-up warnings, mark by pattern, software updates, user menu, extract, multi-rename, network tools, unit converter, plugin manager, Bluetooth devices, users and groups, to-do list, calendar, checksums.
+
+Brought in line in the parity sweep (box rows compared against regenerated original dumps; the figures and the remaining differences are in `dialog-parity.md`):
+virtual machines, disk manager, network browser, system info, torrents, benchmark, passwords, system settings, print, network manager,
+processes, compare folders, duplicates, package manager, document manager, AI manager, delete, rename, create link, edit link, secure wipe,
+open with, file encryption, git sync, compress, mount image, properties, signature, editor, file diff, manifest, git client, disk usage,
+browser, terminal, and checksums. Most of the remaining differences there are seeded data (drive contents, file names, timestamps), not layout.
+
+Not matching yet: the Watch dialog (see below), and the layout gaps listed in `dialog-parity.md`.
 
 ## Open: dialogs
 
-- The remaining dialogs (about 69) have not been compared for frame, size, field order, buttons and keys.
+- The Watch dialog is not verified. The original has no key for it: it is opened from Tools > Office > Watch. The XAML's Ctrl+Shift+T
+  is its own binding, and the end-to-end harness opened the Tools menu on that key, so the comparison must go through the menu.
+- Drive-folder copies are left out: the drive interface has no listing call. Not decided by the user yet.
+- The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). The XAML superset is kept, pending a decision.
+- The layout gaps still open are listed in `dialog-parity.md` (for example the Signature status row, the Editor key hints row, the
+  Secure wipe footer in the border, and the System settings pointer marker).
 - Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A drive's folders are still skipped, and a drive file is read whole into memory.
 - Dialog labels of the other XAML dialogs are English only.
 
