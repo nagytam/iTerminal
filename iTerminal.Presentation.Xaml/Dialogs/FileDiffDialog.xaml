@@ -3,9 +3,15 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.FileDiffDialog"
             DataType="iTerminal.Presentation.Xaml.Models.FileDiffModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
+  <StackPanel x:Name="HeadingRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="HeadingMargin" Size="Fixed 1" Text="" />
+    <Label x:Name="HeadingLine" Size="Fill 1" Text="{Binding Heading}" />
+  </StackPanel>
+  <Label x:Name="RuleLine" Size="Fixed 1" Text="{Binding Rule}" />
   <ix:ItemsListBox x:Name="RowList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DiffLine" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FileDiffModel.Footer}" />
+  <StackPanel x:Name="StatusRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="StatusMargin" Size="Fixed 1" Text="" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  </StackPanel>
 </StackPanel>

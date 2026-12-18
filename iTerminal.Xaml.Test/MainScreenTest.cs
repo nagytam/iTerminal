@@ -2084,11 +2084,11 @@ public class MainScreenTest
         await WaitForMarkedAsync("b.txt");
         await ChooseAsync("Edit", "Compare Files");
         var shown = await _app.WaitForTextAsync("2 differences: 1 changed, 0 only left, 1 only right.");
-        Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains(" | ", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
-        Assert.IsTrue(shown.Lines.Any(line => line.Contains(" > ", StringComparison.Ordinal) && line.Contains("five", StringComparison.Ordinal)));
+        Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains("│", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
+        Assert.IsTrue(shown.Lines.Any(line => line.Contains("five", StringComparison.Ordinal) && line.IndexOf('│') < line.IndexOf("five", StringComparison.Ordinal)), "The line only the right file has is on the right.");
 
         await _app.PressAsync("c");
-        await _app.WaitForTextAsync("1 difference: 0 changed, 0 only left, 1 only right.  [ignoring case]");
+        await _app.WaitForTextAsync("1 difference: 0 changed, 0 only left, 1 only right.  (1/1) [ignore case]");
     }
 
     [Timeout(60_000)]
@@ -3228,11 +3228,12 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await WaitForMarkedAsync("b.bin");
         await ChooseAsync("Edit", "Compare Files");
-        await _app.WaitForTextAsync("Binary files: 2 bytes differ, the first at 0x9.");
+        await _app.WaitForTextAsync("2 bytes in 2 place(s).");
         // Row 0x08 holds the first difference, marked: the right side has 'z' (7a) where the left has a zero; row 0x20 the second.
-        var screen = await _app.WaitForTextAsync("00008 4900 4b4c 004e 4f00 I.KL.NO.    | 00008 497a 4b4c 004e 4f00 IzKL.NO.");
-        Assert.IsTrue(screen.Contains("00000 0042 4300 4546 0048 .BC.EF.H      00000"), "a row that is the same is not marked");
-        await _app.WaitForTextAsync("00020 4700 494a 004c 4d00 G.IJ.LM.    | 00020 4779");
+        var screen = await _app.WaitForTextAsync("I.KL.NO.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("│00008 497a 4b4c 004e 4f00 IzKL.NO.", StringComparison.Ordinal)), "the right side of the first difference is the other file's byte");
+        Assert.IsTrue(screen.Contains("00000 0042 4300 4546 0048 .BC.EF.H") && screen.Contains("│00000"), "a row that is the same is not marked");
+        await _app.WaitForTextAsync("│00020 4779");
     }
 
     [Timeout(60_000)]

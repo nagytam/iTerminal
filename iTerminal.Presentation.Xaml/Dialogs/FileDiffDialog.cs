@@ -20,7 +20,16 @@ public sealed partial class FileDiffDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => RowList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Parent.ViewSize.Height);
+    /// <summary>The original's size: centred, two columns in from each side of the screen, and one row in from the top and the bottom.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Clamp((int)Parent.ViewSize.Width - 4, 60, 220), Math.Clamp((int)Parent.ViewSize.Height - 2, 12, 60));
+
+    protected override void DrawChrome(iConsole.Buffers.IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        BorderFooter.Draw(buffer, ZOrder, AbsolutePosition, ViewSize, colorScheme, foreground, ViewModel.Footer((int)ViewSize.Width - 4));
+    }
 
     public override void OnInitializeLayout()
     {
