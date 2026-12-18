@@ -4149,6 +4149,102 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Enter_OnAFile_RunsItWithTheSystemsProgram()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+
+        var launcher = _app.GetRequiredService<iTerminal.Test.SandboxServices.Launcher>();
+        await _app.WaitUntilAsync(() => launcher.Launches.Any(l => l.Association is null && l.FilePath.EndsWith("notes.txt", StringComparison.Ordinal)),
+            "the file is handed to the system's program");
+    }
+
+    [TestMethod]
+    public async Task CopyAndMove_BetweenTheDiskAndTheMemoryDrive_BothWays()
+    {
+        // Names no other run used, since the memory drive lives as long as the test process.
+        var name = $"c{Guid.NewGuid():N}"[..8] + ".txt";
+        var moved = $"v{Guid.NewGuid():N}"[..8] + ".txt";
+        File.WriteAllText(Path.Combine(_root, name), "copied both ways");
+        File.WriteAllText(Path.Combine(_root, moved), "moved onto the drive");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync(name);
+        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Shift+Tab");
+        await RunCommandAsync("Location");
+        await _app.WaitForTextAsync("Go to location");
+        await _app.TypeAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("memdrive://");
+
+        // Disk to drive: the file under the cursor of the right (disk) panel is copied onto the drive in the left panel.
+        await _app.PressAsync("Tab");
+        await MoveCursorToAsync(rightPanel: true, name);
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 1 file.");
+        // The drive now holds the file, so the disk copy goes: the copy back is then not a conflict with it.
+        File.Delete(Path.Combine(_root, name));
+
+        // Drive to disk: the drive's file is copied back into the right panel's folder, which lists it.
+        await _app.PressAsync("Tab");
+        await MoveCursorToAsync(rightPanel: false, name);
+        await _app.PressAsync("F5");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 1 file.");
+        await _app.WaitUntilAsync(() => Enumerable.Range(1, 8).Any(row => _app.Screen.Line(row)[PanelWidth..].Contains(name, StringComparison.Ordinal)),
+            "the disk lists the copy from the drive");
+        Assert.IsTrue(File.Exists(Path.Combine(_root, name)), "the file copied from the drive is on the disk");
+
+        // Disk to drive as a move: the file leaves the disk and is on the drive. After a copy the focus is on the command line, so two
+        // Tabs reach the disk panel (the first goes to the drive panel).
+        await _app.PressSequenceAsync("Tab", "Tab");
+        await MoveCursorToAsync(rightPanel: true, moved);
+        await _app.PressAsync("Shift+F6");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Moved 1 file.");
+        await _app.WaitUntilAsync(() => !File.Exists(Path.Combine(_root, moved)), "the moved file left the disk");
+        await _app.PressAsync("Tab");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains(moved, StringComparison.Ordinal), "the drive holds the moved file");
+    }
+
+    /// <summary>The index of the named row among the rows of one panel, from the top, or -1 when it is not listed.</summary>
+    private int RowIndexOf(bool rightPanel, string name)
+    {
+        var screen = _app.Screen;
+        for (var row = 2; row <= 9; row++)
+        {
+            var line = screen.Line(row);
+            var panel = rightPanel ? line[PanelWidth..] : line[..PanelWidth];
+            if (panel.Contains(name, StringComparison.Ordinal))
+            {
+                return row - 2;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// Puts the cursor on the named row of one panel: the row's index on screen is read, then Home and that many Downs are pressed,
+    /// and the status line is waited for once the cursor has landed.
+    /// </summary>
+    private async Task MoveCursorToAsync(bool rightPanel, string name)
+    {
+        var index = -1;
+        await _app.WaitUntilAsync(() =>
+        {
+            index = RowIndexOf(rightPanel, name);
+            return index >= 0;
+        }, $"{name} is listed in the panel");
+        await _app.PressAsync("Home");
+        await _app.PressSequenceAsync([.. Enumerable.Repeat("Down", index)]);
+        await _app.WaitForTextAsync("File: " + name);
+    }
+
+    [TestMethod]
     public async Task Enter_OnAZip_OpensItAsAFolder_AndCopyTakesAFileOut()
     {
         using (var zip = System.IO.Compression.ZipFile.Open(Path.Combine(_root, "pack.zip"), System.IO.Compression.ZipArchiveMode.Create))
