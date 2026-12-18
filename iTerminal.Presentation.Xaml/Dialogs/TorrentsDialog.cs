@@ -1,4 +1,4 @@
-using iConsole.Data;
+﻿using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -34,6 +34,8 @@ public sealed partial class TorrentsDialog : XamlDialog
         TorrentList.IsVisible = !open;
         ColumnLine.IsVisible = !open;
         HeaderLine.IsVisible = !open;
+        SavedLine.IsVisible = !open;
+        ProgressLine.IsVisible = !open;
         if (!open)
         {
             TorrentList.SetFocus();
@@ -61,7 +63,7 @@ public sealed partial class TorrentsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => TorrentList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(98, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
 
     public override void OnIdle()
     {

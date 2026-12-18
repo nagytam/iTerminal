@@ -19,6 +19,7 @@ namespace iTerminal.Xaml.Test;
 [DoNotParallelize]
 public class MainScreenTest
 {
+
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
@@ -4027,13 +4028,13 @@ public class MainScreenTest
         await _app.TypeAsync("magnet:?xt=urn:btih:abc");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Added.");
-        await _app.WaitForTextAsync("Downloading");
+        await _app.WaitForTextAsync("debian.iso");
         await _app.PressAsync("Spacebar");
-        await _app.WaitForTextAsync("Paused debian.iso.");
+        await _app.WaitForTextAsync("Paused \"debian.iso\".");
         await _app.PressAsync("Delete");
-        await _app.WaitForTextAsync("y keeps the files, w deletes them");
+        await _app.WaitForTextAsync("y keeps the downloaded files, w deletes them too");
         await _app.TypeAsync("y");
-        await _app.WaitForTextAsync("the files are kept.");
+        await _app.WaitForTextAsync("Removed \"debian.iso\".");
         Assert.IsFalse(_swarm.DeletedData);
         Assert.AreEqual(0, _swarm.Snapshot().Count);
     }
