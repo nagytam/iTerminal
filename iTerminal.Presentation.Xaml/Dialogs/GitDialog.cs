@@ -1,4 +1,6 @@
+using iConsole.Controls;
 using iConsole.Data;
+using iConsole.Layouts;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -24,7 +26,8 @@ public sealed partial class GitDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => UnstagedList;
 
-    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
+    // The original fills 95 % of its parent, centred, so the menu bar and the status line stay visible.
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override void OnIdle()
     {
@@ -36,6 +39,7 @@ public sealed partial class GitDialog : XamlDialog
         {
             Lists.IsVisible = inRepository;
         }
+        ApplySectionRows();
         base.OnIdle();
     }
 
@@ -69,6 +73,72 @@ public sealed partial class GitDialog : XamlDialog
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    private const int SectionCount = 5;
+    private const int PreferredCommitRows = 10;
+    private const int MinActiveSectionRows = 3;
+    private string _appliedRows = string.Empty;
+
+    /// <summary>
+    /// Sizes the five lists from what they hold, as the original does: the section being worked in gets its rows first, the others
+    /// get the rows they hold, and the spare rows go to the history (or to the unstaged list when there is no history). A clean
+    /// staging area then costs one row instead of a fifth of the column.
+    /// </summary>
+    private void ApplySectionRows()
+    {
+        int height = (int)Lists.ViewSize.Height;
+        if (!ViewModel.InRepository || height <= 0)
+        {
+            return;
+        }
+        var counts = ViewModel.SectionRowCounts;
+        int active = (int)ViewModel.Section;
+        var key = $"{height}:{active}:{string.Join(',', counts)}";
+        if (key == _appliedRows)
+        {
+            return;
+        }
+        _appliedRows = key;
+
+        var want = new[] { counts[0], counts[1], counts[2], Math.Min(counts[3], PreferredCommitRows), counts[4] };
+        var rows = new int[SectionCount];
+        var available = height - SectionCount;
+        if (available <= 0)
+        {
+            for (var i = 0; i < SectionCount; i++)
+            {
+                rows[i] = Math.Max(0, height / SectionCount - 1);
+            }
+        }
+        else
+        {
+            rows[active] = Math.Min(want[active] > 0 ? Math.Min(want[active], MinActiveSectionRows) : 1, available);
+            available -= rows[active];
+            var granted = true;
+            while (available > 0 && granted)
+            {
+                granted = false;
+                for (var i = 0; i < SectionCount && available > 0; i++)
+                {
+                    if (rows[i] < want[i])
+                    {
+                        rows[i]++;
+                        available--;
+                        granted = true;
+                    }
+                }
+            }
+            rows[counts[3] > 0 ? 3 : 0] += available;
+        }
+
+        // The slack list takes what is left, so a resize still fills the column; the others keep the rows they were given.
+        var slack = counts[3] > 0 ? 3 : 0;
+        IControl[] lists = [UnstagedList, StagedList, BranchesList, CommitsList, StashesList];
+        for (var i = 0; i < SectionCount; i++)
+        {
+            Lists.SetRule(lists[i], i == slack ? SizeRule.Fill() : SizeRule.Fixed(rows[i]));
+        }
     }
 
     /// <summary>Tells the model which list has the focus; Tab moves the focus between the lists, as the base dialog does.</summary>

@@ -62,10 +62,6 @@ public sealed class GitList(GitSection section, Action<GitSection> highlighted) 
 /// </summary>
 public sealed class GitModel : ObservableModel
 {
-    public const string Keys = "Tab list  Enter stage/checkout/show  c commit  C amend  n branch  m merge";
-
-    public const string MoreKeys = "a all  d discard  D delete  f fetch  p/P pull/push  S stash  x drop  r refresh";
-
     private const int LogLimit = 100;
 
     private sealed record Snapshot(string? Root, GitRepositoryStatus Status, IReadOnlyList<GitBranch> Branches, IReadOnlyList<GitCommit> Commits,
@@ -153,7 +149,40 @@ public sealed class GitModel : ObservableModel
     /// <summary>Whether the folder is in a repository: outside one, the list is hidden and the reason fills the body.</summary>
     public bool InRepository => _snapshot.Root is not null;
 
-    public string Status { get => _status; private set => Set(ref _status, value); }
+    public string Status
+    {
+        get => _status;
+        private set
+        {
+            Set(ref _status, value);
+            OnPropertyChanged(nameof(Footer));
+        }
+    }
+
+    /// <summary>
+    /// The one row under the lists, as the original's footer: what the focused list's keys do, or the status while there is one. The
+    /// merge abort is named while a merge is in progress.
+    /// </summary>
+    public string Footer
+    {
+        get
+        {
+            if (Status.Length > 0)
+            {
+                return Status;
+            }
+            var panel = _section switch
+            {
+                GitSection.Unstaged => "Space:stage  a:stage-all  d:discard  c:commit",
+                GitSection.Staged => "Space:unstage  a:unstage-all  c:commit",
+                GitSection.Branches => "Space:checkout  n:new  m:merge  D:delete",
+                GitSection.Commits => "Up/Dn:show patch",
+                _ => "Space:pop  a:apply  x:drop",
+            };
+            var merge = _snapshot.Merging ? "  A:abort-merge" : string.Empty;
+            return panel + "   Tab:panel  p/P:pull/push  Esc:close" + merge;
+        }
+    }
 
     /// <summary>The heading of the details pane: what it shows for the highlighted row, as the original names it.</summary>
     public string DetailTitle => Highlighted?.Item switch
@@ -178,6 +207,9 @@ public sealed class GitModel : ObservableModel
     /// <summary>The section whose list has the focus. The keys act on its highlighted row, and the details pane shows it.</summary>
     public GitSection Section => _section;
 
+    /// <summary>The rows each list holds, in the order of <see cref="GitSection"/>: the dialog sizes the lists from them.</summary>
+    public IReadOnlyList<int> SectionRowCounts => [Unstaged.Rows.Count, Staged.Rows.Count, Branches.Rows.Count, Commits.Rows.Count, Stashes.Rows.Count];
+
     /// <summary>Records which list has the focus, as the dialog's focus moves.</summary>
     public void Focus(GitSection section)
     {
@@ -185,6 +217,7 @@ public sealed class GitModel : ObservableModel
         {
             _section = section;
             OnPropertyChanged(nameof(DetailTitle));
+            OnPropertyChanged(nameof(Footer));
             _patchStale = true;
         }
     }
@@ -449,18 +482,33 @@ public sealed class GitModel : ObservableModel
 
         var status = _snapshot.Status;
         OnPropertyChanged(nameof(InRepository));
-        Heading = $"{status.Branch}{(status.Upstream is null ? string.Empty : $" → {status.Upstream} +{status.Ahead} -{status.Behind}")}" +
-                  $"{(_snapshot.Merging ? "  MERGING (A aborts)" : string.Empty)}";
-        Fill(Unstaged, status.Unstaged.Select(file => new GitRow((file, false), $"{(file.IsUntracked ? '?' : file.WorkTreeStatus)} {file.Path}")).ToList(),
-            $"Unstaged ({status.Unstaged.Count})");
-        Fill(Staged, status.Staged.Select(file => new GitRow((file, true), $"{file.IndexStatus} {file.Path}")).ToList(),
-            $"Staged ({status.Staged.Count})");
-        Fill(Branches, _snapshot.Branches.Select(branch => new GitRow(branch, $"{(branch.IsCurrent ? '*' : ' ')} {branch.Name}")).ToList(),
-            $"Branches ({_snapshot.Branches.Count(branch => !branch.IsRemote)})");
-        Fill(Commits, _snapshot.Commits.Select(commit => new GitRow(commit, $"{commit.ShortHash} {commit.Subject}  — {commit.Author}, {commit.RelativeDate}")).ToList(),
-            $"Commits ({_snapshot.Commits.Count})");
-        Fill(Stashes, _snapshot.Stashes.Select(stash => new GitRow(stash, $"stash@{{{stash.Index}}} {stash.Message}")).ToList(),
-            $"Stashes ({_snapshot.Stashes.Count})");
+        // The original's branch line: [branch], the upstream or "(no upstream)", the ahead and behind counts, then the folder's root.
+        var parts = new List<string> { $"[{status.Branch}]" };
+        if (status.Upstream is null)
+        {
+            parts.Add("(no upstream)");
+        }
+        else
+        {
+            parts.Add($"-> {status.Upstream}");
+            if (status.Ahead > 0) parts.Add($"ahead {status.Ahead}");
+            if (status.Behind > 0) parts.Add($"behind {status.Behind}");
+        }
+        if (_snapshot.Merging)
+        {
+            parts.Add("[MERGING]");
+        }
+        Heading = $"{string.Join("  ", parts)}   {_snapshot.Root}";
+        Fill(Unstaged, status.Unstaged.Select(file => new GitRow((file, false), $" {(file.IsUntracked ? '?' : file.WorkTreeStatus)} {file.Path}")).ToList(),
+            $" Unstaged ({status.Unstaged.Count})");
+        Fill(Staged, status.Staged.Select(file => new GitRow((file, true), $" {file.IndexStatus} {file.Path}")).ToList(),
+            $" Staged ({status.Staged.Count})");
+        Fill(Branches, _snapshot.Branches.Select(branch => new GitRow(branch, $" {(branch.IsCurrent ? '*' : ' ')} {branch.Name}")).ToList(),
+            $" Branches ({_snapshot.Branches.Count(branch => !branch.IsRemote)})");
+        Fill(Commits, _snapshot.Commits.Select(commit => new GitRow(commit, $" {commit.ShortHash} {commit.Subject}")).ToList(),
+            $" Commits ({_snapshot.Commits.Count})");
+        Fill(Stashes, _snapshot.Stashes.Select(stash => new GitRow(stash, $" stash@{{{stash.Index}}} {stash.Message}")).ToList(),
+            $" Stashes ({_snapshot.Stashes.Count})");
         _patchStale = true;
     }
 

@@ -6,8 +6,9 @@
   <Label x:Name="FolderLine" Size="Fixed 1" Text="{Binding FolderLine, Mode=OneTime}" />
   <Label x:Name="CoversLine" Size="Fixed 1" Text="{Binding CoversLine, Mode=OneTime}" />
   <ix:ItemsComboBox x:Name="AlgorithmBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AlgorithmChoice" Size="Fixed 1"
-                    Label="Algorithm" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.ManifestModel.Algorithms}" SelectedItem="{Binding Algorithm}" />
+                    Label=" Algorithm" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.ManifestModel.Algorithms}" SelectedItem="{Binding Algorithm}" />
   <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
   <ix:ItemsListBox x:Name="RowList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label Size="Fixed 1" Text="" />
 </StackPanel>

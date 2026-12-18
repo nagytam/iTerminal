@@ -1,4 +1,8 @@
+using iConsole.Buffers;
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
+using iConsole.Interfaces;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -23,7 +27,21 @@ public sealed partial class ManifestDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => AlgorithmBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(110, Parent.ViewSize.Width), Math.Min(30, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(110, Parent.ViewSize.Width), Math.Min(34, Parent.ViewSize.Height));
+
+    /// <summary>The key hints on the bottom border, centred, as the original's dialog frame shows them.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        var width = (int)ViewSize.Width;
+        var hints = string.Join("  ", GetKeyHints().Select(hint => $"{hint.Key}:{hint.Description}"));
+        var footer = (" " + hints + " ").FitHints(Math.Max(0, width - 4));
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var bottomLine = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(bottomLine.Count, 1), bottomLine);
+    }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {

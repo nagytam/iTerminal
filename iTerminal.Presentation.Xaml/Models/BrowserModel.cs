@@ -7,6 +7,8 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>The web browser page's state over the browser model the original window uses: tabs, history, bookmarks, forms and saving.</summary>
 public sealed class BrowserModel : ObservableModel
 {
+    private const int MaxTabWidth = 22;
+
     /// <summary>The key hints, in the key bar as the original shows them.</summary>
     public static readonly (string Key, string Description)[] KeyHints =
     [
@@ -20,7 +22,7 @@ public sealed class BrowserModel : ObservableModel
     private readonly WebBrowserModel _browser;
     private string _tabs = string.Empty;
     private string _address = string.Empty;
-    private string _status = string.Empty;
+    private string _footer = string.Empty;
 
     internal BrowserModel(WebBrowserModel browser)
     {
@@ -38,26 +40,22 @@ public sealed class BrowserModel : ObservableModel
 
     public string Address { get => _address; private set => Set(ref _address, value); }
 
-    public string Status { get => _status; private set => Set(ref _status, value); }
+    /// <summary>The footer row: the page's message, or the key hints, and the scroll position at the right, as the original's.</summary>
+    public string Footer { get => _footer; private set => Set(ref _footer, value); }
 
-    public void Tick(int width)
+    public void Tick(int width, int height)
     {
         if (width > 0)
         {
             WebBrowserModel.EnsureLayout(Tab, width);
         }
-        var tabs = _browser.Tabs;
-        Tabs = " " + string.Join("  ", tabs.Select((tab, i) => $"{i + 1} {Short(tab.Title)}")) + "  +";
+        Tabs = TabStrip(_browser.Tabs, width);
         // The toolbar as the original draws it: back, forward, reload, bookmark, then the address in a box.
-        string box = Tab.Url;
-        int inner = Math.Max(0, width - 16);
-        Address = $"◀  ▶  ⟳  ☆ [{box.PadRight(inner)}]";
-        lock (Tab.Sync)
-        {
-            Status = Tab.IsLoading ? $"Loading {Tab.LoadingUrl}…"
-                : Tab.Message.Length > 0 ? Tab.Message
-                : Tab.Current is { } entry ? $"{entry.Status} {entry.StatusText}".Trim() : string.Empty;
-        }
+        const string head = " ◀  ▶  ⟳  ☆ [";
+        const string tail = "] ";
+        int inner = Math.Max(0, width - head.Length - tail.Length);
+        Address = head + Tab.Url.PadRight(inner)[..inner] + tail;
+        Footer = FooterLine(width, Math.Max(1, height));
     }
 
     public void Go(string input)
@@ -193,5 +191,73 @@ public sealed class BrowserModel : ObservableModel
 
     internal void SetValue(WebField field, string value) => WebBrowserModel.SetValue(Tab, field, value);
 
-    private static string Short(string title) => title.Length > 18 ? title[..17] + "…" : title;
+    /// <summary>The tab strip as the original draws it: equal cells of up to 22 columns, then the new-tab button.</summary>
+    private static string TabStrip(IReadOnlyList<WebTab> tabs, int width)
+    {
+        var maxEach = Math.Clamp((width - 6) / Math.Max(1, tabs.Count), 6, MaxTabWidth);
+        var strip = new System.Text.StringBuilder();
+        for (var i = 0; i < tabs.Count && strip.Length < width - 4; i++)
+        {
+            var tab = tabs[i];
+            var title = tab.IsLoading ? "…" + tab.Title : tab.Title;
+            var label = " " + (i + 1) + " " + Shorten(title, maxEach - 4) + " ";
+            label = label.PadRight(Math.Min(maxEach, width - strip.Length));
+            strip.Append(label[..Math.Min(label.Length, width - strip.Length)]);
+            if (strip.Length < width)
+            {
+                strip.Append(' ');
+            }
+        }
+        if (strip.Length + 3 <= width)
+        {
+            strip.Append(" + ");
+        }
+        return strip.ToString();
+    }
+
+    private static string Shorten(string text, int max) => text.Length > max ? text[..Math.Max(0, max - 1)] + "…" : text;
+
+    /// <summary>The key hints that fit, dropping the least useful first; the message of the page replaces them.</summary>
+    private string FooterLine(int width, int height)
+    {
+        string left;
+        int total = 0;
+        int scroll = 0;
+        string message;
+        lock (Tab.Sync)
+        {
+            message = Tab.Message;
+            if (Tab.Page is { } page)
+            {
+                total = page.Lines.Count;
+                scroll = Tab.Scroll;
+            }
+        }
+        if (message.Length > 0)
+        {
+            left = " " + message;
+        }
+        else
+        {
+            left = " " + FitHints(["F1:help", "Ctrl+L:address", "Tab:links", "Ctrl+T:new tab", "F2:bookmarks", "Esc:close"], [4, 3, 2, 1, 0, 5], Math.Max(1, width - 8));
+        }
+        var right = total == 0 ? string.Empty : total <= height ? " All " : $" {Math.Min(100, (scroll + height) * 100 / total)}% ";
+        var room = Math.Max(0, width - right.Length);
+        return Shorten(left, room).PadRight(room) + right;
+    }
+
+    /// <summary>Joins the hints with two spaces, leaving out the ones named first in <paramref name="dropOrder"/> until they fit in <paramref name="max"/>.</summary>
+    private static string FitHints(IReadOnlyList<string> hints, IReadOnlyList<int> dropOrder, int max)
+    {
+        var kept = hints.ToList();
+        foreach (var index in dropOrder)
+        {
+            if (string.Join("  ", kept).Length <= max)
+            {
+                break;
+            }
+            kept.Remove(hints[index]);
+        }
+        return string.Join("  ", kept);
+    }
 }
