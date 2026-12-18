@@ -1,5 +1,6 @@
 <StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.ManifestDialog"
             DataType="iTerminal.Presentation.Xaml.Models.ManifestModel"
             Orientation="Vertical" Gap="0">
@@ -11,7 +12,7 @@
     <Label Size="Fixed 1" Text="" />
   </StackPanel>
   <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
-  <ix:ItemsListBox x:Name="RowList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ManifestRow" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusLine}" />
+  <c:ManifestRowsListBox x:Name="RowList" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusLine}" ForegroundColor="{Binding StatusColor}" />
   <Label Size="Fixed 1" Text="" />
 </StackPanel>

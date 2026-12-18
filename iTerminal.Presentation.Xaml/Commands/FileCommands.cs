@@ -1146,7 +1146,7 @@ public sealed class ManifestCommand(MainScreen screen) : FileCommand(screen)
         var manifest = cursor is { IsFolder: false } file && iTerminal.Presentation.Services.Checksums.HashManifest.IsManifestName(file.Name)
             ? Path.Combine(folder, file.Name)
             : null;
-        var model = new ManifestModel(shell.Files, folder, [.. marked.Select(row => Path.Combine(folder, row.Name))], manifest);
+        var model = new ManifestModel(shell.Files, folder, [.. marked.Select(row => Path.Combine(folder, row.Name))], manifest, Theme);
         return Screen.ShowDialogAsync(new Dialogs.ManifestDialog(Theme, Screen.Services, model, shell.Relist));
     }
 }

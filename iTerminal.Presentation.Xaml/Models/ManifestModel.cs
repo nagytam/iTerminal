@@ -1,6 +1,8 @@
 using iConsole.Data;
+using iConsole.Display;
 using iConsole.Interfaces;
 using iConsole.Localization;
+using iConsole.Services;
 using iTerminal.Application.Services.Checksums;
 using iTerminal.Presentation.Services.Checksums;
 
@@ -24,13 +26,14 @@ public sealed record ManifestRow(ManifestStatus Status, string Text)
 /// OK, changed, missing or unreadable, every file it does not list is extra; the list shows every row, the OK ones too, as the original's does. Both run on a background task, each file read once; Esc stops
 /// a running one, and closing the dialog stops it too.
 /// </summary>
-public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyList<string> roots, string? manifest) : ObservableModel
+public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyList<string> roots, string? manifest, IThemeService themes) : ObservableModel
 {
     private AlgorithmChoice _algorithm = Algorithms.First(choice => choice.Algorithm == ChecksumAlgorithm.Sha256);
     private IReadOnlyList<ManifestRow> _rows = [];
     private ManifestRow? _current;
     private string _status = "F2 creates a manifest, F3 verifies one.";
-    private Task<string>? _work;
+    private bool _statusIsError;
+    private Task<(string Text, bool IsError)>? _work;
     private ManifestProgress? _progress;
     private CancellationTokenSource? _cancellation;
     private IReadOnlyList<ManifestRow>? _found;
@@ -67,20 +70,13 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         set => Set(ref _current, value);
     }
 
-    public string Status
-    {
-        get => _status;
-        private set
-        {
-            if (Set(ref _status, value))
-            {
-                OnPropertyChanged(nameof(StatusLine));
-            }
-        }
-    }
+    public string Status => _status;
 
     /// <summary>The status as the dialog's line shows it: one column in, as the original's lines are.</summary>
     public string StatusLine => " " + _status;
+
+    /// <summary>The status line's colour: the theme's error colour when the status reports a problem, its foreground otherwise.</summary>
+    public Color StatusColor => _statusIsError ? themes.CurrentColorScheme.Error : themes.CurrentColorScheme.Foreground;
 
     public bool IsBusy => _work is not null;
 
@@ -96,11 +92,12 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
             if (created.Failures.Count > 0)
             {
                 _found = [.. created.Failures.Select(Line)];
-                return $"Not written: {created.Failures.Count} files could not be read.";
+                return ($"Not written: {created.Failures.Count} files could not be read.", true);
             }
-            var (_, message, _) = HashManifest.Write(Folder, created);
+            var (outcome, message, _) = HashManifest.Write(Folder, created);
             _found = [];
-            return message;
+            // Saved, or a manifest that already says so, is no error; the other outcomes are, as the original's status shows them.
+            return (message, outcome is not (ManifestWriteOutcome.Saved or ManifestWriteOutcome.AlreadySaysSo));
         });
     }
 
@@ -112,10 +109,12 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         {
             var verified = await HashManifest.VerifyAsync(path, Folder, files, progress, null, token);
             _found = [.. verified.Items.Select(Line)];
-            return string.Format(UiText.Get("Manifest.Summary", "{0}: {1} OK, {2} changed, {3} missing, {4} extra, {5} unreadable."),
+            var summary = string.Format(UiText.Get("Manifest.Summary", "{0}: {1} OK, {2} changed, {3} missing, {4} extra, {5} unreadable."),
                 Path.GetFileName(path),
                 verified.Count(ManifestStatus.Ok), verified.Count(ManifestStatus.Changed), verified.Count(ManifestStatus.Missing),
                 verified.Count(ManifestStatus.Extra), verified.Count(ManifestStatus.Unreadable));
+            // As the original's status: anything but OK and extra rows is an error, and so is a folder that is not clean.
+            return (summary, !verified.IsClean && verified.Items.Any(item => item.Status != ManifestStatus.Extra));
         });
     }
 
@@ -141,7 +140,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         {
             if (_progress is { BytesTotal: > 0 } progress)
             {
-                Status = $"{progress.FilesDone} of {progress.FilesTotal} files, {progress.BytesDone * 100 / progress.BytesTotal} %";
+                SetStatus($"{progress.FilesDone} of {progress.FilesTotal} files, {progress.BytesDone * 100 / progress.BytesTotal} %", false);
             }
             return;
         }
@@ -150,14 +149,39 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         _cancellation = null;
         Rows = _found ?? [];
         Current = _rows.FirstOrDefault();
-        Status = work.IsCanceled || work.Exception?.GetBaseException() is OperationCanceledException
-            ? "Stopped."
-            : work.IsFaulted ? $"Failed: {work.Exception?.GetBaseException().Message}" : work.Result;
+        if (work.IsCanceled || work.Exception?.GetBaseException() is OperationCanceledException)
+        {
+            SetStatus("Stopped.", false);
+        }
+        else if (work.IsFaulted)
+        {
+            SetStatus($"Failed: {work.Exception?.GetBaseException().Message}", true);
+        }
+        else
+        {
+            SetStatus(work.Result.Text, work.Result.IsError);
+        }
+    }
+
+    /// <summary>Sets the status line's text and whether it reports an error (its colour).</summary>
+    private void SetStatus(string text, bool isError)
+    {
+        var textChanged = Set(ref _status, text);
+        var colourChanged = _statusIsError != isError;
+        _statusIsError = isError;
+        if (textChanged)
+        {
+            OnPropertyChanged(nameof(StatusLine));
+        }
+        if (colourChanged || textChanged)
+        {
+            OnPropertyChanged(nameof(StatusColor));
+        }
     }
 
     private Url Folder => folder;
 
-    private void Run(string verb, Func<IProgress<ManifestProgress>, CancellationToken, Task<string>> work)
+    private void Run(string verb, Func<IProgress<ManifestProgress>, CancellationToken, Task<(string Text, bool IsError)>> work)
     {
         if (IsBusy)
         {
@@ -169,7 +193,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         _progress = null;
         _found = null;
         Rows = [];
-        Status = verb + "…";
+        SetStatus(verb + "…", false);
         _work = Task.Run(() => work(progress, token), token);
     }
 
