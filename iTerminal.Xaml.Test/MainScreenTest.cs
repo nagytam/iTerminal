@@ -2377,7 +2377,9 @@ public class MainScreenTest
         StringAssert.Contains(written, " *docs/inside.txt");
 
         await _app.PressAsync("F3");
-        await _app.WaitForTextAsync("files match SHA256SUMS.");
+        var clean = await _app.WaitForTextAsync("files match SHA256SUMS.");
+        // The list holds every row, the OK ones too, in the original's format: the status word in a column of eleven, then the path.
+        Assert.IsTrue(clean.Lines.Any(line => line.Contains("OK          notes.txt", StringComparison.Ordinal)), "the OK rows are listed");
 
         File.WriteAllText(Path.Combine(_root, "notes.txt"), "changed");
         File.WriteAllText(Path.Combine(_root, "docs", "new.txt"), "new");

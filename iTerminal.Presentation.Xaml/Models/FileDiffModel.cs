@@ -216,15 +216,19 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         Current = _rows.Count == 0 ? null : _rows[Math.Min(at, _rows.Count - 1)];
     }
 
-    /// <summary>The heading and the rule, for the width the list has: each file's address over its column, and the rule across the box.</summary>
+    /// <summary>
+    /// The heading and the rule, for the width the list has: each file's address over its column, with the divider where the rows' divider is,
+    /// and the rule across the box. The heading is one column narrower than the box's inner width (the margin takes the first column, and the
+    /// left address starts after it, as the original's does); the right address has a space before it, as the original's has.
+    /// </summary>
     private void Relayout()
     {
         var column = Math.Max(8, (_width - 1) / 2);
-        Heading = Fit(Address(left), column) + "│" + Fit(Address(right), column);
+        Heading = Fit(Address(left), column - 1) + "│" + Fit(" " + Address(right), _width - column - 1);
         Rule = new string('═', _width);
     }
 
-    private static string Address(string path) => new Uri(path).AbsoluteUri;
+    private static string Address(string path) => new Url(path).FullUrl;
 
     private static string Fit(string text, int width) => (text.Shrink(width) ?? string.Empty).ExpandRight(width);
 

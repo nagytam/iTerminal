@@ -1,6 +1,6 @@
-using System.Globalization;
 using iConsole.Data;
 using iConsole.Interfaces;
+using iConsole.Localization;
 using iTerminal.Application.Services.Checksums;
 using iTerminal.Presentation.Services.Checksums;
 
@@ -15,7 +15,7 @@ public sealed record AlgorithmChoice(ChecksumAlgorithm Algorithm)
 /// <summary>
 /// Shift+Alt+F3: a hash manifest (<c>SHA256SUMS</c>) of the marked rows or the whole folder tree, and a check of the folder against one
 /// (<see cref="HashManifest"/>). F2 creates it beside the files, never over a manifest that says something else; F3 verifies: every row is
-/// OK, changed, missing or unreadable, every file it does not list is extra. Both run on a background task, each file read once; Esc stops
+/// OK, changed, missing or unreadable, every file it does not list is extra; the list shows every row, the OK ones too, as the original's does. Both run on a background task, each file read once; Esc stops
 /// a running one, and closing the dialog stops it too.
 /// </summary>
 public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyList<string> roots, string? manifest) : ObservableModel
@@ -105,7 +105,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         Run("Verifying", async (progress, token) =>
         {
             var verified = await HashManifest.VerifyAsync(path, Folder, files, progress, null, token);
-            _found = [.. verified.Items.Where(item => item.Status != ManifestStatus.Ok).Select(Line)];
+            _found = [.. verified.Items.Select(Line)];
             return verified.IsClean
                 ? $"All {verified.Count(ManifestStatus.Ok)} files match {Path.GetFileName(path)}."
                 : $"{Path.GetFileName(path)}: {verified.Count(ManifestStatus.Ok)} OK, {verified.Count(ManifestStatus.Changed)} changed, "
@@ -167,6 +167,16 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         _work = Task.Run(() => work(progress, token), token);
     }
 
+    /// <summary>A row as the original's list draws it: the status word in a column of eleven, the path, and the detail after a dash.</summary>
     private static string Line(ManifestItem item) =>
-        $"{item.Status.ToString().ToLower(CultureInfo.InvariantCulture),-10}  {item.Path}{(item.Detail is { Length: > 0 } detail ? "  " + detail : string.Empty)}";
+        $" {Kind(item.Status),-11} {item.Path}{(item.Detail is { Length: > 0 } detail ? " — " + detail : string.Empty)}";
+
+    private static string Kind(ManifestStatus status) => status switch
+    {
+        ManifestStatus.Ok => UiText.Get("Manifest.Kind.Ok", "OK"),
+        ManifestStatus.Changed => UiText.Get("Manifest.Kind.Changed", "changed"),
+        ManifestStatus.Missing => UiText.Get("Manifest.Kind.Missing", "missing"),
+        ManifestStatus.Extra => UiText.Get("Manifest.Kind.Extra", "extra"),
+        _ => UiText.Get("Manifest.Kind.Unreadable", "unreadable"),
+    };
 }
