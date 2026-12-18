@@ -4,64 +4,64 @@ Every dialog that the original and the XAML app open from the same key, both at 
 
 | Key | Original dialog | XAML dialog | Frame match | Status |
 |---|---|---|---|---|
-| Shift+F11 | SortDialogCommand | SortDialog | 1.00 | matches |
-| F8 | DeleteDialogCommand | DeleteDialog | — | differs: 6 of 8 rows; seeded name and recycle-bin policy of the test host |
+| Shift+F11 | SortDialogCommand | SortDialog | 1.00 | matches (re-verified: box and footer) |
+| F8 | DeleteDialogCommand | DeleteDialog | — | matches the box and footer; the recycle bin label is localised, and the test host has no recycle bin |
 | Ctrl+Shift+F10 | SystemSettingsDialogCommand | SystemSettingsDialog | 0.72 | matches: text and cell colours of the box (30 of 30 rows); the pointed row is the original's yellow pointer |
 | Alt+F8 | PackageManagerDialogCommand | PackagesDialog | — | matches the box text and cell colours; the footer key bar differs |
 | Alt+F9 | DiskManagerDialogCommand | DiskManagerDialog | — | differs: 18 of 32 box rows; the rest is drive data (2 drives here, 9 in the original run) |
 | Ctrl+Shift+F6 | DuplicateFinderDialogCommand | DuplicatesDialog | — | differs: 33 of 36 rows; seeded folder data |
-| Ctrl+Shift+B | PerformanceBenchmarkDialogCommand | BenchmarkDialog | — | matches: 32 of 32 box rows with real probes |
+| Ctrl+Shift+B | PerformanceBenchmarkDialogCommand | BenchmarkDialog | — | matches (re-verified: box and footer) |
 | Ctrl+L | CreateLinkDialogCommand | CreateLinkDialog | — | differs: 10 of 12 rows; seeded paths only |
-| Ctrl+Shift+K | ContactManagerDialogCommand | ContactsDialog | 1.00 | matches |
+| Ctrl+Shift+K | ContactManagerDialogCommand | ContactsDialog | 1.00 | matches (re-verified: box and footer) |
 | Ctrl+Shift+L | EditLinkDialogCommand | EditLinkDialog | — | matches the kind line, check boxes and key bar; the error text wraps over three rows at the dialog width (the original wraps narrower, so this is at least as readable) |
 | Alt+F12 | ProcessManagerDialogCommand | ProcessesDialog | — | matches structure: 32 of 32 rows; process data differs |
 | Shift+F2 | CompareFoldersDialogCommand | CompareDialog | — | differs: 33 of 36 rows; folder names and timestamp |
-| Shift+F7 | CreateFolderDialogCommand | NewFolderDialog | 1.00 | matches |
+| Shift+F7 | CreateFolderDialogCommand | NewFolderDialog | 1.00 | matches (re-verified: box and footer) |
 | F6 | RenameDialogCommand | RenameDialog | — | differs: 6 of 7 rows; seeded name only |
-| Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches |
-| Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches (re-verified: box and footer) |
+| Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | layout matches; the model and server data and the status text differ (data) |
 | F2 | TerminalDialogCommand | TerminalDialog | — | output, error and environment pages match in the box rows; the 4-Command page keeps its run list above a text viewer of the details (the original has only the details) |
 | Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | matches on all four tabs at 140×40 (World clock, Alarm, Stopwatch, Timers) |
 | Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: method is a dropdown; the armed warning now has the original's three lines; the byte count is measured on a worker |
-| Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
+| Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches (re-verified: whole screen) |
 | Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | matches the rows, their colours, the counts sentence and the status colour; the cursor row keeps its status colour |
-| Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches in edit mode (about 16 of 16 rows); footer differs |
+| Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches the box; the file name differs (data); the footer shows the dialog keys while the list has focus |
 | Ctrl+Shift+F12 | DiskUsageDialogCommand | DiskUsageDialog | — | differs: 30 of 36 box rows; seeded file names only |
-| Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches: box, mode line and size |
-| Alt+F2 | RemoteConnectionManagerDialogCommand | ConnectionsDialog | 1.00 | matches |
+| Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches the box and mode line; the file name differs (data) |
+| Alt+F2 | RemoteConnectionManagerDialogCommand | ConnectionsDialog | 1.00 | matches (re-verified: box and footer) |
 | Ctrl+G | GitClientDialogCommand | GitDialog | — | lists, stash rows, column split, commit and file detail headings match; the Diff pane footer and ? help match; the branch detail differs (the original's 'Branch' heading and branch body are not ported) |
 | Shift+F1 | CommandPaletteDialogCommand | CommandPaletteDialog | — | differs: 10 of 26 box rows; XAML has the 155-command superset (original shows 145 here) |
-| Ctrl+W | MailDialogCommand | MailDialog | 1.00 | matches |
+| Ctrl+W | MailDialogCommand | MailDialog | 1.00 | matches (re-verified: box and footer) |
 | Ctrl+Shift+F1 | TorrentManagerDialogCommand | TorrentsDialog | 0.70 | matches 24 of 24 box rows; the totals line is hidden as in the original |
 | Ctrl+F12 | PropertiesDialogCommand | PropertiesDialog | — | differs: 25 of 27 rows; seeded name and size |
 | Ctrl+Shift+F7 | SignatureDialogCommand | SignatureDialog | — | matches 17 of 18 box rows (only the seeded file name differs); the status row is drawn as the original's; the status text is plain, not coloured |
-| Ctrl+Shift+H | EnvironmentVariablesDialogCommand | EnvironmentDialog | 1.00 | matches |
-| Shift+F10 | UserMenuDialogCommand | UserMenuDialog | — | matches: 8 of 8 box rows |
-| Shift+F8 | SettingsDialogCommand | SettingsDialog | 1.00 | matches |
-| Shift+F4 | CreateFileDialogCommand | NewFileDialog | 1.00 | matches |
-| Ctrl+Y | ToDoListDialogCommand | ToDoDialog | 1.00 | matches |
+| Ctrl+Shift+H | EnvironmentVariablesDialogCommand | EnvironmentDialog | 1.00 | matches (re-verified: box and footer) |
+| Shift+F10 | UserMenuDialogCommand | UserMenuDialog | — | matches (re-verified: box and footer) |
+| Shift+F8 | SettingsDialogCommand | SettingsDialog | 1.00 | matches (re-verified: box and bottom line) |
+| Shift+F4 | CreateFileDialogCommand | NewFileDialog | 1.00 | matches (re-verified: box and footer) |
+| Ctrl+Y | ToDoListDialogCommand | ToDoDialog | 1.00 | matches (re-verified; one original artefact not reproduced) |
 | Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | heading divider and address columns match; the blank rows below the content differ (the original draws the column divider on every row) |
 | Alt+F3 | DocumentManagerDialogCommand | DocumentsDialog | — | differs: layout matches; seeded documents, no colours |
 | Ctrl+Shift+X | PasswordManagerDialogCommand | PasswordsDialog | 0.75 | matches row for row in the empty and the two-entry state; the data differs |
-| Ctrl+Shift+I | ScannerDialogCommand | ScannerDialog | 0.97 | matches |
-| Ctrl+Shift+G | GitSyncCommand | GitSyncDialog | — | matches header and section rows; pull mode is a text line |
-| Shift+F12 | ChecksumDialogCommand | ChecksumDialog | — | matches row for row; seeded data only |
+| Ctrl+Shift+I | ScannerDialogCommand | ScannerDialog | 0.97 | matches; the save path width differs (data) |
+| Ctrl+Shift+G | GitSyncCommand | GitSyncDialog | — | matches the ported rows, texts and keys; the repository path width differs (data) |
+| Shift+F12 | ChecksumDialogCommand | ChecksumDialog | — | matches the rows; file name and byte count differ (data) |
 | Ctrl+F5 | NetworkManagerDialogCommand | NetworkDialog | — | differs: 24 of 36 box rows; interface data only |
-| F7 | FindFilesDialogCommand | SearchDialog | 0.97 | matches |
-| Ctrl+D | CalendarDialogCommand | CalendarDialog | 1.00 | matches |
+| F7 | FindFilesDialogCommand | SearchDialog | 0.97 | matches the box; the panel names and path are data |
+| Ctrl+D | CalendarDialogCommand | CalendarDialog | 1.00 | matches (re-verified: box and footer) |
 | Ctrl+Shift+F11 | MountDiskImageDialogCommand | DiskImageDialog | — | matches 11 of 11 box rows and their cell colours |
-| Alt+F5 | CompressDialogCommand | CompressDialog | — | matches row for row; seeded data only |
+| Alt+F5 | CompressDialogCommand | CompressDialog | — | matches (the archive path is data) |
 | Ctrl+F11 | SystemInfoDialogCommand | SystemInfoDialog | — | differs: 22 of 36 box rows; values only (placeholder sampler) |
-| Ctrl+Shift+F2 | WorkspaceManagerDialogCommand | WorkspacesDialog | 1.00 | matches |
-| F9 | TaskManagerDialogCommand | TaskManagerDialog | 1.00 | matches |
-| Shift+F5 | ExtractDialogCommand | ExtractDialog | — | matches: 12 of 12 rows; paths shown without file:/// |
+| Ctrl+Shift+F2 | WorkspaceManagerDialogCommand | WorkspacesDialog | 1.00 | matches (re-verified: box and footer) |
+| F9 | TaskManagerDialogCommand | TaskManagerDialog | 1.00 | matches the box; the footer title shows the count, the original does not |
+| Shift+F5 | ExtractDialogCommand | ExtractDialog | — | matches (the folder paths are shown as file:// URLs, as in the original) |
 | Ctrl+P | PrintDialogCommand | PrintDialog | — | matches the layout and the queue table; the original's own Draw hides its table rows, so the XAML shows more; data differs |
-| Ctrl+Shift+J | BluetoothDeviceManagerDialogCommand | BluetoothDialog | 1.00 | matches |
-| Alt+F6 | ThemeManagerDialogCommand | ThemeDialog | 1.00 | matches |
-| Alt+Shift+F9 | VirtualMachineManagerDialogCommand | VirtualMachinesDialog | — | matches: 32 of 32 box rows; row colours by state not drawn |
-| Ctrl+Shift+F3 | LanguageDialogCommand | LanguageDialog | 1.00 | matches |
-| Alt+Shift+F8 | NetworkBrowserDialogCommand | NetworkBrowserDialog | — | matches: 36 of 36 box rows |
-| Subtract | MarkByPatternDialogCommand | MarkPatternDialog | 1.00 | matches |
+| Ctrl+Shift+J | BluetoothDeviceManagerDialogCommand | BluetoothDialog | 1.00 | matches (re-verified: box and footer) |
+| Alt+F6 | ThemeManagerDialogCommand | ThemeDialog | 1.00 | matches (re-verified: box and footer) |
+| Alt+Shift+F9 | VirtualMachineManagerDialogCommand | VirtualMachinesDialog | — | matches (re-verified: box and footer) |
+| Ctrl+Shift+F3 | LanguageDialogCommand | LanguageDialog | 1.00 | matches (re-verified: box and footer) |
+| Alt+Shift+F8 | NetworkBrowserDialogCommand | NetworkBrowserDialog | — | matches the box; the footer hints match |
+| Subtract | MarkByPatternDialogCommand | MarkPatternDialog | 1.00 | matches (re-verified: box and footer) |
 | F4 | EditTextFileDialogCommand | EditorDialog | — | key hints and the status row match; only seeded data differs |
 
 ## Original dialogs with no XAML command on the same key

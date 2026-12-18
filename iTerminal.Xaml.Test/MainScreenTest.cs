@@ -2377,6 +2377,8 @@ public class MainScreenTest
     public async Task ShiftAltF3_CreatesTheManifest_AndVerifyFindsAChangedAndAnExtraFile()
     {
         await _app.WaitForTextAsync("notes.txt");
+        // The status line under the rows needs more than the default 14 rows.
+        await _app.ResizeAsync(80, 30);
         await _app.PressAsync("Shift+Alt+F3");
         await _app.WaitForTextAsync("Covers: the whole folder tree");
         await _app.PressAsync("F2");
