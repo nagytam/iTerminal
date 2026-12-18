@@ -13,6 +13,8 @@ public sealed partial class GitDialog : XamlDialog
 {
     private readonly IThemeService _theme;
     private readonly IServiceProvider _services;
+    private bool _helpVisible;
+    private int _helpScroll;
 
     public GitDialog(IThemeService themeService, IServiceProvider services, GitModel model)
         : base("Git", themeService)
@@ -40,12 +42,24 @@ public sealed partial class GitDialog : XamlDialog
         {
             Lists.IsVisible = inRepository;
         }
+        // The help replaces the whole body, and the body comes back when it is closed.
+        ShowOnly(HelpPanel, _helpVisible, HeadingLine, Columns, FooterLine);
         ApplySectionRows();
         base.OnIdle();
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        if (_helpVisible)
+        {
+            // Any key closes the help, Esc included; the arrows and the page keys scroll it first, as the original's help does.
+            if (keyEvent.KeyPressType == KeyPressType.Down)
+            {
+                HandleHelpKey(keyEvent.ConsoleKey);
+            }
+            return true;
+        }
+
         if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {
             if (ViewModel.IsAsking)
@@ -61,11 +75,15 @@ public sealed partial class GitDialog : XamlDialog
                 case ConsoleKey.Enter or ConsoleKey.Spacebar:
                     ViewModel.Activate();
                     return true;
+                // The Page keys scroll the patch from any panel, as the original's do.
                 case ConsoleKey.PageUp:
-                    ViewModel.Scroll(-5);
+                    Patch.MoveBy(-Patch.PageRows);
                     return true;
                 case ConsoleKey.PageDown:
-                    ViewModel.Scroll(5);
+                    Patch.MoveBy(Patch.PageRows);
+                    return true;
+                case ConsoleKey.F1:
+                    ShowHelp();
                     return true;
             }
             if (await HandleCharacterAsync(keyEvent.KeyChar))
@@ -142,9 +160,13 @@ public sealed partial class GitDialog : XamlDialog
         }
     }
 
-    /// <summary>Tells the model which list has the focus; Tab moves the focus between the lists, as the base dialog does.</summary>
+    /// <summary>
+    /// Tells the model which list has the focus, and whether the details pane has it: Tab moves the focus between the five lists and the
+    /// pane, as the original's Tab moves between its panels. The pane leaves the section where it was.
+    /// </summary>
     private void SyncFocus()
     {
+        ViewModel.FocusDetail(Patch.IsFocused);
         if (UnstagedList.IsFocused)
         {
             ViewModel.Focus(GitSection.Unstaged);
@@ -177,7 +199,7 @@ public sealed partial class GitDialog : XamlDialog
             yield break;
         }
 
-        yield return ("Tab", "Next section (changes, branches, log, stashes)");
+        yield return ("Tab", "Next section (changes, branches, log, stashes, detail)");
         yield return ("Enter/Space", "Stage or unstage, check out, pop, or show the commit");
         yield return ("s / u", "Stage or unstage the file");
         yield return ("a", "Stage or unstage everything, or apply the stash");
@@ -197,13 +219,118 @@ public sealed partial class GitDialog : XamlDialog
         yield return ("?", "Help");
     }
 
-    /// <summary>?: the framework's help over this dialog, with the keys it answers and the commands that run here.</summary>
-    private Task ShowHelpAsync()
+    /// <summary>The key rows of the ? help, as the original's help lists them: a caption is a line without indent, a row is its keys and what they do.</summary>
+    private static readonly string[] HelpRows =
+    [
+        "MOVING AROUND",
+        HelpRow("Tab / Shift+Tab", "Next / previous panel (the diff pane is one of them)"),
+        HelpRow("Up / Down", "Move within the focused panel"),
+        HelpRow("PgUp / PgDn", "Scroll the diff pane, from any panel"),
+        HelpRow("Home / End", "Top / bottom of the diff, with the diff pane focused"),
+        HelpRow("? or F1", "This help"),
+        HelpRow("Esc", "Close it, then close the dialog"),
+        string.Empty,
+        "ANY PANEL",
+        HelpRow("r", "Reload everything from disk"),
+        HelpRow("f", "Fetch all remotes and prune"),
+        HelpRow("p / P", "Pull / Push  (a branch with no upstream is published and tracked)"),
+        HelpRow("c", "Commit what is staged"),
+        HelpRow("C", "Amend the last commit, its message pre-filled"),
+        HelpRow("S", "Stash everything, untracked files included"),
+        HelpRow("n", "New branch from HEAD"),
+        HelpRow("A", "Abort the merge in progress (shown only while one is)"),
+        string.Empty,
+        "UNSTAGED — the working tree",
+        HelpRow("Space / Enter / s", "Stage the file under the cursor"),
+        HelpRow("a", "Stage everything, untracked files included"),
+        HelpRow("d", "Discard the file's changes; deletes it if untracked. Asks first."),
+        "  Conflicted files are marked ! and shown here only. Staging one marks it resolved.",
+        string.Empty,
+        "STAGED — what the next commit will contain",
+        HelpRow("Space / Enter / u", "Unstage the file under the cursor"),
+        HelpRow("a", "Unstage everything"),
+        string.Empty,
+        "BRANCHES",
+        HelpRow("Space / Enter", "Check out. On a remote branch, create a local one tracking it."),
+        HelpRow("m", "Merge into the current branch"),
+        HelpRow("D", "Delete, merged or not. Asks first."),
+        "  Grey rows are remote-tracking branches.",
+        string.Empty,
+        "COMMITS",
+        HelpRow("Up / Down", "Show that commit's full patch in the diff pane"),
+        string.Empty,
+        "STASHES",
+        HelpRow("Space / Enter", "Pop (apply and drop)"),
+        HelpRow("a", "Apply, keeping the stash"),
+        HelpRow("x", "Drop it. Asks first."),
+    ];
+
+    private static string HelpRow(string keys, string description) => "  " + keys.PadRight(21) + description;
+
+    /// <summary>?, or F1: the Git key rows replace the body until a key closes them.</summary>
+    private void ShowHelp()
     {
-        var help = _services.GetRequiredService<iConsole.Dialogs.HelpDialog>();
-        help.ContextControl = this;
-        help.ContextFocus = GetFocusedControl() ?? this;
-        return ShowDialogAsync(help);
+        _helpVisible = true;
+        _helpScroll = 0;
+        UpdateHelp();
+    }
+
+    /// <summary>Puts the rows from the scroll position into the help body, and says whether more lie below.</summary>
+    private void UpdateHelp()
+    {
+        var rows = Math.Max(1, (int)HelpBody.ViewSize.Height);
+        // Each row is drawn one column in, as the original's help draws it.
+        HelpBody.Lines = HelpRows.Skip(_helpScroll).Select(row => " " + row).ToArray();
+        var more = _helpScroll + rows < HelpRows.Length ? "  more below (Down/PgDn)" : string.Empty;
+        HelpFooter.Text = " Any other key closes this help." + more;
+    }
+
+    private void ScrollHelp(int delta)
+    {
+        var rows = Math.Max(1, (int)HelpBody.ViewSize.Height);
+        _helpScroll = Math.Clamp(_helpScroll + delta, 0, Math.Max(0, HelpRows.Length - rows));
+        UpdateHelp();
+    }
+
+    private void HandleHelpKey(ConsoleKey key)
+    {
+        switch (key)
+        {
+            case ConsoleKey.UpArrow:
+                ScrollHelp(-1);
+                return;
+            case ConsoleKey.DownArrow:
+                ScrollHelp(1);
+                return;
+            case ConsoleKey.PageUp:
+                ScrollHelp(-10);
+                return;
+            case ConsoleKey.PageDown:
+                ScrollHelp(10);
+                return;
+            case ConsoleKey.Home:
+                _helpScroll = 0;
+                UpdateHelp();
+                return;
+        }
+
+        _helpVisible = false;
+    }
+
+    /// <summary>Sets the help panel's visibility and the body's opposite, and only where it differs: an unchanged visibility is not set again.</summary>
+    private static void ShowOnly(IControl help, bool helpShown, params IControl[] body)
+    {
+        if (help.IsVisible != helpShown)
+        {
+            help.IsVisible = helpShown;
+        }
+        foreach (var control in body)
+        {
+            if (control.IsVisible == helpShown)
+            {
+                control.IsVisible = !helpShown;
+            }
+        }
     }
 
     private async Task<bool> HandleCharacterAsync(char key)
@@ -211,7 +338,7 @@ public sealed partial class GitDialog : XamlDialog
         switch (key)
         {
             case '?':
-                await ShowHelpAsync();
+                ShowHelp();
                 return true;
             case 'p':
                 ViewModel.Pull();

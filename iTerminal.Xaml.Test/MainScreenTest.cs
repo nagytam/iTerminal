@@ -4474,6 +4474,52 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Git_DetailPaneTakesTheFocus_AndTheHelpListsTheKeys()
+    {
+        var folder = System.IO.Path.Combine(_root, "repository");
+        Directory.CreateDirectory(folder);
+        void Git(params string[] arguments)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
+            using var process = System.Diagnostics.Process.Start(start)!;
+            process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            Assert.AreEqual(0, process.ExitCode, process.StandardError.ReadToEnd());
+        }
+        Git("init", "-b", "main");
+        Git("config", "user.name", "t");
+        Git("config", "user.email", "t@example.test");
+        Git("config", "commit.gpgsign", "false");
+        File.WriteAllText(System.IO.Path.Combine(folder, "a.txt"), "one\n");
+        Git("add", "a.txt");
+        Git("commit", "-m", "first commit");
+        File.WriteAllText(System.IO.Path.Combine(folder, "a.txt"), "two\n");
+
+        await _app.WaitForTextAsync("notes.txt");
+        var screen = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        screen.ViewModel.OpenUrl(screen.ActiveSide, new iConsole.Data.Url(folder + System.IO.Path.DirectorySeparatorChar));
+        await _app.WaitForTextAsync("a.txt");
+
+        await _app.PressAsync("Ctrl+G");
+        await _app.WaitForTextAsync("Unstaged (1)");
+        // Tab goes through the five lists and then the details pane, which takes the focus and its own footer.
+        await _app.PressSequenceAsync("Tab", "Tab", "Tab", "Tab", "Tab");
+        await _app.WaitForTextAsync("Up/Dn:scroll  Home/End:top/bottom");
+        // The ? help is the Git key rows, not the framework's help. Esc closes the help and leaves the dialog open.
+        await _app.TypeAsync("?");
+        await _app.WaitForTextAsync("Git — keys");
+        await _app.WaitForTextAsync("Any other key closes this help.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Git — keys");
+        await _app.WaitForTextAsync("Unstaged (1)");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Mail_SetsUpAnAccount_ReadsReplies_AndDeletesOnlyAfterAYes()
     {
         await _app.WaitForTextAsync("notes.txt");

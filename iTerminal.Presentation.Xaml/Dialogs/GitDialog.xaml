@@ -25,8 +25,14 @@
     </StackPanel>
     <StackPanel x:Name="Details" Orientation="Vertical" Size="Fill 3" Gap="0">
       <Label x:Name="DetailTitle" Size="Fixed 1" Text="{Binding DetailTitle}" IsBold="true" />
-      <c:LinesControl x:Name="Patch" Size="Fill 1" Lines="{Binding Diff}" />
+      <c:PatchListBox x:Name="Patch" Size="Fill 1" ItemsSource="{Binding Diff}" />
     </StackPanel>
   </StackPanel>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
+  <!-- The ? help replaces the whole body, as the original's overlay does: its title, its key rows and its own footer. -->
+  <StackPanel x:Name="HelpPanel" Orientation="Vertical" Size="Fill 1" Gap="0" IsVisible="false">
+    <Label x:Name="HelpTitle" Size="Fixed 1" Text=" Git — keys" IsBold="true" />
+    <c:LinesControl x:Name="HelpBody" Size="Fill 1" />
+    <Label x:Name="HelpFooter" Size="Fixed 1" Text="" />
+  </StackPanel>
 </StackPanel>

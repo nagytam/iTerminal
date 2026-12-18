@@ -72,8 +72,6 @@ public sealed class GitModel : ObservableModel
     private readonly GitList[] _lists;
     private Snapshot _snapshot = new(null, GitRepositoryStatus.Empty, [], [], [], false);
     private IReadOnlyList<string> _diff = [];
-    private IReadOnlyList<string> _patch = [];
-    private int _scroll;
     private GitSection _section;
     private string _heading = string.Empty;
     private string _status = "Reading the repository…";
@@ -171,6 +169,10 @@ public sealed class GitModel : ObservableModel
             {
                 return Status;
             }
+            if (DetailFocused)
+            {
+                return DetailFooter;
+            }
             var panel = _section switch
             {
                 GitSection.Unstaged => "Space:stage  a:stage-all  d:discard  c:commit",
@@ -181,6 +183,25 @@ public sealed class GitModel : ObservableModel
             };
             var merge = _snapshot.Merging ? "  A:abort-merge" : string.Empty;
             return panel + "   Tab:panel  p/P:pull/push  ?:keys  Esc:close" + merge;
+        }
+    }
+
+    /// <summary>The footer while the details pane has the focus: the keys that scroll the patch, and the common keys, as the original's footer.</summary>
+    private const string DetailFooter = "Up/Dn:scroll  Home/End:top/bottom   Tab:panel  r:refresh  ?:keys  Esc:close";
+
+    /// <summary>
+    /// Whether the details pane has the focus. Its keys scroll the patch; the section that was worked in stays the one the keys act on,
+    /// as the original keeps its section while the detail pane has the focus.
+    /// </summary>
+    public bool DetailFocused { get; private set; }
+
+    /// <summary>Records whether the details pane has the focus; the footer changes with it.</summary>
+    public void FocusDetail(bool focused)
+    {
+        if (DetailFocused != focused)
+        {
+            DetailFocused = focused;
+            OnPropertyChanged(nameof(Footer));
         }
     }
 
@@ -381,12 +402,6 @@ public sealed class GitModel : ObservableModel
         }
     }
 
-    public void Scroll(int lines)
-    {
-        _scroll = Math.Clamp(_scroll + lines, 0, Math.Max(0, _patch.Count - 1));
-        Diff = [.. _patch.Skip(_scroll).Take(200)];
-    }
-
     public void Tick()
     {
         if (_action is { IsCompleted: true } acted)
@@ -422,14 +437,23 @@ public sealed class GitModel : ObservableModel
         if (_patchRead is { IsCompleted: true } patched)
         {
             _patchRead = null;
-            _patch = patched.IsCompletedSuccessfully ? patched.Result.ReplaceLineEndings("\n").Split('\n') : [];
-            _scroll = 0;
-            Scroll(0);
+            Diff = patched.IsCompletedSuccessfully ? patched.Result.ReplaceLineEndings("\n").Split('\n') : [];
         }
         if (_patchStale && _patchRead is null && _snapshot.Root is not null)
         {
             _patchStale = false;
             var root = _snapshot.Root;
+            if (Highlighted?.Item is GitStash stash)
+            {
+                // A stash has no patch to read: the pane names it, gives its message and the keys that act on it, as the original does.
+                Diff = [$"stash@{{{stash.Index}}}", stash.Message, string.Empty, "Space/Enter pop   a apply   x drop"];
+                return;
+            }
+            if (_section == GitSection.Stashes && Highlighted is null)
+            {
+                Diff = ["(no stashes)", string.Empty, "S stashes every change, untracked files included."];
+                return;
+            }
             _patchRead = (root, Highlighted?.Item) switch
             {
                 ({ } at, (GitFileStatus file, bool staged)) => Task.Run(() => _git.GetDiffAsync(at, file.Path, staged, file.IsUntracked)),
@@ -474,8 +498,7 @@ public sealed class GitModel : ObservableModel
                 Fill(list, [], list.Section.ToString());
             }
             OnPropertyChanged(nameof(InRepository));
-            _patch = [$"Not a git repository: {_folder}", string.Empty, "  Open a folder inside a repository in the panel, then press Ctrl+G again."];
-            Diff = [.. _patch];
+            Diff = [$"Not a git repository: {_folder}", string.Empty, "  Open a folder inside a repository in the panel, then press Ctrl+G again."];
             Status = $"Not a git repository: {_folder}";
             return;
         }
