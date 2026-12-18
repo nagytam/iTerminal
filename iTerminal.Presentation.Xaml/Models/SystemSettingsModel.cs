@@ -11,7 +11,7 @@ public enum SettingsSection
 
 /// <summary>
 /// One row of a section: what it shows, the key it changes and the value the box is filled with. A note row (the blank line and the
-/// restart note of the Computer section) only shows text: Enter does nothing on it. The cursor's row carries the original's pointer
+/// restart note of the Computer section) only shows text: Enter does nothing on it. The cursor's row carries the pointer
 /// (<c>▶</c> in column 0); the pointer is not part of the row's identity, so the list keeps its cursor when the pointer moves.
 /// </summary>
 public sealed record SettingRow(string Text, string Key, string Value, bool IsNote = false)
@@ -24,7 +24,7 @@ public sealed record SettingRow(string Text, string Key, string Value, bool IsNo
 
     public override int GetHashCode() => HashCode.Combine(Text, Key, Value, IsNote);
 
-    /// <summary>The row as the list draws it: a note is indented, a row has the pointer or a blank in column 0, as the original does.</summary>
+    /// <summary>The row as the list draws it: a note is indented, a row has the pointer or a blank in column 0.</summary>
     public override string ToString() => IsNote ? "  " + Text : (Pointed ? "▶ " : "  ") + Text;
 }
 
@@ -41,7 +41,7 @@ public sealed class SystemSettingsModel : ObservableModel
         ("←/→", "Section"), ("Enter", "Edit"), ("Ins", "Add"), ("Del", "Remove"), ("S", "Scope"), ("F5", "Read again"), ("Esc", "Close"),
     ];
 
-    /// <summary>The line under the heading: what the section is about, as the original's header line says it.</summary>
+    /// <summary>The line under the heading: what the section is about.</summary>
     public string Note => _section switch
     {
         SettingsSection.Computer => "The name this machine goes by on the network.",

@@ -8,7 +8,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 public sealed record PackageRow(PackageInfo Package)
 {
     /// <summary>
-    /// The row as the original lists it: a leading space, the name, the id in brackets and the version. The newer version follows an arrow
+    /// The row: a leading space, the name, the id in brackets and the version. The newer version follows an arrow
     /// only when it differs from the installed one.
     /// </summary>
     public override string ToString()
@@ -31,7 +31,7 @@ public sealed class PackagesModel : ObservableModel, IDisposable
     private const string InstalledHints = "Space/Enter:uninstall  s:search  r:refresh  x:cancel  PgUp/PgDn:output  Esc:close";
     private const string SearchHints = "Space/Enter:install  i:installed  s:new search  r:refresh  x:cancel  PgUp/PgDn:output  Esc:close";
 
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    /// <summary>The key hints, in the key bar.</summary>
     public static readonly (string Key, string Description)[] KeyHints =
     [
         ("Space/Enter", "Uninstall or install"), ("s", "Search"), ("r", "Refresh"), ("x", "Cancel"), ("PgUp/PgDn", "Output"), ("Esc", "Close"),
@@ -266,7 +266,7 @@ public sealed class PackagesModel : ObservableModel, IDisposable
         _cancellation?.Cancel();
     }
 
-    /// <summary>Moves the output window by <paramref name="delta"/> lines; from then on the pane stays where it is, as the original's does.</summary>
+    /// <summary>Moves the output window by <paramref name="delta"/> lines; from then on the pane stays where it is.</summary>
     public void ScrollOutput(int delta)
     {
         var rows = Math.Max(0, _outputRows);

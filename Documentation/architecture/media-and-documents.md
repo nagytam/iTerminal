@@ -152,7 +152,7 @@ which read the examples in `Test/FileTypes`, and `SyntaxLanguagesTest` in `iCons
 - **Switching is `TextEncodings.Reinterpret`, in memory**: the lines are turned back into the bytes the current encoding made of them and decoded under the new one. That is exact for what `Decode` yields (valid UTF-8 and single-byte pages round-trip), needs no second read of the file (any drive), and keeps the editor's unsaved edits; the editor counts the file as changed because saving now writes other bytes. Only text is switchable (`FileToTextConverterService.IsEncodingRelevant`): not a hex dump, PDF, Office document, image or binary.
 
 ### The F3 music file viewer
-F3 on a local audio file opens `MusicFileViewerDialog` (`iTerminal.Core/Dialogs/Music/`): artist, title,
+F3 on a local audio file opens `MusicViewerDialog` (`iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs`): artist, title,
 album and format at the top, every tag in a scrollable list, and a transport with a progress bar at
 the bottom (Space play/pause, Enter from the start, `s` stop, ←/→ seek, +/- volume).
 
@@ -215,7 +215,7 @@ drives, so "add this album" is the same F5 that copies a file between any other 
   offers a key to the focused control first but then to every control, so without the identity check
   a key the focused panel declined would be picked up by the other panel.
 
-### Document management (`iTerminal.Core/Documents/`, `Services/Documents/`, `Dialogs/Documents/`)
+### Document management (`iTerminal.Core/Documents/`, `Services/Documents/`, `iTerminal.Presentation.Xaml/Dialogs/DocumentsDialog.cs`)
 Alt+F3 (`DocumentManagerDialogCommand`) opens `DocumentManagerDialog`: a search box, the results, and
 an optional preview. Behind it, `DocumentLibraryIndexJob` walks the configured documents folder,
 extracts text from every file an extractor understands, and stores both the metadata and the text.
@@ -320,9 +320,9 @@ extracts text from every file an extractor understands, and stores both the meta
 - **Tests:** `DocumentChunkerTest`, `DocumentVectorIndexTest` (ranking, model filter, pending, removal, snapshot
   invalidation), `DocumentMeaningSearchTest` (a topic-vector fake embedder: meaning without shared words, incremental
   re-embedding, model change, removal, no model, failing model), `DocumentManagerDialogTest` (Shift+Alt+F6) and
-  `DialogsTest.ShiftAltF6SwitchesTheDocumentManagerToMeaningSearchAndSaysWhenItIsOff` in the real app.
+  the original end-to-end test `DialogsTest.ShiftAltF6SwitchesTheDocumentManagerToMeaningSearchAndSaysWhenItIsOff` (removed with the original suite; in git history at `f5e810fe`) in the real app.
 
-### The F3 video and image viewers (`iTerminal.Application.Media.Video/`, `iTerminal.Core/Dialogs/Video/`)
+### The F3 video and image viewers (`iTerminal.Application.Media.Video/`, `iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs`)
 F3 on a video (`VideoFileTypes`) opens `VideoFileViewerDialog`; F3 on a picture (`ImageFileTypes`) opens `ImageFileViewerDialog`. Both draw the picture as ASCII art, both need a real local file and ffmpeg/ffprobe on PATH, and `ViewFileDialogCommand` routes video ahead of audio because `.mp4` and `.webm` are in the audio list too.
 
 - **The image viewer draws a real bitmap where the terminal can (Sixel).** Both viewers fall back to ASCII art; only `ImageFileViewerDialog` (and the splash emblem) use Sixel. See "Sixel pictures" in [ui-framework.md](ui-framework.md).

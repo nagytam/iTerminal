@@ -21,7 +21,7 @@ public enum EncryptionStage
 /// Ctrl+Shift+E: encrypts the marked files (or the one under the cursor) to separate <c>.enc</c> files with a passphrase, or decrypts
 /// <c>.enc</c> files back (<see cref="IFileEncryptionService"/>). The mode follows the files: all <c>.enc</c> decrypts, otherwise encrypts.
 /// The passphrase is not held here: it lives in the dialog's masked boxes and is handed straight to the run. Nothing is overwritten, and
-/// the originals are deleted only after a separate y/n. The texts, phases and checks are the original's (<c>FileEncryptionDialog</c>).
+/// the originals are deleted only after a separate y/n. The texts, phases and checks are those of <c>EncryptionDialog</c>.
 /// </summary>
 public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyList<string> paths, bool canRecycle) : ObservableModel
 {
@@ -71,7 +71,7 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
     /// <summary>The confirmation box is there for every mode, and takes input only when encrypting before the run.</summary>
     public bool IsConfirmEnabled => IsTyping && IsEncrypting;
 
-    /// <summary>The source line, as the original shows it: the names of the files, separated by commas.</summary>
+    /// <summary>The source line: the names of the files, separated by commas.</summary>
     public string Source => UiText.Get("Label.Source", "Source") + ": " + string.Join(", ", paths.Select(path =>
         Path.GetFileName(path.TrimEnd('/', '\\')) is { Length: > 0 } name ? name : path));
 
@@ -109,7 +109,7 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         private set => Set(ref _error, value);
     }
 
-    /// <summary>The key hints of the phase the dialog is in, as the original lists them.</summary>
+    /// <summary>The key hints of the phase the dialog is in.</summary>
     public IEnumerable<(string Key, string Description)> Hints()
     {
         switch (_stage)
@@ -289,18 +289,18 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
 
     public static IReadOnlyList<WipeChoice> Patterns { get; } = [.. Enum.GetValues<WipePattern>().Select(pattern => new WipeChoice(pattern))];
 
-    /// <summary>The heading, as the original's: the one name, or how many items.</summary>
+    /// <summary>The heading: the one name, or how many items.</summary>
     public string Heading => "Wipe " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items");
 
-    /// <summary>The block under the method: the limits, or while armed the warning, as the original shows them.</summary>
+    /// <summary>The block under the method: the limits, or while armed the warning.</summary>
     public IReadOnlyList<string> Body => _armed && !IsRunning && !IsOver
         ? ["This destroys the data for good. Press Enter again to wipe,", "any other key to go back.", string.Empty, string.Empty]
         : Limits;
 
-    /// <summary>The pass keys hint under the method, as the original shows it.</summary>
+    /// <summary>The pass keys hint under the method.</summary>
     public static string PassKeys => "        1: one pass   3: three   7: seven   (or ↑↓)";
 
-    /// <summary>What a wipe does and what it cannot reach, in the lines the original gives them.</summary>
+    /// <summary>What a wipe does and what it cannot reach, in the lines shown.</summary>
     public static IReadOnlyList<string> Limits { get; } =
     [
         "The contents are overwritten and the names removed.",
@@ -310,7 +310,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
     ];
 
     /// <summary>
-    /// The footer in the dialog's border, as the original draws it: only the keys that work in the current phase.
+    /// The footer in the dialog's border: only the keys that work in the current phase.
     /// </summary>
     public string Footer => IsOver ? " Enter:close "
         : IsRunning ? " Esc:stop (wiped files stay wiped) "
@@ -330,7 +330,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         }
     }
 
-    /// <summary>The method's line, as the original shows it: the name, changed by the pass keys.</summary>
+    /// <summary>The method's line: the name, changed by the pass keys.</summary>
     public string MethodLine => "Method  " + _pattern;
 
     /// <summary>True while the method can be chosen: before the first Enter arms the wipe, and not while it runs.</summary>

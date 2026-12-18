@@ -21,20 +21,20 @@ public sealed record PlaceRow(string Text, string Location)
 /// </summary>
 public sealed class FolderSelectorModel : ObservableModel
 {
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    /// <summary>The key hints, in the key bar.</summary>
     public static readonly (string Key, string Description)[] KeyHints =
     [
         ("Enter", "Go"), ("Up/Down", "Move"), ("Ctrl+Up/Down", "Page"), ("F1", "Help"), ("Esc", "Cancel"),
     ];
 
-    /// <summary>Names of the nine pages, as the original numbers them: 0-Favourites to 8-FTP/SFTP.</summary>
+    /// <summary>Names of the nine pages: 0-Favourites to 8-FTP/SFTP.</summary>
     private static readonly string[] PageNames = ["Favourites", "Drives", "Recent", "Places", "Folder Tree", "SSH", "Path", "SMB", "FTP/SFTP"];
 
     private const string Browse = "browse:";
 
     private const string FavouritesKey = "Favourites";
 
-    // The ids of the pages in the order of PageNames: the same pages, numbered as the original numbers them.
+    // The ids of the pages in the order of PageNames: the same pages, numbered 0 to 8.
     private static readonly string[] Pages = ["Favourites", "Drives", "History", "Places", "Tree", "SSH", "Path", "Network", "Servers"];
 
     private readonly ISettingsService _settings;
@@ -66,13 +66,13 @@ public sealed class FolderSelectorModel : ObservableModel
     /// <summary>Whether the Favourites page is showing: only there are the favourite buttons offered.</summary>
     public bool IsFavouritesPage => Pages[_page] == "Favourites";
 
-    /// <summary>The list's empty text: on the Favourites page, what adding one does, as the original's says.</summary>
+    /// <summary>The list's empty text: on the Favourites page, what adding one does.</summary>
     public string EmptyText => Pages[_page] == "Favourites" ? "No favourites yet — Add to favourites saves the folder the panel is showing." : string.Empty;
 
     /// <summary>
-    /// The strip of pages down the left, as the original draws it: a box 19 cells wide, a row per page with its number and name, the
+    /// The strip of pages down the left: a box 19 cells wide, a row per page with its number and name, the
     /// selected page marked with &lt; and &gt;, a rule between the rows and the box closed at the bottom. Below the box the lines are
-    /// empty but for the box's sides, as the original's empty rows are.
+    /// empty but for the box's sides.
     /// </summary>
     public IReadOnlyList<string> Strip
     {
@@ -126,7 +126,7 @@ public sealed class FolderSelectorModel : ObservableModel
     /// <summary>Whether a line of status is up: the error or the question under the box, which takes a row only then.</summary>
     public bool HasStatus => _status.Length > 0;
 
-    /// <summary>The button under the list on the pages that are not the favourites: what its Enter does, as the original labels it.</summary>
+    /// <summary>The button under the list on the pages that are not the favourites: what its Enter does.</summary>
     public bool ShowsGoButton => !IsFavouritesPage;
 
     /// <summary>The title of that button, which names what the page selects.</summary>
@@ -320,7 +320,7 @@ public sealed class FolderSelectorModel : ObservableModel
                         .Select(folder => new PlaceRow(System.IO.Path.GetFileName(folder) + "/", folder))]);
                 break;
             case "Servers":
-                // The FTP/SFTP page: only the FTP and SSH connections, the SSH ones as SFTP, sorted by host, as the original lists them.
+                // The FTP/SFTP page: only the FTP and SSH connections, the SSH ones as SFTP, sorted by host.
                 Show([.. _connections.GetAll()
                     .Where(each => each.Protocol is RemoteProtocol.Ftp or RemoteProtocol.Ssh)
                     .OrderBy(each => each.Host, StringComparer.OrdinalIgnoreCase)

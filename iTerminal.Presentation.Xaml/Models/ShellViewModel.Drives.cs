@@ -391,7 +391,7 @@ public sealed partial class ShellViewModel
     private sealed record DriveChild(string Name, Url Url, bool IsFolder);
 
     /// <summary>
-    /// Copies the files and folders of a folder across drives, as the original's folder copy does. A drive's folder is listed
+    /// Copies the files and folders of a folder across drives. A drive's folder is listed
     /// through <see cref="IFolderListingFileSystem"/>; a local folder is read from disk. A file already at the target is asked
     /// about (or skipped when the run does not ask), and a folder already there is merged into.
     /// </summary>

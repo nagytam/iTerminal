@@ -9,13 +9,13 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
-/// Ctrl+Shift+G: git sync, opened maximized as the original is. Tab moves the focus through the pull mode, the push tick, the Clean up
+/// Ctrl+Shift+G: git sync, opened maximized. Tab moves the focus through the pull mode, the push tick, the Clean up
 /// button and the branch list; Space changes the field in focus, Up and Down change the pull mode when it has the focus and scroll the
 /// list otherwise. Its layout is in <c>GitSyncDialog.xaml</c>.
 /// </summary>
 public sealed partial class GitSyncDialog : XamlDialog
 {
-    // The focus stops, in the original's order.
+    // The focus stops, in their order on the screen.
     private const int PullStop = 0;
     private const int PushStop = 1;
     private const int CleanupStop = 2;
@@ -36,7 +36,7 @@ public sealed partial class GitSyncDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => BranchList;
 
-    /// <summary>Opens maximized, as the original does: the branch and conflict lists get the whole screen.</summary>
+    /// <summary>Opens maximized: the branch and conflict lists get the whole screen.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize;
 
     public override void OnIdle()

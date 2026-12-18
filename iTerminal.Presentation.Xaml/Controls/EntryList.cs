@@ -13,7 +13,7 @@ using iTerminal.Security;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The rows of a file panel as the original draws them: name, size, date and time columns with their rules (also down the empty
+/// The rows of a file panel: name, size, date and time columns with their rules (also down the empty
 /// rows), the cursor's bar, folders in italics, marked rows in yellow and suspicious names in red. A panel too narrow for every
 /// column drops the time first, then the date. The long listing shows the attributes in place of the size.
 /// </summary>
@@ -194,7 +194,7 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
             return text;
         }
 
-        // The column rule of the original counts its width with the frame.
+        // The column rule counts its width with the frame.
         var (nameLength, showDate, showTime) = EntryBase.ColumnLayout(width + 2);
         var size = entry is null ? string.Empty
             : entry.SizeText ?? (entry.IsFolder ? UiText.Get("Listing.FolderMark", "Folder") : entry.Size.ToFileSize());

@@ -7,7 +7,7 @@ using iConsole.Services;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The answers of a prompt, in rows of three buttons, as the original lays them out: each button a third of the row less the gaps, two
+/// The answers of a prompt, in rows of three buttons: each button a third of the row less the gaps, two
 /// cells apart, and the second row two rows below the first. Each button presses its letter.
 /// </summary>
 public sealed class ChoiceGrid(IThemeService themeService) : Control(themeService)

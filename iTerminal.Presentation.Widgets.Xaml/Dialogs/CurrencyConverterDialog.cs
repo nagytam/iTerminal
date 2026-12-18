@@ -37,7 +37,7 @@ public sealed partial class CurrencyConverterDialog : XamlDialog
     /// <summary>F6: swaps the two currencies.</summary>
     public ICommand Swap { get; }
 
-    /// <summary>Four fifths of the screen, centred, as the original.</summary>
+    /// <summary>Four fifths of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
 
     public override void OnInitializeCommands()

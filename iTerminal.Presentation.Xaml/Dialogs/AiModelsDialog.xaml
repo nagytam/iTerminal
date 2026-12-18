@@ -21,7 +21,7 @@
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label Size="Fixed 1" Text="" />
   <StackPanel Orientation="Horizontal" Size="Fixed 1" Gap="0">
-    <!-- The original leaves the last column of the row blank before the frame: the buttons share the row less that column. -->
+    <!-- The last column of the row is left blank before the frame: the buttons share the row less that column. -->
     <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fill 1" Gap="1">
       <Button x:Name="ActivateButton" Size="Fill 1" />
       <Button x:Name="DownloadButton" Size="Fill 1" />

@@ -46,7 +46,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        // The same keys and wording as the original's hints, so the footer reads the same.
+        // The hints use fixed keys and wording, so the footer reads the same.
         if (ViewModel.IsAsking)
         {
             yield return ("Y", iConsole.Localization.UiText.Get("DialogHint.DeleteSavedProfile", "Delete the saved profile"));
@@ -71,7 +71,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.9;
 
-    // As the original: the heading, the host count, the list, and on the bottom line the status beside the keys.
+    // The heading, the host count, the list, and on the bottom line the status beside the keys.
     public override void OnInitializeLayout()
     {
         base.OnInitializeLayout();

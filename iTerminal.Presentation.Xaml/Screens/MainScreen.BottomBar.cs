@@ -24,7 +24,7 @@ public sealed partial class MainScreen
         Shell,
     }
 
-    /// <summary>The rows of the command line's bar, the original's default bar height.</summary>
+    /// <summary>The rows of the command line's bar, the default bar height.</summary>
     private const int BarRows = 5;
 
     private BottomBar _bar;

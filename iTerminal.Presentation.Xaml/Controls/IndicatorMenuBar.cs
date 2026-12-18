@@ -17,7 +17,7 @@ using Color = iConsole.Display.Color;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The menu bar with the original's indicators at its right: the clock, then the connection, the audio widget, the battery and the
+/// The menu bar with the indicators at its right: the clock, then the connection, the audio widget, the battery and the
 /// running tasks, then the features' own. Each shows while its switch in the settings is on and the row has room for it.
 /// </summary>
 public sealed class IndicatorMenuBar(IThemeService themeService) : iConsole.Controls.MenuBar([], themeService)

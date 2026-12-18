@@ -30,7 +30,7 @@ public sealed partial class GitDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => UnstagedList;
 
-    // The original fills 95 % of its parent, centred, so the menu bar and the status line stay visible.
+    // The dialog fills 95 % of its parent, centred, so the menu bar and the status line stay visible.
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override void OnIdle()
@@ -55,7 +55,7 @@ public sealed partial class GitDialog : XamlDialog
     {
         if (_helpVisible)
         {
-            // Any key closes the help, Esc included; the arrows and the page keys scroll it first, as the original's help does.
+            // Any key closes the help, Esc included; the arrows and the page keys scroll it first.
             if (keyEvent.KeyPressType == KeyPressType.Down)
             {
                 HandleHelpKey(keyEvent.ConsoleKey);
@@ -78,7 +78,7 @@ public sealed partial class GitDialog : XamlDialog
                 case ConsoleKey.Enter or ConsoleKey.Spacebar:
                     ViewModel.Activate();
                     return true;
-                // The Page keys scroll the patch from any panel, as the original's do.
+                // The Page keys scroll the patch from any panel.
                 case ConsoleKey.PageUp:
                     Patch.MoveBy(-Patch.PageRows);
                     return true;
@@ -104,7 +104,7 @@ public sealed partial class GitDialog : XamlDialog
     private int _appliedWidth = -1;
 
     /// <summary>
-    /// Sizes the five lists from what they hold, as the original does: the section being worked in gets its rows first, the others
+    /// Sizes the five lists from what they hold: the section being worked in gets its rows first, the others
     /// get the rows they hold, and the spare rows go to the history (or to the unstaged list when there is no history). A clean
     /// staging area then costs one row instead of a fifth of the column.
     /// </summary>
@@ -165,7 +165,7 @@ public sealed partial class GitDialog : XamlDialog
     }
 
     /// <summary>
-    /// Splits the columns as the original does: the lists take 42 % of the interior, rounded down, and the patch takes the rest after one
+    /// Splits the columns: the lists take 42 % of the interior, rounded down, and the patch takes the rest after one
     /// column.
     /// </summary>
     private void ApplyColumnSplit()
@@ -180,8 +180,8 @@ public sealed partial class GitDialog : XamlDialog
     }
 
     /// <summary>
-    /// Writes the heading of the details pane: the title, and the reader's place in a patch longer than the pane ("33/135"), as the
-    /// original shows it, with the leading space its section bands have. The place moves as the patch scrolls, so it is set on each
+    /// Writes the heading of the details pane: the title, and the reader's place in a patch longer than the pane ("33/135"),
+    /// with the leading space its section bands have. The place moves as the patch scrolls, so it is set on each
     /// idle rather than bound.
     /// </summary>
     private void UpdateDetailTitle()
@@ -205,7 +205,7 @@ public sealed partial class GitDialog : XamlDialog
 
     /// <summary>
     /// Tells the model which list has the focus, and whether the details pane has it: Tab moves the focus between the five lists and the
-    /// pane, as the original's Tab moves between its panels. The pane leaves the section where it was.
+    /// pane; Tab moves between its panels. The pane leaves the section where it was.
     /// </summary>
     private void SyncFocus()
     {
@@ -232,7 +232,7 @@ public sealed partial class GitDialog : XamlDialog
         }
     }
 
-    /// <summary>The key hints of the key bar and the help: the keys the dialog answers, as the original lists them.</summary>
+    /// <summary>The key hints of the key bar and the help: the keys the dialog answers.</summary>
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
         if (ViewModel.IsAsking)
@@ -262,7 +262,7 @@ public sealed partial class GitDialog : XamlDialog
         yield return ("?", "Help");
     }
 
-    /// <summary>The key rows of the ? help, as the original's help lists them: a caption is a line without indent, a row is its keys and what they do.</summary>
+    /// <summary>The key rows of the ? help: a caption is a line without indent, a row is its keys and what they do.</summary>
     private static readonly string[] HelpRows =
     [
         "MOVING AROUND",
@@ -322,7 +322,7 @@ public sealed partial class GitDialog : XamlDialog
     private void UpdateHelp()
     {
         var rows = Math.Max(1, (int)HelpBody.ViewSize.Height);
-        // Each row is drawn one column in, as the original's help draws it.
+        // Each row is drawn one column in.
         HelpBody.Lines = HelpRows.Skip(_helpScroll).Select(row => " " + row).ToArray();
         var more = _helpScroll + rows < HelpRows.Length ? "  more below (Down/PgDn)" : string.Empty;
         HelpFooter.Text = " Any other key closes this help." + more;

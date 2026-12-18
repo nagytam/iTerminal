@@ -127,7 +127,7 @@ public sealed partial class RenameDialog : FormXamlDialog
 
     public RenameModel ViewModel { get; }
 
-    /// <summary>The original's own three hints; the form's Tab and Shift+Tab hints are not listed.</summary>
+    /// <summary>The three hints of the dialog; the form's Tab and Shift+Tab hints are not listed.</summary>
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
         yield return ("Enter", iConsole.Localization.UiText.Get("Hint.RenameTheEntry", "Rename the entry"));
@@ -564,7 +564,7 @@ public sealed partial class EditLinkDialog : FormXamlDialog
     public override void OnInitializeLayout()
     {
         base.OnInitializeLayout();
-        // The error wraps over the dialog's width less the frame and the indent, as the original wraps it over its field.
+        // The error wraps over the dialog's width less the frame and the indent.
         ViewModel.WrapWidth = (int)ViewSize.Width - 6;
     }
 

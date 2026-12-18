@@ -5,7 +5,7 @@ using iTerminal.Domain.Model.Git;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
-/// Ctrl+Shift+G: keeps the repository of the active folder in step with its remote, with the original's texts and keys. Enter pulls, then
+/// Ctrl+Shift+G: keeps the repository of the active folder in step with its remote, with its texts and keys. Enter pulls, then
 /// pushes when that is ticked; the dialog moves the focus with Tab and changes the pull mode and the push tick; Alt+C deletes, after a y,
 /// the local branches already merged into the main branch; F6 switches to the main branch; F5 reads again. Every git call runs on its own
 /// task.
@@ -62,7 +62,7 @@ public sealed class GitSyncModel : ObservableModel
         }
     }
 
-    /// <summary>The pull mode's box, filled to the dialog's width as the original's combo box is.</summary>
+    /// <summary>The pull mode's box, filled to the dialog's width.</summary>
     public string PullLine
     {
         get
@@ -329,7 +329,7 @@ public sealed class GitSyncModel : ObservableModel
         });
     }
 
-    /// <summary>The pull mode's text, as the original's combo box lists it.</summary>
+    /// <summary>The pull mode's text.</summary>
     private static string DescribeMode(GitPullMode mode) => mode switch
     {
         GitPullMode.Rebase => Say("Sync.Mode.Rebase", "Rebase the local commits onto the upstream"),

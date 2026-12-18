@@ -78,7 +78,7 @@ public sealed partial class ContextMenuPopUp : XamlPanel
             return true;
         }
 
-        // Ctrl and Alt chords are not the menu's: they go on to the screen, as the original's menu lets them.
+        // Ctrl and Alt chords are not the menu's: they go on to the screen.
         if (keyEvent.Control || keyEvent.Alt)
         {
             return false;

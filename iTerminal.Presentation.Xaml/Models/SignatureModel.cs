@@ -16,12 +16,12 @@ public sealed record SignatureNotice(string Title, string Body, bool Failed);
 /// verdict lines. One box takes the key: the gpg key id (F2), the certificate thumbprint (F3) or the PEM private key file (F4), and for F5
 /// the PEM public key a <c>.sig</c> is checked against; blank means gpg's default key or the only certificate. Signing never overwrites a
 /// signature file. The outcome of a signing, and a refused request, is a <see cref="SignatureNotice"/> the dialog shows as a notification,
-/// as the original does; the box keeps only the verdicts. Every call runs on a background task; a request made while one runs waits for it
+/// the box keeps only the verdicts. Every call runs on a background task; a request made while one runs waits for it
 /// (the latest one only).
 /// </summary>
 public sealed class SignatureModel(ISignatureService service, string filePath) : ObservableModel
 {
-    /// <summary>The width a row is cut to: the box's inner width, as the original's rows are shrunk to it.</summary>
+    /// <summary>The width a row is cut to: the box's inner width.</summary>
     private const int VerdictWidth = 76;
 
     private SigningCapabilities? _capabilities;
@@ -34,10 +34,10 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
     private Task<(string? Message, bool Failed, IReadOnlyList<SignatureVerdict> Verdicts)>? _work;
     private Action? _next;
 
-    /// <summary>The heading, as the original's: the file's name.</summary>
+    /// <summary>The heading: the file's name.</summary>
     public string Heading => $"File  {Path.GetFileName(filePath)}";
 
-    /// <summary>The rows the box lists: the verdicts, then (after a signing or a refused request) a blank row and the status, as the original's box.</summary>
+    /// <summary>The rows the box lists: the verdicts, then (after a signing or a refused request) a blank row and the status.</summary>
     public IReadOnlyList<string> Verdicts
     {
         get => _verdicts;
@@ -66,14 +66,14 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
 
     public bool IsBusy => _work is not null;
 
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    /// <summary>The key hints, in the key bar.</summary>
     public static readonly (string Key, string Description)[] KeyHints =
     [
         ("F2", "Sign with gpg"), ("F3", "Authenticode"), ("F4", "Sign with the PEM key"), ("F5", "Check with the PEM public key"),
         ("R", "Check again"), ("Esc", "Close"),
     ];
 
-    /// <summary>The line in the bottom border, as the original's: the keys, fitted to the box.</summary>
+    /// <summary>The line in the bottom border: the keys, fitted to the box.</summary>
     public static string Footer(int width) =>
         " F2:sign gpg  F3:sign Authenticode  F4:sign key file  F5:check again  Esc:close ".FitHints(Math.Max(0, width));
 
@@ -164,7 +164,7 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         }
     }
 
-    /// <summary>A refused request: its message is the status row, and a notification, as the original reports it.</summary>
+    /// <summary>A refused request: its message is the status row, and a notification.</summary>
     private void Refuse(string message, string title = "Signing failed")
     {
         ShowStatus(message);
@@ -215,8 +215,8 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
     }
 
     /// <summary>
-    /// A verdict as the original lists it: the mark, the method's name and the message, then the signer and the facts of the file's signature
-    /// packet on rows of their own, each indented. Each row is shrunk to the box's width, as the original shrinks it, so one row stays one row.
+    /// A verdict: the mark, the method's name and the message, then the signer and the facts of the file's signature
+    /// packet on rows of their own, each indented. Each row is shrunk to the box's width, so one row stays one row.
     /// </summary>
     private static IEnumerable<string> VerdictRows(SignatureVerdict verdict)
     {

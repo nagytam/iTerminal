@@ -36,13 +36,13 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
 {
     public const string Heading = "Network Browser";
 
-    /// <summary>The count over the list, as the original's.</summary>
+    /// <summary>The count over the list.</summary>
     public string HostsHeading => $" Hosts ({_rows.Count})";
 
-    /// <summary>Whether a scan runs: the heading says so, as the original's does.</summary>
+    /// <summary>Whether a scan runs: the heading says so.</summary>
     public bool Scanning => _scanTask is not null;
 
-    /// <summary>The form is shown once a host is chosen or a login starts: the list alone is the first screen, as in the original.</summary>
+    /// <summary>The form is shown once a host is chosen or a login starts: the list alone is the first screen.</summary>
     public bool ShowForm => _target is not null;
 
     /// <summary>Esc in the form: back to the list.</summary>
@@ -165,7 +165,7 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
             _scanTask = null;
             if (!IsAsking)
             {
-                // A finished scan leaves no status behind, as the original's: the count over the list says what it found.
+                // A finished scan leaves no status behind: the count over the list says what it found.
                 Status = done.IsFaulted ? $"The scan failed: {done.Exception?.GetBaseException().Message}" : string.Empty;
             }
         }

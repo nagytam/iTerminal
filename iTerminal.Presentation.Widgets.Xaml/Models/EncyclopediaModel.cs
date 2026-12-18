@@ -23,7 +23,7 @@ public sealed record ResultRow(EncyclopediaHit Hit)
 /// The encyclopedia: a term, a source (Wikipedia in six languages, the Simple English Wikipedia, Wiktionary, Britannica as a link), the
 /// articles found, and the one under the cursor. The cursor resting on a result reads its introduction; Enter or F3 reads the whole
 /// article (F3 again the introduction); F2 opens it in the browser. Another source looks the same term up there. The term and the source
-/// are remembered under the original's settings keys. Requests run through one <see cref="LatestRequest{TOutcome}"/>.
+/// are remembered under their settings keys. Requests run through one <see cref="LatestRequest{TOutcome}"/>.
 /// </summary>
 public sealed class EncyclopediaModel : ObservableModel
 {

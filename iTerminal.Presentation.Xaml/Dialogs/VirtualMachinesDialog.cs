@@ -46,7 +46,7 @@ public sealed partial class VirtualMachinesDialog : XamlDialog
         base.OnIdle();
     }
 
-    // As the original: the list fills the frame above four detail rows (the name line, the command, the status and the busy line), and the
+    // The list fills the frame above four detail rows (the name line, the command, the status and the busy line), and the
     // Close button sits on the bottom row inside the frame.
     private const int DetailRows = 4;
     private const int ListChromeRows = 8;

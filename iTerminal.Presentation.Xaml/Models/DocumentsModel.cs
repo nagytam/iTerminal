@@ -5,7 +5,7 @@ using iTerminal.Domain.Data.Documents;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
-/// A document of the list, with where it matched and the words around the match. The row reads as the original's: the kind's letter, the name,
+/// A document of the list, with where it matched and the words around the match. The row reads: the kind's letter, the name,
 /// the folder in brackets, and the snippet of a text match.
 /// </summary>
 public sealed record DocumentRow(DocumentEntry Entry, DocumentSearchMatch Match, string Snippet)
@@ -17,7 +17,7 @@ public sealed record DocumentRow(DocumentEntry Entry, DocumentSearchMatch Match,
         return $" {KindGlyph(Entry.Kind)} {Entry.DisplayName}{folder}{detail}";
     }
 
-    /// <summary>A single letter per kind, as the original draws it: a glyph the terminal draws double-wide would push the rows out of line.</summary>
+    /// <summary>A single letter per kind: a glyph the terminal draws double-wide would push the rows out of line.</summary>
     public static char KindGlyph(DocumentKind kind) => kind switch
     {
         DocumentKind.Pdf => 'P',
@@ -37,7 +37,7 @@ public sealed record DocumentRow(DocumentEntry Entry, DocumentSearchMatch Match,
 public sealed class DocumentsModel : ObservableModel, IDisposable
 {
 
-    /// <summary>The most results a search returns, as the original's.</summary>
+    /// <summary>The most results a search returns.</summary>
     private const int Limit = 500;
 
     private readonly IDocumentLibraryService _library;
@@ -136,7 +136,7 @@ public sealed class DocumentsModel : ObservableModel, IDisposable
     /// <summary>The line under the search box: the scan's progress, the search, or what the last search found.</summary>
     public string Status { get => _status; private set => Set(ref _status, value); }
 
-    /// <summary>The key hints under the lists, as the original's footer: the keys that apply now, then what the index can do.</summary>
+    /// <summary>The key hints under the lists: the keys that apply now, then what the index can do.</summary>
     public string Footer => _footer;
 
     public void Scan()
@@ -345,7 +345,7 @@ public sealed class DocumentsModel : ObservableModel, IDisposable
         return $"No preview: {reason}.";
     }
 
-    /// <summary>The preview's heading: the details of the document under the cursor, as the original writes them.</summary>
+    /// <summary>The preview's heading: the details of the document under the cursor.</summary>
     private string BuildPreviewHeading()
     {
         if (_current is not { } row)

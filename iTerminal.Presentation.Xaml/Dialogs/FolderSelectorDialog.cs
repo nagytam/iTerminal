@@ -79,10 +79,10 @@ public sealed partial class FolderSelectorDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PlaceList;
 
-    /// <summary>Eighty per cent of the screen, centred, as the original's selector is.</summary>
+    /// <summary>Eighty per cent of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
 
-    /// <summary>The keys sit in the bottom border, as the original sets them.</summary>
+    /// <summary>The keys sit in the bottom border.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);
@@ -142,7 +142,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                     ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.LeftArrow ? -1 : 1);
                     FocusPage();
                     return true;
-                // As the original: Ctrl+Up and Ctrl+Down move along the strip of pages, and a plain Up or Down stays in the page's list.
+                // Ctrl+Up and Ctrl+Down move along the strip of pages, and a plain Up or Down stays in the page's list.
                 case ConsoleKey.UpArrow or ConsoleKey.DownArrow when keyEvent.Control:
                     ViewModel.Switch(keyEvent.ConsoleKey == ConsoleKey.UpArrow ? -1 : 1);
                     FocusPage();

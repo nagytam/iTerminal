@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 public readonly record struct ConflictOption(FileConflictChoice Choice, string Label, char Key);
 
 /// <summary>
-/// The model of the overwrite question: the message, the "apply to all remaining conflicts" tick and the answers, in the original's
+/// The model of the overwrite question: the message, the "apply to all remaining conflicts" tick and the answers, in
 /// order and with its keys. Cancel is the last answer; Esc is Cancel too.
 /// </summary>
 public sealed class ConflictPromptModel(string message) : ObservableModel

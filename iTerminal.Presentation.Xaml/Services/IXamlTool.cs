@@ -4,7 +4,7 @@ namespace iTerminal.Presentation.Xaml.Services;
 
 /// <summary>
 /// A tool the main screen's Tools dialog offers, such as a widget. The XAML widgets project registers its tools, so the main screen
-/// opens them without referencing that project, the way the original's <c>IToolsMenuContribution</c> keeps Presentation apart from the widgets.
+/// opens them without referencing that project, the way <c>IToolsMenuContribution</c> keeps Presentation apart from the widgets.
 /// </summary>
 public interface IXamlTool
 {

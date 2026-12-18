@@ -6,7 +6,7 @@ using iConsole.Helper;
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
-/// The keys a dialog draws in its bottom border, centred, as the original's boxes carry them. A pop-up window draws its border with no
+/// The keys a dialog draws in its bottom border, centred. A pop-up window draws its border with no
 /// footer, so a dialog that has one draws it over the bottom line after its own chrome.
 /// </summary>
 internal static class BorderFooter

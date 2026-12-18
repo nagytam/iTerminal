@@ -4,7 +4,7 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.SystemInfoDialog"
             Orientation="Vertical" Gap="0">
   <Label Size="Fixed 1" Text="" />
-  <!-- As the original: the report reaches one row under the memory gauge, which covers its horizontal scroll bar. -->
+  <!-- The report reaches one row under the memory gauge, which covers its horizontal scroll bar. -->
   <panels:Inset Size="Fill 1" Sides="0" Below="1">
     <panels:ReportViewer x:Name="Report" />
   </panels:Inset>

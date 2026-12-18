@@ -6,7 +6,7 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
-/// Tools > Calculator: Basic, Scientific and Programming modes over the original's engine. Digits, operators, Enter (=), Backspace and
+/// Tools > Calculator: Basic, Scientific and Programming modes over the shared calculator engine. Digits, operators, Enter (=), Backspace and
 /// Delete work from the keyboard wherever the focus is, and Enter never presses the focused button: it is "=". The buttons, laid out in
 /// <c>CalculatorDialog.xaml</c>, take Space or a click; Ctrl+Left and Ctrl+Right change the mode.
 /// </summary>

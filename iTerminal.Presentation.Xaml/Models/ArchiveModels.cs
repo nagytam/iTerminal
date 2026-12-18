@@ -333,7 +333,7 @@ public sealed class ExtractModel : ObservableModel
     {
         _service = service;
         Archives = archives;
-        // Shown as a URL, as the original does: the folder box and the landing line both read file:///...
+        // Shown as a URL: the folder box and the landing line both read file:///...
         _target = targetFolder.StartsWith("file://", StringComparison.OrdinalIgnoreCase) ? targetFolder : "file://" + targetFolder;
     }
 

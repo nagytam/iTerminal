@@ -43,7 +43,7 @@ public sealed partial class CompareDialog : XamlDialog
         _synchronize = synchronize;
         InitializeComponent(services);
 
-        // The original shows each folder as its URL (file:///...), so the lines show the same form.
+        // Each folder is shown as its URL (file:///...), so the lines show the same form.
         LeftLine.Text = UiText.Get("Compare.Left", "Left: ") + " " + _left.FullUrl;
         RightLine.Text = UiText.Get("Compare.Right", "Right:") + " " + _right.FullUrl;
         ModeBox.DisplaySelector = DescribeMode;

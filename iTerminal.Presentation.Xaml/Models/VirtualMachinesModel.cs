@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A virtual machine in the list: a glyph and the hypervisor's own word for its state.</summary>
 public sealed record MachineRow(VirtualMachine Machine)
 {
-    /// <summary>The row as the original lists it: a state glyph, the state, the name and the hypervisor, in columns under the header.</summary>
+    /// <summary>The row: a state glyph, the state, the name and the hypervisor, in columns under the header.</summary>
     public override string ToString() =>
         $"{Glyph(Machine.State)} {Machine.StateText,-14}{Machine.Name.PadRight(VirtualMachinesModel.NameWidth)} {Machine.Hypervisor}";
 
@@ -97,7 +97,7 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
 
     public bool IsAsking => _pending is not null;
 
-    /// <summary>The width of the name column, as the original's: wide enough for the longest name, and never narrower than 24.</summary>
+    /// <summary>The width of the name column: wide enough for the longest name, and never narrower than 24.</summary>
     public const int NameWidth = 24;
 
     /// <summary>The column titles over the list, aligned with <see cref="MachineRow"/>.</summary>
@@ -107,7 +107,7 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
         " ",
         UiText.Get("VirtualMachineManager.Column.Hypervisor", "Hypervisor"));
 
-    /// <summary>The selected machine's first detail line, as the original's: its glyph, name, state and hypervisor. A question replaces it.</summary>
+    /// <summary>The selected machine's first detail line: its glyph, name, state and hypervisor. A question replaces it.</summary>
     public string DetailLine => IsAsking ? Status : Current is { } row
         ? $" {MachineRow.Glyph(row.Machine.State)} {row.Machine.Name}: {row.Machine.StateText} ({row.Machine.Hypervisor})"
         : string.Empty;

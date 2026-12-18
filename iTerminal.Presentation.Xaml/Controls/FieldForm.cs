@@ -6,7 +6,7 @@ namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
 /// A <see cref="FormPanel"/> that markup can fill: each child box's <c>Label</c> becomes its caption in the form's caption column, where
-/// the original's forms write them. The dialog calls <see cref="Attach"/> after <c>InitializeComponent</c>, when the labels are set.
+/// the forms write them. The dialog calls <see cref="Attach"/> after <c>InitializeComponent</c>, when the labels are set.
 /// </summary>
 public sealed class FieldForm(IThemeService themeService) : FormPanel(themeService)
 {

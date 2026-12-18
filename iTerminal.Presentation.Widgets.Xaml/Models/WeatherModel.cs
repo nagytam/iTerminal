@@ -18,9 +18,9 @@ public sealed record HitRow(PlaceHit Hit)
 
 /// <summary>
 /// The weather widget: the saved places, a search for new ones, and the forecast of the place under the cursor, hourly or daily. It runs
-/// on the widget's <see cref="IForecastService"/>, as the original dialog does. The forecast and the search run on background tasks and
+/// on the widget's <see cref="IForecastService"/>. The forecast and the search run on background tasks and
 /// park their outcome; <see cref="OnIdle"/>, called from the dialog's idle pass, applies it on the UI thread. Only the newest search may
-/// land. The forecast's text is drawn for the size the dialog gives <see cref="ForecastSize"/>, with the original's chart and table.
+/// land. The forecast's text is drawn for the size the dialog gives <see cref="ForecastSize"/>, with the chart and table.
 /// </summary>
 public sealed class WeatherModel : ObservableModel
 {

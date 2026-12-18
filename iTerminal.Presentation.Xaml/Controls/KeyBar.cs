@@ -10,9 +10,9 @@ using iConsole.Services;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The bottom line of the main screen: the original's function keys as buttons, in its order. The plain function keys show until
+/// The bottom line of the main screen: the function keys as buttons, in their order. The plain function keys show until
 /// Shift, Ctrl or Alt is held, which show that layer's keys instead. A button does what its key does, and on a narrow screen the
-/// row is fitted the way the original fits it.
+/// row is fitted by shortening the button titles.
 /// </summary>
 public sealed class KeyBar : Control
 {
@@ -42,7 +42,7 @@ public sealed class KeyBar : Control
         {
             if (control is iConsole.Dialogs.Dialog dialog)
             {
-                // A dialog that keeps its keys in its own box names itself on no bottom line, as the original's Settings does.
+                // A dialog that keeps its keys in its own box names itself on no bottom line, as the Settings dialog does.
                 if (dialog is iConsole.Xaml.XamlDialog { ShowsKeyBarHints: false })
                 {
                     return null;
@@ -65,7 +65,7 @@ public sealed class KeyBar : Control
             var key = KeyOf(title);
             _buttons.Add((NewButton(title, key), key, title));
         }
-        // The original's [Calendar] opens the date pop-up, Shift+Alt+F1, not the calendar.
+        // The [Calendar] key opens the date pop-up, Shift+Alt+F1, not the calendar.
         _calendar = NewButton("Calendar", new Key(ConsoleKey.F1, true, true, false));
         if (localizer is not null)
         {
@@ -81,7 +81,7 @@ public sealed class KeyBar : Control
     /// <summary>Whether a button's key can do anything now; a button that cannot is greyed.</summary>
     public Func<Key, bool>? CanPress { get; set; }
 
-    /// <summary>The container keys and the sync have nothing to do elsewhere, so they show only where they act, as in the original.</summary>
+    /// <summary>The container keys and the sync have nothing to do elsewhere, so they show only where they act.</summary>
     private bool Offers(string title, Key key) => !(title.Contains("F9-Start", StringComparison.Ordinal) || title.Contains("F9-Restart", StringComparison.Ordinal)
         || title.EndsWith("G-Sync", StringComparison.Ordinal)) || (CanPress?.Invoke(key) ?? true);
 

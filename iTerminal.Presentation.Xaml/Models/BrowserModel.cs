@@ -4,12 +4,12 @@ using iTerminal.Presentation.Model.Web;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>The web browser page's state over the browser model the original window uses: tabs, history, bookmarks, forms and saving.</summary>
+/// <summary>The web browser page's state over the browser model: tabs, history, bookmarks, forms and saving.</summary>
 public sealed class BrowserModel : ObservableModel
 {
     private const int MaxTabWidth = 22;
 
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
+    /// <summary>The key hints, in the key bar.</summary>
     public static readonly (string Key, string Description)[] KeyHints =
     [
         ("F1", "Help"), ("Ctrl+L", "Address"), ("Tab", "Links"), ("Enter", "Open"), ("Backspace", "Back"),
@@ -40,7 +40,7 @@ public sealed class BrowserModel : ObservableModel
 
     public string Address { get => _address; private set => Set(ref _address, value); }
 
-    /// <summary>The footer row: the page's message, or the key hints, and the scroll position at the right, as the original's.</summary>
+    /// <summary>The footer row: the page's message, or the key hints, and the scroll position at the right.</summary>
     public string Footer { get => _footer; private set => Set(ref _footer, value); }
 
     public void Tick(int width, int height)
@@ -50,7 +50,7 @@ public sealed class BrowserModel : ObservableModel
             WebBrowserModel.EnsureLayout(Tab, width);
         }
         Tabs = TabStrip(_browser.Tabs, width);
-        // The toolbar as the original draws it: back, forward, reload, bookmark, then the address in a box.
+        // The toolbar: back, forward, reload, bookmark, then the address in a box.
         const string head = " ◀  ▶  ⟳  ☆ [";
         const string tail = "] ";
         int inner = Math.Max(0, width - head.Length - tail.Length);
@@ -191,7 +191,7 @@ public sealed class BrowserModel : ObservableModel
 
     internal void SetValue(WebField field, string value) => WebBrowserModel.SetValue(Tab, field, value);
 
-    /// <summary>The tab strip as the original draws it: equal cells of up to 22 columns, then the new-tab button.</summary>
+    /// <summary>The tab strip: equal cells of up to 22 columns, then the new-tab button.</summary>
     private static string TabStrip(IReadOnlyList<WebTab> tabs, int width)
     {
         var maxEach = Math.Clamp((width - 6) / Math.Max(1, tabs.Count), 6, MaxTabWidth);

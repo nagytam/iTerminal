@@ -30,7 +30,7 @@ Your output is `Documentation/research/security-features-overview.md`, called "t
 
 For each proposed feature, decide one of: present (name the type or file), partly present (say what is missing), missing, or not applicable to a file manager and terminal.
 
-- Search `iConsole/` and `iTerminal.Core/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per item: a class name, a setting or service name, a word from the source's docs.
+- Search `iConsole/` and `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per item: a class name, a setting or service name, a word from the source's docs.
 - A **missing** item records the terms that found nothing, so a later run can repeat the search.
 - An item present under another name is not missing; point to the existing type.
 - A candidate that duplicates an existing item gets a reference to that item number, not a new item.
@@ -41,7 +41,7 @@ For each proposed feature, decide one of: present (name the type or file), partl
 Append, in the document's style (one sentence per item where possible, no marketing words, no claim without a source):
 
 1. Heading `#### Survey N: <topics>` (next survey number).
-2. One paragraph: the topics, the date, the basis ("official docs, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/` and `iTerminal.Core/` on the branch and commit used).
+2. One paragraph: the topics, the date, the basis ("official docs, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/` and `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` on the branch and commit used).
 3. Numbered items continuing after the highest item number. Never reuse a number. Each item has a bold name, what is missing in the terms the repository already uses, where it would live (`Fits`), the sources that describe it (**Seen in**), and the search terms when it is "not found". Mark unverified items.
 4. Group items under bold headings such as **Integrity**, **Scanning**, **Secrets**, **Encryption**, **Auditing** and **Framework**.
 5. A short **Suggested order** list for the new items only, ranked by value to iTerminal.

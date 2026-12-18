@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>One saved password in the list; the password is dots until V shows it.</summary>
 public sealed record PasswordRow(PasswordEntry Entry, bool Reveal)
 {
-    /// <summary>The row as the original lists it: the category, the title and the user name. The passwords show in the form, under V.</summary>
+    /// <summary>The row: the category, the title and the user name. The passwords show in the form, under V.</summary>
     public override string ToString() =>
         $"{Entry.Category,-10} {Clip(Entry.Title, 30),-30} {Entry.Username}";
 
@@ -23,7 +23,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
 {
     public const string Empty = "Nothing saved yet. N adds a password;\nnetwork and mail passwords appear here as they are saved.";
 
-    /// <summary>What the original shows in place of a password it hides.</summary>
+    /// <summary>What is shown in place of a password it hides.</summary>
     private const string Mask = "••••••••";
 
     private const string ListHint = "Enter edit  N new  D delete  V show  Esc:close";
@@ -33,7 +33,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     /// <summary>The column titles over the list, aligned with <see cref="PasswordRow"/>.</summary>
     public const string ColumnHeader = "Category   Title                          Username";
 
-    /// <summary>Whether the form is open: the list gives way to it, as in the original's edit mode.</summary>
+    /// <summary>Whether the form is open: the list gives way to it.</summary>
     public bool FormOpen => _formOpen;
 
     public static readonly IReadOnlyList<string> Categories = [.. Enum.GetNames<PasswordCategory>()];
@@ -72,7 +72,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         }
     }
 
-    /// <summary>The status over the list, as the original's: how many are saved, and that the store is unlocked.</summary>
+    /// <summary>The status over the list: how many are saved, and that the store is unlocked.</summary>
     public string Header => IsAvailable ? $" {_rows.Count} saved  ·  unlocked" : string.Empty;
 
     /// <summary>The highlighted password, masked until V shows it, under the list.</summary>
@@ -117,7 +117,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         }
     }
 
-    /// <summary>The status line with the box's inset, as the original draws it.</summary>
+    /// <summary>The status line with the box's inset.</summary>
     public string StatusText => " " + _status;
 
     public bool IsAsking => _pendingDelete is not null;

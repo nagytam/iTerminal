@@ -1,6 +1,6 @@
 namespace iTerminal.Application.DevelopmentStudio.Xaml.Models;
 
-/// <summary>The modes the studio's panels show, moved out of the original dialog (the XAML studio lists them).</summary>
+/// <summary>The modes the studio's panels show, kept apart from the dialog that uses them.</summary>
 public static class StudioModes
 {
     /// <summary>The explorer's tabs.</summary>

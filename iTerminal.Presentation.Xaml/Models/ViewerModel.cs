@@ -125,7 +125,7 @@ public sealed class ViewerModel(IFileSystemService files, IFileToTextConverterSe
     }
 
     /// <summary>
-    /// The line a byte offset of the file falls in. An offset past the end goes to the last byte, as the original's hex dump does,
+    /// The line a byte offset of the file falls in. An offset past the end goes to the last byte, as the hex dump does,
     /// so it lands on the last line; an empty file has only line 0.
     /// </summary>
     public long LineOf(long offset)

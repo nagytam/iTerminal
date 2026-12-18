@@ -22,16 +22,16 @@ Your output is `Documentation/plans/feature-proposals.md`, called "the document"
 - Scope: if the user names an area, theme or document, restrict to it. Otherwise cover everything.
 - Read every document in `Documentation/research/`. Pull out each item marked missing, partly present or suggested, with its item number and survey.
 - Read the gap lists in the other comparison documents named above.
-- Scan the codebase for improvement signals in `iConsole/` and `iTerminal.Core/`: `TODO`/`FIXME`/`HACK` comments, features that exist in one drive or dialog but not its siblings, commands without a menu entry, palette entry or hot key, controls missing keyboard or localisation support, and services without a sandbox replacement for the end-to-end suite (see `CLAUDE.md`). Use `Grep` and `Glob`, not guesses.
+- Scan the codebase for improvement signals in `iConsole/` and `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/`: `TODO`/`FIXME`/`HACK` comments, features that exist in one drive or dialog but not its siblings, commands without a menu entry, palette entry or hot key, controls missing keyboard or localisation support, and services without a sandbox replacement for the end-to-end suite (see `CLAUDE.md`). Use `Grep` and `Glob`, not guesses.
 
 ## Phase 2: Verify against the source
 
 For every candidate, decide: missing, partly present (say what is missing), or present (drop it). Never trust a research document's status; the source is the authority.
 
-- Search `iConsole/`, `iTerminal.Core/` and `iTerminal/` (case-insensitive, `*.cs`) with at least three terms per candidate: a class name, a service or setting name, a word from the source's docs.
+- Search `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` and `iTerminal/` (case-insensitive, `*.cs`) with at least three terms per candidate: a class name, a service or setting name, a word from the source's docs.
 - Record the terms that found nothing, so a later run can repeat the search.
 - If a research item turns out to be present, say so in the report and under `Status changes`.
-- Check how the work would fit: the layer (`iConsole` for primitives, `iTerminal.Core` for behaviour), the URL scheme rules, key rules (no Alt+letter, function keys for globals), the 200 ms budget, localisation in all six `.resx` files, a sandbox replacement for anything touching the real machine, and the pattern in `runtime-dependencies.md` for downloaded tools.
+- Check how the work would fit: the layer (`iConsole` for primitives, `iTerminal.Application`, `iTerminal.Presentation` and `iTerminal.Infrastructure` for behaviour), the URL scheme rules, key rules (no Alt+letter, function keys for globals), the 200 ms budget, localisation in all six `.resx` files, a sandbox replacement for anything touching the real machine, and the pattern in `runtime-dependencies.md` for downloaded tools.
 
 ## Phase 3: Choose and rank
 

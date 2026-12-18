@@ -6,7 +6,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
 /// The text of the date, time and time zone window (Shift+Alt+F1): the local and UTC date and time, the zone with its UTC offset, and a
-/// schematic world map with the zone's meridian marked. The labels are the original's, so the translations carry over.
+/// schematic world map with the zone's meridian marked. The labels are kept as they were, so the translations carry over.
 /// </summary>
 public static class DateTimeLines
 {

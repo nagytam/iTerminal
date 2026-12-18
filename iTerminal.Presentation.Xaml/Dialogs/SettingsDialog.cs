@@ -58,7 +58,7 @@ public sealed partial class SettingsDialog : XamlDialog
 
     public SettingsModel ViewModel { get; }
 
-    /// <summary>The original's Settings draws its keys in its own box, and puts none on the bottom line.</summary>
+    /// <summary>The Settings dialog draws its keys in its own box, and puts none on the bottom line.</summary>
     public override bool ShowsKeyBarHints => false;
 
     protected override iConsole.Controls.IControl? InitialFocus => SixelBox;

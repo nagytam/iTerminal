@@ -10,7 +10,7 @@ using iConsole.Services;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The bytes of a file as a hex dump, in the layout of the original's hex view:
+/// The bytes of a file as a hex dump, in the layout the viewer uses:
 /// <code>
 /// 00000000  48 65 6C 6C 6F 2C 20 57  6F 72 6C 64 21 0A 00 00  |Hello, World!...|
 /// </code>
@@ -319,7 +319,7 @@ public sealed class HexDumpView : Control
             new ConxelString(ascii.ToString(), fg, bg));
     }
 
-    /// <summary>Lays out one row as the original does: the offset, the hex pairs with a gap after the first half, then the ASCII column between bars.</summary>
+    /// <summary>Lays out one row: the offset, the hex pairs with a gap after the first half, then the ASCII column between bars.</summary>
     private string FormatRow(int rowIndex)
     {
         int bytesPerRow = BytesPerRow;

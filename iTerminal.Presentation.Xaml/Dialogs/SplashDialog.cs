@@ -16,11 +16,11 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>
 /// The start-up splash: the product, its motto, the copyright, the user and the machine, the processor and memory, the colour map and
 /// the terminal protocols in use. It opens over the panels and closes after <see cref="DisplayTime"/>, or at once on Esc. Its layout is
-/// in <c>SplashDialog.xaml</c>; the emblem and the protocol cells are drawn here, as the original splash draws them.
+/// in <c>SplashDialog.xaml</c>; the emblem and the protocol cells are drawn here.
 /// </summary>
 public sealed partial class SplashDialog : XamlDialog
 {
-    /// <summary>How long the splash stays up before it closes itself. The same as the original's.</summary>
+    /// <summary>How long the splash stays up before it closes itself.</summary>
     public static readonly TimeSpan DisplayTime = TimeSpan.FromMilliseconds(4500);
 
     /// <summary>Rows of cells the emblem takes above the text when the terminal can draw pictures.</summary>
@@ -90,7 +90,7 @@ public sealed partial class SplashDialog : XamlDialog
     public override void OnIdle()
     {
         base.OnIdle();
-        // The timer of the original, read on the idle passes: the close runs on the screen's own thread, not a timer thread.
+        // The timer, read on the idle passes: the close runs on the screen's own thread, not a timer thread.
         if (_shown.Elapsed >= DisplayTime)
         {
             Close();

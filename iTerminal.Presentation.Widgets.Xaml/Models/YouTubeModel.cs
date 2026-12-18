@@ -17,7 +17,7 @@ public sealed record VideoRow(YouTubeVideo Video)
 
 /// <summary>
 /// The YouTube client: a search, the videos it found, and the details of the one under the cursor. Playing asks for the video's audio
-/// stream and plays it through the music player as the only track, as the original does; F2 opens the video's page in the browser. Every
+/// stream and plays it through the music player as the only track; F2 opens the video's page in the browser. Every
 /// request runs in the background through one <see cref="LatestRequest{TOutcome}"/>; <see cref="OnIdle"/> applies its outcome.
 /// </summary>
 public sealed class YouTubeModel(IYouTubeService service, IFileLauncher launcher, IMusicPlayerService player) : ObservableModel

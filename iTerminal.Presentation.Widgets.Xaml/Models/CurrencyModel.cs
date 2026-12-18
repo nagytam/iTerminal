@@ -16,7 +16,7 @@ public sealed record CurrencyChoice(string Code)
 /// The currency converter: an amount, a currency to convert it from and one into, the result, and the rate both ways. The rates are the
 /// widget's <see cref="ICurrencyService"/>'s (the European Central Bank's daily rates, kept for working offline). A download runs on a
 /// background task and parks its outcome; <see cref="ApplyPending"/>, called from the dialog's idle pass, applies it on the UI thread.
-/// Only the newest download may land. The amount and the two currencies are remembered under the original's settings keys.
+/// Only the newest download may land. The amount and the two currencies are remembered under their existing settings keys.
 /// </summary>
 public sealed class CurrencyModel : ObservableModel
 {
@@ -133,13 +133,13 @@ public sealed class CurrencyModel : ObservableModel
 
     public static string Hints => UiText.Get("Hints.CurrencyConverter", "Tab:next field  Up/Down:choose  F5:refresh rates  F6:swap  Esc:close");
 
-    /// <summary>The footer row: the status first, then the key hints after "  │ ", as the original draws them on one row.</summary>
+    /// <summary>The footer row: the status first, then the key hints after "  │ ", both on one row.</summary>
     public string StatusAndHints => string.IsNullOrEmpty(_status) ? Hints : _status + "  │ " + Hints;
 
-    /// <summary>The result line, indented a column as the original's lines are.</summary>
+    /// <summary>The result line, indented a column.</summary>
     public string ResultLine => " " + Result;
 
-    /// <summary>The rate line, indented a column as the original's lines are.</summary>
+    /// <summary>The rate line, indented a column.</summary>
     public string RateLine => " " + Rate;
 
     /// <summary>"100.00 EUR  =  108.23 USD", or the reason there is no result yet.</summary>

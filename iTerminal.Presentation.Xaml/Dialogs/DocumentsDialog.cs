@@ -22,12 +22,12 @@ public sealed partial class DocumentsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => QueryBox;
 
-    /// <summary>95 percent of the screen, centred, as the original opens.</summary>
+    /// <summary>95 percent of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        // The original's hints, in its order and wording.
+        // The key hints, in their order and wording.
         yield return ("Type", iConsole.Localization.UiText.Get("DialogHint.SearchDocuments", "Search the documents"));
         yield return ("Up/Down", iConsole.Localization.UiText.Get("DialogHint.ChooseResult", "Choose a result"));
         yield return ("Enter", iConsole.Localization.UiText.Get("DialogHint.ShowDocumentInPanel", "Show the document in the panel"));
@@ -57,7 +57,7 @@ public sealed partial class DocumentsDialog : XamlDialog
     {
         if (keyEvent.KeyPressType == KeyPressType.Down)
         {
-            // The arrows choose a result while the search box has the focus, as the original's do; once the focus is in the list or the preview they
+            // The arrows choose a result while the search box has the focus; once the focus is in the list or the preview they
             // move there, and the preview scrolls.
             var inSearch = QueryBox.IsFocused;
             switch (keyEvent.ConsoleKey)

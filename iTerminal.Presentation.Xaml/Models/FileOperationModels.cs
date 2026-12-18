@@ -139,7 +139,7 @@ public sealed class TransferModel(string verb, string name, string target, IRead
             Error = _names.Count == 1 ? $"{Name} is already in that folder." : "They are already in that folder.";
             return null;
         }
-        // Items already there are not refused here: the transfer asks about each one as it runs, as the original does. Overwrite
+        // Items already there are not refused here: the transfer asks about each one as it runs. Overwrite
         // is the answer to all of them.
         return folder;
     }
@@ -249,7 +249,7 @@ public sealed class DeleteModel : ObservableModel
 
     public string Path => _path;
 
-    /// <summary>What the box shows: a local file as a file URL, as the original does; several rows by their names.</summary>
+    /// <summary>What the box shows: a local file as a file URL; several rows by their names.</summary>
     public string Url => _rows.Count == 1 && !_path.Contains("://", StringComparison.Ordinal) ? "file://" + _path : _path;
 
     public string NameLabel => UiText.Get("Label.Name", "Name");

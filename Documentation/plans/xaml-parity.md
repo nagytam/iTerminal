@@ -4,6 +4,8 @@ The XAML application (`iTerminal`, `iTerminal.Presentation.Xaml`) is to match th
 layout, rewritten in XAML. This list records what is known to differ. An area is done when its screens have been compared side
 by side with the original.
 
+The original application was removed from the tree; it is in git history at commit `f5e810fe`.
+
 ## Done
 
 - Global hot keys.
@@ -39,19 +41,11 @@ by side with the original.
 - Hex view of the editor and the viewer (F4, `HexDumpView`): the same rows, cursor and footer as the original, and the editor's bytes are
   typed over and saved (a file the text editor does not take opens as its bytes). The editor backs up unsaved text while it changes
   (`EditorBackupStore`, shared with the original) and removes the backup on save or close.
-
-## Open: main screen
-
-- Panels: a folder under the cursor shows its file count ("Files: N", counted in the background), and a disguised file shows the
-  warning in place of its name, as the original's info line does. Both are checked by one end-to-end test; the warning is cut to the
-  panel's width as the original's is.
-- A message line and a command line appear above the key bar while there is something on them; the original has neither there.
-- Every XAML command in the Commands folder has its own description for F1 help and the palette. The widgets' and the dialogs' own commands are not checked yet.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
   and dispatch reads `ActiveKey`. Checked in the running XAML app: a remapped command answers to its new key and not its old one. The
   panel's own key loop used to read the default key, which is fixed.
 
-## Done: dialogs
+### Dialogs
 
 Compared side by side and matching: copy, move, rename, delete (with *Verify after copy*, which was missing), new folder,
 new file, create link, sort, compress (the XAML one had no source line, password, encryption, level slider or replace options), properties (the XAML one could not change anything), theme,
@@ -63,18 +57,27 @@ processes, compare folders, duplicates, package manager, document manager, AI ma
 open with, file encryption, git sync, compress, mount image, properties, signature, editor, file diff, manifest, git client, disk usage,
 browser, terminal, and checksums. Most of the remaining differences there are seeded data (drive contents, file names, timestamps), not layout.
 
-Not matching yet: the Watch dialog (see below), and the layout gaps listed in `dialog-parity.md`.
+- Drive-folder copies: decided by the user to add the listing call. A folder on a drive is now copied through `IFolderListingFileSystem`, and a drive that cannot list its folders still skips them.
+- Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A folder on a drive is copied through its listing; a drive that cannot list its folders still skips them, and a drive file is read whole into memory.
+- The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). Decided by the user: the XAML superset is kept.
+
+## Open: main screen
+
+- Panels: a folder under the cursor shows its file count ("Files: N", counted in the background), and a disguised file shows the
+  warning in place of its name, as the original's info line does. Both are checked by one end-to-end test; the warning is cut to the
+  panel's width as the original's is.
+- A message line and a command line appear above the key bar while there is something on them; the original has neither there.
+- Every XAML command in the Commands folder has its own description for F1 help and the palette. The widgets' and the dialogs' own commands are not checked yet.
 
 ## Open: dialogs
+
+Not matching yet: the Watch dialog (see below), and the layout gaps listed in `dialog-parity.md`.
 
 - The Watch dialog matches the original on all four tabs (World clock, Alarm, Stopwatch, Timers) inside the dialog frame at 140×40,
   compared through Tools > Office > Watch; the original has no key for it. The bottom-hint overflow was not reproduced at that size.
   The XAML's Ctrl+Shift+T is its own binding.
-- Drive-folder copies: decided by the user to add the listing call. A folder on a drive is now copied through `IFolderListingFileSystem`, and a drive that cannot list its folders still skips them.
-- The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). Decided by the user: the XAML superset is kept.
 - The layout gaps still open are listed in `dialog-parity.md` (for example the Signature status row, the Editor key hints row, the
   Secure wipe method (a dropdown, not the original's keys), and the System settings pointer marker). The wipe's byte count is now measured on a worker, not the key handler.
-- Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A folder on a drive is copied through its listing; a drive that cannot list its folders still skips them, and a drive file is read whole into memory.
 - Dialog labels of the other XAML dialogs are English only.
 
 ## Open: keys and commands

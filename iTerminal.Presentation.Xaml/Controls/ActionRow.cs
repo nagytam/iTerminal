@@ -6,7 +6,7 @@ using iConsole.Services;
 
 namespace iTerminal.Presentation.Xaml.Controls;
 
-/// <summary>A row of buttons, one column in and two apart, as the original's dialogs lay theirs out.</summary>
+/// <summary>A row of buttons, one column in and two apart.</summary>
 public sealed class ActionRow(IThemeService themeService) : Control(themeService)
 {
     private readonly List<Button> _buttons = [];

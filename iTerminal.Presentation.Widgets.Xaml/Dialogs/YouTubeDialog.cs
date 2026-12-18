@@ -49,7 +49,7 @@ public sealed partial class YouTubeDialog : XamlDialog
     /// <summary>F2.</summary>
     public ICommand OpenPage { get; }
 
-    /// <summary>Nine tenths of the screen, centred, as the original.</summary>
+    /// <summary>Nine tenths of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.9;
 
     public override void OnInitializeCommands()

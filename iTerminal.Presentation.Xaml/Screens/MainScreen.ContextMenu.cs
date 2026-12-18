@@ -13,7 +13,7 @@ namespace iTerminal.Presentation.Xaml.Screens;
 
 /// <summary>
 /// The menu of a panel row: Enter, the programs chosen for this type of file, and the screen's commands that can run on the row,
-/// each with its key, in the original's order. Nothing here is a feature of its own.
+/// each with its key, in the menu's order. Nothing here is a feature of its own.
 /// </summary>
 public sealed partial class MainScreen
 {
@@ -63,7 +63,7 @@ public sealed partial class MainScreen
         }
 
         // In the order a person scans a menu: look at it, change it, move it, pack it, know about it. A command that would only
-        // say it cannot act on this row is not offered, as in the original.
+        // say it cannot act on this row is not offered.
         var isFile = !entry.IsFolder;
         if (isFile)
         {

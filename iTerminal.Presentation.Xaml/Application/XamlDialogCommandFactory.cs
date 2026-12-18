@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Application;
 
 /// <summary>
 /// A dialog the application's own jobs and services open by its <see cref="DialogCommandKind"/>, shown as a XAML page: the update offer
-/// of the update check, and others as they are converted. It is given the kind's arguments as the original command was.
+/// of the update check, and others as they are converted. It is given the kind's arguments as the command it replaces was.
 /// </summary>
 /// <param name="Create">Builds the command from the services and the kind's arguments.</param>
 public sealed record XamlDialogCommand(DialogCommandKind Kind, Func<IServiceProvider, object[], ICommand> Create);

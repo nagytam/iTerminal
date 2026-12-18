@@ -22,7 +22,7 @@ public sealed partial class ManifestDialog : XamlDialog
         ViewModel = model;
         _finished = finished;
         InitializeComponent(services, ViewModel);
-        // The rows' colours as the original's list shows them: OK green, extra yellow, the rest (changed, missing, unreadable) the error colour.
+        // The rows' colours: OK green, extra yellow, the rest (changed, missing, unreadable) the error colour.
         RowList.ItemForeground = row => row.Status switch
         {
             ManifestStatus.Ok => Color.Green,
@@ -37,7 +37,7 @@ public sealed partial class ManifestDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(110, Parent.ViewSize.Width), Math.Min(34, Parent.ViewSize.Height));
 
-    /// <summary>The key hints on the bottom border, centred, as the original's dialog frame shows them.</summary>
+    /// <summary>The key hints on the bottom border, centred.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);

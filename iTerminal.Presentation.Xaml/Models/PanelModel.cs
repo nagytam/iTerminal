@@ -105,7 +105,7 @@ public sealed class PanelModel : INotifyPropertyChanged
         return detail.Length == 0 ? name.PadRight(width) : name.PadRight(left) + "  " + detail;
     }
 
-    /// <summary>A folder's file count (recursive, as the original's), or "Files: …" until it is counted.</summary>
+    /// <summary>A folder's file count (recursive), or "Files: …" until it is counted.</summary>
     private string FolderCountText(FileEntry row)
     {
         lock (_lookGate)

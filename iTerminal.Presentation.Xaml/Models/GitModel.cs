@@ -3,7 +3,7 @@ using iTerminal.Domain.Model.Git;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>The five lists of the git client, in the order the original shows them: the unstaged and staged changes, branches, commits and stashes.</summary>
+/// <summary>The five lists of the git client, in the order shown: the unstaged and staged changes, branches, commits and stashes.</summary>
 public enum GitSection
 {
     Unstaged,
@@ -158,7 +158,7 @@ public sealed class GitModel : ObservableModel
     }
 
     /// <summary>
-    /// The one row under the lists, as the original's footer: what the focused list's keys do, or the status while there is one. The
+    /// The one row under the lists, as the footer: what the focused list's keys do, or the status while there is one. The
     /// merge abort is named while a merge is in progress.
     /// </summary>
     public string Footer
@@ -186,12 +186,12 @@ public sealed class GitModel : ObservableModel
         }
     }
 
-    /// <summary>The footer while the details pane has the focus: the keys that scroll the patch, and the common keys, as the original's footer.</summary>
+    /// <summary>The footer while the details pane has the focus: the keys that scroll the patch, and the common keys.</summary>
     private const string DetailFooter = "Up/Dn:scroll  Home/End:top/bottom   Tab:panel  r:refresh  ?:keys  Esc:close";
 
     /// <summary>
     /// Whether the details pane has the focus. Its keys scroll the patch; the section that was worked in stays the one the keys act on,
-    /// as the original keeps its section while the detail pane has the focus.
+    /// and it does not change while the detail pane has the focus.
     /// </summary>
     public bool DetailFocused { get; private set; }
 
@@ -206,7 +206,7 @@ public sealed class GitModel : ObservableModel
     }
 
     /// <summary>
-    /// The heading of the details pane: what it shows for the highlighted row, as the original names it. The dialog adds the reader's
+    /// The heading of the details pane: what it shows for the highlighted row. The dialog adds the reader's
     /// position in a long patch to it.
     /// </summary>
     public string DetailTitle => Highlighted?.Item switch
@@ -448,7 +448,7 @@ public sealed class GitModel : ObservableModel
             var root = _snapshot.Root;
             if (Highlighted?.Item is GitStash stash)
             {
-                // A stash has no patch to read: the pane names it, gives its message and the keys that act on it, as the original does.
+                // A stash has no patch to read: the pane names it, gives its message and the keys that act on it.
                 Diff = [$"stash@{{{stash.Index}}}", stash.Message, string.Empty, "Space/Enter pop   a apply   x drop"];
                 return;
             }
@@ -459,7 +459,7 @@ public sealed class GitModel : ObservableModel
             }
             if (_section == GitSection.Branches)
             {
-                // A branch has no patch to read: the pane gives its name, its upstream and the keys that act on it, as the original does.
+                // A branch has no patch to read: the pane gives its name, its upstream and the keys that act on it.
                 Diff = Highlighted?.Item is GitBranch branch ? BranchDetail(branch) : [];
                 return;
             }
@@ -517,7 +517,7 @@ public sealed class GitModel : ObservableModel
     {
         if (_snapshot.Root is null)
         {
-            // What the original shows for a folder outside a repository: the reason, and how to get the view.
+            // What is shown for a folder outside a repository: the reason, and how to get the view.
             Heading = "No repository";
             foreach (GitList list in _lists)
             {
@@ -531,7 +531,7 @@ public sealed class GitModel : ObservableModel
 
         var status = _snapshot.Status;
         OnPropertyChanged(nameof(InRepository));
-        // The original's branch line: [branch], the upstream or "(no upstream)", the ahead and behind counts, then the folder's root.
+        // The branch line: [branch], the upstream or "(no upstream)", the ahead and behind counts, then the folder's root.
         var parts = new List<string> { $"[{status.Branch}]" };
         if (status.Upstream is null)
         {

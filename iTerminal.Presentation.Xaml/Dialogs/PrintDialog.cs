@@ -13,7 +13,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
 /// Ctrl+P: print and the printer's queue. The file, printer and copies lines, the queue as a table with its columns, then the status
-/// and the keys, as the original lays them out. Its layout is in <c>PrintDialog.xaml</c>.
+/// and the keys. Its layout is in <c>PrintDialog.xaml</c>.
 /// </summary>
 public sealed partial class PrintDialog : XamlDialog
 {
