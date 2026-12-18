@@ -116,3 +116,16 @@ Original: all sections on screen at once: the branch line, Unstaged, Staged, Bra
 ## Editor (F4) info row
 
 Now shows `UTF-8     Ln n/count Col c/len     Writable  Unchanged`, in the original's order and spacing. The encoding is fixed at UTF-8 (see known differences). Checked on screen on a one-line file.
+
+## Ported in the last pass (XAML only; the original is unchanged)
+
+| Original | XAML | Status |
+|---|---|---|
+| F1 help (`HelpDialog`) | `HelpDialog`, `HelpModel` | Same box, footer and scrolling at 140×40. The command rows differ: the two apps have different commands, so the key column is 18 wide here and 24 in the original. F1 inside the help is consumed silently; the original beeps. |
+| Splash screen (`SplashDialog`) | `SplashDialog` | The 50×18 box matches cell for cell. It closes from the screen's idle pass after 4.5 s, not from a timer thread. |
+| Editor replace (`ReplaceTextDialog`) | `ReplaceTextDialog`, `ReplaceTextModel` | Box rows and buttons match at 140×40 and at 50 columns. Replace all is Space or a click, not Enter. |
+| Overwrite question (`ConflictPromptDialog`) | `ConflictPromptDialog`, `ConflictPromptModel`, `XamlConflictPromptService` | The 74×12 box matches character for character; the file name differs (seed data). Overwrite all is Overwrite with the apply-to-all tick. The original's copy progress window behind the prompt is not shown in XAML. |
+| Viewer go to offset (`GoToOffsetDialog`, F5) | `GoToOffsetDialog`, `GoToOffsetModel` | The 64×5 box matches. The XAML viewer has no hex mode, so the offset maps to its line (not its byte). |
+| File context menu and bottom-bar switch menu | `ContextMenuPopUp`, `ContextMenuModel` | The 22-row file menu matches row for row (rows, shortcuts, position, highlight). Submenus and `&` hot keys are not ported. |
+| Folder selector (Ctrl+F1) | `FolderSelectorDialog`, `FolderSelectorModel` | Frame, boxed strip, border footer and favourites buttons match at 140×40. The Path suggestion list, the Drives, Recent, Places and SMB rows, and the FTP "New server…" button still differ. |
+| Date pop-up (Shift+Alt+F1, `[Calendar]`) | `DateTimePopUp` | A non-modal pop-up with `[X]`, Esc and Enter close it. Not yet movable or resizable (Ctrl+F7, Ctrl+F8). |

@@ -19,7 +19,20 @@ by side with the original.
 - File context menu (Menu key, right click, Edit menu).
 - Bottom bars: Ctrl+B cycle, the Ctrl+Shift+F switch menu, the shell at two fifths of the screen.
 - Command log: the bottom command line and the full screen (Ctrl+Shift+O), with Tab completion and Alt+P/Alt+N history.
-- F1 help: the original's help dialog, listing the commands of the current context.
+- F1 help: the original's help dialog, listing the commands of the current context. Ported to XAML (`HelpDialog`, `HelpModel`): same
+  box, footer and scrolling as the original; the command rows differ because the two apps have different commands.
+- File context menu (Menu key, Shift+F10, right click) and the bottom-bar switch menu: ported to a XAML pop-up (`ContextMenuPopUp`,
+  `ContextMenuModel`). Row layout, shortcuts, highlight, keys and placement match the original. Submenus and `&` hot keys are not
+  ported; neither menu uses them.
+- Date pop-up (Shift+Alt+F1) and the `[Calendar]` key-bar button: a non-modal XAML pop-up (`DateTimePopUp`), with a `[X]` close button.
+  Not yet drag-movable (Ctrl+F7, Ctrl+F8).
+- Folder selector (Ctrl+F1): the original's frame, boxed page strip, footer on the border and favourites buttons (`FolderSelectorDialog`).
+- Splash screen at start-up (`SplashDialog`): the same box cell for cell. It closes from the screen's idle pass, not a timer thread.
+- Overwrite question during copy and move (`ConflictPromptDialog`, `XamlConflictPromptService`): the original's 74×12 box and keys
+  (Ctrl+O, Ctrl+S, Ctrl+R, Ctrl+N, Ctrl+L, Ctrl+C, Space for the tick, Esc).
+- Editor replace (Ctrl+R in the editor): `ReplaceTextDialog`, with the original's rows and buttons.
+- Viewer go to offset (F5): `GoToOffsetDialog`. The XAML viewer has no hex mode, so F5 maps the byte offset to the line it falls in;
+  the original's hex view is byte-precise.
 
 ## Open: main screen
 
@@ -31,7 +44,7 @@ by side with the original.
 - The user's `keymap.json` now reaches the XAML commands: the XAML assembly is one the key map scans (`XamlCommandAssembly`),
   and dispatch reads `ActiveKey`. Checked in the running XAML app: a remapped command answers to its new key and not its old one. The
   panel's own key loop used to read the default key, which is fixed.
-- No splash screen or screen saver (not yet compared).
+- No screen saver (not yet compared). The splash screen is ported (see Done).
 
 ## Done: dialogs
 
@@ -61,8 +74,8 @@ Not matching yet: the Watch dialog (see below), and the layout gaps listed in `d
 
 ## Open: keys and commands
 
-- Date pop-up (Shift+Alt+F1): the window is ported with the original's labels and map. Not yet compared side by side, and the
-  status bar's "Calendar" button is not in the XAML bottom bar.
+- Date pop-up (Shift+Alt+F1): ported as a pop-up (see Done), and the `[Calendar]` key-bar button opens it. Still open: moving and
+  resizing it with Ctrl+F7 and Ctrl+F8.
 - The XAML command palette still lists a few commands the original's does not (tools such as Stopwatch and Timers, Permissions, Runtime dependencies).
 
 ## Found in the original
@@ -84,7 +97,7 @@ if wanted.
 - Tools has separate Stopwatch, Timers, Alarms and World clock dialogs that the original does not: there the one Watch dialog
   holds all four as tabs. They are kept until someone decides to drop them.
 
-- The folder selector (Ctrl+F1) is not yet the original's layout: the original draws a numbered vertical strip of its nine pages (with the page
-  in angle brackets), its Favourites page has visible Add, Delete and Select buttons, and its footer names the Ctrl+Up/Down keys. The XAML
-  dialog has one heading row of the same names, the favourites keys are Ins and Del, and its footer names Ctrl+0-8. Ctrl+Up and Ctrl+Down
-  now switch pages as in the original. The SMB and FTP/SFTP pages are merged into "Servers" and "Network" and are not compared yet.
+- The folder selector (Ctrl+F1) has the original's frame, boxed strip, footer and favourites buttons. Still open: the Path page's
+  suggestion list is not in a box (the markup has no bordered list control), the Drives, Recent, Places and SMB pages show different rows
+  and buttons from the original's, the FTP/SFTP page's "New server…" button is missing, and the SSH and Path boxes have no placeholder
+  text. The favourites keys are Ins and Del.
