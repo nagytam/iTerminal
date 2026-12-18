@@ -33,7 +33,6 @@ public sealed partial class TorrentsDialog : XamlDialog
         FormPanel.IsVisible = open;
         TorrentList.IsVisible = !open;
         ColumnLine.IsVisible = !open;
-        HeaderLine.IsVisible = !open;
         SavedLine.IsVisible = !open;
         ProgressLine.IsVisible = !open;
         if (!open)
