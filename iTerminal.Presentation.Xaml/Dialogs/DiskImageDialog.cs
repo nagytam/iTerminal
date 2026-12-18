@@ -16,13 +16,19 @@ public sealed partial class DiskImageDialog : XamlDialog
         ViewModel = model;
         _done = done;
         InitializeComponent(services, ViewModel);
+        MountButton.Title = "Mount";
+        MountButton.Command = new DialogButtonCommand("Mount", () => { ViewModel.Run(mount: true); return Task.CompletedTask; });
+        UnmountButton.Title = "Unmount";
+        UnmountButton.Command = new DialogButtonCommand("Unmount", () => { ViewModel.Run(mount: false); return Task.CompletedTask; });
+        CancelButton.Title = "Cancel";
+        CancelButton.Command = new DialogButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
     }
 
     public DiskImageModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => PathBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(6, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(11, Parent.ViewSize.Height));
 
     public override void OnIdle()
     {
