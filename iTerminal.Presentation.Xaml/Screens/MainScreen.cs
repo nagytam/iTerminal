@@ -1050,6 +1050,13 @@ public sealed partial class MainScreen : XamlScreen
 
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
     {
+        // Ctrl+F10 is Compare files while it can run. The File menu's Quit takes F10 with any Ctrl and would otherwise quit first;
+        // where Compare files cannot run, the key still quits, as the original's does.
+        if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.F10 && keyEvent.Control && !keyEvent.Shift && !keyEvent.Alt
+            && DiffFiles.CanExecute())
+        {
+            return await DiffFiles.RunAsync(null);
+        }
         // The one key the embedded shell does not get.
         if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.P && keyEvent.Shift && keyEvent.Control && !keyEvent.Alt)
         {

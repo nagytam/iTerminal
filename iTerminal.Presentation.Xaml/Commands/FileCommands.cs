@@ -946,6 +946,11 @@ public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.F10, false, false, true);
 
+    /// <summary>Two marked files, or a file under the cursor in each panel: otherwise the key falls through to Quit, as the original's does.</summary>
+    public override bool CanExecute() =>
+        Screen.ActivePanel.ViewModel.Entries.Count(row => row.IsMarked && !row.IsFolder) == 2
+        || (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } && Screen.RightPanel.ViewModel.Current is { IsFolder: false });
+
     protected override async Task OpenAsync()
     {
         var shell = Screen.ViewModel;
