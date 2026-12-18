@@ -166,15 +166,7 @@ public sealed partial class MainScreen
                 return Task.CompletedTask;
             },
         });
-        void ShowBar(BottomBar bar)
-        {
-            _fullLog = false;
-            if (bar == BottomBar.Shell && _bar != BottomBar.Shell)
-            {
-                RememberBeforeShell();
-            }
-            ShowBottomBar(bar);
-        }
+        void ShowBar(BottomBar bar) => ShowBarFromMenu(bar);
 
         Add(UiText.Get("BottomBar.AiBar", "AI bar"), !_fullLog && _bar == BottomBar.Ai, () => ShowBar(BottomBar.Ai));
         Add(UiText.Get("BottomBar.CommandLine", "Command line"), !_fullLog && _bar == BottomBar.CommandLine, () => ShowBar(BottomBar.CommandLine));
@@ -197,26 +189,14 @@ public sealed partial class MainScreen
                 });
             }
 
-            void NewShell(ShellChoice? choice)
-            {
-                // A pane with no session yet starts one by itself when shown.
-                var first = _shellPane is null;
-                EnsureShellPane();
-                if (!first || choice is not null)
-                {
-                    _shellPane?.NewSession(choice);
-                }
-                ShowBar(BottomBar.Shell);
-            }
-
             var choices = ChooseShellLaunch().WorkingDirectory is not null ? ShellLaunch.InstalledLocalShells() : [];
             if (choices.Count == 0)
             {
-                Add(UiText.Get("BottomBar.NewShell", "New shell"), null, () => NewShell(null));
+                Add(UiText.Get("BottomBar.NewShell", "New shell"), null, () => NewShellSession(null));
             }
             foreach (var choice in choices)
             {
-                Add(string.Format(UiText.Get("BottomBar.NewShellWith", "New {0}"), choice.Name), null, () => NewShell(choice));
+                Add(string.Format(UiText.Get("BottomBar.NewShellWith", "New {0}"), choice.Name), null, () => NewShellSession(choice));
             }
             for (var index = 0; index < sessions.Count; index++)
             {
@@ -237,6 +217,59 @@ public sealed partial class MainScreen
             }
         });
         return items;
+    }
+
+    /// <summary>The bar menu's choice of a bar: the full-screen log is left, and the shell remembers what it covers.</summary>
+    private void ShowBarFromMenu(BottomBar bar)
+    {
+        _fullLog = false;
+        if (bar == BottomBar.Shell && _bar != BottomBar.Shell)
+        {
+            RememberBeforeShell();
+        }
+        ShowBottomBar(bar);
+    }
+
+    /// <summary>The bar menu's New shell, and the assistant's: a pane with no session yet starts one by itself when shown.</summary>
+    private void NewShellSession(ShellChoice? choice)
+    {
+        var first = _shellPane is null;
+        EnsureShellPane();
+        if (!first || choice is not null)
+        {
+            _shellPane?.NewSession(choice);
+        }
+        ShowBarFromMenu(BottomBar.Shell);
+    }
+
+    /// <summary>
+    /// The assistant's open_shell: starts the named installed shell, or this place's own with <c>default</c>, in the bottom slot. The
+    /// answer says what happened, for the model to read. Called on the idle pass.
+    /// </summary>
+    internal string StartShellForAssistant(string name)
+    {
+        var wanted = (name ?? string.Empty).Trim();
+        if (Services.GetService<iConsole.Pty.IPseudoTerminalService>() is not { IsSupported: true })
+        {
+            return "Cannot start a shell: this system cannot run a terminal inside the window.";
+        }
+        if (wanted.Length == 0 || string.Equals(wanted, "default", StringComparison.OrdinalIgnoreCase))
+        {
+            NewShellSession(null);
+            return "Started this place's own shell in the bottom bar.";
+        }
+        IReadOnlyList<ShellChoice> choices = ChooseShellLaunch().WorkingDirectory is not null ? ShellLaunch.InstalledLocalShells() : [];
+        if (choices.Count == 0)
+        {
+            return $"Cannot start {wanted} here: no local shell is offered for this place, which runs its own shell. Use default.";
+        }
+        ShellChoice? choice = ShellChoiceMatcher.Find(choices, wanted);
+        if (choice is null)
+        {
+            return $"No installed shell is called '{wanted}'. Installed here: {string.Join(", ", choices.Select(candidate => candidate.Name))}.";
+        }
+        NewShellSession(choice);
+        return $"Started {choice.Name} in the bottom bar.";
     }
 
     private void RememberBeforeShell()
