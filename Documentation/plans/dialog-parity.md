@@ -6,8 +6,8 @@ Every dialog that the original and the XAML app open from the same key, both at 
 |---|---|---|---|---|
 | Shift+F11 | SortDialogCommand | SortDialog | 1.00 | matches |
 | F8 | DeleteDialogCommand | DeleteDialog | — | differs: 6 of 8 rows; seeded name and recycle-bin policy of the test host |
-| Ctrl+Shift+F10 | SystemSettingsDialogCommand | SystemSettingsDialog | 0.72 | text matches 30 of 30 box rows; the pointed row is drawn as the original's yellow pointer; colour only: frame and section label differ |
-| Alt+F8 | PackageManagerDialogCommand | PackagesDialog | — | text matches 38 of 39 rows (the header column is fixed); colour only: section header colours; footer key bar differs |
+| Ctrl+Shift+F10 | SystemSettingsDialogCommand | SystemSettingsDialog | 0.72 | matches: text and cell colours of the box (30 of 30 rows); the pointed row is the original's yellow pointer |
+| Alt+F8 | PackageManagerDialogCommand | PackagesDialog | — | matches the box text and cell colours; the footer key bar differs |
 | Alt+F9 | DiskManagerDialogCommand | DiskManagerDialog | — | differs: 18 of 32 box rows; the rest is drive data (2 drives here, 9 in the original run) |
 | Ctrl+Shift+F6 | DuplicateFinderDialogCommand | DuplicatesDialog | — | differs: 33 of 36 rows; seeded folder data |
 | Ctrl+Shift+B | PerformanceBenchmarkDialogCommand | BenchmarkDialog | — | matches: 32 of 32 box rows with real probes |
@@ -24,12 +24,12 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | matches on all four tabs at 140×40 (World clock, Alarm, Stopwatch, Timers) |
 | Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: method is a dropdown; the armed warning now has the original's three lines; the byte count is measured on a worker |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
-| Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | differs: 31 of 34 box rows; file URL vs path |
+| Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | rows match (OK rows shown, the original's status words and layout); the status line differs: the original's counts sentence vs the XAML's one-line summary; the list has one colour |
 | Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches in edit mode (about 16 of 16 rows); footer differs |
 | Ctrl+Shift+F12 | DiskUsageDialogCommand | DiskUsageDialog | — | differs: 30 of 36 box rows; seeded file names only |
 | Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches: box, mode line and size |
 | Alt+F2 | RemoteConnectionManagerDialogCommand | ConnectionsDialog | 1.00 | matches |
-| Ctrl+G | GitClientDialogCommand | GitDialog | — | lists 26 of 26 rows match in Unstaged, Staged, Branches and Stashes; Diff pane footer and ? help match; the column split and commit detail still differ |
+| Ctrl+G | GitClientDialogCommand | GitDialog | — | lists, stash rows, column split, commit and file detail headings match; the Diff pane footer and ? help match; the branch detail differs (the original's 'Branch' heading and branch body are not ported) |
 | Shift+F1 | CommandPaletteDialogCommand | CommandPaletteDialog | — | differs: 10 of 26 box rows; XAML has the 155-command superset (original shows 145 here) |
 | Ctrl+W | MailDialogCommand | MailDialog | 1.00 | matches |
 | Ctrl+Shift+F1 | TorrentManagerDialogCommand | TorrentsDialog | 0.70 | matches 24 of 24 box rows; the totals line is hidden as in the original |
@@ -40,7 +40,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Shift+F8 | SettingsDialogCommand | SettingsDialog | 1.00 | matches |
 | Shift+F4 | CreateFileDialogCommand | NewFileDialog | 1.00 | matches |
 | Ctrl+Y | ToDoListDialogCommand | ToDoDialog | 1.00 | matches |
-| Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | compares the marked files; wording and layout differ |
+| Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | heading divider and address columns match; the blank rows below the content differ (the original draws the column divider on every row) |
 | Alt+F3 | DocumentManagerDialogCommand | DocumentsDialog | — | differs: layout matches; seeded documents, no colours |
 | Ctrl+Shift+X | PasswordManagerDialogCommand | PasswordsDialog | 0.75 | differs: 24 of 24 box rows; data differs |
 | Ctrl+Shift+I | ScannerDialogCommand | ScannerDialog | 0.97 | matches |
@@ -49,7 +49,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+F5 | NetworkManagerDialogCommand | NetworkDialog | — | differs: 24 of 36 box rows; interface data only |
 | F7 | FindFilesDialogCommand | SearchDialog | 0.97 | matches |
 | Ctrl+D | CalendarDialogCommand | CalendarDialog | 1.00 | matches |
-| Ctrl+Shift+F11 | MountDiskImageDialogCommand | DiskImageDialog | — | matches 11 of 11 box rows; the Cancel key's colour differs |
+| Ctrl+Shift+F11 | MountDiskImageDialogCommand | DiskImageDialog | — | matches 11 of 11 box rows and their cell colours |
 | Alt+F5 | CompressDialogCommand | CompressDialog | — | matches row for row; seeded data only |
 | Ctrl+F11 | SystemInfoDialogCommand | SystemInfoDialog | — | differs: 22 of 36 box rows; values only (placeholder sampler) |
 | Ctrl+Shift+F2 | WorkspaceManagerDialogCommand | WorkspacesDialog | 1.00 | matches |
