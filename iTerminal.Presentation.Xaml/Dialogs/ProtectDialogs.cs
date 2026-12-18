@@ -1,8 +1,10 @@
+using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
@@ -205,6 +207,7 @@ public sealed partial class StripMetadataDialog : XamlDialog
 public sealed partial class SignatureDialog : XamlDialog
 {
     private readonly Action<string> _finished;
+    private readonly INotificationService? _notifications;
     private bool _wasBusy;
 
     public SignatureDialog(IThemeService themeService, IServiceProvider services, SignatureModel model, Action<string> finished)
@@ -212,6 +215,7 @@ public sealed partial class SignatureDialog : XamlDialog
     {
         ViewModel = model;
         _finished = finished;
+        _notifications = services.GetService<INotificationService>();
         InitializeComponent(services, ViewModel);
         ViewModel.Start();
     }
@@ -222,11 +226,24 @@ public sealed partial class SignatureDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(18, Parent.ViewSize.Height));
 
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        BorderFooter.Draw(buffer, ZOrder, AbsolutePosition, ViewSize, colorScheme, foreground, SignatureModel.Footer((int)ViewSize.Width - 4));
+    }
+
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => SignatureModel.KeyHints;
 
     public override void OnIdle()
     {
         ViewModel.Tick();
+        if (ViewModel.TakeNotice() is { } notice)
+        {
+            // A signing's outcome and a refused request are notifications, as the original reports them; the box keeps the verdicts.
+            _notifications?.Notify(notice.Title, notice.Body, notice.Failed ? NotificationSeverity.Error : NotificationSeverity.Success);
+        }
         if (_wasBusy && !ViewModel.IsBusy)
         {
             _finished(ViewModel.Status);
