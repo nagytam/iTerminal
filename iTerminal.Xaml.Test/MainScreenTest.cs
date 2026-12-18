@@ -5084,6 +5084,19 @@ public class MainScreenTest
         await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.FolderSelectorDialog, "back on the selector");
     }
 
+    /// <summary>The dialogs that had no hints of their own name their keys on the key bar, as the other dialogs do.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("Timers", "Space:Start or pause")]
+    [DataRow("Alarms", "Space:Turn the alarm on or off")]
+    [DataRow("World clock", "V:Switch the face")]
+    public async Task KeyBar_NamesTheKeysOfADialogThatHadNone(string tool, string hint)
+    {
+        await _app.ResizeAsync(140, 40);
+        await OpenToolAsync(tool);
+        await _app.WaitForTextAsync(hint);
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task Watch_HasItsFourTabs_InTheFrameAt140x40_AsTheOriginal()

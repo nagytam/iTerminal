@@ -16,6 +16,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class ReplaceTextDialog : FormXamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Replace the next occurrence");
+        yield return ("Space", "Replace all, on its button");
+    }
+
     private const int Width = 64;
     private const int Height = 11;
     private const int NarrowWidth = 56;

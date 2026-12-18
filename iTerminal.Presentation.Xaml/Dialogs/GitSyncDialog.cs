@@ -15,6 +15,15 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class GitSyncDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Run the sync: pull, then push");
+        yield return ("F5", "Reload the branches and conflicts");
+        yield return ("F6", "Switch to the main branch");
+        yield return ("Space", "Change the highlighted option: the pull mode, the push or the cleanup");
+        yield return ("Up/Down", "Choose the pull mode, or move over the branches");
+    }
+
     // The focus stops, in the original's order.
     private const int PullStop = 0;
     private const int PushStop = 1;

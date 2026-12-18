@@ -12,6 +12,13 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class StopwatchDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Space", "Start or stop");
+        yield return ("L", "Take a lap");
+        yield return ("R", "Reset");
+    }
+
     public StopwatchDialog(IThemeService themeService, IServiceProvider services, WatchStopwatch stopwatch, IDateTimeProviderService clock)
         : base("Stopwatch", themeService)
     {

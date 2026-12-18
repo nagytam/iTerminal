@@ -8,6 +8,14 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>The runtime dependencies to install or update. Its layout is in <c>DependenciesDialog.xaml</c>.</summary>
 public sealed partial class DependenciesDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Space", "Tick or untick the component on this step");
+        yield return ("Enter", "Next step; on the last step, install what is ticked");
+        yield return ("P", "Skip the component for good: it stays listed, and Enter leaves it out");
+        yield return ("S", "Skip the ticked offers and close");
+    }
+
     public DependenciesDialog(IThemeService themeService, IServiceProvider services, DependenciesModel model)
         : base("Runtime dependencies", themeService)
     {

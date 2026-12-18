@@ -8,6 +8,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>"Approve AI action?": Y approves, N or Esc refuses, and closing it any other way refuses too. Its layout is in <c>ApprovalDialog.xaml</c>.</summary>
 public sealed partial class ApprovalDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Y", "Approve the displayed actions");
+        yield return ("N/Esc", "Cancel without changes");
+    }
+
     private readonly TaskCompletionSource<bool> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public ApprovalDialog(IThemeService themeService, IServiceProvider services, ApprovalModel model)

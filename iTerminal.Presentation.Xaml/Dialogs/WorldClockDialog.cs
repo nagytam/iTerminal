@@ -13,6 +13,14 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class WorldClockDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down", "Choose a zone");
+        yield return ("V", "Switch the face: analog or digital");
+        yield return ("Delete", "Remove the zone (asks first)");
+        yield return ("Type", "Add a zone: type its name, then Enter");
+    }
+
     public WorldClockDialog(IThemeService themeService, IServiceProvider services, WatchStore store, IDateTimeProviderService clock)
         : base("World clock", themeService)
     {

@@ -8,6 +8,14 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>Command > Compare files: two files side by side. Its layout is in <c>FileDiffDialog.xaml</c>.</summary>
 public sealed partial class FileDiffDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("N/P", "Jump to the next or previous difference");
+        yield return ("W", "Ignore white space");
+        yield return ("C", "Ignore letter case");
+        yield return ("F4", "Switch between the text and the hex view");
+    }
+
     public FileDiffDialog(IThemeService themeService, IServiceProvider services, string left, string right)
         : base("Compare files", themeService)
     {
