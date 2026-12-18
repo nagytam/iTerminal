@@ -49,8 +49,9 @@ Not matching yet: the Watch dialog (see below), and the layout gaps listed in `d
 
 ## Open: dialogs
 
-- The Watch dialog is not verified. The original has no key for it: it is opened from Tools > Office > Watch. The XAML's Ctrl+Shift+T
-  is its own binding, and the end-to-end harness opened the Tools menu on that key, so the comparison must go through the menu.
+- The Watch dialog matches the original on all four tabs (World clock, Alarm, Stopwatch, Timers) inside the dialog frame at 140×40,
+  compared through Tools > Office > Watch; the original has no key for it. The bottom-hint overflow was not reproduced at that size.
+  The XAML's Ctrl+Shift+T is its own binding.
 - Drive-folder copies: decided by the user to add the listing call. A folder on a drive is now copied through `IFolderListingFileSystem`, and a drive that cannot list its folders still skips them.
 - The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). Decided by the user: the XAML superset is kept.
 - The layout gaps still open are listed in `dialog-parity.md` (for example the Signature status row, the Editor key hints row, the

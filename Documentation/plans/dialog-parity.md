@@ -21,7 +21,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches |
 | Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | no frame in either dump (needs a selection) |
 | F2 | TerminalDialogCommand | TerminalDialog | — | output, error and environment pages match in the box rows; the 4-Command page keeps its run list above a text viewer of the details (the original has only the details) |
-| Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | no frame in either dump (needs a selection) |
+| Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | matches on all four tabs at 140×40 (World clock, Alarm, Stopwatch, Timers) |
 | Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: method is a dropdown; the armed warning now has the original's three lines; the byte count is measured on a worker |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
 | Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | differs: 31 of 34 box rows; file URL vs path |
