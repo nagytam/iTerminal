@@ -334,6 +334,13 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
 
     private void BeginKill()
     {
+        // A filter or sort typed since the last idle pass is not on screen yet: the question must name the row the table shows.
+        if (_viewChanged)
+        {
+            _viewChanged = false;
+            Rebuild();
+        }
+
         if (Processes.SelectedRow is not { } row || row.Id == Environment.ProcessId)
         {
             return;
