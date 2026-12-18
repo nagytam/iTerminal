@@ -1,4 +1,7 @@
+﻿using iConsole.Buffers;
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -19,7 +22,23 @@ public sealed partial class SystemSettingsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => SettingList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(98, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(30, Parent.ViewSize.Height));
+
+    /// <summary>The keys of the section are written into the bottom border, as the original does; the key bar at the foot of the screen lists all.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        var width = (int)ViewSize.Width;
+        if (width < 6)
+        {
+            return;
+        }
+        var footer = " " + ViewModel.BorderHints + " ";
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var line = new ConxelString(StringHelper.AlignCenter(bottom, footer.FitHints(width - 4)), colorScheme.Foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(line.Count, 1), line);
+    }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => SystemSettingsModel.KeyHints;
 

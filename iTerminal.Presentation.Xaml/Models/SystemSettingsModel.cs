@@ -1,4 +1,4 @@
-using iTerminal.Application.Services.SystemSettings;
+﻿using iTerminal.Application.Services.SystemSettings;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -9,8 +9,11 @@ public enum SettingsSection
     TimeZone,
 }
 
-/// <summary>One row of a section: what it shows, the key it changes and the value the box is filled with.</summary>
-public sealed record SettingRow(string Text, string Key, string Value)
+/// <summary>
+/// One row of a section: what it shows, the key it changes and the value the box is filled with. A note row (the blank line and the
+/// restart note of the Computer section) only shows text: Enter does nothing on it.
+/// </summary>
+public sealed record SettingRow(string Text, string Key, string Value, bool IsNote = false)
 {
     public override string ToString() => Text;
 }
@@ -28,11 +31,27 @@ public sealed class SystemSettingsModel : ObservableModel
         ("←/→", "Section"), ("Enter", "Edit"), ("Ins", "Add"), ("Del", "Remove"), ("S", "Scope"), ("F5", "Read again"), ("Esc", "Close"),
     ];
 
-    /// <summary>The line under the heading: what the Computer section is for.</summary>
-    public string Note => _section == SettingsSection.Computer ? "The name this machine goes by on the network." : string.Empty;
+    /// <summary>The line under the heading: what the section is about, as the original's header line says it.</summary>
+    public string Note => _section switch
+    {
+        SettingsSection.Computer => "The name this machine goes by on the network.",
+        SettingsSection.Environment => $"Scope: {(_scope == EnvironmentScope.User ? "User" : "Machine (all users)")}  -  "
+            + $"{(_load is null ? Rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : "reading")} variables",
+        _ => $"Current: {_service.CurrentTimeZoneId}",
+    };
 
-    /// <summary>The line under the rows: a new name or workgroup takes effect after a restart.</summary>
-    public string RestartNote => _section == SettingsSection.Computer ? "A new computer name or workgroup takes effect after a restart." : string.Empty;
+    /// <summary>The line above the box, in the bottom border: what the keys do in this section.</summary>
+    public string BorderHints => _section switch
+    {
+        SettingsSection.Computer => "←/→:section  Enter:edit  F5:reread  Esc:close",
+        SettingsSection.Environment => "←/→:section  Enter:edit  Ins:add  Del:remove  S:scope  Esc:close",
+        _ => "←/→:section  Enter:apply  F5:reread  Esc:close",
+    };
+
+    /// <summary>The line under the heading: whether iTerminal runs as administrator, which decides whether machine-wide changes are allowed.</summary>
+    public string Elevation => _service.IsElevated
+        ? "Running as administrator."
+        : "Not administrator: machine-wide changes are refused. Ctrl+Shift+A restarts as administrator.";
 
     private readonly ISystemSettingsService _service;
     private IReadOnlyList<SettingRow> _rows = [];
@@ -65,6 +84,7 @@ public sealed class SystemSettingsModel : ObservableModel
         {
             _rows = value;
             OnPropertyChanged(nameof(Rows));
+            OnPropertyChanged(nameof(Note));
         }
     }
 
@@ -81,7 +101,8 @@ public sealed class SystemSettingsModel : ObservableModel
     private void SectionChanged()
     {
         OnPropertyChanged(nameof(Note));
-        OnPropertyChanged(nameof(RestartNote));
+        OnPropertyChanged(nameof(BorderHints));
+        OnPropertyChanged(nameof(Elevation));
     }
 
     public void Switch(int step)
@@ -103,6 +124,7 @@ public sealed class SystemSettingsModel : ObservableModel
         }
         _scope = _scope == EnvironmentScope.User ? EnvironmentScope.Machine : EnvironmentScope.User;
         OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Note));
         _current = null;
         Rows = [];
         Load();
@@ -124,6 +146,10 @@ public sealed class SystemSettingsModel : ObservableModel
         if (_section == SettingsSection.TimeZone)
         {
             Ask($"Set the time zone to {row.Key}? (y/n)", () => _service.SetTimeZoneAsync(row.Key));
+            return false;
+        }
+        if (row.IsNote)
+        {
             return false;
         }
         if (_section == SettingsSection.Computer && row.Key.Length == 0)
@@ -235,20 +261,22 @@ public sealed class SystemSettingsModel : ObservableModel
         {
             return !_service.SupportsEnvironment(scope)
                 ? []
-                : [.. (await _service.GetEnvironmentAsync(scope)).Select(each => new SettingRow($"{each.Name} = {each.Value}", each.Name, each.Value))];
+                : [.. (await _service.GetEnvironmentAsync(scope)).Select(each => new SettingRow($"  {each.Name} = {each.Value}", each.Name, each.Value))];
         }
         if (section == SettingsSection.TimeZone)
         {
             var current = _service.CurrentTimeZoneId;
-            return [.. _service.GetTimeZones().Select(zone => new SettingRow($"{(zone.Id == current ? "●" : " ")} {zone.DisplayName}  [{zone.Id}]", zone.Id, zone.Id))];
+            return [.. _service.GetTimeZones().Select(zone => new SettingRow($"  {(zone.Id == current ? "●" : " ")} {zone.DisplayName}  [{zone.Id}]", zone.Id, zone.Id))];
         }
         var identity = await _service.GetComputerAsync();
         var membership = identity.IsDomainMember ? "Domain" : "Workgroup";
         return
         [
-            new($"{"Computer name",-15}: {identity.ComputerName}", "computer name", identity.ComputerName),
-            new($"{membership,-15}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
-            new($"{"Description",-15}: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
+            new($"  {"Computer name",-15}: {identity.ComputerName}", "computer name", identity.ComputerName),
+            new($"  {membership,-15}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
+            new($"  {"Description",-15}: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
+            new(string.Empty, string.Empty, string.Empty, IsNote: true),
+            new("  A new computer name or workgroup takes effect after a restart.", string.Empty, string.Empty, IsNote: true),
         ];
     }
 }
