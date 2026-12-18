@@ -86,6 +86,16 @@ public class MainScreenTest
                 }
                 """);
         }
+        // A folder of sixty files, for the paging test: the listing is read when the folder is entered.
+        if (TestContext.TestName is nameof(FilePanel_UpDownAndPages_MoveTheCursorOneRowAndOnePage) or nameof(FilePanel_BriefListing_ArrowsAndPagesMoveTheCursor))
+        {
+            var bulk = System.IO.Path.Combine(_root, "bulk");
+            Directory.CreateDirectory(bulk);
+            for (var index = 0; index < 60; index++)
+            {
+                File.WriteAllText(System.IO.Path.Combine(bulk, $"f{index:00}.txt"), "file");
+            }
+        }
         _app = await ConsoleAppDriver.StartAsync<MainScreen>(
             configureServices: (services, configuration) =>
             {
@@ -2935,6 +2945,67 @@ public class MainScreenTest
             await _app.PressAsync(key);
             await Task.Delay(500);
         }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FilePanel_UpDownAndPages_MoveTheCursorOneRowAndOnePage()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        // The folders come first: .., bulk, docs, then the files. Down reaches bulk, Enter lists its sixty files.
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("f00.txt");
+        // The cursor starts on the .. row; one Down reaches the first file.
+        Assert.AreEqual("..", FocusedRow, "the cursor starts on the .. row");
+        await _app.PressAsync("Down");
+        await _app.WaitUntilAsync(() => FocusedRow == "f00.txt", "Down reaches the first file");
+        await _app.PressAsync("Down");
+        await _app.WaitUntilAsync(() => FocusedRow == "f01.txt", "Down moves the cursor one row");
+
+        await _app.PressAsync("Up");
+        await _app.WaitUntilAsync(() => FocusedRow == "f00.txt", "Up moves the cursor back one row");
+
+        await _app.PressAsync("PageDown");
+        await _app.WaitUntilAsync(() => FocusedRow != "f00.txt", "PageDown moves the cursor");
+        var afterPageDown = FocusedRow;
+        Assert.IsNotNull(afterPageDown);
+        Assert.IsTrue(string.CompareOrdinal(afterPageDown, "f00.txt") > 0, "PageDown moves the cursor down the list");
+        var pageDownIndex = int.Parse(afterPageDown![1..3], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.IsTrue(pageDownIndex >= 5, $"a page is more than a few rows (cursor at {afterPageDown})");
+        // The list scrolls to the cursor: the row the panel names is on the screen.
+        await _app.WaitUntilAsync(() => _app.Screen.Find(afterPageDown) is not null, "the list scrolls to the cursor row");
+
+        await _app.PressAsync("PageUp");
+        await _app.WaitUntilAsync(() => FocusedRow == "f00.txt", "PageUp moves the cursor back to the first file");
+    }
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FilePanel_BriefListing_ArrowsAndPagesMoveTheCursor()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("f00.txt");
+        await _app.PressAsync("Alt+Shift+F11");
+        await _app.WaitUntilAsync(() => FocusedRow == "..", "the cursor is on .. in the brief listing");
+
+        await _app.PressAsync("Right");
+        await _app.WaitUntilAsync(() => FocusedRow != "..", "Right moves to the next column");
+        var afterRight = FocusedRow;
+        await _app.PressAsync("Left");
+        await _app.WaitUntilAsync(() => FocusedRow == "..", "Left moves back");
+
+        await _app.PressAsync("PageDown");
+        await _app.WaitUntilAsync(() => FocusedRow is not null && FocusedRow != "..", "PageDown moves the brief cursor");
+        var afterPage = FocusedRow;
+        Assert.IsNotNull(afterPage);
+        Assert.IsNotNull(afterRight);
+        await _app.WaitUntilAsync(() => _app.Screen.Find(afterPage!) is not null, "the brief listing shows the cursor row");
+
+        await _app.PressAsync("PageUp");
+        await _app.WaitUntilAsync(() => FocusedRow == "..", "PageUp returns to the top of the brief listing");
+        await _app.PressAsync("Alt+Shift+F11");
     }
 
     [Timeout(60_000)]
@@ -7096,4 +7167,5 @@ internal sealed class IdleClock : iConsole.Services.ITimeProvider
 
     /// <summary>Moves the clock on by <paramref name="duration"/>.</summary>
     public void Advance(TimeSpan duration) => Interlocked.Add(ref _advancedMilliseconds, (long)duration.TotalMilliseconds);
+
 }
