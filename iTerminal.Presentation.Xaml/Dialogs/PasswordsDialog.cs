@@ -1,4 +1,4 @@
-using iConsole.Controls;
+﻿using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -39,6 +39,8 @@ public sealed partial class PasswordsDialog : XamlDialog
         PasswordList.IsVisible = !open;
         ColumnLine.IsVisible = !open;
         HeaderLine.IsVisible = !open;
+        PasswordLine.IsVisible = !open;
+        NotesLine.IsVisible = !open;
         if (!open)
         {
             PasswordList.SetFocus();

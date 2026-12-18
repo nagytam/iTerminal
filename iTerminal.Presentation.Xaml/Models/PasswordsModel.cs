@@ -1,4 +1,4 @@
-using iConsole.Controls;
+﻿using iConsole.Controls;
 using iTerminal.Application.Services;
 using iTerminal.Domain.Model.Passwords;
 
@@ -21,7 +21,14 @@ public sealed record PasswordRow(PasswordEntry Entry, bool Reveal)
 /// </summary>
 public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
 {
-    public const string Empty = "Nothing saved yet. N adds a password.";
+    public const string Empty = "Nothing saved yet. N adds a password;\nnetwork and mail passwords appear here as they are saved.";
+
+    /// <summary>What the original shows in place of a password it hides.</summary>
+    private const string Mask = "••••••••";
+
+    private const string ListHint = "Enter edit  N new  D delete  V show  Esc:close";
+    private const string AskHint = "y delete  any other key cancels";
+    private const string FormHint = "Tab field  Space category  Ctrl+R show password  Ctrl+S save  Esc back";
 
     /// <summary>The column titles over the list, aligned with <see cref="PasswordRow"/>.</summary>
     public const string ColumnHeader = "Category   Title                          Username";
@@ -58,11 +65,30 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     public PasswordRow? Current
     {
         get => _current;
-        set => Set(ref _current, value);
+        set
+        {
+            Set(ref _current, value);
+            NotifyDetail();
+        }
     }
 
     /// <summary>The status over the list, as the original's: how many are saved, and that the store is unlocked.</summary>
-    public string Header => IsAvailable ? $"{_rows.Count} saved  ·  unlocked" : string.Empty;
+    public string Header => IsAvailable ? $" {_rows.Count} saved  ·  unlocked" : string.Empty;
+
+    /// <summary>The highlighted password, masked until V shows it, under the list.</summary>
+    public string PasswordDetail => _current is { } row ? " Password: " + (row.Reveal ? row.Entry.Password : Mask) : string.Empty;
+
+    /// <summary>The highlighted entry's notes, under the password; empty when it has none.</summary>
+    public string NotesDetail => _current is { Entry.Notes.Length: > 0 } row ? " Notes: " + row.Entry.Notes : string.Empty;
+
+    /// <summary>The key hints inside the box, on the row above the footer: the list's, the form's or the question's.</summary>
+    public string Hint => " " + (_pendingDelete is not null ? AskHint : _formOpen ? FormHint : ListHint);
+
+    private void NotifyDetail()
+    {
+        OnPropertyChanged(nameof(PasswordDetail));
+        OnPropertyChanged(nameof(NotesDetail));
+    }
 
     public string EntryTitle { get => _title; set => Set(ref _title, value); }
 
@@ -84,8 +110,15 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            Set(ref _status, value);
+            OnPropertyChanged(nameof(StatusText));
+        }
     }
+
+    /// <summary>The status line with the box's inset, as the original draws it.</summary>
+    public string StatusText => " " + _status;
 
     public bool IsAsking => _pendingDelete is not null;
 
@@ -105,6 +138,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         Rows = [.. passwords.List().OrderBy(entry => entry.Title, StringComparer.CurrentCultureIgnoreCase).Select(entry => new PasswordRow(entry, _reveal))];
         _current = Rows.FirstOrDefault(row => row.Entry.Id == keep) ?? Rows.FirstOrDefault();
         OnPropertyChanged(nameof(Current));
+        NotifyDetail();
         if (!IsAsking)
         {
             Status = string.Empty;
@@ -127,7 +161,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         UserName = string.Empty;
         Category = nameof(PasswordCategory.Other);
         Notes = string.Empty;
-        Open();
+        Open("A new saved password. Ctrl+S saves it, Esc goes back.");
         return string.Empty;
     }
 
@@ -143,7 +177,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         UserName = entry.Username;
         Category = entry.Category.ToString();
         Notes = entry.Notes;
-        Open();
+        Open("Ctrl+S saves, Ctrl+R shows the password, Esc goes back.");
         return entry.Password;
     }
 
@@ -191,6 +225,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         Strength = string.Empty;
         OnPropertyChanged(nameof(FormOpen));
         OnPropertyChanged(nameof(FormHeading));
+        OnPropertyChanged(nameof(Hint));
     }
 
     public void AskDelete()
@@ -200,7 +235,9 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
             return;
         }
         _pendingDelete = entry;
-        Status = $"Delete the password \"{entry.Title}\"? The feature that uses it will ask again. (y/n)";
+        Status = $"Delete \"{entry.Title}\"? Press y to delete, anything else cancels.";
+        OnPropertyChanged(nameof(IsAsking));
+        OnPropertyChanged(nameof(Hint));
     }
 
     public void Answer(bool yes)
@@ -210,9 +247,11 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
             return;
         }
         _pendingDelete = null;
+        OnPropertyChanged(nameof(IsAsking));
+        OnPropertyChanged(nameof(Hint));
         if (!yes)
         {
-            Status = "Kept.";
+            Status = string.Empty;
             return;
         }
         passwords.Delete(entry.Id);
@@ -220,11 +259,12 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         Status = $"Deleted \"{entry.Title}\".";
     }
 
-    private void Open()
+    private void Open(string status)
     {
         _formOpen = true;
         OnPropertyChanged(nameof(FormOpen));
         OnPropertyChanged(nameof(FormHeading));
-        Status = "Tab moves between the fields; Ctrl+S or Enter saves, Esc cancels.";
+        OnPropertyChanged(nameof(Hint));
+        Status = status;
     }
 }

@@ -20,6 +20,7 @@ namespace iTerminal.Xaml.Test;
 public class MainScreenTest
 {
 
+
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
@@ -3586,7 +3587,7 @@ public class MainScreenTest
         Assert.AreEqual("hunter2", passwords.List().Single().Password);
 
         await _app.PressAsync("d");
-        await _app.WaitForTextAsync("Delete the password \"Router2\"?");
+        await _app.WaitForTextAsync("Delete \"Router2\"?");
         await _app.PressAsync("y");
         await _app.WaitForTextAsync("Deleted \"Router2\".");
         Assert.AreEqual(0, passwords.List().Count);
