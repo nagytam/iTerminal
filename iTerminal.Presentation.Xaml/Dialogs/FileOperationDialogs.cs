@@ -543,25 +543,15 @@ public sealed partial class EditLinkDialog : FormXamlDialog
         ViewModel = model;
         _save = save;
         InitializeComponent(services, ViewModel);
-        SaveButton.Title = "Save";
-        SaveButton.Command = new LinkButtonCommand("Save", () => { if (Accept()) { Close(); } return Task.CompletedTask; });
-        CancelButton.Title = "Cancel";
-        CancelButton.Command = new LinkButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
-    }
-
-    /// <summary>One of the buttons: it runs the same action as its key.</summary>
-    private sealed class LinkButtonCommand(string title, Func<Task> run) : iConsole.Commands.Command
-    {
-        public override string Title => title;
-
-        public override Task ExecuteAsync(object? args) => run();
     }
 
     public EditLinkModel ViewModel { get; }
 
     protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
+    protected override bool IsForm => true;
+
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(13, Parent.ViewSize.Height));
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => EditLinkModel.KeyHints;
 

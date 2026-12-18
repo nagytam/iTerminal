@@ -5,6 +5,7 @@
             DataType="iTerminal.Presentation.Xaml.Models.WipeModel"
             Orientation="Vertical" Gap="0">
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <Label x:Name="SpacerHeadLine" Size="Fixed 1" Text="" />
   <ix:ItemsComboBox x:Name="PatternBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.WipeChoice" Size="Fixed 1"
                     Label="Method" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.Patterns}" SelectedItem="{Binding Pattern}" />
   <Label x:Name="PassKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.PassKeys}" />
