@@ -28,7 +28,5 @@
       <c:LinesControl x:Name="Patch" Size="Fill 1" Lines="{Binding Diff}" />
     </StackPanel>
   </StackPanel>
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="KeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitModel.Keys}" />
-  <Label x:Name="MoreKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.GitModel.MoreKeys}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
 </StackPanel>
