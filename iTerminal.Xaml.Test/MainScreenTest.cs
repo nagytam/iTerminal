@@ -4000,6 +4000,59 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Time zone:");
     }
 
+    /// <summary>A key, then the app's idle pass: the pop-up takes a key that follows a mode key only once the mode has begun.</summary>
+    private async Task PressAndSettleAsync(string chord)
+    {
+        await _app.PressAsync(chord);
+        await _app.WaitForIdleAsync(TimeSpan.FromSeconds(2));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftAltF1_DateTimePopUp_MovesWithCtrlF7_ResizesWithCtrlF8_AndEnterEndsTheMove()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Shift+Alt+F1");
+        await _app.WaitForTextAsync("Time zone:");
+
+        // Its [X] sits in the top border, three cells in from the right corner: for an 80 cell pop-up the left edge is 76 cells before it.
+        var closeAt = _app.Screen.Find("[X]");
+        Assert.IsNotNull(closeAt, "the [X] is drawn");
+        int startX = (int)closeAt.X, startY = (int)closeAt.Y;
+
+        // Ctrl+F7 moves it: an arrow moves it one cell, Shift takes five; Enter ends the move and the pop-up stays up.
+        await PressAndSettleAsync("Ctrl+F7");
+        await PressAndSettleAsync("Right");
+        await PressAndSettleAsync("Shift+Right");
+        await PressAndSettleAsync("Down");
+        await PressAndSettleAsync("Enter");
+        var moved = _app.Screen.Find("[X]");
+        Assert.IsNotNull(moved, "the [X] is still drawn after the move");
+        Assert.AreEqual(startX + 6, (int)moved.X, "Right and Shift+Right move the pop-up six cells to the right");
+        Assert.AreEqual(startY + 1, (int)moved.Y, "Down moves it a row down");
+        Assert.IsTrue(_app.Screen.Contains("Time zone:"), "Enter ends the move; it does not close the pop-up");
+        Assert.AreEqual(1, _app.Screen.Lines.Count(line => line.Contains("Date, Time and TimeZone", StringComparison.Ordinal)),
+            "the pop-up is drawn once: the place it was moved from is painted again" + Environment.NewLine + _app.Screen.Dump());
+
+        // Ctrl+F8 resizes it from its bottom right corner: Right adds a column and Down a row, and the top left corner stays where it is.
+        int leftX = (int)moved.X - 76;
+        await PressAndSettleAsync("Ctrl+F8");
+        await PressAndSettleAsync("Right");
+        await PressAndSettleAsync("Down");
+        await PressAndSettleAsync("Escape");
+        var resized = _app.Screen.Find("[X]");
+        Assert.IsNotNull(resized, "the [X] is still drawn after the resize");
+        Assert.AreEqual((int)moved.X + 1, (int)resized.X, "the right edge, and the [X] with it, moves one column");
+        Assert.AreEqual((int)moved.Y, (int)resized.Y, "the top edge does not move when the pop-up is resized");
+        Assert.AreEqual('╚', _app.Screen.Line((int)moved.Y + 22)[leftX], "the bottom left corner moved down a row with the resize");
+        Assert.IsTrue(_app.Screen.Contains("Time zone:"), "Escape ends the resize and the pop-up stays up");
+
+        // With no move or resize under way, Escape closes it.
+        await PressAndSettleAsync("Escape");
+        await _app.WaitForTextGoneAsync("Time zone:");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task CtrlF5_ListsTheInterfaces_ShowsTheDetails_CopiesTheAddress_AndFilters()

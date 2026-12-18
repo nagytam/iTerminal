@@ -1119,6 +1119,11 @@ public sealed partial class MainScreen : XamlScreen
         {
             return true;
         }
+        // The date pop-up is moved and resized with Ctrl+F7 and Ctrl+F8; while it is moved or resized, its keys are its own.
+        if (_dateTime.IsShown && _dateTime.HandleWindowKey(keyEvent))
+        {
+            return true;
+        }
         // The date pop-up closes on Esc or Enter, and they do not reach the panels while it is up.
         if (_dateTime.IsShown && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift
             && keyEvent.ConsoleKey is ConsoleKey.Escape or ConsoleKey.Enter)
