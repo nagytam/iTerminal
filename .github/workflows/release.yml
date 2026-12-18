@@ -47,7 +47,7 @@ jobs:
         shell: pwsh
         run: |
           # The same self-contained build as the MSI, zipped with the marker file that tells the app it is a portable copy.
-          dotnet publish iTerminal.Xaml/iTerminal.Xaml.csproj -c Release -r win-x64 --self-contained -p:Version=$env:VERSION -o portable
+          dotnet publish iTerminal/iTerminal.csproj -c Release -r win-x64 --self-contained -p:Version=$env:VERSION -o portable
           New-Item -ItemType File -Path portable/iTerminal.portable | Out-Null
           New-Item -ItemType Directory -Force iTerminal.Installer/bin/Release | Out-Null
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -87,7 +87,7 @@ jobs:
           # it is a portable copy. One archive per runtime, as the packages have.
           for rid in linux-x64 linux-arm64; do
             folder="iTerminal-$VERSION-$rid-portable"
-            dotnet publish iTerminal.Xaml/iTerminal.Xaml.csproj -c Release -r "$rid" --self-contained -p:Version=$VERSION -o "$folder"
+            dotnet publish iTerminal/iTerminal.csproj -c Release -r "$rid" --self-contained -p:Version=$VERSION -o "$folder"
             touch "$folder/iTerminal.portable"
             tar -czf "$folder.tar.gz" "$folder"
           done
@@ -124,7 +124,7 @@ jobs:
           # stray "._" files wherever the archive is unpacked on another system.
           for rid in osx-arm64 osx-x64; do
             folder="iTerminal-$VERSION-$rid-portable"
-            dotnet publish iTerminal.Xaml/iTerminal.Xaml.csproj -c Release -r "$rid" --self-contained -p:Version=$VERSION -o "$folder"
+            dotnet publish iTerminal/iTerminal.csproj -c Release -r "$rid" --self-contained -p:Version=$VERSION -o "$folder"
             touch "$folder/iTerminal.portable"
             COPYFILE_DISABLE=1 tar -czf "$folder.tar.gz" "$folder"
           done

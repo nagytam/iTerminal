@@ -57,7 +57,6 @@ public class LayerDependencyTests
     [DataRow(ArchitectureDefinition.Application)]
     [DataRow(ArchitectureDefinition.Infrastructure)]
     [DataRow(ArchitectureDefinition.Presentation)]
-    [DataRow(ArchitectureDefinition.Dialogs)]
     [DataRow(ArchitectureDefinition.Widgets)]
     [DataRow(ArchitectureDefinition.Workloads)]
     [DataRow(ArchitectureDefinition.Copilot)]

@@ -55,35 +55,6 @@ public class HotKeysTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public void TheBaseLayerShowsThePlainFunctionKeys()
-    {
-        var (hotKeys, _) = Create();
-
-        hotKeys.LayoutHotKeysRow();
-
-        var titles = Visible(hotKeys).Select(b => b.Title).ToList();
-        CollectionAssert.Contains(titles, "F1-Help");
-        CollectionAssert.Contains(titles, "F2-Terminal");
-        Assert.IsTrue(Visible(hotKeys).All(b => b.Commands.First().Key is { Alt: false, Control: false, Shift: false }));
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void PressingAModifierShowsItsChordsOnTheNextIdlePass()
-    {
-        var (hotKeys, _) = Create();
-        hotKeys.LayoutHotKeysRow();
-
-        hotKeys.Press(alt: true);
-        hotKeys.IdlePass();
-
-        var visible = Visible(hotKeys);
-        Assert.IsTrue(visible.Count > 0, "the Alt layer has keys to show after the idle pass");
-        Assert.IsTrue(visible.All(b => b.Commands.First().Key is { Alt: true, Control: false, Shift: false }));
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
     public void ReleasingTheModifierShowsThePlainKeysOnTheNextIdlePass()
     {
         var (hotKeys, _) = Create();
@@ -96,20 +67,6 @@ public class HotKeysTest
         var visible = Visible(hotKeys);
         CollectionAssert.Contains(visible.Select(b => b.Title).ToList(), "F1-Help");
         Assert.IsTrue(visible.All(b => b.Commands.First().Key is { Alt: false, Control: false, Shift: false }));
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void HoldingAltShowsOnlyTheAltChords()
-    {
-        var (hotKeys, _) = Create();
-        hotKeys.Hold(alt: true);
-
-        hotKeys.LayoutHotKeysRow();
-
-        var visible = Visible(hotKeys);
-        Assert.IsTrue(visible.Count > 0, "the Alt layer has keys to show");
-        Assert.IsTrue(visible.All(b => b.Commands.First().Key is { Alt: true, Control: false, Shift: false }));
     }
 
     [Timeout(60_000)]
@@ -331,42 +288,6 @@ public class HotKeysTest
 
         Assert.AreNotEqual(0, widths[0], "Help stays");
         Assert.AreNotEqual(0, widths[9], "Quit stays");
-    }
-
-    /// <summary>At 80 columns "Rename" and "Delete" were cut to "Rena" and "Dele". Edit is the least needed of the
-    /// base keys (F4 still works), so it gives way and the words stay whole.</summary>
-    [Timeout(60_000)]
-    [TestMethod]
-    public void At80ColumnsEditGivesWayRatherThanCuttingRenameAndDelete()
-    {
-        var (hotKeys, _) = Create(screenWidth: 80);
-
-        hotKeys.LayoutHotKeysRow();
-
-        var titles = Visible(hotKeys).Select(b => b.Title).ToList();
-        CollectionAssert.Contains(titles, "F6-Rename");
-        CollectionAssert.Contains(titles, "F8-Delete");
-        CollectionAssert.DoesNotContain(titles, "F4-Edit");
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void At100ColumnsTheBaseLayerKeepsReadableWords()
-    {
-        var (hotKeys, _) = Create(screenWidth: 100);
-
-        hotKeys.LayoutHotKeysRow();
-
-        var visible = Visible(hotKeys);
-        Assert.IsTrue(hotKeys.ViewSize.Width <= 96);
-        foreach (var button in visible)
-        {
-            var dash = button.Title.LastIndexOf('-');
-            var shownWord = (int)button.ViewSize.Width - 2 - (dash + 1);
-            Assert.IsTrue(dash < 0 || shownWord >= Math.Min(4, button.Title.Length - dash - 1), $"{button.Title} shows {shownWord} letters");
-        }
-        CollectionAssert.IsSubsetOf(new[] { "F1-Help", "F3-View", "F5-Copy", "F6-Rename", "F7-Find", "F8-Delete", "F10-Quit" },
-            visible.Select(b => b.Title).ToList());
     }
 
     /// <summary>

@@ -1,8 +1,6 @@
 using iConsole.Localization;
 using iTerminal.Application.Services;
 using iTerminal.Application.Services.FileAssociations;
-using iTerminal.Presentation.Widgets.Dialogs.Encyclopedia;
-using iTerminal.Presentation.Widgets.Dialogs.Translator;
 using iTerminal.Presentation.Widgets.Services.Encyclopedia;
 using iTerminal.Presentation.Widgets.Xaml.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -56,9 +54,9 @@ public sealed class EncyclopediaModel : ObservableModel
         _launcher = launcher;
         _initializing = true;
         Sources = [.. service.Sources.Select(source => new SourceChoice(source))];
-        var id = settings.Get(EncyclopediaDialog.SourceKey);
+        var id = settings.Get(EncyclopediaFormatting.SourceKey);
         _source = Sources.FirstOrDefault(choice => choice.Source.Id == id) ?? Sources.FirstOrDefault();
-        _query = settings.Get(EncyclopediaDialog.QueryKey) ?? string.Empty;
+        _query = settings.Get(EncyclopediaFormatting.QueryKey) ?? string.Empty;
         _initializing = false;
     }
 
@@ -118,7 +116,7 @@ public sealed class EncyclopediaModel : ObservableModel
                 return string.Empty;
             }
             var lines = new List<string> { _article.Title, new('═', Math.Min(_articleWidth, _article.Title.Length)), string.Empty };
-            lines.AddRange(TranslatorDialog.Wrap(_article.Text.Length == 0 ? UiText.Get("Encyclopedia.NoText", "This article has no text of its own.") : _article.Text, _articleWidth));
+            lines.AddRange(TranslatorFormatting.Wrap(_article.Text.Length == 0 ? UiText.Get("Encyclopedia.NoText", "This article has no text of its own.") : _article.Text, _articleWidth));
             return string.Join('\n', lines);
         }
     }
@@ -143,7 +141,7 @@ public sealed class EncyclopediaModel : ObservableModel
         private set => Set(ref _status, value);
     }
 
-    public static string Hints => EncyclopediaDialog.KeyHints;
+    public static string Hints => EncyclopediaFormatting.KeyHints;
 
     public Task RequestTask => _request.Task;
 
@@ -227,8 +225,8 @@ public sealed class EncyclopediaModel : ObservableModel
     /// <summary>On close: remembers the term and the source, and cancels the request running.</summary>
     public void Close()
     {
-        _settings.Set(EncyclopediaDialog.SourceKey, SelectedSource.Id);
-        _settings.Set(EncyclopediaDialog.QueryKey, _query);
+        _settings.Set(EncyclopediaFormatting.SourceKey, SelectedSource.Id);
+        _settings.Set(EncyclopediaFormatting.QueryKey, _query);
         _request.Cancel();
     }
 

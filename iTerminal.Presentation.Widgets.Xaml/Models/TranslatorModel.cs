@@ -1,6 +1,5 @@
 using iConsole.Localization;
 using iTerminal.Application.Services;
-using iTerminal.Presentation.Widgets.Dialogs.Translator;
 using iTerminal.Presentation.Widgets.Services.Translation;
 using iTerminal.Presentation.Widgets.Xaml.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -53,11 +52,11 @@ public sealed class TranslatorModel : ObservableModel
         FromLanguages = [new LanguageChoice(DetectLanguage), .. TranslationLanguages.All.Select(language => new LanguageChoice(language))];
         ToLanguages = [.. TranslationLanguages.All.Select(language => new LanguageChoice(language))];
         Engines = [new EngineChoice(TranslationEngine.Auto), new EngineChoice(TranslationEngine.Api), new EngineChoice(TranslationEngine.Llm)];
-        _from = Find(FromLanguages, settings.Get(TranslatorDialog.SourceKey)) ?? FromLanguages[0];
-        _to = Find(ToLanguages, settings.Get(TranslatorDialog.TargetKey))
+        _from = Find(FromLanguages, settings.Get(TranslatorFormatting.SourceKey)) ?? FromLanguages[0];
+        _to = Find(ToLanguages, settings.Get(TranslatorFormatting.TargetKey))
             ?? Find(ToLanguages, TranslationLanguages.Find(options.DefaultTargetLanguage)?.Code ?? "en")
             ?? ToLanguages[0];
-        _engine = Engines.FirstOrDefault(choice => choice.Engine.ToString() == settings.Get(TranslatorDialog.EngineKey)) ?? Engines[0];
+        _engine = Engines.FirstOrDefault(choice => choice.Engine.ToString() == settings.Get(TranslatorFormatting.EngineKey)) ?? Engines[0];
         _status = service.UnavailableReason(SelectedEngine) ?? string.Empty;
     }
 
@@ -112,7 +111,7 @@ public sealed class TranslatorModel : ObservableModel
     }
 
     /// <summary>The translation, wrapped to its pane: the viewer only scrolls sideways otherwise.</summary>
-    public string Translation => string.Join('\n', TranslatorDialog.Wrap(_translation, _width));
+    public string Translation => string.Join('\n', TranslatorFormatting.Wrap(_translation, _width));
 
     /// <summary>The width the translation is wrapped to; set by the dialog from the pane.</summary>
     public int TranslationWidth
@@ -171,7 +170,7 @@ public sealed class TranslatorModel : ObservableModel
         }
     }
 
-    public static string Hints => TranslatorDialog.KeyHints;
+    public static string Hints => TranslatorFormatting.KeyHints;
 
     /// <summary>The footer row: the status first, then the key hints after "  │ ", as the original draws them on one row.</summary>
     public string StatusAndHints => string.IsNullOrEmpty(_status) ? Hints : _status + "  │ " + Hints;
@@ -303,9 +302,9 @@ public sealed class TranslatorModel : ObservableModel
     /// <summary>On close: remembers the languages and the engine, and cancels the request running.</summary>
     public void Close()
     {
-        _settings.Set(TranslatorDialog.SourceKey, _from?.Language.Code ?? TranslationLanguages.Auto);
-        _settings.Set(TranslatorDialog.TargetKey, _to?.Language.Code ?? "en");
-        _settings.Set(TranslatorDialog.EngineKey, SelectedEngine.ToString());
+        _settings.Set(TranslatorFormatting.SourceKey, _from?.Language.Code ?? TranslationLanguages.Auto);
+        _settings.Set(TranslatorFormatting.TargetKey, _to?.Language.Code ?? "en");
+        _settings.Set(TranslatorFormatting.EngineKey, SelectedEngine.ToString());
         _request.Cancel();
     }
 

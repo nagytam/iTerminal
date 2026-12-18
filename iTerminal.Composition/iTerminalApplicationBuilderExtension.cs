@@ -1,5 +1,5 @@
-using iTerminal.Presentation.Dialogs.Viewers;
-﻿using iTerminal.Application.Extensions;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using iTerminal.Application.Extensions;
 using iTerminal.Infrastructure.Logger;
 using iTerminal.Infrastructure.Hosting;
 using iTerminal.Application.Hosting;
@@ -20,7 +20,6 @@ using iTerminal.Presentation.Controls.StatusBar;
 using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Domain.Data;
 using iTerminal.Infrastructure.Data;
-using iTerminal.Presentation.Dialogs;
 using iTerminal.Presentation.Factories;
 using iTerminal.Presentation.Jobs;
 using iTerminal.Presentation.Model;
@@ -148,13 +147,10 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<AiChatModel>();
         // The screen saver: the terminal screen adds it last, and the idle check runs from its idle pass.
         services.AddSingleton<iTerminal.Presentation.ScreenSavers.ScreenSaverOverlay>();
-        services.AddSingleton<IUiService, UiService>();
-        services.AddSingleton<IAiActionApprovalService, AiActionApprovalService>();
         services.AddSingleton<AiPanelTools>();
         services.AddSingleton<AiCommandTools>();
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Presentation.AI.GridQueryAssistant>();
-        services.AddTransient<AiModelDialog>();
         services.AddTransient<AiPromptBar>();
         // The bar the content lays out (one instance, as the content is a singleton) and the chat service's warm-up.
         services.AddSingleton<iTerminal.Application.Extensions.IBottomBarContribution, AiBottomBarContribution>();
@@ -166,7 +162,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iConsole.Localization.ILocalizationSource>(_ => new iConsole.Localization.ResourceLocalizationSource(
             new System.Resources.ResourceManager("iTerminal.Application.Localization.Resources.AppStrings", typeof(iTerminal.Application.Hosting.ApplicationInfo).Assembly)));
         services.AddSingleton<iConsole.Localization.ILanguageStore, iTerminal.Application.Services.SettingsLanguageStore>();
-        services.AddTransient<LanguageDialog>();
 
         // The first instance uses the database file; a second one finds it locked and gets an in-memory database.
         services.AddSingleton(provider => new DatabaseLocation(databasePath, provider.GetRequiredService<StartupWarningService>()));
@@ -174,9 +169,12 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IFolderIndexCache, FolderIndexCache>();
         // The key map binds commands by name, so the Presentation assembly must be scanned (it was part of iTerminal.Core).
         services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Services.ContentModelService).Assembly));
-        services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Dialogs.AiModelDialog).Assembly));
         services.AddSingleton<IFolderContentsCache, FolderContentsCache>();
-        services.AddSingleton<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory, iTerminal.Presentation.Services.DialogCommands.DialogCommandFactory>();
+        // The assistant's UI actions and the file paste belonged to the original screen: a host with a screen of its own replaces them.
+        services.TryAddSingleton<iTerminal.Presentation.AI.IUiService, iTerminal.Presentation.AI.InertUiService>();
+        services.TryAddSingleton<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner, iTerminal.Presentation.Services.Clipboard.InertFilePasteRunner>();
+        // The dialog commands of the original application are gone: a kind without a page of the host's own gives an inert command.
+        services.AddSingleton<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>(iTerminal.Presentation.Services.DialogCommands.InertDialogCommandFactory.Instance);
         services.AddDbContextFactory<iTerminalDbContext>((provider, options) =>
             options.UseSqlite(provider.GetRequiredService<DatabaseLocation>().ConnectionString));
         services.AddScoped<ICacheService, CacheService>();
@@ -196,48 +194,26 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IContentLens, DockerStateLens>();
         services.AddSingleton<IFileLabelService, FileLabelService>();
         services.AddSingleton<iTerminal.Application.Services.Security.FileDisguiseChecker>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Git.GitClientDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Git.GitSyncDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Calculator.CalculatorDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.UnitConverter.UnitConverterDialog>();
         services.AddSingleton<iTerminal.Presentation.Model.Calendar.MeetingStore>();
         services.AddSingleton<iTerminal.Application.Services.NetworkTime.INetworkTimeService, iTerminal.Infrastructure.Services.NetworkTime.UdpNtpService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Calendar.CalendarDialog>();
         services.AddSingleton<iTerminal.Application.Services.Watch.WatchStore>();
         services.AddSingleton<iTerminal.Application.Services.Watch.WatchTimers>();
         services.AddSingleton<iTerminal.Domain.Model.Watch.WatchStopwatch>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Watch.WatchDialog>();
         services.AddSingleton<iTerminal.Application.Services.ToDo.ToDoStore>();
         services.AddSingleton<iTerminal.Application.Services.ToDo.ToDoReminderService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.ToDo.ToDoListDialog>();
         services.AddSingleton<iTerminal.Presentation.Model.Contacts.ContactStore>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Contacts.ContactManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.Recipes.IRecipeService, iTerminal.Infrastructure.Services.Recipes.RecipeService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Recipes.RecipeEditDialog>();
-        services.AddSingleton<Func<iTerminal.Presentation.Dialogs.Recipes.RecipeEditDialog>>(provider => () => provider.GetRequiredService<iTerminal.Presentation.Dialogs.Recipes.RecipeEditDialog>());
-        services.AddTransient<iTerminal.Presentation.Dialogs.Recipes.RecipeManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.SystemSettings.ISessionEnvironment, iTerminal.Application.Services.SystemSettings.SessionEnvironment>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.EnvVars.EnvironmentVariablesDialog>();
         services.AddSingleton<iTerminal.Application.Services.Mail.MailAccountStore>();
         services.AddSingleton<iTerminal.Application.Services.Mail.IMailService, iTerminal.Infrastructure.Services.Mail.MailService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Mail.MailDialog>();
         services.AddSingleton<iTerminal.Application.Services.Web.IWebFetcher, iTerminal.Application.Services.Web.WebFetcher>();
         services.AddSingleton<iTerminal.Application.Services.Web.WebBrowserStore>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Web.WebBrowserDialog>();
         // Alt+F2: saved SSH and PowerShell remoting connections, each a keypress from a live session on the lent terminal.
         services.AddSingleton<iTerminal.Application.Services.Remote.IRemoteConnectionService, iTerminal.Application.Services.Remote.RemoteConnectionService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Remote.RemoteConnectionManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceLayoutService, iTerminal.Presentation.Services.Workspaces.WorkspaceLayoutService>();
         services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceService, iTerminal.Infrastructure.Services.Workspaces.WorkspaceService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Workspaces.WorkspaceManagerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.PasswordManager.PasswordManagerDialog>();
         services.AddTransient<ItemInformation>();
         services.AddTransient<TerminalStatusBar>();
-        services.AddTransient<ScreenManagerDialog>();
-        services.AddTransient<TaskManagerDialog>();
-        services.AddTransient<ProcessManagerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.VirtualMachineManagerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.UsersAndGroups.UserGroupManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>(provider =>
         {
             iTerminal.Application.Services.Processes.IExternalProcessRunner runner =
@@ -257,7 +233,6 @@ public static class iTerminalApplicationBuilderExtension
         // user loaded are loaded again at start-up by PluginStartupHostedService.
         services.AddSingleton(new iTerminal.Application.Services.Plugins.PluginLocation(Path.Combine(databaseDirectory, "plugins")));
         services.AddSingleton<iTerminal.Application.Services.Plugins.IPluginManagerService, iTerminal.Application.Services.Plugins.PluginManagerService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Plugins.PluginManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.Dotnet.IDotnetSolutionService, iTerminal.Infrastructure.Services.Dotnet.DotnetSolutionService>();
         services.AddSingleton<iTerminal.Application.Services.SoftwareUpdates.ISoftwareUpdateService>(sp =>
             OperatingSystem.IsWindows()
@@ -267,7 +242,6 @@ public static class iTerminalApplicationBuilderExtension
             OperatingSystem.IsWindows()
                 ? new iTerminal.Infrastructure.Services.PackageManager.WinGetPackageManagerService()
                 : new iTerminal.Infrastructure.Services.PackageManager.AptPackageManagerService());
-        services.AddTransient<iTerminal.Presentation.Dialogs.PackageManager.PackageManagerDialog>();
 
         // Music player. Every output backend is registered; AudioDeviceService probes them at
         // runtime and keeps the first that works on this machine (see IAudioOutputBackend).
@@ -293,28 +267,11 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IJob, MusicSessionJob>();
         // Tag/format reading for the F3 music viewer. Stateless, so a singleton costs nothing.
         services.AddSingleton<iTerminal.Application.Services.Music.IMusicMetadataService, iTerminal.Infrastructure.Services.Music.MusicMetadataService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Music.MusicFileViewerDialog>();
         // F3 on a video or a picture. Both decode through ffmpeg; the factory holds no state.
         services.AddSingleton<iTerminal.Application.Media.Video.FfmpegVideoDecoderFactory>();
         services.AddSingleton<iTerminal.Application.Media.Video.IVideoDecoderFactory, iTerminal.Application.Media.Video.PictureVideoDecoderFactory>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Video.VideoFileViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Video.ImageFileViewerDialog>();
-        services.AddTransient<XmlViewerDialog>();
-        services.AddTransient<JsonViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.CsvViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.XpsViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.CertificateViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.SqliteViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.HdfViewerDialog>();
         // The HAR viewer reads a network log through the file system; it holds no state of its own.
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.HarViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.ParquetViewerDialog>();
         // Markdown, YAML, TOML and dBase viewers: each reads its file through the file system and holds no state of its own.
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.MarkdownViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.YamlViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.TomlViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.DbfViewerDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Viewers.ExecutableAnalysisDialog>();
         // The library index is a singleton so the in-memory copy of the table is shared by the
         // indexing job and every dialog that searches it.
         services.AddSingleton<iTerminal.Application.Services.Music.IMusicLibraryService, iTerminal.Infrastructure.Services.Music.MusicLibraryService>();
@@ -343,26 +300,13 @@ public static class iTerminalApplicationBuilderExtension
                 serviceProvider.GetRequiredService<iTerminal.Application.Services.BackgroundStart.IBackgroundStartService>(),
                 serviceProvider.GetRequiredService<iTerminal.Application.Services.Documents.IDocumentEmbedder>()));
         services.AddSingleton<IJob, DocumentLibraryIndexJob>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Documents.DocumentManagerDialog>();
         services.AddTransient<TextFileEditorDialog>();
         // Unsaved text is backed up beside the database, so a test that moves DataDirectory also moves the backups.
         services.AddSingleton(new iConsole.Services.EditorBackupStore(Path.Combine(databaseDirectory, "backups")));
-        services.AddTransient<CreateFolderDialog>();
-        services.AddTransient<CreateFileDialog>();
-        services.AddTransient<DeleteDialog>();
-        services.AddTransient<RenameDialog>();
-        services.AddTransient<MarkPatternDialog>();
-        services.AddTransient<DiskManagerDialog>();
-        services.AddTransient<DiskUsageDialog>();
-        services.AddTransient<DuplicateFinderDialog>();
         services.AddSingleton<iTerminal.Application.Services.Duplicates.IDuplicateFinderService, iTerminal.Application.Services.Duplicates.DuplicateFinderService>();
         services.AddSingleton<iTerminal.Application.Services.DiskUsage.IDiskUsageService, iTerminal.Application.Services.DiskUsage.DiskUsageService>();
         services.AddSingleton<iTerminal.Application.Services.Elevation.IElevationService, iTerminal.Application.Services.Elevation.ElevationService>();
-        services.AddTransient<FormatDriveDialog>();
-        services.AddTransient<DiskImageDialog>();
         services.AddSingleton<iTerminal.Application.Services.Drives.IDriveActionsService, iTerminal.Application.Services.Drives.DriveActionsService>();
-        services.AddTransient<ThemeManagerDialog>();
-        services.AddTransient<SettingsDialog>();
         services.AddSingleton<FolderHistoryService>();
         services.AddSingleton<IDirectoryLister, DirectoryLister>();
         services.AddSingleton<IContentModelService, ContentModelService>();
@@ -380,22 +324,15 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Docker.IDockerDriveService, iTerminal.Infrastructure.Services.Docker.DockerDriveService>();
         services.AddSingleton<iTerminal.Application.Services.Search.IFileSearchService, iTerminal.Application.Services.Search.FileSearchService>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveCompressionService, iTerminal.Infrastructure.Services.Archives.ArchiveCompressionService>();
-        services.AddTransient<CompressDialog>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveExtractionService, iTerminal.Infrastructure.Services.Archives.ArchiveExtractionService>();
-        services.AddTransient<ExtractDialog>();
-        services.AddTransient<CommandPaletteDialog>();
         // Ctrl+L: symbolic and hard links on the local disk.
         services.AddSingleton<iTerminal.Application.Services.Links.ILinkService, iTerminal.Application.Services.Links.LinkService>();
-        services.AddTransient<CreateLinkDialog>();
-        services.AddTransient<EditLinkDialog>();
         // Shift+F11: the order of a panel's rows.
-        services.AddTransient<SortDialog>();
         services.AddSingleton<iTerminal.Application.Services.UserMenu.IUserMenuService>(sp =>
             new iTerminal.Application.Services.UserMenu.UserMenuService(
                 Path.Combine(databaseDirectory, iTerminal.Application.Services.UserMenu.UserMenuService.FileName),
                 sp.GetRequiredService<iTerminal.Application.Services.Shell.IInteractiveShellService>(),
                 sp.GetRequiredService<iConsole.Interfaces.IContentModelService>()));
-        services.AddTransient<UserMenuDialog>();
         // Ctrl+F8: the recycle bin as a drive. The store is the operating system's way of keeping
         // deleted files; a test registers one built in a folder of its own.
         services.AddSingleton<iTerminal.Application.Services.Recycle.IRecycleBinStore>(_ => iTerminal.Application.Services.Recycle.RecycleBinService.CreateStore());
@@ -417,32 +354,19 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Benchmark.IBenchmarkProbe, iTerminal.Infrastructure.Services.Benchmark.NetworkDownloadProbe>();
         services.AddSingleton<iTerminal.Application.Services.Benchmark.IBenchmarkProbe, iTerminal.Application.Services.Benchmark.TimerWakeupProbe>();
         services.AddSingleton<iTerminal.Application.Services.Benchmark.IPerformanceBenchmarkService, iTerminal.Application.Services.Benchmark.PerformanceBenchmarkService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Benchmark.PerformanceBenchmarkDialog>();
         // The voice recorder has no hot key; Tools > Media opens it. The recordings go to Documents\iTerminal recordings; the Whisper model is optional (the AI transcription option).
         services.AddSingleton<iTerminal.Application.Services.Voice.IVoiceRecorderService>(sp => new iTerminal.Infrastructure.Services.Voice.VoiceRecorderService(
             sp.GetRequiredService<iTerminal.Application.Media.Speech.IMicrophoneCaptureFactory>(),
             sp.GetRequiredService<iTerminal.Application.Media.Speech.ISpeechRecognizer>(),
             () => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "iTerminal recordings")));
-        services.AddTransient<iTerminal.Presentation.Dialogs.Voice.VoiceRecorderDialog>();
         // Tools > Network tools: ping, traceroute, DNS, whois, a port check and web headers. Each one contacts only the target the user typed.
         services.AddSingleton<iTerminal.Application.Services.NetworkTools.INetworkToolService, iTerminal.Infrastructure.Services.NetworkTools.NetworkToolService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.NetworkTools.NetworkToolsDialog>();
         services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareAddressSource, iTerminal.Application.Services.Sharing.NetworkInterfaceAddressSource>();
         services.AddSingleton<iTerminal.Application.Services.Sharing.IFileShareService, iTerminal.Application.Services.Sharing.FileShareService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.FileTransfer.FileTransferDialog>();
         // Ctrl+Shift+F1: the BitTorrent manager. The engine starts on first use, so a run that never adds a torrent opens no sockets.
         services.AddSingleton<iTerminal.Application.Services.Torrents.ITorrentService>(provider => new iTerminal.Infrastructure.Services.Torrents.TorrentService(
             provider.GetRequiredService<ISettingsService>(), databaseDirectory));
-        services.AddTransient<iTerminal.Presentation.Dialogs.Torrents.TorrentManagerDialog>();
         // Tools menu: every game opens in a dialog of its own.
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.TicTacToeDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.ChessDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.GoDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.NineMensMorrisDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.SnakeDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.TetrisDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.JassDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Games.RiskDialog>();
         // Ctrl+F12 properties, Shift+F12 checksums.
         services.AddSingleton<iTerminal.Application.Services.Properties.IFilePropertiesService, iTerminal.Application.Services.Properties.FilePropertiesService>();
         services.AddSingleton<iTerminal.Application.Services.Checksums.IChecksumService, iTerminal.Application.Services.Checksums.ChecksumService>();
@@ -458,55 +382,35 @@ public static class iTerminalApplicationBuilderExtension
                 ? new iTerminal.Application.Services.AccessControl.WindowsAccessControlService()
                 : new iTerminal.Application.Services.AccessControl.UnixAccessControlService(
                     provider.GetRequiredService<iTerminal.Application.Services.Processes.IExternalProcessRunner>()));
-        services.AddTransient<AccessControlDialog>();
-        services.AddTransient<PropertiesDialog>();
-        services.AddTransient<ChecksumDialog>();
         // Ctrl+Shift+F8 secure wipe, Ctrl+Shift+F7 signatures, Ctrl+Shift+F6 duplicates (sign and verify).
         services.AddSingleton<iTerminal.Application.Services.Wipe.ISecureWipeService, iTerminal.Application.Services.Wipe.SecureWipeService>();
         services.AddSingleton<iTerminal.Application.Services.Signing.ISignatureService, iTerminal.Application.Services.Signing.SignatureService>();
         services.AddSingleton<iTerminal.Application.Services.Checksums.IPublisherSignatureService, iTerminal.Application.Services.Checksums.PublisherSignatureService>();
         // Scan with Microsoft Defender (Windows): the file panel's context menu and the File menu.
         services.AddSingleton<iTerminal.Application.Services.Defender.IMalwareScanService, iTerminal.Application.Services.Defender.DefenderScanService>();
-        services.AddTransient<SecureWipeDialog>();
         // Ctrl+Shift+E: encrypt and decrypt files with a passphrase (AES-256-GCM, PBKDF2).
         services.AddSingleton<iTerminal.Application.Services.Encryption.IFileEncryptionService, iTerminal.Application.Services.Encryption.FileEncryptionService>();
-        services.AddTransient<FileEncryptionDialog>();
-        services.AddTransient<SignatureDialog>();
-        services.AddTransient<HashManifestDialog>();
         // Ctrl+P: print the file under the cursor and manage the print queue.
         services.AddSingleton<iTerminal.Application.Services.Printing.IPrintService, iTerminal.Application.Services.Printing.PrintService>();
-        services.AddTransient<PrintDialog>();
         // Ctrl+Shift+I: scan a page or the document feeder, preview it and save it. TWAIN on Windows, SANE elsewhere.
         services.AddSingleton<iTerminal.Application.Services.Scanning.IScanService>(provider =>
             new iTerminal.Infrastructure.Services.Scanning.ScanService(
                 iTerminal.Infrastructure.Services.Scanning.ScannerBackends.Create(
                     provider.GetRequiredService<iTerminal.Application.Services.Processes.IExternalProcessRunner>())));
-        services.AddTransient<iTerminal.Presentation.Dialogs.Scanning.ScannerDialog>();
         // Streams and attributes: NTFS alternate data streams (Windows) or extended attributes (Linux, macOS) of the entry under the cursor.
         services.AddSingleton<iTerminal.Application.Services.Streams.IStreamAttributeService, iTerminal.Application.Services.Streams.StreamAttributeService>();
-        services.AddTransient<StreamsDialog>();
         // File associations: Enter and F4 open a file with the program chosen for it; Shift+F3 and
         // Ctrl+F4 choose. The dialogs are handed out by a factory because one consumer needs two —
         // "Open with" and "Edit with" are separate controls.
         services.AddSingleton<iTerminal.Application.Services.FileAssociations.IFileAssociationService, iTerminal.Application.Services.FileAssociations.FileAssociationService>();
         services.AddSingleton<iTerminal.Application.Services.FileAssociations.IFileLauncher, iTerminal.Application.Services.FileAssociations.FileLauncher>();
         services.AddSingleton<iTerminal.Application.Services.FileAssociations.FileAssociationRunner>();
-        services.AddTransient<FileAssociationDialog>();
-        services.AddTransient<OpenWithDialog>();
         services.AddSingleton<FileSystemResolver>();
-        services.AddTransient<CompareFoldersDialog>();
-        services.AddTransient<SynchronizeFoldersDialog>();
-        services.AddTransient<StripMetadataDialog>();
-        services.AddTransient<FileLabelsDialog>();
-        services.AddTransient<LabelFilterDialog>();
-        services.AddTransient<FileDiffDialog>();
         // Ctrl+O: the terminal handed to an interactive shell. One per control it is attached to (the
         // content and the Navigate menu); the service, which knows whether a shell is running, is one.
         services.AddSingleton<iTerminal.Application.Services.Shell.IInteractiveShellService, iTerminal.Application.Services.Shell.InteractiveShellService>();
         services.AddTransient<iTerminal.Presentation.Commands.InteractiveShellCommand>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveDriveService, iTerminal.Infrastructure.Services.Archives.ArchiveDriveService>();
-        services.AddSingleton<iTerminal.Application.Services.Preview.IFilePreviewService, iTerminal.Application.Services.Preview.FilePreviewService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Search.FindFilesDialog>();
         services.AddSingleton<IJob, DriveInfoJob>();
         services.AddSingleton<IJob, NetworkInfoJob>();
         services.AddSingleton<IJob, SettingsSynchronizationJob>();
@@ -523,23 +427,12 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.CalendarIdentityJob>();
         services.AddSingleton<IJob, iTerminal.Presentation.Jobs.WatchAlarmJob>();
         services.AddSingleton<DriveInfoModel>();
-        services.AddTransient<CopyDialog>();
-        services.AddTransient<MoveDialog>();
-        services.AddTransient<MultiRenameDialog>();
-        services.AddTransient<AboutDialog>();
         services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemProbeFactory, iTerminal.Application.Services.SystemInfo.SystemProbeFactory>();
         services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISampleClock, iTerminal.Application.Services.SystemInfo.SystemSampleClock>();
         services.AddSingleton<iTerminal.Application.Services.SystemInfo.ISystemSampler, iTerminal.Application.Services.SystemInfo.SystemSampler>();
-        services.AddTransient<SystemInfoDialog>();
         services.AddSingleton<iTerminal.Application.Services.SystemSettings.ISystemSettingsService, iTerminal.Application.Services.SystemSettings.SystemSettingsService>();
-        services.AddTransient<SystemSettingsDialog>();
-        services.AddTransient<NetworkManagerDialog>();
         services.AddSingleton<iTerminal.Application.Services.Bluetooth.IBluetoothService, iTerminal.Application.Services.Bluetooth.BluetoothService>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.Bluetooth.BluetoothDeviceManagerDialog>();
-        services.AddTransient<NetworkBrowserDialog>();
-        services.AddTransient<IPhoneBrowserDialog>();
         services.AddSingleton<NetworkInfoModel>();
-        services.AddTransient<FolderSelectorDialog>();
         services.AddSingleton<ProgressWindowFactory>();
         // The system clipboard, for Ctrl+C/X/V on files; the in-process one answers where it cannot be reached.
         services.AddSingleton<iTerminal.Application.Services.Clipboard.IFileClipboardService>(provider =>
@@ -584,7 +477,6 @@ public static class iTerminalApplicationBuilderExtension
         // The terminal's title follows the folder of the focused panel and is put back when the application stops.
         services.AddSingleton<iConsole.Jobs.IJob, iTerminal.Application.Services.Terminal.TerminalTitleJob>();
         services.AddSingleton<iTerminal.Presentation.Services.Clipboard.FileClipboardOperations>();
-        services.AddSingleton<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner, iTerminal.Presentation.Dialogs.Clipboard.FilePasteRunner>();
         services.AddSingleton<ISettingsService, SettingsService>();
         // The logs the F3 viewer showed lately, for Ctrl+PageUp and Ctrl+PageDown; one list for the whole run.
         services.AddSingleton<iConsole.Services.ILogFileHistory, iTerminal.Application.Services.LogFileHistoryService>();
@@ -767,14 +659,11 @@ public static class iTerminalApplicationBuilderExtension
 
         services.AddSingleton<IRuntimeDependencyService, RuntimeDependencyService>();
         services.AddSingleton<IJob, RuntimeDependencyCheckJob>();
-        services.AddTransient<RuntimeDependencyDialog>();
         services.AddSingleton<iTerminal.Application.Services.Updates.IAuthenticodeVerifier, iTerminal.Application.Services.Updates.WinVerifyTrustAuthenticodeVerifier>();
         services.AddSingleton<iTerminal.Application.Services.Updates.IUpdateService, iTerminal.Infrastructure.Services.Updates.UpdateService>();
         // Also resolved as itself: the Help menu asks it to check now (Check for Updates).
         services.AddSingleton<UpdateCheckJob>();
         services.AddSingleton<IJob>(sp => sp.GetRequiredService<UpdateCheckJob>());
-        services.AddTransient<UpdateDialog>();
-        services.AddTransient<iTerminal.Presentation.Dialogs.SoftwareUpdates.SoftwareUpdatesDialog>();
         services.AddSingleton<FolderIndexModel>();
         services.AddTransient<TerminalWindow>();
         services.AddTransient<TerminalPanel>();
@@ -788,7 +677,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Shell.ISessionSandbox, iTerminal.Application.Services.Shell.BubblewrapSandbox>();
         services.AddSingleton<iTerminal.Application.Services.Shell.ISessionSandbox, iTerminal.Application.Services.Shell.BubblewrapOfflineSandbox>();
         services.AddSingleton<iTerminal.Application.Services.Shell.ISessionSandbox, iTerminal.Infrastructure.Services.Shell.ProcessContainerSandbox>();
-        services.AddTransient<TerminalDialog>();
         services.AddSingleton<Serilog.ILogger>(provider =>
             new iTerminal.Infrastructure.Logger.Logger(provider.GetRequiredService<ISettingsService>(), databaseDirectory));
         services.AddSingleton<IMemoryCacheService, MemoryCacheService>();

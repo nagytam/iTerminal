@@ -1,5 +1,4 @@
 using iConsole.Localization;
-using iTerminal.Presentation.Widgets.Dialogs.Weather;
 using iTerminal.Presentation.Widgets.Services.Weather;
 using iTerminal.Presentation.Xaml.Models;
 
@@ -8,13 +7,13 @@ namespace iTerminal.Presentation.Widgets.Xaml.Models;
 /// <summary>A saved place in the list: its title, and a house when it is the home place.</summary>
 public sealed record PlaceRow(SavedPlace Place, bool IsHome)
 {
-    public override string ToString() => WeatherDialog.PlaceTitle(Place) + (IsHome ? " ⌂" : string.Empty);
+    public override string ToString() => WeatherFormatting.PlaceTitle(Place) + (IsHome ? " ⌂" : string.Empty);
 }
 
 /// <summary>A place the search found.</summary>
 public sealed record HitRow(PlaceHit Hit)
 {
-    public override string ToString() => WeatherDialog.PlaceTitle(Hit.Name, Hit.Region, Hit.Country);
+    public override string ToString() => WeatherFormatting.PlaceTitle(Hit.Name, Hit.Region, Hit.Country);
 }
 
 /// <summary>
@@ -118,7 +117,7 @@ public sealed class WeatherModel : ObservableModel
 
     public string Hints => _searching
         ? UiText.Get("Hints.WeatherSearchXaml", "Enter:search/save  Tab:query/found  Esc:back")
-        : WeatherDialog.KeyHints;
+        : WeatherFormatting.KeyHints;
 
     /// <summary>The place, the house when it is the home place, and how old its forecast is.</summary>
     public string Header
@@ -139,7 +138,7 @@ public sealed class WeatherModel : ObservableModel
                     : string.Format(UiText.Get("Weather.Updated.At", "updated {0:HH:mm}"), forecast.FetchedAt.LocalDateTime));
             }
             var home = place.Key == _forecasts.Home?.Key ? " ⌂" : string.Empty;
-            return WeatherDialog.PlaceTitle(place) + home + updated;
+            return WeatherFormatting.PlaceTitle(place) + home + updated;
         }
     }
 
@@ -159,8 +158,8 @@ public sealed class WeatherModel : ObservableModel
             }
             var (width, height) = _forecastSize;
             var rows = Math.Max(0, height - 2);
-            var view = _daily ? WeatherDialog.DailyLines(forecast.Daily, width, rows) : WeatherDialog.HourlyLines(forecast.Hourly, width, rows);
-            return string.Join('\n', new[] { WeatherDialog.CurrentLine(forecast), string.Empty }.Concat(view));
+            var view = _daily ? WeatherFormatting.DailyLines(forecast.Daily, width, rows) : WeatherFormatting.HourlyLines(forecast.Hourly, width, rows);
+            return string.Join('\n', new[] { WeatherFormatting.CurrentLine(forecast), string.Empty }.Concat(view));
         }
     }
 

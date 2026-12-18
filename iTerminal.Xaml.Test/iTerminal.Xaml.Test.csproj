@@ -29,7 +29,7 @@
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Xaml\iTerminal.Application.DevelopmentStudio.Xaml.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.WorkloadTestBase\iTerminal.Application.DevelopmentStudio.WorkloadTestBase.csproj" />
     <!-- The original suite's sandbox services, shared so the XAML suite keeps out exactly what the original keeps out. -->
-    <ProjectReference Include="..\iTerminal.Test\iTerminal.Test.csproj" />
+    <ProjectReference Include="..\iTerminal.Test.Support\iTerminal.Test.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>

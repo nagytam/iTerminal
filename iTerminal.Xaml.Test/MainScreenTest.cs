@@ -1,4 +1,4 @@
-﻿using iConsole.Data;
+using iConsole.Data;
 using System.Text.Json.Nodes;
 using iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -59,6 +59,16 @@ public class MainScreenTest
         _data = System.IO.Path.Combine(_sandbox, "data");
         Directory.CreateDirectory(System.IO.Path.Combine(_root, "docs", "deep"));
         File.WriteAllText(System.IO.Path.Combine(_root, "notes.txt"), "root file");
+        // The viewer tests' files: a rich text document, whose text is shown and not its markup, and a source file, whose keywords are
+        // coloured. They are listed only for their own tests, so the other tests' rows stay where they are.
+        if (TestContext.TestName == nameof(F3_ADocument_ShowsItsText_NotItsBytes))
+        {
+            File.WriteAllText(System.IO.Path.Combine(_root, "zletter.rtf"), @"{\rtf1\ansi Hello from the RTF letter.}");
+        }
+        if (TestContext.TestName == nameof(F3_ASourceFile_ColoursItsKeywords))
+        {
+            File.WriteAllText(System.IO.Path.Combine(_root, "zz.cs"), "// the cursor row is not coloured\npublic class Program\n");
+        }
         File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
         // The binary the hex edit test types over: it must be listed at start-up, as a file the text editor does not take.
         if (TestContext.TestName == nameof(HexEdit_AByteTypedOver_IsSavedToTheFile))
@@ -697,6 +707,39 @@ public class MainScreenTest
     }
 
     [Timeout(60_000)]
+    [TestMethod]
+    public async Task F3_ADocument_ShowsItsText_NotItsBytes()
+    {
+        await _app.WaitForTextAsync("zletter.rtf");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+
+        var screen = await _app.WaitForTextAsync("Hello from the RTF letter");
+        Assert.IsFalse(screen.Contains(@"\rtf1"), "The RTF markup is not shown.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Hello from the RTF letter");
+    }
+
+    [TestMethod]
+    public async Task F3_ASourceFile_ColoursItsKeywords()
+    {
+        await _app.WaitForTextAsync("zz.cs");
+        for (var i = 0; i < 4; i++)
+        {
+            await _app.PressAsync("Down");
+        }
+        await _app.PressAsync("F3");
+
+        var screen = await _app.WaitForTextAsync("public class Program");
+        // The first row is the cursor's, which keeps the cursor colours; the keyword is on the next one.
+        var keyword = screen.Find("public")!;
+        Assert.AreEqual(iConsole.Services.SyntaxPalette.Default.Keyword, screen.ForegroundAt((int)keyword.X, (int)keyword.Y),
+            "The keyword is drawn in the keyword colour of its language.");
+        await _app.PressAsync("Esc");
+    }
+
     [TestMethod]
     public async Task F3_ShowsTheFile_AndEscCloses()
     {

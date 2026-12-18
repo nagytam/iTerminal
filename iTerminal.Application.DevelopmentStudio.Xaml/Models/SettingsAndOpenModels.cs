@@ -1,4 +1,3 @@
-using iTerminal.Application.DevelopmentStudio.Dialogs;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.Services;
@@ -28,9 +27,9 @@ public sealed class StudioSettingsModel : ObservableModel
 
     public IReadOnlyList<string> SbomFormats { get; } = Enum.GetNames<SbomFormat>();
 
-    public IReadOnlyList<string> ExplorerTabs { get; } = Enum.GetNames<DevelopmentStudioDialog.ExplorerMode>();
+    public IReadOnlyList<string> ExplorerTabs { get; } = Enum.GetNames<StudioModes.ExplorerMode>();
 
-    public IReadOnlyList<string> OutputTabs { get; } = Enum.GetNames<DevelopmentStudioDialog.OutputTab>();
+    public IReadOnlyList<string> OutputTabs { get; } = Enum.GetNames<StudioModes.OutputTab>();
 
     public IReadOnlyList<string> Sdks
     {

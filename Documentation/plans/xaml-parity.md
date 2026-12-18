@@ -1,6 +1,6 @@
 # XAML application: parity with the original
 
-The XAML application (`iTerminal.Xaml`, `iTerminal.Presentation.Xaml`) is to match the original's window frames, hot keys and
+The XAML application (`iTerminal`, `iTerminal.Presentation.Xaml`) is to match the original's window frames, hot keys and
 layout, rewritten in XAML. This list records what is known to differ. An area is done when its screens have been compared side
 by side with the original.
 

@@ -3,8 +3,6 @@ using iConsole.Localization;
 using iTerminal.Presentation.Widgets.Services.Stocks;
 using iTerminal.Presentation.Widgets.Xaml.Services;
 using iTerminal.Presentation.Xaml.Models;
-using Browser = iTerminal.Presentation.Widgets.Dialogs.Stocks.StockBrowserDialog;
-using Terminal = iTerminal.Presentation.Widgets.Dialogs.Terminal.MarketTerminalDialog;
 
 namespace iTerminal.Presentation.Widgets.Xaml.Models;
 
@@ -59,7 +57,7 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
     }
 
     /// <summary>Every quoted stock of the watchlist at a glance.</summary>
-    public string Tape => Terminal.FormatTape(
+    public string Tape => MarketFormatting.FormatTape(
         _rows.Select(row => row.Quote).OfType<StockQuote>(), Width, UiText.Get("Stocks.Waiting", "waiting for the first quotes…"));
 
     /// <summary>The chart's heading: the period and how the price moved over it, or why there is no chart.</summary>
@@ -67,7 +65,7 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
     {
         get
         {
-            var period = UiText.Get("Market.Chart", "Chart") + "  " + Terminal.RangeLabel(_range);
+            var period = UiText.Get("Market.Chart", "Chart") + "  " + MarketFormatting.RangeLabel(_range);
             if (_security is null)
             {
                 return period;
@@ -78,7 +76,7 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
             }
             return _history.Count == 0
                 ? period + "   " + UiText.Get("Market.ChartNone", "no price history for this security")
-                : Terminal.FormatChartHeading(_range, _history, Width).TrimStart();
+                : MarketFormatting.FormatChartHeading(_range, _history, Width).TrimStart();
         }
     }
 
@@ -101,7 +99,7 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
     /// <summary>The highest close at the top of the scale, the lowest at the bottom.</summary>
     public string ChartScale => _history.Count == 0
         ? string.Empty
-        : Browser.FormatPrice(_history.Max(bar => bar.Close)) + "\n\n\n\n" + Browser.FormatPrice(_history.Min(bar => bar.Close));
+        : StockFormatting.FormatPrice(_history.Max(bar => bar.Close)) + "\n\n\n\n" + StockFormatting.FormatPrice(_history.Min(bar => bar.Close));
 
     public string SecurityHeading
     {
@@ -119,13 +117,13 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
 
     /// <summary>The security's name, price and range lines; how to get one when there is none.</summary>
     public string Security => _security is { } quote
-        ? string.Join('\n', Terminal.FormatSecurityTitle(quote, Width), Terminal.FormatSecurityPrice(quote, Width), Terminal.FormatSecurityRange(quote, Width))
+        ? string.Join('\n', MarketFormatting.FormatSecurityTitle(quote, Width), MarketFormatting.FormatSecurityPrice(quote, Width), MarketFormatting.FormatSecurityRange(quote, Width))
         : " " + UiText.Get("Market.NoSecurity", "Type a symbol or company name and press Enter.");
 
     /// <summary>The last message, or the service's last error.</summary>
     public string Status => _message.Length > 0 ? _message : service.LastError;
 
-    public static string Hints => Terminal.KeyHints;
+    public static string Hints => MarketFormatting.KeyHints;
 
     public Task RequestTask => _request.Task;
 

@@ -1,6 +1,5 @@
 using System.Globalization;
 using iConsole.Localization;
-using iTerminal.Presentation.Widgets.Dialogs.Travel;
 using iTerminal.Presentation.Widgets.Services.Travel;
 using iTerminal.Presentation.Widgets.Services.Weather;
 using iTerminal.Presentation.Widgets.Xaml.Services;
@@ -19,7 +18,7 @@ public sealed record FeedRow(TravelFeed Feed, bool Downloaded)
 public sealed record StopRow(TravelStop Stop)
 {
     public override string ToString() =>
-        (Stop.DistanceMeters is { } metres ? TravelDialog.FormatDistance(metres) + "  " : string.Empty) + Stop.Name;
+        (Stop.DistanceMeters is { } metres ? TravelFormatting.FormatDistance(metres) + "  " : string.Empty) + Stop.Name;
 }
 
 /// <summary>A departure, with the wait counted from when the list was read.</summary>
@@ -36,8 +35,8 @@ public sealed record DepartureRow(Departure Departure, string Text)
 /// </summary>
 public sealed class TravelModel(ITravelService travel, IForecastService forecasts, TimeProvider time) : ObservableModel
 {
-    public const int StopLimit = TravelDialog.StopLimit;
-    public const int DepartureLimit = TravelDialog.DepartureLimit;
+    public const int StopLimit = TravelFormatting.StopLimit;
+    public const int DepartureLimit = TravelFormatting.DepartureLimit;
 
     private sealed record Outcome(
         IReadOnlyList<TravelStop>? Stops = null,
@@ -116,7 +115,7 @@ public sealed class TravelModel(ITravelService travel, IForecastService forecast
         private set => Set(ref _status, value);
     }
 
-    public static string Hints => TravelDialog.KeyHints;
+    public static string Hints => TravelFormatting.KeyHints;
 
     public Task RequestTask => _request.Task;
 
@@ -275,7 +274,7 @@ public sealed class TravelModel(ITravelService travel, IForecastService forecast
         else if (outcome.Departures is { } departures && outcome.Stop is { } stop)
         {
             var now = time.GetUtcNow();
-            Departures = [.. departures.Select(departure => new DepartureRow(departure, TravelDialog.DepartureText(departure, now)))];
+            Departures = [.. departures.Select(departure => new DepartureRow(departure, TravelFormatting.DepartureText(departure, now)))];
             CurrentDeparture = Departures.FirstOrDefault();
             DeparturesHeading = string.Format(CultureInfo.CurrentCulture, UiText.Get("Travel.DeparturesFrom", "Departures from {0}"), stop.Name);
             Status = departures.Count == 0
@@ -304,7 +303,7 @@ public sealed class TravelModel(ITravelService travel, IForecastService forecast
             return true;
         }
         _shownImport = status;
-        var (text, _) = TravelDialog.ImportStatusText(status);
+        var (text, _) = TravelFormatting.ImportStatusText(status);
         if (text != _shownImportText)
         {
             _shownImportText = text;

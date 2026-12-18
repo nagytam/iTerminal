@@ -3,11 +3,9 @@ using iConsole.Controls;
 using iConsole.Controls.Charts;
 using iConsole.Display;
 using iConsole.Localization;
-using iTerminal.Presentation.Widgets.Dialogs.Stocks;
 using iTerminal.Presentation.Widgets.Services.Stocks;
 using iTerminal.Presentation.Widgets.Xaml.Services;
 using iTerminal.Presentation.Xaml.Models;
-using Browser = iTerminal.Presentation.Widgets.Dialogs.Stocks.StockBrowserDialog;
 
 namespace iTerminal.Presentation.Widgets.Xaml.Models;
 
@@ -120,7 +118,7 @@ public sealed class StocksModel : ObservableModel
             var live = _service.LastUpdated is { } time
                 ? string.Format(UiText.Get("Stocks.Live", "live, updated {0}"), time.ToString("HH:mm:ss", CultureInfo.InvariantCulture))
                 : UiText.Get("Stocks.Waiting", "waiting for the first quotes…");
-            return Browser.FitParts([string.Format(UiText.Get("Stocks.HeaderCount", "Stocks — {0} on the list"), _rows.Count), live], Width);
+            return StockFormatting.FitParts([string.Format(UiText.Get("Stocks.HeaderCount", "Stocks — {0} on the list"), _rows.Count), live], Width);
         }
     }
 
@@ -136,14 +134,14 @@ public sealed class StocksModel : ObservableModel
             var parts = new List<string> { quote.Name };
             if (quote is { DayLow: { } dayLow, DayHigh: { } dayHigh })
             {
-                parts.Add(string.Format(UiText.Get("Stocks.Day", "day {0}–{1}"), Browser.FormatPrice(dayLow), Browser.FormatPrice(dayHigh)));
+                parts.Add(string.Format(UiText.Get("Stocks.Day", "day {0}–{1}"), StockFormatting.FormatPrice(dayLow), StockFormatting.FormatPrice(dayHigh)));
             }
             if (quote is { YearLow: { } yearLow, YearHigh: { } yearHigh })
             {
                 var position = yearHigh > yearLow ? (double)((quote.Price - yearLow) / (yearHigh - yearLow)) : 0;
-                parts.Add(string.Format(UiText.Get("Stocks.Year", "52w {0} ▕{1}▏ {2}"), Browser.FormatPrice(yearLow), BarChart.BuildBar(position, 8), Browser.FormatPrice(yearHigh)));
+                parts.Add(string.Format(UiText.Get("Stocks.Year", "52w {0} ▕{1}▏ {2}"), StockFormatting.FormatPrice(yearLow), BarChart.BuildBar(position, 8), StockFormatting.FormatPrice(yearHigh)));
             }
-            parts.Add(string.Format(UiText.Get("Stocks.PrevClose", "prev close {0} {1}"), Browser.FormatPrice(quote.PreviousClose), quote.Currency));
+            parts.Add(string.Format(UiText.Get("Stocks.PrevClose", "prev close {0} {1}"), StockFormatting.FormatPrice(quote.PreviousClose), quote.Currency));
             if (quote.Volume is { } volume)
             {
                 parts.Add(string.Format(UiText.Get("Stocks.Volume", "vol {0}"), volume.ToString("N0", CultureInfo.InvariantCulture)));
@@ -152,7 +150,7 @@ public sealed class StocksModel : ObservableModel
             {
                 parts.Add(string.Format(UiText.Get("Stocks.LastTrade", "last trade {0}"), last.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)));
             }
-            return " " + Browser.FitParts(parts, Width - 1);
+            return " " + StockFormatting.FitParts(parts, Width - 1);
         }
     }
 
@@ -173,7 +171,7 @@ public sealed class StocksModel : ObservableModel
             {
                 parts.Add(string.Format(UiText.Get("Stocks.NotQuoted", "{0} not quoted"), _rows.Count - quotes.Count));
             }
-            return " " + Browser.FitParts(parts, Width - 1);
+            return " " + StockFormatting.FitParts(parts, Width - 1);
         }
     }
 
@@ -188,10 +186,10 @@ public sealed class StocksModel : ObservableModel
             }
             if (_adding)
             {
-                return Browser.AddKeyHints;
+                return StockFormatting.AddKeyHints;
             }
             var status = _message.Length > 0 ? _message : _service.LastError;
-            return status.Length > 0 ? status + "  " + Browser.KeyHints : Browser.KeyHints;
+            return status.Length > 0 ? status + "  " + StockFormatting.KeyHints : StockFormatting.KeyHints;
         }
     }
 
@@ -370,11 +368,11 @@ public sealed class StocksModel : ObservableModel
 
     /// <summary>The watchlist's columns for this width: the name takes what the others leave, and the right-hand columns go first when it would get too few.</summary>
     public static List<ColumnDefinition<WatchRow>> WatchColumns(int width) =>
-        [.. Browser.WatchlistColumns(width).Select(column => new ColumnDefinition<WatchRow>(
-            column.Header, column.Width, row => column.ValueSelector(new Browser.StockRow(row.Stock, row.Quote)), column.Alignment))];
+        [.. StockFormatting.WatchlistColumns(width).Select(column => new ColumnDefinition<WatchRow>(
+            column.Header, column.Width, row => column.ValueSelector(new StockFormatting.StockRow(row.Stock, row.Quote)), column.Alignment))];
 
     /// <summary>The hits' columns for this width.</summary>
-    public static List<ColumnDefinition<StockSearchHit>> HitColumns(int width) => Browser.HitColumns(width);
+    public static List<ColumnDefinition<StockSearchHit>> HitColumns(int width) => StockFormatting.HitColumns(width);
 
     /// <summary>A stock that rose is green, one that fell red.</summary>
     public static Color? RowColor(WatchRow row) => row.Quote?.Change switch

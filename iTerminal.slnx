@@ -25,13 +25,11 @@
   <Project Path="iConsole.Xaml.Generator\iConsole.Xaml.Generator.csproj" />
   <Project Path="iConsole.Xaml.Generator.Test\iConsole.Xaml.Generator.Test.csproj" />
   <Project Path="iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
-  <Project Path="iTerminal.Xaml\iTerminal.Xaml.csproj" />
+  <Project Path="iTerminal\iTerminal.csproj" />
   <Project Path="iTerminal.Xaml.Test\iTerminal.Xaml.Test.csproj" />
   <Project Path="iConsole\iConsole.csproj" />
   <Project Path="iTerminal.Application.Games\iTerminal.Application.Games.csproj" />
   <Project Path="iTerminal.Application.Games.Test\iTerminal.Application.Games.Test.csproj" />
-  <Project Path="iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
-  <Project Path="iTerminal.Presentation.Dialogs.Test\iTerminal.Presentation.Dialogs.Test.csproj" />
   <Project Path="iTerminal.Test.Support\iTerminal.Test.Support.csproj" />
   <Project Path="iTerminal.Presentation.Widgets.Xaml/iTerminal.Presentation.Widgets.Xaml.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Xaml/iTerminal.Application.DevelopmentStudio.Xaml.csproj" />
@@ -72,13 +70,5 @@
   </Project>
   <Project Path="iTerminal.Security\iTerminal.Security.csproj" />
   <Project Path="iTerminal.Security.Test\iTerminal.Security.Test.csproj" />
-  <Project Path="iTerminal.Specifications.Test\iTerminal.Specifications.Test.csproj">
-    <BuildDependency Project="iTerminal.Test\iTerminal.Test.csproj" />
-  </Project>
-  <Project Path="iTerminal.Test\iTerminal.Test.csproj">
-    <BuildDependency Project="iConsole.Test.Core\iConsole.Test.Core.csproj" />
-    <BuildDependency Project="iTerminal.Presentation\iTerminal.Presentation.csproj" />
-  </Project>
   <Project Path="iTerminal.Architecture.Tests\iTerminal.Architecture.Tests.csproj" />
-  <Project Path="iTerminal\iTerminal.csproj" />
 </Solution>

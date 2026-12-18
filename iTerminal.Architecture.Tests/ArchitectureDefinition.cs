@@ -25,7 +25,6 @@ internal static class ArchitectureDefinition
     public const string Presentation = "Presentation";
 
     // Feature modules and the composition root, which sit beside or above the layers.
-    public const string Dialogs = "Dialogs";
     public const string Widgets = "Widgets";
     public const string Workloads = "Workloads";
     public const string Copilot = "Copilot";
@@ -53,7 +52,6 @@ internal static class ArchitectureDefinition
         ["iTerminal.Presentation"] = Presentation,
         ["iTerminal.Presentation.Xaml"] = Presentation,
 
-        ["iTerminal.Presentation.Dialogs"] = Dialogs,
         ["iTerminal.Presentation.Widgets"] = Widgets,
         ["iTerminal.Presentation.Widgets.Xaml"] = Widgets,
         ["iTerminal.Application.DevelopmentStudio.Workloads"] = Workloads,
@@ -79,12 +77,11 @@ internal static class ArchitectureDefinition
         [Application] = [Application, Domain, Library, Framework],
         [Infrastructure] = [Infrastructure, Application, Domain, Library, Framework],
         [Presentation] = [Presentation, Application, Domain, Library, Framework],
-        [Dialogs] = [Dialogs, Presentation, Application, Domain, Library, Framework],
-        [Widgets] = [Widgets, Dialogs, Presentation, Infrastructure, Application, Domain, Library, Framework],
+        [Widgets] = [Widgets, Presentation, Infrastructure, Application, Domain, Library, Framework],
         [Workloads] = [Workloads, Presentation, Infrastructure, Application, Domain, Library, Framework],
         [Copilot] = [Copilot, Workloads, Presentation, Application, Domain, Library, Framework],
-        [DevelopmentStudio] = [DevelopmentStudio, Copilot, Workloads, Dialogs, Presentation, Application, Domain, Library, Framework],
-        [Composition] = [Composition, Dialogs, Presentation, Infrastructure, Application, Domain, Library, Framework],
+        [DevelopmentStudio] = [DevelopmentStudio, Copilot, Workloads, Presentation, Application, Domain, Library, Framework],
+        [Composition] = [Composition, Presentation, Infrastructure, Application, Domain, Library, Framework],
     };
 
     private static ArchUnitNETArchitecture? loaded;

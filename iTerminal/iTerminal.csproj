@@ -7,11 +7,7 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets\iTerminal.ico</ApplicationIcon>
     <Product>iTerminal BETA</Product>
-    <!--
-      Precompiles the app to native code at publish time, so the JIT does not compile the start-up path on every launch
-      (about 2 s less before the first frame in the measurements). Applies to `dotnet publish` only, so builds and tests
-      are unchanged; the Linux packages and the Windows installer both publish first.
-    -->
+    <!-- Precompiles the app to native code at publish time (dotnet publish only; builds and tests are unchanged). -->
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
@@ -19,9 +15,13 @@
     <ProjectReference Include="..\iConsole.Inputs.Posix\iConsole.Inputs.Posix.csproj" />
     <ProjectReference Include="..\iConsole.Inputs.Windows\iConsole.Inputs.Windows.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
+    <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
     <ProjectReference Include="..\iTerminal.Composition\iTerminal.Composition.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio\iTerminal.Application.DevelopmentStudio.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Widgets.Xaml\iTerminal.Presentation.Widgets.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Xaml\iTerminal.Application.DevelopmentStudio.Xaml.csproj" />
   </ItemGroup>
 
   <!-- Build/ holds the notice generator (compiled by RoslynCodeTaskFactory, not into the app) and the licence texts. -->

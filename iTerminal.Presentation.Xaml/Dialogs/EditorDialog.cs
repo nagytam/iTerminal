@@ -279,6 +279,7 @@ public sealed partial class EditorDialog : XamlDialog
         var list = new iConsole.Data.ConcurrentList<string>();
         list.ReplaceAll(lines);
         Text.TextModel.Lines = list;
+        Text.Syntax = iConsole.Services.SyntaxHighlightingService.Default.FindByFile(ViewModel.FilePath);
         Text.TextModel.TriggerPropertyChanged();
         await RestoreBackupAsync();
         if (_line > 0)

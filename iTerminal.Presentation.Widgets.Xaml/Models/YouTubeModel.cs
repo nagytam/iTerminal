@@ -3,7 +3,6 @@ using iConsole.Localization;
 using iTerminal.Application.Services.FileAssociations;
 using iTerminal.Application.Services.Music;
 using iTerminal.Domain.Data.Music;
-using iTerminal.Presentation.Widgets.Dialogs.YouTube;
 using iTerminal.Presentation.Widgets.Services.YouTube;
 using iTerminal.Presentation.Widgets.Xaml.Services;
 using iTerminal.Presentation.Xaml.Models;
@@ -23,7 +22,7 @@ public sealed record VideoRow(YouTubeVideo Video)
 /// </summary>
 public sealed class YouTubeModel(IYouTubeService service, IFileLauncher launcher, IMusicPlayerService player) : ObservableModel
 {
-    public const int SearchCount = YouTubeDialog.SearchCount;
+    public const int SearchCount = YouTubeFormatting.SearchCount;
 
     private sealed record Outcome(IReadOnlyList<YouTubeVideo>? Videos = null, string? Term = null, string? Url = null, YouTubeVideo? Video = null, string? Text = null);
 
@@ -81,7 +80,7 @@ public sealed class YouTubeModel(IYouTubeService service, IFileLauncher launcher
                 new string('═', Math.Clamp(video.Title.Length, 8, 60)),
                 string.Empty,
                 string.Format(UiText.Get("YouTube.DetailChannel", "Channel: {0}"), video.Channel.Length == 0 ? "—" : video.Channel),
-                string.Format(UiText.Get("YouTube.DetailDuration", "Duration: {0}"), video.Duration is { } duration ? YouTubeDialog.FormatDuration(duration) : "—"),
+                string.Format(UiText.Get("YouTube.DetailDuration", "Duration: {0}"), video.Duration is { } duration ? YouTubeFormatting.FormatDuration(duration) : "—"),
                 string.Format(UiText.Get("YouTube.DetailViews", "Views: {0}"), video.Views?.ToString("N0", CultureInfo.CurrentCulture) ?? "—"),
                 string.Format(UiText.Get("YouTube.DetailPublished", "Published: {0}"), video.Published?.ToString("yyyy-MM-dd", CultureInfo.CurrentCulture) ?? "—"),
                 string.Format(UiText.Get("YouTube.DetailLink", "Link: {0}"), video.PageUrl));

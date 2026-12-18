@@ -3,9 +3,7 @@ using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
 using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp;
-using iTerminal.Application.DevelopmentStudio.Commands;
 using iTerminal.Application.DevelopmentStudio.Contributions;
-using iTerminal.Application.DevelopmentStudio.Dialogs;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 using iTerminal.Application.DevelopmentStudio.Workloads;
@@ -40,14 +38,7 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton<ICopilotRuntime, SdkCopilotRuntime>();
         services.AddSingleton<IGitWorktreeService, GitWorktreeService>();
         services.AddSingleton<CopilotSessionManager>();
-        services.AddTransient<DevelopmentStudioDialog>();
 
-        // Development > Development studio, in the Development menu of the menu bar.
-        services.AddSingleton<IDevelopmentMenuContribution>(provider =>
-            new DevelopmentStudioDevelopmentMenuEntry(new DevelopmentStudioDialogCommand(provider.GetRequiredService<DevelopmentStudioDialog>())));
-
-        // F3 on a solution opens it in the studio, scoped to that solution.
-        services.TryAddSingleton<ISolutionDialogFactory, DevelopmentStudioSolutionDialogFactory>();
         return services;
     }
 }

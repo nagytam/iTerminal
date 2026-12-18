@@ -22,7 +22,7 @@ public sealed partial class ViewerDialog : XamlDialog
         : base("View", themeService)
     {
         _services = services;
-        ViewModel = new ViewerModel(services.GetRequiredService<IFileSystemService>(), path);
+        ViewModel = new ViewerModel(services.GetRequiredService<IFileSystemService>(), services.GetRequiredService<iConsole.Services.IFileToTextConverterService>(), path);
         InitializeComponent(services, ViewModel);
         Search = new OpenSearchCommand(this, services, Text);
         FindNext = new iConsole.Commands.FindNextCommand(Text.SearchModel, Text.ScrollableModel);
@@ -81,6 +81,8 @@ public sealed partial class ViewerDialog : XamlDialog
         var list = new iConsole.Data.ConcurrentList<string>();
         list.ReplaceAll(lines);
         Text.TextModel.Lines = list;
+        // The language comes from the file's name: a source file is coloured, a document or a log is plain text.
+        Text.Syntax = SyntaxHighlightingService.Default.FindByFile(ViewModel.FilePath);
         Text.TextModel.TriggerPropertyChanged();
     }
 

@@ -1,6 +1,9 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using iConsole.Data;
+using iConsole.Model;
+using iConsole.Services;
 using iTerminal.Application.Services;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -9,7 +12,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// The file the F3 viewer shows: its name, and its text as lines. The file comes through the application's file system service, so
 /// the viewer reads what the panels show.
 /// </summary>
-public sealed class ViewerModel(IFileSystemService files, string path) : INotifyPropertyChanged
+public sealed class ViewerModel(IFileSystemService files, IFileToTextConverterService converter, string path) : INotifyPropertyChanged
 {
     private string _status = string.Empty;
 
@@ -20,6 +23,9 @@ public sealed class ViewerModel(IFileSystemService files, string path) : INotify
     private long _length;
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>The file's path, as the viewer was given it.</summary>
+    public string FilePath => path;
 
     /// <summary>The file's name, marked [HEX] while the bytes are shown.</summary>
     public string Title => System.IO.Path.GetFileName(path) + (_hexView ? " [HEX]" : string.Empty);
@@ -93,7 +99,26 @@ public sealed class ViewerModel(IFileSystemService files, string path) : INotify
         _lineStarts = starts.ToArray();
 
         var text = Encoding.UTF8.GetString(bytes);
-        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        string[] lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        // A document, a PDF or an e-book is shown as the text its reader gives, not as the bytes it is stored in. The hex view keeps
+        // those bytes. A file the reader cannot read is shown as its bytes, as before.
+        var url = new Url(path);
+        if (!converter.IsEncodingRelevant(url))
+        {
+            try
+            {
+                var model = new TextModel();
+                await converter.ReadFileAsync(url, files, model);
+                if (model.Lines.Count > 0)
+                {
+                    lines = [.. model.Lines];
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Status = "This file could not be read as a document; its bytes are shown.";
+            }
+        }
         TextStatus = $"{lines.Length} lines   F7 Search   Esc Close";
         Status = TextStatus;
         return lines;
