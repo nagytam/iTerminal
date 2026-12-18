@@ -21,7 +21,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches |
 | Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | no frame in either dump (needs a selection) |
 | F2 | TerminalDialogCommand | TerminalDialog | — | differs: blank row under the tabs fixed; scroll indicator not drawn |
-| Ctrl+Shift+T | WatchDialogCommand | WatchDialog | — | no frame in either dump (needs a selection) |
+| Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | no frame in either dump (needs a selection) |
 | Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | no frame in either dump (needs a selection) |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
 | Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | differs: 31 of 34 box rows; file URL vs path |
