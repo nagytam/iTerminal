@@ -193,7 +193,10 @@ public sealed class PasteFilesCommand(MainScreen screen) : PanelCommand(screen)
         {
             if (await clipboard.GetFilesAsync() is { Paths.Count: > 0 } content)
             {
-                await Screen.ViewModel.PasteAsync(side, content.Paths, content.IsCut);
+                // The plan reads the disk, so it is made here on the worker; the copy or move runs in the screen's paste, as copy does.
+                var leftOut = new List<string>();
+                var pairs = Screen.ViewModel.PlanPaste(side, content.Paths, content.IsCut, leftOut);
+                Screen.StartPaste(content.IsCut, pairs, leftOut);
             }
             else
             {

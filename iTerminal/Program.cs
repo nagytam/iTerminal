@@ -29,6 +29,8 @@ else
 }
 
 builder.Services.AddiTerminal(builder.Configuration);
+// The assistant's actions and the file paste on the XAML screen, in place of the composition's inert defaults.
+builder.Services.AddXamlUi();
 builder.Services.AddWidgets(builder.Configuration);
 // The widgets as XAML dialogs, on the widgets' own services, offered by the main screen's Tools menu.
 builder.Services.AddXamlWidgets();

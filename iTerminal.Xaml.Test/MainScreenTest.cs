@@ -114,6 +114,8 @@ public class MainScreenTest
             configureServices: (services, configuration) =>
             {
                 services.AddiTerminal(configuration);
+                // The assistant's actions and the file paste on the XAML screen, as the host registers them.
+                iTerminal.Presentation.Xaml.Application.XamlUiApplicationBuilderExtension.AddXamlUi(services);
                 // As the host: the widgets' services, and the XAML widgets on them.
                 iTerminal.Presentation.Widgets.Application.WidgetsApplicationBuilderExtension.AddWidgets(services, configuration);
                 iTerminal.Presentation.Widgets.Xaml.Application.WidgetsXamlApplicationBuilderExtension.AddXamlWidgets(services);
@@ -3754,6 +3756,47 @@ public class MainScreenTest
         Assert.IsFalse(await approvals.ConfirmAsync(new iTerminal.Application.AI.AiActionApprovalRequest("Nothing", [])));
     }
 
+    /// <summary>
+    /// The assistant's open_dialog reaches the XAML screen from its own worker: the named dialog opens over the panels, a name the host does
+    /// not have is refused, and the dialog's own keys close it.
+    /// </summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AiAction_OpensTheNamedDialog_AndRefusesAnUnknownName()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var ui = _app.GetRequiredService<iTerminal.Presentation.AI.IUiService>();
+        Assert.IsInstanceOfType<iTerminal.Presentation.Xaml.Application.XamlUiService>(ui);
+        CollectionAssert.Contains(ui.OpenableDialogNames.ToList(), "settings");
+        CollectionAssert.Contains(ui.OpenableDialogNames.ToList(), "calculator");
+
+        // The assistant calls from a worker thread, as its chat does.
+        Assert.IsFalse(await Task.Run(() => ui.OpenDialogAsync("no_such_dialog")), "a name the host does not have is refused");
+        Assert.IsTrue(await Task.Run(() => ui.OpenDialogAsync("settings")), "the named dialog opens");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.SettingsDialog, "the settings dialog opens");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is not iTerminal.Presentation.Xaml.Dialogs.SettingsDialog, "the settings dialog closes");
+    }
+
+    /// <summary>
+    /// The assistant's run_command after its approval: the command the palette offers runs by its entry on the screen, with the panel it
+    /// names focused, and the screen shows what the command did.
+    /// </summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AiAction_RunsAPaletteCommand_OnTheScreen()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var ui = _app.GetRequiredService<iTerminal.Presentation.AI.IUiService>();
+        var offered = ui.CommandsOffered(iTerminal.Presentation.Controls.Contents.Content.Left);
+        var hidden = offered.Single(entry => entry.Command is iTerminal.Presentation.Xaml.Commands.HiddenFilesCommand);
+
+        Assert.IsTrue(await Task.Run(() => ui.RunCommandAsync(iTerminal.Presentation.Controls.Contents.Content.Left, hidden)));
+        // Hidden files are shown by default, so the command turns them off.
+        await _app.WaitForTextAsync("Hidden files are not shown.");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task CommandMountImage_FillsInTheImageUnderTheCursor_RefusesOtherFiles_MountsAndUnmounts()
@@ -5956,6 +5999,49 @@ public class MainScreenTest
         var clipboard = _app.GetRequiredService<iConsole.Services.ITextClipboardService>();
         await _app.WaitForTextAsync("Copied " + _sandbox);
         StringAssert.StartsWith(await clipboard.GetTextAsync(), _root);
+    }
+
+    /// <summary>
+    /// The clipboard paste's copy goes through the XAML transfer: the file is copied into the folder the paste names, and the
+    /// original stays. The paste runs on its own worker, and its progress window closes when the copy is done.
+    /// </summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Paste_CopiesAFile_IntoTheFolderItNames()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var runner = _app.GetRequiredService<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner>();
+        Assert.IsInstanceOfType<iTerminal.Presentation.Xaml.Application.XamlFilePasteRunner>(runner);
+
+        var source = Path.Combine(_root, "notes.txt");
+        var folder = Path.Combine(_root, "docs");
+        // The XAML paste shows its own progress window, so the host control the runner is given is not used.
+        await runner.StartAsync(cut: false, host: null!, [new iConsole.Data.Url(source)], [new iConsole.Data.Url(Path.Combine(folder, "notes.txt"))],
+            new iConsole.Data.Url(folder));
+
+        await _app.WaitForTextAsync("Pasted 1 of 1.");
+        Assert.AreEqual("root file", File.ReadAllText(Path.Combine(folder, "notes.txt")), "The copy is in the folder the paste named.");
+        Assert.AreEqual("root file", File.ReadAllText(source), "A copy leaves the original.");
+    }
+
+    /// <summary>A paste over an item already at its target asks as copy does: Ctrl+S skips it, and the original is kept.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Paste_AnItemAlreadyThere_AsksAsCopyDoes_AndSkipKeepsIt()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "notes.txt"), "old");
+        await _app.WaitForTextAsync("notes.txt");
+        var runner = _app.GetRequiredService<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner>();
+
+        var folder = Path.Combine(_root, "docs");
+        await runner.StartAsync(cut: false, host: null!, [new iConsole.Data.Url(Path.Combine(_root, "notes.txt"))],
+            [new iConsole.Data.Url(Path.Combine(folder, "notes.txt"))], new iConsole.Data.Url(folder));
+
+        await _app.WaitForTextAsync("is already in the target folder.");
+        await _app.PressAsync("Ctrl+S");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("1 already there, skipped.");
+        Assert.AreEqual("old", File.ReadAllText(Path.Combine(folder, "notes.txt")), "Skip keeps the file already there.");
     }
 
     [TestMethod]
