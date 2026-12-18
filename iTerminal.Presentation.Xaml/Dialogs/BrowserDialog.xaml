@@ -6,5 +6,5 @@
   <Label x:Name="TabsLine" Size="Fixed 1" Text="{Binding Tabs}" />
   <Label x:Name="AddressLine" Size="Fixed 1" Text="{Binding Address}" />
   <c:WebPageControl x:Name="PageView" Size="Fill 1" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
 </StackPanel>

@@ -33,7 +33,7 @@ public sealed partial class BrowserDialog : XamlDialog
 
     public override void OnIdle()
     {
-        ViewModel.Tick((int)PageView.ViewSize.Width);
+        ViewModel.Tick((int)PageView.ViewSize.Width, PageHeight);
         // The original's title names the page: "Web Browser — <page title>".
         string title = $"Web Browser — {ViewModel.PageTitle}";
         if (Title != title)
