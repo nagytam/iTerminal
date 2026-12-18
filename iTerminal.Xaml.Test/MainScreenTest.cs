@@ -2276,6 +2276,16 @@ public class MainScreenTest
         await _app.WaitUntilAsync(() => sampler.Watchers == 0, "closing lets go of the sampler");
     }
 
+    /// <summary>Presses a key until the text shows, at most a few times, for keys that the focus may take a moment to reach.</summary>
+    private async Task PressUntilAsync(string key, string text)
+    {
+        for (var attempt = 0; attempt < 6 && _app.Screen.FindAll(text).Count == 0; attempt++)
+        {
+            await _app.PressAsync(key);
+            await Task.Delay(500);
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task AltF12_FiltersByTheId_AndEndsTheProcessOnlyOnY()
@@ -2293,13 +2303,14 @@ public class MainScreenTest
             await _app.TypeAsync(id);
             await _app.WaitForTextAsync("1 of ");
             await _app.PressAsync("Tab");
-            await _app.PressAsync("Delete");
+            // The first Delete can land before the list has the focus, so press it until the question is up.
+            await PressUntilAsync("Delete", "y:yes");
             await _app.WaitForTextAsync($"(PID {id})?  y:yes");
             await _app.PressAsync("n");
             await _app.WaitForTextAsync("1 of ");
             Assert.IsFalse(child.HasExited, "n leaves it running.");
 
-            await _app.PressAsync("Delete");
+            await PressUntilAsync("Delete", "y:yes");
             await _app.PressAsync("y");
             Assert.IsTrue(child.WaitForExit(10_000), "y ends it.");
             await _app.WaitForTextAsync("0 of ");

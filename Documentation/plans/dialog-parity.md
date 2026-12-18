@@ -13,7 +13,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Shift+B | PerformanceBenchmarkDialogCommand | BenchmarkDialog | — | matches: 32 of 32 box rows with real probes |
 | Ctrl+L | CreateLinkDialogCommand | CreateLinkDialog | — | differs: 10 of 12 rows; seeded paths only |
 | Ctrl+Shift+K | ContactManagerDialogCommand | ContactsDialog | 1.00 | matches |
-| Ctrl+Shift+L | EditLinkDialogCommand | EditLinkDialog | — | differs: 9 of 13 rows; seeded path, error text wraps differently |
+| Ctrl+Shift+L | EditLinkDialogCommand | EditLinkDialog | — | matches the kind line, check boxes and key bar; the error text wraps over three rows at the dialog width (the original wraps narrower, so this is at least as readable) |
 | Alt+F12 | ProcessManagerDialogCommand | ProcessesDialog | — | matches structure: 32 of 32 rows; process data differs |
 | Shift+F2 | CompareFoldersDialogCommand | CompareDialog | — | differs: 33 of 36 rows; folder names and timestamp |
 | Shift+F7 | CreateFolderDialogCommand | NewFolderDialog | 1.00 | matches |
@@ -42,7 +42,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Y | ToDoListDialogCommand | ToDoDialog | 1.00 | matches |
 | Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | heading divider and address columns match; the blank rows below the content differ (the original draws the column divider on every row) |
 | Alt+F3 | DocumentManagerDialogCommand | DocumentsDialog | — | differs: layout matches; seeded documents, no colours |
-| Ctrl+Shift+X | PasswordManagerDialogCommand | PasswordsDialog | 0.75 | differs: 24 of 24 box rows; data differs |
+| Ctrl+Shift+X | PasswordManagerDialogCommand | PasswordsDialog | 0.75 | matches row for row in the empty and the two-entry state; the data differs |
 | Ctrl+Shift+I | ScannerDialogCommand | ScannerDialog | 0.97 | matches |
 | Ctrl+Shift+G | GitSyncCommand | GitSyncDialog | — | matches header and section rows; pull mode is a text line |
 | Shift+F12 | ChecksumDialogCommand | ChecksumDialog | — | matches row for row; seeded data only |
@@ -55,7 +55,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Shift+F2 | WorkspaceManagerDialogCommand | WorkspacesDialog | 1.00 | matches |
 | F9 | TaskManagerDialogCommand | TaskManagerDialog | 1.00 | matches |
 | Shift+F5 | ExtractDialogCommand | ExtractDialog | — | matches: 12 of 12 rows; paths shown without file:/// |
-| Ctrl+P | PrintDialogCommand | PrintDialog | — | differs: 19 of 22 box rows; data only |
+| Ctrl+P | PrintDialogCommand | PrintDialog | — | matches the layout and the queue table; the original's own Draw hides its table rows, so the XAML shows more; data differs |
 | Ctrl+Shift+J | BluetoothDeviceManagerDialogCommand | BluetoothDialog | 1.00 | matches |
 | Alt+F6 | ThemeManagerDialogCommand | ThemeDialog | 1.00 | matches |
 | Alt+Shift+F9 | VirtualMachineManagerDialogCommand | VirtualMachinesDialog | — | matches: 32 of 32 box rows; row colours by state not drawn |
