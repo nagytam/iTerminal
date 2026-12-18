@@ -1328,7 +1328,7 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
     }
 }
 
-/// <summary>Command > Mount image: mounts or unmounts a disk image, the one under the cursor filled in.</summary>
+/// <summary>Command > Mount image: mounts or unmounts the disk image under the cursor; on any other file it does nothing.</summary>
 public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
 {
     public override string Title => "Mount image";
@@ -1342,6 +1342,11 @@ public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
         var path = ActiveOperableEntry() is { IsFolder: false } row && iTerminal.Application.Services.Drives.DriveActionsService.IsImage(row.Name)
             ? Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name)
             : string.Empty;
+        // Only an image under the cursor is mounted: on any other file the command does nothing, as the original's does.
+        if (path.Length == 0)
+        {
+            return Task.CompletedTask;
+        }
         var drives = Screen.Services.GetRequiredService<iTerminal.Application.Services.Drives.IDriveActionsService>();
         return Screen.ShowDialogAsync(new Dialogs.DiskImageDialog(Theme, Screen.Services, new DiskImageModel(drives, path), shell.Relist));
     }

@@ -2902,10 +2902,17 @@ public class MainScreenTest
         await _app.WaitForTextAsync("disk.iso is mounted as Z:");
         Assert.IsTrue(drives.Calls.Contains($"mount {image}"), string.Join(" | ", drives.Calls));
 
-        // Opened on another file, the box is empty; a path that is not an image is refused.
+        // On a file that is not an image the command does nothing, as the original's does.
         await _app.PressAsync("Down");
         await RunCommandAsync("Mount image");
-        await _app.WaitForTextAsync("An .iso, .vhd or .vhdx file.");
+        await Task.Delay(300);
+        Assert.AreEqual(0, _app.Screen.FindAll("Disk image").Count);
+
+        // Back on the image, the box is filled in; a path that is not an image is refused.
+        await _app.PressAsync("Up");
+        await RunCommandAsync("Mount image");
+        await _app.WaitForTextAsync("Disk image");
+        await ClearTextBoxAsync(image.Length);
         await _app.TypeAsync(Path.Combine(_root, "notes.txt"));
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Only .iso, .vhd and .vhdx files can be mounted.");
