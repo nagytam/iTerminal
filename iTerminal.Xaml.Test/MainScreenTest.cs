@@ -583,6 +583,34 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Esc: close this help");
     }
 
+    /// <summary>F1 opens the help over the panels, Page Down scrolls it, F1 inside it does not stack a second help, and Esc closes it.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Help_OpensOnF1_ScrollsWithPageDown_AndClosesOnEsc()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        // The list of the commands needs room to be read as a list: the same screen as the original's help is compared on.
+        await _app.ResizeAsync(140, 40);
+        await _app.PressAsync("F1");
+        var help = await _app.WaitForModalAsync<iTerminal.Presentation.Xaml.Dialogs.HelpDialog>();
+        await _app.WaitForTextAsync("Available commands:");
+        Assert.IsTrue(_app.Screen.Line(1).Contains("Esc: close this help", StringComparison.Ordinal), "The first line says how to close the help.");
+        Assert.IsTrue(_app.Screen.Contains("Focused control: Left panel"), "The panel that had the keyboard is named.");
+
+        await _app.PressAsync("PageDown");
+        await _app.WaitUntilAsync(() => !_app.Screen.Line(1).Contains("Esc: close this help", StringComparison.Ordinal),
+            "Page Down scrolls the help down a page");
+
+        await _app.PressAsync("F1");
+        await Task.Delay(300);
+        Assert.AreSame(help, _app.FocusedModal, "F1 inside the help does not open a second help over it");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is not iTerminal.Presentation.Xaml.Dialogs.HelpDialog,
+            "Esc closes the help and gives the keyboard back");
+        await _app.WaitForTextGoneAsync("Esc: close this help");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task FailedCopy_ShowsTheReason_InAMessageDialog()

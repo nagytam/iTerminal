@@ -435,11 +435,11 @@ public sealed class HelpCommand(MainScreen screen) : Command
 
     public override async Task ExecuteAsync(object? args)
     {
-        // The framework's help, as in the original: the commands that run here and now, then every command.
-        var help = screen.Services.GetRequiredService<iConsole.Dialogs.HelpDialog>();
-        help.ContextControl = screen.GetRootControl();
-        help.ContextFocus = screen.IsPanelFocused ? screen.ActivePanel : screen.GetRootControl().GetFocusedControl() ?? screen;
-        await screen.ShowDialogAsync(help);
+        // The commands that run here and now, then every command. The focus is taken now, while the panel still has the keyboard.
+        iConsole.Controls.IControl focused = screen.IsPanelFocused ? screen.ActivePanel : screen.GetRootControl().GetFocusedControl() ?? screen;
+        var services = screen.Services;
+        await screen.ShowDialogAsync(new Dialogs.HelpDialog(services.GetRequiredService<IThemeService>(), services,
+            new HelpModel(screen.GetRootControl(), focused)));
     }
 }
 
