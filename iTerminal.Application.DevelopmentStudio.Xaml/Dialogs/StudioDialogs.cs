@@ -4,6 +4,7 @@ using iConsole.Xaml;
 using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
+using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
 using iTerminal.Application.Services;
@@ -74,8 +75,20 @@ public sealed partial class StudioDialog : XamlDialog
         base.Close();
     }
 
+    /// <summary>Opens the debugger on a project, with the given file shown first.</summary>
+    private Task OpenDebuggerAsync(DevelopmentProject project, string sourcePath) =>
+        ShowDialogAsync(new DebugDialog(_theme, _services, new DebugModel(project, ViewModel.ToolchainFor(project),
+            _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
+            _services.GetRequiredService<IDebugSessionStarter>(), sourcePath)));
+
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        // Ctrl+F5 runs the Startup project without the debugger; it is the one Control key this dialog takes.
+        if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.F5)
+        {
+            ViewModel.RunWithoutDebugging();
+            return true;
+        }
         if (TabCycle(keyEvent))
         {
             return true;
@@ -126,6 +139,12 @@ public sealed partial class StudioDialog : XamlDialog
                 return true;
             case ConsoleKey.Enter:
                 FileList.SetFocus();
+                return true;
+            case ConsoleKey.F5 when !key.Shift:
+                if (ViewModel.RunTarget is { } debugged)
+                {
+                    await OpenDebuggerAsync(debugged, ViewModel.File?.Path ?? debugged.Path);
+                }
                 return true;
             case ConsoleKey.F9:
                 ViewModel.MoveLists();
@@ -193,9 +212,10 @@ public sealed partial class StudioDialog : XamlDialog
                     new CopilotModel(_services.GetRequiredService<CopilotSessionManager>(), ViewModel.ScanFolder)));
                 return true;
             case 'd' when ViewModel.Project?.Project is { } debugged && ViewModel.File is { } source:
-                await ShowDialogAsync(new DebugDialog(_theme, _services, new DebugModel(debugged, ViewModel.ToolchainFor(debugged),
-                    _services.GetRequiredService<IDevelopmentProcessRunner>(), _services.GetRequiredService<BreakpointStore>(),
-                    _services.GetRequiredService<IDebugSessionStarter>(), source.Path)));
+                await OpenDebuggerAsync(debugged, source.Path);
+                return true;
+            case 'm':
+                ViewModel.ToggleStartup();
                 return true;
             case 'o':
                 await ShowDialogAsync(new OpenSolutionDialog(_theme, _services, new OpenSolutionModel(ViewModel.ScanFolder), ViewModel.Open));

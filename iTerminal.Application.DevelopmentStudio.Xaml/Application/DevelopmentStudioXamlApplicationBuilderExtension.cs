@@ -1,5 +1,6 @@
 using iConsole.Dialogs;
 using iConsole.Services;
+using iTerminal.Application.Extensions;
 using iTerminal.Application.DevelopmentStudio.Xaml.Dialogs;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
 using iTerminal.Presentation.Xaml.Services;
@@ -14,7 +15,19 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
     {
         services.AddSingleton<IXamlTool, StudioTool>();
         services.AddSingleton<IDebugSessionStarter, ProcessDebugSessionStarter>();
+        services.AddSingleton<ISolutionDialogFactory, StudioSolutionDialogFactory>();
         return services;
+    }
+
+    /// <summary>F3 on a <c>.sln</c> or <c>.slnx</c>: the studio, opened on that solution.</summary>
+    private sealed class StudioSolutionDialogFactory(IServiceProvider services) : ISolutionDialogFactory
+    {
+        public Dialog Create(string solutionPath)
+        {
+            var model = StudioModel.Create(services);
+            model.Open(solutionPath);
+            return new StudioDialog(services.GetRequiredService<IThemeService>(), services, model);
+        }
     }
 
     private sealed class StudioTool : IXamlTool

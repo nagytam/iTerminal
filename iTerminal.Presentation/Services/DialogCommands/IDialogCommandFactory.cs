@@ -4,7 +4,7 @@ namespace iTerminal.Presentation.Services.DialogCommands;
 
 /// <summary>
 /// Builds the commands of the application's dialogs. The menus, the hot keys and the content browser ask for a command by
-/// its <see cref="DialogCommandKind"/> and never name a dialog class: the dialogs live in a project above this one.
+/// its <see cref="DialogCommandKind"/> and never name a dialog class: the XAML dialogs live in a project above this one.
 /// </summary>
 public interface IDialogCommandFactory
 {

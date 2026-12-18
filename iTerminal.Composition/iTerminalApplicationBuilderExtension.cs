@@ -170,10 +170,10 @@ public static class iTerminalApplicationBuilderExtension
         // The key map binds commands by name, so the Presentation assembly must be scanned (it was part of iTerminal.Core).
         services.AddSingleton<ICommandAssemblyContribution>(new PresentationCommandAssembly(typeof(iTerminal.Presentation.Services.ContentModelService).Assembly));
         services.AddSingleton<IFolderContentsCache, FolderContentsCache>();
-        // The assistant's UI actions and the file paste belonged to the original screen: a host with a screen of its own replaces them.
+        // The assistant's UI actions and the file paste are the XAML host's to provide; these inert defaults apply when it does not.
         services.TryAddSingleton<iTerminal.Presentation.AI.IUiService, iTerminal.Presentation.AI.InertUiService>();
         services.TryAddSingleton<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner, iTerminal.Presentation.Services.Clipboard.InertFilePasteRunner>();
-        // The dialog commands of the original application are gone: a kind without a page of the host's own gives an inert command.
+        // The XAML host wraps this factory: a kind with a XAML page opens it, and any other kind gives an inert command.
         services.AddSingleton<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>(iTerminal.Presentation.Services.DialogCommands.InertDialogCommandFactory.Instance);
         services.AddDbContextFactory<iTerminalDbContext>((provider, options) =>
             options.UseSqlite(provider.GetRequiredService<DatabaseLocation>().ConnectionString));

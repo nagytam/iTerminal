@@ -1,4 +1,4 @@
-﻿using iConsole.Commands;
+using iConsole.Commands;
 using iConsole.Drivers;
 using iConsole.Interfaces;
 using iConsole.Prompts;
@@ -919,6 +919,12 @@ public sealed partial class MainScreen : XamlScreen
     public Task ShowViewerAsync(string path, bool isCopy = false)
     {
         var name = Path.GetFileName(path);
+        // A solution opens in the Development studio, scoped to it, when the studio is in the application.
+        if (Path.GetExtension(path) is ".sln" or ".slnx" && File.Exists(path)
+            && Services.GetService<iTerminal.Application.Extensions.ISolutionDialogFactory>() is { } solutions)
+        {
+            return ShowDialogAsync(solutions.Create(path));
+        }
         if (iTerminal.Application.Media.Video.ImageFileTypes.IsImageFile(path))
         {
             return ShowDialogAsync(new Dialogs.PictureDialog(ThemeService, Services,

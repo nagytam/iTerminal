@@ -3,7 +3,7 @@ namespace iTerminal.Presentation.Services.DialogCommands;
 
 /// <summary>
 /// Names the <see cref="DialogCommandKind"/> a command class is built for. The kinds are how Presentation refers to a
-/// command whose class lives in iTerminal.Presentation.Dialogs, so Presentation can still tell the commands apart.
+/// command whose class lives in a XAML project above Presentation, so Presentation can still tell the commands apart.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class CommandKindAttribute(DialogCommandKind kind) : Attribute

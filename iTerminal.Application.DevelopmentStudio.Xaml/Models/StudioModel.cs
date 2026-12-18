@@ -12,9 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Application.DevelopmentStudio.Xaml.Models;
 
-public sealed record ProjectRow(DevelopmentProject Project)
+public sealed record ProjectRow(DevelopmentProject Project, bool IsStartup = false)
 {
-    public override string ToString() => $"{Project.Name}{(Project.IsTest ? "  (tests)" : string.Empty)}";
+    public override string ToString() => $"{Project.Name}{(Project.IsTest ? "  (tests)" : string.Empty)}{(IsStartup ? "  [startup]" : string.Empty)}";
 }
 
 public sealed record FileRow(string Path, string Name)
@@ -28,7 +28,7 @@ public sealed record FileRow(string Path, string Name)
 /// </summary>
 public sealed class StudioModel : ObservableModel, IDisposable
 {
-    public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  Esc cancel/close";
+    public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  m startup  Esc cancel/close";
 
     public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- F8/F9 layout";
 
@@ -66,10 +66,12 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private Task<IReadOnlyList<FileRow>>? _list;
     private Task<string>? _action;
     private CancellationTokenSource? _cancellation;
+    private readonly StartupProjectStore _startup;
 
     public StudioModel(IDevelopmentWorkspaceScanner scanner, IDevelopmentProcessRunner runner, DevelopmentWorkloads workloads, ISettingsService settings,
-        CSharpLanguageServer language, string folder)
+        CSharpLanguageServer language, string folder, StartupProjectStore startup)
     {
+        _startup = startup;
         _language = language;
         _settings = settings;
         _scanner = scanner;
@@ -85,7 +87,8 @@ public sealed class StudioModel : ObservableModel, IDisposable
         services.GetRequiredService<DevelopmentWorkloads>(),
         services.GetRequiredService<ISettingsService>(),
         services.GetRequiredService<CSharpLanguageServer>(),
-        services.GetRequiredService<IStartFolder>().Path);
+        services.GetRequiredService<IStartFolder>().Path,
+        services.GetRequiredService<StartupProjectStore>());
 
     /// <summary>A folder, or a solution file in one.</summary>
     public string Folder { get => _folder; set => Set(ref _folder, value); }
@@ -254,6 +257,51 @@ public sealed class StudioModel : ObservableModel, IDisposable
         Status = $"Configuration: {next}.";
     }
 
+    /// <summary>Whether the project is the Startup project: never a solution, and the one the store names.</summary>
+    public bool IsStartup(DevelopmentProject project) =>
+        project.Kind != DevelopmentProjectKind.Solution && _startup.Path.Equals(project.Path, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The Startup project, or null when none is set.</summary>
+    public DevelopmentProject? StartupProject => Projects.Select(row => row.Project).FirstOrDefault(IsStartup);
+
+    /// <summary>What F5 and Ctrl+F5 act on: the Startup project when one is set, otherwise the item under the cursor.</summary>
+    public DevelopmentProject? RunTarget => StartupProject ?? Project?.Project;
+
+    /// <summary>M: makes the project under the cursor the Startup project, or clears it when it already is one.</summary>
+    public void ToggleStartup()
+    {
+        var item = Project?.Project;
+        if (item is null)
+        {
+            Status = "Select an item first: move the cursor onto a project or a script in the explorer.";
+            return;
+        }
+        if (item.Kind == DevelopmentProjectKind.Solution)
+        {
+            Status = "A solution cannot be the Startup project. Select a project or a script.";
+            return;
+        }
+        if (!IsStartup(item) && !item.IsStartable)
+        {
+            Status = $"{item.Name} has no program to start. Only a console or web project, or a script, can be the Startup project.";
+            return;
+        }
+        if (IsStartup(item))
+        {
+            _startup.Clear();
+            Status = "No Startup project: F5 starts the item under the cursor.";
+        }
+        else
+        {
+            _startup.Set(item.Path);
+            Status = $"{item.Name} is the Startup project. F5 and Ctrl+F5 start it.";
+        }
+        Projects = [.. Projects.Select(row => new ProjectRow(row.Project, IsStartup(row.Project)))];
+    }
+
+    /// <summary>Ctrl+F5: runs the Startup project, or the item under the cursor, without the debugger.</summary>
+    public void RunWithoutDebugging() => Start("Run", (toolchain, project) => [toolchain.Run(project)], target: RunTarget);
+
     public void Build() => Start("Build", (toolchain, project) => [toolchain.Build(project)]);
 
     public void RunProject() => Start("Run", (toolchain, project) => [toolchain.Run(project)]);
@@ -344,7 +392,13 @@ public sealed class StudioModel : ObservableModel, IDisposable
             _scan = null;
             if (scanned.IsCompletedSuccessfully)
             {
-                Projects = [.. scanned.Result.Select(project => new ProjectRow(project))];
+                // With no Startup project chosen and exactly one executable project in the workspace, that project is the Startup project.
+                var executables = scanned.Result.Where(project => project.Kind != DevelopmentProjectKind.Solution && project.IsStartable).ToList();
+                if (_startup.Path.Length == 0 && executables is [var only])
+                {
+                    _startup.Set(only.Path);
+                }
+                Projects = [.. scanned.Result.Select(project => new ProjectRow(project, IsStartup(project)))];
                 _project = Projects.FirstOrDefault();
                 OnPropertyChanged(nameof(Project));
                 ListFiles();
@@ -444,14 +498,14 @@ public sealed class StudioModel : ObservableModel, IDisposable
     }
 
     private void Start(string name, Func<IDevelopmentToolchain, DevelopmentProject, ProcessCommand?[]> plan,
-        Func<IReadOnlyList<string>, string>? finish = null, bool keepGoing = false)
+        Func<IReadOnlyList<string>, string>? finish = null, bool keepGoing = false, DevelopmentProject? target = null)
     {
         if (IsBusy)
         {
             Status = "Still working; Esc cancels.";
             return;
         }
-        if (Project?.Project is not { } project)
+        if ((target ?? Project?.Project) is not { } project)
         {
             return;
         }

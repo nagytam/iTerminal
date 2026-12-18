@@ -27,8 +27,8 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton(_ => new DevelopmentWorkloads());
         // The breakpoints are a singleton, so they survive closing the dialog.
         services.AddSingleton<BreakpointStore>();
-        // The Main program is a singleton too, so the choice survives closing the dialog.
-        services.AddSingleton<MainProgramStore>();
+        // The Startup project is a singleton too, so the choice survives closing the dialog.
+        services.AddSingleton<StartupProjectStore>();
         // The C# language server is a singleton: one server per folder, shared by every studio dialog.
         services.TryAddSingleton<ILanguageServerLauncher, LanguageServerLauncher>();
         services.AddSingleton<CSharpLanguageServer>();

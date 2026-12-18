@@ -65,6 +65,10 @@ public class MainScreenTest
         {
             File.WriteAllText(System.IO.Path.Combine(_root, "zletter.rtf"), @"{\rtf1\ansi Hello from the RTF letter.}");
         }
+        if (TestContext.TestName == nameof(F3_ASolutionFile_OpensTheDevelopmentStudio))
+        {
+            File.WriteAllText(System.IO.Path.Combine(_root, "zsolution.sln"), "Microsoft Visual Studio Solution File, Format Version 12.00\n");
+        }
         if (TestContext.TestName == nameof(F3_ASourceFile_ColoursItsKeywords))
         {
             File.WriteAllText(System.IO.Path.Combine(_root, "zz.cs"), "// the cursor row is not coloured\npublic class Program\n");
@@ -720,6 +724,19 @@ public class MainScreenTest
         Assert.IsFalse(screen.Contains(@"\rtf1"), "The RTF markup is not shown.");
         await _app.PressAsync("Esc");
         await _app.WaitForTextGoneAsync("Hello from the RTF letter");
+    }
+
+    [TestMethod]
+    public async Task F3_ASolutionFile_OpensTheDevelopmentStudio()
+    {
+        await _app.WaitForTextAsync("zsolution.sln");
+        await MoveCursorToAsync(rightPanel: false, "zsolution.sln");
+        await _app.PressAsync("F3");
+
+        // F3 on a solution is the Development studio, opened on that solution, not the text viewer.
+        await _app.WaitForTextAsync("Development studio");
+        Assert.IsFalse(_app.Screen.Contains("File: zsolution.sln"), "the solution is not shown as a file");
+        await _app.PressAsync("Esc");
     }
 
     [TestMethod]
@@ -5706,7 +5723,7 @@ public class MainScreenTest
         _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DevelopmentWorkloads>(),
         _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>(),
         _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Lsp.CSharpLanguageServer>(),
-        folder);
+        folder, new iTerminal.Application.DevelopmentStudio.Workloads.Services.StartupProjectStore());
 
     private static async Task SettleAsync(iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel studio, Func<bool> done)
     {
@@ -5910,7 +5927,8 @@ public class MainScreenTest
             _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentWorkspaceScanner>(),
             new iTerminal.Application.DevelopmentStudio.Workloads.Services.DevelopmentProcessRunner(),
             _app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.DevelopmentWorkloads>(),
-            _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), server, folder);
+            _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), server, folder,
+            new iTerminal.Application.DevelopmentStudio.Workloads.Services.StartupProjectStore());
         await SettleAsync(studio, () => studio.Project is not null);
 
         studio.Check(source, saved: false);
@@ -6452,6 +6470,33 @@ public class MainScreenTest
         await OpenToolAsync("Development studio");
         await _app.WaitForTextAsync("Program.cs");
         return (FakeProcessRunner)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_StartupProject_IsSetForTheOnlyExecutable_AndMTogglesIt()
+    {
+        await OpenStudioAsync();
+        // A single executable project is the Startup project by itself.
+        await _app.WaitForTextAsync("[startup]");
+
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("No Startup project");
+        await _app.WaitUntilAsync(() => !_app.Screen.Contains("[startup]"), "the tag goes when the Startup project is cleared");
+
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("is the Startup project");
+        await _app.WaitForTextAsync("[startup]");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_CtrlF5_RunsTheStartupProject()
+    {
+        var runner = await OpenStudioAsync();
+        await _app.WaitForTextAsync("[startup]");
+        await _app.PressAsync("Ctrl+F5");
+        await _app.WaitUntilAsync(() => runner.Commands.Any(command => command.Arguments.Contains("run")), "the startup project is run");
     }
 
     [Timeout(60_000)]

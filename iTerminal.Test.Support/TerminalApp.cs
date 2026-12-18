@@ -45,8 +45,8 @@ public static class TerminalApp
     /// <summary>
     /// Replaces every service that would reach outside the sandbox: the network, the machine's devices, shells, clipboards, recycle bins
     /// and the real logger. <paramref name="root"/> is the sandbox folder: path completion lists only below it, and the sandbox's own
-    /// recycle bin and Trash live in it. Called after the application's own registrations. Both the original application's suite and the
-    /// XAML application's suite use it, so neither can reach what the other keeps out.
+    /// recycle bin and Trash live in it. Called after the application's own registrations. The end-to-end suite of the XAML application
+    /// uses it, so it cannot reach outside the sandbox.
     /// </summary>
     public static void AddSandbox(IServiceCollection services, string root)
     {
