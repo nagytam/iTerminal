@@ -31,8 +31,8 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
 
     public static IReadOnlyList<AlgorithmChoice> Algorithms { get; } = [.. ChecksumService.Algorithms.Select(algorithm => new AlgorithmChoice(algorithm))];
 
-    /// <summary>The folder the manifest is for, as the original's first line.</summary>
-    public string FolderLine => $" Folder: {folder}";
+    /// <summary>The folder the manifest is for, as the original's first line shows it: its URL (file:///...).</summary>
+    public string FolderLine => $" Folder: {new Url(folder).FullUrl}";
 
     /// <summary>What the manifest covers: the whole tree, or the marked rows.</summary>
     public string CoversLine => roots.Count == 0 ? " Covers: the whole folder tree" : $" Covers: {roots.Count} marked rows";
@@ -64,8 +64,17 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(StatusLine));
+            }
+        }
     }
+
+    /// <summary>The status as the dialog's line shows it: one column in, as the original's lines are.</summary>
+    public string StatusLine => " " + _status;
 
     public bool IsBusy => _work is not null;
 
