@@ -212,7 +212,7 @@ public sealed class GitModel : ObservableModel
     public string DetailTitle => Highlighted?.Item switch
     {
         (GitFileStatus file, bool staged) => $"{(staged ? "Staged" : "Working tree")}: {file.Path}",
-        GitBranch branch => $"Branch: {branch.Name}",
+        GitBranch => "Branch",
         GitCommit commit => $"Commit {commit.ShortHash}",
         GitStash => "Stash",
         _ => "Details",
@@ -457,6 +457,12 @@ public sealed class GitModel : ObservableModel
                 Diff = ["(no stashes)", string.Empty, "S stashes every change, untracked files included."];
                 return;
             }
+            if (_section == GitSection.Branches)
+            {
+                // A branch has no patch to read: the pane gives its name, its upstream and the keys that act on it, as the original does.
+                Diff = Highlighted?.Item is GitBranch branch ? BranchDetail(branch) : [];
+                return;
+            }
             _patchRead = (root, Highlighted?.Item) switch
             {
                 ({ } at, (GitFileStatus file, bool staged)) => Task.Run(() => _git.GetDiffAsync(at, file.Path, staged, file.IsUntracked)),
@@ -464,6 +470,23 @@ public sealed class GitModel : ObservableModel
                 _ => Task.FromResult(string.Empty),
             };
         }
+    }
+
+    /// <summary>The lines the pane shows for a branch: what it is, its upstream, and the keys that act on it.</summary>
+    private static IReadOnlyList<string> BranchDetail(GitBranch branch)
+    {
+        if (branch.IsRemote)
+        {
+            return [$"remote branch {branch.Name}", string.Empty, "Space/Enter creates a local branch tracking it."];
+        }
+
+        return
+        [
+            $"branch {branch.Name}" + (branch.IsCurrent ? "  (current)" : string.Empty),
+            branch.Upstream is null ? "upstream: (none)" : $"upstream: {branch.Upstream}",
+            string.Empty,
+            "Space/Enter checkout   m merge   D delete   n new",
+        ];
     }
 
     private void Ask(string question, string done, Func<string, Task<GitResult>> action)

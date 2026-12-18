@@ -4470,7 +4470,7 @@ public class MainScreenTest
         await _app.TypeAsync("y");
         await _app.WaitForTextAsync("Discarded new.txt.");
         await _app.PressSequenceAsync("Tab", "Tab");
-        await _app.WaitForTextAsync("Branch: ");
+        await _app.WaitForTextAsync("upstream: (none)");
         Assert.IsFalse(File.ReadAllText(System.IO.Path.Combine(folder, "new.txt")).Contains("more", StringComparison.Ordinal));
     }
 

@@ -204,13 +204,16 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         Status = (_binary ? _binarySummary : _result.Summary()) + position + options;
     }
 
+    /// <summary>The column the divider between the two files sits in, for a list of <paramref name="width"/> columns.</summary>
+    public static int DividerColumn(int width) => Math.Max(8, (width - 1) / 2);
+
     private void Layout()
     {
         if (_result is null)
         {
             return;
         }
-        var column = Math.Max(8, (_width - 1) / 2);
+        var column = DividerColumn(_width);
         var at = _current?.Index ?? 0;
         Rows = [.. _result.Rows.Select((row, index) => new DiffLine(index, row, column, _binary))];
         Current = _rows.Count == 0 ? null : _rows[Math.Min(at, _rows.Count - 1)];
@@ -223,7 +226,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     /// </summary>
     private void Relayout()
     {
-        var column = Math.Max(8, (_width - 1) / 2);
+        var column = DividerColumn(_width);
         Heading = Fit(Address(left), column - 1) + "│" + Fit(" " + Address(right), _width - column - 1);
         Rule = new string('═', _width);
     }
