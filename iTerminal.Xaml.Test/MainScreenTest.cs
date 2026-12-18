@@ -46,6 +46,7 @@ public class MainScreenTest
 
     public TestContext TestContext { get; set; } = null!;
 
+
     [TestInitialize]
     public async Task StartAsync()
     {
@@ -883,6 +884,113 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
         await _app.WaitForTextGoneAsync("Search text");
         await _app.PressAsync("Esc");
+    }
+
+    /// <summary>notes.txt with the text given, opened in the F4 editor on a screen tall and wide enough for the replace dialog.</summary>
+    private async Task OpenNotesInEditorAsync(string text)
+    {
+        File.WriteAllText(System.IO.Path.Combine(_root, "notes.txt"), text);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(120, 30);
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync(text.Split('\n')[0]);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlR_InTheEditor_FindsTheNextHit_AndReplacesIt()
+    {
+        await OpenNotesInEditorAsync("alpha beta alpha\nbeta gamma");
+        await _app.PressAsync("Ctrl+R");
+        await _app.WaitForTextAsync("Replace text");
+        await _app.TypeAsync("beta");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("B");
+        await _app.PressAsync("Enter");
+
+        // Replace the next hit from the cursor: the first "beta", and the dialog closes; the second line is left as it is.
+        await _app.WaitForTextGoneAsync("Replace text");
+        await _app.WaitForTextAsync("alpha B alpha");
+        await _app.WaitForTextAsync("beta gamma");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Unchanged");
+        Assert.AreEqual("alpha B alpha\nbeta gamma", await File.ReadAllTextAsync(System.IO.Path.Combine(_root, "notes.txt")), "The replaced text is saved.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlR_ReplaceAll_ChangesEveryHit_AndCloses()
+    {
+        await OpenNotesInEditorAsync("alpha beta alpha\nbeta gamma alpha");
+        await _app.PressAsync("Ctrl+R");
+        await _app.WaitForTextAsync("Replace text");
+        await _app.TypeAsync("alpha");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("omega");
+
+        // From the With box: Match case, Regular expression, Replace, then Replace all, which Space presses.
+        for (var step = 0; step < 4; step++)
+        {
+            await _app.PressAsync("Tab");
+        }
+        await _app.PressAsync("Spacebar");
+
+        await _app.WaitForTextGoneAsync("Replace text");
+        await _app.WaitForTextAsync("omega beta omega");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Unchanged");
+        Assert.AreEqual("omega beta omega\nbeta gamma omega", await File.ReadAllTextAsync(System.IO.Path.Combine(_root, "notes.txt")), "Every hit is replaced and saved.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlR_NothingToFind_SaysSo_AndKeepsTheDialogOpen()
+    {
+        await OpenNotesInEditorAsync("alpha beta");
+        await _app.PressAsync("Ctrl+R");
+        await _app.WaitForTextAsync("Replace text");
+        await _app.TypeAsync("zzz");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("omega");
+        await _app.PressAsync("Enter");
+
+        var screen = await _app.WaitForTextAsync("was not found");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Nothing to replace: \"zzz\" was not found.", StringComparison.Ordinal)), "The dialog says what was not found.");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Replace text", StringComparison.Ordinal)), "The dialog stays open.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Replace text");
+        await _app.WaitForTextAsync("alpha beta");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlR_ReplacesTheNextHit_AndRemembersWhatWasAsked()
+    {
+        await OpenNotesInEditorAsync("alpha alpha alpha");
+        await _app.PressAsync("Ctrl+R");
+        await _app.WaitForTextAsync("Replace text");
+        await _app.TypeAsync("alpha");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("omega");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Replace text");
+        await _app.WaitForTextAsync("omega alpha alpha");
+
+        // The editor keeps what was asked: the dialog opens with it, and Enter replaces the next hit with no typing.
+        await _app.PressAsync("Ctrl+R");
+        var dialog = await _app.WaitForTextAsync("Replace text");
+        Assert.IsTrue(dialog.Lines.Any(line => line.Contains("alpha", StringComparison.Ordinal) && line.Contains("omega", StringComparison.Ordinal)),
+            "The dialog opens with the find and the replacement asked last.");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Replace text");
+        await _app.WaitForTextAsync("omega omega alpha");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextAsync("Discard unsaved changes?");
+        await _app.PressAsync("y");
     }
 
     [Timeout(60_000)]
