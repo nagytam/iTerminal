@@ -46,16 +46,23 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        if (ViewModel.ShowForm)
+        // The same keys and wording as the original's hints, so the footer reads the same.
+        if (ViewModel.IsAsking)
         {
-            yield return ("Enter", "Connect");
-            yield return ("Esc", "Back");
+            yield return ("Y", iConsole.Localization.UiText.Get("DialogHint.DeleteSavedProfile", "Delete the saved profile"));
+            yield return ("N / Esc", iConsole.Localization.UiText.Get("DialogHint.KeepProfile", "Keep the profile"));
             yield break;
         }
-        yield return ("Enter", "Connect");
-        yield return ("r", "Rescan");
-        yield return ("d", "Delete saved");
-        yield return ("Esc", "Close");
+        if (ViewModel.ShowForm)
+        {
+            yield return ("Enter", iConsole.Localization.UiText.Get("DialogHint.Connect", "Connect"));
+            yield return ("Esc", iConsole.Localization.UiText.Get("DialogHint.BackToHostList", "Back to the host list"));
+            yield break;
+        }
+        yield return ("Enter", iConsole.Localization.UiText.Get("DialogHint.OpenChosenHost", "Open the chosen host"));
+        yield return ("R", iConsole.Localization.UiText.Get("DialogHint.SearchNetworkAgain", "Search the network again"));
+        yield return ("D", iConsole.Localization.UiText.Get("DialogHint.DeleteSavedProfileAsks", "Delete the saved profile (asks first)"));
+        yield return ("Esc", iConsole.Localization.UiText.Get("Common.Close", "Close"));
     }
 
     public NetworkBrowserModel ViewModel { get; }
