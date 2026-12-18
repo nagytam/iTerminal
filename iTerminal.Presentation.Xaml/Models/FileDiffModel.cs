@@ -1,22 +1,16 @@
 using iConsole.Data;
+using iConsole.Helper;
 using iTerminal.Presentation.Services.Compare;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>A row of the side-by-side diff, laid out for the width the list has.</summary>
+/// <summary>
+/// A row of the side-by-side diff, laid out for the width the list has. The divider between the two columns is drawn on every row, as the
+/// original draws it; a changed row is told apart by its text, and a row only one file has is blank on the other side.
+/// </summary>
 public sealed record DiffLine(int Index, DiffRow Row, int Column, bool IsHex = false)
 {
-    public override string ToString()
-    {
-        var mark = Row.Kind switch
-        {
-            DiffRowKind.Same => ' ',
-            DiffRowKind.LeftOnly => '<',
-            DiffRowKind.RightOnly => '>',
-            _ => '|',
-        };
-        return $"{Side(Row.LeftNumber, Row.Left)} {mark} {Side(Row.RightNumber, Row.Right)}";
-    }
+    public override string ToString() => $"{Side(Row.LeftNumber, Row.Left)}│{Side(Row.RightNumber, Row.Right)}";
 
     private string Side(int? number, string? text)
     {
@@ -29,7 +23,8 @@ public sealed record DiffLine(int Index, DiffRow Row, int Column, bool IsHex = f
 /// Command > Compare files: two text files side by side (<see cref="TextDiff"/>), the left panel's against the right one's, or two files marked in one
 /// panel. The files are read and compared on a background task. N and P jump to the next and the previous difference; W ignores white
 /// space, C ignores case. Binary files are shown as hex, eight bytes a row with their text beside them, and the rows that differ marked; the
-/// first 256 KB of each are laid out, and the status line counts the differing bytes of the whole files.
+/// first 256 KB of each are laid out, and the status line counts the differing bytes of the whole files. The heading names the two files by
+/// their file:/// addresses, as the original's does, and the status and the footer are the original's wording.
 /// </summary>
 public sealed class FileDiffModel(string left, string right) : ObservableModel
 {
@@ -37,7 +32,9 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     private DiffLine? _current;
     private TextDiffResult? _result;
     private Task<TextDiffResult?>? _work;
-    private string _status = "Comparing…";
+    private string _status = "Reading…";
+    private string _heading = string.Empty;
+    private string _rule = string.Empty;
     private bool _ignoreWhitespace;
     private bool _ignoreCase;
     private bool _hex;
@@ -51,7 +48,18 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     /// <summary>The bytes a hex row holds.</summary>
     public const int HexRowBytes = 8;
 
-    public string Heading => $"{left}  <->  {right}";
+    public string Heading
+    {
+        get => _heading;
+        private set => Set(ref _heading, value);
+    }
+
+    /// <summary>The rule under the heading, across the width of the list.</summary>
+    public string Rule
+    {
+        get => _rule;
+        private set => Set(ref _rule, value);
+    }
 
     public IReadOnlyList<DiffLine> Rows
     {
@@ -71,7 +79,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         private set => Set(ref _status, value);
     }
 
-    /// <summary>The list's width: each side takes half, less the marker in the middle.</summary>
+    /// <summary>The list's width: each side takes half, less the divider in the middle.</summary>
     public int Width
     {
         get => _width;
@@ -80,27 +88,37 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
             if (value > 0 && value != _width)
             {
                 _width = value;
+                Relayout();
                 Layout();
             }
         }
     }
 
-    public static string Footer => "N/P next/previous  W spaces  C case  F4 hex  Esc close";
+    /// <summary>The footer in the bottom border, as the original's dialog draws it, fitted to the box's width.</summary>
+    public string Footer(int width)
+    {
+        var hexView = _hex || _binary;
+        var toggle = _binary ? string.Empty : _hex ? "  F4:text" : "  F4:hex";
+        var text = hexView
+            ? $" N/P:next/prev difference{toggle}  ↑↓ PgUp PgDn wheel  Esc:close "
+            : $" N/P:next/prev difference  W:whitespace  C:case{toggle}  ↑↓ PgUp PgDn wheel ←→:scroll  Esc:close ";
+        return text.FitHints(Math.Max(0, width));
+    }
 
     public void Start()
     {
+        Relayout();
         var options = new TextDiffOptions(_ignoreWhitespace, _ignoreCase);
-        Status = "Comparing…";
+        Status = "Reading…";
         _work = Task.Run(async () =>
         {
             var leftBytes = await File.ReadAllBytesAsync(left);
             var rightBytes = await File.ReadAllBytesAsync(right);
-            if (_hex || leftBytes.AsSpan().Contains((byte)0) || rightBytes.AsSpan().Contains((byte)0))
+            _binary = leftBytes.AsSpan().Contains((byte)0) || rightBytes.AsSpan().Contains((byte)0);
+            if (_hex || _binary)
             {
-                _binary = true;
                 return CompareBytes(leftBytes, rightBytes);
             }
-            _binary = false;
             return TextDiff.Compare(Lines(leftBytes), Lines(rightBytes), options);
         });
     }
@@ -126,8 +144,8 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
             return;
         }
         Layout();
-        Status = _binary ? _binarySummary : _result.Summary() + Options();
         Jump(next: true);
+        RefreshStatus();
     }
 
     /// <summary>The next (or the previous) run of differing rows, after (or before) the cursor.</summary>
@@ -144,6 +162,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         if (target is { } index)
         {
             Current = _rows[index];
+            RefreshStatus();
         }
     }
 
@@ -166,8 +185,24 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         Start();
     }
 
-    private string Options() =>
-        (_ignoreWhitespace ? "  [ignoring spaces]" : string.Empty) + (_ignoreCase ? "  [ignoring case]" : string.Empty);
+    /// <summary>
+    /// The status line as the original's: the summary, the number of the difference the cursor is on, and the options in force. A binary
+    /// file is shown as hex and says so.
+    /// </summary>
+    private void RefreshStatus()
+    {
+        if (_result is null)
+        {
+            return;
+        }
+        var hunks = _result.HunkStarts.Count;
+        var at = _current?.Index ?? -1;
+        var position = hunks > 0 ? $"  ({Math.Max(1, _result.HunkStarts.Count(start => start <= at))}/{hunks})" : string.Empty;
+        var options = _binary || _hex
+            ? " [hex]"
+            : (_ignoreWhitespace ? " [ignore whitespace]" : string.Empty) + (_ignoreCase ? " [ignore case]" : string.Empty);
+        Status = (_binary ? _binarySummary : _result.Summary()) + position + options;
+    }
 
     private void Layout()
     {
@@ -175,31 +210,46 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         {
             return;
         }
-        var column = Math.Max(8, (_width - 3) / 2);
+        var column = Math.Max(8, (_width - 1) / 2);
         var at = _current?.Index ?? 0;
         Rows = [.. _result.Rows.Select((row, index) => new DiffLine(index, row, column, _binary))];
         Current = _rows.Count == 0 ? null : _rows[Math.Min(at, _rows.Count - 1)];
     }
 
+    /// <summary>The heading and the rule, for the width the list has: each file's address over its column, and the rule across the box.</summary>
+    private void Relayout()
+    {
+        var column = Math.Max(8, (_width - 1) / 2);
+        Heading = Fit(Address(left), column) + "│" + Fit(Address(right), column);
+        Rule = new string('═', _width);
+    }
+
+    private static string Address(string path) => new Uri(path).AbsoluteUri;
+
+    private static string Fit(string text, int width) => (text.Shrink(width) ?? string.Empty).ExpandRight(width);
+
     /// <summary>
     /// The two files as hex rows side by side: a row whose bytes differ is Changed, one only a longer file has is LeftOnly or RightOnly.
-    /// The differing bytes of the whole files are counted for the status line.
+    /// The differing bytes of the whole files are counted, and the places they lie in, for the status line.
     /// </summary>
     private TextDiffResult CompareBytes(byte[] leftBytes, byte[] rightBytes)
     {
         var longest = Math.Max(leftBytes.Length, rightBytes.Length);
         long differing = 0;
-        long first = -1;
+        long places = 0;
+        var previousDiffers = false;
         for (var i = 0; i < longest; i++)
         {
-            if (i >= leftBytes.Length || i >= rightBytes.Length || leftBytes[i] != rightBytes[i])
+            var differs = i >= leftBytes.Length || i >= rightBytes.Length || leftBytes[i] != rightBytes[i];
+            if (differs)
             {
                 differing++;
-                if (first < 0)
+                if (!previousDiffers)
                 {
-                    first = i;
+                    places++;
                 }
             }
+            previousDiffers = differs;
         }
         var shown = Math.Min(longest, HexLimit);
         var rows = new List<DiffRow>((shown + HexRowBytes - 1) / HexRowBytes);
@@ -214,10 +264,9 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
                 rightChunk is null ? null : offset, rightChunk is null ? null : Hex(rightChunk)));
         }
         _binarySummary = differing == 0
-            ? $"Binary files, {leftBytes.Length:N0} bytes: they are identical."
-            : $"Binary files: {differing:N0} bytes differ, the first at 0x{first:x}"
-              + (leftBytes.Length != rightBytes.Length ? $"; {leftBytes.Length:N0} against {rightBytes.Length:N0} bytes" : string.Empty)
-              + (longest > HexLimit ? $"; the first {HexLimit / 1024} KB are shown." : ".");
+            ? "Binary files — identical, byte for byte."
+            : $"Binary files — they differ ({leftBytes.Length:N0} and {rightBytes.Length:N0} bytes): {differing:N0} bytes in {places:N0} place(s). Shift+F12 shows their checksums."
+              + (longest > HexLimit ? $" The first {HexLimit / 1024} KB are shown." : string.Empty);
         return new TextDiffResult(rows, false);
     }
 

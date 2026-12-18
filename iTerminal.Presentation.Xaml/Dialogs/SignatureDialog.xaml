@@ -3,10 +3,14 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.SignatureDialog"
             DataType="iTerminal.Presentation.Xaml.Models.SignatureModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
-  <Label x:Name="SpacerTopLine" Size="Fixed 1" Text="" />
-  <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
-  <TextBox x:Name="KeyBox" Size="Fixed 1" Label="Key" Text="{Binding Key}" />
-  <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <StackPanel x:Name="BodyRow" Size="Fill 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="BodyMargin" Size="Fixed 1" Text="" />
+    <StackPanel x:Name="Body" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
+      <Label x:Name="SpacerTopLine" Size="Fixed 1" Text="" />
+      <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
+      <TextBox x:Name="KeyBox" Size="Fixed 1" Label="Key" Text="{Binding Key}" />
+      <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
+    </StackPanel>
+  </StackPanel>
 </StackPanel>

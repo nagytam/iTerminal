@@ -1,26 +1,36 @@
+using System.Globalization;
 using iConsole.Data;
 using iConsole.Helper;
 using iTerminal.Application.Services.Signing;
+using iTerminal.Security.OpenPgp;
 using iTerminal.Security.Signing;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
+/// <summary>What the dialog reports as a notification: a signing outcome, or a request that was refused.</summary>
+public sealed record SignatureNotice(string Title, string Body, bool Failed);
+
 /// <summary>
 /// Ctrl+Shift+F7: the signatures of the file under the cursor, and signing it (<see cref="ISignatureService"/>). Opening checks the embedded
 /// Authenticode signature (Windows) and any detached <c>.asc</c>/<c>.sig</c>/<c>.gpg</c>/<c>.sign</c> beside the file, each with its own
-/// verdict line. One box takes the key: the gpg key id (F2), the certificate thumbprint (F3) or the PEM private key file (F4), and for F5
+/// verdict lines. One box takes the key: the gpg key id (F2), the certificate thumbprint (F3) or the PEM private key file (F4), and for F5
 /// the PEM public key a <c>.sig</c> is checked against; blank means gpg's default key or the only certificate. Signing never overwrites a
-/// signature file. Every call runs on a background task; a request made while one runs waits for it (the latest one only).
+/// signature file. The outcome of a signing, and a refused request, is a <see cref="SignatureNotice"/> the dialog shows as a notification,
+/// as the original does; the box keeps only the verdicts. Every call runs on a background task; a request made while one runs waits for it
+/// (the latest one only).
 /// </summary>
 public sealed class SignatureModel(ISignatureService service, string filePath) : ObservableModel
 {
-    private const int VerdictWidth = 72;
+    /// <summary>The width a verdict line wraps to: the box's inner width, less the indent the dialog gives its rows.</summary>
+    private const int VerdictWidth = 76;
+
     private SigningCapabilities? _capabilities;
     private IReadOnlyList<string> _verdicts = ["Checking…"];
     private string? _currentVerdict;
     private string _key = string.Empty;
     private string _status = string.Empty;
-    private Task<(string? Message, IReadOnlyList<SignatureVerdict> Verdicts)>? _work;
+    private SignatureNotice? _notice;
+    private Task<(string? Message, bool Failed, IReadOnlyList<SignatureVerdict> Verdicts)>? _work;
     private Action? _next;
 
     /// <summary>The heading, as the original's: the file's name.</summary>
@@ -45,6 +55,7 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         set => Set(ref _key, value ?? string.Empty);
     }
 
+    /// <summary>The last signing's message: what the shell's status line says once the dialog closes.</summary>
     public string Status
     {
         get => _status;
@@ -60,10 +71,22 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         ("R", "Check again"), ("Esc", "Close"),
     ];
 
+    /// <summary>The line in the bottom border, as the original's: the keys, fitted to the box.</summary>
+    public static string Footer(int width) =>
+        " F2:sign gpg  F3:sign Authenticode  F4:sign key file  F5:check again  Esc:close ".FitHints(Math.Max(0, width));
+
+    /// <summary>The notification the dialog has not shown yet; taken once.</summary>
+    public SignatureNotice? TakeNotice()
+    {
+        var notice = _notice;
+        _notice = null;
+        return notice;
+    }
+
     public void Start() => Run(async () =>
     {
         _capabilities = await service.GetCapabilitiesAsync();
-        return null;
+        return (null, false);
     }, null);
 
     /// <summary>F5 (with the box as the public key) or R (without).</summary>
@@ -72,10 +95,10 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         var key = withPublicKey ? KeyPath() : null;
         if (withPublicKey && key is null)
         {
-            Status = "Type the PEM public key file to check against.";
+            Refuse("Type the PEM public key file to check against.", "Signatures");
             return;
         }
-        Run(() => Task.FromResult<string?>(null), key);
+        Run(() => Task.FromResult<(string?, bool)>((null, false)), key);
     }
 
     /// <summary>F2, F3, F4: signs, then checks again.</summary>
@@ -84,13 +107,13 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         switch (method)
         {
             case SignatureMethod.Gpg when _capabilities is { Gpg: false }:
-                Status = "gpg is not installed: F4 signs with a PEM key without it.";
+                Refuse("gpg is not installed: F4 signs with a PEM key without it.");
                 return;
             case SignatureMethod.Authenticode when _capabilities is { Authenticode: false }:
-                Status = "Authenticode signatures are made on Windows.";
+                Refuse("Authenticode signatures are made on Windows.");
                 return;
             case SignatureMethod.Pem when KeyPath() is null:
-                Status = "Type the PEM private key file to sign with.";
+                Refuse("Type the PEM private key file to sign with.");
                 return;
         }
         var key = _key.Trim();
@@ -99,7 +122,7 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
             var result = await service.SignAsync(filePath, method,
                 method == SignatureMethod.Pem ? null : key.Length == 0 ? null : key,
                 method == SignatureMethod.Pem ? key : null);
-            return result.Message;
+            return (result.Message, !result.Success);
         }, null);
     }
 
@@ -120,14 +143,22 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         }
         if (work.IsFaulted)
         {
-            Status = $"Failed: {work.Exception?.GetBaseException().Message}";
+            var failure = $"Failed: {work.Exception?.GetBaseException().Message}";
+            Status = failure;
+            _notice = new SignatureNotice("Signing failed", failure, true);
             return;
         }
-        var (message, verdicts) = work.Result;
-        Verdicts = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.SelectMany(verdict => Wrapped(Line(verdict)))];
+        var (message, failed, verdicts) = work.Result;
+        Verdicts = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.SelectMany(VerdictRows)];
         CurrentVerdict = _verdicts[0];
-        Status = message ?? (verdicts.Any(verdict => verdict.Status == SignatureStatus.Valid) ? "Signed." : "No valid signature.");
+        if (message is not null)
+        {
+            Status = message;
+            _notice = new SignatureNotice(failed ? "Signing failed" : "File signed", $"{Path.GetFileName(filePath)}: {message}", failed);
+        }
     }
+
+    private void Refuse(string message, string title = "Signing failed") => _notice = new SignatureNotice(title, message, true);
 
     private string? KeyPath()
     {
@@ -139,44 +170,88 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
         return Path.IsPathRooted(key) ? key : Path.Combine(Path.GetDirectoryName(filePath) ?? string.Empty, key);
     }
 
-    private void Run(Func<Task<string?>> before, string? publicKey)
+    private void Run(Func<Task<(string? Message, bool Failed)>> before, string? publicKey)
     {
         if (IsBusy)
         {
             _next = () => Run(before, publicKey);
             return;
         }
-        Status = "Working…";
         _work = Task.Run(async () =>
         {
-            var message = await before();
+            var (message, failed) = await before();
             var verdicts = await service.VerifyAsync(filePath, null, publicKey);
-            return (message, verdicts);
+            return (message, failed, verdicts);
         });
     }
 
     /// <summary>
-    /// A verdict wrapped to the box's width, as the original shows it in full: the list cannot wrap a row, so a long verdict is split into
-    /// rows here, and a continuation row is indented.
+    /// A verdict as the original lists it, wrapped to the box's width: the mark, the method's name and the message, then the signer and the
+    /// facts of the file's signature packet on rows of their own, each indented. The list cannot wrap a row, so the rows are split here.
     /// </summary>
-    private static IEnumerable<string> Wrapped(string verdict) =>
-        verdict.WrapWords(VerdictWidth).Select((part, index) => index == 0 ? part : "  " + part);
+    private static IEnumerable<string> VerdictRows(SignatureVerdict verdict)
+    {
+        foreach (var row in Wrapped($"{Mark(verdict.Status)} {MethodName(verdict.Method)}: {verdict.Message}", string.Empty, "  "))
+        {
+            yield return row;
+        }
+        if (verdict.Signer.Length > 0)
+        {
+            foreach (var row in Wrapped("by " + verdict.Signer, "    ", "      "))
+            {
+                yield return row;
+            }
+        }
+        if (verdict.Packet is { } packet)
+        {
+            // Facts about the file's first signature packet, not a verdict: the signer goes on its own rows.
+            foreach (var row in Wrapped(PacketFacts(packet), "    ", "      ").Concat(Wrapped(PacketSigner(packet), "    ", "      ")))
+            {
+                yield return row;
+            }
+        }
+    }
 
-    /// <summary>A verdict as the original lists it: a mark for the status, the method's name, then the message and the signer.</summary>
-    private static string Line(SignatureVerdict verdict) =>
-        $"{Mark(verdict.Status)} {MethodName(verdict.Method)}: {verdict.Message}{(verdict.Signer.Length > 0 ? "  (" + verdict.Signer + ")" : string.Empty)}";
+    private static IEnumerable<string> Wrapped(string text, string firstIndent, string nextIndent) =>
+        text.WrapWords(VerdictWidth - firstIndent.Length).Select((part, index) => (index == 0 ? firstIndent : nextIndent) + part);
+
+    private static string PacketFacts(OpenPgpSignaturePacket packet)
+    {
+        var created = packet.CreationTime is { } time
+            ? time.ToUniversalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC"
+            : "not stated";
+        return string.Format(
+            CultureInfo.InvariantCulture,
+            "Packet: v{0}, sig type {1}, {2}, {3}, created {4}",
+            packet.Version,
+            packet.SignatureType.ToString("x2", CultureInfo.InvariantCulture),
+            OpenPgpSignatureReader.PublicKeyName(packet.PublicKeyAlgorithm),
+            OpenPgpSignatureReader.HashName(packet.HashAlgorithm),
+            created);
+    }
+
+    private static string PacketSigner(OpenPgpSignaturePacket packet)
+    {
+        if (packet.Fingerprint is { } fingerprint)
+        {
+            return "signer fingerprint " + fingerprint;
+        }
+        return packet.KeyId is { } keyId ? "signer key ID " + keyId : "signer not named";
+    }
 
     private static string Mark(SignatureStatus status) => status switch
     {
         SignatureStatus.Valid => "✓",
         SignatureStatus.Invalid => "✗",
-        _ => "–",
+        SignatureStatus.NotSigned => "–",
+        SignatureStatus.UnknownSigner => "?",
+        _ => "!",
     };
 
     private static string MethodName(SignatureMethod method) => method switch
     {
         SignatureMethod.Gpg => "OpenPGP",
         SignatureMethod.Authenticode => "Authenticode",
-        _ => "PEM",
+        _ => "Key signature",
     };
 }
