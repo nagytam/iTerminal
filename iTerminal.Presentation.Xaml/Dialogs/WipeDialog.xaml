@@ -12,7 +12,7 @@
                       Label="Method" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.Patterns}" SelectedItem="{Binding Pattern}" />
     <Label x:Name="PassKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.PassKeys}" />
     <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
-    <c:LinesControl x:Name="LimitsLines" Size="Fixed 4" Lines="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.Limits}" />
+    <c:LinesControl x:Name="LimitsLines" Size="Fixed 4" Lines="{Binding Body}" />
     <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" />
     <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
   </StackPanel>

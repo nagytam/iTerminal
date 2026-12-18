@@ -2226,13 +2226,13 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+Shift+F8");
         await _app.WaitForTextAsync("Wipe notes.txt");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("About to destroy notes.txt");
+        await _app.WaitForTextAsync("This destroys the data for good.");
         await _app.PressAsync("Tab");
         await _app.WaitForTextAsync("Withdrawn.");
         Assert.IsTrue(File.Exists(file));
 
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Enter again to wipe.");
+        await _app.WaitForTextAsync("Press Enter again to wipe,");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Wiped 1 files and 0 folders");
         Assert.IsFalse(File.Exists(file));

@@ -1,6 +1,8 @@
 using iConsole.Data;
 using iTerminal.Application.Services.Encryption;
+using iTerminal.Application.Services.Properties;
 using iTerminal.Application.Services.Wipe;
+using iTerminal.Application.Services;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -223,6 +225,11 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
     /// <summary>The heading, as the original's: the one name, or how many items.</summary>
     public string Heading => "Wipe " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} items");
 
+    /// <summary>The block under the method: the limits, or while armed the warning, as the original shows them.</summary>
+    public IReadOnlyList<string> Body => _armed && !IsRunning && !IsOver
+        ? ["This destroys the data for good. Press Enter again to wipe,", "any other key to go back.", string.Empty, string.Empty]
+        : Limits;
+
     /// <summary>The pass keys hint under the method, as the original shows it.</summary>
     public static string PassKeys => "1: one pass   3: three   7: seven   (or ↑↓)";
 
@@ -278,7 +285,8 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
             _armed = true;
             var measurePattern = _pattern.Pattern;
             _measuring = Task.Run(() => service.Measure(paths, measurePattern));
-            Status = "Measuring…";
+            Status = "Counting the files…";
+            OnPropertyChanged(nameof(Body));
             return;
         }
         _cancellation = new CancellationTokenSource();
@@ -296,6 +304,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
             _armed = false;
             _measuring = null;
             Status = "Withdrawn. Enter arms the wipe again.";
+            OnPropertyChanged(nameof(Body));
         }
     }
 
@@ -310,7 +319,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
             if (_armed)
             {
                 var bytes = measuring.IsCompletedSuccessfully ? measuring.Result : 0;
-                Status = $"About to destroy {string.Join(", ", paths.Select(Path.GetFileName))} ({bytes:N0} bytes to write). Enter again to wipe.";
+                Status = string.Format("{0} written in total, over every pass.", FilePropertiesService.FormatSize(bytes));
             }
             return false;
         }
