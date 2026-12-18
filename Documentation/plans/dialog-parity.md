@@ -24,7 +24,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | matches on all four tabs at 140×40 (World clock, Alarm, Stopwatch, Timers) |
 | Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: method is a dropdown; the armed warning now has the original's three lines; the byte count is measured on a worker |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
-| Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | rows match (OK rows shown, the original's status words and layout); the status line differs: the original's counts sentence vs the XAML's one-line summary; the list has one colour |
+| Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | matches the rows, their colours, the counts sentence and the status colour; the cursor row keeps its status colour |
 | Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches in edit mode (about 16 of 16 rows); footer differs |
 | Ctrl+Shift+F12 | DiskUsageDialogCommand | DiskUsageDialog | — | differs: 30 of 36 box rows; seeded file names only |
 | Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches: box, mode line and size |
