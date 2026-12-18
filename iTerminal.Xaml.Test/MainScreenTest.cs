@@ -3290,6 +3290,49 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task CopyAFolder_OntoTheMemoryDrive_CopiesItsFiles_AndTheyReadBack()
+    {
+        // The folder has a name no other run used, since the memory drive lives as long as the test process.
+        var folder = $"f{Guid.NewGuid():N}"[..8];
+        var local = Path.Combine(_root, folder);
+        Directory.CreateDirectory(local);
+        File.WriteAllText(Path.Combine(local, "inside.txt"), "folder text");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync(folder);
+        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Shift+Tab");
+        await RunCommandAsync("Location");
+        await _app.WaitForTextAsync("Go to location");
+        await _app.TypeAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("memdrive://");
+
+        // The right panel's folder: the folder under the cursor is copied onto the drive in the left panel.
+        await _app.PressAsync("Tab");
+        await _app.PressSequenceAsync("Home", "Down", "Down");
+        await _app.WaitForTextAsync("Folder: " + folder);
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Copied 1 file.");
+        await _app.PressAsync("Tab");
+        await _app.WaitUntilAsync(() => LeftPanel(_app.Screen).Contains(folder, StringComparison.Ordinal), "the folder shows on the drive");
+
+        // Enter opens it on the drive, and its file is there.
+        var rows = LeftPanel(_app.Screen).Split('\n').ToList();
+        var index = rows.FindIndex(row => row.Contains(folder, StringComparison.Ordinal));
+        await _app.PressAsync("Home");
+        for (var i = 0; i < index; i++)
+        {
+            await _app.PressAsync("Down");
+        }
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("inside.txt");
+        Assert.IsTrue(Directory.Exists(local), "nothing local was touched");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Enter_OnAZip_OpensItAsAFolder_AndCopyTakesAFileOut()
     {
         using (var zip = System.IO.Compression.ZipFile.Open(Path.Combine(_root, "pack.zip"), System.IO.Compression.ZipArchiveMode.Create))

@@ -104,8 +104,8 @@ These differences stay, pending a different choice from the user:
 
 - **Folder selector, SMB page:** decided by the user: keep the Network Browser route. "Browse the network…" opens the Network Browser rather than listing hosts inline. The original's SMB page scans and lists hosts itself (about 870 lines), and that port is not planned.
 - **Folder selector, FTP/SFTP page:** fixed in part. The page lists only FTP and SSH connections, the SSH ones as SFTP, sorted by host, as the original does. Its rows are `FTP  <name>  <url>` and `SFTP <name>  <url>`; the original's rows show user, host and folder in one column, and its empty text is not copied.
-- **Drive folder copies:** left out. The drive interface has no listing call, so a folder copy on a drive is not offered.
-- **Command palette:** the XAML list has 155 commands against the original's 116. The XAML superset is kept.
+- **Drive folder copies:** added. A folder on a drive is copied file by file through the drive's `IFolderListingFileSystem.ListChildren`, and folders are created on the target drive or on disk; a drive that cannot list its folders still skips them. Decided by the user.
+- **Command palette:** the XAML list has 155 commands against the original's 116 (145 in one later run). The XAML superset is kept. Decided by the user.
 - **Editor info row:** the encoding is always UTF-8 (the XAML editor reads and writes UTF-8 only; the original detects the encoding). The column is shown as `Col n/len`, with len the line length plus one; that rule is not yet checked against the original on a matching file.
 - **Mount image (Ctrl+Shift+F11):** fixed. On a file that is not an image, the XAML command now does nothing, as the original's does (the original's command is refused by `CanExecute` for both the key and the menu). Covered by `CommandMountImage_FillsInTheImageUnderTheCursor_RefusesOtherFiles_MountsAndUnmounts`.
 

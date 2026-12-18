@@ -280,7 +280,39 @@ public sealed partial class ShellViewModel
                 progress?.StartRow(entry.Name);
                 if (entry.IsFolder)
                 {
-                    skipped.Add(entry.Name + " (a folder)");
+                    // A folder on a drive is walked through its IFolderListingFileSystem; a drive that cannot list is skipped as before.
+                    if (source is not null && source is not IFolderListingFileSystem)
+                    {
+                        skipped.Add(entry.Name + " (a folder)");
+                        progress?.RowDone(1, entry.Size);
+                        continue;
+                    }
+                    var sourceFolder = entry.Url ?? new Url(Path.Combine(FolderOf(side), entry.Name));
+                    var before = skipped.Count;
+                    var targetLocal = Path.Combine(targetFolder, entry.Name);
+                    Url? targetFolderUrl = target is null ? null : new Url(iTerminal.Application.Helper.UrlPath.Child(target.Url.FullUrl, entry.Name, isFolder: true));
+                    if (target is null)
+                    {
+                        Directory.CreateDirectory(targetLocal);
+                    }
+                    else if (!target.ExistsFolder(targetFolderUrl!))
+                    {
+                        await target.CreateFolderAsync(targetFolderUrl!);
+                    }
+                    done += await CopyFolderAcrossAsync(source, target, Path.Combine(FolderOf(side), entry.Name), sourceFolder, targetLocal,
+                        targetFolderUrl, overwrite, resolver, skipped, token);
+                    if (move && skipped.Count == before)
+                    {
+                        if (source is null)
+                        {
+                            Directory.Delete(Path.Combine(FolderOf(side), entry.Name), recursive: true);
+                        }
+                        else
+                        {
+                            source.DeleteFolder(sourceFolder, recursive: true, moveToRecycleBin: false);
+                        }
+                    }
+                    progress?.RowDone(1, entry.Size);
                     continue;
                 }
                 var sourceUrl = entry.Url ?? new Url(Path.Combine(FolderOf(side), entry.Name));
@@ -353,5 +385,99 @@ public sealed partial class ShellViewModel
         source?.Refresh(forceRefresh: true);
         target?.Refresh(forceRefresh: true);
         Reload(_driveMessage);
+    }
+
+    /// <summary>One child of a folder being copied across drives: its name, its address and whether it is a folder.</summary>
+    private sealed record DriveChild(string Name, Url Url, bool IsFolder);
+
+    /// <summary>
+    /// Copies the files and folders of a folder across drives, as the original's folder copy does. A drive's folder is listed
+    /// through <see cref="IFolderListingFileSystem"/>; a local folder is read from disk. A file already at the target is asked
+    /// about (or skipped when the run does not ask), and a folder already there is merged into.
+    /// </summary>
+    private async Task<int> CopyFolderAcrossAsync(IContentModel? source, IContentModel? target, string sourceLocal, Url sourceFolder,
+        string targetLocal, Url? targetFolder, bool overwrite, FileConflictResolver? resolver, List<string> skipped, CancellationToken token)
+    {
+        var copied = 0;
+        foreach (var child in ChildrenOf(source, sourceLocal, sourceFolder))
+        {
+            token.ThrowIfCancellationRequested();
+            var childLocal = Path.Combine(sourceLocal, child.Name);
+            var childTargetLocal = Path.Combine(targetLocal, child.Name);
+            Url? childTargetUrl = target is null || targetFolder is null ? null : new Url(iTerminal.Application.Helper.UrlPath.Child(targetFolder.FullUrl, child.Name, isFolder: child.IsFolder));
+            if (child.IsFolder)
+            {
+                if (target is null)
+                {
+                    Directory.CreateDirectory(childTargetLocal);
+                }
+                else if (childTargetUrl is not null && !target.ExistsFolder(childTargetUrl))
+                {
+                    await target.CreateFolderAsync(childTargetUrl);
+                }
+                copied += await CopyFolderAcrossAsync(source, target, childLocal, child.Url, childTargetLocal, childTargetUrl, overwrite, resolver, skipped, token);
+                continue;
+            }
+            var bytes = source is null
+                ? await File.ReadAllBytesAsync(childLocal, token)
+                : (await source.ReadFileAsync(child.Url))?.Content;
+            if (bytes is null)
+            {
+                skipped.Add(child.Name + " (could not be read)");
+                continue;
+            }
+            if (target is null)
+            {
+                var path = childTargetLocal;
+                if (File.Exists(path) && !overwrite)
+                {
+                    var decision = resolver is null ? null
+                        : await resolver.DecideAsync(child.Url, new Url(path), (url, _) => Task.FromResult(File.Exists(url.FullName)), token);
+                    if (decision is null || decision.Skip)
+                    {
+                        skipped.Add(child.Name + " (exists)");
+                        continue;
+                    }
+                    path = decision.Target.FullName;
+                }
+                await File.WriteAllBytesAsync(path, bytes, token);
+            }
+            else if (childTargetUrl is not null)
+            {
+                var targetUrl = childTargetUrl;
+                if (target.ExistsFile(targetUrl) && !overwrite)
+                {
+                    var decision = resolver is null ? null
+                        : await resolver.DecideAsync(child.Url, targetUrl, (url, _) => Task.FromResult(target.ExistsFile(url)), token);
+                    if (decision is null || decision.Skip)
+                    {
+                        skipped.Add(child.Name + " (exists)");
+                        continue;
+                    }
+                    targetUrl = decision.Target;
+                }
+                await target.WriteFileAsync(targetUrl, new MemoryStream(bytes), token);
+            }
+            copied++;
+        }
+        return copied;
+    }
+
+    /// <summary>The children of a folder: read from disk for a local folder, or listed by the drive's <see cref="IFolderListingFileSystem"/>.</summary>
+    private static IReadOnlyList<DriveChild> ChildrenOf(IContentModel? source, string sourceLocal, Url sourceFolder)
+    {
+        if (source is null)
+        {
+            return Directory.EnumerateFileSystemEntries(sourceLocal)
+                .Select(path => new DriveChild(Path.GetFileName(path), new Url(path), Directory.Exists(path)))
+                .ToList();
+        }
+        if (source is not IFolderListingFileSystem listing)
+        {
+            return [];
+        }
+        return listing.ListChildren(sourceFolder)
+            .Select(child => new DriveChild(child.FullUrl.TrimEnd('/').Split('/').Last(), child, source.ExistsFolder(child)))
+            .ToList();
     }
 }

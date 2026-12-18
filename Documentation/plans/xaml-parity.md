@@ -51,11 +51,11 @@ Not matching yet: the Watch dialog (see below), and the layout gaps listed in `d
 
 - The Watch dialog is not verified. The original has no key for it: it is opened from Tools > Office > Watch. The XAML's Ctrl+Shift+T
   is its own binding, and the end-to-end harness opened the Tools menu on that key, so the comparison must go through the menu.
-- Drive-folder copies are left out: the drive interface has no listing call. Not decided by the user yet.
-- The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). The XAML superset is kept, pending a decision.
+- Drive-folder copies: decided by the user to add the listing call. A folder on a drive is now copied through `IFolderListingFileSystem`, and a drive that cannot list its folders still skips them.
+- The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). Decided by the user: the XAML superset is kept.
 - The layout gaps still open are listed in `dialog-parity.md` (for example the Signature status row, the Editor key hints row, the
   Secure wipe footer in the border, and the System settings pointer marker).
-- Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A drive's folders are still skipped, and a drive file is read whole into memory.
+- Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A folder on a drive is copied through its listing; a drive that cannot list its folders still skips them, and a drive file is read whole into memory.
 - Dialog labels of the other XAML dialogs are English only.
 
 ## Open: keys and commands
