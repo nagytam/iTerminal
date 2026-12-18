@@ -27,6 +27,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
                 OnPropertyChanged(nameof(Output));
                 OnPropertyChanged(nameof(Errors));
                 OnPropertyChanged(nameof(Details));
+                OnPropertyChanged(nameof(DetailText));
                 OnPropertyChanged(nameof(Environment));
             }
         }
@@ -50,6 +51,9 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
             run.ExitCode is { } code ? $"Exit code: {code}" : string.Empty,
         ];
 
+    /// <summary>The details as one text, so a text viewer draws them with its scroll bar.</summary>
+    public string DetailText => string.Join('\n', Details.Where(line => line.Length > 0));
+
     public static string Footer => " Ctrl+1..4 or Ctrl+Left/Right:page   Up/Down:scroll   Esc:close";
 
     /// <summary>On the idle passes: the log, when a command started or ended; the cursor stays on its command, or goes to the newest.</summary>
@@ -68,6 +72,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
         OnPropertyChanged(nameof(Output));
         OnPropertyChanged(nameof(Errors));
         OnPropertyChanged(nameof(Details));
+        OnPropertyChanged(nameof(DetailText));
         OnPropertyChanged(nameof(Environment));
     }
 

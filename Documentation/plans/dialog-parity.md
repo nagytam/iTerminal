@@ -20,9 +20,9 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | F6 | RenameDialogCommand | RenameDialog | — | differs: 6 of 7 rows; seeded name only |
 | Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches |
 | Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | no frame in either dump (needs a selection) |
-| F2 | TerminalDialogCommand | TerminalDialog | — | differs: blank row under the tabs fixed; scroll indicator not drawn |
+| F2 | TerminalDialogCommand | TerminalDialog | — | output, error and environment pages match in the box rows; the 4-Command page keeps its run list above a text viewer of the details (the original has only the details) |
 | Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | no frame in either dump (needs a selection) |
-| Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: 12 of 16 rows; method is a dropdown |
+| Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: method is a dropdown; the armed warning is one line, not the original's three; the byte count is measured on a worker |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
 | Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | differs: 31 of 34 box rows; file URL vs path |
 | Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches in edit mode (about 16 of 16 rows); footer differs |

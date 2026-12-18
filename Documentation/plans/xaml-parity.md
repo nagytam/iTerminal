@@ -54,7 +54,7 @@ Not matching yet: the Watch dialog (see below), and the layout gaps listed in `d
 - Drive-folder copies: decided by the user to add the listing call. A folder on a drive is now copied through `IFolderListingFileSystem`, and a drive that cannot list its folders still skips them.
 - The command palette lists 155 commands in the XAML and 116 in the original (145 in one later run). Decided by the user: the XAML superset is kept.
 - The layout gaps still open are listed in `dialog-parity.md` (for example the Signature status row, the Editor key hints row, the
-  Secure wipe footer in the border, and the System settings pointer marker).
+  Secure wipe armed warning (one line, not three), and the System settings pointer marker). The wipe's byte count is now measured on a worker, not the key handler.
 - Copy and move ask about each existing target, and show the progress window, for local folders and for drives. A folder on a drive is copied through its listing; a drive that cannot list its folders still skips them, and a drive file is read whole into memory.
 - Dialog labels of the other XAML dialogs are English only.
 

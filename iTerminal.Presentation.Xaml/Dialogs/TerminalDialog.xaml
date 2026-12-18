@@ -41,7 +41,7 @@
       <StackPanel Orientation="Vertical" Gap="0">
         <ix:ItemsListBox x:Name="RunList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.CommandRun" Size="Fill 2"
                          ItemsSource="{Binding Runs}" CurrentItem="{Binding Current}" />
-        <ix:ItemsListBox x:Name="DetailList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Details}" />
+        <ix:TextViewer x:Name="DetailView" Size="Fill 1" Text="{Binding DetailText}" />
       </StackPanel>
     </ix:TabItem>
   </ix:TabView>
