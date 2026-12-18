@@ -33,6 +33,8 @@ public sealed partial class FolderSelectorDialog : XamlDialog
         SelectButton.Title = "Select favourite";
         SelectButton.Command = new FavouriteCommand("Select favourite", SelectFavouriteAsync, () => ViewModel.Rows.Count > 0);
         GoButton.Command = new FavouriteCommand("Go", () => { PressGo(); return Task.CompletedTask; }, () => true);
+        NewServerButton.Title = "New server…";
+        NewServerButton.Command = new FavouriteCommand("New server…", AddServerAsync, () => ViewModel.IsServersPage);
         RefreshPage();
     }
 
@@ -62,6 +64,13 @@ public sealed partial class FolderSelectorDialog : XamlDialog
         public override bool CanExecute() => enabled();
 
         public override Task ExecuteAsync(object? args) => run();
+    }
+
+    /// <summary>N on the FTP/SFTP page, or its button: shows the add-a-server form over the selector.</summary>
+    private async Task AddServerAsync()
+    {
+        var form = new ConnectionFormModel(_services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>(), null);
+        await ShowDialogAsync(new ConnectionFormDialog(_theme, _services, form) { Saved = _ => ViewModel.Reload() });
     }
 
     /// <summary>Enter on a favourite: goes to it, as the key does.</summary>
@@ -158,21 +167,16 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                 case ConsoleKey.C when keyEvent.Control && ViewModel.IsSshPage:
                     PressGo();
                     return true;
-                case ConsoleKey.Insert when !PathBox.IsFocused:
+                // N (and Ins, which the page has always taken) adds a server on the FTP/SFTP page. Ctrl+A and Ctrl+D add and remove a favourite,
+                // as the original's keys do.
                 case ConsoleKey.N when !PathBox.IsFocused && !keyEvent.Control && ViewModel.IsServersPage:
-                case ConsoleKey.A when !PathBox.IsFocused && keyEvent.Control:
-                    if (ViewModel.IsServersPage)
-                    {
-                        var form = new ConnectionFormModel(_services.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>(), null);
-                        await ShowDialogAsync(new ConnectionFormDialog(_theme, _services, form) { Saved = _ => ViewModel.Reload() });
-                    }
-                    else
-                    {
-                        ViewModel.AddFavourite();
-                    }
+                case ConsoleKey.Insert when !PathBox.IsFocused && ViewModel.IsServersPage:
+                    await AddServerAsync();
                     return true;
-                case ConsoleKey.Delete when !PathBox.IsFocused:
-                case ConsoleKey.D when !PathBox.IsFocused && keyEvent.Control:
+                case ConsoleKey.A when !PathBox.IsFocused && keyEvent.Control && ViewModel.IsFavouritesPage:
+                    ViewModel.AddFavourite();
+                    return true;
+                case ConsoleKey.D when !PathBox.IsFocused && keyEvent.Control && ViewModel.IsFavouritesPage:
                     ViewModel.AskRemove();
                     return true;
                 case ConsoleKey.Spacebar when !PathBox.IsFocused:

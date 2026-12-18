@@ -13,6 +13,14 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class AlarmsDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down", "Choose an alarm");
+        yield return ("Space", "Turn the alarm on or off");
+        yield return ("N", "Add an alarm: type its time and a name, then Enter");
+        yield return ("Delete", "Remove the alarm (asks first)");
+    }
+
     public AlarmsDialog(IThemeService themeService, IServiceProvider services, WatchStore store, IDateTimeProviderService clock)
         : base("Alarms", themeService)
     {

@@ -8,6 +8,13 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>A newer release of iTerminal, and installing it. Its layout is in <c>UpdateDialog.xaml</c>.</summary>
 public sealed partial class UpdateDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Install the update");
+        yield return ("S", "Skip this version");
+        yield return ("Esc", "Close and ask again later");
+    }
+
     public UpdateDialog(IThemeService themeService, IServiceProvider services, UpdateModel model)
         : base("Update", themeService)
     {

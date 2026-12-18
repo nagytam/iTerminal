@@ -8,6 +8,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>A game. Its layout is in <c>GameDialog.xaml</c>.</summary>
 public sealed partial class GameDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Arrows", "Move the cursor");
+        yield return ("Enter/Space", "Act on the cursor");
+    }
+
     public GameDialog(IThemeService themeService, IServiceProvider services, GameModel model, string title)
         : base(title, themeService)
     {

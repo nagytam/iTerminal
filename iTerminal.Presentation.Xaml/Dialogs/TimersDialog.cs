@@ -13,6 +13,15 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class TimersDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down", "Choose a timer");
+        yield return ("Space", "Start or pause");
+        yield return ("R", "Restart it");
+        yield return ("N", "Start a timer: type its time and a name, then Enter");
+        yield return ("Delete", "Remove the timer (asks first)");
+    }
+
     public TimersDialog(IThemeService themeService, IServiceProvider services, WatchTimers timers, IDateTimeProviderService clock)
         : base("Timers", themeService)
     {

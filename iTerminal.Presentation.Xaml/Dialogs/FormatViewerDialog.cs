@@ -10,6 +10,21 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>F3 on a table, tree, document, certificate or executable. Its layout is in <c>FormatViewerDialog.xaml</c>.</summary>
 public sealed partial class FormatViewerDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        if (CanExport)
+        {
+            yield return ("F2", "Export the table as a file in the file's folder");
+        }
+        yield return ("F7", "Find text");
+        yield return ("F3", "Find the next");
+        yield return ("+/-", "Fold or unfold the sections");
+        yield return ("Left/Right", "Previous or next section");
+        yield return ("Shift+Left/Right", "Scroll sideways");
+        yield return ("Up/Down PgUp/PgDn", "Scroll");
+        yield return ("Home/End", "Go to the start or the end");
+    }
+
     private readonly IThemeService _theme;
     private readonly IServiceProvider _services;
 

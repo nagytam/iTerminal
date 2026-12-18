@@ -8,6 +8,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>Mounts or unmounts a disk image. Its layout is in <c>DiskImageDialog.xaml</c>.</summary>
 public sealed partial class DiskImageDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Mount the image");
+        yield return ("F8", "Unmount the image");
+    }
+
     private readonly Action<string> _done;
 
     public DiskImageDialog(IThemeService themeService, IServiceProvider services, DiskImageModel model, Action<string> done)

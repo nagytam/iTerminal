@@ -11,6 +11,11 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>Ctrl+G in the editor: asks for a line number and moves the cursor there. Its layout is in <c>GoToLineDialog.xaml</c>.</summary>
 public sealed partial class GoToLineDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Go to the line the text names");
+    }
+
     private readonly TextViewerControl _text;
 
     public GoToLineDialog(IThemeService themeService, IServiceProvider services, TextViewerControl text)

@@ -12,6 +12,17 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>F3 on a picture. Its layout is in <c>PictureDialog.xaml</c>.</summary>
 public sealed partial class PictureDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Left/Right", "Previous or next picture");
+        yield return ("Up/Down", "Scroll the picture");
+        yield return ("R/L", "Rotate clockwise or counterclockwise");
+        yield return ("H/V", "Mirror horizontally or vertically");
+        yield return ("C", "Switch colour on or off");
+        yield return ("I", "Show or hide the information");
+        yield return ("E", "Edit the picture");
+    }
+
     public PictureDialog(IThemeService themeService, IServiceProvider services, PictureModel model, string title)
         : base(title, themeService)
     {
@@ -154,6 +165,15 @@ public sealed partial class PictureEditDialog : XamlDialog
 /// <summary>F3 on a video. Its layout is in <c>VideoDialog.xaml</c>.</summary>
 public sealed partial class VideoDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Space", "Play or pause");
+        yield return ("Left/Right", "Seek back or forward (Shift: a long step)");
+        yield return ("Home", "Back to the start");
+        yield return ("S", "Stop");
+        yield return ("C", "Switch colour on or off");
+    }
+
     public VideoDialog(IThemeService themeService, IServiceProvider services, VideoModel model, string title)
         : base(title, themeService)
     {
@@ -214,6 +234,16 @@ public sealed partial class VideoDialog : XamlDialog
 /// <summary>F3 on a music file. Its layout is in <c>MusicViewerDialog.xaml</c>.</summary>
 public sealed partial class MusicViewerDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Space", "Play or pause");
+        yield return ("Enter", "Play from the start");
+        yield return ("Left/Right", "Seek back or forward (Shift: a long step)");
+        yield return ("+/-", "Raise or lower the volume");
+        yield return ("S", "Stop this file");
+        yield return ("E", "Edit the tags");
+    }
+
     private readonly IServiceProvider _services;
 
     public MusicViewerDialog(IThemeService themeService, IServiceProvider services, MusicViewerModel model, string title)

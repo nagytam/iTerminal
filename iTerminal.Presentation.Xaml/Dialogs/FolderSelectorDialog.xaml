@@ -7,10 +7,11 @@
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fill 1">
     <c:LinesControl x:Name="StripLines" Size="Fixed 20" Lines="{Binding Strip}" />
     <StackPanel Orientation="Vertical" Gap="0" Size="Fill 1">
-      <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Text="{Binding Path}" IsVisible="{Binding IsBoxPage}" />
+      <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Placeholder="{Binding Placeholder}" Text="{Binding Path}" IsVisible="{Binding IsBoxPage}" />
       <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsVisible="{Binding HasStatus}" />
+      <c:SuggestionBox x:Name="SuggestionBox" Size="Fill 1" Lines="{Binding Suggestions}" IsVisible="{Binding IsPathPage}" />
       <ix:ItemsListBox x:Name="PlaceList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PlaceRow" Size="Fill 1"
-                       ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" EmptyText="{Binding EmptyText}" />
+                       ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" EmptyText="{Binding EmptyText}" IsVisible="{Binding ShowsList}" />
       <StackPanel x:Name="FavouriteButtons" Orientation="Vertical" Gap="0" Size="Fixed 2" IsVisible="{Binding IsFavouritesPage}">
         <StackPanel Orientation="Horizontal" Gap="0" Size="Fixed 1">
           <Button x:Name="AddButton" Size="Fill 1" />
@@ -18,7 +19,10 @@
         </StackPanel>
         <Button x:Name="SelectButton" Size="Fixed 1" />
       </StackPanel>
-      <Button x:Name="GoButton" Size="Fixed 1" IsVisible="{Binding ShowsGoButton}" />
+      <StackPanel x:Name="GoRow" Orientation="Horizontal" Gap="1" Size="Fixed 1" IsVisible="{Binding ShowsGoButton}">
+        <Button x:Name="GoButton" Size="Fill 1" />
+        <Button x:Name="NewServerButton" Size="Fill 1" IsVisible="{Binding ShowsNewServerButton}" />
+      </StackPanel>
     </StackPanel>
     <Label Size="Fixed 1" />
   </StackPanel>

@@ -11,6 +11,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class IPhoneBrowserDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Enter", "Connect to the chosen device");
+        yield return ("R", "Search for devices again");
+    }
+
     private readonly Action<Url> _open;
 
     public IPhoneBrowserDialog(IThemeService themeService, IServiceProvider services, IPhoneBrowserModel model, Action<Url> open)

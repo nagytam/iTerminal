@@ -10,6 +10,15 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>Tools > Recipes: the recipe list with the highlighted one's ingredients and steps. Its layout is in <c>RecipesDialog.xaml</c>.</summary>
 public sealed partial class RecipesDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down", "Move over the recipes");
+        yield return ("N", "Add a recipe of your own");
+        yield return ("E", "Change your recipe (not the preloaded ones)");
+        yield return ("D/Delete", "Delete your recipe (asks first)");
+        yield return ("Esc", "Close the recipes");
+    }
+
     private readonly IServiceProvider _services;
 
     public RecipesDialog(IThemeService themeService, IServiceProvider services, RecipesModel model)

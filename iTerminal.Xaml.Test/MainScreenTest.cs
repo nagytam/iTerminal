@@ -4043,6 +4043,59 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Time zone:");
     }
 
+    /// <summary>A key, then the app's idle pass: the pop-up takes a key that follows a mode key only once the mode has begun.</summary>
+    private async Task PressAndSettleAsync(string chord)
+    {
+        await _app.PressAsync(chord);
+        await _app.WaitForIdleAsync(TimeSpan.FromSeconds(2));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ShiftAltF1_DateTimePopUp_MovesWithCtrlF7_ResizesWithCtrlF8_AndEnterEndsTheMove()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Shift+Alt+F1");
+        await _app.WaitForTextAsync("Time zone:");
+
+        // Its [X] sits in the top border, three cells in from the right corner: for an 80 cell pop-up the left edge is 76 cells before it.
+        var closeAt = _app.Screen.Find("[X]");
+        Assert.IsNotNull(closeAt, "the [X] is drawn");
+        int startX = (int)closeAt.X, startY = (int)closeAt.Y;
+
+        // Ctrl+F7 moves it: an arrow moves it one cell, Shift takes five; Enter ends the move and the pop-up stays up.
+        await PressAndSettleAsync("Ctrl+F7");
+        await PressAndSettleAsync("Right");
+        await PressAndSettleAsync("Shift+Right");
+        await PressAndSettleAsync("Down");
+        await PressAndSettleAsync("Enter");
+        var moved = _app.Screen.Find("[X]");
+        Assert.IsNotNull(moved, "the [X] is still drawn after the move");
+        Assert.AreEqual(startX + 6, (int)moved.X, "Right and Shift+Right move the pop-up six cells to the right");
+        Assert.AreEqual(startY + 1, (int)moved.Y, "Down moves it a row down");
+        Assert.IsTrue(_app.Screen.Contains("Time zone:"), "Enter ends the move; it does not close the pop-up");
+        Assert.AreEqual(1, _app.Screen.Lines.Count(line => line.Contains("Date, Time and TimeZone", StringComparison.Ordinal)),
+            "the pop-up is drawn once: the place it was moved from is painted again" + Environment.NewLine + _app.Screen.Dump());
+
+        // Ctrl+F8 resizes it from its bottom right corner: Right adds a column and Down a row, and the top left corner stays where it is.
+        int leftX = (int)moved.X - 76;
+        await PressAndSettleAsync("Ctrl+F8");
+        await PressAndSettleAsync("Right");
+        await PressAndSettleAsync("Down");
+        await PressAndSettleAsync("Escape");
+        var resized = _app.Screen.Find("[X]");
+        Assert.IsNotNull(resized, "the [X] is still drawn after the resize");
+        Assert.AreEqual((int)moved.X + 1, (int)resized.X, "the right edge, and the [X] with it, moves one column");
+        Assert.AreEqual((int)moved.Y, (int)resized.Y, "the top edge does not move when the pop-up is resized");
+        Assert.AreEqual('╚', _app.Screen.Line((int)moved.Y + 22)[leftX], "the bottom left corner moved down a row with the resize");
+        Assert.IsTrue(_app.Screen.Contains("Time zone:"), "Escape ends the resize and the pop-up stays up");
+
+        // With no move or resize under way, Escape closes it.
+        await PressAndSettleAsync("Escape");
+        await _app.WaitForTextGoneAsync("Time zone:");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task CtrlF5_ListsTheInterfaces_ShowsTheDetails_CopiesTheAddress_AndFilters()
@@ -4912,10 +4965,11 @@ public class MainScreenTest
         await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F1");
         await _app.WaitForTextAsync("< 0-Favourites");
-        await _app.PressAsync("Insert");
+        // As the original: Ctrl+A adds the folder the panel shows, Ctrl+D asks before it removes the favourite under the cursor.
+        await _app.PressAsync("Ctrl+A");
         var settings = _app.GetRequiredService<iTerminal.Application.Services.ISettingsService>();
         await _app.WaitUntilAsync(_ => settings.Get("Favourites")?.Contains(Path.GetFileName(_root), StringComparison.Ordinal) == true, "the favourite is kept");
-        await _app.PressAsync("Delete");
+        await _app.PressAsync("Ctrl+D");
         await _app.WaitForTextAsync("from the favourites? (y/n)");
         await _app.PressAsync("y");
         await _app.WaitForTextGoneAsync("from the favourites?");
@@ -4983,6 +5037,129 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+G");
         await _app.WaitForTextGoneAsync("< 6-Path");
         await _app.WaitForTextAsync("inside.txt");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_PathBox_ShowsItsPlaceholder_AndSuggestsAVisitedFolder()
+    {
+        await GoToAsync(Path.Combine(_root, "docs"));
+        await _app.WaitForTextAsync("inside.txt");
+        await GoToAsync(_root);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+6");
+        await _app.WaitForTextAsync("< 6-Path");
+        // The empty box shows the example, as the original's does.
+        await _app.WaitForTextAsync("e.g. /home/me, C:\\Users, ssh://host/path");
+
+        // A typed part of a visited folder lists it in a box under the text, as the original's completion list does.
+        await _app.TypeAsync(Path.Combine(_root, "do"));
+        await _app.WaitUntilAsync(s => s.Lines.Any(l => l.Contains("╔") && l.Contains("╗")), "the suggestion box is drawn");
+        await _app.WaitForTextAsync("file://");
+        Assert.IsTrue(_app.Screen.Lines.Any(l => l.Contains("║file://", StringComparison.Ordinal)), _app.Screen.Dump());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_DrivesListTheCloudRowsWithTheirReason_AndTheSshBoxShowsItsPlaceholder()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 1-Drives");
+        // The cloud drives that are not signed in are listed, each with the reason, as the original lists them.
+        await _app.WaitForTextAsync("Cloud sign-in not configured");
+        await _app.WaitForTextAsync("Select drive");
+
+        await _app.PressAsync("Ctrl+5");
+        await _app.WaitForTextAsync("< 5-SSH");
+        await _app.WaitForTextAsync("user@host");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_RecentAndPlaces_ShowTheFolderNamesAndThePlacesOfTheApp()
+    {
+        await GoToAsync(Path.Combine(_root, "docs"));
+        await _app.WaitForTextAsync("inside.txt");
+        await GoToAsync(_root);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+
+        // Recent: each visited folder is its name, two spaces, then its path, as the original shows it.
+        await _app.PressAsync("Ctrl+Down");
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 2-Recent");
+        await _app.WaitForTextAsync(Path.GetFileName(_root) + "  " + _root);
+
+        // Places: the operating system's folders with their names, then the app's own drives.
+        await _app.PressAsync("Ctrl+Down");
+        await _app.WaitForTextAsync("< 3-Places");
+        await _app.WaitForTextAsync("musiccatalog://");
+        await _app.WaitForTextAsync("memdrive://");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FolderSelector_FtpPage_OffersNewServer_AndNOpensTheForm()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Ctrl+F1");
+        await _app.WaitForTextAsync("< 0-Favourites");
+        await _app.PressAsync("Ctrl+8");
+        await _app.WaitForTextAsync("< 8-FTP/SFTP");
+        await _app.WaitForTextAsync("No FTP or SFTP servers are saved. Press N to add one.");
+        // The page's two buttons, as the original's: Select folder, then New server.
+        await _app.WaitForTextAsync("Select folder");
+        await _app.WaitForTextAsync("New server…");
+
+        await _app.PressAsync("N");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.ConnectionFormDialog, "the add-a-server form");
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(() => _app.FocusedModal is iTerminal.Presentation.Xaml.Dialogs.FolderSelectorDialog, "back on the selector");
+    }
+
+    /// <summary>The dialogs that had no hints of their own name their keys on the key bar, as the other dialogs do.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("Timers", "Space:Start or pause")]
+    [DataRow("Alarms", "Space:Turn the alarm on or off")]
+    [DataRow("World clock", "V:Switch the face")]
+    public async Task KeyBar_NamesTheKeysOfADialogThatHadNone(string tool, string hint)
+    {
+        await _app.ResizeAsync(140, 40);
+        await OpenToolAsync(tool);
+        await _app.WaitForTextAsync(hint);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Watch_HasItsFourTabs_InTheFrameAt140x40_AsTheOriginal()
+    {
+        // The original has no key for the Watch dialog: it is run by name, and its frame is the 140 by 40 screen's.
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(140, 40);
+        await RunCommandAsync("Watch");
+        await _app.WaitForTextAsync("< World clock >");
+        Assert.IsTrue(_app.Screen.Lines.Any(line => line.Contains("═ Watch ═", StringComparison.Ordinal)), "the Watch frame is drawn");
+        Assert.IsTrue(_app.Screen.Contains("│ Alarm │ Stopwatch │"), "the four tabs, in the original's order");
+
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Alarm >");
+        await _app.WaitForTextAsync("No alarm is set");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Stopwatch >");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Timers >");
+        await _app.WaitForTextAsync("No timers. Press N");
     }
 
     [Timeout(60_000)]

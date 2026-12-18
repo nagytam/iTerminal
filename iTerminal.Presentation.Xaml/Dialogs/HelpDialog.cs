@@ -12,6 +12,12 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class HelpDialog : XamlDialog
 {
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Up/Down PgUp/PgDn", "Scroll the help");
+        yield return ("Esc", "Close the help");
+    }
+
     public HelpDialog(IThemeService themeService, IServiceProvider services, HelpModel model)
         : base(UiText.Get("Common.Help", "Help"), themeService)
     {
