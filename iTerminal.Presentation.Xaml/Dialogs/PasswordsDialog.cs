@@ -49,20 +49,19 @@ public sealed partial class PasswordsDialog : XamlDialog
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
+        // The original's hints, in its order and wording.
         if (ViewModel.FormOpen)
         {
-            yield return ("Tab", "Next field");
-            yield return ("Ctrl+S", "Save");
-            yield return ("Ctrl+R", "Show or hide the password");
-            yield return ("Esc", "Back to the list");
+            yield return ("Ctrl+S", iConsole.Localization.UiText.Get("DialogHint.SaveEntry", "Save the entry"));
+            yield return ("Tab / Up/Down", iConsole.Localization.UiText.Get("DialogHint.MoveBetweenFields", "Move between the fields"));
+            yield return ("Esc", iConsole.Localization.UiText.Get("DialogHint.BackToList", "Back to the list"));
             yield break;
         }
-        yield return ("Up/Down", "Choose");
-        yield return ("N", "New");
-        yield return ("Enter / E", "Edit");
-        yield return ("D", "Delete (asks first)");
-        yield return ("V", "Show or hide passwords");
-        yield return ("Esc", "Close");
+        yield return ("Up/Down", iConsole.Localization.UiText.Get("DialogHint.ChooseEntry", "Choose an entry"));
+        yield return ("N", iConsole.Localization.UiText.Get("DialogHint.AddEntry", "Add an entry"));
+        yield return ("Enter/E", iConsole.Localization.UiText.Get("DialogHint.EditEntry", "Edit the entry"));
+        yield return ("D", iConsole.Localization.UiText.Get("DialogHint.DeleteEntryAsks", "Delete the entry (asks first)"));
+        yield return ("V", iConsole.Localization.UiText.Get("DialogHint.ShowHidePasswords", "Show or hide the passwords"));
     }
 
     public PasswordsModel ViewModel { get; }

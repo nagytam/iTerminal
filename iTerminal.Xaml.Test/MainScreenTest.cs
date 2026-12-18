@@ -2404,12 +2404,12 @@ public class MainScreenTest
         await _app.PressAsync("Home");
         await _app.PressAsync("End");
         await _app.PressAsync("Ctrl+Shift+L");
-        await _app.WaitForTextAsync("Not a link");
+        await _app.WaitForTextAsync("This is not a link");
         await _app.PressAsync("Escape");
 
         await _app.PressAsync("Up");
         await _app.PressAsync("Ctrl+Shift+L");
-        await _app.WaitForTextAsync("A symbolic link to notes.txt.");
+        await _app.WaitForTextAsync("A symbolic link to a file.");
         await ClearTextBoxAsync(9);
         await _app.TypeAsync("docs/inside.txt");
         await _app.PressAsync("Enter");
