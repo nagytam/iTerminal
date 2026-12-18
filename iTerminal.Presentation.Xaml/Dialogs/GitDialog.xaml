@@ -6,7 +6,7 @@
             Orientation="Vertical" Gap="0">
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
   <StackPanel x:Name="Columns" Orientation="Horizontal" Size="Fill 1" Gap="1">
-    <StackPanel x:Name="Lists" Orientation="Vertical" Size="Fill 2" Gap="0">
+    <StackPanel x:Name="Lists" Orientation="Vertical" Size="Fill 42" Gap="0">
       <Label x:Name="UnstagedTitle" Size="Fixed 1" Text="{Binding UnstagedTitle}" IsBold="true" />
       <ix:ItemsListBox x:Name="UnstagedList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
                        ItemsSource="{Binding UnstagedRows}" CurrentItem="{Binding UnstagedCurrent}" />
@@ -23,8 +23,8 @@
       <ix:ItemsListBox x:Name="StashesList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
                        ItemsSource="{Binding StashesRows}" CurrentItem="{Binding StashesCurrent}" />
     </StackPanel>
-    <StackPanel x:Name="Details" Orientation="Vertical" Size="Fill 3" Gap="0">
-      <Label x:Name="DetailTitle" Size="Fixed 1" Text="{Binding DetailTitle}" IsBold="true" />
+    <StackPanel x:Name="Details" Orientation="Vertical" Size="Fill 58" Gap="0">
+      <Label x:Name="DetailTitle" Size="Fixed 1" Text="" IsBold="true" />
       <c:PatchListBox x:Name="Patch" Size="Fill 1" ItemsSource="{Binding Diff}" />
     </StackPanel>
   </StackPanel>

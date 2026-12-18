@@ -1,5 +1,6 @@
 using iConsole.Controls;
 using iConsole.Data;
+using iConsole.Helper;
 using iConsole.Layouts;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -45,6 +46,8 @@ public sealed partial class GitDialog : XamlDialog
         // The help replaces the whole body, and the body comes back when it is closed.
         ShowOnly(HelpPanel, _helpVisible, HeadingLine, Columns, FooterLine);
         ApplySectionRows();
+        ApplyColumnSplit();
+        UpdateDetailTitle();
         base.OnIdle();
     }
 
@@ -98,6 +101,7 @@ public sealed partial class GitDialog : XamlDialog
     private const int PreferredCommitRows = 10;
     private const int MinActiveSectionRows = 3;
     private string _appliedRows = string.Empty;
+    private int _appliedWidth = -1;
 
     /// <summary>
     /// Sizes the five lists from what they hold, as the original does: the section being worked in gets its rows first, the others
@@ -157,6 +161,45 @@ public sealed partial class GitDialog : XamlDialog
         for (var i = 0; i < SectionCount; i++)
         {
             Lists.SetRule(lists[i], i == slack ? SizeRule.Fill() : SizeRule.Fixed(rows[i]));
+        }
+    }
+
+    /// <summary>
+    /// Splits the columns as the original does: the lists take 42 % of the interior, rounded down, and the patch takes the rest after one
+    /// column.
+    /// </summary>
+    private void ApplyColumnSplit()
+    {
+        var width = (int)Columns.ViewSize.Width;
+        if (width <= 0 || width == _appliedWidth)
+        {
+            return;
+        }
+        _appliedWidth = width;
+        Columns.SetRule(Lists, SizeRule.Fixed(Math.Max(24, width * 42 / 100)));
+    }
+
+    /// <summary>
+    /// Writes the heading of the details pane: the title, and the reader's place in a patch longer than the pane ("33/135"), as the
+    /// original shows it, with the leading space its section bands have. The place moves as the patch scrolls, so it is set on each
+    /// idle rather than bound.
+    /// </summary>
+    private void UpdateDetailTitle()
+    {
+        var width = (int)DetailTitle.ViewSize.Width;
+        if (width <= 0)
+        {
+            return;
+        }
+        var total = Patch.ListModel.ListItems.Count;
+        var rows = Math.Max(1, (int)Patch.ViewSize.Height);
+        var position = total > rows
+            ? $"  {Math.Min(total, (int)Patch.ScrollableModel.ScrollPosition.Y + rows)}/{total}"
+            : string.Empty;
+        var text = " " + (ViewModel.DetailTitle.Shrink(Math.Max(1, width - position.Length - 2)) ?? string.Empty) + position;
+        if (DetailTitle.Text != text)
+        {
+            DetailTitle.Text = text;
         }
     }
 
