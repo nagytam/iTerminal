@@ -2304,7 +2304,10 @@ public class MainScreenTest
         await _app.TypeAsync($"{time} Wake up");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync($"on    {time}  Wake up");
-        await _app.WaitForTextAsync($"Next alarm: {time}, in 2:00:00");
+        // The alarm is at the start of its minute, so the countdown reads 2:00:00 only when the clock is on a whole minute, and
+        // 1:59:xx otherwise. The time and the hours are what the test checks.
+        await _app.WaitUntilAsync(snapshot => snapshot.Lines.Any(line => line.Contains($"Next alarm: {time}, in 1:59:", StringComparison.Ordinal)
+            || line.Contains($"Next alarm: {time}, in 2:00:00", StringComparison.Ordinal)), "the next alarm to count down two hours");
 
         await _app.PressAsync("Tab");
         await _app.PressAsync("Spacebar");
