@@ -2092,6 +2092,42 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task CtrlF10_ComparesTheMarkedFiles_AndQuitsOnlyWhenThereIsNothingToCompare()
+    {
+        File.WriteAllText(Path.Combine(_root, "a.txt"), "one\ntwo\n");
+        File.WriteAllText(Path.Combine(_root, "b.txt"), "one\nTWO\n");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.PressAsync("Backspace");
+        await _app.WaitForTextAsync("a.txt");
+
+        // Rows: .., docs/, a.txt, b.txt, notes.txt.
+        await _app.PressAsync("Home");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await WaitForMarkedAsync("b.txt");
+        await _app.PressAsync("Ctrl+F10");
+        await _app.WaitForTextAsync("1 difference: 1 changed, 0 only left, 0 only right.");
+        Assert.IsFalse(_app.HasExited, "Ctrl+F10 compares two marked files; it does not quit.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("1 difference: 1 changed, 0 only left, 0 only right.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CtrlF10_WithNothingToCompare_QuitsAsTheOriginalDoes()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+
+        // Nothing is marked and the cursor is on the parent row: there is no pair of files to compare.
+        await _app.PressAsync("Ctrl+F10");
+        Assert.IsTrue(_app.HasExited, "Ctrl+F10 with no two files to compare quits, as the original's does.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task CtrlShiftF6_GroupsTheCopies_KeepsOne_AndDeletesTheMarkedAfterAsking()
     {
         // notes.txt has two copies: an older one in docs and a newer one at the top.

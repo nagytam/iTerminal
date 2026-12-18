@@ -11,7 +11,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 public sealed class DiskImageModel(IDriveActionsService drives, string path) : ObservableModel
 {
     private string _path = path;
-    private string _message = "An .iso, .vhd or .vhdx file.";
+    private string _message = string.Empty;
     private Task<DriveActionResult>? _work;
 
     public string ImagePath
@@ -25,8 +25,6 @@ public sealed class DiskImageModel(IDriveActionsService drives, string path) : O
         get => _message;
         private set => Set(ref _message, value);
     }
-
-    public static string Footer => "Enter mount  F8 unmount  Esc cancel";
 
     /// <summary>What the last action said once it worked; the dialog closes on it.</summary>
     public string? Done { get; private set; }

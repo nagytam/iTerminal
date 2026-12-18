@@ -4,6 +4,11 @@
             DataType="iTerminal.Presentation.Xaml.Models.DiskImageModel"
             Orientation="Vertical" Gap="0">
   <TextBox x:Name="PathBox" Size="Fixed 1" Label="Image" Text="{Binding ImagePath}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="An .iso, .vhd or .vhdx file." />
   <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
-  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.DiskImageModel.Footer}" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="MountButton" Size="Fill 1" />
+    <Button x:Name="UnmountButton" Size="Fill 1" />
+    <Button x:Name="CancelButton" Size="Fill 1" />
+  </StackPanel>
 </StackPanel>

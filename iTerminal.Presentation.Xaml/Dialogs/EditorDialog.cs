@@ -1,5 +1,6 @@
 using System.Threading;
 using iConsole.Commands;
+using iConsole.Controls.Editors;
 using iConsole.Prompts;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -36,12 +37,23 @@ public sealed partial class EditorDialog : XamlDialog
         Replace = new ReplaceTextCommand(this, services);
     }
 
+    /// <summary>
+    /// The title as the original's editor draws it: the path and the close hint, then " (*)" once the text is changed and the file's line ending.
+    /// </summary>
+    public override string Title
+    {
+        get => base.Title
+            + (Text is { IsDirty: true } ? " (*)" : string.Empty)
+            + " [" + TextEditorControl.LineEndingName(ViewModel.LineEnding) + "]";
+        set => base.Title = value;
+    }
+
     public override void OnIdle()
     {
-        // The line the cursor is on, of the file's lines; the column is not offered by the shared viewer yet.
+        // Ln n/lines and Col n/width, as the original's status line: the column out of the longest line of the file, counted from 1.
         var lines = Text.TextModel.Lines;
-        var lineLength = lines.Count == 0 ? 0 : lines[(int)Math.Clamp(Text.CursorLine - 1, 0, lines.Count - 1)].Length;
-        InfoLine.Text = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{lineLength + 1}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        var width = lines.Count == 0 ? 0 : lines.Max(line => line.Length);
+        InfoLine.Text = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{width}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
         base.OnIdle();
     }
 

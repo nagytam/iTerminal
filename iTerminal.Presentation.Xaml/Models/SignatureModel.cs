@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Helper;
 using iTerminal.Application.Services.Signing;
 using iTerminal.Security.Signing;
 
@@ -13,6 +14,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// </summary>
 public sealed class SignatureModel(ISignatureService service, string filePath) : ObservableModel
 {
+    private const int VerdictWidth = 72;
     private SigningCapabilities? _capabilities;
     private IReadOnlyList<string> _verdicts = ["Checking…"];
     private string? _currentVerdict;
@@ -122,7 +124,7 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
             return;
         }
         var (message, verdicts) = work.Result;
-        Verdicts = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.Select(Line)];
+        Verdicts = verdicts.Count == 0 ? ["No signature was found for this file."] : [.. verdicts.SelectMany(verdict => Wrapped(Line(verdict)))];
         CurrentVerdict = _verdicts[0];
         Status = message ?? (verdicts.Any(verdict => verdict.Status == SignatureStatus.Valid) ? "Signed." : "No valid signature.");
     }
@@ -152,6 +154,13 @@ public sealed class SignatureModel(ISignatureService service, string filePath) :
             return (message, verdicts);
         });
     }
+
+    /// <summary>
+    /// A verdict wrapped to the box's width, as the original shows it in full: the list cannot wrap a row, so a long verdict is split into
+    /// rows here, and a continuation row is indented.
+    /// </summary>
+    private static IEnumerable<string> Wrapped(string verdict) =>
+        verdict.WrapWords(VerdictWidth).Select((part, index) => index == 0 ? part : "  " + part);
 
     /// <summary>A verdict as the original lists it: a mark for the status, the method's name, then the message and the signer.</summary>
     private static string Line(SignatureVerdict verdict) =>
