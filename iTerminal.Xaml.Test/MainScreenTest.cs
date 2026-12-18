@@ -2979,6 +2979,25 @@ public class MainScreenTest
         await _app.PressAsync("PageUp");
         await _app.WaitUntilAsync(() => FocusedRow == "f00.txt", "PageUp moves the cursor back to the first file");
     }
+    /// <summary>After a dialog closes, the arrows still move the panel's cursor: the focus comes back to the panel, and its list takes the keys.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task FilePanel_ArrowsWorkAfterADialogCloses()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(80, 60);
+        await _app.PressAsync("F1");
+        await _app.WaitForTextAsync("Available commands:");
+        await _app.PressAsync("Esc");
+        await _app.WaitUntilAsync(snapshot => !snapshot.Contains("Available commands:"), "the help closes");
+
+        Assert.AreEqual("..", FocusedRow, "the cursor starts on the .. row");
+        await _app.PressAsync("Down");
+        await _app.WaitUntilAsync(() => FocusedRow == "docs", "Down moves the cursor after the dialog closes");
+        await _app.PressAsync("Up");
+        await _app.WaitUntilAsync(() => FocusedRow == "..", "Up moves the cursor back after the dialog closes");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task FilePanel_BriefListing_ArrowsAndPagesMoveTheCursor()

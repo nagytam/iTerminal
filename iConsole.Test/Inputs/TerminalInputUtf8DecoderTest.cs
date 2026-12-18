@@ -145,6 +145,24 @@ public class TerminalInputUtf8DecoderTest
         Assert.AreEqual(expected, k!.ConsoleKey);
     }
 
+    /// <summary>A key that is not a character (arrows, function keys) carries no character: a panel would otherwise type it into the command line.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("\x1b[B", ConsoleKey.DownArrow)]
+    [DataRow("\x1b[A", ConsoleKey.UpArrow)]
+    [DataRow("\x1bOP", ConsoleKey.F1)]
+    [DataRow("\x1b[6~", ConsoleKey.PageDown)]
+    public void Drain_NonCharacterKeysCarryNoCharacter(string sequence, ConsoleKey expected)
+    {
+        var d = new TerminalInputUtf8Decoder();
+        KeyEvent? k = null;
+        d.Append(System.Text.Encoding.ASCII.GetBytes(sequence));
+        d.Drain(x => k = x, _ => { });
+        Assert.IsNotNull(k, $"Expected {expected} from {sequence}");
+        Assert.AreEqual(expected, k!.ConsoleKey);
+        Assert.AreEqual('\0', k.KeyChar);
+    }
+
     // xterm sends the modified counterpart of an unmodified single-letter sequence as
     // "CSI 1 ; Pm <letter>" rather than a tilde-terminated one — e.g. Ctrl+Right is
     // "\x1b[1;5C", Ctrl+F1 is "\x1b[1;5P". Before this coverage existed, TryParseCsiKey had no

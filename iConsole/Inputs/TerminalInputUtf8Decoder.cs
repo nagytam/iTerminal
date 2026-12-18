@@ -570,7 +570,7 @@ public sealed class TerminalInputUtf8Decoder
         }
 
         ApplyXtermCsiModifier(modifier, out var shift, out var alt, out var control);
-        emitKey(new KeyEvent(' ', consoleKey, shift, alt, control));
+        emitKey(new KeyEvent('\0', consoleKey, shift, alt, control));
         return true;
     }
 
@@ -616,7 +616,7 @@ public sealed class TerminalInputUtf8Decoder
                 return false;
         }
 
-        emitKey(new KeyEvent(' ', key, false, false, true));
+        emitKey(new KeyEvent('\0', key, false, false, true));
         return true;
     }
 
@@ -632,13 +632,13 @@ public sealed class TerminalInputUtf8Decoder
         }
 
         ApplyXtermCsiModifier(modifierDigit - '0', out var shift, out var alt, out var control);
-        emitKey(new KeyEvent(' ', key, shift, alt, control));
+        emitKey(new KeyEvent('\0', key, shift, alt, control));
         return true;
     }
 
     private static bool EmitArrow(ConsoleKey key, Action<KeyEvent> emitKey)
     {
-        emitKey(new KeyEvent(' ', key, false, false, false));
+        emitKey(new KeyEvent('\0', key, false, false, false));
         return true;
     }
 
@@ -671,7 +671,7 @@ public sealed class TerminalInputUtf8Decoder
         }
 
         ApplyXtermCsiModifier(modifier, out var shift, out var alt, out var control);
-        emitKey(new KeyEvent(' ', consoleKey, shift, alt, control));
+        emitKey(new KeyEvent('\0', consoleKey, shift, alt, control));
         return true;
     }
 

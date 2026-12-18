@@ -1138,6 +1138,16 @@ public sealed partial class MainScreen : XamlScreen
         {
             return await pane.HandleKeyEventAsync(keyEvent);
         }
+        // The list keys belong to the active panel's list, whichever of the panel or the bottom command line holds the focus
+        // (the command log scrolls with them only when it fills the screen). A panel can hold the focus while its list does not,
+        // as it does after the start-up dialog closes, so the list is taken first.
+        if (!_fullLog && (IsPanelFocused || (_bar == BottomBar.CommandLine && Log.IsFocused)) && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down
+            && !keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt
+            && keyEvent.ConsoleKey is ConsoleKey.UpArrow or ConsoleKey.DownArrow or ConsoleKey.PageUp or ConsoleKey.PageDown)
+        {
+            ActivePanel.Activate();
+            return await ActivePanel.List.HandleKeyEventAsync(keyEvent);
+        }
         if (Log.HandleLogKey(keyEvent) || await AiBar.HandleAiKeyAsync(keyEvent))
         {
             return true;
