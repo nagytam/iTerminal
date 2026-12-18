@@ -7,19 +7,34 @@
     <ix:TabItem Header="1-Output" HotConsoleKey="D1">
       <StackPanel Orientation="Vertical" Gap="0">
         <Label Size="Fixed 1" Text="" />
-        <ix:ItemsListBox x:Name="OutputList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Output}" />
+        <StackPanel Orientation="Horizontal" Size="Fill 1" Gap="0">
+          <Label Size="Fixed 1" Text="" />
+          <ix:TextViewer x:Name="OutputView" Size="Fill 1" Text="{Binding Output}" />
+          <Label Size="Fixed 1" Text="" />
+        </StackPanel>
+        <Label Size="Fixed 2" Text="" />
       </StackPanel>
     </ix:TabItem>
     <ix:TabItem Header="2-Error" HotConsoleKey="D2">
       <StackPanel Orientation="Vertical" Gap="0">
         <Label Size="Fixed 1" Text="" />
-        <ix:ItemsListBox x:Name="ErrorList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Errors}" />
+        <StackPanel Orientation="Horizontal" Size="Fill 1" Gap="0">
+          <Label Size="Fixed 1" Text="" />
+          <ix:TextViewer x:Name="ErrorView" Size="Fill 1" Text="{Binding Errors}" />
+          <Label Size="Fixed 1" Text="" />
+        </StackPanel>
+        <Label Size="Fixed 2" Text="" />
       </StackPanel>
     </ix:TabItem>
     <ix:TabItem Header="3-Environment Variables" HotConsoleKey="D3">
       <StackPanel Orientation="Vertical" Gap="0">
         <Label Size="Fixed 1" Text="" />
-        <ix:ItemsListBox x:Name="EnvironmentList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Environment}" />
+        <StackPanel Orientation="Horizontal" Size="Fill 1" Gap="0">
+          <Label Size="Fixed 1" Text="" />
+          <ix:TextViewer x:Name="EnvironmentView" Size="Fill 1" Text="{Binding Environment}" />
+          <Label Size="Fixed 1" Text="" />
+        </StackPanel>
+        <Label Size="Fixed 2" Text="" />
       </StackPanel>
     </ix:TabItem>
     <ix:TabItem Header="4-Command" HotConsoleKey="D4">
