@@ -21,13 +21,46 @@ public sealed class ViewerModel(IFileSystemService files, string path) : INotify
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string Title => System.IO.Path.GetFileName(path);
+    /// <summary>The file's name, marked [HEX] while the bytes are shown.</summary>
+    public string Title => System.IO.Path.GetFileName(path) + (_hexView ? " [HEX]" : string.Empty);
+
+    private bool _hexView;
+
+    /// <summary>True while the viewer shows the hex dump: the title says so.</summary>
+    public bool HexView
+    {
+        get => _hexView;
+        set
+        {
+            if (_hexView == value)
+            {
+                return;
+            }
+
+            _hexView = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+        }
+    }
+
+    /// <summary>The line the status shows while the text is shown; the hex view says its own.</summary>
+    public string TextStatus { get; private set; } = string.Empty;
+
+    /// <summary>The file's bytes as they were read: the hex view shows them.</summary>
+    public byte[] Bytes { get; private set; } = [];
+
+    /// <summary>The file's length in bytes, for the go-to-offset dialog and the hex view's status.</summary>
+    public long Length => _length;
 
     public string Status
     {
         get => _status;
-        private set
+        set
         {
+            if (_status == value)
+            {
+                return;
+            }
+
             _status = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
         }
@@ -42,10 +75,12 @@ public sealed class ViewerModel(IFileSystemService files, string path) : INotify
             Status = "Cannot read this file.";
             _lineStarts = [0];
             _length = 0;
+            Bytes = [];
             return [];
         }
 
         var bytes = file.Content;
+        Bytes = bytes;
         _length = bytes.Length;
         var starts = new List<long> { 0 };
         for (var i = 0; i < bytes.Length; i++)
@@ -59,7 +94,8 @@ public sealed class ViewerModel(IFileSystemService files, string path) : INotify
 
         var text = Encoding.UTF8.GetString(bytes);
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        Status = $"{lines.Length} lines   F7 Search   Esc Close";
+        TextStatus = $"{lines.Length} lines   F7 Search   Esc Close";
+        Status = TextStatus;
         return lines;
     }
 

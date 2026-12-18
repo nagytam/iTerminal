@@ -34,8 +34,11 @@ by side with the original.
 - Overwrite question during copy and move (`ConflictPromptDialog`, `XamlConflictPromptService`): the original's 74×12 box and keys
   (Ctrl+O, Ctrl+S, Ctrl+R, Ctrl+N, Ctrl+L, Ctrl+C, Space for the tick, Esc).
 - Editor replace (Ctrl+R in the editor): `ReplaceTextDialog`, with the original's rows and buttons.
-- Viewer go to offset (F5): `GoToOffsetDialog`. The XAML viewer has no hex mode, so F5 maps the byte offset to the line it falls in;
-  the original's hex view is byte-precise.
+- Viewer go to offset (F5): `GoToOffsetDialog`. In the viewer's hex dump F5 goes to the exact byte; in the text it goes to the line
+  the offset falls in.
+- Hex view of the editor and the viewer (F4, `HexDumpView`): the same rows, cursor and footer as the original, and the editor's bytes are
+  typed over and saved (a file the text editor does not take opens as its bytes). The editor backs up unsaved text while it changes
+  (`EditorBackupStore`, shared with the original) and removes the backup on save or close.
 
 ## Open: main screen
 

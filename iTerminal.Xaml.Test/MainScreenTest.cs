@@ -60,6 +60,11 @@ public class MainScreenTest
         Directory.CreateDirectory(System.IO.Path.Combine(_root, "docs", "deep"));
         File.WriteAllText(System.IO.Path.Combine(_root, "notes.txt"), "root file");
         File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
+        // The binary the hex edit test types over: it must be listed at start-up, as a file the text editor does not take.
+        if (TestContext.TestName == nameof(HexEdit_AByteTypedOver_IsSavedToTheFile))
+        {
+            File.WriteAllBytes(System.IO.Path.Combine(_root, "edit.bin"), [0x00, 0x11, 0x22, 0x33]);
+        }
         // The overwrite question's two-item tests mark two rows that already have a twin in docs, so the listing must hold them at start-up.
         if (TestContext.TestName?.StartsWith("F5_Marked", StringComparison.Ordinal) == true)
         {
@@ -1080,6 +1085,126 @@ public class MainScreenTest
         Assert.IsTrue(screen.Lines.Any(line => line.Contains("Search text", StringComparison.Ordinal)), "The dialog stays open to mend the pattern.");
         await _app.PressAsync("Esc");
         await _app.WaitForTextGoneAsync("Search text");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>The unsaved text backups of the editor: kept where the store keeps them, under the file's full path.</summary>
+    private iConsole.Services.EditorBackupStore BackupStore() => new(System.IO.Path.Combine(_data, "backups"));
+
+    /// <summary>F4 in the editor switches to the hex view of the file's bytes and back to the text, as the original's F4 does.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F4_InTheEditor_TogglesTheHexView_AndBack()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.PressAsync("F4");
+        var hex = await _app.WaitForTextAsync("00000000  72 6F 6F 74 20 66 69 6C");
+        Assert.IsTrue(hex.Lines.Any(line => line.Contains("|root file", StringComparison.Ordinal)), "The ASCII column shows the bytes.");
+        Assert.IsTrue(hex.Lines.Any(line => line.Contains("[hex]", StringComparison.Ordinal)), "The title says the hex view is shown.");
+        Assert.IsTrue(hex.Lines.Any(line => line.Contains("[F2-Save]", StringComparison.Ordinal)), "The editor is still open.");
+
+        await _app.PressAsync("F4");
+        // The text is on screen in the hex view's ASCII column too, so the wait is for the hex rows to go.
+        var text = await _app.WaitForTextGoneAsync("00000000  72 6F");
+        Assert.IsTrue(text.Lines.Any(line => line.Contains("root file", StringComparison.Ordinal)), "The text view is back.");
+        Assert.IsTrue(text.Lines.Any(line => line.Contains("[LF]", StringComparison.Ordinal)), "The title shows the line ending again.");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>F4 in the viewer switches to its hex dump and back, and the file name says it is the hex dump.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F4_InTheViewer_TogglesTheHexDump_AndBack()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.PressAsync("F4");
+        var hex = await _app.WaitForTextAsync("00000000  72 6F 6F 74 20 66 69 6C");
+        Assert.IsTrue(hex.Lines.Any(line => line.Contains("notes.txt [HEX]", StringComparison.Ordinal)), "The name says the hex dump is shown.");
+        Assert.IsTrue(hex.Lines.Any(line => line.Contains("F4 Text", StringComparison.Ordinal)), "The status says how to go back.");
+
+        await _app.PressAsync("F4");
+        var text = await _app.WaitForTextGoneAsync("00000000  72 6F");
+        Assert.IsTrue(text.Lines.Any(line => line.Contains("root file", StringComparison.Ordinal)), "The text is back.");
+        Assert.IsTrue(text.Lines.Any(line => line.Contains("F7 Search", StringComparison.Ordinal)), "The text status is back.");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>A file the text editor does not take (a binary) opens in its hex view; typing hex digits changes its bytes, and F2 writes them.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task HexEdit_AByteTypedOver_IsSavedToTheFile()
+    {
+        var path = System.IO.Path.Combine(_root, "edit.bin");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        var screen = await _app.WaitForTextAsync("00000000  00 11 22 33");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("[hex]", StringComparison.Ordinal)), "A binary opens in the hex view.");
+
+        await _app.TypeAsync("41");
+        await _app.WaitForTextAsync("00000000  41 11 22 33");
+        await _app.PressAsync("F2");
+        await _app.WaitUntilAsync(() => File.ReadAllBytes(path).SequenceEqual(new byte[] { 0x41, 0x11, 0x22, 0x33 }), "the edited byte is saved");
+        await _app.WaitUntilAsync(() => BackupStore().Read(System.IO.Path.GetFullPath(path)) is null, "no backup is left of a saved file");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>Unsaved text is backed up while it is edited, and the backup goes once the file is saved.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task UnsavedText_IsBackedUp_AndTheBackupGoesOnSave()
+    {
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root file");
+
+        await _app.TypeAsync("zz");
+        await _app.WaitForTextAsync("zzroot file");
+        await _app.WaitUntilAsync(() => BackupStore().Read(System.IO.Path.GetFullPath(path)) is { } backup && backup.Lines[0] == "zzroot file",
+            "the unsaved text is backed up");
+
+        await _app.PressAsync("F2");
+        await _app.WaitUntilAsync(() => File.ReadAllText(path) == "zzroot file", "the text is saved");
+        await _app.WaitUntilAsync(() => BackupStore().Read(System.IO.Path.GetFullPath(path)) is null, "the backup is removed on save");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>F5 in the viewer's hex dump goes to the byte typed, not to the row it falls on: 223 is 0xDF, shown in the status.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_InTheViewersHexDump_GoesToTheExactByte()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("[HEX]");
+
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Go to offset");
+        await _app.TypeAsync("223");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Go to offset");
+
+        var screen = await _app.WaitForTextAsync("Offset 0x000000DF");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("000000D0", StringComparison.Ordinal)), "The row of the byte is on screen.");
         await _app.PressAsync("Esc");
     }
 
