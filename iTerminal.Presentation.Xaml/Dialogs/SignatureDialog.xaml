@@ -4,6 +4,7 @@
             DataType="iTerminal.Presentation.Xaml.Models.SignatureModel"
             Orientation="Vertical" Gap="0">
   <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <Label x:Name="SpacerTopLine" Size="Fixed 1" Text="" />
   <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
   <TextBox x:Name="KeyBox" Size="Fixed 1" Label="Key" Text="{Binding Key}" />
   <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />

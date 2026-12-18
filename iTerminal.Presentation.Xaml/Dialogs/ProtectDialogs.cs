@@ -220,7 +220,7 @@ public sealed partial class SignatureDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => KeyBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(15, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(18, Parent.ViewSize.Height));
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => SignatureModel.KeyHints;
 
