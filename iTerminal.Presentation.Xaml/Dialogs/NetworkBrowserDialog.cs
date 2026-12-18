@@ -1,6 +1,7 @@
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Presentation.Xaml.Controls;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
@@ -36,6 +37,7 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
         }
         _formShown = show;
         FormPanel.IsVisible = show;
+        HostList.IsVisible = !show;
         if (!show)
         {
             HostList.SetFocus();
@@ -60,12 +62,36 @@ public sealed partial class NetworkBrowserDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => HostList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Parent.ViewSize.Width, Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.9;
+
+    // As the original: the heading, the host count, the list, and on the bottom line the status beside the keys.
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        if (Parent is not null)
+        {
+            CenterInParent(Parent.ViewSize * 0.9);
+        }
+
+        var width = (int)ViewSize.Width;
+        var height = (int)ViewSize.Height;
+        Surface.Place(HeadingLine, 1, 1, Math.Max(1, width - 2), 1);
+        Surface.Place(HostsHeadingLine, 1, 2, Math.Max(1, width - 2), 1);
+        Surface.Place(HostList, 1, 3, Math.Max(1, width - 2), Math.Max(1, height - 5));
+        HostList.ScrollableModel.ViewSize = HostList.ViewSize;
+        Surface.Place(FormPanel, 1, 3, Math.Max(1, width - 2), 9);
+        Surface.Place(StatusLine, 1, height - 2, Math.Max(1, width - 2), 1);
+    }
 
     public override void OnIdle()
     {
         ViewModel.Tick();
         SyncForm();
+        HeadingLine.Text = NetworkBrowserModel.Heading + (ViewModel.Scanning ? "  (scanning…)" : string.Empty);
+        var hints = ViewModel.ShowForm
+            ? "Tab:move  Enter:connect  Esc:back"
+            : "Enter:connect  r:rescan  d:delete saved  Esc:close";
+        StatusLine.Text = ViewModel.Status.Length == 0 ? hints : ViewModel.Status + "  │ " + hints;
         base.OnIdle();
     }
 

@@ -39,6 +39,9 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
     /// <summary>The count over the list, as the original's.</summary>
     public string HostsHeading => $" Hosts ({_rows.Count})";
 
+    /// <summary>Whether a scan runs: the heading says so, as the original's does.</summary>
+    public bool Scanning => _scanTask is not null;
+
     /// <summary>The form is shown once a host is chosen or a login starts: the list alone is the first screen, as in the original.</summary>
     public bool ShowForm => _target is not null;
 
@@ -162,9 +165,8 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
             _scanTask = null;
             if (!IsAsking)
             {
-                Status = done.IsFaulted
-                    ? $"The scan failed: {done.Exception?.GetBaseException().Message}"
-                    : $"Scan finished: {_discovered.Count} found, {_rows.Count - _discovered.Count} saved.";
+                // A finished scan leaves no status behind, as the original's: the count over the list says what it found.
+                Status = done.IsFaulted ? $"The scan failed: {done.Exception?.GetBaseException().Message}" : string.Empty;
             }
         }
     }

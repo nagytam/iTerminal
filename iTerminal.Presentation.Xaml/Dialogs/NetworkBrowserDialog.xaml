@@ -1,18 +1,18 @@
-<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:ix="clr-namespace:iConsole.Xaml"
-            x:Class="iTerminal.Presentation.Xaml.Dialogs.NetworkBrowserDialog"
-            DataType="iTerminal.Presentation.Xaml.Models.NetworkBrowserModel"
-            Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.NetworkBrowserModel.Heading}" />
-  <Label x:Name="HostsHeadingLine" Size="Fixed 1" Text="{Binding HostsHeading}" />
-  <ix:ItemsListBox x:Name="HostList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.HostRow" Size="Fill 1"
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ix="clr-namespace:iConsole.Xaml"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.NetworkBrowserDialog"
+                DataType="iTerminal.Presentation.Xaml.Models.NetworkBrowserModel">
+  <Label x:Name="HeadingLine" IsBold="true" />
+  <Label x:Name="HostsHeadingLine" Text="{Binding HostsHeading}" />
+  <ix:ItemsListBox x:Name="HostList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.HostRow"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
-  <StackPanel x:Name="FormPanel" Orientation="Vertical" Gap="0" Size="Fixed 6">
+  <StackPanel x:Name="FormPanel" Orientation="Vertical" Gap="0">
     <Label x:Name="FormHeadingLine" Size="Fixed 1" Text="{Binding FormHeading}" IsBold="true" />
     <TextBox x:Name="UserBox" Size="Fixed 1" Label="User" Text="{Binding UserName}" />
     <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Password" />
     <TextBox x:Name="ShareBox" Size="Fixed 1" Label="Share" Text="{Binding Share}" />
     <CheckBox x:Name="SaveBox" Size="Fixed 1" Label="Save the connection (the password goes to the password manager)" IsChecked="{Binding Save}" />
   </StackPanel>
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-</StackPanel>
+  <Label x:Name="StatusLine" />
+</panels:Surface>

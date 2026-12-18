@@ -2938,7 +2938,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("E:\\");
         await _app.WaitForTextAsync("USBSTICK");
         await _app.WaitForTextAsync("14.9 GB");
-        await _app.WaitForTextAsync("███░░ 60%");
+        await _app.WaitForTextAsync("██████░░░░  60%");
 
         await _app.PressAsync("e");
         await _app.WaitForTextAsync("Eject E:\\? (y/n)");
@@ -3309,7 +3309,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Network Browser");
         await _app.WaitForTextAsync("192.0.2.17 (SSH)");
         await _app.WaitForTextAsync("192.0.2.17\\photos (SMB)");
-        await _app.WaitForTextAsync("Scan finished: 2 found, 0 saved.");
+        await _app.WaitForTextAsync("Hosts (2)");
+        await _app.WaitForTextGoneAsync("(scanning…)");
 
         // Enter on the SSH host fills the form and moves to it; the connection is saved with its password.
         await _app.PressAsync("Enter");

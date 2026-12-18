@@ -1,14 +1,24 @@
+using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Presentation.Xaml.Controls;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
-/// <summary>Alt+F9: the drives, and ejecting, formatting and disk images. Its layout is in <c>DiskManagerDialog.xaml</c>.</summary>
+/// <summary>
+/// Alt+F9: the drives, and ejecting, formatting and disk images. Its layout is in <c>DiskManagerDialog.xaml</c>, as the original's: the
+/// table, a six-line details pane for the drive under the cursor, the count, and the five buttons with Close on the bottom row.
+/// </summary>
 public sealed partial class DiskManagerDialog : XamlDialog
 {
+    private const int DetailRows = DiskManagerModel.DetailRowCount;
+    private const int ChromeRows = 3 + DetailRows;
+
     private readonly IServiceProvider _services;
     private readonly Action<string> _open;
     private readonly Func<DiskImageDialog> _imageDialog;
@@ -23,6 +33,9 @@ public sealed partial class DiskManagerDialog : XamlDialog
         _imageDialog = imageDialog;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
+        FilterBox.Placeholder = "drive, label, type or file system";
+        Scroll.ScrollBarOrientation = Orientation.Vertical;
+        Scroll.ScrollableModel = DiskList.ScrollableModel;
         OpenButton.Title = "Open";
         OpenButton.Command = new DiskCommand("Open", () => Task.Run(OpenSelected), () => ViewModel.Current is not null, ThemeService);
         EjectButton.Title = "Eject";
@@ -75,18 +88,72 @@ public sealed partial class DiskManagerDialog : XamlDialog
     public override void OnIdle()
     {
         ViewModel.Tick();
+        DiskList.EmptyText = ViewModel.EmptyText;
+        StatusLabel.Text = ViewModel.StatusLine;
+        var details = ViewModel.DetailLines;
+        Detail0.Text = details[0];
+        Detail1.Text = details[1];
+        Detail2.Text = details[2];
+        Detail3.Text = details[3];
+        Detail4.Text = details[4];
+        Detail5.Text = details[5];
         base.OnIdle();
+    }
+
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        if (Parent != null)
+        {
+            CenterInParent(Parent.ViewSize * 0.8);
+        }
+
+        var width = (int)ViewSize.Width;
+        var height = (int)ViewSize.Height;
+        var statusRow = height - 3;
+        var buttonRow = height - 2;
+        var detailsTop = statusRow - DetailRows;
+        // Row 2 is the table's header; the rows go down to the row above the details, which stays blank.
+        var tableHeight = Math.Max(3, detailsTop - 3);
+
+        Surface.Place(FilterBox, 1, 1, Math.Max(1, width - 2), 1);
+        FilterBox.ScrollableModel.ViewSize = FilterBox.ViewSize;
+
+        Surface.Place(HeaderLine, 1, 2, Math.Max(1, width - 4), 1);
+        Surface.Place(DiskList, 1, 3, Math.Max(1, width - 4), tableHeight - 1);
+        DiskList.ScrollableModel.ViewSize = DiskList.ViewSize;
+        ViewModel.Resize(Math.Max(1, width - 4));
+        Surface.Place(Scroll, width - 2, 2, 1, tableHeight);
+
+        var details = new[] { Detail0, Detail1, Detail2, Detail3, Detail4, Detail5 };
+        for (var line = 0; line < DetailRows; line++)
+        {
+            Surface.Place(details[line], 2, detailsTop + line, Math.Max(1, width - 4), 1);
+        }
+
+        Surface.Place(StatusLabel, 2, statusRow, Math.Max(1, width - 4), 1);
+
+        var x = 2;
+        foreach (var button in new[] { OpenButton, EjectButton, FormatButton, ImageButton, RefreshButton })
+        {
+            var buttonWidth = button.Title.Length + 2;
+            Surface.Place(button, x, buttonRow, buttonWidth, 1);
+            x += buttonWidth + 1;
+        }
+        Surface.Place(Done, x, buttonRow, Math.Max(8, width - x - 2), 1);
     }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        yield return ("Enter", "Open");
-        yield return ("E", "Eject");
-        yield return ("F", "Format");
-        yield return ("M", "Disk image");
-        yield return ("R", "Refresh");
-        yield return ("/", "Filter");
-        yield return ("Esc", "Close");
+        yield return ("Enter", "Open the drive in the panel");
+        yield return ("/", "Filter the drives (Esc clears the filter)");
+        yield return ("T", "Show one kind of drive, then all again");
+        yield return ("Ctrl+Left/Right", "Choose the column to sort by (table focused)");
+        yield return ("Ctrl+Down", "Reverse the sort order");
+        yield return ("R", "Read the drive under the cursor again");
+        yield return ("E", "Eject the drive");
+        yield return ("F", "Format the drive");
+        yield return ("M", "Mount a disk image");
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -109,9 +176,28 @@ public sealed partial class DiskManagerDialog : XamlDialog
                 DiskList.SetFocus();
                 return true;
             }
+            if (keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.TakeBackOneLayer())
+            {
+                return true;
+            }
             return await base.HandleKeyEventAsync(keyEvent);
         }
-        if (plain && keyEvent.KeyChar == '/')
+        if (keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.TakeBackOneLayer())
+        {
+            return true;
+        }
+        // Ctrl+Left and Ctrl+Right choose the sort column while the table has focus; Ctrl+Down reverses the order.
+        if (DiskList.IsFocused && keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey is ConsoleKey.LeftArrow or ConsoleKey.RightArrow)
+        {
+            ViewModel.StepSort(keyEvent.ConsoleKey == ConsoleKey.RightArrow ? 1 : -1);
+            return true;
+        }
+        if (keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.DownArrow)
+        {
+            ViewModel.ReverseSort();
+            return true;
+        }
+        if (keyEvent.KeyChar == '/' && plain)
         {
             FilterBox.SetFocus();
             return true;
@@ -122,6 +208,9 @@ public sealed partial class DiskManagerDialog : XamlDialog
             {
                 case ConsoleKey.Enter when ViewModel.Current is not null:
                     OpenSelected();
+                    return true;
+                case ConsoleKey.T:
+                    ViewModel.CycleKind();
                     return true;
                 case ConsoleKey.E:
                     ViewModel.AskEject();
@@ -138,6 +227,19 @@ public sealed partial class DiskManagerDialog : XamlDialog
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    /// <summary>The frame's bottom line names the keys, as the original's does; the key bar shows the rest.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        var width = (int)ViewSize.Width;
+        var footer = (" " + DiskManagerModel.Footer + " ").FitHints(Math.Max(0, width - 4));
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var bottomLine = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(bottomLine.Count, 1), bottomLine);
     }
 }
 
