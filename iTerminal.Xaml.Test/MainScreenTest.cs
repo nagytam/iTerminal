@@ -57,6 +57,13 @@ public class MainScreenTest
         Directory.CreateDirectory(System.IO.Path.Combine(_root, "docs", "deep"));
         File.WriteAllText(System.IO.Path.Combine(_root, "notes.txt"), "root file");
         File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
+        // The overwrite question's two-item tests mark two rows that already have a twin in docs, so the listing must hold them at start-up.
+        if (TestContext.TestName?.StartsWith("F5_Marked", StringComparison.Ordinal) == true)
+        {
+            File.WriteAllText(System.IO.Path.Combine(_root, "more.txt"), "more");
+            File.WriteAllText(System.IO.Path.Combine(_root, "docs", "more.txt"), "old more");
+            File.WriteAllText(System.IO.Path.Combine(_root, "docs", "notes.txt"), "old");
+        }
 
         // The application's own composition, with its data folder in the test's temporary folder and no logger file.
         if (TestContext.TestName == nameof(KeyMap_RemapsACommand_AndTheOldKeyStopsOpeningIt))
@@ -1168,6 +1175,85 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Copied notes.txt.");
         Assert.AreNotEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")), "The ticked copy replaced the old file.");
+    }
+
+    /// <summary>Copies the root's notes.txt to docs, where an old notes.txt already is: the overwrite question comes up.</summary>
+    private async Task CopyNotesOntoAnExistingOneAsync()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "notes.txt"), "old");
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy file");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("notes.txt is already in the target folder.");
+    }
+
+    /// <summary>Marks the root's more.txt and notes.txt, which both have a twin in docs, and copies them: the overwrite question comes up first.</summary>
+    private async Task CopyTwoMarkedOntoExistingOnesAsync()
+    {
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Insert");
+        await _app.PressAsync("Insert");
+        await _app.WaitForTextAsync("2 marked");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy 2 items");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("is already in the target folder.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_ExistingItem_CtrlO_OverwritesIt()
+    {
+        await CopyNotesOntoAnExistingOneAsync();
+
+        await _app.PressAsync("Ctrl+O");
+        await _app.WaitForTextAsync("Copied notes.txt.");
+        await _app.WaitForTextGoneAsync("is already in the target folder.");
+        Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "docs", "notes.txt")), "Overwrite replaces the old file.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_ExistingItem_CtrlS_SkipsIt()
+    {
+        await CopyNotesOntoAnExistingOneAsync();
+
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("1 already there, skipped.");
+        Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "docs", "notes.txt")), "Skip keeps the old file.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_MarkedItems_TickThenCtrlO_OverwritesEveryConflictWithoutAskingAgain()
+    {
+        await CopyTwoMarkedOntoExistingOnesAsync();
+
+        // The tick applies the answer to the rest of the run: the second conflict is not asked about.
+        await _app.PressAsync("Spacebar");
+        await _app.PressAsync("Ctrl+O");
+        await _app.WaitForTextAsync("Copied 2 items.");
+        await _app.WaitForTextGoneAsync("is already in the target folder.");
+        Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "docs", "notes.txt")));
+        Assert.AreEqual("more", File.ReadAllText(Path.Combine(_root, "docs", "more.txt")));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_MarkedItems_CtrlC_CancelsTheWholeCopy()
+    {
+        await CopyTwoMarkedOntoExistingOnesAsync();
+
+        await _app.PressAsync("Ctrl+C");
+        await _app.WaitForTextAsync("Cancelled.");
+        await _app.WaitForTextGoneAsync("is already in the target folder.");
+        Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "docs", "notes.txt")), "Cancel leaves the first item as it was.");
+        Assert.AreEqual("old more", File.ReadAllText(Path.Combine(_root, "docs", "more.txt")), "Cancel stops the run before the second item.");
     }
 
     [Timeout(60_000)]
