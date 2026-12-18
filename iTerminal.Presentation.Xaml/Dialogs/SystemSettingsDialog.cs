@@ -20,7 +20,20 @@ public sealed partial class SystemSettingsDialog : XamlDialog
 
     public SystemSettingsModel ViewModel { get; }
 
+    /// <summary>
+    /// The frame is drawn in its normal colours, as the original's is: the list takes the keyboard, and a frame that counts the focused
+    /// child as its own focus would draw in the focused colour.
+    /// </summary>
+    public override iConsole.Data.VisualState GetVisualState() => iConsole.Data.VisualState.Normal;
+
     protected override iConsole.Controls.IControl? InitialFocus => SettingList;
+
+    /// <summary>The value box is drawn disabled, as the original's is, until a value is typed in it.</summary>
+    public override async Task ShowAsync()
+    {
+        await base.ShowAsync();
+        ValueBox.IsEnabled = false;
+    }
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(30, Parent.ViewSize.Height));
 
@@ -66,6 +79,7 @@ public sealed partial class SystemSettingsDialog : XamlDialog
                     {
                         ViewModel.Submit();
                     }
+                    ValueBox.IsEnabled = false;
                     SettingList.SetFocus();
                     return true;
                 }
@@ -81,6 +95,7 @@ public sealed partial class SystemSettingsDialog : XamlDialog
                     return true;
                 case ConsoleKey.Enter when ViewModel.Edit():
                 case ConsoleKey.Insert when ViewModel.Add():
+                    ValueBox.IsEnabled = true;
                     ValueBox.SetFocus();
                     ValueBox.SelectAll();
                     return true;

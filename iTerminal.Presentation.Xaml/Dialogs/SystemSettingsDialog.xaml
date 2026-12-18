@@ -3,7 +3,7 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.SystemSettingsDialog"
             DataType="iTerminal.Presentation.Xaml.Models.SystemSettingsModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" />
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" ForegroundColor="Yellow" />
   <Label x:Name="AdminLine" Size="Fixed 1" Text="{Binding Elevation}" />
   <Label x:Name="NoteLine" Size="Fixed 1" Text="{Binding Note}" />
   <c:SettingRowsListBox x:Name="SettingList" Size="Fill 1"
