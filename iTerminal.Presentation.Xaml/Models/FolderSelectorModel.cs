@@ -69,10 +69,35 @@ public sealed class FolderSelectorModel : ObservableModel
     /// <summary>The list's empty text: on the Favourites page, what adding one does, as the original's says.</summary>
     public string EmptyText => Pages[_page] == "Favourites" ? "No favourites yet — Add to favourites saves the folder the panel is showing." : string.Empty;
 
-    /// <summary>The strip of pages down the left, as the original draws it: the selected page marked with &lt; and &gt;.</summary>
-    public IReadOnlyList<string> Strip => [.. PageNames.Select((name, index) => index == _page
-        ? $"< {index}-{name}".PadRight(18) + ">"
-        : $"  {index}-{name}".PadRight(19))];
+    /// <summary>
+    /// The strip of pages down the left, as the original draws it: a box 19 cells wide, a row per page with its number and name, the
+    /// selected page marked with &lt; and &gt;, a rule between the rows and the box closed at the bottom. Below the box the lines are
+    /// empty but for the box's sides, as the original's empty rows are.
+    /// </summary>
+    public IReadOnlyList<string> Strip
+    {
+        get
+        {
+            const string rule = "═══════════════════";
+            var lines = new List<string>(StripRows) { "╔" + rule[..17] + "╗" };
+            for (var index = 0; index < PageNames.Length; index++)
+            {
+                var label = index == _page
+                    ? $"< {index}-{PageNames[index]}".PadRight(16) + ">"
+                    : $"  {index}-{PageNames[index]}".PadRight(17);
+                lines.Add("║" + label + "║");
+                lines.Add(index == PageNames.Length - 1 ? "╚" + rule[..17] + "╝" : "╠" + rule[..17] + "╣");
+            }
+            while (lines.Count < StripRows)
+            {
+                lines.Add("║" + new string(' ', 17) + "║");
+            }
+            return lines;
+        }
+    }
+
+    /// <summary>The rows the strip is drawn over: the box and the empty rows below it, enough for any dialog height.</summary>
+    private const int StripRows = 60;
 
     public IReadOnlyList<PlaceRow> Rows
     {
@@ -88,7 +113,31 @@ public sealed class FolderSelectorModel : ObservableModel
 
     public string Path { get => _path; set => Set(ref _path, value); }
 
-    public string Status { get => _status; private set => Set(ref _status, value); }
+    public string Status
+    {
+        get => _status;
+        private set
+        {
+            Set(ref _status, value);
+            OnPropertyChanged(nameof(HasStatus));
+        }
+    }
+
+    /// <summary>Whether a line of status is up: the error or the question under the box, which takes a row only then.</summary>
+    public bool HasStatus => _status.Length > 0;
+
+    /// <summary>The button under the list on the pages that are not the favourites: what its Enter does, as the original labels it.</summary>
+    public bool ShowsGoButton => !IsFavouritesPage;
+
+    /// <summary>The title of that button, which names what the page selects.</summary>
+    public string GoTitle => Pages[_page] switch
+    {
+        "Drives" => "Select drive",
+        "SSH" => "Connect",
+        "Path" => "Go",
+        "Network" => "Browse",
+        _ => "Select folder",
+    };
 
     public bool IsAsking => _removing is not null;
 
@@ -99,7 +148,7 @@ public sealed class FolderSelectorModel : ObservableModel
 
     public bool WantsNetworkBrowser => Pages[_page] == "Network" && _row?.Location == Browse;
 
-    public string BoxLabel => Pages[_page] == "SSH" ? "SSH user@host" : "Path";
+    public string BoxLabel => Pages[_page] == "SSH" ? "SSH username@host" : "Path or URL";
 
     public bool IsSshPage => Pages[_page] == "SSH";
 
@@ -115,6 +164,9 @@ public sealed class FolderSelectorModel : ObservableModel
         OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(IsFavouritesPage));
         OnPropertyChanged(nameof(BoxLabel));
+        OnPropertyChanged(nameof(IsBoxPage));
+        OnPropertyChanged(nameof(ShowsGoButton));
+        OnPropertyChanged(nameof(GoTitle));
         Status = string.Empty;
         Fill();
     }
