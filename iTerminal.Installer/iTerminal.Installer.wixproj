@@ -27,7 +27,7 @@
     <OutputName>iTerminal-$(Version)-x64</OutputName>
     <!-- Under obj, so it is ignored by git and wiped by Tools/clean.cmd like every other build output. -->
     <AppPublishDir>$(MSBuildProjectDirectory)\obj\publish\</AppPublishDir>
-    <DefineConstants>PublishDir=$(AppPublishDir);ProductVersion=$(Version);IconPath=$(MSBuildProjectDirectory)\..\iTerminal\Assets\iTerminal.ico</DefineConstants>
+    <DefineConstants>PublishDir=$(AppPublishDir);ProductVersion=$(Version);IconPath=$(MSBuildProjectDirectory)\..\iTerminal.Xaml\Assets\iTerminal.ico</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(BuildsInstaller)' == 'true'">
     <PackageReference Include="WixToolset.UI.wixext" Version="7.0.1" />
@@ -41,7 +41,7 @@
   -->
   <Target Name="PublishApp" BeforeTargets="BeforeBuild" Condition="'$(BuildsInstaller)' == 'true'">
     <RemoveDir Directories="$(AppPublishDir)" />
-    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\iTerminal\iTerminal.csproj&quot; -c Release -r $(RuntimeIdentifier) --self-contained true -o &quot;$(AppPublishDir.TrimEnd('\'))&quot; -p:Version=$(Version) -nologo -v q" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\iTerminal.Xaml\iTerminal.Xaml.csproj&quot; -c Release -r $(RuntimeIdentifier) --self-contained true -o &quot;$(AppPublishDir.TrimEnd('\'))&quot; -p:Version=$(Version) -nologo -v q" />
   </Target>
   <!--
     Off Windows there is no WiX SDK, so this is the whole build: a message, and no output. A solution
