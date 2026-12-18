@@ -3822,7 +3822,8 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+F2");
         await _app.WaitForTextAsync("alpha");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Chat uses: alpha (Fake)");
+        await _app.WaitForTextAsync("Active      : alpha");
+        await _app.WaitForTextAsync("Session     : 0 messages (0 user, 0 assistant)  Thinking: No");
         await _app.PressAsync("d");
         await _app.TypeAsync("beta");
         await _app.PressAsync("Enter");

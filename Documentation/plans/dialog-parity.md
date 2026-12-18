@@ -92,11 +92,11 @@ Compared so far, reached from Tools > Network > Network tools (the original's su
 - **Filter by Label** (Edit menu): **fixed.** The dialog has Apply and Cancel buttons and the original's wording, "Folders stay listed, so the panel can still be walked." Checked on screen.
 - **Strip Metadata** (Edit menu, file selected): **fixed.** The dialog shows the overwrite warning "The files are overwritten; the removed text cannot be recovered." and the empty-selection message "Nothing to strip: mark JPEG or PNG files first." The XAML keeps its own description of what is removed and kept, and says nothing changes until Enter is pressed twice. Checked on screen with pictures selected; the empty-selection message is covered by the unit tests only, not on screen.
 
-- **AI manager** (Ctrl+F2 in both apps): **differs.** The original shows the active model and whether it is available, the model details, the session count and whether thinking is on, the model sources with their status (Ollama, llama.cpp, each running or not), and a list of models. The XAML shows only "Chat uses: <model> (Ollama)" and a source list, which in the test harness holds one fake source. To fix: port the status lines, the session line and the sources' running state, and the models list. Values differ by machine in both, so compare the labels, not the figures.
+- **AI manager** (Ctrl+F2 in both apps): **header rows fixed.** The XAML now shows the original's rows: Active (model, source and address), Available (whether the chat answers, and its model information), Details (parameter size, family, quantization, format and size, read from the source's `/api/tags` details, or "not available"), and Session (message count, user and assistant, and Thinking). The "Model sources" line still lists each source with its state; its layout is not yet compared with the original side by side. Values differ by machine, so compare the labels, not the figures. Covered by `AiModels_UsesAModel_DownloadsOne_AndAsksBeforeDeleting` and `ListModels_ReportsTheDetailsTheServerGives`. Not yet checked on screen against the original.
 
 - **Copy** (F5) and **Move** (Shift+F6), with a file selected: both apps show the same "Copy file" and "Move file" dialogs, with Source, To, Target, the Overwrite and Verify checkboxes, and the Copy or Move and Cancel buttons. The paths differ only by the temporary seed. Matches. (These are the dialogs behind the commands; the Copy and Move commands run their action.)
 
-Not yet compared: none of the 15 menu-only dialogs remains, but AI manager differs (above).
+Not yet compared: none of the 15 menu-only dialogs remains; AI manager's header is now ported (above) but not yet checked on screen.
 
 ## Known differences, decided by default
 

@@ -22,6 +22,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private static readonly TimeSpan ListingTimeout = TimeSpan.FromSeconds(10);
 
     private readonly IAiModelSelection _selection;
+    private readonly AiChatModel _chat;
     private readonly IReadOnlyList<IAiModelSource> _sources;
     private readonly CancellationTokenSource _cancellation = new();
     private IReadOnlyList<AiModelRow> _rows = [];
@@ -29,19 +30,36 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private string _download = string.Empty;
     private string _status = string.Empty;
     private string _sourceLine = "Reading the sources…";
+    private string _activeLine = string.Empty;
+    private string _availableLine = string.Empty;
+    private string _detailsLine = string.Empty;
+    private string _sessionLine = string.Empty;
+    private bool _loaded;
     private AiModelRow? _deleting;
     private Task<(IReadOnlyList<AiModelRow> Rows, string Sources)>? _listing;
     private Task<string>? _action;
     private long _lastRead;
 
-    public AiModelsModel(IAiModelSelection selection, IEnumerable<IAiModelSource> sources)
+    public AiModelsModel(IAiModelSelection selection, AiChatModel chat, IEnumerable<IAiModelSource> sources)
     {
         _selection = selection;
+        _chat = chat;
         _sources = [.. sources];
+        RefreshHeader();
         Read();
     }
 
-    public string ActiveLine => $"Chat uses: {_selection.Active.ModelId} ({_selection.Active.SourceName})";
+    /// <summary>The chat's active model and the source it comes from, as the original's Active row shows them.</summary>
+    public string ActiveLine { get => _activeLine; private set => Set(ref _activeLine, value); }
+
+    /// <summary>Whether the chat's model answers, and the model's information the chat reports.</summary>
+    public string AvailableLine { get => _availableLine; private set => Set(ref _availableLine, value); }
+
+    /// <summary>The active model's parameter size, family, quantization, format and size, as its source reports them.</summary>
+    public string DetailsLine { get => _detailsLine; private set => Set(ref _detailsLine, value); }
+
+    /// <summary>The chat's message count and whether it is thinking.</summary>
+    public string SessionLine { get => _sessionLine; private set => Set(ref _sessionLine, value); }
 
     public string SourceLine { get => _sourceLine; private set => Set(ref _sourceLine, value); }
 
@@ -83,7 +101,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         }
         var source = row.Source;
         _selection.Activate(new AiModelChoice(source.Name, source.Provider, source.BaseUrl, row.Model.Name, source.ApiKeyEnvVar));
-        OnPropertyChanged(nameof(ActiveLine));
+        RefreshHeader();
         Status = $"The chat now uses {row.Model.Name}.";
         Read();
     }
@@ -148,6 +166,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
             _listing = null;
             if (listed.IsCompletedSuccessfully)
             {
+                _loaded = true;
                 SourceLine = listed.Result.Sources;
                 if (!listed.Result.Rows.SequenceEqual(_rows))
                 {
@@ -162,7 +181,62 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         {
             Read();
         }
+
+        RefreshHeader();
     }
+
+    /// <summary>
+    /// Writes the header rows the original shows: the active model, whether the chat is available, the model's details and
+    /// the chat's session. The chat is written from background tasks, so this runs on the idle passes; a row only changes
+    /// when its text does.
+    /// </summary>
+    private void RefreshHeader()
+    {
+        AiModelChoice active = _selection.Active;
+        ActiveLine = Row("Active", $"{active.ModelId}  ({active.SourceName}, {active.BaseUrl})");
+        AvailableLine = Row("Available", (_chat.IsAvailable ? "Yes" : "No") + "  " + _chat.ModelInfo);
+        DetailsLine = Row("Details", DescribeDetails());
+        int messages = _chat.History.Count;
+        int user = _chat.History.Count(message => message.Role == "user");
+        int assistant = _chat.History.Count(message => message.Role == "assistant");
+        SessionLine = Row("Session", $"{messages} messages ({user} user, {assistant} assistant)  Thinking: {(_chat.IsThinking ? "Yes" : "No")}");
+    }
+
+    /// <summary>A label column of fixed width, then the value.</summary>
+    private static string Row(string label, string value) => " " + label.PadRight(12) + ": " + value;
+
+    /// <summary>The details of the active model as its source reports them, or why there are none.</summary>
+    private string DescribeDetails()
+    {
+        const string unavailable = "not available — the server is unreachable or does not report them";
+        if (!_loaded)
+        {
+            return "loading from the model server…";
+        }
+
+        if (Rows.FirstOrDefault(row => row.Active) is not { } row)
+        {
+            return unavailable;
+        }
+
+        List<string> parts = [];
+        if (!string.IsNullOrEmpty(row.Model.Details))
+        {
+            parts.Add(row.Model.Details);
+        }
+
+        if (row.Model.SizeBytes > 0)
+        {
+            parts.Add(FormatSize(row.Model.SizeBytes));
+        }
+
+        return parts.Count == 0 ? unavailable : string.Join(", ", parts);
+    }
+
+    private static string FormatSize(long bytes) =>
+        bytes >= 1024L * 1024 * 1024
+            ? $"{bytes / (1024.0 * 1024 * 1024):0.0} GB"
+            : $"{bytes / (1024.0 * 1024):0} MB";
 
     public void Dispose()
     {

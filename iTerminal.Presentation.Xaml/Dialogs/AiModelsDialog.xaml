@@ -4,6 +4,9 @@
             DataType="iTerminal.Presentation.Xaml.Models.AiModelsModel"
             Orientation="Vertical" Gap="0">
   <Label x:Name="ActiveLine" Size="Fixed 1" Text="{Binding ActiveLine}" IsBold="true" />
+  <Label x:Name="AvailableLine" Size="Fixed 1" Text="{Binding AvailableLine}" />
+  <Label x:Name="DetailsLine" Size="Fixed 1" Text="{Binding DetailsLine}" />
+  <Label x:Name="SessionLine" Size="Fixed 1" Text="{Binding SessionLine}" />
   <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding SourceLine}" />
   <ix:ItemsListBox x:Name="ModelList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AiModelRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />

@@ -1725,6 +1725,7 @@ public sealed class AiModelsCommand(MainScreen screen, bool info) : FileCommand(
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.AiModelsDialog(Theme, Screen.Services, new AiModelsModel(
             Screen.Services.GetRequiredService<iTerminal.Application.AI.IAiModelSelection>(),
+            Screen.ViewModel.Chat,
             Screen.Services.GetServices<iTerminal.Application.AI.IAiModelSource>())));
 }
 

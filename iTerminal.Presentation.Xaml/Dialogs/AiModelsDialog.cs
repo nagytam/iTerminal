@@ -19,7 +19,7 @@ public sealed partial class AiModelsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => ModelList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(20, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
 
     public override void OnIdle()
     {
