@@ -11,11 +11,21 @@ public enum SettingsSection
 
 /// <summary>
 /// One row of a section: what it shows, the key it changes and the value the box is filled with. A note row (the blank line and the
-/// restart note of the Computer section) only shows text: Enter does nothing on it.
+/// restart note of the Computer section) only shows text: Enter does nothing on it. The cursor's row carries the original's pointer
+/// (<c>▶</c> in column 0); the pointer is not part of the row's identity, so the list keeps its cursor when the pointer moves.
 /// </summary>
 public sealed record SettingRow(string Text, string Key, string Value, bool IsNote = false)
 {
-    public override string ToString() => Text;
+    /// <summary>True on the row under the cursor: drawn with the pointer.</summary>
+    public bool Pointed { get; init; }
+
+    public bool Equals(SettingRow? other) =>
+        other is not null && Text == other.Text && Key == other.Key && Value == other.Value && IsNote == other.IsNote;
+
+    public override int GetHashCode() => HashCode.Combine(Text, Key, Value, IsNote);
+
+    /// <summary>The row as the list draws it: a note is indented, a row has the pointer or a blank in column 0, as the original does.</summary>
+    public override string ToString() => IsNote ? "  " + Text : (Pointed ? "▶ " : "  ") + Text;
 }
 
 /// <summary>
@@ -88,7 +98,18 @@ public sealed class SystemSettingsModel : ObservableModel
         }
     }
 
-    public SettingRow? Current { get => _current; set => Set(ref _current, value); }
+    /// <summary>The row under the cursor. Moving it moves the pointer, so the rows are drawn again.</summary>
+    public SettingRow? Current
+    {
+        get => _current;
+        set
+        {
+            if (Set(ref _current, value))
+            {
+                Rows = Mark(_rows);
+            }
+        }
+    }
 
     public string Input { get => _input; set => Set(ref _input, value); }
 
@@ -170,6 +191,7 @@ public sealed class SystemSettingsModel : ObservableModel
         }
         _current = null;
         OnPropertyChanged(nameof(Current));
+        Rows = Mark(_rows);
         Input = string.Empty;
         return true;
     }
@@ -243,11 +265,15 @@ public sealed class SystemSettingsModel : ObservableModel
                 return;
             }
             var keep = _current?.Key;
-            Rows = loaded.Result;
-            _current = Rows.FirstOrDefault(row => row.Key == keep) ?? Rows.FirstOrDefault();
+            _current = loaded.Result.FirstOrDefault(row => row.Key == keep) ?? loaded.Result.FirstOrDefault();
+            Rows = Mark(loaded.Result);
             OnPropertyChanged(nameof(Current));
         }
     }
+
+    /// <summary>The rows with the pointer on the one under the cursor.</summary>
+    private IReadOnlyList<SettingRow> Mark(IReadOnlyList<SettingRow> rows) =>
+        [.. rows.Select(row => row with { Pointed = _current is not null && row.Equals(_current) })];
 
     private void Ask(string question, Func<Task<SystemSettingResult>> apply)
     {
@@ -261,22 +287,22 @@ public sealed class SystemSettingsModel : ObservableModel
         {
             return !_service.SupportsEnvironment(scope)
                 ? []
-                : [.. (await _service.GetEnvironmentAsync(scope)).Select(each => new SettingRow($"  {each.Name} = {each.Value}", each.Name, each.Value))];
+                : [.. (await _service.GetEnvironmentAsync(scope)).Select(each => new SettingRow($"{each.Name} = {each.Value}", each.Name, each.Value))];
         }
         if (section == SettingsSection.TimeZone)
         {
             var current = _service.CurrentTimeZoneId;
-            return [.. _service.GetTimeZones().Select(zone => new SettingRow($"  {(zone.Id == current ? "●" : " ")} {zone.DisplayName}  [{zone.Id}]", zone.Id, zone.Id))];
+            return [.. _service.GetTimeZones().Select(zone => new SettingRow($"{(zone.Id == current ? "●" : " ")} {zone.DisplayName}  [{zone.Id}]", zone.Id, zone.Id))];
         }
         var identity = await _service.GetComputerAsync();
         var membership = identity.IsDomainMember ? "Domain" : "Workgroup";
         return
         [
-            new($"  {"Computer name",-15}: {identity.ComputerName}", "computer name", identity.ComputerName),
-            new($"  {membership,-15}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
-            new($"  {"Description",-15}: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
+            new($"{"Computer name",-15}: {identity.ComputerName}", "computer name", identity.ComputerName),
+            new($"{membership,-15}: {identity.Membership}", identity.CanChangeMembership ? "workgroup" : string.Empty, identity.Membership),
+            new($"{"Description",-15}: {identity.Description}", identity.CanChangeDescription ? "description" : string.Empty, identity.Description),
             new(string.Empty, string.Empty, string.Empty, IsNote: true),
-            new("  A new computer name or workgroup takes effect after a restart.", string.Empty, string.Empty, IsNote: true),
+            new("A new computer name or workgroup takes effect after a restart.", string.Empty, string.Empty, IsNote: true),
         ];
     }
 }
