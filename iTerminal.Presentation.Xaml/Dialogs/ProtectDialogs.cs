@@ -124,7 +124,7 @@ public sealed partial class WipeDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PatternBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(76, Parent.ViewSize.Width), Math.Min(15, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => WipeModel.KeyHints;
 
