@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Helper;
 using iTerminal.Application.Services.Links;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -18,6 +19,7 @@ public sealed class EditLinkModel : ObservableModel
     private bool _relative;
     private string _status = iConsole.Localization.UiText.Get("Msg.ReadingLink", "Reading the link…");
     private string _error = string.Empty;
+    private int _wrapWidth = 80;
 
     public EditLinkModel(ILinkService links, string linkPath)
     {
@@ -61,7 +63,51 @@ public sealed class EditLinkModel : ObservableModel
     public string Error
     {
         get => _error;
-        private set => Set(ref _error, value.Length == 0 ? string.Empty : string.Format(iConsole.Localization.UiText.Get("Msg.ErrorPrefix", "Error: {0}"), value));
+        private set
+        {
+            if (Set(ref _error, value.Length == 0 ? string.Empty : string.Format(iConsole.Localization.UiText.Get("Msg.ErrorPrefix", "Error: {0}"), value)))
+            {
+                RaiseErrorLines();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The width the error wraps to, set by the dialog when it is laid out. The original wraps the error over its three
+    /// error rows at its field width, so a long reason reads on several rows.
+    /// </summary>
+    public int WrapWidth
+    {
+        get => _wrapWidth;
+        set
+        {
+            if (Set(ref _wrapWidth, Math.Max(10, value)))
+            {
+                RaiseErrorLines();
+            }
+        }
+    }
+
+    /// <summary>The first row of <see cref="Error"/> when wrapped to <see cref="WrapWidth"/>; the three rows are the original's.</summary>
+    public string ErrorLine1 => ErrorRow(0);
+
+    /// <summary>The second row of the wrapped error.</summary>
+    public string ErrorLine2 => ErrorRow(1);
+
+    /// <summary>The third row of the wrapped error; a longer reason is cut here, as the original cuts it.</summary>
+    public string ErrorLine3 => ErrorRow(2);
+
+    private string ErrorRow(int index)
+    {
+        var lines = _error.WrapWords(WrapWidth);
+        return index < lines.Count ? lines[index] : string.Empty;
+    }
+
+    private void RaiseErrorLines()
+    {
+        OnPropertyChanged(nameof(ErrorLine1));
+        OnPropertyChanged(nameof(ErrorLine2));
+        OnPropertyChanged(nameof(ErrorLine3));
     }
 
     /// <summary>Whether this name can be edited at all, once the disk has answered.</summary>

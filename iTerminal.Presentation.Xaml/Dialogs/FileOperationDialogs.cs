@@ -561,6 +561,13 @@ public sealed partial class EditLinkDialog : FormXamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(13, Parent.ViewSize.Height));
 
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        // The error wraps over the dialog's width less the frame and the indent, as the original wraps it over its field.
+        ViewModel.WrapWidth = (int)ViewSize.Width - 6;
+    }
+
     public override void OnIdle()
     {
         ViewModel.Tick();
