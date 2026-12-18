@@ -62,6 +62,7 @@ public sealed class CurrencyModel : ObservableModel
             if (Set(ref _amount, value ?? string.Empty))
             {
                 OnPropertyChanged(nameof(Result));
+                OnPropertyChanged(nameof(ResultLine));
             }
         }
     }
@@ -81,7 +82,9 @@ public sealed class CurrencyModel : ObservableModel
             if (Set(ref _from, value))
             {
                 OnPropertyChanged(nameof(Result));
+                OnPropertyChanged(nameof(ResultLine));
                 OnPropertyChanged(nameof(Rate));
+                OnPropertyChanged(nameof(RateLine));
             }
         }
     }
@@ -94,7 +97,9 @@ public sealed class CurrencyModel : ObservableModel
             if (Set(ref _to, value))
             {
                 OnPropertyChanged(nameof(Result));
+                OnPropertyChanged(nameof(ResultLine));
                 OnPropertyChanged(nameof(Rate));
+                OnPropertyChanged(nameof(RateLine));
             }
         }
     }
@@ -103,7 +108,13 @@ public sealed class CurrencyModel : ObservableModel
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(StatusAndHints));
+            }
+        }
     }
 
     /// <summary>True while a download runs.</summary>
@@ -115,11 +126,21 @@ public sealed class CurrencyModel : ObservableModel
             if (Set(ref _busy, value))
             {
                 OnPropertyChanged(nameof(Result));
+                OnPropertyChanged(nameof(ResultLine));
             }
         }
     }
 
     public static string Hints => UiText.Get("Hints.CurrencyConverter", "Tab:next field  Up/Down:choose  F5:refresh rates  F6:swap  Esc:close");
+
+    /// <summary>The footer row: the status first, then the key hints after "  │ ", as the original draws them on one row.</summary>
+    public string StatusAndHints => string.IsNullOrEmpty(_status) ? Hints : _status + "  │ " + Hints;
+
+    /// <summary>The result line, indented a column as the original's lines are.</summary>
+    public string ResultLine => " " + Result;
+
+    /// <summary>The rate line, indented a column as the original's lines are.</summary>
+    public string RateLine => " " + Rate;
 
     /// <summary>"100.00 EUR  =  108.23 USD", or the reason there is no result yet.</summary>
     public string Result
@@ -227,7 +248,9 @@ public sealed class CurrencyModel : ObservableModel
             Status = Say("Currency.Status.Cancelled", "Cancelled.");
         }
         OnPropertyChanged(nameof(Result));
+        OnPropertyChanged(nameof(ResultLine));
         OnPropertyChanged(nameof(Rate));
+        OnPropertyChanged(nameof(RateLine));
     }
 
     /// <summary>On close: remembers the amount and the currencies, and cancels a download under way (its late outcome is dropped).</summary>

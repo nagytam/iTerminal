@@ -154,17 +154,27 @@ public sealed class TranslatorModel : ObservableModel
         }
     }
 
-    public static string TextHeading => UiText.Get("Translator.InputHeader", "Text");
+    /// <summary>The heading is indented a column, as the original's section headings are.</summary>
+    public static string TextHeading => " " + UiText.Get("Translator.InputHeader", "Text");
 
-    public static string TranslationHeading => UiText.Get("Translator.OutputHeader", "Translation");
+    public static string TranslationHeading => " " + UiText.Get("Translator.OutputHeader", "Translation");
 
     public string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(StatusAndHints));
+            }
+        }
     }
 
     public static string Hints => TranslatorDialog.KeyHints;
+
+    /// <summary>The footer row: the status first, then the key hints after "  │ ", as the original draws them on one row.</summary>
+    public string StatusAndHints => string.IsNullOrEmpty(_status) ? Hints : _status + "  │ " + Hints;
 
     public Task RequestTask => _request.Task;
 

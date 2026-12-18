@@ -333,7 +333,8 @@ public sealed class ExtractModel : ObservableModel
     {
         _service = service;
         Archives = archives;
-        _target = targetFolder;
+        // Shown as a URL, as the original does: the folder box and the landing line both read file:///...
+        _target = targetFolder.StartsWith("file://", StringComparison.OrdinalIgnoreCase) ? targetFolder : "file://" + targetFolder;
     }
 
     public IReadOnlyList<string> Archives { get; }
@@ -413,10 +414,17 @@ public sealed class ExtractModel : ObservableModel
         private set => Set(ref _error, value);
     }
 
+    /// <summary>The folder box as a plain path: the URL prefix is shown, not part of the folder.</summary>
+    private string PlainTarget()
+    {
+        var target = _target.Trim();
+        return target.StartsWith("file://", StringComparison.OrdinalIgnoreCase) ? target["file://".Length..] : target;
+    }
+
     /// <summary>The folder each archive unpacks into; null, with the reason in <see cref="Error"/>, when it cannot.</summary>
     public IReadOnlyList<(string Archive, string Folder)>? Validate()
     {
-        var target = _target.Trim();
+        var target = PlainTarget();
         if (target.Length == 0)
         {
             Error = UiText.Get("Extract.TypeFolder", "Type the folder to extract into.");

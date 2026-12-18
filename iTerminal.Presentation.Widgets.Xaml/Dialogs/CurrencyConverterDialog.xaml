@@ -3,15 +3,19 @@
             x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.CurrencyConverterDialog"
             DataType="iTerminal.Presentation.Widgets.Xaml.Models.CurrencyModel"
             Orientation="Vertical" Gap="0">
-  <TextBox x:Name="AmountBox" Size="Fixed 1" Label="Amount" Text="{Binding Amount}" />
-  <ix:ItemsComboBox x:Name="FromBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.CurrencyChoice" Size="Fixed 1"
-                    Label="From" MaxDropDownRows="10" ItemsSource="{Binding Currencies}" SelectedItem="{Binding From}" />
-  <ix:ItemsComboBox x:Name="ToBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.CurrencyChoice" Size="Fixed 1"
-                    Label="To" MaxDropDownRows="10" ItemsSource="{Binding Currencies}" SelectedItem="{Binding To}" />
+  <!-- The three boxes side by side, as the original: the amount, then the two currencies. -->
+  <StackPanel x:Name="Fields" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <TextBox x:Name="AmountBox" Size="Fixed 36" Label="Amount" Text="{Binding Amount}" />
+    <ix:ItemsComboBox x:Name="FromBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.CurrencyChoice" Size="Fixed 36"
+                      Label="From" MaxDropDownRows="10" ItemsSource="{Binding Currencies}" SelectedItem="{Binding From}" />
+    <ix:ItemsComboBox x:Name="ToBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.CurrencyChoice" Size="Fixed 35"
+                      Label="To" MaxDropDownRows="10" ItemsSource="{Binding Currencies}" SelectedItem="{Binding To}" />
+  </StackPanel>
   <Label x:Name="GapLine" Size="Fixed 1" Text="" />
-  <Label x:Name="ResultLine" Size="Fixed 1" Text="{Binding Result}" />
-  <Label x:Name="RateLine" Size="Fixed 1" Text="{Binding Rate}" />
+  <Label x:Name="GapLine2" Size="Fixed 1" Text="" />
+  <Label x:Name="ResultLine" Size="Fixed 1" Text="{Binding ResultLine}" />
+  <Label x:Name="RateLine" Size="Fixed 1" Text="{Binding RateLine}" />
   <Label x:Name="FillLine" Size="Fill 1" Text="" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
-  <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.CurrencyModel.Hints}" />
+  <!-- The status and the key hints share the footer row, as in the original. -->
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusAndHints}" />
 </StackPanel>

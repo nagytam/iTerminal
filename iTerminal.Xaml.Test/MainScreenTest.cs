@@ -2024,7 +2024,7 @@ public class MainScreenTest
         await _app.PressAsync("End");
         await _app.PressAsync("Shift+F5");
         await _app.WaitForTextAsync("Extract notes.zip");
-        await _app.WaitForTextAsync("Into: " + Path.Combine(_root, "notes"));
+        await _app.WaitForTextAsync("Into: file://" + Path.Combine(_root, "notes") + "/");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Unpacked 1 files.");
         Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "notes", "notes.txt")));
