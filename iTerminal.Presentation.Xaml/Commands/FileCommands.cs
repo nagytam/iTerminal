@@ -555,8 +555,7 @@ public sealed class ReplaceTextCommand(Dialogs.EditorDialog dialog, IServiceProv
     public override Key? Key { get; init; } = new(ConsoleKey.R, false, false, true);
 
     public override Task ExecuteAsync(object? args) =>
-        dialog.ShowDialogAsync(new iConsole.Dialogs.ReplaceTextDialog(dialog.Text, services.GetRequiredService<iConsole.Services.IBeepService>(),
-            services.GetRequiredService<iConsole.Services.IDateTimeProviderService>(), services.GetRequiredService<iConsole.Services.IThemeService>()));
+        dialog.ShowDialogAsync(new Dialogs.ReplaceTextDialog(services.GetRequiredService<iConsole.Services.IThemeService>(), services, dialog.Text));
 }
 
 /// <summary>Enter on a row of the Tools dialog: closes the list and opens the tool over the screen.</summary>

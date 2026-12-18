@@ -1,0 +1,18 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ReplaceTextDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ReplaceTextModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="FindBox" Size="Fixed 1" Label="{Binding FindLabel, Mode=OneTime}" Text="{Binding Find, Mode=TwoWay}" />
+  <Label x:Name="FindGap" Size="Fixed 1" Text="" />
+  <TextBox x:Name="ReplaceBox" Size="Fixed 1" Label="{Binding WithLabel, Mode=OneTime}" Text="{Binding Replacement, Mode=TwoWay}" />
+  <Label x:Name="ReplaceGap" Size="Fixed 1" Text="" />
+  <!-- The two options side by side; a narrow dialog shows the regular expression on the gap row below instead (the model says which). -->
+  <StackPanel x:Name="OptionsRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <CheckBox x:Name="MatchCaseBox" Size="Fixed 21" Label="{Binding MatchCaseLabel, Mode=OneTime}" IsChecked="{Binding MatchCase, Mode=TwoWay}" />
+    <CheckBox x:Name="RegexBox" Size="Fixed 24" Label="{Binding RegexLabel, Mode=OneTime}" IsChecked="{Binding UseRegex, Mode=TwoWay}" IsVisible="{Binding RegexBeside}" />
+  </StackPanel>
+  <CheckBox x:Name="NarrowRegexBox" Size="Fixed 1" Label="{Binding RegexLabel, Mode=OneTime}" IsChecked="{Binding UseRegex, Mode=TwoWay}" IsVisible="{Binding RegexBelow}" />
+  <Label x:Name="MessageLine" Size="Fixed 1" Text="{Binding Message}" />
+  <!-- The button row is placed by the code, on the bottom row under the message. -->
+  <Label x:Name="Spacer" Size="Fill 1" Text="" />
+</StackPanel>
