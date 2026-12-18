@@ -211,7 +211,7 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
 {
     private WipeChoice _pattern = Patterns[0];
     private bool _armed;
-    private string _status = "Enter arms the wipe; nothing is touched yet.";
+    private string _status = "Enter:continue";
     private Task<WipeResult>? _work;
     private WipeProgress? _progress;
     private CancellationTokenSource? _cancellation;
@@ -233,11 +233,13 @@ public sealed class WipeModel(ISecureWipeService service, IReadOnlyList<string> 
         "copy-on-write file systems or SSDs keep.",
     ];
 
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
-    public static readonly (string Key, string Description)[] KeyHints =
-    [
-        ("Enter", "Arm"), ("1/3/7 or ↑↓", "Passes"), ("Esc", "Close"),
-    ];
+    /// <summary>
+    /// The footer in the dialog's border, as the original draws it: only the keys that work in the current phase.
+    /// </summary>
+    public string Footer => IsOver ? " Enter:close "
+        : IsRunning ? " Esc:stop (wiped files stay wiped) "
+        : _armed ? " Enter:wipe for good  any other key:go back "
+        : " Enter:arm  1/3/7 or ↑↓:passes  Esc:close ";
 
     public WipeChoice Pattern
     {

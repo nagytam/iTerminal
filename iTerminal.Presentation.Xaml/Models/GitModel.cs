@@ -180,7 +180,7 @@ public sealed class GitModel : ObservableModel
                 _ => "Space:pop  a:apply  x:drop",
             };
             var merge = _snapshot.Merging ? "  A:abort-merge" : string.Empty;
-            return panel + "   Tab:panel  p/P:pull/push  Esc:close" + merge;
+            return panel + "   Tab:panel  p/P:pull/push  ?:keys  Esc:close" + merge;
         }
     }
 

@@ -18,7 +18,7 @@ public sealed partial class TerminalDialog : XamlDialog
 
     public TerminalModel ViewModel { get; }
 
-    protected override iConsole.Controls.IControl? InitialFocus => OutputList;
+    protected override iConsole.Controls.IControl? InitialFocus => OutputView;
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
 

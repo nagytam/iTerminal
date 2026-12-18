@@ -32,11 +32,12 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
         }
     }
 
-    public IReadOnlyList<string> Output => Lines(_current?.Output, _current is null ? " No terminal command has been run yet." : " No output.");
+    /// <summary>The output text: a text viewer scrolls it, so it is one string, a line break per row.</summary>
+    public string Output => Text(_current?.Output, _current is null ? "No terminal command has been run yet." : "No output.");
 
-    public IReadOnlyList<string> Errors => Lines(_current?.Error, "No errors.");
+    public string Errors => Text(_current?.Error, "No errors.");
 
-    public IReadOnlyList<string> Environment => Lines(_current?.Environment, "No environment variables were recorded.");
+    public string Environment => Text(_current?.Environment, "No environment variables were recorded.");
 
     public IReadOnlyList<string> Details => _current is not { } run
         ? ["No command has run yet: type one under the panels and press Enter."]
@@ -72,4 +73,7 @@ public sealed class TerminalModel(ShellViewModel shell) : ObservableModel
 
     private static IReadOnlyList<string> Lines(string? text, string empty) =>
         string.IsNullOrEmpty(text) ? [empty] : text.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
+
+    private static string Text(string? text, string empty) =>
+        string.IsNullOrEmpty(text) ? empty : text.Replace("\r\n", "\n").TrimEnd('\n');
 }
