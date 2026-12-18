@@ -22,12 +22,14 @@ public sealed partial class DocumentsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => QueryBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(130, Parent.ViewSize.Width), Math.Min(24, Parent.ViewSize.Height));
+    /// <summary>95 percent of the screen, centred, as the original opens.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => DocumentsModel.KeyHints;
 
     public override void OnIdle()
     {
+        ViewModel.PreviewWidth = (int)PreviewView.ViewSize.Width;
         ViewModel.Tick();
         base.OnIdle();
     }
@@ -42,6 +44,9 @@ public sealed partial class DocumentsDialog : XamlDialog
     {
         if (keyEvent.KeyPressType == KeyPressType.Down)
         {
+            // The arrows choose a result while the search box has the focus, as the original's do; once the focus is in the list or the preview they
+            // move there, and the preview scrolls.
+            var inSearch = QueryBox.IsFocused;
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.Escape when ViewModel.Query.Length > 0:
@@ -51,11 +56,17 @@ public sealed partial class DocumentsDialog : XamlDialog
                     Close();
                     _show(row.Entry.Path);
                     return true;
-                case ConsoleKey.UpArrow:
+                case ConsoleKey.UpArrow when inSearch:
                     ViewModel.Move(-1);
                     return true;
-                case ConsoleKey.DownArrow:
+                case ConsoleKey.DownArrow when inSearch:
                     ViewModel.Move(1);
+                    return true;
+                case ConsoleKey.PageUp when inSearch:
+                    ViewModel.Move(-10);
+                    return true;
+                case ConsoleKey.PageDown when inSearch:
+                    ViewModel.Move(10);
                     return true;
                 case ConsoleKey.R when keyEvent.Control:
                     ViewModel.Scan();
