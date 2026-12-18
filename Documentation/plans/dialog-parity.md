@@ -29,7 +29,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Shift+F12 | DiskUsageDialogCommand | DiskUsageDialog | — | matches the box apart from the file names and their sort order (data) |
 | Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches the box and mode line; the file name differs (data) |
 | Alt+F2 | RemoteConnectionManagerDialogCommand | ConnectionsDialog | 1.00 | matches (re-verified: box and footer) |
-| Ctrl+G | GitClientDialogCommand | GitDialog | — | lists, stash rows, column split, commit and file detail headings match; the Diff pane footer and ? help match; the branch detail differs (the original's 'Branch' heading and branch body are not ported) |
+| Ctrl+G | GitClientDialogCommand | GitDialog | — | lists, stash rows, column split, commit and file detail headings match; the Diff pane footer and ? help match; the branch detail matches (its 'Branch' heading, upstream line and keys; covered by the upstream-none test) |
 | Shift+F1 | CommandPaletteDialogCommand | CommandPaletteDialog | — | differs: 10 of 26 box rows; XAML has the 155-command superset (original shows 145 here) |
 | Ctrl+W | MailDialogCommand | MailDialog | 1.00 | matches (re-verified: box and footer) |
 | Ctrl+Shift+F1 | TorrentManagerDialogCommand | TorrentsDialog | 0.70 | matches 24 of 24 box rows; the totals line is hidden as in the original |
