@@ -2426,7 +2426,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Shift+F3");
-        await _app.WaitForTextAsync("No program is chosen for these files yet");
+        await _app.WaitForTextAsync("System default");
 
         // Ins: a new program for *.txt.
         await _app.PressAsync("Insert");
@@ -2435,7 +2435,7 @@ public class MainScreenTest
         await _app.PressAsync("Tab");
         await _app.TypeAsync("My editor");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Enter uses My editor for these files.");
+        await _app.WaitForTextAsync("myeditor --wait");
         await _app.WaitForTextAsync("● My editor  (*.txt)");
 
         // Enter on it closes the dialog and opens the file with it (the sandbox only records the launch).

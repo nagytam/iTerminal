@@ -3,12 +3,13 @@ using iTerminal.Application.Services.FileAssociations;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>A row of the Open with list: a program, or (with no association) the system's own association.</summary>
-public sealed record OpenWithRow(FileAssociation? Association, bool IsDefault)
+/// <summary>
+/// A row of the Open with list: a program, or (with no association) the system's own program, or in Edit with the built-in editor.
+/// <see cref="Detail"/> is what the box says about the row under the cursor.
+/// </summary>
+public sealed record OpenWithRow(FileAssociation? Association, bool IsDefault, string Label, string Detail)
 {
-    public override string ToString() => Association is { } program
-        ? $"{(IsDefault ? "● " : "  ")}{program.Name}  ({program.Patterns}){(program.InTerminal ? "  [terminal]" : string.Empty)}"
-        : "  The system's own program for it";
+    public override string ToString() => Label;
 
     public bool Equals(OpenWithRow? other) => other is not null && other.Association?.Id == Association?.Id;
 
@@ -46,13 +47,28 @@ public sealed class OpenWithModel(IFileAssociationService associations, string f
     public OpenWithRow? Current
     {
         get => _current;
-        set => Set(ref _current, value);
+        set
+        {
+            if (Set(ref _current, value))
+            {
+                OnPropertyChanged(nameof(Note));
+            }
+        }
     }
 
-    public string Status
+    /// <summary>What the box's last line says: a message about the last action, or else the detail of the row under the cursor.</summary>
+    public string Note => _status.Length > 0 ? _status : Current?.Detail ?? string.Empty;
+
+    private string Status
     {
         get => _status;
-        private set => Set(ref _status, value);
+        set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(Note));
+            }
+        }
     }
 
     public bool IsAsking => _pendingRemove is not null;
@@ -69,7 +85,13 @@ public sealed class OpenWithModel(IFileAssociationService associations, string f
         _version = associations.Version;
         var programs = associations.GetFor(FileName, kind);
         var at = _current;
-        var rows = programs.Select((program, index) => new OpenWithRow(program, index == 0)).Append(new OpenWithRow(null, false)).ToList();
+        var rows = programs
+            .Select((program, index) => new OpenWithRow(program, index == 0, $"{(index == 0 ? "● " : "  ")}{program.Name}  ({program.Patterns}){(program.InTerminal ? "  [terminal]" : string.Empty)}",
+                program.Command + (program.InTerminal ? "  (in the terminal)" : string.Empty)))
+            .Append(kind == FileAssociationKind.Edit
+                ? new OpenWithRow(null, false, " iTerminal editor", " The built-in text editor.")
+                : new OpenWithRow(null, false, " System default", " Whatever the system opens this kind of file with."))
+            .ToList();
         Rows = rows;
         // On a program, the cursor stays on it; on the system's row (or nowhere), it goes to the default, which a program just added is.
         Current = (at?.Association is null ? null : rows.FirstOrDefault(row => row.Equals(at))) ?? rows[0];
@@ -80,7 +102,7 @@ public sealed class OpenWithModel(IFileAssociationService associations, string f
         }
         else if (_pendingRemove is null)
         {
-            Status = programs.Count == 0 ? "No program is chosen for these files yet: Ins adds one." : $"Enter uses {programs[0].Name} for these files.";
+            Status = string.Empty;
         }
     }
 
