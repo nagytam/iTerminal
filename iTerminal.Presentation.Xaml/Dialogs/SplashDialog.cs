@@ -38,7 +38,7 @@ public sealed partial class SplashDialog : XamlDialog
     private int _isClosed;
 
     public SplashDialog(IThemeService themeService, IServiceProvider services, string? version = null)
-        : base(string.IsNullOrWhiteSpace(version) ? "iTerminal BETA" : $"iTerminal BETA {version}", themeService)
+        : base(string.IsNullOrWhiteSpace(version) ? "iTerminal BETA (XAML)" : $"iTerminal BETA (XAML) {version}", themeService)
     {
         _sixelOverlay = services.GetService<SixelOverlay>();
         InitializeComponent(services);

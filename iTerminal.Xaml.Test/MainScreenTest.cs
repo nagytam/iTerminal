@@ -774,6 +774,7 @@ public class MainScreenTest
 
         var screen = await _app.WaitForTextAsync("iTerminal BETA");
         Assert.IsTrue(screen.Find("Version ") is not null, "The version is on the About box.");
+        Assert.IsTrue(screen.Find("Interface") is not null && screen.Find("XAML") is not null, "The About box names the XAML interface.");
 
         await _app.PressAsync("Esc");
         await _app.WaitForTextGoneAsync("iTerminal BETA");

@@ -20,7 +20,7 @@ public sealed partial class AboutDialog : XamlDialog
     private const int LogoRows = 7;
 
     /// <summary>The rows of text under the emblem.</summary>
-    private const int TextRows = 14;
+    private const int TextRows = 15;
 
     private readonly IBackgroundStartService? _backgroundStart;
     private readonly SixelOverlay? _sixelOverlay;

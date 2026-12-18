@@ -23,6 +23,8 @@ public sealed class AboutModel
     public IReadOnlyList<(string Key, string Value)> Details =>
     [
         (UiText.Get("About.Version", "Version"), Version),
+        // The user interface this build runs: the XAML app says so, so a build can be told from the original's at a glance.
+        (UiText.Get("About.Interface", "Interface"), "XAML"),
         (UiText.Get("About.Runtime", "Runtime"), RuntimeInformation.FrameworkDescription),
         (UiText.Get("About.System", "System"), RuntimeInformation.OSDescription),
         (UiText.Get("About.Release", "Release"), PortableInstall.IsPortable(AppContext.BaseDirectory)

@@ -7,7 +7,7 @@
   <Label x:Name="MottoLine" Size="Fixed 1" />
   <Label x:Name="CopyrightLine" Size="Fixed 1" />
   <Label x:Name="TaglineLine" Size="Fixed 1" />
-  <StackPanel x:Name="DetailRow" Size="Fixed 4" Orientation="Horizontal" Gap="0">
+  <StackPanel x:Name="DetailRow" Size="Fixed 5" Orientation="Horizontal" Gap="0">
     <Label x:Name="DetailMargin" Size="Fixed 1" Text="" />
     <KeyValueList x:Name="DetailList" Size="Fill 1" Gap="3" />
   </StackPanel>

@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 su un pannello file elenca i suoi tasti; la barra dei tasti mostra il resto.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Interfaccia</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Edizione</value>
   </data>

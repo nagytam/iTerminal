@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>Az F1 egy fájlpanelen felsorolja a billentyűit; a többit a billentyűsor mutatja.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Felület</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Kiadás</value>
   </data>

@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 on a file panel lists its keys; the hot key bar shows the rest.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Release</value>
   </data>

@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 im Dateipanel listet seine Tasten; die Tastenleiste zeigt den Rest.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Oberfläche</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Ausgabe</value>
   </data>
