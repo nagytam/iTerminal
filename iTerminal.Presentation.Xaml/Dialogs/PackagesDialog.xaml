@@ -3,11 +3,11 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.PackagesDialog"
             DataType="iTerminal.Presentation.Xaml.Models.PackagesModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" ForegroundColor="Cyan" />
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fixed 1">
-    <Label x:Name="ColumnLine" Size="Fill 2" Text="{Binding ColumnHeading}" />
+    <Label x:Name="ColumnLine" Size="Fill 2" Text="{Binding ColumnHeading}" ForegroundColor="DarkGreen" BackgroundColor="DarkYellow" />
     <Label x:Name="HeadingGap" Size="Fixed 1" Text="" />
-    <Label x:Name="OutputHeading" Size="Fill 3" Text=" Output" />
+    <Label x:Name="OutputHeading" Size="Fill 3" Text=" Output" BackgroundColor="DarkBlue" />
   </StackPanel>
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fill 1">
     <c:PackageRowsListBox x:Name="PackageList" Size="Fill 2" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}"

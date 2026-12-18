@@ -21,6 +21,7 @@ public sealed partial class DiskImageDialog : XamlDialog
         UnmountButton.Title = "Unmount";
         UnmountButton.Command = new DialogButtonCommand("Unmount", () => { ViewModel.Run(mount: false); return Task.CompletedTask; });
         CancelButton.Title = "Cancel";
+        CancelButton.HotKeyChar = iConsole.Localization.HotKeys.VisibleIn(CancelButton.Title, 'c');
         CancelButton.Command = new DialogButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
     }
 
