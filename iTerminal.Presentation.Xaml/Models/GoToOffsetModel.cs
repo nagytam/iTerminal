@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
 /// The offset typed in the Go to offset dialog and the line under the box that says why it was not taken. An offset is a decimal
-/// number, or a hexadecimal one written as <c>0x1F</c> or <c>1Fh</c>, read by the same parser as the original's hex dump.
+/// number, or a hexadecimal one written as <c>0x1F</c> or <c>1Fh</c>, read by the parser the hex dump uses.
 /// </summary>
 public sealed class GoToOffsetModel : INotifyPropertyChanged
 {

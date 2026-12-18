@@ -594,7 +594,7 @@ public sealed partial class ToDoDialog : XamlDialog
         DrawHeader(buffer, iw, colorScheme);
         DrawEntry(buffer, iw, colorScheme);
         Put(buffer, 1, ih - 1, iw - 2, iConsole.Localization.UiText.Get("ToDo.Hint", "Space done  N new  E edit  R remind  P priority  D delete  H done  Esc close").FitHints(iw - 2), colorScheme.Foreground, colorScheme.Background);
-        // The table lies over the rows cleared above once it has tasks; an empty one stays under them, as on the original dialog.
+        // The table lies over the rows cleared above once it has tasks; an empty one stays under them.
         if (Tasks.Rows.Count > 0)
         {
             Tasks.Draw(buffer);

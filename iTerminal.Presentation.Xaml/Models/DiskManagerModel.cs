@@ -15,7 +15,7 @@ public interface IDiskList
     IReadOnlyList<DiskEntry> Read();
 }
 
-/// <summary>The drives the application's drive job found: its volumes, and the cloud and memory drives, as the original lists them.</summary>
+/// <summary>The drives the application's drive job found: its volumes, and the cloud and memory drives.</summary>
 public sealed class DriveInfoDiskList(iTerminal.Presentation.Model.DriveInfoModel drives) : IDiskList
 {
     public IReadOnlyList<DiskEntry> Read() =>
@@ -41,7 +41,7 @@ public sealed record VolumeRow(DiskEntry Disk, string Text)
 /// <summary>The table's columns, in the order they are drawn.</summary>
 public enum DiskColumn { Drive, Label, Type, FileSystem, Total, Free, Used }
 
-/// <summary>The columns that fit a table, and how they are laid out, as the original does.</summary>
+/// <summary>The columns that fit a table, and how they are laid out.</summary>
 public static class DiskColumns
 {
     /// <summary>Cells of the usage bar, and the percentage after it in a field of three and a sign.</summary>
@@ -119,7 +119,7 @@ public static class DiskColumns
     /// <summary>The text, or its start and an ellipsis when it is wider than the column.</summary>
     private static string Fit(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
 
-    /// <summary>A size as the original shows it: bytes, or one decimal in the largest unit that fits.</summary>
+    /// <summary>A size: bytes, or one decimal in the largest unit that fits.</summary>
     public static string Size(long? bytes)
     {
         if (bytes is not { } value)
@@ -194,13 +194,13 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         }
     }
 
-    /// <summary>The count under the list, as the original's: how many drives are shown of how many, and of which kind.</summary>
+    /// <summary>The count under the list: how many drives are shown of how many, and of which kind.</summary>
     public string Summary => $"{_rows.Count} of {_all.Count} drives, {KindText}";
 
     /// <summary>The line under the list: the last action's result or question, else the count, or that work is going on.</summary>
     public string StatusLine => Status.Length > 0 ? Status : _work is not null ? "Working..." : Summary;
 
-    /// <summary>The text of the list while it is empty, as the original's.</summary>
+    /// <summary>The text of the list while it is empty.</summary>
     public string EmptyText => !_loaded ? " Reading the drives…"
         : _filter.Trim().Length > 0 || _kind != KindFilter.All ? " No drive matches the filter."
         : " No drives found.";

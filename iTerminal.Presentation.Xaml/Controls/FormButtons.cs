@@ -9,7 +9,7 @@ using iTerminal.Presentation.Xaml.Dialogs;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The button row of a form, as the original lays it out: the action on the left, Cancel on the right. The action does what Enter
+/// The button row of a form: the action on the left, Cancel on the right. The action does what Enter
 /// does in the dialog that holds the row.
 /// </summary>
 public sealed class FormButtons : Control
@@ -73,7 +73,7 @@ public sealed class FormButtons : Control
     {
         _action.Position = new Position(0, 0);
         _action.ViewSize = new Size(Math.Min(ActionWidth, ViewSize.Width), 1);
-        // Cancel ends one column nearer the frame than the fields do, as in the original.
+        // Cancel ends one column nearer the frame than the fields do.
         var left = Math.Max(ActionWidth, ViewSize.Width + 1 - CancelWidth);
         _cancel.Position = new Position(left, 0);
         _cancel.ViewSize = new Size(Math.Max(0, Math.Min(CancelWidth, ViewSize.Width + 1 - left)), 1);

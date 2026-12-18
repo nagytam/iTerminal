@@ -12,7 +12,7 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The command log as the original's terminal panel draws it: the commands run and their output in a frame, and the command line on
+/// The command log: the commands run and their output in a frame, and the command line on
 /// the last row. It is the bottom bar's command line, and fills the screen with Ctrl+Shift+O. The line is the one typed under the
 /// panels.
 /// </summary>

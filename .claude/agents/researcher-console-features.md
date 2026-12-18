@@ -30,7 +30,7 @@ Your output is `Documentation/research/console-features-overview.md`, called "th
 
 For each feature, decide one of: present (name the type or file), partly present (say what is missing), missing, or not applicable to a console UI library.
 
-- Search `iConsole/` and `iTerminal.Core/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per feature: a class name, a property, a word from the library's docs. Include names the document already uses (`Breadcrumb`, `Chips`, `Tabs` and so on).
+- Search `iConsole/` and `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per feature: a class name, a property, a word from the library's docs. Include names the document already uses (`Breadcrumb`, `Chips`, `Tabs` and so on).
 - A **missing** feature records the terms that found nothing, so a later run can repeat the search.
 - A feature present under another name is not missing; point to the existing type.
 - A candidate that duplicates an existing item gets a reference to that item number, not a new item.
@@ -41,7 +41,7 @@ For each feature, decide one of: present (name the type or file), partly present
 Append, in the document's style (one sentence per item where possible, no marketing words, no claim without a source):
 
 1. Heading `#### Survey N: <libraries and tools>` (next survey number).
-2. One paragraph: the libraries and tools, the date, the basis ("docs and README, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/` and `iTerminal.Core/` on the branch and commit used).
+2. One paragraph: the libraries and tools, the date, the basis ("docs and README, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/` and `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` on the branch and commit used).
 3. Numbered items continuing after the highest item number. Never reuse a number. Each item has a bold name, what is missing in the terms the document already uses, **Seen in** libraries, and the search terms when it is "not found". Mark unverified items.
 4. Group items under the bold headings earlier surveys use (**Controls**, **Framework**, and so on).
 5. A short **Suggested order** list for the new items only, ranked by value to iTerminal.

@@ -6,7 +6,7 @@ using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Application.DevelopmentStudio.Xaml.Models;
 
-/// <summary>The studio's settings, the same keys as the original studio's. Each change is kept at once.</summary>
+/// <summary>The studio's settings, under the keys they have always had. Each change is kept at once.</summary>
 public sealed class StudioSettingsModel : ObservableModel
 {
     public const string Footer = "F5 restore layout  F6 forget analysis times  Esc close";

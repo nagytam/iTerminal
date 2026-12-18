@@ -24,7 +24,7 @@ public sealed record ScreenSaverChoice(ScreenSaverKind Kind)
 }
 
 /// <summary>
-/// The Settings dialog's pages: general, panels, menu bar indicators and the screen saver. As in the original dialog, every change is saved
+/// The Settings dialog's pages: general, panels, menu bar indicators and the screen saver. Every change is saved
 /// at once (<see cref="ISettingsService"/>), with the keys the rest of the app reads; a panel option also re-lists the panels.
 /// </summary>
 public sealed partial class SettingsModel : ObservableModel

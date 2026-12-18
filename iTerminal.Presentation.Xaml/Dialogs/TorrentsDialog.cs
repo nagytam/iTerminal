@@ -21,7 +21,7 @@ public sealed partial class TorrentsDialog : XamlDialog
 
     private bool? _formShown;
 
-    /// <summary>The add form takes the place of the list while it is open, as the original's add mode does.</summary>
+    /// <summary>The add form takes the place of the list while it is open.</summary>
     private void SyncForm()
     {
         bool open = ViewModel.Adding;

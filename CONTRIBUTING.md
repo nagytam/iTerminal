@@ -13,8 +13,8 @@ By contributing you agree that your work is released under the project's [MIT Li
 | Report a bug | GitHub Issues | Include OS, terminal emulator, iTerminal version and steps. `ITERMINAL_KEY_TRACE=1` logs every key received, which helps with keyboard problems. |
 | Fix a bug | Any project | Add a test that fails without your fix. |
 | Translate | `iConsole/Localization/Resources/Strings.*.resx` | A new string needs a key in all six files (neutral English, de, fr, es, it, hu), inserted at its sorted position (by key, ordinal) rather than at the end of the file. |
-| Add a file reader to the F3 viewer | `iConsole/Services/`, `iTerminal.Core` | Readers take bytes rather than a path, so they are small and easy to unit-test. |
-| Add a drive (URL scheme) | `iTerminal.Core` | See "A new URL scheme" in [CLAUDE.md](CLAUDE.md) for the full checklist. |
+| Add a file reader to the F3 viewer | `iTerminal.Application.Formats`, `iTerminal.Presentation.Xaml` | Readers take bytes rather than a path, so they are small and easy to unit-test. |
+| Add a drive (URL scheme) | `iTerminal.Presentation`, `iTerminal.Infrastructure` | See "A new URL scheme" in [CLAUDE.md](CLAUDE.md) for the full checklist. |
 | Improve terminal support | `iConsole.Inputs.Windows`, `iConsole.Inputs.Posix` | Try WezTerm, Kitty, tmux, Windows Terminal and SSH sessions. |
 | Docs and tests | `Documentation/`, `*.Test` | Always useful. |
 
@@ -42,13 +42,12 @@ The app keeps its state (settings, caches, vault) in `%APPDATA%/iTerminal/` on W
 
 ## Project layout
 
-```
-iConsole  <-  iTerminal.Core  <-  iTerminal
-```
+The layers and what each one may reference are described in [Documentation/architecture/software-architecture.md](Documentation/architecture/software-architecture.md).
 
 - `iConsole`: reusable text-UI framework (controls, commands, jobs, rendering). Reusable primitives belong here.
-- `iTerminal.Core`: file-manager behaviour, drives, dialogs, services. App behaviour belongs here.
-- `iTerminal`: the executable and composition root. Register new services and controls in the
+- `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure`, `iTerminal.Presentation`: the application layers (rules, use cases, adapters, models and jobs). App behaviour belongs here.
+- `iTerminal.Presentation.Xaml`, `iTerminal.Presentation.Widgets.Xaml`, `iTerminal.Application.DevelopmentStudio.Xaml`: the XAML screens, dialogs and pages.
+- `iTerminal`: the executable (the XAML host) and composition root. Register new services and controls in the
   `iConsoleApplicationBuilderExtension` / `iTerminalApplicationBuilderExtension` classes, not in `Program.cs`.
 - `iConsole.Inputs.Windows`, `iConsole.Inputs.Posix`: platform input plug-ins.
 
@@ -88,7 +87,7 @@ The root `.editorconfig` and `.github/copilot-instructions.md` are the source of
 - Explicit types instead of `var` unless the type is obvious from the right-hand side.
 - File-scoped namespaces; primary constructors for small command and service classes.
 - Constructor injection instead of ad-hoc construction.
-- Logging in `iTerminal.Core` goes through `Serilog.ILogger`.
+- Logging in the `iTerminal` layers goes through `Serilog.ILogger`.
 - Async first: do not turn an existing async flow into a blocking call.
 
 ### Tests
@@ -104,8 +103,8 @@ dotnet test iTerminal.Core.Test/iTerminal.Core.Test.csproj
 # One test by name
 dotnet test iTerminal.Core.Test/iTerminal.Core.Test.csproj --filter "FullyQualifiedName~FilePanelRefreshTask"
 
-# The end-to-end suite: the whole app on a virtual terminal (about 4-5 minutes)
-dotnet test iTerminal.Test/iTerminal.Test.csproj
+# The end-to-end suite: the whole app on a virtual terminal
+dotnet test iTerminal.Xaml.Test/iTerminal.Xaml.Test.csproj
 ```
 
 Before you open a pull request, `dotnet build iTerminal.slnx` must succeed and the tests for the

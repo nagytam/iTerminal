@@ -87,7 +87,7 @@ public sealed class ReplaceTextModel(TextEditorControl editor) : INotifyProperty
 
     /// <summary>
     /// Does the replacing. Returns true when something was replaced, so the dialog closes; false when there was nothing to replace,
-    /// with <see cref="Message"/> saying why. The editor's own last-asked values are updated first, as the original does.
+    /// with <see cref="Message"/> saying why. The editor's own last-asked values are updated first.
     /// </summary>
     public bool Replace(bool all)
     {

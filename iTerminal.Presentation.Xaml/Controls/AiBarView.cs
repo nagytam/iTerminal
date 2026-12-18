@@ -13,12 +13,12 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The AI bar as the original draws it: one line that says why while no model answers, and otherwise a framed box with the model's
+/// The AI bar: one line that says why while no model answers, and otherwise a framed box with the model's
 /// name, the question being typed, the microphone and the answer.
 /// </summary>
 public sealed class AiBarView : Window
 {
-    /// <summary>The rows of the framed bar, the original's default bar height.</summary>
+    /// <summary>The rows of the framed bar, the default bar height.</summary>
     private const int FullHeight = 5;
 
     private const int ModelColumn = 3;

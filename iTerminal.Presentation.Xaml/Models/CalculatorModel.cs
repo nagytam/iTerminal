@@ -5,7 +5,7 @@ using iTerminal.Presentation.Model.Calculator;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
-/// The calculator: the shared <see cref="CalculatorEngine"/> of the original, its three modes, and a command per key of the keypad, which
+/// The calculator: the shared <see cref="CalculatorEngine"/>, its three modes, and a command per key of the keypad, which
 /// the buttons of <c>CalculatorDialog.xaml</c> bind to. A key a mode or a numeral base does not take cannot run (8 in binary, A outside
 /// hexadecimal), so its button is greyed out.
 /// </summary>

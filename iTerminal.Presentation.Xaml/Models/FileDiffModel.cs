@@ -5,8 +5,8 @@ using iTerminal.Presentation.Services.Compare;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
-/// A row of the side-by-side diff, laid out for the width the list has. The divider between the two columns is drawn on every row, as the
-/// original draws it; a changed row is told apart by its text, and a row only one file has is blank on the other side.
+/// A row of the side-by-side diff, laid out for the width the list has. The divider between the two columns is drawn on every row;
+/// a changed row is told apart by its text, and a row only one file has is blank on the other side.
 /// </summary>
 public sealed record DiffLine(int Index, DiffRow Row, int Column, bool IsHex = false)
 {
@@ -24,7 +24,7 @@ public sealed record DiffLine(int Index, DiffRow Row, int Column, bool IsHex = f
 /// panel. The files are read and compared on a background task. N and P jump to the next and the previous difference; W ignores white
 /// space, C ignores case. Binary files are shown as hex, eight bytes a row with their text beside them, and the rows that differ marked; the
 /// first 256 KB of each are laid out, and the status line counts the differing bytes of the whole files. The heading names the two files by
-/// their file:/// addresses, as the original's does, and the status and the footer are the original's wording.
+/// their file:/// addresses, and the status and the footer use the wording listed here.
 /// </summary>
 public sealed class FileDiffModel(string left, string right) : ObservableModel
 {
@@ -94,7 +94,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         }
     }
 
-    /// <summary>The footer in the bottom border, as the original's dialog draws it, fitted to the box's width.</summary>
+    /// <summary>The footer in the bottom border, fitted to the box's width.</summary>
     public string Footer(int width)
     {
         var hexView = _hex || _binary;
@@ -186,7 +186,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     }
 
     /// <summary>
-    /// The status line as the original's: the summary, the number of the difference the cursor is on, and the options in force. A binary
+    /// The status line: the summary, the number of the difference the cursor is on, and the options in force. A binary
     /// file is shown as hex and says so.
     /// </summary>
     private void RefreshStatus()
@@ -222,7 +222,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
     /// <summary>
     /// The heading and the rule, for the width the list has: each file's address over its column, with the divider where the rows' divider is,
     /// and the rule across the box. The heading is one column narrower than the box's inner width (the margin takes the first column, and the
-    /// left address starts after it, as the original's does); the right address has a space before it, as the original's has.
+    /// left address starts after it); the right address has a space before it.
     /// </summary>
     private void Relayout()
     {

@@ -7,7 +7,7 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The rows of Shift+Alt+F3. The original keeps no cursor on them, so a row keeps its status colour (OK green, extra yellow, the rest the
+/// The rows of Shift+Alt+F3. There is no cursor on them, so a row keeps its status colour (OK green, extra yellow, the rest the
 /// error colour) where the cursor is too: this list never draws its cursor row as selected. The colour itself is the dialog's
 /// <see cref="ItemsListBox{T}.ItemForeground"/>.
 /// </summary>

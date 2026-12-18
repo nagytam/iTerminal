@@ -198,7 +198,7 @@ public sealed partial class MainScreen : XamlScreen
             : null;
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
-        // The start-up splash, where the original screen adds it: over the panels, under the toasts. It closes itself after its
+        // The start-up splash, where the screen adds it: over the panels, under the toasts. It closes itself after its
         // display time, or at once on Esc.
         AddControl(new Dialogs.SplashDialog(ThemeService, services, iTerminal.Application.Hosting.ApplicationInfo.Version));
         // The overlays go over the page, in the order the application attaches them: toasts, tooltips, hover panels.
@@ -218,7 +218,7 @@ public sealed partial class MainScreen : XamlScreen
         Keys.Area = () => Log.IsFocused ? "Terminal" : AiBar.IsFocused ? "AiChat" : _shellPane is { IsFocused: true } ? "Shell" : null;
         Keys.Press = key => HandleKeyEventAsync(new iConsole.Data.KeyEvent('\0', key.ConsoleKey, key.Shift, key.Alt, key.Control));
         Keys.CanPress = key => Commands.AsSnapshot().FirstOrDefault(command => command.ActiveKey == key)?.CanExecute() ?? true;
-        // Last of all, as the original screen adds it: the screen saver covers everything, and while it runs it is the control that
+        // Last of all: the screen saver covers everything, and while it runs it is the control that
         // takes the keys and the clicks. Its settings and its idle clock are the application's, so it is built from those.
         AddScreenSaver(services);
     }
@@ -1128,7 +1128,7 @@ public sealed partial class MainScreen : XamlScreen
             return true;
         }
         // Ctrl+F10 is Compare files while it can run. The File menu's Quit takes F10 with any Ctrl and would otherwise quit first;
-        // where Compare files cannot run, the key still quits, as the original's does.
+        // where Compare files cannot run, the key still quits.
         if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.F10 && keyEvent.Control && !keyEvent.Shift && !keyEvent.Alt
             && DiffFiles.CanExecute())
         {

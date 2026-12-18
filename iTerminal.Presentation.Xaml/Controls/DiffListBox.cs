@@ -8,7 +8,7 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The rows of Command > Compare files. The list paints a row past its last item as spaces, but the original draws the divider between the
+/// The rows of Command > Compare files. The list paints a row past its last item as spaces, but the divider between the
 /// two columns on every row of the box, so the rows below the content get the divider cell painted over them. The divider's column is the
 /// one the rows themselves put it in, <see cref="FileDiffModel.DividerColumn"/>.
 /// </summary>

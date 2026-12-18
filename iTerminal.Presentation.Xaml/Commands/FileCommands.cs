@@ -374,7 +374,7 @@ public sealed class SaveTextCommand(Dialogs.EditorDialog dialog) : Command
     public override async Task ExecuteAsync(object? args) => await dialog.SaveAsync();
 }
 
-/// <summary>Ctrl+S: the same save as F2, which the original editor also takes.</summary>
+/// <summary>Ctrl+S: the same save as F2, which the editor also takes.</summary>
 public sealed class SaveTextShortcutCommand(Dialogs.EditorDialog dialog) : Command
 {
     public override string Title => "Save";
@@ -412,7 +412,7 @@ public sealed class EditCommand(MainScreen screen) : Command
     }
 
     /// <summary>
-    /// A file the text editor does not take (a binary, by its extension) opens as its bytes, as the original's F4 does; a file too large to
+    /// A file the text editor does not take (a binary, by its extension) opens as its bytes; a file too large to
     /// hold in the hex view stays a text, as before.
     /// </summary>
     internal static bool OpensAsHex(string path)
@@ -551,7 +551,7 @@ public sealed class RunSearchCommand(Dialogs.SearchDialog dialog) : Command
     }
 }
 
-/// <summary>F7 in the viewer and the editor: opens the search dialog over the text, as the original's F7-Search does.</summary>
+/// <summary>F7 in the viewer and the editor: opens the search dialog over the text.</summary>
 public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IServiceProvider services, iConsole.Controls.Viewers.TextViewerControl text) : Command
 {
     public override string Title => "Search";
@@ -977,7 +977,7 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
 
 /// <summary>
 /// Command > Compare files: two files side by side: the two marked in the active panel, or the one under the cursor in each panel. It has
-/// no hot key: the original's Ctrl+F10 is also iConsole's Quit, which takes F10 with any Ctrl.
+/// no hot key: Ctrl+F10 is iConsole's Quit, which takes F10 with any Ctrl.
 /// </summary>
 public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 {
@@ -987,7 +987,7 @@ public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.F10, false, false, true);
 
-    /// <summary>Two marked files, or a file under the cursor in each panel: otherwise the key falls through to Quit, as the original's does.</summary>
+    /// <summary>Two marked files, or a file under the cursor in each panel: otherwise the key falls through to Quit.</summary>
     public override bool CanExecute() =>
         Screen.ActivePanel.ViewModel.Entries.Count(row => row.IsMarked && !row.IsFolder) == 2
         || (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } && Screen.RightPanel.ViewModel.Current is { IsFolder: false });
@@ -1388,7 +1388,7 @@ public sealed class DiskImageCommand(MainScreen screen) : FileCommand(screen)
         var path = ActiveOperableEntry() is { IsFolder: false } row && iTerminal.Application.Services.Drives.DriveActionsService.IsImage(row.Name)
             ? Path.Combine(shell.FolderOf(Screen.ActiveSide), row.Name)
             : string.Empty;
-        // Only an image under the cursor is mounted: on any other file the command does nothing, as the original's does.
+        // Only an image under the cursor is mounted: on any other file the command does nothing.
         if (path.Length == 0)
         {
             return Task.CompletedTask;
@@ -1915,7 +1915,7 @@ public sealed class GitSyncCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.G, true, false, true);
 
-    /// <summary>Offered only in a folder of a working tree, as the original does: a check for a .git entry up the folder chain.</summary>
+    /// <summary>Offered only in a folder of a working tree: a check for a .git entry up the folder chain.</summary>
     protected override Task OpenAsync()
     {
         var folder = Screen.ViewModel.FolderOf(Screen.ActiveSide);

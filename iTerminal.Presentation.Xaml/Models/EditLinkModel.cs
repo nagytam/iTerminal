@@ -30,7 +30,7 @@ public sealed class EditLinkModel : ObservableModel
 
     public string LinkPath { get; }
 
-    /// <summary>The line under the target: which link this is, as the original shows it.</summary>
+    /// <summary>The line under the target: which link this is.</summary>
     public string LinkLine => $"link {LinkPath}";
 
     public string Target
@@ -52,14 +52,14 @@ public sealed class EditLinkModel : ObservableModel
         set => Set(ref _relative, value);
     }
 
-    /// <summary>The kind of link, as the original's line under the link: a symbolic link's target, or how many names a hard link has.</summary>
+    /// <summary>The kind of link, shown on the line under the link: a symbolic link's target, or how many names a hard link has.</summary>
     public string Status
     {
         get => _status;
         private set => Set(ref _status, value);
     }
 
-    /// <summary>The reason a change is refused, shown under the check boxes as the original's "Error: ..." lines.</summary>
+    /// <summary>The reason a change is refused, shown under the check boxes as "Error: ..." lines.</summary>
     public string Error
     {
         get => _error;
@@ -73,7 +73,7 @@ public sealed class EditLinkModel : ObservableModel
     }
 
     /// <summary>
-    /// The width the error wraps to, set by the dialog when it is laid out. The original wraps the error over its three
+    /// The width the error wraps to, set by the dialog when it is laid out. The error wraps over three
     /// error rows at its field width, so a long reason reads on several rows.
     /// </summary>
     public int WrapWidth
@@ -88,13 +88,13 @@ public sealed class EditLinkModel : ObservableModel
         }
     }
 
-    /// <summary>The first row of <see cref="Error"/> when wrapped to <see cref="WrapWidth"/>; the three rows are the original's.</summary>
+    /// <summary>The first row of <see cref="Error"/> when wrapped to <see cref="WrapWidth"/>; the error takes three rows.</summary>
     public string ErrorLine1 => ErrorRow(0);
 
     /// <summary>The second row of the wrapped error.</summary>
     public string ErrorLine2 => ErrorRow(1);
 
-    /// <summary>The third row of the wrapped error; a longer reason is cut here, as the original cuts it.</summary>
+    /// <summary>The third row of the wrapped error; a longer reason is cut here.</summary>
     public string ErrorLine3 => ErrorRow(2);
 
     private string ErrorRow(int index)

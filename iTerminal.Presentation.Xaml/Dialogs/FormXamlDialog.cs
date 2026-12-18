@@ -16,7 +16,7 @@ public abstract class FormXamlDialog(string title, IThemeService themeService) :
     /// <summary>Acts on the values and closes the dialog; false keeps it open.</summary>
     public abstract bool Accept();
 
-    /// <summary>True for a form laid out as the original's: a blank line at the top, the fields indented, a button row at the bottom.</summary>
+    /// <summary>True for a form laid out with a blank line at the top, the fields indented, a button row at the bottom.</summary>
     protected virtual bool IsForm => false;
 
     /// <summary>The first row of a form's fields: under one blank line, unless a dialog needs that row.</summary>

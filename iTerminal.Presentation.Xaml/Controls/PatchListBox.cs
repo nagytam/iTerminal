@@ -6,12 +6,12 @@ using iConsole.Xaml;
 namespace iTerminal.Presentation.Xaml.Controls;
 
 /// <summary>
-/// The details pane of the git client: the patch, one line a row, coloured as the original colours a diff. It takes the focus, so the arrows,
-/// Home and End scroll it, and it draws no highlighted row, as the original's pane draws none.
+/// The details pane of the git client: the patch, one line a row, coloured like a diff. It takes the focus, so the arrows,
+/// Home and End scroll it, and it draws no highlighted row.
 /// </summary>
 public sealed class PatchListBox(IThemeService themeService) : ItemsListBox<string>(themeService)
 {
-    /// <summary>The rows one Page key moves the view by: a page less a row, as the original scrolls.</summary>
+    /// <summary>The rows one Page key moves the view by: a page less a row.</summary>
     public int PageRows => Math.Max(1, (int)ViewSize.Height - 1);
 
     /// <summary>Moves the cursor by <paramref name="rows"/> rows, and the view with it, so the Page keys work from any panel.</summary>

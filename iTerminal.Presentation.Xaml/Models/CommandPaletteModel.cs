@@ -17,7 +17,7 @@ public sealed record PaletteRow(PaletteEntry Entry)
 /// </summary>
 public sealed class CommandPaletteModel : ObservableModel
 {
-    /// <summary>The settings key of the titles run last, newest first; the original palette's, so both share it.</summary>
+    /// <summary>The settings key of the titles run last, newest first; the settings key the palette has always used.</summary>
     public const string RecentKey = "CommandPalette.Recent";
 
     private const int MaxRecent = 8;

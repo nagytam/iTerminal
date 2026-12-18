@@ -39,7 +39,7 @@ public sealed class ScreensModel(IScreen shown) : ObservableModel
             }
             spaced.Append(name[i]);
         }
-        // The main screen is the one the original calls its terminal.
+        // The main screen is shown under the name Terminal.
         return spaced.ToString() == "Main" ? "Terminal" : spaced.ToString();
     }
 }

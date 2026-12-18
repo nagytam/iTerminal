@@ -29,7 +29,7 @@
     </StackPanel>
   </StackPanel>
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
-  <!-- The ? help replaces the whole body, as the original's overlay does: its title, its key rows and its own footer. -->
+  <!-- The ? help replaces the whole body: its title, its key rows and its own footer. -->
   <StackPanel x:Name="HelpPanel" Orientation="Vertical" Size="Fill 1" Gap="0" IsVisible="false">
     <Label x:Name="HelpTitle" Size="Fixed 1" Text=" Git — keys" IsBold="true" />
     <c:LinesControl x:Name="HelpBody" Size="Fill 1" />

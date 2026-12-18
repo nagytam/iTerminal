@@ -19,7 +19,7 @@ public sealed partial class PackagesDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PackageList;
 
-    /// <summary>95 percent of the screen, centred, as the original opens.</summary>
+    /// <summary>95 percent of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.95;
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => PackagesModel.KeyHints;

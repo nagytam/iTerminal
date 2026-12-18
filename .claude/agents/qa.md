@@ -26,7 +26,7 @@ Your output is `Documentation/QA/qa-overview.md`, called "the document" below. E
 - Mark an issue **unverified** when it rests on reading the code alone and was not reproduced.
 - Keep the data directory away from the user's own: the tests run in a sandbox; never read or write `%APPDATA%/iTerminal/iTerminal.sqlite`.
 - Everything you run must finish. Use timeouts, run long commands in the background, and kill what you started.
-- Do not run `iTerminal.Test` (the end-to-end suite, 4 to 5 minutes) unless the scope asks for it; for coverage, read its last CI log instead.
+- Do not run `iTerminal.Xaml.Test` (the end-to-end suite, 4 to 5 minutes) unless the scope asks for it; for coverage, read its last CI log instead.
 
 ## Phase 1: Pipeline error history
 
@@ -45,9 +45,9 @@ Workflows of interest: "Build and test" and "Release builds".
 
 ## Phase 2: Test coverage
 
-1. Unit tests: check which projects exist in `iTerminal.slnx` and which are built on this OS. Compare the test projects with the source projects (use `find-untested-sources`-style pairing by folder: each `iConsole/<Folder>` should have a matching `iConsole.Test/<Folder>`, and the same for `iTerminal.Core`). List source types with no test file at all, and count them per folder. Rank by size (lines), and give the most important untested types first: services that act on files, the settings and database layer, jobs, and the key-routing code.
+1. Unit tests: check which projects exist in `iTerminal.slnx` and which are built on this OS. Compare the test projects with the source projects (use `find-untested-sources`-style pairing by folder: each `iConsole/<Folder>` should have a matching `iConsole.Test/<Folder>`, and the same for `iTerminal.Application`, `iTerminal.Presentation` and `iTerminal.Infrastructure`). List source types with no test file at all, and count them per folder. Rank by size (lines), and give the most important untested types first: services that act on files, the settings and database layer, jobs, and the key-routing code.
 2. Coverage numbers: if the `XPlat Code Coverage` collector is referenced, run `dotnet test <project> -c Release --collect:"XPlat Code Coverage" --results-directory <scratch>` for each unit test project, and read the Cobertura output for line and branch rates per project and per folder. If it is not referenced, do not add it; state that the numbers are **not measured** and list the test-to-source pairing from step 1 as the proxy.
-3. End-to-end coverage: read `iTerminal.Test` for the scenarios it covers (grep for test method names and `[TestMethod]`). List the user-visible features documented in `Documentation/architecture/*.md` and `Documentation/mc-parity.md` that have no scenario. Mark them as gaps; do not run the suite to find them.
+3. End-to-end coverage: read `iTerminal.Xaml.Test` for the scenarios it covers (grep for test method names and `[TestMethod]`). List the user-visible features documented in `Documentation/architecture/*.md` and `Documentation/mc-parity.md` that have no scenario. Mark them as gaps; do not run the suite to find them.
 4. Test quality, only for the most important areas: look for tests with no assertion, assertions only on a truthy value, `Thread.Sleep` or long `Task.Delay` waits, tests that depend on the order of other tests, tests that touch the real machine outside `SandboxServices`, and `[Ignore]` or commented-out tests (count them and read the reason).
 5. Report the coverage per project, the number of untested types, the highest-risk gaps, and the ignored tests.
 

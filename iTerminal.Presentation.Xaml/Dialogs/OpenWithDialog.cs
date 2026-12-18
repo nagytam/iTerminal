@@ -41,7 +41,7 @@ public sealed partial class OpenWithDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
-    /// <summary>The title names the file, as the original's does: "Edit readme.txt with".</summary>
+    /// <summary>The title names the file: "Edit readme.txt with".</summary>
     private static string TitleFor(string filePath, FileAssociationKind kind) =>
         $"{(kind == FileAssociationKind.Edit ? "Edit" : "Open")} {Path.GetFileName(filePath)} with";
 
@@ -61,7 +61,7 @@ public sealed partial class OpenWithDialog : XamlDialog
         base.OnIdle();
     }
 
-    /// <summary>The keys sit in the bottom border, as the original sets them; the longer line names the keys of a row that is a program.</summary>
+    /// <summary>The keys sit in the bottom border; the longer line names the keys of a row that is a program.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);

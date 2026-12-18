@@ -90,7 +90,7 @@ public sealed partial class MarketTerminalDialog : XamlDialog
         OnInitializeLayout();
     }
 
-    /// <summary>The chart goes first on a short screen, as in the original, so the monitor keeps a row and the status stays.</summary>
+    /// <summary>The chart goes first on a short screen, so the monitor keeps a row and the status stays.</summary>
     private void FitChart()
     {
         if (Parent is null)

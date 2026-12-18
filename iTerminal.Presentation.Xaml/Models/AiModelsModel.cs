@@ -97,7 +97,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         Read();
     }
 
-    /// <summary>The chat's active model and the source it comes from, as the original's Active row shows them.</summary>
+    /// <summary>The chat's active model and the source it comes from.</summary>
     public string ActiveLine { get => _activeLine; private set => Set(ref _activeLine, value); }
 
     /// <summary>Whether the chat's model answers, and the model's information the chat reports.</summary>
@@ -204,7 +204,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         Read();
     }
 
-    /// <summary>D, as the original: the highlighted model when its source offers it and it is not held; null when a name must be asked for.</summary>
+    /// <summary>D: the highlighted model when its source offers it and it is not held; null when a name must be asked for.</summary>
     public string? HighlightedDownload() => _current is { Local: null, Source.CanManageModels: true } row ? row.Name : null;
 
     /// <summary>Downloads the named model from the highlighted source, or the first that manages models.</summary>
@@ -363,7 +363,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
 
     private static string WithTag(string name) => name.Contains(':') ? name : name + ":latest";
 
-    /// <summary>Writes the header rows the original shows: the active model, whether the chat is available, the model's details and the chat's session.</summary>
+    /// <summary>Writes the header rows: the active model, whether the chat is available, the model's details and the chat's session.</summary>
     private void RefreshHeader()
     {
         AiModelChoice active = _selection.Active;

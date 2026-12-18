@@ -5,13 +5,13 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>One torrent: its name, state, progress and speeds.</summary>
 public sealed record TorrentRow(TorrentItem Item)
 {
-    /// <summary>The row as the original lists it: the columns of <see cref="TorrentsModel.ColumnHeader"/>, each figure under its title.</summary>
+    /// <summary>The row: the columns of <see cref="TorrentsModel.ColumnHeader"/>, each figure under its title.</summary>
     public override string ToString() =>
         $"{Clip(Item.Name, TorrentsModel.NameWidth),-45} {StatusLabel(Item.Status),-8} {Item.Progress,5:0.0}% {Size(Item.Size),9} {Rate(Item.DownloadRate),10} {Rate(Item.UploadRate),10} {Item.Peers,4}";
 
     private static string Clip(string text, int width) => text.Length > width ? text[..(width - 1)] + "…" : text;
 
-    /// <summary>The state as the original's list names it.</summary>
+    /// <summary>The state as the list names it.</summary>
     public static string StatusLabel(TorrentStatus status) => status switch
     {
         TorrentStatus.Starting => "Starting",
@@ -24,7 +24,7 @@ public sealed record TorrentRow(TorrentItem Item)
         _ => "Error",
     };
 
-    /// <summary>A byte count in the units the original uses: B, KB, MB, GB or TB.</summary>
+    /// <summary>A byte count in these units: B, KB, MB, GB or TB.</summary>
     public static string Size(long bytes)
     {
         string[] units = ["B", "KB", "MB", "GB", "TB"];
@@ -50,7 +50,7 @@ public sealed class TorrentsModel : ObservableModel
 {
     public const string Empty = "No torrents yet. A adds a magnet link, a .torrent file or its URL.";
 
-    /// <summary>The width of the name column; the six figures after it keep their widths, as in the original.</summary>
+    /// <summary>The width of the name column; the six figures after it keep their widths.</summary>
     public const int NameWidth = 45;
 
     /// <summary>The column titles over the list, aligned with <see cref="TorrentRow"/>.</summary>
@@ -62,7 +62,7 @@ public sealed class TorrentsModel : ObservableModel
 
     private bool _adding;
 
-    /// <summary>The add form is open: the list gives way to it, as in the original.</summary>
+    /// <summary>The add form is open: the list gives way to it.</summary>
     public bool Adding => _adding;
 
     /// <summary>The progress bar and percentage of the highlighted torrent, under the list.</summary>
@@ -170,7 +170,7 @@ public sealed class TorrentsModel : ObservableModel
         }
     }
 
-    /// <summary>The status line with the box's inset, as the original draws it.</summary>
+    /// <summary>The status line with the box's inset.</summary>
     public string StatusText => " " + _status;
 
     public bool IsAsking => _removing is not null;

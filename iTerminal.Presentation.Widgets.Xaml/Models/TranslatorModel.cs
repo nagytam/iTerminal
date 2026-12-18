@@ -23,7 +23,7 @@ public sealed record EngineChoice(TranslationEngine Engine)
 /// <summary>
 /// The translator: a text, the languages to translate it from and to, the engine, and the translation. F5 translates, F6 swaps the languages
 /// and makes the translation the new text, F7 detects the text's language, and F8 clears both (twice, when there is text: it asks first). The
-/// languages and the engine are remembered under the original's settings keys. Requests run through one <see cref="LatestRequest{TOutcome}"/>.
+/// languages and the engine are remembered under their settings keys. Requests run through one <see cref="LatestRequest{TOutcome}"/>.
 /// </summary>
 public sealed class TranslatorModel : ObservableModel
 {
@@ -153,7 +153,7 @@ public sealed class TranslatorModel : ObservableModel
         }
     }
 
-    /// <summary>The heading is indented a column, as the original's section headings are.</summary>
+    /// <summary>The heading is indented a column.</summary>
     public static string TextHeading => " " + UiText.Get("Translator.InputHeader", "Text");
 
     public static string TranslationHeading => " " + UiText.Get("Translator.OutputHeader", "Translation");
@@ -172,7 +172,7 @@ public sealed class TranslatorModel : ObservableModel
 
     public static string Hints => TranslatorFormatting.KeyHints;
 
-    /// <summary>The footer row: the status first, then the key hints after "  │ ", as the original draws them on one row.</summary>
+    /// <summary>The footer row: the status first, then the key hints after "  │ ", both on one row.</summary>
     public string StatusAndHints => string.IsNullOrEmpty(_status) ? Hints : _status + "  │ " + Hints;
 
     public Task RequestTask => _request.Task;

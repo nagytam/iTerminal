@@ -12,7 +12,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>
 /// Ctrl+R in the editor: what to find and what to put in its place. "Replace" does the next occurrence from the cursor, "Replace all"
 /// every one. Enter replaces the next one, Esc closes. The layout of the form is in <c>ReplaceTextDialog.xaml</c>; its three buttons
-/// are placed here, on the bottom row, as the original dialog places them.
+/// are placed here, on the bottom row.
 /// </summary>
 public sealed partial class ReplaceTextDialog : FormXamlDialog
 {
@@ -50,17 +50,17 @@ public sealed partial class ReplaceTextDialog : FormXamlDialog
 
     public ReplaceTextModel ViewModel { get; }
 
-    /// <summary>The form's rows are the original's: a blank line, the find and with boxes each over its own blank line, and the message above the buttons.</summary>
+    /// <summary>The form's rows are: a blank line, the find and with boxes each over its own blank line, and the message above the buttons.</summary>
     protected override bool IsForm => true;
 
-    /// <summary>A small dialog: centred on the editor, as the original's is.</summary>
+    /// <summary>A small dialog: centred on the editor.</summary>
     protected override Size? PreferredSize => new Size(Width, Height);
 
     /// <summary>Enter replaces the next occurrence; a dialog that has nothing to replace beeps and stays open.</summary>
     public override bool Accept() => Replace(all: false);
 
     /// <summary>
-    /// As the original, Enter replaces the next occurrence from anywhere in the dialog, the Replace all button included, since that button
+    /// Enter replaces the next occurrence from anywhere in the dialog, the Replace all button included, since that button
     /// has no key of its own. Only Cancel keeps its own Enter.
     /// </summary>
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
@@ -100,7 +100,7 @@ public sealed partial class ReplaceTextDialog : FormXamlDialog
     {
         base.OnInitializeLayout();
 
-        // A narrow dialog (under 56 columns) moves the regular expression box to the row below the options, as the original does.
+        // A narrow dialog (under 56 columns) moves the regular expression box to the row below the options.
         var narrow = ViewSize.Width < NarrowWidth;
         ViewModel.SetNarrow(narrow);
 

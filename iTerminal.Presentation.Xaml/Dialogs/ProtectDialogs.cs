@@ -15,7 +15,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>
 /// Ctrl+Shift+E: encrypts or decrypts files with a passphrase. The passphrase is read from the masked boxes when the run starts and the
 /// boxes are cleared at once; it is never bound to the model. Closing the dialog stops a run. Its layout is in <c>EncryptionDialog.xaml</c>,
-/// laid out as the original's form: the fields under the source line, the notes, the status and error lines, and the Run and Cancel row.
+/// laid out as a form: the fields under the source line, the notes, the status and error lines, and the Run and Cancel row.
 /// </summary>
 public sealed partial class EncryptionDialog : FormXamlDialog
 {
@@ -123,7 +123,7 @@ public sealed partial class WipeDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(78, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
-    /// <summary>The footer sits in the border, as the original draws it; the key bar keeps only the keys every dialog answers.</summary>
+    /// <summary>The footer sits in the border; the key bar keeps only the keys every dialog answers.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);
@@ -274,7 +274,7 @@ public sealed partial class SignatureDialog : XamlDialog
         ViewModel.Tick();
         if (ViewModel.TakeNotice() is { } notice)
         {
-            // A signing's outcome and a refused request are notifications, as the original reports them; the box keeps the verdicts.
+            // A signing's outcome and a refused request are notifications; the box keeps the verdicts.
             _notifications?.Notify(notice.Title, notice.Body, notice.Failed ? NotificationSeverity.Error : NotificationSeverity.Success);
         }
         if (_wasBusy && !ViewModel.IsBusy)

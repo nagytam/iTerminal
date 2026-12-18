@@ -11,7 +11,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
 /// F7 in the viewer and the editor: asks for a text, finds every hit, and moves to the first. F3 and Shift+F3 then step through the hits.
-/// The search itself is iConsole's <see cref="SearchEngine"/>, as in the original. Its layout is in <c>SearchDialog.xaml</c>.
+/// The search itself is iConsole's <see cref="SearchEngine"/>. Its layout is in <c>SearchDialog.xaml</c>.
 /// </summary>
 public sealed partial class SearchDialog : XamlDialog
 {

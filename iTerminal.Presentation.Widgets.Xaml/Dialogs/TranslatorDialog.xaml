@@ -3,7 +3,7 @@
             x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.TranslatorDialog"
             DataType="iTerminal.Presentation.Widgets.Xaml.Models.TranslatorModel"
             Orientation="Vertical" Gap="0">
-  <!-- The widths are the original's: 44, 40 and 38 columns on a 124-column dialog. -->
+  <!-- The widths are: 44, 40 and 38 columns on a 124-column dialog. -->
   <StackPanel x:Name="Pickers" Size="Fixed 1" Orientation="Horizontal" Gap="1">
     <ix:ItemsComboBox x:Name="FromBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.LanguageChoice" Size="Fill 44"
                       Label="From" MaxDropDownRows="10" ItemsSource="{Binding FromLanguages, Mode=OneTime}" SelectedItem="{Binding From}" />
@@ -13,7 +13,7 @@
                       Label="Engine" ItemsSource="{Binding Engines, Mode=OneTime}" SelectedItem="{Binding Engine}" />
   </StackPanel>
   <Label x:Name="InfoLine" Size="Fixed 1" Text="{Binding Info}" />
-  <!-- The text pane is 61 columns and the translation 62, with the gap between them: the original splits it so. -->
+  <!-- The text pane is 61 columns and the translation 62, with the gap between them: the split is fixed at those widths. -->
   <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="1">
     <StackPanel x:Name="LeftPane" Size="Fill 61" Orientation="Vertical" Gap="0">
       <Label x:Name="TextHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.TranslatorModel.TextHeading}" />
@@ -25,6 +25,6 @@
     </StackPanel>
   </StackPanel>
   <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
-  <!-- The status and the key hints share the footer row, as in the original. -->
+  <!-- The status and the key hints share the footer row. -->
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusAndHints}" />
 </StackPanel>

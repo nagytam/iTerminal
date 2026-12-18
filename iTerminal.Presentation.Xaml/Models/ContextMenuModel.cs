@@ -5,12 +5,12 @@ namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
 /// The entries of a context menu and where the highlight is: the menu of a panel row and the bottom bar's switch menu. The rows are
-/// laid out as the original's menu lays them out: a check column when an entry is a switch, the title, and the shortcut (or the
+/// laid out as follows: a check column when an entry is a switch, the title, and the shortcut (or the
 /// arrow of a submenu) at the right edge. The highlight moves over the entries that can be chosen; a separator is never highlighted.
 /// </summary>
 public sealed class ContextMenuModel
 {
-    /// <summary>The narrowest a menu is drawn, as the original's is.</summary>
+    /// <summary>The narrowest a menu is drawn.</summary>
     private const int MinimumWidth = 12;
 
     public ContextMenuModel(IReadOnlyList<ContextMenuItem> items, Size screen)

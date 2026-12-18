@@ -11,7 +11,7 @@ using iTerminal.Presentation.Xaml.Models;
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
-/// Alt+F9: the drives, and ejecting, formatting and disk images. Its layout is in <c>DiskManagerDialog.xaml</c>, as the original's: the
+/// Alt+F9: the drives, and ejecting, formatting and disk images. Its layout is in <c>DiskManagerDialog.xaml</c>: the
 /// table, a six-line details pane for the drive under the cursor, the count, and the five buttons with Close on the bottom row.
 /// </summary>
 public sealed partial class DiskManagerDialog : XamlDialog
@@ -229,7 +229,7 @@ public sealed partial class DiskManagerDialog : XamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
-    /// <summary>The frame's bottom line names the keys, as the original's does; the key bar shows the rest.</summary>
+    /// <summary>The frame's bottom line names the keys; the key bar shows the rest.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);

@@ -52,7 +52,7 @@ public sealed class EditorModel(IFileSystemService files, string path) : INotify
         return file?.Content ?? [];
     }
 
-    /// <summary>Writes the lines to the file. A save that fails says so in the status; one that works leaves it empty, as the original does.</summary>
+    /// <summary>Writes the lines to the file. A save that fails says so in the status; one that works leaves it empty.</summary>
     public async Task<bool> SaveAsync(IReadOnlyList<string> lines)
     {
         var content = string.Join(LineEnding, lines);

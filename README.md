@@ -73,7 +73,7 @@ dotnet test iTerminal.slnx
 dotnet run --project iTerminal/iTerminal.csproj
 ```
 
-The end-to-end suite (`iTerminal.Test`) drives the whole app on a virtual terminal and takes several minutes.
+The end-to-end suite (`iTerminal.Xaml.Test`) drives the whole app on a virtual terminal.
 
 ## Packaging
 
@@ -89,9 +89,12 @@ dotnet build iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj -p:Version
 | Project | Purpose |
 | --- | --- |
 | `iConsole` | Reusable terminal UI framework (controls, commands, jobs, rendering) |
+| `iConsole.Xaml` | XAML markup for iConsole screens, dialogs and panels, compiled at build time |
 | `iConsole.Inputs.Windows`, `iConsole.Inputs.Posix` | Platform input plug-ins |
-| `iTerminal.Core` | File-manager behavior, drives, dialogs, services |
-| `iTerminal` | Composition root and executable |
+| `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure`, `iTerminal.Presentation` | The application layers: entities and rules, use cases, adapters, models and jobs |
+| `iTerminal.Presentation.Xaml`, `iTerminal.Presentation.Widgets.Xaml`, `iTerminal.Application.DevelopmentStudio.Xaml` | The XAML screens, dialogs and pages: the application, the online widgets and the Development studio |
+| `iTerminal.Composition` | Composition root (DI registration) |
+| `iTerminal` | Executable (the XAML host) |
 | `iTerminal.Installer`, `iTerminal.Packaging.Linux` | Windows MSI and Linux packages |
 | `*.Test`, `iConsole.Test.Core` | Tests and test helpers |
 

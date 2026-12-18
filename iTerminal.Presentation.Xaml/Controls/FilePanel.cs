@@ -28,7 +28,7 @@ public sealed partial class FilePanel : XamlPanel
     protected override string FooterText => ViewModel.Footer;
 
     /// <summary>
-    /// As the original's panel: the frame takes every row but the last, which holds the line about the row under the cursor, and the
+    /// The frame takes every row but the last, which holds the line about the row under the cursor, and the
     /// scrollbar is drawn over the frame's right side.
     /// </summary>
     public override void OnInitializeLayout()

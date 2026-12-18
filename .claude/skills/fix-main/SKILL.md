@@ -40,7 +40,7 @@ The invocation may contain one argument:
 - **linux** (`ubuntu-latest`): restore, build `iConsole.Test`, `iTerminal.Core.Test` and `iTerminal`, then run the
   unit tests of those two test projects with coverage. It does **not** run the end-to-end suite.
 - **windows** (`windows-latest`): `dotnet build iTerminal.slnx -c Release -m:1`, then the full test run,
-  including `iTerminal.Test` (the end-to-end suite, about 4 minutes).
+  including `iTerminal.Xaml.Test` (the end-to-end suite, about 4 minutes).
 
 `release.yml` runs on a merged pull request into `main`. It builds the MSI and the Linux packages, so a broken
 packaging step shows there, not in `build.yml`.

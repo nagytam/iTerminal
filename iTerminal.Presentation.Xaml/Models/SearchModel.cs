@@ -32,7 +32,7 @@ public sealed class SearchModel : INotifyPropertyChanged
         set => Set(ref _useRegex, value);
     }
 
-    /// <summary>Upper and lower case must match: on by default, as in the original search.</summary>
+    /// <summary>Upper and lower case must match: on by default.</summary>
     public bool MatchCase
     {
         get => _matchCase;

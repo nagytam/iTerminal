@@ -26,7 +26,7 @@ public sealed partial class PasswordsDialog : XamlDialog
 
     private bool? _formShown;
 
-    /// <summary>The form takes the place of the list while it is open, as the original's edit mode does.</summary>
+    /// <summary>The form takes the place of the list while it is open.</summary>
     private void SyncForm()
     {
         bool open = ViewModel.FormOpen;
@@ -49,7 +49,7 @@ public sealed partial class PasswordsDialog : XamlDialog
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        // The original's hints, in its order and wording.
+        // The key hints, in their order and wording.
         if (ViewModel.FormOpen)
         {
             yield return ("Ctrl+S", iConsole.Localization.UiText.Get("DialogHint.SaveEntry", "Save the entry"));

@@ -46,7 +46,7 @@ Your output is one document, `Documentation/research/design-features-overview.md
 
 For each pattern, decide one of: present (name the control, dialog or file), partly present (say what is missing), missing, or not applicable to a terminal file manager.
 
-- Search `iConsole/`, `iTerminal.Core/` and `iTerminal/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per pattern: a control or dialog name, a key or footer word, a word from the source's documentation. Include names the document already uses.
+- Search `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` and `iTerminal/` with `Grep` (case-insensitive, `*.cs`). Try at least three terms per pattern: a control or dialog name, a key or footer word, a word from the source's documentation. Include names the document already uses.
 - A **missing** pattern records the terms that found nothing, so a later run can repeat the search.
 - A pattern present under another name is not missing; point to the existing control or dialog.
 - A candidate that duplicates an existing item or finding gets a reference to that number, not a new item.
@@ -57,7 +57,7 @@ For each pattern, decide one of: present (name the control, dialog or file), par
 Append, in the document's style (one sentence per item where possible, no marketing words, no claim without a source):
 
 1. Under `## Surveys`, a heading `### Survey N: <sources>` with the next survey number.
-2. One paragraph: the sources, the date, the basis ("documentation and README, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/`, `iTerminal.Core/` and `iTerminal/` on the branch and commit used).
+2. One paragraph: the sources, the date, the basis ("documentation and README, not run-time behaviour"), and the "not found" convention (a grep of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` and `iTerminal/` on the branch and commit used).
 3. Numbered items continuing after the highest number in the document. Each has a bold name, the pattern in the terms the document already uses, **Seen in** sources, and the search terms when it is "not found". Mark unverified items.
 4. Group items under bold headings such as **Layout**, **Navigation and keys**, **Feedback**, **Accessibility**, **Text and localization**, **Colour and themes**.
 5. A short **Suggested order** list for the new items, ranked by usability value and effort.
@@ -77,7 +77,7 @@ For each control or dialog in scope, read its source and build a picture of what
 - Text: wording, localization (keys in all six `.resx` files), truncation, consistency of terms with sibling screens.
 - Colour: theme colours rather than fixed ones, contrast on light and dark themes, meaning carried by colour alone.
 
-When rendering behaviour is in doubt, read the existing tests under `iTerminal.Test` and `iConsole.Test` that draw the control (`ScreenBuffer` assertions). Do not run the end-to-end suite and do not launch the app. If a finding depends on behaviour you could not confirm from source or tests, mark it **unverified** and say what would confirm it (a render dump with `ITERMINAL_RENDER_DUMPS=1`, a key trace with `ITERMINAL_KEY_TRACE=1`, or a `ConsoleAppDriver` test).
+When rendering behaviour is in doubt, read the existing tests under `iTerminal.Xaml.Test` and `iConsole.Test` that draw the control (`ScreenBuffer` assertions). Do not run the end-to-end suite and do not launch the app. If a finding depends on behaviour you could not confirm from source or tests, mark it **unverified** and say what would confirm it (a render dump with `ITERMINAL_RENDER_DUMPS=1`, a key trace with `ITERMINAL_KEY_TRACE=1`, or a `ConsoleAppDriver` test).
 
 ### B2. Apply the heuristics
 
@@ -123,7 +123,7 @@ Replace the scope's section if it was reviewed before; leave the other sections 
 
 - Do not invent findings to fill a quota. A clean area gets a short section that says so and lists what works well.
 - Prefer few well-evidenced findings over many vague ones. Every finding names a file and a user-visible effect.
-- Do not propose new third-party dependencies; reusable primitives go in `iConsole`, app behaviour in `iTerminal.Core`.
+- Do not propose new third-party dependencies; reusable primitives go in `iConsole`, app behaviour in `iTerminal.Application`, `iTerminal.Presentation` and `iTerminal.Infrastructure`.
 - Do not propose shortcuts that break the key rules in `CLAUDE.md` (no Alt+letter global hot keys, Ctrl+M is Enter, Ctrl+Alt is AltGr).
 - Do not quote copyrighted text at length; summarize patterns in your own words.
 - Send no project or personal details to outside services; search queries name tools, guidelines and patterns only.

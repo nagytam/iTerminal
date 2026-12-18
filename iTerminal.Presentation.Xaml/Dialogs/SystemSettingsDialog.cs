@@ -21,14 +21,14 @@ public sealed partial class SystemSettingsDialog : XamlDialog
     public SystemSettingsModel ViewModel { get; }
 
     /// <summary>
-    /// The frame is drawn in its normal colours, as the original's is: the list takes the keyboard, and a frame that counts the focused
+    /// The frame is drawn in its normal colours: the list takes the keyboard, and a frame that counts the focused
     /// child as its own focus would draw in the focused colour.
     /// </summary>
     public override iConsole.Data.VisualState GetVisualState() => iConsole.Data.VisualState.Normal;
 
     protected override iConsole.Controls.IControl? InitialFocus => SettingList;
 
-    /// <summary>The value box is drawn disabled, as the original's is, until a value is typed in it.</summary>
+    /// <summary>The value box is drawn disabled, until a value is typed in it.</summary>
     public override async Task ShowAsync()
     {
         await base.ShowAsync();
@@ -37,7 +37,7 @@ public sealed partial class SystemSettingsDialog : XamlDialog
 
     protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(100, Parent.ViewSize.Width), Math.Min(30, Parent.ViewSize.Height));
 
-    /// <summary>The keys of the section are written into the bottom border, as the original does; the key bar at the foot of the screen lists all.</summary>
+    /// <summary>The keys of the section are written into the bottom border; the key bar at the foot of the screen lists all.</summary>
     protected override void DrawChrome(IBuffer buffer)
     {
         base.DrawChrome(buffer);

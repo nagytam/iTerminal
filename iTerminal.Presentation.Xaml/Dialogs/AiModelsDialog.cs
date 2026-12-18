@@ -6,7 +6,7 @@ using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
-/// <summary>Ctrl+F2: the AI models. Its layout is in <c>AiModelsDialog.xaml</c>, and the key hints are the original's.</summary>
+/// <summary>Ctrl+F2: the AI models. Its layout is in <c>AiModelsDialog.xaml</c>, and the key hints list the keys it answers.</summary>
 public sealed partial class AiModelsDialog : XamlDialog
 {
     private readonly IServiceProvider _services;
@@ -35,7 +35,7 @@ public sealed partial class AiModelsDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => ModelList;
 
-    /// <summary>The original's size: four fifths of the screen, centred.</summary>
+    /// <summary>Four fifths of the screen, centred.</summary>
     protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
@@ -61,7 +61,7 @@ public sealed partial class AiModelsDialog : XamlDialog
     }
 
     /// <summary>
-    /// D, as the original: downloads the highlighted model when it is one the source offers and does not hold; otherwise asks for the
+    /// D downloads the highlighted model when it is one the source offers and does not hold; otherwise asks for the
     /// name of a model to download, and downloads it when the prompt is answered.
     /// </summary>
     private async Task RequestDownloadAsync()

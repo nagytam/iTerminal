@@ -23,7 +23,7 @@ public sealed record ManifestRow(ManifestStatus Status, string Text)
 /// <summary>
 /// Shift+Alt+F3: a hash manifest (<c>SHA256SUMS</c>) of the marked rows or the whole folder tree, and a check of the folder against one
 /// (<see cref="HashManifest"/>). F2 creates it beside the files, never over a manifest that says something else; F3 verifies: every row is
-/// OK, changed, missing or unreadable, every file it does not list is extra; the list shows every row, the OK ones too, as the original's does. Both run on a background task, each file read once; Esc stops
+/// OK, changed, missing or unreadable, every file it does not list is extra; the list shows every row, the OK ones too. Both run on a background task, each file read once; Esc stops
 /// a running one, and closing the dialog stops it too.
 /// </summary>
 public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyList<string> roots, string? manifest, IThemeService themes) : ObservableModel
@@ -40,7 +40,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
 
     public static IReadOnlyList<AlgorithmChoice> Algorithms { get; } = [.. ChecksumService.Algorithms.Select(algorithm => new AlgorithmChoice(algorithm))];
 
-    /// <summary>The folder the manifest is for, as the original's first line shows it: its URL (file:///...).</summary>
+    /// <summary>The folder the manifest is for, as its first line shows it: its URL (file:///...).</summary>
     public string FolderLine => $" Folder: {new Url(folder).FullUrl}";
 
     /// <summary>What the manifest covers: the whole tree, or the marked rows.</summary>
@@ -72,7 +72,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
 
     public string Status => _status;
 
-    /// <summary>The status as the dialog's line shows it: one column in, as the original's lines are.</summary>
+    /// <summary>The status as the dialog's line shows it: one column in.</summary>
     public string StatusLine => " " + _status;
 
     /// <summary>The status line's colour: the theme's error colour when the status reports a problem, its foreground otherwise.</summary>
@@ -96,7 +96,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
             }
             var (outcome, message, _) = HashManifest.Write(Folder, created);
             _found = [];
-            // Saved, or a manifest that already says so, is no error; the other outcomes are, as the original's status shows them.
+            // Saved, or a manifest that already says so, is no error; the other outcomes are.
             return (message, outcome is not (ManifestWriteOutcome.Saved or ManifestWriteOutcome.AlreadySaysSo));
         });
     }
@@ -113,7 +113,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
                 Path.GetFileName(path),
                 verified.Count(ManifestStatus.Ok), verified.Count(ManifestStatus.Changed), verified.Count(ManifestStatus.Missing),
                 verified.Count(ManifestStatus.Extra), verified.Count(ManifestStatus.Unreadable));
-            // As the original's status: anything but OK and extra rows is an error, and so is a folder that is not clean.
+            // The status: anything but OK and extra rows is an error, and so is a folder that is not clean.
             return (summary, !verified.IsClean && verified.Items.Any(item => item.Status != ManifestStatus.Extra));
         });
     }
@@ -197,7 +197,7 @@ public sealed class ManifestModel(IFileSystem files, string folder, IReadOnlyLis
         _work = Task.Run(() => work(progress, token), token);
     }
 
-    /// <summary>A row as the original's list draws it: the status word in a column of eleven, the path, and the detail after a dash.</summary>
+    /// <summary>A row: the status word in a column of eleven, the path, and the detail after a dash.</summary>
     private static ManifestRow Line(ManifestItem item) => new(item.Status,
         $" {Kind(item.Status),-11} {item.Path}{(item.Detail is { Length: > 0 } detail ? " — " + detail : string.Empty)}");
 
