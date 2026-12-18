@@ -5033,6 +5033,28 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Watch_HasItsFourTabs_InTheFrameAt140x40_AsTheOriginal()
+    {
+        // The original has no key for the Watch dialog: it is run by name, and its frame is the 140 by 40 screen's.
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(140, 40);
+        await RunCommandAsync("Watch");
+        await _app.WaitForTextAsync("< World clock >");
+        Assert.IsTrue(_app.Screen.Lines.Any(line => line.Contains("═ Watch ═", StringComparison.Ordinal)), "the Watch frame is drawn");
+        Assert.IsTrue(_app.Screen.Contains("│ Alarm │ Stopwatch │"), "the four tabs, in the original's order");
+
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Alarm >");
+        await _app.WaitForTextAsync("No alarm is set");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Stopwatch >");
+        await _app.PressAsync("Right");
+        await _app.WaitForTextAsync("< Timers >");
+        await _app.WaitForTextAsync("No timers. Press N");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Bluetooth_ConnectsTheSandboxDevice_AndAsksBeforeForgettingIt()
     {
         Assert.IsInstanceOfType<iTerminal.Test.SandboxServices.Bluetooth>(_app.GetRequiredService<iTerminal.Application.Services.Bluetooth.IBluetoothService>());
