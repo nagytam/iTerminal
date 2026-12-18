@@ -252,6 +252,72 @@ public class MainScreenTest
         await _app.WaitForTextAsync("SHA");
     }
 
+    /// <summary>Esc closes the menu, and the keyboard goes back to the panel: the Menu key opens it again.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ContextMenu_EscCloses_AndTheMenuKeyOpensItAgain()
+    {
+        await _app.ResizeAsync(80, 40);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.PressAsync("Menu");
+        await _app.WaitForTextAsync("Checksums");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Checksums");
+
+        await _app.PressAsync("Menu");
+        await _app.WaitForTextAsync("Checksums");
+    }
+
+    /// <summary>Down moves the highlight to the next entry and Enter runs it: View opens the file's text.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ContextMenu_EnterRunsTheHighlightedEntry()
+    {
+        await _app.ResizeAsync(80, 40);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.PressAsync("Menu");
+        await _app.WaitForTextAsync("Checksums");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("root file");
+        await _app.WaitForTextGoneAsync("Checksums");
+    }
+
+    /// <summary>A click on an entry runs it, and a click outside the menu closes it without reaching the panel under it.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ContextMenu_AClickRunsTheEntry_AndAClickOutsideCloses()
+    {
+        await _app.ResizeAsync(80, 40);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Down");
+        await _app.PressAsync("Menu");
+        await _app.WaitForTextAsync("Checksums");
+        await _app.ClickAsync(1, 38);
+        await _app.WaitForTextGoneAsync("Checksums");
+
+        await _app.PressAsync("Menu");
+        await _app.WaitForTextAsync("Checksums");
+        await _app.ClickAsync("View");
+        await _app.WaitForTextAsync("root file");
+    }
+
+    /// <summary>Ctrl+Shift+F opens the bottom bar's menu; Down and Enter switch to the command line, and the menu closes.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task BottomBarMenu_EnterSwitchesTheBar_AndTheMenuCloses()
+    {
+        await _app.ResizeAsync(100, 40);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+Shift+F");
+        await _app.WaitForTextAsync("Full-screen command log");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Full-screen command log");
+    }
+
     /// <summary>Alt+Shift+F11: the names in columns, read across; Right moves to the next one and Enter opens it.</summary>
     [Timeout(60_000)]
     [TestMethod]

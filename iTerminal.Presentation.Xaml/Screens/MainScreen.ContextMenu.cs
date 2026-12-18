@@ -1,10 +1,12 @@
-using iConsole.Commands;
+﻿using iConsole.Commands;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Localization;
 using iConsole.Services;
 using iTerminal.Application.Services.Archives;
 using iTerminal.Application.Services.FileAssociations;
+using iTerminal.Presentation.Xaml.Controls;
+using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Screens;
@@ -17,6 +19,12 @@ public sealed partial class MainScreen
 {
     /// <summary>How many programs of each kind are listed by name; the "… with…" dialog has the rest.</summary>
     private const int MaxPrograms = 3;
+
+    /// <summary>The context menu on the screen, or null; <see cref="ShowContextMenu"/> puts one there.</summary>
+    private ContextMenuPopUp? _menu;
+
+    /// <summary>The control that had the focus before the context menu opened; it gets the focus back when the menu closes.</summary>
+    private IControl? _menuFocus;
 
     /// <summary>The entries for the row under the cursor; none on the ".." row or a music drive.</summary>
     public IReadOnlyList<ContextMenuItem> FileMenuItems()
@@ -121,20 +129,67 @@ public sealed partial class MainScreen
     }
 
     /// <summary>Opens the menu at <paramref name="at"/>, or at the row under the cursor.</summary>
-    public async Task ShowFileMenuAsync(Position? at = null)
+    public Task ShowFileMenuAsync(Position? at = null)
     {
         var items = FileMenuItems();
-        if (items.Count == 0 || Services.GetService<IPopoverService>() is not { } popovers)
+        if (items.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var panel = ActiveSide == Models.PanelSide.Left ? LeftPanel : RightPanel;
+        ShowContextMenu(items, at ?? panel.CursorRowPoint());
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Puts a context menu over the screen with its corner at <paramref name="point"/>, moved where it fits, and gives it the keyboard.
+    /// A menu already open is taken off first.
+    /// </summary>
+    private void ShowContextMenu(IReadOnlyList<ContextMenuItem> items, Position point)
+    {
+        RemoveContextMenu();
+        var menu = new ContextMenuPopUp(ThemeService, Services, new ContextMenuModel(items, ViewSize)) { Finished = FinishContextMenuAsync };
+        _menuFocus = GetFocusedControl();
+        menu.PlaceAt(point, ViewSize);
+        menu.IsVisible = true;
+        menu.IsShown = true;
+        _menu = menu;
+        AddControl(menu);
+        // Adding a control does not lay it out or raise it: the menu is put above the panels here, as the date pop-up is.
+        menu.OnInitializeZOrder();
+        menu.OnInitializeLayout();
+        menu.SetFocus();
+    }
+
+    /// <summary>Whether a context menu is on the screen.</summary>
+    public bool IsContextMenuShown => _menu is { IsShown: true };
+
+    /// <summary>Takes the menu off the screen and gives the focus back to where it was. The menu's entry runs after this.</summary>
+    private void RemoveContextMenu()
+    {
+        if (_menu is not { IsShown: true } menu)
         {
             return;
         }
 
-        var menu = new ContextMenu(popovers, ThemeService);
-        foreach (var item in items)
+        menu.IsShown = false;
+        menu.IsVisible = false;
+        RemoveControl(menu);
+        _menu = null;
+        var focus = _menuFocus;
+        _menuFocus = null;
+        focus?.SetFocus();
+        GetRootControl().Refresh(0);
+    }
+
+    /// <summary>A choice closes the menu first and then runs the entry, which may open a dialog; a dismissal just closes it.</summary>
+    private async Task FinishContextMenuAsync(ContextMenuItem? item)
+    {
+        RemoveContextMenu();
+        if (item?.Execute is { } execute)
         {
-            menu.Items.Add(item);
+            await execute();
         }
-        var panel = ActiveSide == Models.PanelSide.Left ? LeftPanel : RightPanel;
-        await menu.OpenAtAsync(panel, at ?? panel.CursorRowPoint());
     }
 }

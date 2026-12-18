@@ -146,20 +146,12 @@ public sealed partial class MainScreen
         }
     }
 
-    public async Task ShowBottomBarMenuAsync()
+    public Task ShowBottomBarMenuAsync()
     {
-        if (Services.GetService<IPopoverService>() is not { } popovers)
-        {
-            return;
-        }
         var items = BottomBarMenuItems();
-        var menu = new ContextMenu(popovers, ThemeService);
-        foreach (var item in items)
-        {
-            menu.Items.Add(item);
-        }
         // Above the bottom slot, where the menu does not cover the bar it is switching.
-        await menu.OpenAtAsync(this, new Position(2, Math.Max(0, (int)ViewSize.Height - items.Count - 4)));
+        ShowContextMenu(items, new Position(2, Math.Max(0, (int)ViewSize.Height - items.Count - 4)));
+        return Task.CompletedTask;
     }
 
     /// <summary>The bars, then the shells, then the full-screen log, what is shown marked with a bullet.</summary>

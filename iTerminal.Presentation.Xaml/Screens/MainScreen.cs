@@ -255,7 +255,8 @@ public sealed partial class MainScreen : XamlScreen
 
     /// <summary>A click on a toast or on the date pop-up goes to it, not to the panel under it.</summary>
     public override async Task<bool> HandleMouseEventAsync(iConsole.Data.MouseEvent mouseEvent) =>
-        _toasts is not null && await _toasts.HandleMouseEventAsync(mouseEvent)
+        _menu is { IsShown: true } && await _menu.HandleMouseEventAsync(mouseEvent)
+        || _toasts is not null && await _toasts.HandleMouseEventAsync(mouseEvent)
         || _dateTime.IsShown && await _dateTime.HandleMouseEventAsync(mouseEvent)
         || await base.HandleMouseEventAsync(mouseEvent);
 
@@ -1087,6 +1088,11 @@ public sealed partial class MainScreen : XamlScreen
 
     public override async Task<bool> HandleKeyEventAsync(iConsole.Data.KeyEvent keyEvent)
     {
+        // A context menu is modal: it takes the keys it answers, and the Ctrl and Alt chords it leaves go on to the screen.
+        if (_menu is { IsShown: true } menu && await menu.HandleKeyEventAsync(keyEvent))
+        {
+            return true;
+        }
         // The date pop-up closes on Esc or Enter, and they do not reach the panels while it is up.
         if (_dateTime.IsShown && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && !keyEvent.Alt && !keyEvent.Control && !keyEvent.Shift
             && keyEvent.ConsoleKey is ConsoleKey.Escape or ConsoleKey.Enter)
