@@ -167,6 +167,12 @@ public abstract class ContentModelRemoteDrive(
         await remoteFileSystemService.WriteFileAsync(url, inputStream);
     }
 
+    public override Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        remoteFileSystemService.StreamToAsync(url, destination, progress, cancellationToken);
+
+    public override Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        remoteFileSystemService.StreamFromAsync(url, source, progress, cancellationToken);
+
     public override async Task CreateFolderAsync(Url url)
     {
         await remoteFileSystemService.CreateFolderAsync(url);

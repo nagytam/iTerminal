@@ -315,16 +315,15 @@ public sealed partial class ShellViewModel
                     progress?.RowDone(1, entry.Size);
                     continue;
                 }
-                var sourceUrl = entry.Url ?? new Url(Path.Combine(FolderOf(side), entry.Name));
-                var bytes = source is null
-                    ? await File.ReadAllBytesAsync(Path.Combine(FolderOf(side), entry.Name), token)
-                    : (await source.ReadFileAsync(sourceUrl))?.Content;
-                if (bytes is null)
+                var sourceLocal = Path.Combine(FolderOf(side), entry.Name);
+                var sourceUrl = source is null ? new Url(sourceLocal) : entry.Url ?? new Url(sourceLocal);
+                if (source is not null && !await source.ExistsFileAsync(sourceUrl, token))
                 {
                     skipped.Add(entry.Name + " (could not be read)");
                     progress?.RowDone(1, entry.Size);
                     continue;
                 }
+                Url targetFile;
                 if (target is null)
                 {
                     var path = Path.Combine(targetFolder, entry.Name);
@@ -340,7 +339,7 @@ public sealed partial class ShellViewModel
                         }
                         path = decision.Target.FullName;
                     }
-                    await File.WriteAllBytesAsync(path, bytes, token);
+                    targetFile = new Url(path);
                 }
                 else
                 {
@@ -357,13 +356,16 @@ public sealed partial class ShellViewModel
                         }
                         targetUrl = decision.Target;
                     }
-                    await target.WriteFileAsync(targetUrl, new MemoryStream(bytes), token);
+                    targetFile = targetUrl;
                 }
+                // The bytes move as they are read, so the bar follows the file; the row closes with what the stream did not report.
+                var counter = new TransferByteCounter(progress);
+                await DriveStreamCopy.CopyFileAsync(source, sourceUrl, target, targetFile, counter, token);
                 if (move)
                 {
                     if (source is null)
                     {
-                        File.Delete(Path.Combine(FolderOf(side), entry.Name));
+                        File.Delete(sourceLocal);
                     }
                     else
                     {
@@ -371,7 +373,7 @@ public sealed partial class ShellViewModel
                     }
                 }
                 done++;
-                progress?.RowDone(1, entry.Size);
+                progress?.RowDone(1, Math.Max(0, entry.Size - counter.Reported));
             }
         }
         catch (OperationCanceledException)
@@ -418,10 +420,8 @@ public sealed partial class ShellViewModel
                 copied += await CopyFolderAcrossAsync(source, target, childLocal, child.Url, childTargetLocal, childTargetUrl, overwrite, resolver, skipped, token);
                 continue;
             }
-            var bytes = source is null
-                ? await File.ReadAllBytesAsync(childLocal, token)
-                : (await source.ReadFileAsync(child.Url))?.Content;
-            if (bytes is null)
+            var childUrl = source is null ? new Url(childLocal) : child.Url;
+            if (source is not null && !await source.ExistsFileAsync(childUrl, token))
             {
                 skipped.Add(child.Name + " (could not be read)");
                 continue;
@@ -432,7 +432,7 @@ public sealed partial class ShellViewModel
                 if (File.Exists(path) && !overwrite)
                 {
                     var decision = resolver is null ? null
-                        : await resolver.DecideAsync(child.Url, new Url(path), (url, _) => Task.FromResult(File.Exists(url.FullName)), token);
+                        : await resolver.DecideAsync(childUrl, new Url(path), (url, _) => Task.FromResult(File.Exists(url.FullName)), token);
                     if (decision is null || decision.Skip)
                     {
                         skipped.Add(child.Name + " (exists)");
@@ -440,7 +440,7 @@ public sealed partial class ShellViewModel
                     }
                     path = decision.Target.FullName;
                 }
-                await File.WriteAllBytesAsync(path, bytes, token);
+                await DriveStreamCopy.CopyFileAsync(source, childUrl, null, new Url(path), progress: null, token);
             }
             else if (childTargetUrl is not null)
             {
@@ -448,7 +448,7 @@ public sealed partial class ShellViewModel
                 if (target.ExistsFile(targetUrl) && !overwrite)
                 {
                     var decision = resolver is null ? null
-                        : await resolver.DecideAsync(child.Url, targetUrl, (url, _) => Task.FromResult(target.ExistsFile(url)), token);
+                        : await resolver.DecideAsync(childUrl, targetUrl, (url, _) => Task.FromResult(target.ExistsFile(url)), token);
                     if (decision is null || decision.Skip)
                     {
                         skipped.Add(child.Name + " (exists)");
@@ -456,7 +456,7 @@ public sealed partial class ShellViewModel
                     }
                     targetUrl = decision.Target;
                 }
-                await target.WriteFileAsync(targetUrl, new MemoryStream(bytes), token);
+                await DriveStreamCopy.CopyFileAsync(source, childUrl, target, targetUrl, progress: null, token);
             }
             copied++;
         }

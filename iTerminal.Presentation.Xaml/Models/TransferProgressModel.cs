@@ -91,6 +91,18 @@ public sealed class TransferProgressModel(string title, string verb) : Observabl
         }
     }
 
+    /// <summary>
+    /// Called on the transfer's thread as the bytes of the running row move, so the bar follows a large file while it streams. The row's
+    /// <see cref="RowDone"/> then counts only the bytes these calls did not.
+    /// </summary>
+    public void AddBytes(long bytes)
+    {
+        lock (_gate)
+        {
+            _bytesDone += bytes;
+        }
+    }
+
     /// <summary>Copies the run's state into the bound properties; the window calls this from its idle pass.</summary>
     public void Tick()
     {
