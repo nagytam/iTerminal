@@ -1,0 +1,23 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ConflictPromptDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ConflictPromptModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="TopLine" Size="Fixed 1" Text="" />
+  <StackPanel x:Name="MessageRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="MessageMargin" Size="Fixed 1" Text="" />
+    <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message, Mode=OneTime}" ForegroundColor="White" BackgroundColor="DarkRed" />
+    <Label x:Name="MessageEnd" Size="Fixed 1" Text="" />
+  </StackPanel>
+  <Label x:Name="Spacer" Size="Fill 1" Text="" />
+  <StackPanel x:Name="AnswerRow" Size="Fixed 3" Orientation="Horizontal" Gap="0">
+    <Label x:Name="AnswerMargin" Size="Fixed 1" Text="" />
+    <panels:ChoiceGrid x:Name="Answers" Size="Fill 1" />
+    <Label x:Name="AnswerEnd" Size="Fixed 1" Text="" />
+  </StackPanel>
+  <StackPanel x:Name="ApplyRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="ApplyMargin" Size="Fixed 1" Text="" />
+    <CheckBox x:Name="ApplyToAllBox" Size="Fill 1" Label="{Binding ApplyToAllLabel, Mode=OneTime}" IsChecked="{Binding ApplyToAll}" />
+    <Label x:Name="ApplyEnd" Size="Fixed 1" Text="" />
+  </StackPanel>
+</StackPanel>

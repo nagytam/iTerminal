@@ -72,6 +72,9 @@ public static class XamlDialogsApplicationBuilderExtension
         // The AI's actions are approved in the XAML dialog.
         services.AddSingleton<iTerminal.Application.AI.IAiActionApprovalService, XamlApprovalService>();
 
+        // A copy or move that finds a file at its target asks in the XAML overwrite dialog, not the iConsole one.
+        services.AddSingleton<iConsole.Services.IConflictPromptService, XamlConflictPromptService>();
+
         var original = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(IDialogCommandFactory))
             ?? throw new InvalidOperationException("Register the application (AddiTerminal) before its XAML dialogs.");
         services.Remove(original);
