@@ -5,56 +5,56 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Key | Original dialog | XAML dialog | Frame match | Status |
 |---|---|---|---|---|
 | Shift+F11 | SortDialogCommand | SortDialog | 1.00 | matches |
-| F8 | DeleteDialogCommand | DeleteDialog | — | no frame in either dump (needs a selection) |
+| F8 | DeleteDialogCommand | DeleteDialog | — | differs: 6 of 8 rows; seeded name and recycle-bin policy of the test host |
 | Ctrl+Shift+F10 | SystemSettingsDialogCommand | SystemSettingsDialog | 0.72 | differs: 29 of 30 box rows; pointer marker replaced by list highlight |
-| Alt+F8 | PackageManagerDialogCommand | PackagesDialog | — | XAML frame not found (not drawn, or different title) |
+| Alt+F8 | PackageManagerDialogCommand | PackagesDialog | — | differs: 37 of 38 rows; section header 4 columns left |
 | Alt+F9 | DiskManagerDialogCommand | DiskManagerDialog | — | differs: 18 of 32 box rows; the rest is drive data (2 drives here, 9 in the original run) |
-| Ctrl+Shift+F6 | DuplicateFinderDialogCommand | DuplicatesDialog | 0.94 | differs |
+| Ctrl+Shift+F6 | DuplicateFinderDialogCommand | DuplicatesDialog | — | differs: 33 of 36 rows; seeded folder data |
 | Ctrl+Shift+B | PerformanceBenchmarkDialogCommand | BenchmarkDialog | — | matches: 32 of 32 box rows with real probes |
-| Ctrl+L | CreateLinkDialogCommand | CreateLinkDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+L | CreateLinkDialogCommand | CreateLinkDialog | — | differs: 10 of 12 rows; seeded paths only |
 | Ctrl+Shift+K | ContactManagerDialogCommand | ContactsDialog | 1.00 | matches |
-| Ctrl+Shift+L | EditLinkDialogCommand | EditLinkDialog | — | no frame in either dump (needs a selection) |
-| Alt+F12 | ProcessManagerDialogCommand | ProcessesDialog | 0.91 | differs |
-| Shift+F2 | CompareFoldersDialogCommand | CompareDialog | 0.92 | differs |
+| Ctrl+Shift+L | EditLinkDialogCommand | EditLinkDialog | — | differs: 9 of 13 rows; seeded path, error text wraps differently |
+| Alt+F12 | ProcessManagerDialogCommand | ProcessesDialog | — | matches structure: 32 of 32 rows; process data differs |
+| Shift+F2 | CompareFoldersDialogCommand | CompareDialog | — | differs: 33 of 36 rows; folder names and timestamp |
 | Shift+F7 | CreateFolderDialogCommand | NewFolderDialog | 1.00 | matches |
-| F6 | RenameDialogCommand | RenameDialog | — | no frame in either dump (needs a selection) |
+| F6 | RenameDialogCommand | RenameDialog | — | differs: 6 of 7 rows; seeded name only |
 | Ctrl+Alt+Shift+F1 | AboutDialogCommand | AboutDialog | 1.00 | matches |
 | Ctrl+F2 | AiModelDialogCommand | AiModelsDialog | — | no frame in either dump (needs a selection) |
 | F2 | TerminalDialogCommand | TerminalDialog | — | differs: blank row under the tabs fixed; scroll indicator not drawn |
 | Tools > Office > Watch (no key in the original) | WatchDialogCommand | WatchDialog | — | no frame in either dump (needs a selection) |
-| Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+Shift+F8 | SecureWipeDialogCommand | WipeDialog | — | differs: 12 of 16 rows; method is a dropdown |
 | Ctrl+S | WebBrowserDialogCommand | BrowserDialog | — | matches: 40 of 40 box rows |
 | Alt+Shift+F3 | HashManifestDialogCommand | ManifestDialog | — | differs: 31 of 34 box rows; file URL vs path |
-| Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+F4 | OpenWithDialogCommand | OpenWithDialog | — | matches in edit mode (about 16 of 16 rows); footer differs |
 | Ctrl+Shift+F12 | DiskUsageDialogCommand | DiskUsageDialog | — | differs: 30 of 36 box rows; seeded file names only |
-| Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+Shift+E | FileEncryptionDialogCommand | EncryptionDialog | — | matches: box, mode line and size |
 | Alt+F2 | RemoteConnectionManagerDialogCommand | ConnectionsDialog | 1.00 | matches |
 | Ctrl+G | GitClientDialogCommand | GitDialog | — | differs: 26 of 38 box rows; footer has no ? key |
 | Shift+F1 | CommandPaletteDialogCommand | CommandPaletteDialog | — | differs: 10 of 26 box rows; XAML has the 155-command superset (original shows 145 here) |
 | Ctrl+W | MailDialogCommand | MailDialog | 1.00 | matches |
 | Ctrl+Shift+F1 | TorrentManagerDialogCommand | TorrentsDialog | 0.70 | differs: 21 of 24 box rows; totals line kept visible (original hides it) |
-| Ctrl+F12 | PropertiesDialogCommand | PropertiesDialog | — | no frame in either dump (needs a selection) |
-| Ctrl+Shift+F7 | SignatureDialogCommand | SignatureDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+F12 | PropertiesDialogCommand | PropertiesDialog | — | differs: 25 of 27 rows; seeded name and size |
+| Ctrl+Shift+F7 | SignatureDialogCommand | SignatureDialog | — | differs: 11 of 16 rows; status row instead of toast |
 | Ctrl+Shift+H | EnvironmentVariablesDialogCommand | EnvironmentDialog | 1.00 | matches |
 | Shift+F10 | UserMenuDialogCommand | UserMenuDialog | — | matches: 8 of 8 box rows |
 | Shift+F8 | SettingsDialogCommand | SettingsDialog | 1.00 | matches |
 | Shift+F4 | CreateFileDialogCommand | NewFileDialog | 1.00 | matches |
 | Ctrl+Y | ToDoListDialogCommand | ToDoDialog | 1.00 | matches |
-| Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | not dumped (Ctrl+F10 quits the app) |
-| Alt+F3 | DocumentManagerDialogCommand | DocumentsDialog | — | XAML frame not found (not drawn, or different title) |
+| Ctrl+F10 | DiffFilesDialogCommand | FileDiffDialog | — | compares the marked files; wording and layout differ |
+| Alt+F3 | DocumentManagerDialogCommand | DocumentsDialog | — | differs: layout matches; seeded documents, no colours |
 | Ctrl+Shift+X | PasswordManagerDialogCommand | PasswordsDialog | 0.75 | differs: 24 of 24 box rows; data differs |
 | Ctrl+Shift+I | ScannerDialogCommand | ScannerDialog | 0.97 | matches |
-| Ctrl+Shift+G | GitSyncCommand | GitSyncDialog | — | no frame in either dump (needs a selection) |
-| Shift+F12 | ChecksumDialogCommand | ChecksumDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+Shift+G | GitSyncCommand | GitSyncDialog | — | matches header and section rows; pull mode is a text line |
+| Shift+F12 | ChecksumDialogCommand | ChecksumDialog | — | matches row for row; seeded data only |
 | Ctrl+F5 | NetworkManagerDialogCommand | NetworkDialog | — | differs: 24 of 36 box rows; interface data only |
 | F7 | FindFilesDialogCommand | SearchDialog | 0.97 | matches |
 | Ctrl+D | CalendarDialogCommand | CalendarDialog | 1.00 | matches |
-| Ctrl+Shift+F11 | MountDiskImageDialogCommand | DiskImageDialog | — | no frame in either dump (needs a selection) |
-| Alt+F5 | CompressDialogCommand | CompressDialog | — | no frame in either dump (needs a selection) |
+| Ctrl+Shift+F11 | MountDiskImageDialogCommand | DiskImageDialog | — | differs: 5 of 9 rows; button row spacing |
+| Alt+F5 | CompressDialogCommand | CompressDialog | — | matches row for row; seeded data only |
 | Ctrl+F11 | SystemInfoDialogCommand | SystemInfoDialog | — | differs: 22 of 36 box rows; values only (placeholder sampler) |
 | Ctrl+Shift+F2 | WorkspaceManagerDialogCommand | WorkspacesDialog | 1.00 | matches |
 | F9 | TaskManagerDialogCommand | TaskManagerDialog | 1.00 | matches |
-| Shift+F5 | ExtractDialogCommand | ExtractDialog | — | no frame in either dump (needs a selection) |
+| Shift+F5 | ExtractDialogCommand | ExtractDialog | — | matches: 12 of 12 rows; paths shown without file:/// |
 | Ctrl+P | PrintDialogCommand | PrintDialog | — | differs: 19 of 22 box rows; data only |
 | Ctrl+Shift+J | BluetoothDeviceManagerDialogCommand | BluetoothDialog | 1.00 | matches |
 | Alt+F6 | ThemeManagerDialogCommand | ThemeDialog | 1.00 | matches |
@@ -62,7 +62,7 @@ Every dialog that the original and the XAML app open from the same key, both at 
 | Ctrl+Shift+F3 | LanguageDialogCommand | LanguageDialog | 1.00 | matches |
 | Alt+Shift+F8 | NetworkBrowserDialogCommand | NetworkBrowserDialog | — | matches: 36 of 36 box rows |
 | Subtract | MarkByPatternDialogCommand | MarkPatternDialog | 1.00 | matches |
-| F4 | EditTextFileDialogCommand | EditorDialog | — | no frame in either dump (needs a selection) |
+| F4 | EditTextFileDialogCommand | EditorDialog | — | differs: 34 of 38 rows; key hints on their own row |
 
 ## Original dialogs with no XAML command on the same key
 
