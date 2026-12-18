@@ -1,5 +1,7 @@
 using iConsole.Commands;
+using iConsole.Buffers;
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +18,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
     private readonly Action _browse;
 
     public FolderSelectorDialog(IThemeService themeService, IServiceProvider services, FolderSelectorModel model, Action<Url> go, Action browse)
-        : base("Folder selector", themeService)
+        : base("Folder Selector", themeService)
     {
         ViewModel = model;
         _go = go;
@@ -30,6 +32,26 @@ public sealed partial class FolderSelectorDialog : XamlDialog
         DeleteButton.Command = new FavouriteCommand("Delete favourite", () => { ViewModel.AskRemove(); return Task.CompletedTask; }, () => ViewModel.Rows.Count > 0);
         SelectButton.Title = "Select favourite";
         SelectButton.Command = new FavouriteCommand("Select favourite", SelectFavouriteAsync, () => ViewModel.Rows.Count > 0);
+        GoButton.Command = new FavouriteCommand("Go", () => { PressGo(); return Task.CompletedTask; }, () => true);
+        RefreshPage();
+    }
+
+    /// <summary>The page's button and its title: they change with the page, so they are set when the page is shown.</summary>
+    private void RefreshPage() => GoButton.Title = ViewModel.GoTitle;
+
+    /// <summary>Enter on a page with no favourite: goes to the folder or host the page names, or opens the network browser.</summary>
+    private void PressGo()
+    {
+        if (ViewModel.WantsNetworkBrowser)
+        {
+            Close();
+            _browse();
+        }
+        else if (ViewModel.Validate() is { } url)
+        {
+            Close();
+            _go(url);
+        }
     }
 
     /// <summary>One of the favourite buttons: it runs the same action as its key.</summary>
@@ -57,7 +79,23 @@ public sealed partial class FolderSelectorDialog : XamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => PlaceList;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(90, Parent.ViewSize.Width), Math.Min(22, Parent.ViewSize.Height));
+    /// <summary>Eighty per cent of the screen, centred, as the original's selector is.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : Parent.ViewSize * 0.8;
+
+    /// <summary>The keys sit in the bottom border, as the original sets them.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colors = ThemeService.CurrentColorScheme;
+        GetColor(colors, GetVisualState(), out var foreground, out _);
+        var footer = " " + string.Join(" " + iConsole.Display.Border.Vertical + " ",
+            UiText.Get("FolderSelector.HintGo", "Enter go"),
+            UiText.Get("FolderSelector.HintMove", "Up/Down move"),
+            UiText.Get("FolderSelector.HintPage", "Ctrl+Up/Down page"),
+            UiText.Get("FolderSelector.HintHelp", "F1 help"),
+            UiText.Get("FolderSelector.HintCancel", "Esc:cancel")) + " ";
+        BorderFooter.Draw(buffer, ZOrder, AbsolutePosition, ViewSize, colors, foreground, footer);
+    }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints() => FolderSelectorModel.KeyHints;
 
@@ -69,6 +107,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
 
     private void FocusPage()
     {
+        RefreshPage();
         if (ViewModel.IsBoxPage)
         {
             PathBox.SetFocus();
@@ -117,11 +156,7 @@ public sealed partial class FolderSelectorDialog : XamlDialog
                 case ConsoleKey.Enter:
                 case ConsoleKey.G when keyEvent.Control && ViewModel.IsBoxPage:
                 case ConsoleKey.C when keyEvent.Control && ViewModel.IsSshPage:
-                    if (ViewModel.Validate() is { } url)
-                    {
-                        Close();
-                        _go(url);
-                    }
+                    PressGo();
                     return true;
                 case ConsoleKey.Insert when !PathBox.IsFocused:
                 case ConsoleKey.N when !PathBox.IsFocused && !keyEvent.Control && ViewModel.IsServersPage:

@@ -7,15 +7,19 @@
   <StackPanel Orientation="Horizontal" Gap="0" Size="Fill 1">
     <c:LinesControl x:Name="StripLines" Size="Fixed 20" Lines="{Binding Strip}" />
     <StackPanel Orientation="Vertical" Gap="0" Size="Fill 1">
+      <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Text="{Binding Path}" IsVisible="{Binding IsBoxPage}" />
+      <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsVisible="{Binding HasStatus}" />
       <ix:ItemsListBox x:Name="PlaceList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.PlaceRow" Size="Fill 1"
                        ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" EmptyText="{Binding EmptyText}" />
-      <StackPanel x:Name="FavouriteButtons" Orientation="Horizontal" Gap="1" Size="Fixed 3" IsVisible="{Binding IsFavouritesPage}">
-        <Button x:Name="AddButton" Size="Fill 1" />
-        <Button x:Name="DeleteButton" Size="Fill 1" />
-        <Button x:Name="SelectButton" Size="Fill 1" />
+      <StackPanel x:Name="FavouriteButtons" Orientation="Vertical" Gap="0" Size="Fixed 2" IsVisible="{Binding IsFavouritesPage}">
+        <StackPanel Orientation="Horizontal" Gap="0" Size="Fixed 1">
+          <Button x:Name="AddButton" Size="Fill 1" />
+          <Button x:Name="DeleteButton" Size="Fill 1" />
+        </StackPanel>
+        <Button x:Name="SelectButton" Size="Fixed 1" />
       </StackPanel>
-      <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding BoxLabel}" Text="{Binding Path}" />
-      <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+      <Button x:Name="GoButton" Size="Fixed 1" IsVisible="{Binding ShowsGoButton}" />
     </StackPanel>
+    <Label Size="Fixed 1" />
   </StackPanel>
 </StackPanel>

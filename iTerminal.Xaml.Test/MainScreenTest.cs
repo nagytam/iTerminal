@@ -3968,6 +3968,8 @@ public class MainScreenTest
     public async Task FolderSelector_GoesDownTheTree_AndKeepsAFavourite()
     {
         await _app.WaitForTextAsync("notes.txt");
+        // The selector is 80% of the screen, and its strip of nine pages needs the rows of a taller one.
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F1");
         await _app.WaitForTextAsync("< 0-Favourites");
         await _app.PressAsync("Insert");
@@ -4030,6 +4032,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("inside.txt");
         await GoToAsync(_root);
         await _app.WaitForTextAsync("notes.txt");
+        // The selector is 80% of the screen, and its strip of nine pages needs the rows of a taller one.
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F1");
         await _app.WaitForTextAsync("< 0-Favourites");
         await _app.PressAsync("Ctrl+6");
@@ -4669,6 +4673,8 @@ public class MainScreenTest
     public async Task FolderSelector_ServersPage_AddsAServer_AndNetworkPageOffersTheBrowser()
     {
         await _app.WaitForTextAsync("notes.txt");
+        // The selector is 80% of the screen, and its strip of nine pages needs the rows of a taller one.
+        await _app.ResizeAsync(100, 30);
         await _app.PressAsync("Ctrl+F1");
         await _app.WaitForTextAsync("< 0-Favourites");
         // Left of the first page are the last ones.
