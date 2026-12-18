@@ -3826,6 +3826,7 @@ public class MainScreenTest
     public async Task AiModels_UsesAModel_DownloadsOne_AndAsksBeforeDeleting()
     {
         await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(80, 30);
         await _app.PressAsync("Ctrl+F2");
         await _app.WaitForTextAsync("alpha");
         await _app.PressAsync("Enter");
@@ -3835,7 +3836,7 @@ public class MainScreenTest
         await _app.TypeAsync("beta");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Downloaded beta.");
-        await _app.WaitForTextAsync("  beta");
+        await _app.WaitForTextAsync("beta      ");
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("Delete alpha from Fake? (y/n)");
         await _app.PressAsync("y");

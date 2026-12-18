@@ -7,9 +7,14 @@
   <Label x:Name="AvailableLine" Size="Fixed 1" Text="{Binding AvailableLine}" />
   <Label x:Name="DetailsLine" Size="Fixed 1" Text="{Binding DetailsLine}" />
   <Label x:Name="SessionLine" Size="Fixed 1" Text="{Binding SessionLine}" />
-  <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding SourceLine}" />
+  <Label x:Name="SourcesLabel" Size="Fixed 1" Text="Model sources" IsBold="true" />
+  <ix:ItemsListBox x:Name="SourceList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AiSourceRow" Size="Fixed 3"
+                   ItemsSource="{Binding Sources}" CurrentItem="{Binding CurrentSource}" />
+  <Label x:Name="ModelsLabel" Size="Fixed 1" Text="Local models" IsBold="true" />
   <ix:ItemsListBox x:Name="ModelList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AiModelRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="ModelNote" Size="Fixed 1" Text="{Binding ModelNote}" />
+  <Label x:Name="ModelDetail" Size="Fixed 1" Text="{Binding ModelDetail}" />
   <TextBox x:Name="DownloadBox" Size="Fixed 1" Label="Download" Text="{Binding Download}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.AiModelsModel.Footer}" />
