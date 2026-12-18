@@ -497,7 +497,8 @@ public class MainScreenTest
         await _app.TypeAsync("Edited ");
         await _app.PressAsync("Ctrl+S");
 
-        await _app.WaitForTextAsync("Saved notes.txt.");
+        // The save leaves the status empty, as the original does; the row shows the text unchanged again.
+        await _app.WaitForTextAsync("Unchanged");
         var path = Path.Combine(_root, "notes.txt");
         var text = await File.ReadAllTextAsync(path);
         Assert.AreEqual("Edited root file", text, "The typed text is on disk, the rest of the file is unchanged.");
@@ -666,7 +667,7 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("Enter go");
         var editor = await _app.WaitForTextAsync("root file");
-        Assert.IsTrue(editor.Lines.Any(line => line.Contains("F2 Save", StringComparison.Ordinal)), "The editor is still open under the dialog.");
+        Assert.IsTrue(editor.Lines.Any(line => line.Contains("[F2-Save]", StringComparison.Ordinal)), "The editor is still open under the dialog.");
         await _app.PressAsync("Esc");
     }
 

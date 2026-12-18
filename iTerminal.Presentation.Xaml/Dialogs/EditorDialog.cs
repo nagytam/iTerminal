@@ -39,10 +39,11 @@ public sealed partial class EditorDialog : XamlDialog
 
     /// <summary>
     /// The title as the original's editor draws it: the path and the close hint, then " (*)" once the text is changed and the file's line ending.
+    /// A save or a read that fails puts its message in the place of the path, as the original's title does.
     /// </summary>
     public override string Title
     {
-        get => base.Title
+        get => (ViewModel.Status.Length > 0 ? ViewModel.Status : ViewModel.FilePath) + "  Esc:close"
             + (Text is { IsDirty: true } ? " (*)" : string.Empty)
             + " [" + TextEditorControl.LineEndingName(ViewModel.LineEnding) + "]";
         set => base.Title = value;
@@ -53,7 +54,15 @@ public sealed partial class EditorDialog : XamlDialog
         // Ln n/lines and Col n/width, as the original's status line: the column out of the longest line of the file, counted from 1.
         var lines = Text.TextModel.Lines;
         var width = lines.Count == 0 ? 0 : lines.Max(line => line.Length);
-        InfoLine.Text = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{width}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        // The key hints share the row with the position, as the original's status row does: its buttons, then the encoding and the position.
+        // A button that does not fit is left out, the last first, so the position and the state stay on the row.
+        var position = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{width}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        var buttons = new List<string> { "[F2-Save]", "[F3-FindNext]", "[F6-ReadOnly]", "[F7-Search]", "[Ctrl-R-Replace]" };
+        while (buttons.Count > 0 && string.Concat(buttons).Length + position.Length > InfoLine.ViewSize.Width && InfoLine.ViewSize.Width > 0)
+        {
+            buttons.RemoveAt(buttons.Count - 1);
+        }
+        InfoLine.Text = string.Concat(buttons) + position;
         base.OnIdle();
     }
 

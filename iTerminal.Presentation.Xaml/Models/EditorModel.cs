@@ -40,11 +40,11 @@ public sealed class EditorModel(IFileSystemService files, string path) : INotify
 
         var text = Encoding.UTF8.GetString(file.Content);
         LineEnding = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        Status = "F2 Save   F7 Search   Esc Close";
+        Status = string.Empty;
         return text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
     }
 
-    /// <summary>Writes the lines to the file. The status says whether it worked.</summary>
+    /// <summary>Writes the lines to the file. A save that fails says so in the status; one that works leaves it empty, as the original does.</summary>
     public async Task<bool> SaveAsync(IReadOnlyList<string> lines)
     {
         var content = string.Join(LineEnding, lines);
@@ -52,7 +52,7 @@ public sealed class EditorModel(IFileSystemService files, string path) : INotify
         try
         {
             await files.WriteFileAsync(path, stream);
-            Status = $"Saved {Title}.   F2 Save   F7 Search   Esc Close";
+            Status = string.Empty;
             return true;
         }
         catch (IOException)
