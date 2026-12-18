@@ -43,8 +43,9 @@ public sealed partial class CompareDialog : XamlDialog
         _synchronize = synchronize;
         InitializeComponent(services);
 
-        LeftLine.Text = UiText.Get("Compare.Left", "Left: ") + " " + left;
-        RightLine.Text = UiText.Get("Compare.Right", "Right:") + " " + right;
+        // The original shows each folder as its URL (file:///...), so the lines show the same form.
+        LeftLine.Text = UiText.Get("Compare.Left", "Left: ") + " " + _left.FullUrl;
+        RightLine.Text = UiText.Get("Compare.Right", "Right:") + " " + _right.FullUrl;
         ModeBox.DisplaySelector = DescribeMode;
         ModeBox.SetItems([CompareMode.SizeAndDate, CompareMode.SizeOnly, CompareMode.Content]);
         DirectionBox.DisplaySelector = DescribeDirection;
