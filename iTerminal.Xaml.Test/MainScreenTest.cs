@@ -869,6 +869,99 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
     }
 
+    /// <summary>F5 in the viewer: the offset dialog opens over it, and Esc closes it and leaves the viewer as it was.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_InTheViewer_OpensGoToOffset_AndEscCloses()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+
+        await _app.PressAsync("F5");
+        var screen = await _app.WaitForTextAsync("Go to offset");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Offset", StringComparison.Ordinal) && line.Contains("0x0", StringComparison.Ordinal)),
+            "The box opens holding 0x0.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Go to offset");
+        await _app.WaitForTextAsync("line 1");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>223 is the first byte of line 30 ("line 1" to "line 9" take seven bytes each, "line 10" to "line 29" eight).</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_ADecimalOffset_GoesToTheLineItFallsOn()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Go to offset");
+        await _app.TypeAsync("223");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Go to offset");
+
+        var screen = await _app.WaitForTextAsync("line 30 needle");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("F7 Search", StringComparison.Ordinal)), "The viewer is still open under the closed dialog.");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_AHexOffset_GoesToTheLineItFallsOn()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Go to offset");
+        // The first character typed replaces the 0x0 the box opens with.
+        await _app.TypeAsync("0xDF");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("Go to offset");
+
+        await _app.WaitForTextAsync("line 30 needle");
+        await _app.PressAsync("Esc");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F5_AnInvalidOffset_SaysSo_AndKeepsTheDialogOpen()
+    {
+        WriteLongNotes();
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F3");
+        await _app.WaitForTextAsync("line 1");
+
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Go to offset");
+        await _app.TypeAsync("12x");
+        await _app.PressAsync("Enter");
+        var screen = await _app.WaitForTextAsync("Enter an offset");
+        Assert.IsTrue(screen.Lines.Any(line => line.Contains("Go to offset", StringComparison.Ordinal)), "The dialog stays open.");
+        Assert.IsFalse(screen.Lines.Any(line => line.Contains("line 30 needle", StringComparison.Ordinal)), "The viewer has not moved.");
+
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("Go to offset");
+        await _app.WaitForTextAsync("line 1");
+        await _app.PressAsync("Esc");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task F7_InTheEditor_ABrokenRegularExpression_SaysWhy()
