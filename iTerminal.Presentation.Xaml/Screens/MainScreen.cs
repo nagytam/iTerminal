@@ -197,6 +197,9 @@ public sealed partial class MainScreen : XamlScreen
             : null;
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
+        // The start-up splash, where the original screen adds it: over the panels, under the toasts. It closes itself after its
+        // display time, or at once on Esc.
+        AddControl(new Dialogs.SplashDialog(ThemeService, services, iTerminal.Application.Hosting.ApplicationInfo.Version));
         // The overlays go over the page, in the order the application attaches them: toasts, tooltips, hover panels.
         _toasts = services.GetService<iConsole.Controls.ToastHost>();
         foreach (var overlay in new iConsole.Controls.IControl?[] { _toasts, services.GetService<iConsole.Controls.ToolTipHost>(), services.GetService<iConsole.Controls.HoverPanelHost>() })
