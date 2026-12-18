@@ -16,8 +16,6 @@ public sealed record PrintRow(PrintJob Job)
 /// </summary>
 public sealed class PrintModel : ObservableModel, IDisposable
 {
-
-
     private const string PrinterSetting = "Print.Printer";
 
     private readonly IPrintService _service;
@@ -48,7 +46,7 @@ public sealed class PrintModel : ObservableModel, IDisposable
         _listing = Task.Run(() => service.ListPrintersAsync(token), token);
     }
 
-    public string FileLine => $" {"File",-11}{(_file is null ? "(no file under the cursor; the queue only)" : Path.GetFileName(_file))}";
+    public string FileLine => $" {"File",-11}{(_file is null ? "(no file under the cursor — the queue only)" : Path.GetFileName(_file))}";
 
     public string PrinterLine => Chosen is { } printer
         ? $" {"Printer",-11}{printer.Name}{(printer.IsDefault ? " (default)" : string.Empty)}  [{_printer + 1}/{_printers.Count}]  {printer.Status}"
@@ -69,6 +67,9 @@ public sealed class PrintModel : ObservableModel, IDisposable
     public PrintRow? Current { get => _current; set => Set(ref _current, value); }
 
     public string Status { get => _status; private set => Set(ref _status, value); }
+
+    /// <summary>Whether the printers have been read, so an empty queue can say so rather than that it is still being read.</summary>
+    public bool PrintersLoaded => _listing is null;
 
     public bool IsAsking => _asking is not null;
 
