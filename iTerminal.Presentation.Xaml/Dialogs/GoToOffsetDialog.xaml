@@ -1,0 +1,7 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.GoToOffsetDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.GoToOffsetModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="OffsetBox" Size="Fixed 1" Text="{Binding Offset, Mode=TwoWay}" />
+  <Label x:Name="MessageLine" Size="Fixed 1" Text="{Binding Message}" />
+</StackPanel>

@@ -546,6 +546,21 @@ public sealed class OpenSearchCommand(iConsole.Controls.IControl owner, IService
     }
 }
 
+/// <summary>F5 in the viewer: asks for a byte offset and goes to the line it falls on.</summary>
+public sealed class GoToOffsetCommand(iConsole.Controls.IControl owner, IServiceProvider services, Models.ViewerModel file, iConsole.Controls.Viewers.TextViewerControl text) : Command
+{
+    public override string Title => "Go to offset";
+    public override string Description => "Go to a byte offset in the file.";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F5, false, false, false);
+
+    public override async Task ExecuteAsync(object? args)
+    {
+        var theme = services.GetRequiredService<iConsole.Services.IThemeService>();
+        await owner.ShowDialogAsync(new Dialogs.GoToOffsetDialog(theme, services, file, text));
+    }
+}
+
 /// <summary>Ctrl+R in the editor: the replace dialog, over the editor's text.</summary>
 public sealed class ReplaceTextCommand(Dialogs.EditorDialog dialog, IServiceProvider services) : Command
 {

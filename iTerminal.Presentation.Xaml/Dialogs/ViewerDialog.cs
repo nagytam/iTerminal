@@ -18,6 +18,7 @@ public sealed partial class ViewerDialog : XamlDialog
         Search = new OpenSearchCommand(this, services, Text);
         FindNext = new iConsole.Commands.FindNextCommand(Text.SearchModel, Text.ScrollableModel);
         FindPrevious = new iConsole.Commands.FindPreviousCommand(Text.SearchModel, Text.ScrollableModel);
+        GoToOffset = new GoToOffsetCommand(this, services, ViewModel, Text);
     }
 
     /// <summary>F7: asks for a text to find.</summary>
@@ -29,6 +30,9 @@ public sealed partial class ViewerDialog : XamlDialog
     /// <summary>Ctrl+F3: the previous hit of the last search.</summary>
     public iConsole.Commands.ICommand FindPrevious { get; }
 
+    /// <summary>F5: asks for a byte offset and goes to the line it falls on.</summary>
+    public iConsole.Commands.ICommand GoToOffset { get; }
+
     public ViewerModel ViewModel { get; }
 
     public override void OnInitializeCommands()
@@ -37,6 +41,7 @@ public sealed partial class ViewerDialog : XamlDialog
         AddCommand(Search);
         AddCommand(FindNext);
         AddCommand(FindPrevious);
+        AddCommand(GoToOffset);
     }
 
     public override async Task OnInitializeAsync()
