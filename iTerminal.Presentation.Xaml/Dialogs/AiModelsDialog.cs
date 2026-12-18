@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -8,15 +9,18 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>Ctrl+F2: the AI models. Its layout is in <c>AiModelsDialog.xaml</c>, and the key hints are the original's.</summary>
 public sealed partial class AiModelsDialog : XamlDialog
 {
+    private readonly IServiceProvider _services;
+
     public AiModelsDialog(IThemeService themeService, IServiceProvider services, AiModelsModel model)
         : base("AI manager", themeService)
     {
         ViewModel = model;
+        _services = services;
         InitializeComponent(services, ViewModel);
         ActivateButton.Title = "Activate";
         ActivateButton.Command = new DialogButtonCommand("Activate", () => { ViewModel.Activate(); return Task.CompletedTask; });
         DownloadButton.Title = "Download";
-        DownloadButton.Command = new DialogButtonCommand("Download", () => { DownloadBox.SetFocus(); DownloadBox.SelectAll(); return Task.CompletedTask; });
+        DownloadButton.Command = new DialogButtonCommand("Download", RequestDownloadAsync);
         DeleteButton.Title = "Delete";
         DeleteButton.Command = new DialogButtonCommand("Delete", () => { ViewModel.AskDelete(); return Task.CompletedTask; });
         LoadButton.Title = "Load";
@@ -56,6 +60,26 @@ public sealed partial class AiModelsDialog : XamlDialog
         base.Close();
     }
 
+    /// <summary>
+    /// D, as the original: downloads the highlighted model when it is one the source offers and does not hold; otherwise asks for the
+    /// name of a model to download, and downloads it when the prompt is answered.
+    /// </summary>
+    private async Task RequestDownloadAsync()
+    {
+        if (ViewModel.Current is null)
+        {
+            ViewModel.Say(UiText.Get("AiManager.NoneSelected", "No model is selected."));
+            return;
+        }
+        if (ViewModel.HighlightedDownload() is { } name)
+        {
+            ViewModel.StartDownload(name);
+            return;
+        }
+        await ShowDialogAsync(new PromptDialog(ThemeService, _services, UiText.Get("Prompt.Title", "Prompt"),
+            new PromptModel(UiText.Get("AiManager.DownloadQuestion", "Model to download, e.g. llama3.2"), string.Empty), ViewModel.StartDownload));
+    }
+
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
@@ -65,27 +89,13 @@ public sealed partial class AiModelsDialog : XamlDialog
                 ViewModel.Answer(char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
                 return true;
             }
-            if (DownloadBox.IsFocused)
-            {
-                if (keyEvent.ConsoleKey is ConsoleKey.Enter or ConsoleKey.Escape)
-                {
-                    if (keyEvent.ConsoleKey == ConsoleKey.Enter)
-                    {
-                        ViewModel.StartDownload();
-                    }
-                    ModelList.SetFocus();
-                    return true;
-                }
-                return await base.HandleKeyEventAsync(keyEvent);
-            }
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.Enter or ConsoleKey.A:
                     ViewModel.Activate();
                     return true;
                 case ConsoleKey.D:
-                    DownloadBox.SetFocus();
-                    DownloadBox.SelectAll();
+                    await RequestDownloadAsync();
                     return true;
                 case ConsoleKey.Delete:
                     ViewModel.AskDelete();

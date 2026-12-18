@@ -1,21 +1,24 @@
 <StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
             x:Class="iTerminal.Presentation.Xaml.Dialogs.EncryptionDialog"
             DataType="iTerminal.Presentation.Xaml.Models.EncryptionModel"
             Orientation="Vertical" Gap="0">
-  <Label x:Name="TopSpacerLine" Size="Fixed 1" Text="" />
   <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding Source, Mode=OneTime}" />
-  <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
-  <ix:ItemsComboBox x:Name="ModeBox" x:TypeArguments="iTerminal.Application.Services.Encryption.EncryptionMode" Size="Fixed 1" Label="Mode"
-                    ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Modes}" SelectedItem="{Binding Mode}" />
-  <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Passphrase" />
-  <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Confirm" IsVisible="{Binding IsEncrypting}" />
-  <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" />
+  <Label Size="Fixed 1" Text="" />
+  <panels:FieldForm x:Name="Fields" Size="Fixed 3">
+    <ix:ItemsComboBox x:Name="ModeBox" x:TypeArguments="iTerminal.Application.Services.Encryption.EncryptionMode" Size="Fixed 1"
+                      ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Modes}" SelectedItem="{Binding Mode}"
+                      IsEnabled="{Binding IsTyping}" />
+    <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Passphrase" IsEnabled="{Binding IsTyping}" />
+    <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Confirm" IsEnabled="{Binding IsConfirmEnabled}" />
+  </panels:FieldForm>
+  <Label Size="Fixed 1" Text="" />
   <Label x:Name="NoteFirstLine" Size="Fixed 1" Text="{Binding FirstNote}" />
   <Label x:Name="NoteSecondLine" Size="Fixed 1" Text="{Binding SecondNote}" />
-  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
-  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
-    <Button x:Name="RunButton" Size="Fill 1" />
-    <Button x:Name="CancelButton" Size="Fill 1" />
-  </StackPanel>
+  <Label Size="Fixed 1" Text="" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
+  <Label Size="Fill 1" Text="" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="Run" Letter="R" />
 </StackPanel>

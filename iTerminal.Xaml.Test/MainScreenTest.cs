@@ -2175,22 +2175,22 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+Shift+E");
         await _app.WaitForTextAsync("Source: notes.txt");
 
-        // A short or mismatched passphrase is refused, and the passphrase is never drawn.
-        await _app.TypeAsync("short");
-        await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("too short");
-        await ClearTextBoxAsync(5);
+        // A mismatched passphrase is refused, and the passphrase is never drawn.
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("correct house");
-        var typed = await _app.PressAsync("Enter") ? await _app.WaitForTextAsync("The two passphrases differ.") : null;
+        var typed = await _app.PressAsync("Enter") ? await _app.WaitForTextAsync("The passphrases do not match.") : null;
         Assert.IsFalse(typed!.Lines.Any(line => line.Contains("correct", StringComparison.Ordinal)), "The passphrase is masked.");
         await ClearTextBoxAsync(13);
+        await _app.PressAsync("Shift+Tab");
+        await ClearTextBoxAsync(13);
+        await _app.TypeAsync("correct horse");
+        await _app.PressAsync("Tab");
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
+        await _app.WaitForTextAsync("original file(s)? No recycle bin", TimeSpan.FromSeconds(30));
         await _app.PressAsync("n");
-        await _app.WaitForTextAsync("The originals are kept.");
+        await _app.WaitForTextAsync("The originals were kept.");
         Assert.IsTrue(File.Exists(file + ".enc"));
         Assert.AreNotEqual(original, File.ReadAllText(file + ".enc"));
         await _app.PressAsync("Escape");
@@ -2208,9 +2208,9 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Mode: [Decrypt");
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
+        await _app.WaitForTextAsync("original file(s)? No recycle bin", TimeSpan.FromSeconds(30));
         await _app.PressAsync("y");
-        await _app.WaitForTextAsync("The originals are deleted.");
+        await _app.WaitForTextAsync("1 original(s) deleted.");
         Assert.AreEqual(original, File.ReadAllText(file));
         Assert.IsFalse(File.Exists(file + ".enc"));
     }
@@ -3947,10 +3947,12 @@ public class MainScreenTest
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Active      : alpha");
         await _app.WaitForTextAsync("Session     : 0 (0 user, 0 assistant)  Thinking: No");
+        // D on a model the source holds asks for the name of one to download.
         await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Model to download");
         await _app.TypeAsync("beta");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Downloaded beta.");
+        await _app.WaitForTextAsync("beta is downloaded.");
         await _app.WaitForTextAsync("beta      ");
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("Delete alpha from Fake? (y/n)");

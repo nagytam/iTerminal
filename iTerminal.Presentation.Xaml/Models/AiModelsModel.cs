@@ -1,4 +1,5 @@
 using System.Text;
+using iConsole.Localization;
 using iTerminal.Application.AI;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -72,7 +73,6 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private AiSourceRow? _currentSource;
     private IReadOnlyList<AiModelRow> _rows = [];
     private AiModelRow? _current;
-    private string _download = string.Empty;
     private string _status = string.Empty;
     private string _modelEmptyText = string.Empty;
     private string _sourceEmptyText = string.Empty;
@@ -168,8 +168,8 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     /// <summary>The highlighted model's name and whether it is downloaded and loaded.</summary>
     public string ModelDetail { get => _modelDetail; private set => Set(ref _modelDetail, value); }
 
-    /// <summary>The name of the model to download.</summary>
-    public string Download { get => _download; set => Set(ref _download, value); }
+    /// <summary>Says a line in the status line, as an action's refusal does.</summary>
+    public void Say(string text) => Status = text;
 
     public string Status { get => _status; private set => Set(ref _status, value); }
 
@@ -204,16 +204,26 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         Read();
     }
 
-    public void StartDownload()
+    /// <summary>D, as the original: the highlighted model when its source offers it and it is not held; null when a name must be asked for.</summary>
+    public string? HighlightedDownload() => _current is { Local: null, Source.CanManageModels: true } row ? row.Name : null;
+
+    /// <summary>Downloads the named model from the highlighted source, or the first that manages models.</summary>
+    public void StartDownload(string name)
     {
-        var name = _download.Trim();
-        var source = _currentSource?.State.Source is { CanManageModels: true } chosen ? chosen : _sources.FirstOrDefault(each => each.CanManageModels);
-        if (name.Length == 0 || source is null)
+        name = name.Trim();
+        if (name.Length == 0)
         {
-            Status = name.Length == 0 ? "Type the model's name in the box first." : "No source can download models.";
             return;
         }
-        Run($"Downloading {name}…", $"Downloaded {name}.", token => source.PullModelAsync(name, null, token));
+        var source = _currentSource?.State.Source is { CanManageModels: true } chosen ? chosen : _sources.FirstOrDefault(each => each.CanManageModels);
+        if (source is null)
+        {
+            Status = UiText.Get("AiManager.NoDownloadSource", "No source can download models.");
+            return;
+        }
+        Run(string.Format(UiText.Get("AiManager.Downloading", "Downloading {0}…"), name),
+            string.Format(UiText.Get("AiManager.Downloaded", "{0} is downloaded."), name),
+            token => source.PullModelAsync(name, null, token));
     }
 
     public void SetLoaded(bool loaded)

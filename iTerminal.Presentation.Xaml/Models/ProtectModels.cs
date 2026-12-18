@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iTerminal.Application.Services.Encryption;
 using iTerminal.Application.Services.Properties;
 using iTerminal.Application.Services.Wipe;
@@ -20,17 +21,17 @@ public enum EncryptionStage
 /// Ctrl+Shift+E: encrypts the marked files (or the one under the cursor) to separate <c>.enc</c> files with a passphrase, or decrypts
 /// <c>.enc</c> files back (<see cref="IFileEncryptionService"/>). The mode follows the files: all <c>.enc</c> decrypts, otherwise encrypts.
 /// The passphrase is not held here: it lives in the dialog's masked boxes and is handed straight to the run. Nothing is overwritten, and
-/// the originals are deleted only after a separate y/n.
+/// the originals are deleted only after a separate y/n. The texts, phases and checks are the original's (<c>FileEncryptionDialog</c>).
 /// </summary>
-public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyList<string> paths) : ObservableModel
+public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyList<string> paths, bool canRecycle) : ObservableModel
 {
-    /// <summary>The shortest passphrase accepted for encrypting.</summary>
-    public const int MinimumLength = 8;
-
     private EncryptionStage _stage = EncryptionStage.Typing;
     private string _status = string.Empty;
+    private string _error = string.Empty;
+    private string _deleteSummary = string.Empty;
     private Task<EncryptionResult>? _work;
     private Task? _deleting;
+    private int _originals;
     private EncryptionResult? _result;
     private EncryptionProgress? _progress;
     private CancellationTokenSource? _cancellation;
@@ -55,6 +56,7 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
             if (_stage == EncryptionStage.Typing && Set(ref _mode, value))
             {
                 OnPropertyChanged(nameof(IsEncrypting));
+                OnPropertyChanged(nameof(IsConfirmEnabled));
                 OnPropertyChanged(nameof(FirstNote));
                 OnPropertyChanged(nameof(SecondNote));
             }
@@ -63,34 +65,71 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
 
     public bool IsEncrypting => Mode == EncryptionMode.Encrypt;
 
-    /// <summary>The source line, as the original shows it: the one file's name, or how many files there are.</summary>
-    public string Source => "Source: " + (paths.Count == 1 ? Path.GetFileName(paths[0]) : $"{paths.Count} files");
+    /// <summary>The mode and passphrase boxes take input only until the run starts.</summary>
+    public bool IsTyping => _stage == EncryptionStage.Typing;
+
+    /// <summary>The confirmation box is there for every mode, and takes input only when encrypting before the run.</summary>
+    public bool IsConfirmEnabled => IsTyping && IsEncrypting;
+
+    /// <summary>The source line, as the original shows it: the names of the files, separated by commas.</summary>
+    public string Source => UiText.Get("Label.Source", "Source") + ": " + string.Join(", ", paths.Select(path =>
+        Path.GetFileName(path.TrimEnd('/', '\\')) is { Length: > 0 } name ? name : path));
 
     /// <summary>The two lines under the passphrase: where the output goes, and (when encrypting) what a lost passphrase costs.</summary>
     public string FirstNote => IsEncrypting
-        ? "Writes name.enc beside each file; the passphrase is never stored."
-        : "Writes the original beside each .enc file; nothing is overwritten.";
+        ? UiText.Get("Encryption.HintEncrypt", "Writes name.enc beside each file; the passphrase is never stored.")
+        : UiText.Get("Encryption.HintDecrypt", "Writes the original beside each .enc file; nothing is overwritten.");
 
-    public string SecondNote => IsEncrypting ? "Lose the passphrase and the data cannot be recovered." : string.Empty;
-
-    /// <summary>The key hints, in the key bar as the original shows them.</summary>
-    public static readonly (string Key, string Description)[] KeyHints =
-    [
-        ("Enter", "Run"), ("Tab", "Next"), ("Esc", "Close (stops a run)"),
-    ];
+    public string SecondNote => IsEncrypting ? UiText.Get("Encryption.HintLose", "Lose the passphrase and the data cannot be recovered.") : string.Empty;
 
     public EncryptionStage Stage
     {
         get => _stage;
-        private set => Set(ref _stage, value);
+        private set
+        {
+            if (Set(ref _stage, value))
+            {
+                OnPropertyChanged(nameof(IsTyping));
+                OnPropertyChanged(nameof(IsConfirmEnabled));
+            }
+        }
     }
 
+    /// <summary>The status line: the progress of a run, the question about the originals, or how the run ended.</summary>
     public string Status
     {
         get => _status;
         private set => Set(ref _status, value);
     }
 
+    /// <summary>The line under the status: why a run did not start, or the first file that failed.</summary>
+    public string Error
+    {
+        get => _error;
+        private set => Set(ref _error, value);
+    }
+
+    /// <summary>The key hints of the phase the dialog is in, as the original lists them.</summary>
+    public IEnumerable<(string Key, string Description)> Hints()
+    {
+        switch (_stage)
+        {
+            case EncryptionStage.Typing:
+                yield return ("Enter", UiText.Get("DialogHint.EncryptionRun", "Encrypt or decrypt with the passphrase"));
+                yield return ("Tab", UiText.Get("DialogHint.EncryptionNextField", "Next field"));
+                break;
+            case EncryptionStage.Working:
+                yield return ("Esc", UiText.Get("DialogHint.EncryptionStop", "Stop; files already done stay done"));
+                break;
+            case EncryptionStage.AskingOriginals:
+                yield return ("y", UiText.Get("DialogHint.EncryptionDeleteOriginals", "Delete the originals"));
+                yield return ("n", UiText.Get("DialogHint.EncryptionKeepOriginals", "Keep the originals"));
+                break;
+            case EncryptionStage.Over:
+                yield return ("Esc", UiText.Get("Common.Close", "Close"));
+                break;
+        }
+    }
 
     /// <summary>Starts the run, or says why not; the passphrase goes straight to the service.</summary>
     public bool Start(string passphrase, string confirmation)
@@ -99,26 +138,27 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         {
             return false;
         }
-        if (passphrase.Length == 0)
+        if (paths.Count == 0)
         {
-            Status = "Type the passphrase.";
+            Error = UiText.Get("Encryption.Nothing", "Nothing to process: mark files first.");
             return false;
         }
-        if (IsEncrypting && passphrase.Length < MinimumLength)
+        if (passphrase.Length == 0)
         {
-            Status = $"The passphrase is too short: at least {MinimumLength} characters.";
+            Error = UiText.Get("Encryption.EmptyPassphrase", "Type a passphrase.");
             return false;
         }
         if (IsEncrypting && passphrase != confirmation)
         {
-            Status = "The two passphrases differ.";
+            Error = UiText.Get("Encryption.Mismatch", "The passphrases do not match.");
             return false;
         }
+        Error = string.Empty;
         _cancellation = new CancellationTokenSource();
         var token = _cancellation.Token;
         var progress = new Progress<EncryptionProgress>(value => _progress = value);
         Stage = EncryptionStage.Working;
-        Status = IsEncrypting ? "Encrypting…" : "Decrypting…";
+        Status = WorkingText();
         _work = Task.Run(() => service.ProcessAsync(paths, Mode, passphrase, progress, token));
         return true;
     }
@@ -131,8 +171,17 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         if (_deleting is { IsCompleted: true } deleting)
         {
             _deleting = null;
+            if (deleting.IsFaulted)
+            {
+                _deleteSummary = string.Format(UiText.Get("Encryption.DeleteFailed", "{0} original(s) deleted; {1} failed: {2}"),
+                    0, _originals, deleting.Exception?.GetBaseException().Message);
+            }
+            else
+            {
+                _deleteSummary = string.Format(UiText.Get("Encryption.Deleted", "{0} original(s) deleted."), _originals);
+            }
             Stage = EncryptionStage.Over;
-            Status = deleting.IsFaulted ? $"Could not delete the originals: {deleting.Exception?.GetBaseException().Message}" : "The originals are deleted.";
+            Status = FinishedText();
             return;
         }
         if (_work is null)
@@ -141,33 +190,29 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         }
         if (!_work.IsCompleted)
         {
-            if (_progress is { } progress)
-            {
-                Status = $"{(IsEncrypting ? "Encrypting" : "Decrypting")} {Path.GetFileName(progress.CurrentFile)}: {progress.BytesDone:N0} of {progress.BytesTotal:N0} bytes";
-            }
+            Status = WorkingText();
             return;
         }
         var work = _work;
         _work = null;
-        if (work.IsFaulted)
-        {
-            Stage = EncryptionStage.Over;
-            Status = $"Failed: {work.Exception?.GetBaseException().Message}";
-            return;
-        }
-        _result = work.Result;
-        var failures = _result.Items.Where(item => !item.Succeeded).Select(item => $"{Path.GetFileName(item.Source)}: {item.Error}").ToList();
-        var done = $"{(IsEncrypting ? "Encrypted" : "Decrypted")} {_result.Succeeded} of {_result.Items.Count}." + (_result.Cancelled ? " Stopped." : string.Empty)
-            + (failures.Count > 0 ? " " + string.Join("; ", failures) : string.Empty);
+        _result = work.IsFaulted
+            ? new EncryptionResult([new EncryptionItem(paths.FirstOrDefault() ?? string.Empty, null, work.Exception?.GetBaseException().Message ?? string.Empty)], Cancelled: false)
+            : work.Result;
         if (_result.Succeeded > 0 && !_result.Cancelled)
         {
             Stage = EncryptionStage.AskingOriginals;
-            Status = done + " Delete the originals? (y/n)";
+            Status = string.Format(UiText.Get(canRecycle ? "Encryption.AskDelete" : "Encryption.AskDeleteWipe",
+                canRecycle
+                    ? "Delete the {0} original file(s)? They go to the recycle bin.  y/n"
+                    : "Delete the {0} original file(s)? No recycle bin: overwritten and removed for good.  y/n"), _result.Succeeded);
+            return;
         }
-        else
+        Stage = EncryptionStage.Over;
+        Status = FinishedText();
+        if (_result.Failed > 0)
         {
-            Stage = EncryptionStage.Over;
-            Status = done;
+            var first = _result.Items.First(item => !item.Succeeded);
+            Error = _result.Items.Count == 1 ? first.Error ?? string.Empty : $"{Path.GetFileName(first.Source)}: {first.Error}";
         }
     }
 
@@ -180,17 +225,39 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         }
         if (!yes)
         {
+            _deleteSummary = UiText.Get("Encryption.Kept", "The originals were kept.");
             Stage = EncryptionStage.Over;
-            Status = "The originals are kept.";
+            Status = FinishedText();
             return null;
         }
         Stage = EncryptionStage.DeletingOriginals;
-        Status = "Deleting the originals…";
-        return [.. _result.Items.Where(item => item.Succeeded).Select(item => item.Source)];
+        Status = UiText.Get("Encryption.Deleting", "Deleting the originals…");
+        var sources = _result.Items.Where(item => item.Succeeded).Select(item => item.Source).ToList();
+        _originals = sources.Count;
+        return sources;
     }
 
     /// <summary>The deletion the dialog started for <see cref="Answer"/>.</summary>
     public void Deleting(Task task) => _deleting = task;
+
+    private string WorkingText()
+    {
+        var progress = _progress;
+        var percent = progress is { BytesTotal: > 0 } p ? Math.Min(100, p.BytesDone * 100 / p.BytesTotal) : 0;
+        var file = progress is null ? string.Empty : Path.GetFileName(progress.CurrentFile);
+        return string.Format(UiText.Get("Encryption.Working", "Working… {0}%  {1}"), percent, file);
+    }
+
+    private string FinishedText()
+    {
+        var result = _result;
+        var text = result is null
+            ? string.Empty
+            : result.Cancelled
+                ? string.Format(UiText.Get("Encryption.Stopped", "Stopped: {0} file(s) done."), result.Succeeded)
+                : string.Format(UiText.Get("Encryption.Done", "Done: {0} file(s), {1} failed."), result.Succeeded, result.Failed);
+        return _deleteSummary.Length > 0 ? text + "  " + _deleteSummary : text;
+    }
 }
 
 /// <summary>A choice of the wipe pattern box.</summary>
