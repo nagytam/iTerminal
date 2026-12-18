@@ -373,6 +373,9 @@
   <data name="AiManager.Models" xml:space="preserve">
     <value>Modellek</value>
   </data>
+  <data name="AiManager.NoDownloadSource" xml:space="preserve">
+    <value>Egyik forrás sem tud modelleket letölteni.</value>
+  </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> A kiszolgálón nincs modell. Töltsön le egyet a D billentyűvel.</value>
   </data>

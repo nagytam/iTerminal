@@ -1030,7 +1030,7 @@ public sealed class EncryptCommand(MainScreen screen) : FileCommand(screen)
         }
         var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Encryption.IFileEncryptionService>();
         var wipe = Screen.Services.GetRequiredService<iTerminal.Application.Services.Wipe.ISecureWipeService>();
-        await Screen.ShowDialogAsync(new Dialogs.EncryptionDialog(Theme, Screen.Services, new EncryptionModel(service, paths),
+        await Screen.ShowDialogAsync(new Dialogs.EncryptionDialog(Theme, Screen.Services, new EncryptionModel(service, paths, shell.CanRecycle),
             async originals =>
             {
                 // The recycle bin where the policy has one; otherwise the originals are overwritten, not just unlinked.

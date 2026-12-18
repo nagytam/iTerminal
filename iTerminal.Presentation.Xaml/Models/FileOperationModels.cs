@@ -269,9 +269,11 @@ public sealed class DeleteModel : ObservableModel
         {
             if (!CanRecycle)
             {
-                return "Move to Recycle bin — not available here, deleted for good";
+                return iConsole.Localization.UiText.Get("Field.MoveToRecycleBinNotHere", "Move to Recycle bin — not available here, deleted for good");
             }
-            return OperatingSystem.IsLinux() ? "Move to Trash" : "Move to Recycle bin";
+            return OperatingSystem.IsLinux()
+                ? iConsole.Localization.UiText.Get("Field.MoveToTrash", "Move to Trash")
+                : iConsole.Localization.UiText.Get("Field.MoveToRecycleBin", "Move to Recycle bin");
         }
     }
 

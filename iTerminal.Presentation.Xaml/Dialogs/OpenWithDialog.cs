@@ -1,4 +1,8 @@
+using iConsole.Buffers;
 using iConsole.Data;
+using iConsole.Display;
+using iConsole.Helper;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.Services.FileAssociations;
@@ -55,6 +59,22 @@ public sealed partial class OpenWithDialog : XamlDialog
     {
         ViewModel.Tick();
         base.OnIdle();
+    }
+
+    /// <summary>The keys sit in the bottom border, as the original sets them; the longer line names the keys of a row that is a program.</summary>
+    protected override void DrawChrome(IBuffer buffer)
+    {
+        base.DrawChrome(buffer);
+        var colorScheme = ThemeService.CurrentColorScheme;
+        GetColor(colorScheme, GetVisualState(), out var foreground, out _);
+        var width = (int)ViewSize.Width;
+        var hints = ViewModel.Current?.Association is not null
+            ? UiText.Get("OpenWith.FooterFull", " Enter:open  Ins:add  F4:change  Del:remove  Space:default  Esc:close ")
+            : UiText.Get("OpenWith.FooterShort", " Enter:open  Ins:add  Esc:close ");
+        var footer = hints.FitHints(Math.Max(0, width - 4));
+        var bottom = Border.BottomLeft + Border.Horizontal.Repeat(width - 2) + Border.BottomRight;
+        var bottomLine = new ConxelString(StringHelper.AlignCenter(bottom, footer), foreground, colorScheme.Background);
+        buffer.Write(ZOrder, new Position(AbsolutePosition.X, AbsolutePosition.Y + ViewSize.Height - 1), new Size(bottomLine.Count, 1), bottomLine);
     }
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)

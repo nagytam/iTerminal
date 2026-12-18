@@ -16,16 +16,20 @@
   <ix:ItemsListBox x:Name="ModelList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AiModelRow" Size="Fill 1"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" EmptyText="{Binding ModelEmptyText}" />
   <Label Size="Fixed 1" Text="" />
-  <TextBox x:Name="DownloadBox" Size="Fixed 1" Label="Download" Text="{Binding Download}" />
+  <Label Size="Fixed 1" Text="" />
   <Label x:Name="ModelDetail" Size="Fixed 1" Text="{Binding ModelDetail}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label Size="Fixed 1" Text="" />
-  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
-    <Button x:Name="ActivateButton" Size="Fill 1" />
-    <Button x:Name="DownloadButton" Size="Fill 1" />
-    <Button x:Name="DeleteButton" Size="Fill 1" />
-    <Button x:Name="LoadButton" Size="Fill 1" />
-    <Button x:Name="UnloadButton" Size="Fill 1" />
+  <StackPanel Orientation="Horizontal" Size="Fixed 1" Gap="0">
+    <!-- The original leaves the last column of the row blank before the frame: the buttons share the row less that column. -->
+    <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fill 1" Gap="1">
+      <Button x:Name="ActivateButton" Size="Fill 1" />
+      <Button x:Name="DownloadButton" Size="Fill 1" />
+      <Button x:Name="DeleteButton" Size="Fill 1" />
+      <Button x:Name="LoadButton" Size="Fill 1" />
+      <Button x:Name="UnloadButton" Size="Fill 1" />
+    </StackPanel>
+    <Label Size="Fixed 1" Text="" />
   </StackPanel>
   <Label Size="Fixed 1" Text="" />
   <Button x:Name="CloseButton" Size="Fixed 1" />

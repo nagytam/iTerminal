@@ -3,6 +3,7 @@ using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.Services.Wipe;
@@ -13,53 +14,50 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 
 /// <summary>
 /// Ctrl+Shift+E: encrypts or decrypts files with a passphrase. The passphrase is read from the masked boxes when the run starts and the
-/// boxes are cleared at once; it is never bound to the model. Closing the dialog stops a run. Its layout is in <c>EncryptionDialog.xaml</c>.
+/// boxes are cleared at once; it is never bound to the model. Closing the dialog stops a run. Its layout is in <c>EncryptionDialog.xaml</c>,
+/// laid out as the original's form: the fields under the source line, the notes, the status and error lines, and the Run and Cancel row.
 /// </summary>
-public sealed partial class EncryptionDialog : XamlDialog
+public sealed partial class EncryptionDialog : FormXamlDialog
 {
     private readonly Func<IReadOnlyList<string>, Task> _deleteOriginals;
     private readonly Action<string> _finished;
     private bool _reported;
 
     public EncryptionDialog(IThemeService themeService, IServiceProvider services, EncryptionModel model, Func<IReadOnlyList<string>, Task> deleteOriginals, Action<string> finished)
-        : base("Encrypt / decrypt files", themeService)
+        : base(UiText.Get("Dialog.FileEncryption", "Encrypt / decrypt files"), themeService)
     {
         ViewModel = model;
         _deleteOriginals = deleteOriginals;
         _finished = finished;
         InitializeComponent(services, ViewModel);
-        RunButton.Title = "Run";
-        RunButton.Command = new ButtonCommand("Run", RunAsync);
-        CancelButton.Title = "Cancel";
-        CancelButton.Command = new ButtonCommand("Cancel", () => { Close(); return Task.CompletedTask; });
-    }
-
-    /// <summary>One of the buttons: it runs the same action as its key.</summary>
-    private sealed class ButtonCommand(string title, Func<Task> run) : Command
-    {
-        public override string Title => title;
-
-        public override Task ExecuteAsync(object? args) => run();
-    }
-
-    /// <summary>Run: starts the encryption with the passphrase in the boxes, as Enter does.</summary>
-    private Task RunAsync()
-    {
-        if (ViewModel.Stage == EncryptionStage.Typing && ViewModel.Start(PassBox.Text, ConfirmBox.Text))
-        {
-            PassBox.Text = string.Empty;
-            ConfirmBox.Text = string.Empty;
-        }
-        return Task.CompletedTask;
+        Fields.Attach(UiText.Get("Field.Mode", "Mode"));
     }
 
     public EncryptionModel ViewModel { get; }
 
+    protected override bool IsForm => true;
+
     protected override iConsole.Controls.IControl? InitialFocus => PassBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(72, Parent.ViewSize.Width), Math.Min(14, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(72, Parent.ViewSize.Width), Math.Min(16, Parent.ViewSize.Height));
 
-    public override IEnumerable<(string Key, string Description)> GetKeyHints() => EncryptionModel.KeyHints;
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => ViewModel.Hints();
+
+    /// <summary>Run, or Enter: starts the run with the passphrase in the boxes. The dialog stays open; it closes with Esc.</summary>
+    public override bool Accept()
+    {
+        StartRun();
+        return false;
+    }
+
+    private void StartRun()
+    {
+        if (ViewModel.Start(PassBox.Text, ConfirmBox.Text))
+        {
+            PassBox.Text = string.Empty;
+            ConfirmBox.Text = string.Empty;
+        }
+    }
 
     public override void OnIdle()
     {
@@ -97,11 +95,7 @@ public sealed partial class EncryptionDialog : XamlDialog
         }
         if (plain && keyEvent.ConsoleKey == ConsoleKey.Enter)
         {
-            if (ViewModel.Stage == EncryptionStage.Typing && ViewModel.Start(PassBox.Text, ConfirmBox.Text))
-            {
-                PassBox.Text = string.Empty;
-                ConfirmBox.Text = string.Empty;
-            }
+            StartRun();
             return true;
         }
         if (ViewModel.Stage != EncryptionStage.Typing && keyEvent.ConsoleKey != ConsoleKey.Escape)

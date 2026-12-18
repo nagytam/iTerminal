@@ -373,6 +373,9 @@
   <data name="AiManager.Models" xml:space="preserve">
     <value>Modèles</value>
   </data>
+  <data name="AiManager.NoDownloadSource" xml:space="preserve">
+    <value>Aucune source ne peut télécharger de modèles.</value>
+  </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> Le serveur ne contient aucun modèle. Téléchargez-en un avec D.</value>
   </data>
