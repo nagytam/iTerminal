@@ -70,5 +70,10 @@
   </Project>
   <Project Path="iTerminal.Security\iTerminal.Security.csproj" />
   <Project Path="iTerminal.Security.Test\iTerminal.Security.Test.csproj" />
+  <Project Path="iTerminal.Composition.Test\iTerminal.Composition.Test.csproj" />
+  <Project Path="iTerminal.Presentation.Widgets.Xaml.Test\iTerminal.Presentation.Widgets.Xaml.Test.csproj" />
+  <Project Path="iTerminal.Presentation.Xaml.Test\iTerminal.Presentation.Xaml.Test.csproj" />
+  <Project Path="iTerminal.Application.DevelopmentStudio.Xaml.Test\iTerminal.Application.DevelopmentStudio.Xaml.Test.csproj" />
+  <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Test\iTerminal.Application.DevelopmentStudio.Workloads.Test.csproj" />
   <Project Path="iTerminal.Architecture.Tests\iTerminal.Architecture.Tests.csproj" />
 </Solution>
