@@ -107,7 +107,7 @@ These differences stay, pending a different choice from the user:
 - **Drive folder copies:** left out. The drive interface has no listing call, so a folder copy on a drive is not offered.
 - **Command palette:** the XAML list has 155 commands against the original's 116. The XAML superset is kept.
 - **Editor info row:** the encoding is always UTF-8 (the XAML editor reads and writes UTF-8 only; the original detects the encoding). The column is shown as `Col n/len`, with len the line length plus one; that rule is not yet checked against the original on a matching file.
-- **Mount image (Ctrl+Shift+F11):** the XAML opens an empty dialog where the original does nothing when the cursor is not on an image.
+- **Mount image (Ctrl+Shift+F11):** with the cursor on a file that is not an image, the XAML opens the dialog with an empty box, where the original's key does nothing. The XAML test `CommandMountImage_FillsInTheImageUnderTheCursor_RefusesOtherFiles_MountsAndUnmounts` relies on the empty box for the "Mount image" command. Not changed: it is not yet checked whether the original's Command menu item also refuses there, and the key and the menu share one command here.
 
 ## Git client (Ctrl+G), compared in a git repository with one commit
 
