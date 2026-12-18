@@ -45,6 +45,8 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
     private string _summary = string.Empty;
     private Task<IReadOnlyList<VirtualMachine>>? _listing;
     private Task<VirtualMachineActionResult>? _action;
+    private bool _loaded;
+    private string _listError = string.Empty;
     private (VirtualMachine Machine, VirtualMachineAction Action)? _pending;
     private DateTime _nextRead;
 
@@ -105,10 +107,19 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
         " ",
         UiText.Get("VirtualMachineManager.Column.Hypervisor", "Hypervisor"));
 
-    /// <summary>The selected machine's first detail line, as the original's: its glyph, name, state and hypervisor. A question or a result replaces it.</summary>
-    public string DetailLine => IsAsking || Status.Length > 0 ? Status : Current is { } row
+    /// <summary>The selected machine's first detail line, as the original's: its glyph, name, state and hypervisor. A question replaces it.</summary>
+    public string DetailLine => IsAsking ? Status : Current is { } row
         ? $" {MachineRow.Glyph(row.Machine.State)} {row.Machine.Name}: {row.Machine.StateText} ({row.Machine.Hypervisor})"
         : string.Empty;
+
+    /// <summary>The result of the last action, on the third detail line; a question is on the first one instead.</summary>
+    public string StatusLine => IsAsking || Status.Length == 0 ? string.Empty : " " + Status;
+
+    /// <summary>Whether an action is running in the background, for the busy line.</summary>
+    public bool IsBusy => _action is not null;
+
+    /// <summary>The text of the list while it is empty: the read in progress, the listing's failure, or that there are none.</summary>
+    public string EmptyText => _listError.Length > 0 ? " " + _listError : _loaded ? " No virtual machines found." : " Reading the virtual machines…";
 
     public static string Footer => "S start  D shut down  Shift+X power off  R restart  P pause/resume  V save  C console  F5 read again";
 
@@ -183,12 +194,14 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
         if (_listing is { IsCompleted: true } listing)
         {
             _listing = null;
+            _loaded = true;
             if (listing.IsFaulted)
             {
-                Status = listing.Exception?.GetBaseException().Message ?? "The machines could not be listed.";
+                _listError = listing.Exception?.GetBaseException().Message ?? "The machines could not be listed.";
             }
             else
             {
+                _listError = string.Empty;
                 var at = _current;
                 Rows = [.. listing.Result.Select(machine => new MachineRow(machine))];
                 var next = (at is null ? null : _rows.FirstOrDefault(row => row.Equals(at))) ?? _rows.FirstOrDefault();
@@ -201,10 +214,6 @@ public sealed class VirtualMachinesModel(IVirtualMachineService service, Func<Da
                 var running = _rows.Count(row => row.Machine.State is VirtualMachineState.Running or VirtualMachineState.Idle or VirtualMachineState.Blocked);
                 var stopped = _rows.Count(row => row.Machine.State == VirtualMachineState.ShutOff);
                 Summary = _rows.Count == 0 ? string.Empty : $"{running} running, {stopped} stopped, {_rows.Count - running - stopped} other";
-                if (_rows.Count == 0 && _status.Length == 0)
-                {
-                    Status = "No virtual machines were found.";
-                }
             }
         }
         if (_listing is null && _action is null && now() >= _nextRead)

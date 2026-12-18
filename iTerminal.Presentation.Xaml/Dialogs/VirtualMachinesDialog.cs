@@ -1,8 +1,10 @@
+using iConsole.Controls.ScrollBar;
 using iConsole.Data;
 using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.Services.VirtualMachines;
+using iTerminal.Presentation.Xaml.Controls;
 using iTerminal.Presentation.Xaml.Models;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
@@ -17,6 +19,8 @@ public sealed partial class VirtualMachinesDialog : XamlDialog
     {
         ViewModel = model;
         InitializeComponent(services, ViewModel);
+        Scroll.ScrollBarOrientation = Orientation.Vertical;
+        Scroll.ScrollableModel = MachineList.ScrollableModel;
         ViewModel.Read();
     }
 
@@ -34,7 +38,38 @@ public sealed partial class VirtualMachinesDialog : XamlDialog
         {
             Title = title;
         }
+        MachineList.EmptyText = ViewModel.EmptyText;
+        DetailLine.Text = ViewModel.DetailLine;
+        CommandLine.Text = ViewModel.Command;
+        StatusLine.Text = ViewModel.StatusLine;
+        BusyLine.Text = ViewModel.IsBusy ? " Working..." : string.Empty;
         base.OnIdle();
+    }
+
+    // As the original: the list fills the frame above four detail rows (the name line, the command, the status and the busy line), and the
+    // Close button sits on the bottom row inside the frame.
+    private const int DetailRows = 4;
+    private const int ListChromeRows = 8;
+
+    public override void OnInitializeLayout()
+    {
+        base.OnInitializeLayout();
+        var width = (int)ViewSize.Width;
+        var height = (int)ViewSize.Height;
+        var listHeight = Math.Max(1, height - ListChromeRows);
+
+        Surface.Place(HeaderLine, 1, 1, Math.Max(1, width - 2), 1);
+        Surface.Place(MachineList, 1, 2, Math.Max(1, width - 2), listHeight);
+        MachineList.ScrollableModel.ViewSize = MachineList.ViewSize;
+        Surface.Place(Scroll, width - 1, 2, 1, listHeight);
+
+        var details = new[] { DetailLine, CommandLine, StatusLine, BusyLine };
+        for (var line = 0; line < DetailRows; line++)
+        {
+            Surface.Place(details[line], 2, 2 + listHeight + line, Math.Max(1, width - 4), 1);
+        }
+
+        Surface.Place(Done, 1, height - 2, Math.Max(1, width - 2), 1);
     }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
