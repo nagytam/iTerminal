@@ -3,12 +3,21 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskImageDialog"
             DataType="iTerminal.Presentation.Xaml.Models.DiskImageModel"
             Orientation="Vertical" Gap="0">
-  <TextBox x:Name="PathBox" Size="Fixed 1" Label="Image" Text="{Binding ImagePath}" />
-  <Label x:Name="HintLine" Size="Fixed 1" Text="An .iso, .vhd or .vhdx file." />
+  <Label Size="Fixed 1" Text="" />
+  <StackPanel x:Name="PathRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label Size="Fixed 2" Text="" />
+    <TextBox x:Name="PathBox" Size="Fill 1" Label="Image" Text="{Binding ImagePath}" />
+    <Label Size="Fixed 2" Text="" />
+  </StackPanel>
+  <Label x:Name="HintLine" Size="Fixed 1" Text="  An .iso, .vhd or .vhdx file." />
   <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
-  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="1">
-    <Button x:Name="MountButton" Size="Fill 1" />
-    <Button x:Name="UnmountButton" Size="Fill 1" />
-    <Button x:Name="CancelButton" Size="Fill 1" />
+  <StackPanel x:Name="ButtonRow" Orientation="Horizontal" Size="Fixed 1" Gap="0">
+    <Label Size="Fixed 2" Text="" />
+    <Button x:Name="MountButton" Size="Fixed 17" />
+    <Label Size="Fixed 2" Text="" />
+    <Button x:Name="UnmountButton" Size="Fixed 17" />
+    <Label Size="Fill 1" Text="" />
+    <Button x:Name="CancelButton" Size="Fixed 15" />
+    <Label Size="Fixed 1" Text="" />
   </StackPanel>
 </StackPanel>
