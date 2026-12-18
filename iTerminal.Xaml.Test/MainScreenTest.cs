@@ -21,6 +21,7 @@ public class MainScreenTest
 {
 
 
+
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
@@ -2167,7 +2168,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("notes.txt.enc");
         await _app.PressAsync("End");
         await _app.PressAsync("Ctrl+Shift+E");
-        await _app.WaitForTextAsync("Mode: Decrypt");
+        await _app.WaitForTextAsync("Mode: [Decrypt");
         await _app.TypeAsync("correct horse");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Delete the originals? (y/n)", TimeSpan.FromSeconds(30));
