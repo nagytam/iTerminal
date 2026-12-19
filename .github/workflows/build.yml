@@ -31,6 +31,10 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The picture viewer needs ffmpeg and ffprobe on PATH; the end-to-end suite exercises it.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       # The solution marks the Posix test project as non-building (it only compiles on Linux),
       # so restoring the solution skips it: restore it by name.
       - name: Restore
@@ -150,6 +154,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+
+      # The picture viewer needs ffmpeg and ffprobe on PATH; the end-to-end suite exercises it.
+      - name: Install ffmpeg
+        run: choco install ffmpeg -y --no-progress
 
       - name: Restore
         run: dotnet restore iTerminal.slnx

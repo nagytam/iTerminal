@@ -367,6 +367,8 @@ public class MainScreenTest
     public async Task StopAsync()
     {
         await _app.DisposeAsync();
+        // Windows does not delete a file that is open, and the pooled SQLite connections of the stopped app keep the database open.
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (Directory.Exists(_sandbox))
         {
             Directory.Delete(_sandbox, recursive: true);
@@ -4417,15 +4419,34 @@ public class MainScreenTest
     /// </summary>
     private async Task MoveCursorToAsync(bool rightPanel, string name)
     {
-        var index = -1;
-        await _app.WaitUntilAsync(() =>
+        // A copy or a move reloads the listing, and the reload puts the cursor back at the top: keys pressed during it land on
+        // another row. So the cursor is placed again when the status line does not name the file after a short wait.
+        const int Attempts = 3;
+        for (var attempt = 1; ; attempt++)
         {
-            index = RowIndexOf(rightPanel, name);
-            return index >= 0;
-        }, $"{name} is listed in the panel");
-        await _app.PressAsync("Home");
-        await _app.PressSequenceAsync([.. Enumerable.Repeat("Down", index)]);
-        await _app.WaitForTextAsync("File: " + name);
+            var index = -1;
+            await _app.WaitUntilAsync(() =>
+            {
+                index = RowIndexOf(rightPanel, name);
+                return index >= 0;
+            }, $"{name} is listed in the panel");
+            await _app.PressAsync("Home");
+            await _app.PressSequenceAsync([.. Enumerable.Repeat("Down", index)]);
+            if (attempt == Attempts)
+            {
+                await _app.WaitForTextAsync("File: " + name);
+                return;
+            }
+            try
+            {
+                await _app.WaitForTextAsync("File: " + name, TimeSpan.FromSeconds(3));
+                return;
+            }
+            catch (Exception)
+            {
+                // The listing reloaded under the cursor: place it again.
+            }
+        }
     }
 
     [TestMethod]
