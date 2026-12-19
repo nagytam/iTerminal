@@ -8,13 +8,13 @@ The embedded pane is built in three stages:
 1. **Emulator core** (this spec): a parser and screen model in `iConsole/Emulation/`. It consumes decoded text and
    has no process, no console and no UI.
 2. **Pseudo-terminal backends**: ConPTY on Windows and a pseudo-terminal on Linux, with UTF-8 decoding into the core.
-3. **Pane control and wiring** into `iTerminal.Core`, with its hot key and its placement under the file panels.
+3. **Pane control and wiring** into `iTerminal.Presentation`, with its hot key and its placement under the file panels.
 
 Nothing in this spec changes `iConsole.Display.Color`, `Conxel`, `TextWidth`, or the renderer.
 
 **Status.** All three stages are built on Linux: the emulator and `AnsiSgr` in `iConsole/Emulation/` and `iConsole/Helper/AnsiSgr.cs`,
 the pseudo-terminal in `iConsole/Pty/` (a pty on Linux, ConPTY on Windows 10 1809 and later), and the pane in
-`iTerminal.Core/Controls/Terminals/EmbeddedTerminalPane.cs`. See
+`iTerminal.Presentation/Controls/Terminals/EmbeddedTerminalPane.cs`. See
 [embedded-terminal.md](embedded-terminal.md) for the pane, its keys and the back end.
 
 ## Scope
@@ -316,9 +316,8 @@ Tests live in `iConsole.Test`. Each rule above has a test that fails if the rule
 - `iConsole.Test/Helper/AnsiSgrTest.cs`: every row of the SGR table, the colon forms, the default parameter, a
   truncated extended colour, the clamp, and an unknown code producing no change.
 - `iConsole.Test/Controls/LogHighlightingAndLayoutTest.cs`: the existing `AnsiText` tests, unchanged.
-- `iConsole.Test/Emulation/EmulatorColorTest.cs`: the three kinds and their equality.
-- `iConsole.Test/Emulation/EmulatorCellTest.cs`: the size bound.
-- `iConsole.Test/Emulation/EmulatorScreenTest.cs`: erase colour; scrolling into the scrollback only on the full-screen
+- `iConsole.Test/Emulation/EmulatorValueTypesTest.cs`: the three kinds and their equality; the size bound.
+- `iConsole.Test/Emulation/TerminalEmulatorTest.cs`: erase colour; scrolling into the scrollback only on the full-screen
   primary buffer; the wide-pair invariant after each operation; resize.
 - `iConsole.Test/Emulation/TerminalEmulatorTest.cs`: pending wrap; autowrap on and off; default parameters for each
   sequence in the tables; SGR 0–9, 38;5, 38;2 and the colon forms setting the pen and the cell attributes; origin

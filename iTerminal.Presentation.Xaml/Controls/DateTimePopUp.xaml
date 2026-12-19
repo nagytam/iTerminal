@@ -1,0 +1,6 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:shared="clr-namespace:iTerminal.Presentation.Controls;assembly=iTerminal.Presentation"
+            x:Class="iTerminal.Presentation.Xaml.Controls.DateTimePopUp"
+            Orientation="Vertical" Gap="0">
+  <shared:InfoLines x:Name="Body" Size="Fill 1" />
+</StackPanel>

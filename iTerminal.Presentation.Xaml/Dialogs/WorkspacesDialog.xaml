@@ -1,0 +1,6 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.WorkspacesDialog"
+            Orientation="Vertical" Gap="0">
+  <panels:DrawingSurface x:Name="View" Size="Fill 1" />
+</StackPanel>

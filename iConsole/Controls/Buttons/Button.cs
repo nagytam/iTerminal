@@ -4,13 +4,15 @@ using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
+using iConsole.Markup;
 using iConsole.Services;
 
 namespace iConsole.Controls.Buttons;
 
+[ContentProperty(nameof(Title))]
 public class Button : Control
 {
-    private ICommand _command { get; set; }
+    private ICommand? _command { get; set; }
 
     private string _title = string.Empty;
 
@@ -21,7 +23,13 @@ public class Button : Control
     /// command alone still follows the command's title, which is what lets a calculator key show
     /// the numeral base it selects.
     /// </summary>
-    private readonly bool _hasExplicitTitle;
+    private bool _hasExplicitTitle;
+
+    /// <summary>
+    /// True for a button built by <see cref="Button(IThemeService)"/>, whose title comes through the <see cref="Title"/> setter: a
+    /// title set there is explicit, as the constructor's title argument is. The other constructors keep the setter as it was.
+    /// </summary>
+    private readonly bool _titleSetterIsExplicit;
 
     public string Title 
     {
@@ -41,6 +49,10 @@ public class Button : Control
         {
             // A null title would fail every draw of the button; it is an empty one.
             value ??= string.Empty;
+            if (_titleSetterIsExplicit)
+            {
+                _hasExplicitTitle = value.Length > 0;
+            }
             if (_title != value)
             {
                 _title = value;
@@ -131,6 +143,49 @@ public class Button : Control
         _command = command;
         AddCommand(command);
         AddCommand(new SpaceCommand());
+    }
+
+    /// <summary>
+    /// A button without a command yet, for markup: <see cref="Title"/> and <see cref="Command"/> are set as properties, as WPF sets them
+    /// after the constructor. Until it has a command the button is disabled. A title set through the property is explicit, as the
+    /// title argument of <see cref="Button(string, ICommand, IThemeService)"/> is; without one, the button shows the command's title.
+    /// </summary>
+    public Button(IThemeService themeService)
+        : base(themeService)
+    {
+        _titleSetterIsExplicit = true;
+        PointerShape = PointerShape.Pointer;
+        AddCommand(new SpaceCommand());
+    }
+
+    /// <summary>
+    /// The command the button runs: a click, Space and the command's own key. Setting it replaces the previous command, which stays the
+    /// button's first command, ahead of the Space command.
+    /// </summary>
+    public ICommand? Command
+    {
+        get => _command;
+        set
+        {
+            if (ReferenceEquals(_command, value))
+            {
+                return;
+            }
+            if (_command is not null)
+            {
+                Commands.Remove(_command);
+            }
+            _command = value;
+            // Without a command there is nothing to press, so the focus passes it by.
+            CanFocus = value is not null;
+            if (value is not null)
+            {
+                value.Control = this;
+                value.CommandLogger = CommandLogger;
+                Commands.InsertAt(0, value);
+            }
+            StateHasChanged();
+        }
     }
 
     /// <summary>
@@ -240,9 +295,10 @@ public class Button : Control
         }
     }
 
-    private async Task<bool> RunFirstCommandAsync()
+    internal async Task<bool> RunFirstCommandAsync()
     {
-        ICommand? command = Commands.FirstOrDefault();
+        // A button without a command of its own has the Space command first; running that from here would call itself for ever.
+        ICommand? command = Commands.FirstOrDefault() is { } first and not SpaceCommand ? first : null;
         return command is not null && await command.RunAsync(null);
     }
 

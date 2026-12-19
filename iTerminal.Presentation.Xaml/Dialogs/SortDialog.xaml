@@ -1,0 +1,7 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SortDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SortModel"
+            Orientation="Vertical" Gap="0">
+  <panels:SortList x:Name="Choices" Size="Fill 1" />
+</StackPanel>

@@ -5,6 +5,8 @@ namespace iConsole.Commands;
 
 public class InvertSelectionCommand<T>(IScrollableModel scrollableModel, IListBoxModel<T> listBoxModel) : Command
 {
+    public override string Title => "Tick or untick";
+
     public override Key? Key { get; init; } = 
         new Key(ConsoleKey.Insert, false, false, false);
 

@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PictureEditDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PictureEditModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="DescriptionBox" Size="Fixed 1" Label="Description" Text="{Binding Description, Mode=TwoWay}" />
+  <TextBox x:Name="ArtistBox" Size="Fixed 1" Label="Artist" Text="{Binding Artist, Mode=TwoWay}" />
+  <TextBox x:Name="CopyrightBox" Size="Fixed 1" Label="Copyright" Text="{Binding Copyright, Mode=TwoWay}" />
+  <TextBox x:Name="CommentBox" Size="Fixed 1" Label="Comment" Text="{Binding Comment, Mode=TwoWay}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.PictureEditModel.Footer}" />
+</StackPanel>

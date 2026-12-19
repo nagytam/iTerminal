@@ -388,13 +388,18 @@ public class SmbFileSystemService : ISmbFileSystemService
             while (true)
             {
                 status = _fileStore.ReadFile(out byte[] data, handle, offset, (int)_client.MaxReadSize);
-                if (status == NTStatus.STATUS_END_OF_FILE || data is null || data.Length == 0)
+                if (status == NTStatus.STATUS_END_OF_FILE)
                 {
                     break;
                 }
+                // A failed read can come back with no data, so the status is checked before the empty-data end test.
                 if (status != NTStatus.STATUS_SUCCESS)
                 {
                     throw new IOException($"SMB read failed: {status}");
+                }
+                if (data is null || data.Length == 0)
+                {
+                    break;
                 }
                 memoryStream.Write(data, 0, data.Length);
                 offset += data.Length;
@@ -504,13 +509,18 @@ public class SmbFileSystemService : ISmbFileSystemService
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 status = _fileStore.ReadFile(out byte[] data, handle, offset, (int)_client.MaxReadSize);
-                if (status == NTStatus.STATUS_END_OF_FILE || data is null || data.Length == 0)
+                if (status == NTStatus.STATUS_END_OF_FILE)
                 {
                     break;
                 }
+                // A failed read can come back with no data, so the status is checked before the empty-data end test.
                 if (status != NTStatus.STATUS_SUCCESS)
                 {
                     throw new IOException($"SMB read failed: {status}");
+                }
+                if (data is null || data.Length == 0)
+                {
+                    break;
                 }
                 await destination.WriteAsync(data, cancellationToken);
                 offset += data.Length;

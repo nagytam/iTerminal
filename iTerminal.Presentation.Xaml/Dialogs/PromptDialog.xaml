@@ -1,0 +1,7 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PromptDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PromptModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="LabelLine" Size="Fixed 1" Text="{Binding Label, Mode=OneTime}" />
+  <TextBox x:Name="Input" Size="Fixed 1" Label="" Text="{Binding Text}" />
+</StackPanel>

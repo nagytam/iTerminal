@@ -1,0 +1,21 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PropertiesDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PropertiesModel"
+            Orientation="Vertical" Gap="0">
+  <panels:PropertyList x:Name="Facts" Size="Fill 1" />
+  <Label x:Name="TopGap" Size="Fixed 1" Text="" />
+  <!-- The attributes on Windows, the permission bits elsewhere: the code keeps the ones the system has. -->
+  <CheckBox x:Name="ReadOnlyBox" Size="Fixed 1" Label="{Binding ReadOnlyLabel, Mode=OneTime}" IsChecked="{Binding ReadOnly}" />
+  <CheckBox x:Name="HiddenBox" Size="Fixed 1" Label="{Binding HiddenLabel, Mode=OneTime}" IsChecked="{Binding Hidden}" />
+  <CheckBox x:Name="SystemBox" Size="Fixed 1" Label="{Binding SystemLabel, Mode=OneTime}" IsChecked="{Binding System}" />
+  <CheckBox x:Name="ArchiveBox" Size="Fixed 1" Label="{Binding ArchiveLabel, Mode=OneTime}" IsChecked="{Binding Archive}" />
+  <TextBox x:Name="ModeBox" Size="Fixed 1" Label="{Binding ModeLabel, Mode=OneTime}" Text="{Binding Mode}" />
+  <Label x:Name="MiddleGap" Size="Fixed 2" Text="" />
+  <TextBox x:Name="CreatedBox" Size="Fixed 1" Label="{Binding CreatedLabel, Mode=OneTime}" Text="{Binding Created}" />
+  <TextBox x:Name="ModifiedBox" Size="Fixed 1" Label="{Binding ModifiedLabel, Mode=OneTime}" Text="{Binding Modified}" />
+  <TextBox x:Name="AccessedBox" Size="Fixed 1" Label="{Binding AccessedLabel, Mode=OneTime}" Text="{Binding Accessed}" />
+  <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
+  <panels:ButtonStrip x:Name="Extras" Size="Fixed 1" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ApplyText, Mode=OneTime}" />
+</StackPanel>

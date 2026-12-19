@@ -1,0 +1,15 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ui="clr-namespace:iConsole.Controls;assembly=iConsole"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.UsersAndGroupsDialog"
+                x:Name="Board">
+  <ui:SegmentedControl x:Name="Listings" />
+  <TextBox x:Name="FilterBox" />
+  <panels:OwnedTable x:Name="Accounts" x:TypeArguments="iTerminal.Presentation.Xaml.Dialogs.UsersAndGroupsDialog+AccountRow" />
+  <bars:ScrollBar x:Name="Bar" />
+  <Label x:Name="SummaryLabel" />
+  <Label x:Name="StatusLabel" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>

@@ -1,0 +1,15 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.WorldClockDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.WorldClockModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="ZoneLine" Size="Fixed 1" Text="{Binding ZoneName}" IsBold="true" />
+  <TextBlock x:Name="FaceBlock" Size="Fixed 5" Text="{Binding Face}" IsVisible="{Binding IsDigital}" />
+  <TextBlock x:Name="DialBlock" Size="Fill 1" Text="{Binding Face}" IsVisible="{Binding IsAnalog}" />
+  <Label x:Name="DateLine" Size="Fixed 1" Text="{Binding DateLine}" />
+  <TextBox x:Name="EntryBox" Size="Fixed 1" Label="Add a time zone, e.g. Europe/Budapest" Text="{Binding Entry}" />
+  <Label x:Name="MessageLine" Size="Fixed 1" Text="{Binding Message}" />
+  <ix:ItemsListBox x:Name="ZoneList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ZoneRow" Size="Fill 1"
+                   ItemsSource="{Binding Zones}" CurrentItem="{Binding Current}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.WorldClockModel.Footer}" />
+</StackPanel>

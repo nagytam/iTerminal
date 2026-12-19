@@ -1,0 +1,12 @@
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:models="clr-namespace:iTerminal.Presentation.Xaml.Models"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.PrintDialog"
+                x:Name="Board">
+  <Label x:Name="FileLine" />
+  <Label x:Name="PrinterLine" />
+  <Label x:Name="CopiesLine" />
+  <panels:OwnedTable x:Name="Queue" x:TypeArguments="models:PrintRow" />
+  <Label x:Name="StatusLine" />
+  <Label x:Name="HintLine" />
+</panels:Surface>

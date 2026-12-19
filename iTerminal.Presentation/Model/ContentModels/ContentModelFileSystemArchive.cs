@@ -170,6 +170,11 @@ public class ContentModelFileSystemArchive(
     public override Task CreateFolderAsync(Url url) => throw ReadOnlyException();
     public override Task WriteFileAsync(Url url, MemoryStream inputStream) => throw ReadOnlyException();
 
+    public override Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        archiveFileSystemService.StreamToAsync(url, destination, progress, cancellationToken);
+
+    public override Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken) => throw ReadOnlyException();
+
     private static NotSupportedException ReadOnlyException() =>
         new(iConsole.Localization.UiText.Get("Archive.ReadOnly", "Archives are read-only; only copying files out of an archive is supported."));
 }

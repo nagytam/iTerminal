@@ -33,7 +33,7 @@ public class InteractiveShellCommand(
     public override bool CanExecute() => !shellService.IsRunning;
 
     /// <summary>Where the shell for the panel that has (or last had) focus runs.</summary>
-    public ShellLaunch ChooseLaunch()
+    public virtual ShellLaunch ChooseLaunch()
     {
         var model = contentModelService.GetFocusedModel() ?? contentModelService.GetLastContentModel();
         var configuredShell = settingsService?.Get(ShellLaunch.ShellSettingKey);

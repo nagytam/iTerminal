@@ -6,7 +6,7 @@ user might leave for iTerminal: mc, Total Commander (TC), Far Manager (Far), Dou
 Nautilus/Dolphin). The file keeps its name because other documents link to it.
 
 **How it was checked.** Refreshed on branch `ux-fixes-batch-10` (after #167) from the
-architecture docs and by looking for the feature in `iTerminal.Core` and `iConsole` (types,
+architecture docs and by looking for the feature in the `iTerminal` layers and `iConsole` (types,
 commands, dialogs, settings). Nothing was run interactively. A gap marked **confirmed** means
 no type, command or setting for it exists; **unverified** means it may exist under a name the
 search did not find, or may behave differently from the competitor's version. The previous
@@ -139,5 +139,5 @@ by power users; **P3** polish or niche.
 4. Panel geometry, custom columns, key remapping.
 5. Scripting layer, aliases, Windows depth.
 
-Each item needs end-to-end coverage in `iTerminal.Test` (a unit test of a control alone does
+Each item needs end-to-end coverage in `iTerminal.Xaml.Test` (a unit test of a control alone does
 not prove key routing) and, if it touches the real machine, a `SandboxServices` replacement.

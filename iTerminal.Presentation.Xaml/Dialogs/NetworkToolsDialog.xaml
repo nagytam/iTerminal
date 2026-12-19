@@ -1,0 +1,12 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ui="clr-namespace:iConsole.Controls;assembly=iConsole"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.NetworkToolsDialog">
+  <ui:ComboBox x:Name="ToolBox" x:TypeArguments="iTerminal.Presentation.Xaml.Dialogs.NetworkToolsDialog+ToolChoice" />
+  <TextBox x:Name="TargetBox" />
+  <Label x:Name="DescriptionLabel" />
+  <panels:LinesBox x:Name="OutputBox" />
+  <bars:ScrollBar x:Name="ScrollBar" />
+  <Label x:Name="StatusLabel" />
+</panels:Surface>

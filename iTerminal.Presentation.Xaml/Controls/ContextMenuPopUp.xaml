@@ -1,0 +1,7 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Controls.ContextMenuPopUp"
+            DataType="iTerminal.Presentation.Xaml.Models.ContextMenuModel"
+            Orientation="Vertical" Gap="0">
+  <c:ContextMenuListBox x:Name="Rows" Size="Fill 1" ItemsSource="{Binding Rows}" />
+</StackPanel>

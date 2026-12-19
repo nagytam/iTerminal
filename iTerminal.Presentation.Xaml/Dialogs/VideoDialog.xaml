@@ -1,0 +1,17 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.VideoDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.VideoModel"
+            Orientation="Vertical" Gap="0">
+  <c:BoardControl x:Name="Screen" Size="Fill 1" Cells="{Binding Cells}" />
+  <StackPanel x:Name="Controls2" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <Button x:Name="PlayButton" Size="Fixed 8" Command="{Binding PlayPause}" />
+    <Button x:Name="StopButton" Size="Fixed 8" Command="{Binding StopPlaying}" />
+    <Button x:Name="StartButton" Size="Fixed 9" Command="{Binding FromStart}" />
+    <Button x:Name="BackButton" Size="Fixed 7" Command="{Binding Back}" />
+    <Button x:Name="ForwardButton" Size="Fixed 7" Command="{Binding Forward}" />
+    <Button x:Name="ColourButton" Size="Fixed 10" Command="{Binding Colour}" />
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.VideoModel.Footer}" />
+</StackPanel>

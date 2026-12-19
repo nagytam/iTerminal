@@ -35,12 +35,19 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
     public bool IsConnected => _client?.IsConnected ?? false;
 
     private readonly ITrustedHostStore _knownHosts;
+    private readonly Func<IScpTransfer> _scpFactory;
     private string? _hostKeyProblem;
 
-    public SshFileSystemService(ILogger logger, ITrustedHostStore? knownHosts = null)
+    public SshFileSystemService(ILogger logger, ITrustedHostStore? knownHosts = null) : this(logger, knownHosts, null)
+    {
+    }
+
+    /// <summary>The seam for tests: <paramref name="scpFactory"/> replaces the SCP channel that the streaming copies open.</summary>
+    internal SshFileSystemService(ILogger logger, ITrustedHostStore? knownHosts, Func<IScpTransfer>? scpFactory)
     {
         _logger = logger;
         _knownHosts = knownHosts ?? new TrustedHostStore();
+        _scpFactory = scpFactory ?? CreateScpTransfer;
     }
 
     public void Connect(string host, string username, string? password, string? privateKeyFilePath)
@@ -153,12 +160,15 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         return [.. authMethods];
     }
 
-    public ScpClient ScpConnect()
-    {
-        var scpClient = new ScpClient(new ConnectionInfo(_host, _username, _authMethods), RemotePathTransformation.ShellQuote)
+    private IScpTransfer CreateScpTransfer() =>
+        new ScpTransfer(new ScpClient(new ConnectionInfo(_host, _username, _authMethods), RemotePathTransformation.ShellQuote)
         {
             KeepAliveInterval = KeepAliveInterval,
-        };
+        });
+
+    internal IScpTransfer ScpConnect()
+    {
+        var scpClient = _scpFactory();
         scpClient.HostKeyReceived += OnHostKeyReceived;
         if (!scpClient.IsConnected)
         {
@@ -372,7 +382,12 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         return Task.Run(() =>
         {
             using var scpClient = ScpConnect();
-            void OnDownloading(object? sender, ScpDownloadEventArgs e) => progress?.Report(e.Downloaded);
+            void OnDownloading(object? sender, ScpDownloadEventArgs e)
+            {
+                // The transfer runs inside SSH.NET's blocking call, so a cancel is honoured between its chunks here.
+                cancellationToken.ThrowIfCancellationRequested();
+                progress?.Report(e.Downloaded);
+            }
             scpClient.Downloading += OnDownloading;
             try
             {
@@ -391,7 +406,12 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
         return Task.Run(() =>
         {
             using var scpClient = ScpConnect();
-            void OnUploading(object? sender, ScpUploadEventArgs e) => progress?.Report(e.Uploaded);
+            void OnUploading(object? sender, ScpUploadEventArgs e)
+            {
+                // Mirrors OnDownloading: a cancel stops the upload between its chunks.
+                cancellationToken.ThrowIfCancellationRequested();
+                progress?.Report(e.Uploaded);
+            }
             scpClient.Uploading += OnUploading;
             try
             {
@@ -422,4 +442,50 @@ public sealed partial class SshFileSystemService : ISshFileSystemService, IDispo
             command.Username = _username;
         }
     }
+}
+
+/// <summary>
+/// The part of an SSH.NET <see cref="ScpClient"/> that the streaming copies use. It exists so a test can stand in for
+/// the SCP channel; <see cref="ScpTransfer"/> is the production adapter.
+/// </summary>
+internal interface IScpTransfer : IDisposable
+{
+    event EventHandler<HostKeyEventArgs>? HostKeyReceived;
+    event EventHandler<ScpDownloadEventArgs>? Downloading;
+    event EventHandler<ScpUploadEventArgs>? Uploading;
+    bool IsConnected { get; }
+    void Connect();
+    void Download(string path, Stream destination);
+    void Upload(Stream source, string path);
+}
+
+internal sealed class ScpTransfer(ScpClient client) : IScpTransfer
+{
+    public event EventHandler<HostKeyEventArgs>? HostKeyReceived
+    {
+        add => client.HostKeyReceived += value;
+        remove => client.HostKeyReceived -= value;
+    }
+
+    public event EventHandler<ScpDownloadEventArgs>? Downloading
+    {
+        add => client.Downloading += value;
+        remove => client.Downloading -= value;
+    }
+
+    public event EventHandler<ScpUploadEventArgs>? Uploading
+    {
+        add => client.Uploading += value;
+        remove => client.Uploading -= value;
+    }
+
+    public bool IsConnected => client.IsConnected;
+
+    public void Connect() => client.Connect();
+
+    public void Download(string path, Stream destination) => client.Download(path, destination);
+
+    public void Upload(Stream source, string path) => client.Upload(source, path);
+
+    public void Dispose() => client.Dispose();
 }

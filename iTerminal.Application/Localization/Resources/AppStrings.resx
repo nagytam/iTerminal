@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 on a file panel lists its keys; the hot key bar shows the rest.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Release</value>
   </data>
@@ -372,6 +375,9 @@
   </data>
   <data name="AiManager.Models" xml:space="preserve">
     <value>Models</value>
+  </data>
+  <data name="AiManager.NoDownloadSource" xml:space="preserve">
+    <value>No source can download models.</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> The server holds no models. Download one with D.</value>

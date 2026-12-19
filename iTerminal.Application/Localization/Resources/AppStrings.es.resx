@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 en un panel de archivos lista sus teclas; la barra de teclas muestra el resto.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Interfaz</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Edición</value>
   </data>
@@ -372,6 +375,9 @@
   </data>
   <data name="AiManager.Models" xml:space="preserve">
     <value>Modelos</value>
+  </data>
+  <data name="AiManager.NoDownloadSource" xml:space="preserve">
+    <value>Ninguna fuente puede descargar modelos.</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> El servidor no tiene modelos. Descargue uno con D.</value>

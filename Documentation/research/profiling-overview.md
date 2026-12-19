@@ -1,5 +1,7 @@
 # Profiling overview
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 Measured hot spots of the unit tests and the running application, kept as one document. Each run below is one scope measured on one date. Findings are numbered across the whole document and cited elsewhere as "finding N". The profiler agent appends a new section for every run and never rewrites an older one; a later run records the new number of an earlier finding in "Status of earlier findings". Numbers from different machines are not compared as facts.
 
 | Run | Scope | Machine |

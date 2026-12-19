@@ -42,7 +42,7 @@
 | --- | --- |
 | Two-panel, keyboard-driven file manager for the terminal, C# on .NET, Windows and Linux, beta | `README.md` lines 1-5 |
 | F3 view, F4 edit, F5 copy, F7 search, F8 delete, F10 quit | `README.md` (F3 viewer, F4 editor, F7 find); `Documentation/architecture/key-patterns.md` (F5, F6, F8 act on the focused entry; F10 quit via `QuitCommand`) |
-| F6 rename, Shift+F6 move | `iTerminal.Core/Commands/MoveDialogCommand.cs` (Shift+F6), `FocusedEntry.cs` doc comment (F6 rename) |
+| F6 rename, Shift+F6 move | `iTerminal.Presentation/Commands/FocusedEntry.cs` doc comment (Shift+F6 move, F6 rename) |
 | git, Docker, SSH, archives as folders | `README.md` "Drives" table (`git://`, `docker://`, `ssh://`, `archive://`) |
 | Six languages | `iConsole/Localization/Resources/Strings*.resx` (neutral English, de, fr, es, it, hu) |
 | MIT | `LICENSE` |

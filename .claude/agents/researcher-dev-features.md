@@ -30,7 +30,7 @@ Your output is `Documentation/research/dev-features-overview.md`, called "the do
 
 For each feature, decide one of: present (name the type or file), partly present (say what is missing), missing, or not applicable to a terminal development tool.
 
-- Search `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/` with `Grep` (case-insensitive, `*.cs`, plus `*.resx` for user-visible names). Try at least three terms per feature: a class name, a command name, a word from the IDE's documentation. Include names the document already uses.
+- Search `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` and `iConsole/` with `Grep` (case-insensitive, `*.cs`, plus `*.resx` for user-visible names). Try at least three terms per feature: a class name, a command name, a word from the IDE's documentation. Include names the document already uses.
 - A **missing** feature records the terms that found nothing, so a later run can repeat the search.
 - A feature present under another name is not missing; point to the existing type or command.
 - A candidate that duplicates an existing item gets a reference to that item number, not a new item.

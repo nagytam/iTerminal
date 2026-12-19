@@ -1,0 +1,18 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ManifestDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ManifestModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="FolderLine" Size="Fixed 1" Text="{Binding FolderLine, Mode=OneTime}" />
+  <Label x:Name="CoversLine" Size="Fixed 1" Text="{Binding CoversLine, Mode=OneTime}" />
+  <StackPanel Orientation="Horizontal" Gap="0" Size="Fixed 1">
+    <ix:ItemsComboBox x:Name="AlgorithmBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.AlgorithmChoice" Size="Fill 1"
+                      Label=" Algorithm" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.ManifestModel.Algorithms}" SelectedItem="{Binding Algorithm}" />
+    <Label Size="Fixed 1" Text="" />
+  </StackPanel>
+  <Label x:Name="RuleLine" Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
+  <c:ManifestRowsListBox x:Name="RowList" Size="Fill 1" ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusLine}" ForegroundColor="{Binding StatusColor}" />
+  <Label Size="Fixed 1" Text="" />
+</StackPanel>

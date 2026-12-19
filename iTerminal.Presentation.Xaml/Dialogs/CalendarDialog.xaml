@@ -1,0 +1,7 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ui="clr-namespace:iConsole.Controls;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.CalendarDialog"
+                x:Name="Board">
+  <ui:Calendar x:Name="Month" />
+</panels:Surface>

@@ -1,5 +1,6 @@
 using iConsole.Localization;
 using iTerminal.Application.Services.Shell;
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 
@@ -80,7 +81,7 @@ public class FileLauncher(IInteractiveShellService shellService) : IFileLauncher
 
                 var opener = OperatingSystem.IsMacOS() ? "open" : "xdg-open";
                 return ResolveProgram(opener) is { } program
-                    ? StartDetached(program, [filePath], Path.GetDirectoryName(filePath))
+                    ? RunOpener(program, filePath, Path.GetDirectoryName(filePath))
                     : LaunchOutcome.Failed($"{opener} is not installed, so there is no system default to ask.");
             }
             catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
@@ -108,7 +109,7 @@ public class FileLauncher(IInteractiveShellService shellService) : IFileLauncher
 
                 var opener = OperatingSystem.IsMacOS() ? "open" : "xdg-open";
                 return ResolveProgram(opener) is { } program
-                    ? StartDetached(program, [address.AbsoluteUri], null)
+                    ? RunOpener(program, address.AbsoluteUri, null)
                     : LaunchOutcome.Failed($"{opener} is not installed, so there is no browser to ask.");
             }
             catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
@@ -116,6 +117,80 @@ public class FileLauncher(IInteractiveShellService shellService) : IFileLauncher
                 return LaunchOutcome.Failed(string.Format(UiText.Get("Launch.Browser", "The browser could not be started: {0}"), exception.Message));
             }
         }, cancellationToken);
+
+    /// <summary>How long an opener may take before it is taken to have started the program.</summary>
+    private static readonly TimeSpan OpenerWait = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// Runs the desktop's opener (xdg-open, or open on macOS) on one argument. An opener returns at once after it has handed the file to a
+    /// program, and exits non-zero when nothing is set up for it, so its exit code is waited for briefly and a failure is reported with the
+    /// first line it wrote. An opener still running after <see cref="OpenerWait"/> is taken to have started: it can stay until the program
+    /// it started exits, and it is disposed then.
+    /// </summary>
+    private static LaunchOutcome RunOpener(string program, string argument, string? folder)
+    {
+        var startInfo = new ProcessStartInfo(program)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        startInfo.ArgumentList.Add(argument);
+        if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+        {
+            startInfo.WorkingDirectory = folder;
+        }
+
+        // The lines the opener writes to its error stream. The program it started may inherit the stream and keep it open, so the
+        // reader is never waited for to its end; the lines it has written by the time the opener exits are the ones reported.
+        var errors = new ConcurrentQueue<string>();
+        try
+        {
+            var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+            if (!process.Start())
+            {
+                return LaunchOutcome.Failed($"{Path.GetFileName(program)} did not start.");
+            }
+
+            process.StandardInput.Close();
+            process.OutputDataReceived += static (_, _) => { };
+            process.ErrorDataReceived += (_, line) =>
+            {
+                if (line.Data is { Length: > 0 } text && errors.Count < 20)
+                {
+                    errors.Enqueue(text);
+                }
+            };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            if (!process.WaitForExit(OpenerWait) && !process.HasExited)
+            {
+                process.Exited += (_, _) => process.Dispose();
+                return LaunchOutcome.Success;
+            }
+
+            var exitCode = process.ExitCode;
+            if (exitCode == 0)
+            {
+                process.Dispose();
+                return LaunchOutcome.Success;
+            }
+
+            // The error lines reach their handler on another thread after the exit: the stream is given a moment to end, but a
+            // program that inherited it is not waited for.
+            Task.Run(() => process.WaitForExit()).Wait(TimeSpan.FromSeconds(1));
+            process.Dispose();
+            var detail = errors.TryPeek(out var first) ? $": {first}" : string.Empty;
+            return LaunchOutcome.Failed($"{Path.GetFileName(program)} could not open it (exit code {exitCode}){detail}");
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
+        {
+            return LaunchOutcome.Failed(string.Format(UiText.Get("Launch.CannotStart", "Cannot start {0}: {1}"), Path.GetFileName(program), exception.Message));
+        }
+    }
 
     /// <summary>
     /// Starts a program that has a window of its own and lets it go. It gets no console and its

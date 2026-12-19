@@ -25,7 +25,7 @@ public enum MusicEntryKind
 }
 
 /// <summary>
-/// One-shot commands a row can carry. Everything the old player dialog bound to a key is here as a
+/// One-shot commands a row can carry. Every key the music player binds is here as a
 /// row instead, so the panels are usable with nothing but the cursor and Enter.
 /// </summary>
 public enum MusicAction
@@ -130,7 +130,7 @@ public record MusicEntry : EntryBase, IEntry
     }
 
     /// <summary>
-    /// The playing track is tinted so it stands out in a long queue, the same cue the old dialog
+    /// The playing track is tinted so it stands out in a long queue, the same cue the player
     /// gave, and a marked row is tinted the colour every file manager marks with. Colouring happens
     /// on top of the standard row rather than instead of it, so the cursor, the filter highlight and
     /// the lenses all keep working.

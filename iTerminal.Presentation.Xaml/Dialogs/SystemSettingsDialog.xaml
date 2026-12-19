@@ -1,0 +1,13 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SystemSettingsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SystemSettingsModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" ForegroundColor="Yellow" />
+  <Label x:Name="AdminLine" Size="Fixed 1" Text="{Binding Elevation}" />
+  <Label x:Name="NoteLine" Size="Fixed 1" Text="{Binding Note}" />
+  <c:SettingRowsListBox x:Name="SettingList" Size="Fill 1"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <TextBox x:Name="ValueBox" Size="Fixed 1" Label="" Text="{Binding Input}" />
+</StackPanel>

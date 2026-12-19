@@ -1,0 +1,25 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            xmlns:combo="clr-namespace:iConsole.Controls;assembly=iConsole"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.CompareDialog"
+            Orientation="Vertical" Gap="0">
+  <panels:Inset Size="Fixed 1"><Label x:Name="LeftLine" /></panels:Inset>
+  <panels:Inset Size="Fixed 1"><Label x:Name="RightLine" /></panels:Inset>
+  <Label Size="Fixed 1" Text="" />
+  <panels:Inset Size="Fixed 1">
+    <panels:FieldForm x:Name="ModeForm">
+      <combo:ComboBox x:Name="ModeBox" x:TypeArguments="iTerminal.Presentation.Services.Compare.CompareMode" />
+    </panels:FieldForm>
+  </panels:Inset>
+  <panels:Inset Size="Fixed 1"><CheckBox x:Name="SubfoldersBox" /></panels:Inset>
+  <panels:Inset Size="Fixed 1">
+    <panels:FieldForm x:Name="SyncForm">
+      <combo:ComboBox x:Name="DirectionBox" x:TypeArguments="iTerminal.Presentation.Services.Compare.SyncDirection" />
+    </panels:FieldForm>
+  </panels:Inset>
+  <panels:Inset Size="Fixed 1"><CheckBox x:Name="DeleteBox" /></panels:Inset>
+  <Label Size="Fixed 1" Text="════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════" />
+  <panels:DiffList x:Name="Differences" Size="Fill 1" />
+  <panels:Inset Size="Fixed 1"><Label x:Name="StatusLine" /></panels:Inset>
+  <Label Size="Fixed 1" Text="" />
+</StackPanel>

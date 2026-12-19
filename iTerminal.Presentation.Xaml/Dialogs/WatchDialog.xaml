@@ -1,0 +1,6 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:tabs="clr-namespace:iConsole.Controls.Tabs;assembly=iConsole"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.WatchDialog"
+            Orientation="Vertical" Gap="0">
+  <tabs:Tab x:Name="Pages" Size="Fill 1" Orientation="Horizontal" />
+</StackPanel>

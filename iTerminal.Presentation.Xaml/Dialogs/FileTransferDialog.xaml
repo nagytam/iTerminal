@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.FileTransferDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.FileTransferModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="SelectionLine" Size="Fixed 1" Text="{Binding Selection, Mode=OneTime}" />
+  <Label x:Name="UrlLine" Size="Fixed 1" Text="{Binding Url}" IsBold="true" />
+  <c:QrCodeControl x:Name="CodeView" Size="Fill 1" Lines="{Binding Code}" />
+  <Label x:Name="WarningLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FileTransferModel.Warning}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.FileTransferModel.Footer}" />
+</StackPanel>

@@ -10,9 +10,9 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 | Emulator | `iConsole/Emulation/` | Pure: text in, screen and scrollback out. `Feed` is the only entry point. |
 | SGR parser | `iConsole/Helper/AnsiSgr.cs` | Shared with `AnsiText`, so the log view and the pane read colours the same way. |
 | Pseudo-terminal | `iConsole/Pty/`, `iConsole/Interop/LibcPseudoTerminal.cs` | Starts a program on a pty and moves bytes. `IPseudoTerminalService` is the seam the pane uses. |
-| Pane | `iTerminal.Core/Controls/Terminals/EmbeddedTerminalPane.cs` | Owns one session, draws the screen, forwards keys. |
-| Key encoder | `iTerminal.Core/Controls/Terminals/TerminalKeyEncoder.cs` | Pure: a `KeyEvent` to the bytes a program reads. |
-| Toggle | `iTerminal.Core/Commands/ToggleEmbeddedTerminalCommand.cs`, `Content.ToggleEmbeddedTerminal` | Ctrl+Shift+P: opens the shell in the bottom slot, or leaves it. |
+| Pane | `iTerminal.Presentation/Controls/Terminals/EmbeddedTerminalPane.cs` | Owns one session, draws the screen, forwards keys. |
+| Key encoder | `iTerminal.Presentation/Controls/Terminals/TerminalKeyEncoder.cs` | Pure: a `KeyEvent` to the bytes a program reads. |
+| Toggle | `iTerminal.Presentation/Commands/ToggleEmbeddedTerminalCommand.cs`, `Content.ToggleEmbeddedTerminal` | Ctrl+Shift+P: opens the shell in the bottom slot, or leaves it. |
 
 ## Linux back end
 

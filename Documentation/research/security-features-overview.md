@@ -1,5 +1,7 @@
 # Security features overview for iTerminal
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 This document collects security features and tools that could suit iTerminal, a dual-pane file manager and terminal. It is a research record, not a plan. Each item has one current status: Missing (not built), Partly (some of it is built, the rest is listed), or Built. The prior record of what iTerminal already has, and of the features proposed before this document, is `Documentation/security-tools.md`. This document does not repeat it; it cites its sections as "security-tools N.N".
 
 ## What iTerminal already has

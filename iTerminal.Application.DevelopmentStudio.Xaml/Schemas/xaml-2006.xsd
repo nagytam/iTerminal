@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema targetNamespace="http://schemas.microsoft.com/winfx/2006/xaml" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- The XAML directives iConsole markup supports. Written by iConsole.Xaml.XamlSchemaWriter. -->
+  <xs:attribute name="Class" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>The partial class the page generates, namespace-qualified: MyApp.Screens.MainScreen. On the root only.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="ClassModifier">
+    <xs:annotation>
+      <xs:documentation>The accessibility of the class; it must match the declaration. On the root only.</xs:documentation>
+    </xs:annotation>
+    <xs:simpleType>
+      <xs:union memberTypes="xs:string">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="public" />
+            <xs:enumeration value="internal" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:union>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="DataType" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>The view model type the bindings read: MyApp.Models.MainModel or local:MainModel. On the root only.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="Name" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>Makes the element a member of the page, and sets the control's Name.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="FieldModifier">
+    <xs:annotation>
+      <xs:documentation>The accessibility of the x:Name member; public by default.</xs:documentation>
+    </xs:annotation>
+    <xs:simpleType>
+      <xs:union memberTypes="xs:string">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="public" />
+            <xs:enumeration value="internal" />
+            <xs:enumeration value="protected" />
+            <xs:enumeration value="private" />
+            <xs:enumeration value="protected internal" />
+            <xs:enumeration value="private protected" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:union>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="TypeArguments" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>The type arguments of a generic control: x:String, local:FileEntry.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="Uid" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>An identifier for localization tools; the compiler ignores it.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="Key" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>Not supported: iConsole markup has no resource dictionaries.</xs:documentation>
+    </xs:annotation>
+  </xs:attribute>
+</xs:schema>

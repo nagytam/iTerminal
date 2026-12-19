@@ -1,0 +1,20 @@
+<Project>
+  <!--
+    Turns the ConsolePage items into AdditionalFiles for iConsole.Xaml.Generator, the markup compiler, as WPF's markup compilation pass
+    turns Page items into generated code. Import it after iConsole.Xaml.Generator.props (the .props sets the defaults).
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)iConsole.Xaml.Generator.props" Condition="'$(ConsoleXamlGeneratorPropsImported)' != 'true'" />
+
+  <ItemGroup Condition="'$(EnableDefaultConsolePageItems)' == 'true'">
+    <!-- Every .xaml of the project, outside bin and obj, as WPF globs its pages. -->
+    <ConsolePage Include="**/*.xaml" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(ConsolePage)" />
+    <!-- The SDK globs .xaml as None too; a page is one item, not two, so Solution Explorer shows it once. -->
+    <None Remove="@(ConsolePage)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A page listed by hand as AdditionalFiles as well is one page, not two: the generator would add its source twice. -->
+    <AdditionalFiles Remove="@(ConsolePage)" />
+    <AdditionalFiles Include="@(ConsolePage)" ConsoleXamlPage="true" />
+  </ItemGroup>
+</Project>

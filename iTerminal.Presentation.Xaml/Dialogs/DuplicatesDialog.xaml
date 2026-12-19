@@ -1,0 +1,6 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:shared="clr-namespace:iTerminal.Presentation.Controls;assembly=iTerminal.Presentation"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.DuplicatesDialog">
+  <shared:InfoLines x:Name="Lines" />
+</panels:Surface>

@@ -11,7 +11,6 @@
     <ProjectReference Include="..\iTerminal.Domain\iTerminal.Domain.csproj" />
     <ProjectReference Include="..\iTerminal.Infrastructure\iTerminal.Infrastructure.csproj" />
     <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
-    <ProjectReference Include="..\iTerminal.Presentation.Dialogs\iTerminal.Presentation.Dialogs.csproj" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
     <ProjectReference Include="..\iTerminal.Application.Formats\iTerminal.Application.Formats.csproj" />
     <ProjectReference Include="..\iTerminal.Application.Media.Audio\iTerminal.Application.Media.Audio.csproj" />

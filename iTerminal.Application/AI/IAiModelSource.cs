@@ -56,5 +56,8 @@ public interface IAiModelSource
 /// <summary>Whether a source answers, and its version when it says.</summary>
 public sealed record AiModelSourceStatus(bool Reachable, string? Version);
 
-/// <summary>A model a source holds: its name, its size on disk and whether it is loaded into memory now.</summary>
-public sealed record AiLocalModel(string Name, long SizeBytes, bool Loaded);
+/// <summary>
+/// A model a source holds: its name, its size on disk, whether it is loaded into memory now, and, when the source reports
+/// them, its details (parameter size, family, quantization and format, joined with commas); null when it reports none.
+/// </summary>
+public sealed record AiLocalModel(string Name, long SizeBytes, bool Loaded, string? Details = null);

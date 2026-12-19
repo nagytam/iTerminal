@@ -1,0 +1,17 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SplashDialog"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="EmblemRows" Size="Fixed 1" Text="" />
+  <Label x:Name="WelcomeLine" Size="Fixed 1" />
+  <Label x:Name="MottoLine" Size="Fixed 1" />
+  <Label x:Name="CopyrightLine" Size="Fixed 1" />
+  <Label x:Name="UserLine" Size="Fixed 1" />
+  <Label x:Name="SystemInfoLine" Size="Fixed 1" />
+  <StackPanel x:Name="ColorRow" Size="Fixed 2" Orientation="Horizontal" Gap="0">
+    <Label Size="Fill 1" Text="" />
+    <ColorMap x:Name="Colors" Size="Fixed 16" />
+    <Label Size="Fill 1" Text="" />
+  </StackPanel>
+  <Label x:Name="HeadingLine" Size="Fixed 1" />
+  <Label x:Name="ProtocolRows" Size="Fixed 6" Text="" />
+</StackPanel>

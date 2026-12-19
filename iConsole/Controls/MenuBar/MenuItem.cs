@@ -6,6 +6,7 @@ using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
 using iConsole.Localization;
+using iConsole.Markup;
 using iConsole.Services;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -14,6 +15,7 @@ using System.Text;
 namespace iConsole.Controls;
 
 [DebuggerDisplay("{Text}")]
+[ContentProperty(nameof(Items))]
 public class MenuItem : PopUpWindow
 {
     public string Text { get; set; }
@@ -59,7 +61,7 @@ public class MenuItem : PopUpWindow
                 return string.Empty;
             }
             var display = command.KeyDisplayText;
-            return string.IsNullOrEmpty(display) ? Command.FormatKey(command.ActiveKey) : display;
+            return string.IsNullOrEmpty(display) ? iConsole.Commands.Command.FormatKey(command.ActiveKey) : display;
         }
     }
 
@@ -107,6 +109,119 @@ public class MenuItem : PopUpWindow
             OnInitializeActionButtons();
             #pragma warning restore S1699
         }
+    }
+
+    /// <summary>
+    /// An empty entry, for markup: <see cref="Header"/> (or <see cref="Title"/>), <see cref="Command"/> and the <see cref="Items"/> are set
+    /// after the constructor, as WPF sets a <c>MenuItem</c>'s. A title set on an entry built this way is also its <see cref="Text"/>, as the
+    /// text argument of <see cref="MenuItem(string, ICommand?, IEnumerable{MenuItem}, IThemeService)"/> is.
+    /// </summary>
+    public MenuItem(IThemeService themeService)
+        : this(string.Empty, null, [], themeService)
+    {
+        _textFollowsTitle = true;
+    }
+
+    /// <summary>True for an entry built for markup, whose <see cref="Title"/> sets its <see cref="Text"/> too.</summary>
+    private readonly bool _textFollowsTitle;
+
+    /// <summary>The window title; on an entry built by <see cref="MenuItem(IThemeService)"/> it is the entry's text as well.</summary>
+    public override string Title
+    {
+        get => base.Title;
+        set
+        {
+            base.Title = value;
+            if (_textFollowsTitle)
+            {
+                Text = value ?? string.Empty;
+            }
+        }
+    }
+
+    /// <summary>The entry's text, by WPF's name for it: the label, then an optional tab and the shortcut ("Open\tF3").</summary>
+    public string Header
+    {
+        get => Text;
+        set
+        {
+            Text = value ?? string.Empty;
+            base.Title = Text;
+        }
+    }
+
+    /// <summary>The command the entry runs, or null for an entry that only opens its submenu. Setting it replaces the previous one.</summary>
+    public ICommand? Command
+    {
+        get => Commands.FirstOrDefault();
+        set
+        {
+            var current = Command;
+            if (ReferenceEquals(current, value))
+            {
+                return;
+            }
+            if (current is not null)
+            {
+                Commands.Remove(current);
+            }
+            if (value is not null)
+            {
+                value.Control = this;
+                value.CommandLogger = CommandLogger;
+                Commands.InsertAt(0, value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The entries of the submenu (of the bar, for a <see cref="MenuBar"/>), in order. <c>Items.Add</c> attaches an entry, as the
+    /// constructor's list does; it is the content property, so the child elements of a <c>&lt;MenuItem&gt;</c> in markup land here.
+    /// </summary>
+    public ICollection<MenuItem> Items => _items ??= new MenuItemCollection(this);
+
+    private MenuItemCollection? _items;
+
+    /// <summary>The entries of a menu, as a collection whose <see cref="Add"/> attaches the entry to the menu.</summary>
+    private sealed class MenuItemCollection(MenuItem owner) : ICollection<MenuItem>
+    {
+        public int Count => owner.MenuItems.Count;
+
+        public bool IsReadOnly => false;
+
+        public void Add(MenuItem item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            owner.MenuItems.Add(item);
+            owner.AddControl(item);
+        }
+
+        public void Clear()
+        {
+            foreach (var item in owner.MenuItems.AsSnapshot())
+            {
+                Remove(item);
+            }
+        }
+
+        public bool Contains(MenuItem item) => owner.MenuItems.Contains(item);
+
+        public void CopyTo(MenuItem[] array, int arrayIndex) => owner.MenuItems.AsSnapshot().CopyTo(array, arrayIndex);
+
+        public bool Remove(MenuItem item)
+        {
+            if (!owner.MenuItems.Contains(item))
+            {
+                return false;
+            }
+            owner.MenuItems.Remove(item);
+            owner.RemoveControl(item);
+            return true;
+        }
+
+        public IEnumerator<MenuItem> GetEnumerator() => ((IEnumerable<MenuItem>)owner.MenuItems.AsSnapshot()).GetEnumerator();
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     /// <summary>True for the menu bar itself, which lays its entries out differently from a drop-down.</summary>

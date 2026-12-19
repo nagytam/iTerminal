@@ -1,0 +1,13 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.TransferDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.TransferModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding SourceLine, Mode=OneTime}" />
+  <TextBox x:Name="TargetBox" Size="Fixed 1" Label="{Binding ToLabel, Mode=OneTime}" Text="{Binding Target}" />
+  <Label x:Name="TargetLine" Size="Fixed 1" Text="{Binding TargetLine}" />
+  <CheckBox x:Name="OverwriteBox" Size="Fixed 1" Label="{Binding OverwriteLabel, Mode=OneTime}" IsChecked="{Binding Overwrite}" />
+  <CheckBox x:Name="VerifyBox" Size="Fixed 1" Label="{Binding VerifyLabel, Mode=OneTime}" IsChecked="{Binding Verify}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding Verb, Mode=OneTime}" Letter="{Binding Letter, Mode=OneTime}" />
+</StackPanel>

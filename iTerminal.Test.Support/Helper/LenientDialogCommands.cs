@@ -1,7 +1,6 @@
 using iConsole.Commands;
 using System;
 using iTerminal.Presentation.Services.DialogCommands;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Core.Test.Helper;
 
@@ -16,50 +15,12 @@ public static class LenientDialogCommands
     /// nothing, so the button is shown as it is with its dialog.
     /// </summary>
     public static IDialogCommandFactory Runnable(params object?[] dialogs) =>
-        new Lenient(new DialogCommandFactory(new Fabricating(BuildProvider(dialogs))), runnable: true);
-
-    /// <summary>
-    /// Gives a dialog that was not registered as an uninitialised instance: the command for it is the real one, with its
-    /// real key, and the dialog itself is never shown. Only the key and the title of such a command are read by a bar.
-    /// </summary>
-    private sealed class Fabricating(IServiceProvider inner) : IServiceProvider
-    {
-        public object? GetService(Type serviceType)
-        {
-            object? service = inner.GetService(serviceType);
-            if (service is null && serviceType.IsInterface)
-            {
-                // A loose mock: the command is built with a service it never calls while the bar is laid out.
-                service = ((Moq.Mock)Activator.CreateInstance(typeof(Moq.Mock<>).MakeGenericType(serviceType))!).Object;
-            }
-            else if (service is null && typeof(iConsole.Dialogs.Dialog).IsAssignableFrom(serviceType) && !serviceType.IsAbstract)
-            {
-                service = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(serviceType);
-            }
-
-            return service;
-        }
-    }
-
-    private static IServiceProvider BuildProvider(object?[] dialogs)
-    {
-        ServiceCollection services = new();
-        foreach (object? dialog in dialogs)
-        {
-            // A mock is a subclass of the dialog, so the dialog is registered under every type it derives from as well.
-            for (Type? type = dialog?.GetType(); type is not null && type != typeof(object); type = type.BaseType)
-            {
-                services.AddSingleton(type, dialog!);
-            }
-        }
-
-        return services.BuildServiceProvider();
-    }
+        new Lenient(InertDialogCommandFactory.Instance, runnable: true);
 
     /// <summary>The factory for a hub that takes one: ContentBrowser, FilePanelFactory, HotKeys, TerminalMenuBar.</summary>
     public static IDialogCommandFactory Factory(params object?[] dialogs)
     {
-        return new Lenient(new DialogCommandFactory(BuildProvider(dialogs)));
+        return InertDialogCommandFactory.Instance;
     }
 
     /// <summary>The scope for a menu that takes one: the Tools, File, Edit, Navigate, Development and About menus.</summary>

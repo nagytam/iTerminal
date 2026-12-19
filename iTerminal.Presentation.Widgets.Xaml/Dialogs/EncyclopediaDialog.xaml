@@ -1,0 +1,26 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.EncyclopediaDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.EncyclopediaModel"
+            Orientation="Vertical" Gap="0">
+  <StackPanel x:Name="SearchRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <TextBox x:Name="QueryBox" Size="Fill 1" Label="Term" Placeholder="a word or a name to look up" Text="{Binding Query}" />
+    <ix:ItemsComboBox x:Name="SourceBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.SourceChoice" Size="Fill 1"
+                      Label="Source" MaxDropDownRows="9" ItemsSource="{Binding Sources, Mode=OneTime}" SelectedItem="{Binding Source}" />
+  </StackPanel>
+  <Label x:Name="GapLine" Size="Fixed 1" Text="" />
+  <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <StackPanel x:Name="LeftPane" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="ResultsHeadingLine" Size="Fixed 1" Text="{Binding ResultsHeading}" />
+      <ix:ItemsListBox x:Name="Results" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.ResultRow" Size="Fill 1"
+                       EmptyText="Type a term above and press Enter."
+                       ItemsSource="{Binding Results}" CurrentItem="{Binding CurrentResult}" ItemCommand="{Command ReadWhole}" />
+    </StackPanel>
+    <StackPanel x:Name="RightPane" Size="Fill 2" Orientation="Vertical" Gap="0">
+      <Label x:Name="ArticleHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.EncyclopediaModel.ArticleHeading}" />
+      <ix:TextViewer x:Name="ArticleView" Size="Fill 1" Text="{Binding Article}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.EncyclopediaModel.Hints}" />
+</StackPanel>

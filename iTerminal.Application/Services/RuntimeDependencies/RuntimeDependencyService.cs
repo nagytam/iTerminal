@@ -13,6 +13,7 @@ public sealed class RuntimeDependencyService : IRuntimeDependencyService
     public const string SkippedSettingPrefix = "RuntimeDependencies.Skipped.";
     public const string AnnouncedSettingPrefix = "RuntimeDependencies.Announced.";
     public const string PermanentSettingPrefix = "RuntimeDependencies.Permanent.";
+    public const string StartupDismissedSetting = "RuntimeDependencies.StartupDismissed";
 
     internal const int MaxLogLines = 50;
 
@@ -95,7 +96,20 @@ public sealed class RuntimeDependencyService : IRuntimeDependencyService
         }
     }
 
-    public bool ShouldOfferAtStartup => Current.Any(IsOffered);
+    public bool ShouldOfferAtStartup
+    {
+        get
+        {
+            string offered = StartupOfferSet();
+            return offered.Length > 0 && _settings.Get(StartupDismissedSetting) != offered;
+        }
+    }
+
+    public void DismissStartupOffer()
+    {
+        _settings.Set(StartupDismissedSetting, StartupOfferSet());
+        _settings.Write();
+    }
 
     public bool IsInstalled(string id) => Current.Any(status => status.Id == id && status.State != RuntimeDependencyState.Missing);
 
@@ -233,13 +247,18 @@ public sealed class RuntimeDependencyService : IRuntimeDependencyService
 
     /// <summary>
     /// Whether the start-up offer opens for this dependency. A skip for good keeps it offered at every start, listed but not
-    /// ticked; a skip of one version hides it until a newer version appears.
+    /// ticked; a skip of one version hides it until a newer version appears. A dismissal of the whole offer is a separate check
+    /// (<see cref="ShouldOfferAtStartup"/>).
     /// </summary>
     private bool IsOffered(RuntimeDependencyStatus status) =>
         status.State != RuntimeDependencyState.Installed
         && status.TargetVersion is not null
         && _dependencies.FirstOrDefault(dependency => dependency.Id == status.Id) is not { OfferAtStartup: false }
         && (IsPermanentlySkipped(status.Id) || _settings.Get(SkippedSettingPrefix + status.Id) != status.TargetVersion);
+
+    /// <summary>The ids the start-up offer lists, sorted and joined: the set a dismissal is remembered for. Empty when none is offered.</summary>
+    private string StartupOfferSet() =>
+        string.Join(',', Current.Where(IsOffered).Select(status => status.Id).Order(StringComparer.Ordinal));
 
     private void Rebuild()
     {

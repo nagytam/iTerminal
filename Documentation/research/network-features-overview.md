@@ -1,5 +1,7 @@
 # Network features overview
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 This document surveys network features and tools that could suit iTerminal as a dual-pane file manager and terminal. Each survey checks the features against the source with a search of `iConsole/` and `iTerminal.Core/`. Surveys are appended; older survey text is not rewritten.
 
 ## What iTerminal already has

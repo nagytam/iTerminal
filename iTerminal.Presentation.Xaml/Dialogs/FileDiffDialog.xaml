@@ -1,0 +1,17 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.FileDiffDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.FileDiffModel"
+            Orientation="Vertical" Gap="0">
+  <StackPanel x:Name="HeadingRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="HeadingMargin" Size="Fixed 1" Text="" />
+    <Label x:Name="HeadingLine" Size="Fill 1" Text="{Binding Heading}" />
+  </StackPanel>
+  <Label x:Name="RuleLine" Size="Fixed 1" Text="{Binding Rule}" />
+  <c:DiffListBox x:Name="RowList" Size="Fill 1"
+                 ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <StackPanel x:Name="StatusRow" Size="Fixed 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="StatusMargin" Size="Fixed 1" Text="" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  </StackPanel>
+</StackPanel>

@@ -1,0 +1,12 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iConsole.Xaml.Test.Samples.GreeterScreen"
+            DataType="iConsole.Xaml.Test.Samples.GreeterViewModel"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fixed 1" x:Name="Heading" Text="Demo: a screen laid out in markup" ForegroundColor="Yellow" IsBold="true" />
+  <TextBox Size="Fixed 1" x:Name="NameBox" Label="Name" Text="{Binding Name, Mode=TwoWay}" />
+  <Button Size="Fixed 1" x:Name="GreetButton" Command="{Binding GreetCommand}" />
+  <Label Size="Fixed 1" x:Name="Greeting" Text="{Binding Greeting}" />
+  <Button Size="Fixed 1" x:Name="ClearButton" Command="{Binding ClearCommand}" />
+  <Label Size="Fill 1" x:Name="Spacer" Text="" />
+  <Label Size="Fixed 1" x:Name="Hint" Text="{Binding Hint, Mode=OneTime}" />
+</StackPanel>

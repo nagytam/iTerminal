@@ -1,0 +1,14 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.TagsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.TagsModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="TitleBox" Size="Fixed 1" Label="Title" Text="{Binding TrackTitle}" />
+  <TextBox x:Name="ArtistBox" Size="Fixed 1" Label="Artist" Text="{Binding Artist}" />
+  <TextBox x:Name="AlbumBox" Size="Fixed 1" Label="Album" Text="{Binding Album}" />
+  <TextBox x:Name="YearBox" Size="Fixed 1" Label="Year" Text="{Binding Year}" />
+  <TextBox x:Name="TrackBox" Size="Fixed 1" Label="Track" Text="{Binding Track}" />
+  <TextBox x:Name="GenreBox" Size="Fixed 1" Label="Genre" Text="{Binding Genre}" />
+  <TextBox x:Name="CommentBox" Size="Fixed 1" Label="Comment" Text="{Binding Comment}" />
+  <Label x:Name="MessageLine" Size="Fill 1" Text="{Binding Message}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TagsModel.Footer}" />
+</StackPanel>

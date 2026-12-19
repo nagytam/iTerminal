@@ -1,4 +1,4 @@
-using iTerminal.Presentation.Commands;
+using System.Threading.Tasks;
 using iTerminal.Application.Services.KeyBindings;
 using System.Text.Json;
 using iConsole.Commands;
@@ -6,6 +6,14 @@ using iConsole.Data;
 using iTerminal.Core.Commands;
 
 namespace iTerminal.Core.Test.Services.KeyBindings;
+
+/// <summary>A command the key map can name: the copy command's name is all these tests need, not the copy itself.</summary>
+public sealed class CopyCommand : Command
+{
+    public override bool CanExecute() => true;
+
+    public override Task ExecuteAsync(object? args) => Task.CompletedTask;
+}
 
 [TestClass]
 public class KeyMapFileTest

@@ -1,5 +1,7 @@
 # Feature proposals
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 ## How to use this document
 
 Each proposal is one slice that can be delivered as one `/incremental-improvement` pull request. Statuses are Proposed, Planned, Built and Rejected. The planner appends one round per run and does not rewrite older round text; only a proposal's status field and the index may change. Sources are the documents in `Documentation/research/`, `Documentation/QA/qa-overview.md`, and the source tree, which is the authority when they disagree.

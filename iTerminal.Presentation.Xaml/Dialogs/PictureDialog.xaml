@@ -1,0 +1,9 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.PictureDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.PictureModel"
+            Orientation="Vertical" Gap="0">
+  <c:BoardControl x:Name="Screen" Size="Fill 1" Cells="{Binding Cells}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.PictureModel.Footer}" />
+</StackPanel>

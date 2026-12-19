@@ -1,5 +1,7 @@
 # QA overview
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 This document is the running record of the QA agent (`.claude/agents/qa.md`). Each run appends a section. Solved issues (QA-1, QA-2, QA-14, QA-16) have been removed from the document, and so have QA-3, QA-19, QA-20, QA-21, QA-22, QA-23, QA-25 and QA-26, fixed in #827, QA-18, fixed in #826, QA-5 (the identity probe is gated; 30 of 30 runs of `SystemSamplerTest` pass), QA-6 (fixed in #785: the test waits for the exported file) and QA-8 (the two untested jobs, `ToDoReminderJob` and `CalendarIdentityJob`, have tests; the other files it named are covered by differently named tests, so the name-pairing count is not a measure of gaps) (the voice recorder has no hot key; `VoiceRecorderDialogCommand.Key` is null). Issue IDs (`QA-n`) are unique across the whole document, and older sections are not edited. A later run records the new state of an earlier issue in its own "Status of earlier issues" list.
 
 ## Q1 2026-11-21: all (pipeline, coverage, code review)

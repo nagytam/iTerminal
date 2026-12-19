@@ -1,0 +1,22 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.YouTubeDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.YouTubeModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="QueryBox" Size="Fixed 1" Label="Search" Placeholder="a title, a channel or words from a video" Text="{Binding Query}" />
+  <Label x:Name="GapLine" Size="Fixed 1" Text="" />
+  <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <StackPanel x:Name="LeftPane" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="VideosHeadingLine" Size="Fixed 1" Text="{Binding VideosHeading}" />
+      <ix:ItemsListBox x:Name="Results" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.VideoRow" Size="Fill 1"
+                       EmptyText="Type a search above and press Enter."
+                       ItemsSource="{Binding Videos}" CurrentItem="{Binding CurrentVideo}" ItemCommand="{Command Play}" />
+    </StackPanel>
+    <StackPanel x:Name="RightPane" Size="Fill 2" Orientation="Vertical" Gap="0">
+      <Label x:Name="DetailsHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.YouTubeModel.DetailsHeading}" />
+      <TextBlock x:Name="DetailsText" Size="Fill 1" Text="{Binding Details}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.YouTubeModel.Hints}" />
+</StackPanel>
