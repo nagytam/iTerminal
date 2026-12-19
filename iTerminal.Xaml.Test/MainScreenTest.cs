@@ -1903,8 +1903,8 @@ public class MainScreenTest
         await _app.TypeAsync("elsewhere");
         await _app.PressAsync("Enter");
         // Not ticked: the copy asks about the item already there. Skip keeps it.
-        await _app.WaitForTextAsync("is already in the target folder.");
-        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("File already exists");
+        await AnswerConflictAsync("Ctrl+S");
         await _app.WaitForTextAsync("1 already there, skipped.");
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")), "Skip keeps the old file.");
     }
@@ -4481,6 +4481,26 @@ public class MainScreenTest
     /// Puts the cursor on the named row of one panel: the row's index on screen is read, then Home and that many Downs are pressed,
     /// and the status line is waited for once the cursor has landed.
     /// </summary>
+    /// <summary>Answers the "File already exists" prompt with a key. A copy's progress window can be drawn over the prompt, and a key
+    /// that comes too early is not taken: the key is sent again until the prompt's title is gone (its body can be covered, so the body is not used).</summary>
+    private async Task AnswerConflictAsync(string key)
+    {
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            await _app.PressAsync(key);
+            try
+            {
+                await _app.WaitForTextGoneAsync("File already exists", TimeSpan.FromSeconds(2));
+                return;
+            }
+            catch (Exception)
+            {
+                // Not taken yet: the key is sent again.
+            }
+        }
+        await _app.WaitForTextGoneAsync("File already exists");
+    }
+
     private async Task MoveCursorToAsync(bool rightPanel, string name)
     {
         // A copy or a move reloads the listing, and the reload puts the cursor back at the top: keys pressed during it land on
@@ -4494,8 +4514,9 @@ public class MainScreenTest
                 index = RowIndexOf(rightPanel, name);
                 return index >= 0;
             }, $"{name} is listed in the panel");
-            await _app.PressAsync("Home");
-            await _app.PressSequenceAsync([.. Enumerable.Repeat("Down", index)]);
+            // A click on the row focuses that panel and puts the cursor on the file, whichever panel had the keys: the Tab count after a
+            // copy or a move differs between systems, and keys sent to the other panel moved nothing.
+            await _app.ClickAsync((rightPanel ? PanelWidth : 0) + 3, index + 2);
             if (attempt == Attempts)
             {
                 await _app.WaitForTextAsync("File: " + name);
@@ -6370,8 +6391,8 @@ public class MainScreenTest
         await runner.StartAsync(cut: false, host: null!, [new iConsole.Data.Url(Path.Combine(_root, "notes.txt"))],
             [new iConsole.Data.Url(Path.Combine(folder, "notes.txt"))], new iConsole.Data.Url(folder));
 
-        await _app.WaitForTextAsync("is already in the target folder.");
-        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("File already exists");
+        await AnswerConflictAsync("Ctrl+S");
         await _app.WaitForTextAsync("1 already there, skipped.");
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(folder, "notes.txt")), "Skip keeps the file already there.");
     }
