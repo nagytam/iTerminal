@@ -450,7 +450,12 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
         await _app.WaitForTextGoneAsync("Find Files");
 
-        // A terminal tells of Shift only with a key, which the input job records; the virtual terminal has no such job.
+        // A terminal tells of Shift only with a key, which the input job records; the virtual terminal has no such job. On Windows the
+        // key bar asks the keyboard itself, which a test cannot press, so the Shift layer is checked on the other systems only.
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
         iConsole.Interop.RecentKeyModifiers.Record(new iConsole.Data.KeyEvent('\0', ConsoleKey.DownArrow, true, false, false));
         try
         {
