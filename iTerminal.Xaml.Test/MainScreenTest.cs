@@ -939,7 +939,13 @@ public class MainScreenTest
         Assert.IsTrue(screen.Find("Version ") is not null, "The version is on the About box.");
         Assert.IsTrue(screen.Find("Interface") is not null && screen.Find("XAML") is not null, "The About box names the XAML interface.");
 
-        await _app.PressAsync("Esc");
+        // The About box can take a moment to have the keyboard after it is drawn: a key that comes too early is not taken, so Esc is
+        // pressed again while the box stays up.
+        for (var attempt = 1; attempt <= 3 && _app.Screen.Contains("iTerminal BETA"); attempt++)
+        {
+            await _app.PressAsync("Esc");
+            await Task.Delay(300);
+        }
         await _app.WaitForTextGoneAsync("iTerminal BETA");
     }
 
@@ -3501,7 +3507,8 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Ctrl+Shift+F7");
         await _app.WaitForTextAsync("File  notes.txt");
-        await _app.WaitForTextAsync("No signature found");
+        // The test host runs no tools (NoToolsRunner). Windows also checks Authenticode, through PowerShell, which then cannot start.
+        await _app.WaitForTextAsync(OperatingSystem.IsWindows() ? "PowerShell could not be started." : "No signature found");
 
         // gpg is not there: F2 says so and offers F4.
         await _app.PressAsync("F2");
