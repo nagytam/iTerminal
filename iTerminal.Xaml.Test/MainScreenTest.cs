@@ -371,10 +371,18 @@ public class MainScreenTest
         await _app.DisposeAsync();
         // Windows does not delete a file that is open, and the pooled SQLite connections of the stopped app keep the database open.
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_sandbox))
+        // A process that is still closing (git, a second instance of the app) can hold a file for a moment after it has stopped.
+        for (var attempt = 1; Directory.Exists(_sandbox); attempt++)
         {
             ClearReadOnly(_sandbox);
-            Directory.Delete(_sandbox, recursive: true);
+            try
+            {
+                Directory.Delete(_sandbox, recursive: true);
+            }
+            catch (IOException) when (attempt < 50)
+            {
+                await Task.Delay(100);
+            }
         }
     }
 
@@ -2968,7 +2976,7 @@ public class MainScreenTest
         await _app.PressAsync("a");
         await _app.WaitForTextAsync("Marked 2 files");
         var marked = await _app.WaitForTextAsync("Marked 2 files");
-        Assert.IsTrue(marked.Lines.Any(line => line.Contains("docs/old-copy.txt", StringComparison.Ordinal) && line.Contains("[ ]", StringComparison.Ordinal)), "The oldest copy is kept.");
+        Assert.IsTrue(marked.Lines.Any(line => line.Contains(Path.Combine("docs", "old-copy.txt"), StringComparison.Ordinal) && line.Contains("[ ]", StringComparison.Ordinal)), "The oldest copy is kept.");
         await _app.PressAsync("Spacebar");
         await _app.WaitForTextAsync("Keep at least one copy");
 
@@ -3689,7 +3697,10 @@ public class MainScreenTest
 
         public string ReleasesAddress => "https://example.invalid/releases";
 
-        public Task<iTerminal.Application.Services.Updates.UpdateInfo?> CheckAsync(CancellationToken cancellationToken) => Task.FromResult(Available);
+        /// <summary>Whether the background check finds the update. Off by default: the offer is opened by a test on purpose, not by the check at start-up.</summary>
+        public bool OfferOnCheck { get; set; }
+
+        public Task<iTerminal.Application.Services.Updates.UpdateInfo?> CheckAsync(CancellationToken cancellationToken) => Task.FromResult(OfferOnCheck ? Available : null);
 
         public void Skip() => IsSkipped = true;
 
