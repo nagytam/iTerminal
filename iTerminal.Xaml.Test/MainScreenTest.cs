@@ -25,6 +25,7 @@ public class MainScreenTest
     private const int PanelWidth = 40;
     private string _sandbox = string.Empty;
     private string _root = string.Empty;
+    private iTerminal.Application.Services.StartupWarningService? _startupWarnings;
     private readonly FakeSystemUpdates _systemUpdates = new();
     private readonly FakeShare _share = new();
     private readonly FakeModels _models = new();
@@ -209,7 +210,7 @@ public class MainScreenTest
                 if (TestContext.TestName == nameof(StartupWarnings_AreWrappedOverThePanels_KStopsTheOtherInstance_AndEnterDismisses))
                 {
                     // As when another instance holds the database: a warning, and a location in memory whose K stops the other one.
-                    var warnings = new iTerminal.Application.Services.StartupWarningService();
+                    var warnings = _startupWarnings = new iTerminal.Application.Services.StartupWarningService();
                     warnings.AddWarning("Another iTerminal is using the database, so this one runs on a copy in memory and nothing it changes is kept after it closes.");
                     services.AddSingleton(warnings);
                     services.AddSingleton<iTerminal.Application.Hosting.IDatabaseLocation>(_location);
@@ -369,6 +370,9 @@ public class MainScreenTest
     public async Task StopAsync()
     {
         await _app.DisposeAsync();
+        // The lock of the database is held by the warnings service of the start-up: releasing it lets Windows delete the folder.
+        _startupWarnings?.Dispose();
+        _startupWarnings = null;
         // Windows does not delete a file that is open, and the pooled SQLite connections of the stopped app keep the database open.
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         // A process that is still closing (git, a second instance of the app) can hold a file for a moment after it has stopped.
@@ -2855,7 +2859,7 @@ public class MainScreenTest
         await _app.PressAsync("End");
         await _app.PressAsync("Shift+F5");
         await _app.WaitForTextAsync("Extract notes.zip");
-        await _app.WaitForTextAsync("Into: file://" + Path.Combine(_root, "notes") + "/");
+        await _app.WaitForTextAsync("Into: file://" + Path.Combine(_root, "notes") + Path.DirectorySeparatorChar);
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Unpacked 1 files.");
         Assert.AreEqual("root file", File.ReadAllText(Path.Combine(_root, "notes", "notes.txt")));
@@ -4654,10 +4658,10 @@ public class MainScreenTest
         await _app.WaitForTextAsync(OperatingSystem.IsWindows() ? "Saved in the registry" : "Saved for systemd user sessions");
         await _app.WaitForTextAsync("EDITOR ");
 
-        // A name that is not a name is refused, and the form stays open.
+        // A name that is not a name is refused, and the form stays open. A space is valid in a Windows name, so the name has an "=", which no platform takes.
         await _app.PressAsync("n");
         await _app.WaitForTextAsync("New variable in the User scope");
-        await _app.TypeAsync("BAD NAME");
+        await _app.TypeAsync("BAD=NAME");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("1");
         await _app.PressAsync("Enter");
