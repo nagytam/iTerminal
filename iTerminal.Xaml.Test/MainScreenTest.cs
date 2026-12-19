@@ -1905,7 +1905,6 @@ public class MainScreenTest
         // Not ticked: the copy asks about the item already there. Skip keeps it.
         await _app.WaitForTextAsync("is already in the target folder.");
         await _app.PressAsync("Ctrl+S");
-        await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("1 already there, skipped.");
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(_root, "elsewhere", "notes.txt")), "Skip keeps the old file.");
     }
@@ -6373,7 +6372,6 @@ public class MainScreenTest
 
         await _app.WaitForTextAsync("is already in the target folder.");
         await _app.PressAsync("Ctrl+S");
-        await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("1 already there, skipped.");
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(folder, "notes.txt")), "Skip keeps the file already there.");
     }
