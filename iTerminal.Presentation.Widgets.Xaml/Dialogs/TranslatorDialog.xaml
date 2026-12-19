@@ -1,0 +1,30 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.TranslatorDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.TranslatorModel"
+            Orientation="Vertical" Gap="0">
+  <!-- The widths are: 44, 40 and 38 columns on a 124-column dialog. -->
+  <StackPanel x:Name="Pickers" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <ix:ItemsComboBox x:Name="FromBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.LanguageChoice" Size="Fill 44"
+                      Label="From" MaxDropDownRows="10" ItemsSource="{Binding FromLanguages, Mode=OneTime}" SelectedItem="{Binding From}" />
+    <ix:ItemsComboBox x:Name="ToBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.LanguageChoice" Size="Fill 40"
+                      Label="To" MaxDropDownRows="10" ItemsSource="{Binding ToLanguages, Mode=OneTime}" SelectedItem="{Binding To}" />
+    <ix:ItemsComboBox x:Name="EngineBox" x:TypeArguments="iTerminal.Presentation.Widgets.Xaml.Models.EngineChoice" Size="Fill 38"
+                      Label="Engine" ItemsSource="{Binding Engines, Mode=OneTime}" SelectedItem="{Binding Engine}" />
+  </StackPanel>
+  <Label x:Name="InfoLine" Size="Fixed 1" Text="{Binding Info}" />
+  <!-- The text pane is 61 columns and the translation 62, with the gap between them: the split is fixed at those widths. -->
+  <StackPanel x:Name="Panes" Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <StackPanel x:Name="LeftPane" Size="Fill 61" Orientation="Vertical" Gap="0">
+      <Label x:Name="TextHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.TranslatorModel.TextHeading}" />
+      <ix:TextEditor x:Name="Input" Size="Fill 1" Text="{Binding Text}" />
+    </StackPanel>
+    <StackPanel x:Name="RightPane" Size="Fill 62" Orientation="Vertical" Gap="0">
+      <Label x:Name="TranslationHeadingLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.TranslatorModel.TranslationHeading}" />
+      <ix:TextViewer x:Name="Output" Size="Fill 1" Text="{Binding Translation}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
+  <!-- The status and the key hints share the footer row. -->
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusAndHints}" />
+</StackPanel>

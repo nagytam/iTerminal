@@ -286,14 +286,14 @@ For balance, and because these should be kept in any future comparison:
 
 1. Panel tabs, horizontal split and hide-panel, because these decide whether a Total Commander
    or Opus user stays. They change layout code, so they should land with end-to-end coverage in
-   `iTerminal.Test`.
+   `iTerminal.Xaml.Test`.
 2. Key remapping with presets, and a keymap conflict report. Rules in CLAUDE.md are the check.
 3. Undo journal and an accessibility text mode.
 4. Thumbnails, quick view and tree as a panel mode.
 5. Custom columns, aliases, mirror browsing, resume and bandwidth limits.
 6. Scripting API and headless CLI, after the command and column registries are stable.
 
-Each item needs end-to-end coverage in `iTerminal.Test` and, if it touches the real machine, a
+Each item needs end-to-end coverage in `iTerminal.Xaml.Test` and, if it touches the real machine, a
 `SandboxServices` replacement (CLAUDE.md, "Tests must not touch the real machine").
 
 ## 7. Corrections to earlier reviews

@@ -37,8 +37,9 @@ public sealed class GitService : IGitService
 
     public async Task<GitRepositoryStatus> GetStatusAsync(string repositoryRoot, CancellationToken cancellationToken = default)
     {
+        // A refresh of the status must not take the index lock: a commit or a stage that runs meanwhile would fail on it.
         var result = await RunAsync(repositoryRoot, cancellationToken,
-            "status", "--porcelain=v1", "--branch", "-z", "--untracked-files=all");
+            "--no-optional-locks", "status", "--porcelain=v1", "--branch", "-z", "--untracked-files=all");
         if (!result.Success)
         {
             return GitRepositoryStatus.Empty;

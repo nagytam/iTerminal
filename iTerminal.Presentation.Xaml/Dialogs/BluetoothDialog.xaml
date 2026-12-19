@@ -1,0 +1,10 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:bt="clr-namespace:iTerminal.Application.Services.Bluetooth;assembly=iTerminal.Application"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.BluetoothDialog"
+                x:Name="Board">
+  <panels:OwnedTable x:Name="Devices" x:TypeArguments="bt:BluetoothDevice" />
+  <Label x:Name="StatusLabel" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>

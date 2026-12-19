@@ -1,0 +1,13 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="clr-namespace:iConsole.Controls.Viewers ../Schemas/iconsole-controls-viewers.xsd clr-namespace:iTerminal.Presentation.Xaml.Controls ../Schemas/iterminal-presentation-xaml-controls.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
+            xmlns:v="clr-namespace:iConsole.Controls.Viewers"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ViewerDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ViewerModel"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fixed 1" x:Name="FileName" Text="{Binding Title}" />
+  <v:TextViewerControl x:Name="Text" Size="Fill 1" IsCursorEnabled="False" />
+  <panels:HexDumpView x:Name="Hex" Size="Fill 1" />
+  <Label Size="Fixed 1" x:Name="Status" Text="{Binding Status}" />
+</StackPanel>

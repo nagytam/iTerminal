@@ -1,4 +1,4 @@
-### Audio playback (`iTerminal.Application.Media.Audio/`, `iTerminal.Core/Services/Music/`)
+### Audio playback (`iTerminal.Application.Media.Audio/`, `iTerminal.Application/Services/Music/` and `iTerminal.Infrastructure/Services/Music/`)
 The music player owns its own audio path rather than driving an external player, which is what makes
 real pause/seek/volume and a working output-device selector possible on both platforms.
 
@@ -152,7 +152,7 @@ which read the examples in `Test/FileTypes`, and `SyntaxLanguagesTest` in `iCons
 - **Switching is `TextEncodings.Reinterpret`, in memory**: the lines are turned back into the bytes the current encoding made of them and decoded under the new one. That is exact for what `Decode` yields (valid UTF-8 and single-byte pages round-trip), needs no second read of the file (any drive), and keeps the editor's unsaved edits; the editor counts the file as changed because saving now writes other bytes. Only text is switchable (`FileToTextConverterService.IsEncodingRelevant`): not a hex dump, PDF, Office document, image or binary.
 
 ### The F3 music file viewer
-F3 on a local audio file opens `MusicFileViewerDialog` (`iTerminal.Core/Dialogs/Music/`): artist, title,
+F3 on a local audio file opens `MusicViewerDialog` (`iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs`): artist, title,
 album and format at the top, every tag in a scrollable list, and a transport with a progress bar at
 the bottom (Space play/pause, Enter from the start, `s` stop, ←/→ seek, +/- volume).
 
@@ -173,7 +173,7 @@ and the right panel at `musicplaylist://`. There is no music dialog: the library
 drives, so "add this album" is the same F5 that copies a file between any other two panels.
 
 - **`ContentModelMusicPlaylist`** lists the queue, preceded by three control folders — `[Transport]`,
-  `[Volume]` and `[Output]` — reachable with the cursor and `Enter`. Every control the old dialog
+  `[Volume]` and `[Output]` — reachable with the cursor and `Enter`. Every control the dialog
   bound to a key is a row in one of them, which is what makes the drive usable without memorising
   anything. The header carries now-playing plus a progress bar and the footer the volume, repeat,
   shuffle and output device. `Delete` drops a track from the queue (`F8`, "delete the file", stays
@@ -209,13 +209,13 @@ drives, so "add this album" is the same F5 that copies a file between any other 
   replaces. That is the only reason content models have a lifecycle at all.
 - Artist and album URL segments are percent-escaped (`Uri.EscapeDataString`). This is not cosmetic:
   without it "AC/DC" would parse as an album inside an artist called "AC".
-- The commands live in `iTerminal.Core/Commands/Music/` and are attached to *every* `ContentBrowser`,
+- The commands live in `iTerminal.Presentation/Commands/Music/` and are attached to *every* `ContentBrowser`,
   ahead of the file-system ones. `MusicPanelCommand.FocusedMusicModel` gates them: the focused model
   must be a music model **and** be this browser's own model. Both halves matter — a control-tree walk
   offers a key to the focused control first but then to every control, so without the identity check
   a key the focused panel declined would be picked up by the other panel.
 
-### Document management (`iTerminal.Core/Documents/`, `Services/Documents/`, `Dialogs/Documents/`)
+### Document management (`iTerminal.Application/Documents/`, `Services/Documents/`, `iTerminal.Presentation.Xaml/Dialogs/DocumentsDialog.cs`)
 Alt+F3 (`DocumentManagerDialogCommand`) opens `DocumentManagerDialog`: a search box, the results, and
 an optional preview. Behind it, `DocumentLibraryIndexJob` walks the configured documents folder,
 extracts text from every file an extractor understands, and stores both the metadata and the text.
@@ -320,9 +320,9 @@ extracts text from every file an extractor understands, and stores both the meta
 - **Tests:** `DocumentChunkerTest`, `DocumentVectorIndexTest` (ranking, model filter, pending, removal, snapshot
   invalidation), `DocumentMeaningSearchTest` (a topic-vector fake embedder: meaning without shared words, incremental
   re-embedding, model change, removal, no model, failing model), `DocumentManagerDialogTest` (Shift+Alt+F6) and
-  `DialogsTest.ShiftAltF6SwitchesTheDocumentManagerToMeaningSearchAndSaysWhenItIsOff` in the real app.
+  the original end-to-end test `DialogsTest.ShiftAltF6SwitchesTheDocumentManagerToMeaningSearchAndSaysWhenItIsOff` (removed with the original suite; in git history at `f5e810fe`) in the real app.
 
-### The F3 video and image viewers (`iTerminal.Application.Media.Video/`, `iTerminal.Core/Dialogs/Video/`)
+### The F3 video and image viewers (`iTerminal.Application.Media.Video/`, `iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs`)
 F3 on a video (`VideoFileTypes`) opens `VideoFileViewerDialog`; F3 on a picture (`ImageFileTypes`) opens `ImageFileViewerDialog`. Both draw the picture as ASCII art, both need a real local file and ffmpeg/ffprobe on PATH, and `ViewFileDialogCommand` routes video ahead of audio because `.mp4` and `.webm` are in the audio list too.
 
 - **The image viewer draws a real bitmap where the terminal can (Sixel).** Both viewers fall back to ASCII art; only `ImageFileViewerDialog` (and the splash emblem) use Sixel. See "Sixel pictures" in [ui-framework.md](ui-framework.md).
@@ -405,8 +405,8 @@ F3 on a video (`VideoFileTypes`) opens `VideoFileViewerDialog`; F3 on a picture 
   failed save leaves the original intact. ID3v2.2 tags and other formats are not written.
 - **Volume keys** (`MusicVolumeCommand`): `+`/`=` and `-` change the volume whether or not Shift is held, as on most layouts the main-row + is Shift with =; the keypad's + and - work too.
 
-### Voice input (`iTerminal.Application.Media.Speech/`, `iTerminal.Core/Speech/`)
+### Voice input (`iTerminal.Application.Media.Speech/`, `iTerminal.Infrastructure/Speech/`)
 - **The engine is `iTerminal.Application.Media.Speech/`:** the microphone recorders (`ProcessMicrophoneCapture` for parecord, arecord and ffmpeg on macOS; `WinMmMicrophoneCapture` for waveIn), the PCM format in `Pcm`, and `WhisperRecognizer` (whisper.cpp through Whisper.net, on the CPU). It references only `iConsole` and the two Whisper packages, which ship with the application.
-- **The service stays in `iTerminal.Core/Speech/`:** `SpeechToTextService` runs one recording at a time, transcribes it and hands the text to the AI prompt bar, with `ISpeechToTextService` and `SpeechState`. It uses Serilog and the notification service, so it is app behaviour.
+- **The service stays in `iTerminal.Infrastructure/Speech/`:** `SpeechToTextService` runs one recording at a time, transcribes it and hands the text to the AI prompt bar, with `ISpeechToTextService` and `SpeechState`. It uses Serilog and the notification service, so it is app behaviour.
 - **The seams:** `WhisperRecognizer` reads the model through `IWhisperModelLocator`, which `WhisperRuntimeDependency` implements (the model is a runtime dependency, see [runtime-dependencies.md](runtime-dependencies.md)). `MicrophoneCaptureFactory` takes the program finder as a constructor argument, and the application passes `GitRuntimeDependency.FindOnPath`. On macOS the Homebrew directories are searched after the PATH.
 - **Tests:** `iTerminal.Application.Media.Speech.Test` covers the recorders, the Whisper marker filter, the missing-model refusal and the macOS finder. `SpeechToTextServiceTest` stays in `iTerminal.Core.Test`. The end-to-end suite replaces the recogniser and the factory with sandbox services, so `WhisperRecognizer` is never built there.

@@ -64,6 +64,9 @@
   <data name="About.Hint" xml:space="preserve">
     <value>F1 im Dateipanel listet seine Tasten; die Tastenleiste zeigt den Rest.</value>
   </data>
+  <data name="About.Interface" xml:space="preserve">
+    <value>Oberfläche</value>
+  </data>
   <data name="About.Release" xml:space="preserve">
     <value>Ausgabe</value>
   </data>
@@ -372,6 +375,9 @@
   </data>
   <data name="AiManager.Models" xml:space="preserve">
     <value>Modelle</value>
+  </data>
+  <data name="AiManager.NoDownloadSource" xml:space="preserve">
+    <value>Keine Quelle kann Modelle herunterladen.</value>
   </data>
   <data name="AiManager.NoModels" xml:space="preserve">
     <value> Der Server hat keine Modelle. Laden Sie eines mit D herunter.</value>

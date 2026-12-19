@@ -32,7 +32,10 @@ public class TaskStatus : StatusBarItem, IHoverPanelSource
 
     public override void OnIdle()
     {
-        var text = string.Format(UiText.Get("Status.Tasks", "Tasks: {0}"), _taskManager.Tasks.Count).PadRight((int)ViewSize.Width);
+        // Clipped to the width as well as padded: a longer translation must not spill over the next indicator.
+        var width = (int)ViewSize.Width;
+        var text = string.Format(UiText.Get("Status.Tasks", "Tasks: {0}"), _taskManager.Tasks.Count);
+        text = text.Length > width ? text[..width] : text.PadRight(width);
         if (text != Text)
         {
             Text = text;

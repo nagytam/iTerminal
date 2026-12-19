@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\iConsole\iConsole.csproj" />
+    <ProjectReference Include="..\iConsole.Xaml\iConsole.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
+    <!-- The widgets' services (rates, forecasts, quotes...): the XAML widgets replace only the dialogs. -->
+    <ProjectReference Include="..\iTerminal.Presentation.Widgets\iTerminal.Presentation.Widgets.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
+    <ProjectReference Include="..\iConsole.Xaml.Generator\iConsole.Xaml.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- Every .xaml of the project is a page, as in a WPF project: the generator turns each into a partial class of the dialog it names. -->
+  <Import Project="..\iConsole.Xaml.Generator\build\iConsole.Xaml.Generator.targets" />
+
+</Project>

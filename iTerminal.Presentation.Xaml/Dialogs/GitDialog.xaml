@@ -1,0 +1,38 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.GitDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.GitModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
+  <StackPanel x:Name="Columns" Orientation="Horizontal" Size="Fill 1" Gap="1">
+    <StackPanel x:Name="Lists" Orientation="Vertical" Size="Fill 42" Gap="0">
+      <Label x:Name="UnstagedTitle" Size="Fixed 1" Text="{Binding UnstagedTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="UnstagedList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding UnstagedRows}" CurrentItem="{Binding UnstagedCurrent}" />
+      <Label x:Name="StagedTitle" Size="Fixed 1" Text="{Binding StagedTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="StagedList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding StagedRows}" CurrentItem="{Binding StagedCurrent}" />
+      <Label x:Name="BranchesTitle" Size="Fixed 1" Text="{Binding BranchesTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="BranchesList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding BranchesRows}" CurrentItem="{Binding BranchesCurrent}" />
+      <Label x:Name="CommitsTitle" Size="Fixed 1" Text="{Binding CommitsTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="CommitsList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding CommitsRows}" CurrentItem="{Binding CommitsCurrent}" />
+      <Label x:Name="StashesTitle" Size="Fixed 1" Text="{Binding StashesTitle}" IsBold="true" />
+      <ix:ItemsListBox x:Name="StashesList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.GitRow" Size="Fill 1"
+                       ItemsSource="{Binding StashesRows}" CurrentItem="{Binding StashesCurrent}" />
+    </StackPanel>
+    <StackPanel x:Name="Details" Orientation="Vertical" Size="Fill 58" Gap="0">
+      <Label x:Name="DetailTitle" Size="Fixed 1" Text="" IsBold="true" />
+      <c:PatchListBox x:Name="Patch" Size="Fill 1" ItemsSource="{Binding Diff}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
+  <!-- The ? help replaces the whole body: its title, its key rows and its own footer. -->
+  <StackPanel x:Name="HelpPanel" Orientation="Vertical" Size="Fill 1" Gap="0" IsVisible="false">
+    <Label x:Name="HelpTitle" Size="Fixed 1" Text=" Git — keys" IsBold="true" />
+    <c:LinesControl x:Name="HelpBody" Size="Fill 1" />
+    <Label x:Name="HelpFooter" Size="Fixed 1" Text="" />
+  </StackPanel>
+</StackPanel>

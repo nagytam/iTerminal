@@ -1,0 +1,15 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:s="clr-namespace:iConsole.Xaml.Test.Samples"
+            x:Class="iConsole.Xaml.Test.Samples.MeterScreen"
+            DataType="iConsole.Xaml.Test.Samples.MeterModel"
+            Orientation="Vertical" Gap="0" s:Tone.Accent="Cyan">
+  <TextBox Size="Fixed 1" x:Name="NameBox" Label="Name" Text="{Binding Name}"
+           ValueChanged="OnNameChanged" Submitted="{Binding SubmitCommand}" />
+  <CheckBox Size="Fixed 1" x:Name="LoudBox" Label="Loud" ValueChanged="{Command Toggled}" />
+  <s:Meter Size="Fixed 1" x:Name="Gauge" Level="{Binding Level}" />
+  <Label Size="Fixed 1" x:Name="LevelLine" Text="{Binding Level, StringFormat='Level {0}'}" />
+  <Label Size="Fixed 1" x:Name="EditsLine" Text="{Binding Edits, StringFormat='Edits: {0}'}" />
+  <Label Size="Fixed 1" x:Name="LogLine" Text="{Binding Log}" />
+  <Label Size="Fill 1" x:Name="Spacer" Text="" />
+  <Label Size="Fixed 1" x:Name="Hint" Text="F5 raise the meter  F6 lower it through the model" />
+</StackPanel>

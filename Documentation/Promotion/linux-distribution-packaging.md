@@ -29,7 +29,7 @@ Facts that decide every route below:
 - **Licence**: MIT (`LICENSE`). Suitable for every route. The RPM's licence field currently reads
   "iterminal License" (the packaging tool's default, noted in `build-and-packaging.md`) and must be set
   to `MIT` before an RPM is submitted anywhere.
-- **Native binaries pulled in by NuGet**: `imobiledevice-net` (`iTerminal.Core.csproj`) and
+- **Native binaries pulled in by NuGet**: `imobiledevice-net` (`iTerminal.Infrastructure.csproj`) and
   `Whisper.net.Runtime` (the whisper.cpp natives) arrive as prebuilt binaries. Source-only archives
   (Debian, Fedora, openSUSE Factory, Flathub) generally cannot accept prebuilt binaries; this is the main
   obstacle. Dropping or making those packages optional for a distribution build would be an app change.
@@ -58,7 +58,7 @@ Facts that decide every route below:
   on the day; it was not verified here.
 - **Offline NuGet restore**: build servers of the main archives have no internet access, so all NuGet
   packages must be supplied as sources, packaged individually or locked in a vendor file. iTerminal has
-  roughly 40 package references (`iConsole`, `iTerminal.Core`, `iTerminal`), including native ones.
+  roughly 40 package references (`iConsole`, the `iTerminal` layers, `iTerminal`), including native ones.
   Fedora's .NET SIG and a Debian debian-cli thread both describe this as the central difficulty
   (search results, unverified; see section 3).
 

@@ -19,7 +19,7 @@ namespace iTerminal.Presentation.Model.ContentModels;
 ///
 /// <para>The model is a view over <see cref="IMusicPlayerService"/>, never an owner of it: the
 /// player is a singleton with its own pump thread, so navigating the panel away from
-/// <c>musicplaylist://</c> does not stop the music any more than closing the old dialog did.</para>
+/// <c>musicplaylist://</c> does not stop the music any more than closing a dialog does.</para>
 /// </summary>
 public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
 {

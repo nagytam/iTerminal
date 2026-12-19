@@ -54,6 +54,11 @@ public class ProjectStructureTests
             string layer = ArchitectureDefinition.LayerOf(project)!;
             foreach (string reference in ProjectReferencesOf(project))
             {
+                // An unlayered project (the host's tooling, the source generator) is a build-time reference, not a layer dependency.
+                if (ArchitectureDefinition.Unlayered.ContainsKey(reference))
+                {
+                    continue;
+                }
                 string? referencedLayer = ArchitectureDefinition.LayerOf(reference);
                 if (referencedLayer is null)
                 {

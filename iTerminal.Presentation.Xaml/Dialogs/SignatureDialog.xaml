@@ -1,0 +1,19 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SignatureDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SignatureModel"
+            Orientation="Vertical" Gap="0">
+  <StackPanel x:Name="BodyRow" Size="Fill 1" Orientation="Horizontal" Gap="0">
+    <Label x:Name="BodyMargin" Size="Fixed 1" Text="" />
+    <StackPanel x:Name="Body" Size="Fill 1" Orientation="Vertical" Gap="0">
+      <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
+      <Label x:Name="SpacerTopLine" Size="Fixed 1" Text="" />
+      <ix:ItemsListBox x:Name="VerdictList" x:TypeArguments="x:String" Size="Fill 1" ItemsSource="{Binding Verdicts}" CurrentItem="{Binding CurrentVerdict}" />
+      <StackPanel x:Name="KeyRow" Orientation="Horizontal" Size="Fixed 1" Gap="0">
+        <TextBox x:Name="KeyBox" Size="Fill 1" Label="Key" Text="{Binding Key}" />
+        <Label x:Name="KeyMargin" Size="Fixed 1" Text="" />
+      </StackPanel>
+      <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
+    </StackPanel>
+  </StackPanel>
+</StackPanel>

@@ -39,7 +39,7 @@ how the existing VirusTotal lookup already works (see `Documentation/architectur
 
 - Pure parsers and analysers with no app state (entropy, magic numbers, JWT, ASN.1, timestamp conversion, the transform
   steps of a recipe) belong in `iConsole`, with unit tests in `iConsole.Test`.
-- Behaviour, dialogs, services and drives belong in `iTerminal.Core`.
+- Behaviour, dialogs, services and drives belong in the `iTerminal` layers: `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`, with the dialogs in `iTerminal.Presentation.Xaml`.
 - External programs (YARA, ClamAV, nmap, tshark, OpenSSL, GnuPG, age, osv-scanner, testssl.sh) follow the runtime-dependency
   pattern in `Documentation/architecture/runtime-dependencies.md`: installed on demand, never shipped, and absent means a clear
   message, not an error.
@@ -74,7 +74,7 @@ how the existing VirusTotal lookup already works (see `Documentation/architectur
 | **Have** Process and network managers | Running processes and network connections | Task and network manager dialogs | `Dialogs/ProcessManagerDialog.cs`, `Dialogs/NetworkManagerDialog.cs` |
 | **Have** Hash manifest | Writes and reads a list of file hashes for a folder | Hash manifest dialog | `Dialogs/HashManifestDialog.cs` |
 | **Have** Duplicate finder | Identical files found by size, then partial and full SHA-256 | Ctrl+Shift+F7 family | `Services/Duplicates/` |
-| **Have** HTTP archive and certificate views | HAR files and certificate details | HAR viewer, F3 | `iTerminal.Application.Formats/Har/`, `iTerminal.Presentation.Dialogs/Viewers/HarViewerDialog.cs` |
+| **Have** HTTP archive and certificate views | HAR files and certificate details | HAR viewer, F3 | `iTerminal.Application.Formats/Har/`, `iTerminal.Presentation.Xaml/Dialogs/FormatViewerDialog.cs` |
 | **Have** Log highlighting | Colour for log files | F3 viewer | `iConsole/Helper/LogHighlighting.cs` |
 | **Have** Recycle bin and Trash | Restore and delete-for-good through the real bin | Ctrl+F8 drive | `Model/ContentModels/ContentModelRecycleDrive.cs` |
 | **Have** Link-safe deletes | A recursive delete never walks through a symbolic link into another folder | F8 | `Documentation/architecture/file-operations.md` |
@@ -91,7 +91,7 @@ Each entry gives the feature, why it helps, where it would live, and any risk. I
 ### 3.1 Evidence handling and chain of custody
 
 - **Evidence bundle.** Select files; record for each its path, size, SHA-256, timestamps, permissions and the operator's
-  name and time; export a ZIP with a manifest. *Where:* a dialog plus a service in `iTerminal.Core`, writing through
+  name and time; export a ZIP with a manifest. *Where:* a dialog plus a service in the `iTerminal` layers, writing through
   `ZipArchive`. *Note:* builds on the hash manifest and the checksum service.
 - **Chain-of-custody log.** An append-only, hash-chained log of what the app did to a set of files (hashed, copied, moved,
   wiped). Each entry carries the hash of the previous one, so an edited or deleted line breaks the chain. *Where:*
@@ -207,7 +207,7 @@ cheap to test and to put in `iConsole`.
 
 - **Recipe pipeline.** Chain transforms (base64, hex, URL, gzip and zlib, XOR with a key, ROT13, JSON pretty-print, regex
   extract) and apply the chain to the clipboard or a file, with the output updating as each step is added. The transforms are
-  pure functions in `iConsole`; the recipe dialog is in `iTerminal.Core`.
+  pure functions in `iConsole`; the recipe dialog is in `iTerminal.Presentation.Xaml`.
 - **Hash and HMAC of text.** MD5, SHA family, SHA-3, HMAC with a key; bcrypt and Argon2 verify when given a hash.
 - **Single-byte XOR search.** For obfuscated data, try all 256 keys and rank the results by English-text likelihood and by
   chi-square. Analysis of a sample, not an attack on a system.
@@ -322,7 +322,7 @@ Every feature above must meet these before it is built:
 4. **Secrets stay in the vault.** Credentials come from the vault or the password manager, never from a URL, a log line, a
    model prompt or a `Settings` value.
 5. **No `__` keys in `Settings`**, and no schema stamp there either (`CLAUDE.md`).
-6. **Logs are redacted.** Serilog calls in `iTerminal.Core` never record matched secret values, file contents or full
+6. **Logs are redacted.** Serilog calls in the `iTerminal` layers never record matched secret values, file contents or full
    captures.
 7. **Destructive or outward actions ask first.** A y/n in the footer for anything that changes a file or contacts a service.
 8. **No default network use.** Each outside call is opt-in, described before it is made, and limited to the minimum data.

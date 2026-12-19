@@ -1,0 +1,7 @@
+<panels:EntryList xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="clr-namespace:iTerminal.Presentation.Xaml.Controls ../Schemas/iterminal-presentation-xaml-controls.xsd http://schemas.microsoft.com/winfx/2006/xaml ../Schemas/xaml-2006.xsd"
+                  xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                  x:Class="iTerminal.Presentation.Xaml.Controls.FilePanel"
+                  DataType="iTerminal.Presentation.Xaml.Models.PanelModel"
+                  x:Name="List" ItemsSource="{Binding Entries}" CurrentItem="{Binding Current}" />

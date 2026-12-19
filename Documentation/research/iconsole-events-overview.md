@@ -1,5 +1,7 @@
 # iConsole events: overview
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 This document surveys the events that iConsole declares: their payloads, their names, who raises them and who subscribes to them. It records the conventions the code follows, the inconsistencies a new contributor will meet, and the events that nothing subscribes to. It is an inventory of the current code (after PRs #940 and #941), not a plan. Items that need a change are listed under "Issues" with the file to look at first.
 
 Counts were taken from a repository-wide search of `event` declarations in `iConsole`, `iTerminal.Core`, `iTerminal.Presentation.Widgets` and `iTerminal.Application.DevelopmentStudio`, and of `X +=` subscriptions in the same projects and in the test projects. They are close to exact but not a parser's output.

@@ -9,7 +9,7 @@
   <!--
     The online information widgets: the Tools menu dialogs that read the internet (weather, stocks, currency,
     encyclopedia, translator, YouTube, online radio, map) and the menu bar indicators that show their values. They sit
-    above iTerminal.Core, which knows nothing about them: Core exposes the extension points (tools menu entries,
+    above iTerminal.Presentation and iTerminal.Application, which know nothing about them: Application exposes the extension points (tools menu entries,
     hot keys, menu bar indicators) and this project contributes to them.
   -->
   <ItemGroup>

@@ -1,0 +1,19 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ConnectionsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ConnectionsModel"
+            Orientation="Vertical" Gap="0">
+  <panels:ConnectionsView x:Name="View" Size="Fill 1" />
+  <StackPanel x:Name="Fields" Size="Fixed 0" Orientation="Vertical" Gap="0">
+    <TextBox x:Name="NameBox" Size="Fixed 1" MaxLength="300" />
+    <SegmentedControl x:Name="TypeBox" Size="Fixed 1" />
+    <TextBox x:Name="HostBox" Size="Fixed 1" MaxLength="300" />
+    <TextBox x:Name="PortBox" Size="Fixed 1" MaxLength="5" />
+    <TextBox x:Name="UserBox" Size="Fixed 1" MaxLength="300" />
+    <TextBox x:Name="KeyBox" Size="Fixed 1" MaxLength="300" />
+    <SegmentedControl x:Name="TransportBox" Size="Fixed 1" />
+    <TextBox x:Name="NotesBox" Size="Fixed 1" MaxLength="300" />
+    <PasswordBox x:Name="SecretBox" Size="Fixed 1" MaxLength="300" />
+    <TextBox x:Name="PathBox" Size="Fixed 1" MaxLength="300" />
+  </StackPanel>
+</StackPanel>

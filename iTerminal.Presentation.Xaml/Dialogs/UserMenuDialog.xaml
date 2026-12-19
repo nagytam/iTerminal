@@ -1,0 +1,6 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:controls="clr-namespace:iTerminal.Presentation.Controls;assembly=iTerminal.Presentation"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.UserMenuDialog"
+            Orientation="Vertical" Gap="0">
+  <controls:InfoLines x:Name="EntryLines" Size="Fill 1" />
+</StackPanel>

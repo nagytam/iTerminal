@@ -1,0 +1,10 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.WorktreesDialog"
+            DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.WorktreesModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsListBox x:Name="List" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.WorktreeRow" Size="Fill 1"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.WorktreesModel.Footer}" />
+</StackPanel>

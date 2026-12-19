@@ -39,7 +39,7 @@ A decision is critical when it changes something the user has to live with or ca
 
 - the behaviour of an existing key, hot key, panel, dialog or file operation, or a new one that takes a key;
 - a persisted setting, a new stored format or a change to the database model;
-- a public API of `iConsole` or `iTerminal.Core`, or a new URL scheme;
+- a public API of `iConsole` or `iTerminal.Application`, `iTerminal.Presentation` and `iTerminal.Infrastructure`, or a new URL scheme;
 - a choice between materially different designs, where the reviewer's proposed answers lead to different products;
 - anything destructive or outward-facing: deleting user data, pushing to `main`, merging, publishing.
 
@@ -62,7 +62,7 @@ A proposed answer that is rejected needs a reason in the working record; an unre
 1. The goal, in one sentence, and what is out of scope.
 2. The files and subsystems that will change, each with the doc in `Documentation/architecture/` that governs it.
 3. The tests that will prove it: unit tests (`iConsole.Test`, `iTerminal.Core.Test`) and, if the change is a key or
-   a panel behaviour, an end-to-end test in `iTerminal.Test`.
+   a panel behaviour, an end-to-end test in `iTerminal.Xaml.Test`.
 4. The risks: threading (the 200 ms budget, `IsCurrentUrl()`), terminal ownership, sandbox services a new
    service would need, and any persisted setting (no `__`-prefixed keys in `Settings`).
 5. The choices made without asking, and the reason for each.
@@ -87,7 +87,7 @@ commit is made only at the end of the phase, after the gate passes.
 Rules while implementing:
 
 - Follow the code style in `CLAUDE.md` (explicit types, file-scoped namespaces, `Serilog` for logging in
-  `iTerminal.Core`). Match the line endings of the file being edited.
+  `iTerminal.Application`, `iTerminal.Presentation` and `iTerminal.Infrastructure`). Match the line endings of the file being edited.
 - Keep to the plan. A change the plan did not foresee goes back to phase 1 as a plan amendment, and is reviewed.
 - Build with `dotnet build iTerminal.slnx`. A build that fails is not a finished phase.
 - Add the tests from the plan with the change, not after it.
@@ -114,7 +114,7 @@ Then push the branch with `git push -u github <branch>` and open a **draft** pul
 ### Draft pull request before a long-running test
 
 A long-running test is any run the user will wait on for more than a few minutes: the end-to-end suite
-(`iTerminal.Test`), a full unit-test project on a cold build, or any run that is expected to go past a few minutes.
+(`iTerminal.Xaml.Test`), a full unit-test project on a cold build, or any run that is expected to go past a few minutes.
 **Always, before such a run starts**, the draft pull request must exist. Check first, and create it if missing:
 
 1. `git status` must be clean. Commit the change if it is not (phase 2 commit), then `git push -u github <branch>`.
@@ -133,7 +133,7 @@ Starts only once the draft pull request exists. **Output.** Test results, pasted
 
 1. `dotnet test` on each test project the change touches, and the full `iConsole.Test` and `iTerminal.Core.Test`
    projects, not only a filter, to catch regressions.
-2. `dotnet test iTerminal.Test/iTerminal.Test.csproj` (the end-to-end suite, about 4–5 minutes) whenever the change
+2. `dotnet test iTerminal.Xaml.Test/iTerminal.Xaml.Test.csproj` (the end-to-end suite, about 4–5 minutes) whenever the change
    touches keys, panels, dialogs or file operations. Run the filtered class first, then the full suite.
 3. Any failure that is already present on `main`. Prove it: stash the change, run the same test on `main`, restore.
    A failure that predates the change is reported as such, not hidden and not fixed silently in this PR.

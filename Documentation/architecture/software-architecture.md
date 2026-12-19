@@ -9,7 +9,7 @@ iTerminal is split into four layers and a composition root. Dependencies point i
 ```
 iTerminal                    host: Program.cs, starts the app
   └─ iTerminal.Composition   DI registration; the only project that sees Infrastructure and Presentation
-       ├─ iTerminal.Presentation     UI: controls, dialogs, commands, jobs, screens, tasks
+       ├─ iTerminal.Presentation     UI: controls, dialog command contracts, commands, jobs, models, tasks
        └─ iTerminal.Infrastructure   adapters: EF Core/SQLite, protocols, OS and third-party code
             │
        iTerminal.Application         use-case contracts and pure services
@@ -32,15 +32,17 @@ The framework libraries sit beneath all of them and know nothing about iTerminal
 | `iTerminal.Domain` | Entities, row types, rules that need no I/O | `iTerminal.Domain.*` | iConsole, iTerminal.Security |
 | `iTerminal.Application` | Use-case contracts (`I*Service`), pure services, extension contracts | `iTerminal.Application.*` | Domain, iConsole, Media.*, Security |
 | `iTerminal.Infrastructure` | EF Core and SQLite, protocol and OS adapters, third-party packages | `iTerminal.Infrastructure.*` | Application, Domain, iConsole, Formats, Media.* |
-| `iTerminal.Presentation` | Controls, dialogs, commands, jobs, models, screens, tasks | `iTerminal.Presentation.*` | Application, Domain, iConsole, Formats, Media.Audio, Media.Video, Security, Application.Games |
+| `iTerminal.Presentation` | Controls, dialog command contracts, commands, jobs, models, tasks | `iTerminal.Presentation.*` | Application, Domain, iConsole, Formats, Media.Audio, Media.Video, Security, Application.Games |
 | `iTerminal.Composition` | DI registration (`iTerminalApplicationBuilderExtension`) | `iTerminal.Composition` | Application, Domain, Infrastructure, Presentation, iConsole.* |
-| `iTerminal` | Host (`Program.cs`) | `iTerminal` | Composition, Widgets, DevelopmentStudio, iConsole.Inputs.* |
+| `iTerminal` | Host (`Program.cs`) | `iTerminal` | Composition, Presentation.Xaml, Presentation.Widgets.Xaml, DevelopmentStudio.Xaml, iConsole.Inputs.* |
 
 Feature modules sit beside the layers and register themselves through their own extension methods:
 
 | Project | Role | Depends on |
 | --- | --- | --- |
-| `iTerminal.Presentation.Dialogs` | The application's own dialogs, their commands and the command factory that builds them, and the F3 format viewers (CSV, DBF, HDF5, JSON, XML, YAML, TOML, Parquet, SQLite, Markdown, XPS, HAR, certificates, executables). Presentation never references it; it references Presentation for the base classes and contracts | iConsole, iTerminal.Presentation |
+| `iTerminal.Presentation.Xaml` | The application's own XAML screens, dialogs and panels (each dialog a class in `Dialogs/` with its `.xaml` page beside it), their models, controls and commands, and the F3 format viewers (`Dialogs/FormatViewerDialog.cs`). Presentation never references it; it references Presentation for the base classes and contracts | iConsole, iConsole.Xaml, iTerminal.Application, iTerminal.Presentation |
+| `iTerminal.Presentation.Widgets.Xaml` | The XAML pages of the online information widgets | iTerminal.Presentation.Widgets, iTerminal.Presentation.Xaml |
+| `iTerminal.Application.DevelopmentStudio.Xaml` | The XAML windows of the Development studio (studio, debug, errors, NuGet, SDK, Copilot and worktree pages) | iTerminal.Application.DevelopmentStudio, iTerminal.Presentation.Xaml |
 | `iTerminal.Presentation.Widgets` | Online information widgets: weather, stocks, currency, encyclopedia, translator, YouTube, radio, map, market terminal | Infrastructure, Presentation |
 | `iTerminal.Application.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
 | `iTerminal.Application.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Presentation (and Application through it) |
@@ -48,7 +50,7 @@ Feature modules sit beside the layers and register themselves through their own 
 | `iTerminal.Application.Games` | Board and card game engines | iConsole |
 | `iTerminal.Security` | File-disguise detection, name analysis, OpenPGP and signature verdicts | iConsole |
 
-Test projects mirror the source projects, and the end-to-end suite `iTerminal.Test` boots the whole app on a virtual terminal (see [testing.md](testing.md)).
+Test projects mirror the source projects, and the end-to-end suite `iTerminal.Xaml.Test` boots the whole app on a virtual terminal (see [testing.md](testing.md)).
 
 ## Namespaces
 
@@ -67,7 +69,7 @@ Test projects mirror the source projects, and the end-to-end suite `iTerminal.Te
 1. `AddDefaultConsoleDriver()` and `AddiConsoleCore()` register the terminal and the `iConsole` framework.
 2. `AddLinuxTerminalInput()` or `AddInputWindowsAsync()` register the platform input.
 3. `AddiTerminal()` (in `iTerminal.Composition`) registers Application, Infrastructure and Presentation services, the jobs and the database.
-4. `AddWidgets()` and `AddDevelopmentStudio()` register the feature modules.
+4. `AddWidgets()` and `AddDevelopmentStudio()` register the feature modules, and `AddXamlWidgets()`, `AddXamlDevelopmentStudio()`, `AddXamlTools()` and `AddXamlDialogs()` register the XAML pages, the XAML tools and the dialog commands.
 
 Registration happens only in the extension methods, not in `Program.cs`. Presentation reaches Infrastructure only through the Application interfaces that Composition wires up. The `AddWidgets()` call also appears in the end-to-end host, so both start the app the same way.
 
@@ -101,7 +103,7 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 
 ## Testing seams
 
-- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Presentation.Dialogs.Test` (the dialogs, their commands and the F3 viewers), `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Test.Support` (the helpers and fakes that both test projects share, such as `UiTestHelper`, `LenientDialogCommands` and the folder selector harness; it is not a test project), `iTerminal.Presentation.Widgets.Test`, `iTerminal.Application.DevelopmentStudio.Test`, `iTerminal.Application.Games.Test`, `iTerminal.Security.Test`.
+- Each layer has a unit test project: `iConsole.Test`, `iTerminal.Presentation.Xaml.Test` (the XAML presentation), `iTerminal.Core.Test` (Presentation and Application tests live there for now), `iTerminal.Test.Support` (the helpers and fakes that both test projects share, such as `UiTestHelper`, `LenientDialogCommands` and the folder selector harness; it is not a test project), `iTerminal.Presentation.Widgets.Test`, `iTerminal.Application.DevelopmentStudio.Test`, `iTerminal.Application.Games.Test`, `iTerminal.Security.Test`.
 - The end-to-end suite replaces anything that would reach outside the sandbox with `SandboxServices` (launchers, recycle bin, network, Docker, MTP, dependencies), so a run never touches the user's machine.
 
 ## Known debt
@@ -109,7 +111,6 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 - `iTerminal.Presentation.Widgets` references `iTerminal.Infrastructure` directly (for its HTTP and OS adapters). It used it through Presentation before the split. The table in `ArchitectureDefinition.cs` allows it, and that is the only such exception.
 - `iTerminal.Core.Test` keeps its name from before the split.
 - `ContentModelService` throws when a music, Docker or archive service is not supplied. Production always supplies them through the container.
-- Several subsystem documents still name `iTerminal.Core`; their file paths need updating when they are next touched.
 
 ## Where to read next
 

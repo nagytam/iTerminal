@@ -140,6 +140,12 @@ public class ContentModelMemoryDrive(
         await memoryDriveService.WriteFileAsync(url, inputStream);
     }
 
+    public override Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        memoryDriveService.StreamToAsync(url, destination, progress, cancellationToken);
+
+    public override Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        memoryDriveService.StreamFromAsync(url, source, progress, cancellationToken);
+
     public override async Task<IMemoryFile?> ReadFileAsync(Url url)
     {
         return await memoryDriveService.ReadFileAsync(url);

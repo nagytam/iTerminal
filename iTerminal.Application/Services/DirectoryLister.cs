@@ -12,6 +12,19 @@ public sealed class DirectoryLister : IDirectoryLister
         ReturnSpecialDirectories = false,
     };
 
+    private static string Attributes(FileSystemInfo entry)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            const string letters = "rwxrwxrwx";
+            var bits = (int)entry.UnixFileMode;
+            return bits < 0 ? string.Empty : string.Concat(letters.Select((letter, i) => (bits & (1 << (letters.Length - 1 - i))) != 0 ? letter : '-'));
+        }
+        var attributes = entry.Attributes;
+        return ((attributes & FileAttributes.ReadOnly) != 0 ? "R" : "-") + ((attributes & FileAttributes.Hidden) != 0 ? "H" : "-")
+            + ((attributes & FileAttributes.System) != 0 ? "S" : "-") + ((attributes & FileAttributes.Archive) != 0 ? "A" : "-");
+    }
+
     /// <inheritdoc/>
     public IReadOnlyList<DirectoryChild> List(string folder, int max)
     {
@@ -25,7 +38,8 @@ public sealed class DirectoryLister : IDirectoryLister
         {
             foreach (FileSystemInfo entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", Options))
             {
-                children.Add(new DirectoryChild(entry.Name, entry is DirectoryInfo));
+                children.Add(new DirectoryChild(entry.Name, entry is DirectoryInfo, entry is FileInfo file ? file.Length : 0, entry.LastWriteTime,
+                    (entry.Attributes & FileAttributes.Hidden) != 0 || entry.Name.StartsWith('.'), Attributes(entry)));
                 if (children.Count >= max)
                 {
                     break;

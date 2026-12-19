@@ -280,7 +280,7 @@ Tic-Tac-Toe, Chess (full rules, with a computer opponent), Go (9x9 to 19x19), Ni
 
 > iTerminal is an open-source terminal file manager written in C# on .NET 11, and it is now open
 > for contributions. You do not need to understand all of it: the code is split into a reusable UI
-> framework (`iConsole`), the application behaviour (`iTerminal.Core`) and a thin executable, and
+> framework (`iConsole`), the application behaviour (`iTerminal.Application`, `iTerminal.Presentation`) and a thin executable, and
 > each subsystem has a write-up in `Documentation/architecture/`.
 >
 > **Ways to help, from small to large**
@@ -366,7 +366,7 @@ Tic-Tac-Toe, Chess (full rules, with a computer opponent), Go (9x9 to 19x19), Ni
 - Lead with the demo; the "aha" is copying between two unlike places with the same keys.
 - Say "beta" early and without apology.
 - End with a concrete ask: try it, file one issue, star the repo, pick one good first issue, sponsor if it helps you.
-- For slide 15, show the repository tree in one picture (`iConsole` → `iTerminal.Core` → `iTerminal`) so people see where their change would go.
+- For slide 15, show the repository tree in one picture (`iConsole` → `iTerminal.Presentation` → `iTerminal`) so people see where their change would go.
 - For slide 16, show real numbers only if you are willing to publish them.
 
 ---
@@ -403,8 +403,8 @@ Tic-Tac-Toe, Chess (full rules, with a computer opponent), Go (9x9 to 19x19), Ni
 | --- | --- | --- |
 | Bug fix | Any, with a failing test | Small and verifiable |
 | Translation | `iConsole/Localization/Resources/Strings.*.resx` | No deep code knowledge; a new string needs a key in all six files |
-| File viewer / reader | F3 readers in `iConsole`, `iTerminal.Core` | Takes bytes, returns lines; easy to unit-test |
-| New drive (URL scheme) | `iTerminal.Core`, see the checklist in `CLAUDE.md` | Clear recipe, big user-visible value |
+| File viewer / reader | F3 readers in `iConsole`, `iTerminal.Application.Formats` | Takes bytes, returns lines; easy to unit-test |
+| New drive (URL scheme) | `iTerminal.Presentation`, see the checklist in `CLAUDE.md` | Clear recipe, big user-visible value |
 | Game or small dialog | Tools menu, `iTerminal.Application.Games/` | Fun, isolated, low risk |
 | Terminal compatibility | `iConsole.Inputs.Windows` / `.Posix` | Test on WezTerm, Kitty, tmux, Windows Terminal, SSH |
 | Docs and tests | `docs/`, `*.Test` | Always useful |

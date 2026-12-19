@@ -1,4 +1,4 @@
-using iConsole.Localization;
+﻿using iConsole.Localization;
 using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Services;
@@ -16,6 +16,12 @@ public class MenuBar : MenuItem
     {
         Name = nameof(MenuBar);
         IsVisible = true;
+    }
+
+    /// <summary>An empty bar, for markup: its menus are added through <see cref="MenuItem.Items"/>, the content property.</summary>
+    public MenuBar(IThemeService themeService)
+        : this([], themeService)
+    {
     }
 
     public override void OnInitializeZOrder()

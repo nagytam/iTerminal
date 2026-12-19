@@ -306,4 +306,47 @@ public class RuntimeDependencyServiceTest
         Assert.AreEqual(RuntimeDependencyState.Missing, service.Statuses.Single().State);
         Assert.IsTrue(service.ShouldOfferAtStartup);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void AMissingDependencyIsOfferedAtTheFirstLaunch()
+    {
+        var settings = new SettingsService();
+        var service = NewService(settings, new FakeRuntimeDependency("1.63.0"));
+
+        Assert.IsTrue(service.ShouldOfferAtStartup);
+        Assert.IsNull(settings.Get(RuntimeDependencyService.StartupDismissedSetting));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ADismissedStartupOfferIsNotOfferedAgainAtLaterLaunches()
+    {
+        var settings = new SettingsService();
+        var dependency = new FakeRuntimeDependency("1.63.0");
+        var service = NewService(settings, dependency);
+        Assert.IsTrue(service.ShouldOfferAtStartup);
+
+        service.DismissStartupOffer();
+
+        Assert.IsFalse(service.ShouldOfferAtStartup);
+        Assert.IsFalse(NewService(settings, dependency).ShouldOfferAtStartup, "The dismissal is remembered by the next launch.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ADismissedStartupOfferIsOfferedAgainWhenTheMissingSetChanges()
+    {
+        var settings = new SettingsService();
+        var first = new FakeRuntimeDependency("1.63.0", "first");
+        NewService(settings, first).DismissStartupOffer();
+
+        var second = new FakeRuntimeDependency("2.0.0", "second");
+        var withNewlyMissing = new RuntimeDependencyService(settings, [first, second]);
+        Assert.IsTrue(withNewlyMissing.ShouldOfferAtStartup, "A dependency that is newly missing is offered.");
+
+        withNewlyMissing.DismissStartupOffer();
+        first.Installed = "1.63.0";
+        Assert.IsTrue(new RuntimeDependencyService(settings, [first, second]).ShouldOfferAtStartup, "Only the second is missing now, which is another set.");
+    }
 }

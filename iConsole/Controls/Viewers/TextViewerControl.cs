@@ -499,6 +499,9 @@ public partial class TextViewerControl : Control
     /// <summary>The number of the line the cursor is on, counting from 1.</summary>
     public long CursorLine => ClampedCursor().Row + 1;
 
+    /// <summary>The column the cursor is in, counting from 1.</summary>
+    public long CursorColumn => ClampedCursor().Column + 1;
+
     // ---- Selection (a text cursor only: the editor) ----
 
     /// <summary>Where the selection began; it runs from here to the cursor. Null when nothing is selected.</summary>

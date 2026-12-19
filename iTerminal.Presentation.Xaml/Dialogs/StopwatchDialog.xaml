@@ -1,0 +1,9 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.StopwatchDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.StopwatchModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="StateLine" Size="Fixed 1" Text="{Binding State}" />
+  <TextBlock x:Name="DigitsBlock" Size="Fixed 5" Text="{Binding Digits}" />
+  <TextBlock x:Name="LapsBlock" Size="Fill 1" Text="{Binding Laps}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.StopwatchModel.Footer}" />
+</StackPanel>

@@ -1,0 +1,124 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.CalculatorDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.CalculatorModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeaderLine" Size="Fixed 1" Text="{Binding Header}" ForegroundColor="Cyan" />
+  <Label x:Name="ExpressionLine" Size="Fixed 1" Text="{Binding Expression}" />
+  <Label x:Name="DisplayLine" Size="Fixed 1" Text="{Binding Display}" />
+  <ix:TabView x:Name="Pages" Size="Fill 1" Orientation="Horizontal">
+    <ix:TabItem x:Name="BasicPage" Header="Basic">
+      <panels:KeyGrid x:Name="BasicKeys" Columns="4">
+        <Button x:Name="Basic0Button" Command="{Binding MemoryClear}" />
+        <Button x:Name="Basic1Button" Command="{Binding MemoryRecall}" />
+        <Button x:Name="Basic2Button" Command="{Binding MemoryAdd}" />
+        <Button x:Name="Basic3Button" Command="{Binding MemorySubtract}" />
+        <Button x:Name="Basic4Button" Command="{Binding ClearAll}" />
+        <Button x:Name="Basic5Button" Command="{Binding ClearEntry}" />
+        <Button x:Name="Basic6Button" Command="{Binding Back}" />
+        <Button x:Name="Basic7Button" Command="{Binding Divide}" />
+        <Button x:Name="Basic8Button" Command="{Binding Seven}" />
+        <Button x:Name="Basic9Button" Command="{Binding Eight}" />
+        <Button x:Name="Basic10Button" Command="{Binding Nine}" />
+        <Button x:Name="Basic11Button" Command="{Binding Multiply}" />
+        <Button x:Name="Basic12Button" Command="{Binding Four}" />
+        <Button x:Name="Basic13Button" Command="{Binding Five}" />
+        <Button x:Name="Basic14Button" Command="{Binding Six}" />
+        <Button x:Name="Basic15Button" Command="{Binding Subtract}" />
+        <Button x:Name="Basic16Button" Command="{Binding One}" />
+        <Button x:Name="Basic17Button" Command="{Binding Two}" />
+        <Button x:Name="Basic18Button" Command="{Binding Three}" />
+        <Button x:Name="Basic19Button" Command="{Binding Add}" />
+        <Button x:Name="Basic20Button" Command="{Binding Negate}" />
+        <Button x:Name="Basic21Button" Command="{Binding Zero}" />
+        <Button x:Name="Basic22Button" Command="{Binding Point}" />
+        <Button x:Name="Basic23Button" Command="{Binding Equals}" />
+      </panels:KeyGrid>
+    </ix:TabItem>
+    <ix:TabItem x:Name="ScientificPage" Header="Scientific">
+      <panels:KeyGrid x:Name="ScientificKeys" Columns="5">
+        <Button x:Name="Scientific0Button" Command="{Binding MemoryClear}" />
+        <Button x:Name="Scientific1Button" Command="{Binding MemoryRecall}" />
+        <Button x:Name="Scientific2Button" Command="{Binding MemoryAdd}" />
+        <Button x:Name="Scientific3Button" Command="{Binding MemorySubtract}" />
+        <Button x:Name="Scientific4Button" Command="{Binding MemoryStore}" />
+        <Button x:Name="Scientific5Button" Command="{Binding Angle}" />
+        <Button x:Name="Scientific6Button" Command="{Binding Pi}" />
+        <Button x:Name="Scientific7Button" Command="{Binding Euler}" />
+        <Button x:Name="Scientific8Button" Command="{Binding ClearAll}" />
+        <Button x:Name="Scientific9Button" Command="{Binding ClearEntry}" />
+        <Button x:Name="Scientific10Button" Command="{Binding Sin}" />
+        <Button x:Name="Scientific11Button" Command="{Binding Cos}" />
+        <Button x:Name="Scientific12Button" Command="{Binding Tan}" />
+        <Button x:Name="Scientific13Button" Command="{Binding Square}" />
+        <Button x:Name="Scientific14Button" Command="{Binding Sqrt}" />
+        <Button x:Name="Scientific15Button" Command="{Binding Log}" />
+        <Button x:Name="Scientific16Button" Command="{Binding Ln}" />
+        <Button x:Name="Scientific17Button" Command="{Binding Inverse}" />
+        <Button x:Name="Scientific18Button" Command="{Binding Cube}" />
+        <Button x:Name="Scientific19Button" Command="{Binding Factorial}" />
+        <Button x:Name="Scientific20Button" Command="{Binding Seven}" />
+        <Button x:Name="Scientific21Button" Command="{Binding Eight}" />
+        <Button x:Name="Scientific22Button" Command="{Binding Nine}" />
+        <Button x:Name="Scientific23Button" Command="{Binding Divide}" />
+        <Button x:Name="Scientific24Button" Command="{Binding Power}" />
+        <Button x:Name="Scientific25Button" Command="{Binding Four}" />
+        <Button x:Name="Scientific26Button" Command="{Binding Five}" />
+        <Button x:Name="Scientific27Button" Command="{Binding Six}" />
+        <Button x:Name="Scientific28Button" Command="{Binding Multiply}" />
+        <Button x:Name="Scientific29Button" Command="{Binding PercentKey}" />
+        <Button x:Name="Scientific30Button" Command="{Binding One}" />
+        <Button x:Name="Scientific31Button" Command="{Binding Two}" />
+        <Button x:Name="Scientific32Button" Command="{Binding Three}" />
+        <Button x:Name="Scientific33Button" Command="{Binding Subtract}" />
+        <Button x:Name="Scientific34Button" Command="{Binding Back}" />
+        <Button x:Name="Scientific35Button" Command="{Binding Negate}" />
+        <Button x:Name="Scientific36Button" Command="{Binding Zero}" />
+        <Button x:Name="Scientific37Button" Command="{Binding Point}" />
+        <Button x:Name="Scientific38Button" Command="{Binding Add}" />
+        <Button x:Name="Scientific39Button" Command="{Binding Equals}" />
+      </panels:KeyGrid>
+    </ix:TabItem>
+    <ix:TabItem x:Name="ProgrammingPage" Header="Programming">
+      <panels:KeyGrid x:Name="ProgrammingKeys" Columns="5">
+        <Button x:Name="Programming0Button" Command="{Binding Binary}" />
+        <Button x:Name="Programming1Button" Command="{Binding Octal}" />
+        <Button x:Name="Programming2Button" Command="{Binding DecimalBase}" />
+        <Button x:Name="Programming3Button" Command="{Binding Hexadecimal}" />
+        <Button x:Name="Programming4Button" Command="{Binding ClearAll}" />
+        <Button x:Name="Programming5Button" Command="{Binding Not}" />
+        <Button x:Name="Programming6Button" Command="{Binding And}" />
+        <Button x:Name="Programming7Button" Command="{Binding Or}" />
+        <Button x:Name="Programming8Button" Command="{Binding Xor}" />
+        <Button x:Name="Programming9Button" Command="{Binding ClearEntry}" />
+        <Button x:Name="Programming10Button" Command="{Binding ShiftLeft}" />
+        <Button x:Name="Programming11Button" Command="{Binding ShiftRight}" />
+        <Button x:Name="Programming12Button" Command="{Binding Modulo}" />
+        <Button x:Name="Programming13Button" Command="{Binding Back}" />
+        <Button x:Name="Programming14Button" Command="{Binding Divide}" />
+        <Button x:Name="Programming15Button" Command="{Binding HexA}" />
+        <Button x:Name="Programming16Button" Command="{Binding HexB}" />
+        <Button x:Name="Programming17Button" Command="{Binding HexC}" />
+        <Button x:Name="Programming18Button" Command="{Binding HexD}" />
+        <Button x:Name="Programming19Button" Command="{Binding Multiply}" />
+        <Button x:Name="Programming20Button" Command="{Binding Seven}" />
+        <Button x:Name="Programming21Button" Command="{Binding Eight}" />
+        <Button x:Name="Programming22Button" Command="{Binding Nine}" />
+        <Button x:Name="Programming23Button" Command="{Binding HexE}" />
+        <Button x:Name="Programming24Button" Command="{Binding Subtract}" />
+        <Button x:Name="Programming25Button" Command="{Binding Four}" />
+        <Button x:Name="Programming26Button" Command="{Binding Five}" />
+        <Button x:Name="Programming27Button" Command="{Binding Six}" />
+        <Button x:Name="Programming28Button" Command="{Binding HexF}" />
+        <Button x:Name="Programming29Button" Command="{Binding Add}" />
+        <Button x:Name="Programming30Button" Command="{Binding One}" />
+        <Button x:Name="Programming31Button" Command="{Binding Two}" />
+        <Button x:Name="Programming32Button" Command="{Binding Three}" />
+        <Button x:Name="Programming33Button" Command="{Binding Zero}" />
+        <Button x:Name="Programming34Button" Command="{Binding Equals}" />
+      </panels:KeyGrid>
+    </ix:TabItem>
+  </ix:TabView>
+  <Label x:Name="FooterLine" Size="Fixed 1" IsEnabled="False" />
+</StackPanel>

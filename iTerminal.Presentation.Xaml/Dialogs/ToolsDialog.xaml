@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ToolsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.ToolsModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsListBox x:Name="ToolList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.ToolEntry" Size="Fill 1"
+                   EmptyText="No tools are installed." EnableTypeAhead="True"
+                   ItemsSource="{Binding Tools, Mode=OneTime}" CurrentItem="{Binding Current}" ItemCommand="{Command Launch}" />
+  <Label x:Name="DescriptionLine" Size="Fixed 1" Text="{Binding Description}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer, Mode=OneTime}" />
+</StackPanel>

@@ -1,0 +1,8 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.GameDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.GameModel"
+            Orientation="Horizontal" Gap="1">
+  <c:BoardControl x:Name="Board" Size="Fill 1" Cells="{Binding Cells}" />
+  <c:LinesControl x:Name="Side" Size="Fixed 28" Lines="{Binding Panel}" />
+</StackPanel>

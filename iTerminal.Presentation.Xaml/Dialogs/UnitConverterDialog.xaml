@@ -1,0 +1,10 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:units="clr-namespace:iTerminal.Presentation.Model.UnitConverter;assembly=iTerminal.Presentation"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.UnitConverterDialog"
+                x:Name="Board">
+  <panels:OwnedListBox x:Name="CategoryList" x:TypeArguments="units:UnitCategory" />
+  <panels:OwnedListBox x:Name="FromList" x:TypeArguments="units:UnitDefinition" />
+  <panels:OwnedListBox x:Name="ToList" x:TypeArguments="units:UnitDefinition" />
+  <TextBox x:Name="ValueBox" />
+</panels:Surface>

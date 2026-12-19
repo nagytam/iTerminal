@@ -1,5 +1,7 @@
 # Promotion overview
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 Where iTerminal can be promoted, what each venue requires, and a log of the promotion work done.
 The content for each venue is in [Documentation/Promotion](../Promotion/README.md). The copy this
 builds on is the [marketing kit](../Promotion/iTerminal-Marketing-Kit.md).

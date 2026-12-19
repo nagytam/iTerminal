@@ -1,0 +1,17 @@
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ix="clr-namespace:iConsole.Xaml"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.VirtualMachinesDialog"
+                DataType="iTerminal.Presentation.Xaml.Models.VirtualMachinesModel">
+  <Label x:Name="HeaderLine" Text="{x:Static iTerminal.Presentation.Xaml.Models.VirtualMachinesModel.Header}" />
+  <ix:ItemsListBox x:Name="MachineList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.MachineRow"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <bars:ScrollBar x:Name="Scroll" />
+  <Label x:Name="DetailLine" />
+  <Label x:Name="CommandLine" />
+  <Label x:Name="StatusLine" />
+  <Label x:Name="BusyLine" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>

@@ -1,5 +1,7 @@
 # Design features and review
 
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+
 Design and usability work for iTerminal, in one document. It has two parts that share one number space:
 
 - **Review**: findings on the iConsole controls and the iTerminal dialogs and panels, one section per scope, every finding numbered once across the document. A finding that is fixed is removed from its section and from the table below, and its number stays retired. Earlier references (for example "R2 finding 5") map to the numbers used now in the table under "Earlier finding numbers".

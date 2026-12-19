@@ -1,0 +1,10 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SearchDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SearchModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="SearchBox" Size="Fixed 1" Label="Search" Text="{Binding Search}" />
+  <CheckBox x:Name="RegexBox" Size="Fixed 1" Label="Regular expression" IsChecked="{Binding UseRegex}" />
+  <CheckBox x:Name="MatchCaseBox" Size="Fixed 1" Label="Match case" IsChecked="{Binding MatchCase}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{Binding Footer}" />
+</StackPanel>

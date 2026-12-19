@@ -158,6 +158,23 @@ public class OllamaServerTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ListModels_ReportsTheDetailsTheServerGives()
+    {
+        OllamaServer server = NewServer(request => request.RequestUri!.AbsolutePath switch
+        {
+            "/api/tags" => Json("{\"models\":[{\"name\":\"qwen3.5:0.8b\",\"size\":1000,\"details\":{\"parameter_size\":\"0.8B\",\"family\":\"qwen3\",\"quantization_level\":\"Q4_K_M\",\"format\":\"gguf\"}},{\"name\":\"bare:1b\",\"size\":2000,\"details\":{}}]}"),
+            "/api/ps" => Json("{\"models\":[]}"),
+            _ => new HttpResponseMessage(HttpStatusCode.NotFound),
+        });
+
+        var models = await server.ListModelsAsync(CancellationToken.None);
+
+        Assert.AreEqual("0.8B, qwen3, Q4_K_M, gguf", models[0].Details);
+        Assert.IsNull(models[1].Details);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task ListModels_ListsEveryModelAsNotLoadedWhenTheServerHasNoRunningList()
     {
         OllamaServer server = NewServer(request => request.RequestUri!.AbsolutePath == "/api/tags"

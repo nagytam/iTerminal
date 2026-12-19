@@ -1,0 +1,26 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.CompressDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.CompressModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding SourceLine, Mode=OneTime}" />
+  <Label x:Name="Gap" Size="Fixed 1" Text="" />
+  <FormPanel x:Name="Form" Size="Fixed 6" />
+  <!-- The fields of the form: the code puts them under its captions. -->
+  <TextBox x:Name="PathBox" Text="{Binding ArchivePath}" />
+  <ix:ItemsComboBox x:Name="FormatBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.FormatChoice"
+                    ItemsSource="{Binding Formats, Mode=OneTime}" SelectedItem="{Binding Format}" />
+  <Slider x:Name="LevelSlider" ShowValue="True" />
+  <PasswordBox x:Name="PasswordField" Text="{Binding Password}" IsEnabled="{Binding TakesPassword}" />
+  <PasswordBox x:Name="ConfirmField" Text="{Binding Confirm}" IsEnabled="{Binding TakesPassword}" />
+  <ix:ItemsComboBox x:Name="EncryptionBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.EncryptionChoice"
+                    ItemsSource="{Binding Encryptions, Mode=OneTime}" SelectedItem="{Binding Encryption}" IsEnabled="{Binding CanChooseEncryption}" />
+  <CheckBox x:Name="EncryptNamesBox" Size="Fixed 1" Label="{Binding EncryptNamesLabel, Mode=OneTime}"
+            IsChecked="{Binding EncryptNames}" IsEnabled="{Binding CanEncryptNames}" />
+  <CheckBox x:Name="ReplaceBox" Size="Fixed 1" Label="{Binding ReplaceLabel, Mode=OneTime}"
+            IsChecked="{Binding ReplaceExisting}" IsEnabled="{Binding CanChooseReplace}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{Binding Hint}" />
+  <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" Letter="C" />
+</StackPanel>

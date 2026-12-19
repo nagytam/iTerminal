@@ -1,0 +1,16 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:model="clr-namespace:iTerminal.Presentation.Model;assembly=iTerminal.Presentation"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.NetworkDialog"
+                x:Name="Board">
+  <TextBox x:Name="Filter" />
+  <panels:OwnedTable x:Name="Interfaces" x:TypeArguments="model:NetworkInterfaceDetails" />
+  <bars:ScrollBar x:Name="Scroll" />
+  <Label x:Name="Detail0" />
+  <Label x:Name="Detail1" />
+  <Label x:Name="Detail2" />
+  <Label x:Name="Detail3" />
+  <Label x:Name="Detail4" />
+  <Label x:Name="Summary" />
+</panels:Surface>

@@ -1,0 +1,7 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.MessageDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.MessageModel"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fill 1" x:Name="Message" Text="{Binding Text}" />
+  <Label Size="Fixed 1" x:Name="EscHint" Text="{Binding Footer}" />
+</StackPanel>

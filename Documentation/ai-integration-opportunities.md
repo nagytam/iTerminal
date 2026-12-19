@@ -5,8 +5,8 @@ already in the code, and the order in which it would be worth building them. It 
 document: nothing here is scheduled, and each candidate is a proposal for its own
 `/incremental-improvement` run.
 
-**How it was checked.** The AI code in `iTerminal.Core/AI/`, `iTerminal.Core/Speech/`,
-`iTerminal.Core/Services/Translation/`, `iTerminal.Core/Services/Documents/` and the
+**How it was checked.** The AI code in `iTerminal.Presentation/AI/`, `iTerminal.Infrastructure/Speech/`,
+`iTerminal.Presentation.Widgets/Services/Translation/`, `iTerminal.Infrastructure/Services/Documents/` and the
 architecture docs (`panels-and-drives.md`, `dialogs.md`, `media-and-documents.md`,
 `runtime-dependencies.md`, `key-patterns.md`) was read. External facts (protocol and product
 releases) come from a web search done while writing and are marked as such; they should be
@@ -307,5 +307,5 @@ some version numbers, so these were not relied on for anything beyond the points
   [releases.sh/ollama/overview.md](https://releases.sh/ollama/overview.md),
   [insiderllm.com, Ollama 0.17 features](https://insiderllm.com/guides/ollama-0-17-new-features/)
 
-Repository sources: `iTerminal.Core/AI/*.cs`, `iTerminal.Core/Speech/*.cs`,
-`iTerminal.Core/Services/Translation/LlmTranslationProvider.cs`, `Documentation/architecture/*.md`.
+Repository sources: `iTerminal.Presentation/AI/*.cs`, `iTerminal.Infrastructure/Speech/*.cs`,
+`iTerminal.Presentation.Widgets/Services/Translation/LlmTranslationProvider.cs`, `Documentation/architecture/*.md`.

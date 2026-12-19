@@ -1,0 +1,9 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ui="clr-namespace:iConsole.Controls;assembly=iConsole"
+                xmlns:shared="clr-namespace:iTerminal.Presentation.Controls;assembly=iTerminal.Presentation"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.PluginsDialog"
+                x:Name="Board">
+  <ui:CheckList x:Name="List" />
+  <shared:InfoLines x:Name="Details" />
+</panels:Surface>

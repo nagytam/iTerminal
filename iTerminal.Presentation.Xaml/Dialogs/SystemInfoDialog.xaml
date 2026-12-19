@@ -1,0 +1,13 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            xmlns:charts="clr-namespace:iConsole.Controls.Charts;assembly=iConsole"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SystemInfoDialog"
+            Orientation="Vertical" Gap="0">
+  <Label Size="Fixed 1" Text="" />
+  <!-- The report reaches one row under the memory gauge, which covers its horizontal scroll bar. -->
+  <panels:Inset Size="Fill 1" Sides="0" Below="1">
+    <panels:ReportViewer x:Name="Report" />
+  </panels:Inset>
+  <panels:Inset Size="Fixed 1"><charts:Gauge x:Name="MemoryGauge" /></panels:Inset>
+  <panels:Inset Size="Fixed 2"><charts:LineChart x:Name="MemoryTrend" /></panels:Inset>
+</StackPanel>

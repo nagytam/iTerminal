@@ -1,0 +1,14 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.SyncDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.SyncModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" />
+  <ix:ItemsComboBox x:Name="DirectionBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.DirectionChoice" Size="Fixed 1"
+                    Label="Direction" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SyncModel.Directions}" SelectedItem="{Binding Direction}" />
+  <CheckBox x:Name="SubfoldersBox" Size="Fixed 1" Label="Compare subfolders" IsChecked="{Binding Subfolders}" />
+  <CheckBox x:Name="DeleteBox" Size="Fixed 1" Label="Delete what only the target has (one way only)" IsChecked="{Binding DeleteExtras}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
+  <TextBlock x:Name="PlanBlock" Size="Fill 1" Text="{Binding Rows}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.SyncModel.Footer}" />
+</StackPanel>

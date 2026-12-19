@@ -273,22 +273,7 @@ public class InstantiateAllTypesTest
         // so constructors that take these as dependencies can still be invoked by TryInstantiate.
         if (type == typeof(iConsole.Dialogs.FileViewerDialog)
             || type == typeof(iConsole.Dialogs.TextFileEditorDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.CreateFolderDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.CreateFileDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.RenameDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.CopyDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.MoveDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.DeleteDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.TerminalDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.DiskManagerDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.NetworkManagerDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.ThemeManagerDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.SettingsDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.TaskManagerDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.ProcessManagerDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.SystemInfoDialog)
-            || type == typeof(iConsole.Dialogs.HelpDialog)
-            || type == typeof(iTerminal.Presentation.Dialogs.AboutDialog))
+            || type == typeof(iConsole.Dialogs.HelpDialog))
         {
             try
             {

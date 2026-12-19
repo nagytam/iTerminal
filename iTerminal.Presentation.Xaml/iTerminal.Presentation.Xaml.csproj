@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\iConsole\iConsole.csproj" />
+    <ProjectReference Include="..\iConsole.Xaml\iConsole.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Application\iTerminal.Application.csproj" />
+    <ProjectReference Include="..\iTerminal.Presentation\iTerminal.Presentation.csproj" />
+    <ProjectReference Include="..\iConsole.Xaml.Generator\iConsole.Xaml.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The pages: every .xaml of the project is a ConsolePage, as every .xaml of a WPF project is a Page, and the generator turns each one
+       into a partial class of the screen, dialog or panel its x:Class names. -->
+  <Import Project="..\iConsole.Xaml.Generator\build\iConsole.Xaml.Generator.targets" />
+
+</Project>

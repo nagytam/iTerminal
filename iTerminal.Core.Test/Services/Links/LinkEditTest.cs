@@ -91,7 +91,7 @@ public class LinkEditTest
         var two = Directory.CreateDirectory(PathOf("two")).FullName;
         File.WriteAllText(Path.Combine(two, "marker.txt"), "x");
         var link = PathOf("link");
-        LinkServiceTest.CreateFolderLink(link, one);
+        CreateFolderLink(link, one);
 
         if (!OperatingSystem.IsWindows() || FileLinkHelper.IsLink(link))
         {
@@ -192,5 +192,31 @@ public class LinkEditTest
         Assert.AreEqual("first.txt", info.SymbolicTarget);
         Assert.IsFalse(info.IsFolder);
         Assert.IsTrue(File.Exists(first));
+    }
+
+    /// <summary>
+    /// A link to a folder that every machine can make: a symbolic link where the account may, and
+    /// on Windows without Developer Mode a junction, which needs no privilege and is the same thing
+    /// to everything under test.
+    /// </summary>
+    private static void CreateFolderLink(string linkPath, string targetPath)
+    {
+        try
+        {
+            Directory.CreateSymbolicLink(linkPath, targetPath);
+            return;
+        }
+        catch (Exception exception) when (OperatingSystem.IsWindows() && exception is IOException or UnauthorizedAccessException)
+        {
+        }
+
+        var startInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var argument in new[] { "/c", "mklink", "/J", linkPath, targetPath })
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+        using var process = System.Diagnostics.Process.Start(startInfo)!;
+        process.WaitForExit();
+        Assert.AreEqual(0, process.ExitCode, "mklink /J failed: " + process.StandardError.ReadToEnd());
     }
 }

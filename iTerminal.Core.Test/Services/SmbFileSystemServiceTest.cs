@@ -1,4 +1,4 @@
-using iTerminal.Infrastructure.Services;
+﻿using iTerminal.Infrastructure.Services;
 using iConsole.Data;
 using iTerminal.Core.Services;
 using Moq;
@@ -430,6 +430,192 @@ public class SmbFileSystemServiceTest
         await service.WriteFileAsync(new Url("smb://user@host/Share/a.txt"), stream);
 
         fileStore.Verify(fs => fs.WriteFile(out written, It.IsAny<object>(), 0, It.Is<byte[]>(b => b.Length == 3)), Times.Once);
+    }
+
+    // ── StreamToAsync / StreamFromAsync ──────────────────────────────────────
+
+    private delegate NTStatus WriteFileDelegate(out int numberOfBytesWritten, object handle, long offset, byte[] data);
+
+    private sealed class RecordingProgress : IProgress<long>
+    {
+        public List<long> Reports { get; } = [];
+
+        public void Report(long value) => Reports.Add(value);
+    }
+
+    /// <summary>Scripts the ReadFile results in order; the last step repeats once the script runs out.</summary>
+    private static void SetupReadSteps(Mock<ISMBFileStore> fileStore, params (NTStatus Status, byte[]? Data)[] steps)
+    {
+        var index = 0;
+        fileStore.Setup(fs => fs.ReadFile(out It.Ref<byte[]>.IsAny, It.IsAny<object>(), It.IsAny<long>(), It.IsAny<int>()))
+            .Returns(new ReadFileDelegate((out byte[] data, object handle, long offset, int maxCount) =>
+            {
+                var step = steps[Math.Min(index++, steps.Length - 1)];
+                data = step.Data!;
+                return step.Status;
+            }));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamToAsync_CopiesEveryChunkInOrder_BytesMatchTheFile()
+    {
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        SetupReadSteps(fileStore,
+            (NTStatus.STATUS_SUCCESS, [1, 2, 3]),
+            (NTStatus.STATUS_SUCCESS, [4, 5]),
+            (NTStatus.STATUS_END_OF_FILE, null));
+        var service = CreateConnectedService(fileStore);
+        using var destination = new MemoryStream();
+        var progress = new RecordingProgress();
+
+        await service.StreamToAsync(new Url("smb://user@host/Share/a.bin"), destination, progress, CancellationToken.None);
+
+        CollectionAssert.AreEqual(new byte[] { 1, 2, 3, 4, 5 }, destination.ToArray());
+        CollectionAssert.AreEqual(new long[] { 3, 5 }, progress.Reports);
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamToAsync_ReadFailsMidFile_ThrowsAndClosesTheHandle()
+    {
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        SetupReadSteps(fileStore,
+            (NTStatus.STATUS_SUCCESS, [1, 2, 3]),
+            (NTStatus.STATUS_ACCESS_DENIED, null));
+        var service = CreateConnectedService(fileStore);
+        using var destination = new MemoryStream();
+
+        // A failed read must surface as an error, not as a short copy reported as a success.
+        var exception = await Assert.ThrowsAsync<IOException>(() =>
+            service.StreamToAsync(new Url("smb://user@host/Share/a.bin"), destination, null, CancellationToken.None));
+
+        StringAssert.Contains(exception.Message, "SMB read failed");
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamToAsync_OpenFails_Throws()
+    {
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileFailure(fileStore);
+        var service = CreateConnectedService(fileStore);
+        using var destination = new MemoryStream();
+
+        await Assert.ThrowsAsync<IOException>(() =>
+            service.StreamToAsync(new Url("smb://user@host/Share/missing.bin"), destination, null, CancellationToken.None));
+
+        Assert.AreEqual(0, destination.Length);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamToAsync_CancelledDuringTheCopy_StopsReadingAndThrowsCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        var reads = 0;
+        fileStore.Setup(fs => fs.ReadFile(out It.Ref<byte[]>.IsAny, It.IsAny<object>(), It.IsAny<long>(), It.IsAny<int>()))
+            .Returns(new ReadFileDelegate((out byte[] data, object handle, long offset, int maxCount) =>
+            {
+                reads++;
+                data = [1, 2, 3];
+                cancellation.Cancel();
+                return NTStatus.STATUS_SUCCESS;
+            }));
+        var service = CreateConnectedService(fileStore);
+        using var destination = new MemoryStream();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            service.StreamToAsync(new Url("smb://user@host/Share/a.bin"), destination, null, cancellation.Token));
+
+        Assert.AreEqual(1, reads, "No further read may be issued once the copy is cancelled.");
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamFromAsync_WritesEveryChunkInOrder_BytesMatchTheSource()
+    {
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        var written = new List<byte>();
+        var offsets = new List<long>();
+        fileStore.Setup(fs => fs.WriteFile(out It.Ref<int>.IsAny, It.IsAny<object>(), It.IsAny<long>(), It.IsAny<byte[]>()))
+            .Returns(new WriteFileDelegate((out int numberOfBytesWritten, object handle, long offset, byte[] data) =>
+            {
+                offsets.Add(offset);
+                written.AddRange(data);
+                numberOfBytesWritten = data.Length;
+                return NTStatus.STATUS_SUCCESS;
+            }));
+        var client = CreateConnectedClientMock(fileStore);
+        client.SetupGet(c => c.MaxWriteSize).Returns(2u);
+        var service = CreateConnectedService(fileStore, client);
+        using var source = new MemoryStream([1, 2, 3, 4, 5]);
+        var progress = new RecordingProgress();
+
+        await service.StreamFromAsync(new Url("smb://user@host/Share/out.bin"), source, progress, CancellationToken.None);
+
+        CollectionAssert.AreEqual(new byte[] { 1, 2, 3, 4, 5 }, written.ToArray());
+        CollectionAssert.AreEqual(new long[] { 0, 2, 4 }, offsets);
+        CollectionAssert.AreEqual(new long[] { 2, 4, 5 }, progress.Reports);
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamFromAsync_WriteFails_ThrowsAndClosesTheHandle()
+    {
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        fileStore.Setup(fs => fs.WriteFile(out It.Ref<int>.IsAny, It.IsAny<object>(), It.IsAny<long>(), It.IsAny<byte[]>()))
+            .Returns(new WriteFileDelegate((out int numberOfBytesWritten, object handle, long offset, byte[] data) =>
+            {
+                numberOfBytesWritten = 0;
+                return NTStatus.STATUS_DISK_FULL;
+            }));
+        var service = CreateConnectedService(fileStore);
+        using var source = new MemoryStream([1, 2, 3]);
+
+        var exception = await Assert.ThrowsAsync<IOException>(() =>
+            service.StreamFromAsync(new Url("smb://user@host/Share/out.bin"), source, null, CancellationToken.None));
+
+        StringAssert.Contains(exception.Message, "SMB write failed");
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task StreamFromAsync_CancelledDuringTheCopy_StopsWritingAndThrowsCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var fileStore = new Mock<ISMBFileStore>();
+        SetupCreateFileSuccess(fileStore);
+        var writes = 0;
+        fileStore.Setup(fs => fs.WriteFile(out It.Ref<int>.IsAny, It.IsAny<object>(), It.IsAny<long>(), It.IsAny<byte[]>()))
+            .Returns(new WriteFileDelegate((out int numberOfBytesWritten, object handle, long offset, byte[] data) =>
+            {
+                writes++;
+                numberOfBytesWritten = data.Length;
+                cancellation.Cancel();
+                return NTStatus.STATUS_SUCCESS;
+            }));
+        var client = CreateConnectedClientMock(fileStore);
+        client.SetupGet(c => c.MaxWriteSize).Returns(2u);
+        var service = CreateConnectedService(fileStore, client);
+        using var source = new MemoryStream([1, 2, 3, 4, 5]);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            service.StreamFromAsync(new Url("smb://user@host/Share/out.bin"), source, null, cancellation.Token));
+
+        Assert.AreEqual(1, writes, "No further chunk may be written once the copy is cancelled.");
+        fileStore.Verify(fs => fs.CloseFile(It.IsAny<object>()), Times.Once);
     }
 
     // ── GetAvailableDiskSpace ────────────────────────────────────────────────

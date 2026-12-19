@@ -1,0 +1,15 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:p="clr-namespace:iConsole.Controls.Editors"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.RecipeFormDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.RecipeFormModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+  <TextBox x:Name="TitleBox" Size="Fixed 1" Label="Title" Text="{Binding RecipeTitle}" />
+  <TextBox x:Name="OriginBox" Size="Fixed 1" Label="Origin" Text="{Binding Origin}" />
+  <Label x:Name="IngredientsLabel" Size="Fixed 1" Text="Ingredients, one a line:" />
+  <p:TextEditorControl x:Name="IngredientsEditor" Size="Fill 1" />
+  <Label x:Name="StepsLabel" Size="Fixed 1" Text="Steps, one a line:" />
+  <p:TextEditorControl x:Name="StepsEditor" Size="Fill 1" />
+  <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.RecipeFormModel.Footer}" />
+</StackPanel>

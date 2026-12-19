@@ -1,0 +1,16 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.EditLinkDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.EditLinkModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="TargetBox" Size="Fixed 1" Label="Target" Text="{Binding Target}" />
+  <Label x:Name="LinkLine" Size="Fixed 1" Text="{Binding LinkLine, Mode=OneTime}" />
+  <Label x:Name="KindLine" Size="Fixed 1" Text="{Binding Status}" />
+  <CheckBox x:Name="HardBox" Size="Fixed 1" Label="Hard link (a second name for the file; same volume)" IsChecked="{Binding Hard}" />
+  <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="Relative target (the pair can be moved together)" IsChecked="{Binding Relative}" />
+  <Label x:Name="ErrorLine1" Size="Fixed 1" Text="{Binding ErrorLine1}" />
+  <Label x:Name="ErrorLine2" Size="Fixed 1" Text="{Binding ErrorLine2}" />
+  <Label x:Name="ErrorLine3" Size="Fixed 1" Text="{Binding ErrorLine3}" />
+  <Label x:Name="ErrorFiller" Size="Fill 1" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="Save" />
+</StackPanel>

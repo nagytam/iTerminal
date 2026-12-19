@@ -1,0 +1,7 @@
+﻿<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:todo="clr-namespace:iTerminal.Domain.Model.ToDo;assembly=iTerminal.Domain"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.ToDoDialog"
+                x:Name="Board">
+  <panels:OwnedTable x:Name="Tasks" x:TypeArguments="todo:ToDoTask" />
+</panels:Surface>

@@ -220,8 +220,9 @@ public class StackPanel : Control
 
     public override void OnInitializeLayout()
     {
-        base.OnInitializeLayout();
+        // Sizes first: each child lays its own content out from the size it has just been given.
         LayoutChildren();
+        base.OnInitializeLayout();
     }
 
     /// <summary>The offset of the first of <paramref name="count"/> children and the gap before each, for the room left over.</summary>

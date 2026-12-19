@@ -25,7 +25,6 @@ internal static class ArchitectureDefinition
     public const string Presentation = "Presentation";
 
     // Feature modules and the composition root, which sit beside or above the layers.
-    public const string Dialogs = "Dialogs";
     public const string Widgets = "Widgets";
     public const string Workloads = "Workloads";
     public const string Copilot = "Copilot";
@@ -38,6 +37,7 @@ internal static class ArchitectureDefinition
         ["iConsole"] = Framework,
         ["iConsole.Inputs.Posix"] = Framework,
         ["iConsole.Inputs.Windows"] = Framework,
+        ["iConsole.Xaml"] = Framework,
 
         ["iTerminal.Security"] = Library,
         ["iTerminal.Application.Games"] = Library,
@@ -50,9 +50,10 @@ internal static class ArchitectureDefinition
         ["iTerminal.Application"] = Application,
         ["iTerminal.Infrastructure"] = Infrastructure,
         ["iTerminal.Presentation"] = Presentation,
+        ["iTerminal.Presentation.Xaml"] = Presentation,
 
-        ["iTerminal.Presentation.Dialogs"] = Dialogs,
         ["iTerminal.Presentation.Widgets"] = Widgets,
+        ["iTerminal.Presentation.Widgets.Xaml"] = Widgets,
         ["iTerminal.Application.DevelopmentStudio.Workloads"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.DotNet"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.Python"] = Workloads,
@@ -61,6 +62,7 @@ internal static class ArchitectureDefinition
         ["iTerminal.Application.DevelopmentStudio.Workloads.Rust"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Copilot"] = Copilot,
         ["iTerminal.Application.DevelopmentStudio"] = DevelopmentStudio,
+        ["iTerminal.Application.DevelopmentStudio.Xaml"] = DevelopmentStudio,
         ["iTerminal.Composition"] = Composition,
     };
 
@@ -71,6 +73,7 @@ internal static class ArchitectureDefinition
     public static readonly IReadOnlyDictionary<string, string> Unlayered = new Dictionary<string, string>
     {
         ["iTerminal"] = "The host: Program.cs only starts the host. It may reference every layer.",
+        ["iConsole.Xaml.Generator"] = "A Roslyn source generator that iConsole.Xaml runs at build time. The compiler loads it, not the test host, so it has no layer.",
         ["iTerminal.Installer"] = "The Windows installer (WiX). It has no code to layer.",
     };
 
@@ -78,7 +81,7 @@ internal static class ArchitectureDefinition
     /// The layers each layer may depend on (itself included). Anything else is a violation. The table is the whole
     /// rule set: a project reference, or a type dependency, that is not listed here fails the architecture tests.
     /// Widgets and Workloads may reach Infrastructure for the adapters they use (see the known debt in
-    /// software-architecture.md). Widgets may not reach the application's Dialogs project: its shared dialog base lives in Presentation.
+    /// software-architecture.md). Widgets may not reach the application's Dialogs project (it no longer exists: the dialog base lives in Presentation).
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string[]> MayDependOn = new Dictionary<string, string[]>
     {
@@ -88,12 +91,11 @@ internal static class ArchitectureDefinition
         [Application] = [Application, Domain, Library, Framework],
         [Infrastructure] = [Infrastructure, Application, Domain, Library, Framework],
         [Presentation] = [Presentation, Application, Domain, Library, Framework],
-        [Dialogs] = [Dialogs, Presentation, Application, Domain, Library, Framework],
         [Widgets] = [Widgets, Presentation, Infrastructure, Application, Domain, Library, Framework],
         [Workloads] = [Workloads, Presentation, Application, Domain, Library, Framework],
         [Copilot] = [Copilot, Workloads, Presentation, Application, Domain, Library, Framework],
-        [DevelopmentStudio] = [DevelopmentStudio, Copilot, Workloads, Dialogs, Presentation, Application, Domain, Library, Framework],
-        [Composition] = [Composition, Dialogs, Presentation, Infrastructure, Application, Domain, Library, Framework],
+        [DevelopmentStudio] = [DevelopmentStudio, Copilot, Workloads, Presentation, Application, Domain, Library, Framework],
+        [Composition] = [Composition, Presentation, Infrastructure, Application, Domain, Library, Framework],
     };
 
     private static ArchUnitNETArchitecture? loaded;

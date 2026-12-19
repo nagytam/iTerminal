@@ -1,0 +1,18 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.WipeDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.WipeModel"
+            Orientation="Horizontal" Gap="0">
+  <Label Size="Fixed 1" Text="" />
+  <StackPanel Orientation="Vertical" Size="Fill 1" Gap="0">
+    <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading, Mode=OneTime}" IsBold="true" />
+    <Label x:Name="SpacerHeadLine" Size="Fixed 1" Text="" />
+    <Label x:Name="MethodLine" Size="Fixed 1" Text="{Binding MethodLine}" />
+    <Label x:Name="PassKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.WipeModel.PassKeys}" />
+    <Label x:Name="SpacerLine" Size="Fixed 1" Text="" />
+    <c:LinesControl x:Name="LimitsLines" Size="Fixed 4" Lines="{Binding Body}" />
+    <Label x:Name="SpacerTwoLine" Size="Fixed 1" Text="" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  </StackPanel>
+</StackPanel>

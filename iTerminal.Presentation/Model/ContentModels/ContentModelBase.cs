@@ -907,14 +907,27 @@ public abstract class ContentModelBase : ScrollableModel, IContentModel, IMarkab
         throw new NotImplementedException();
     }
 
-    public virtual Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken)
+    /// <summary>
+    /// Streams the file into <paramref name="destination"/>. A drive that can stream overrides this; the default reads the whole file
+    /// through <see cref="ReadFileAsync"/>, so a drive that has only the whole-file calls still takes part in a copy.
+    /// </summary>
+    public virtual async Task StreamToAsync(Url url, Stream destination, IProgress<long>? progress, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var file = await ReadFileAsync(url) ?? throw new FileNotFoundException($"File not found: {url.FullUrl}");
+        using var content = new MemoryStream(file.Content ?? []);
+        await iTerminal.Application.Helper.StreamCopyHelper.CopyWithProgressAsync(content, destination, progress, cancellationToken);
     }
 
-    public virtual Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken)
+    /// <summary>
+    /// Streams <paramref name="source"/> into the file at <paramref name="url"/>. A drive that can stream overrides this; the default
+    /// buffers the source and writes it through <see cref="WriteFileAsync"/>.
+    /// </summary>
+    public virtual async Task StreamFromAsync(Url url, Stream source, IProgress<long>? progress, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        using var buffer = new MemoryStream();
+        await iTerminal.Application.Helper.StreamCopyHelper.CopyWithProgressAsync(source, buffer, progress, cancellationToken);
+        buffer.Position = 0;
+        await WriteFileAsync(url, buffer);
     }
 
     public virtual Task RunTerminalCommandAsync(ITerminalModel terminalModel)

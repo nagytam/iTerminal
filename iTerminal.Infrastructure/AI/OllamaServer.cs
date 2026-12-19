@@ -248,12 +248,35 @@ public sealed class OllamaServer : iTerminal.Application.AI.IOllamaServer
                 if (item.TryGetProperty("name", out JsonElement name) && name.GetString() is { } text)
                 {
                     long size = item.TryGetProperty("size", out JsonElement sizeElement) && sizeElement.TryGetInt64(out long bytes) ? bytes : 0;
-                    models.Add(new AiLocalModel(text, size, loaded.Contains(text)));
+                    models.Add(new AiLocalModel(text, size, loaded.Contains(text), DescribeDetails(item)));
                 }
             }
         }
 
         return models;
+    }
+
+    /// <summary>
+    /// The parameter size, family, quantization and format a model's <c>details</c> object reports, joined with commas;
+    /// null when the server reports none of them.
+    /// </summary>
+    private static string? DescribeDetails(JsonElement item)
+    {
+        if (!item.TryGetProperty("details", out JsonElement details) || details.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        List<string> parts = [];
+        foreach (string field in new[] { "parameter_size", "family", "quantization_level", "format" })
+        {
+            if (details.TryGetProperty(field, out JsonElement value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text)
+            {
+                parts.Add(text);
+            }
+        }
+
+        return parts.Count == 0 ? null : string.Join(", ", parts);
     }
 
     /// <summary>Deletes a model from the server's disk (<c>DELETE /api/delete</c>). Ollama names a failure in the body, which is raised here.</summary>

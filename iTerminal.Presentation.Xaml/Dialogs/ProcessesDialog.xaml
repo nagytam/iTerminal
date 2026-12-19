@@ -1,0 +1,9 @@
+﻿<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.ProcessesDialog"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="FilterBox" Size="Fixed 1" />
+  <panels:ProcessTable x:Name="Processes" Size="Fill 1" />
+  <Label x:Name="SummaryLine" Size="Fixed 1" />
+  <StackPanel x:Name="ButtonRow" Size="Fixed 1" Orientation="Horizontal" Gap="1" />
+</StackPanel>

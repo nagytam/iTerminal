@@ -1,0 +1,26 @@
+<panels:Surface xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:panels="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+                xmlns:ix="clr-namespace:iConsole.Xaml"
+                xmlns:bars="clr-namespace:iConsole.Controls.ScrollBar;assembly=iConsole"
+                xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
+                x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskManagerDialog"
+                DataType="iTerminal.Presentation.Xaml.Models.DiskManagerModel">
+  <TextBox x:Name="FilterBox" Label="Filter" Text="{Binding Filter, Mode=TwoWay}" />
+  <Label x:Name="HeaderLine" Text="{Binding Header}" IsBold="true" />
+  <ix:ItemsListBox x:Name="DiskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeRow"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
+  <bars:ScrollBar x:Name="Scroll" />
+  <Label x:Name="Detail0" />
+  <Label x:Name="Detail1" />
+  <Label x:Name="Detail2" />
+  <Label x:Name="Detail3" />
+  <Label x:Name="Detail4" />
+  <Label x:Name="Detail5" />
+  <Label x:Name="StatusLabel" />
+  <Button x:Name="OpenButton" />
+  <Button x:Name="EjectButton" />
+  <Button x:Name="FormatButton" />
+  <Button x:Name="ImageButton" />
+  <Button x:Name="RefreshButton" />
+  <buttons:CloseButton x:Name="Done" />
+</panels:Surface>

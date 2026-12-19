@@ -1,0 +1,21 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.TorrentsDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.TorrentsModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="ColumnLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.TorrentsModel.ColumnHeader}" />
+  <ix:ItemsListBox x:Name="TorrentList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.TorrentRow" Size="Fill 1"
+                   ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}"
+                   EmptyText="{x:Static iTerminal.Presentation.Xaml.Models.TorrentsModel.Empty}" />
+  <StackPanel x:Name="FormPanel" Orientation="Vertical" Gap="0" Size="Fill 1">
+    <Label x:Name="FormHeadingLine" Size="Fixed 1" Text=" Add a torrent" />
+    <TextBox x:Name="SourceBox" Size="Fixed 1" Label="Magnet / file / URL" Text="{Binding Source}" />
+    <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Save to" Text="{Binding Folder}" />
+    <Label x:Name="FormFiller" Size="Fill 1" />
+  </StackPanel>
+  <Label x:Name="ProgressLine" Size="Fixed 1" Text="{Binding Progress}" />
+  <Label x:Name="SavedLine" Size="Fixed 1" Text="{Binding SavedIn}" />
+  <Label x:Name="SpacerLine" Size="Fixed 2" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusText}" />
+  <Label x:Name="HintLine" Size="Fixed 1" Text="{Binding Hint}" />
+</StackPanel>

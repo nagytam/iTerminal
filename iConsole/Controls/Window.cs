@@ -102,9 +102,12 @@ public class Window(IThemeService themeService)
         var colorScheme = ThemeService.CurrentColorScheme;
         var visualState = GetVisualState();
         var header = string.IsNullOrEmpty(Title) ? string.Empty : " " + Title + " ";
-        DrawBorder(buffer, ZOrder, AbsolutePosition, ViewSize, header, string.Empty, colorScheme, visualState,
+        DrawBorder(buffer, ZOrder, AbsolutePosition, ViewSize, header, FooterText, colorScheme, visualState,
             HighlightFocusedBorder);
     }
+
+    /// <summary>The text in the bottom line of the frame, such as a listing's entry count; empty for none.</summary>
+    protected virtual string FooterText => string.Empty;
 
     /// <summary>
     /// Whether the border takes <see cref="ColorScheme.FocusedBorder"/> while the window has focus. Off by default;
