@@ -269,6 +269,25 @@ public class TerminalInputUtf8DecoderTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void DrainStandaloneEscape_ReleasesEachEscapeOfTwoPressedTogether()
+    {
+        // Two Escape presses that arrive in one read are ESC ESC; neither is a sequence start,
+        // so an idle input must release them one at a time instead of waiting for a third byte.
+        var d = new TerminalInputUtf8Decoder();
+        d.Append([0x1b, 0x1b]);
+        d.Drain(_ => Assert.Fail("Drain should not emit ESC ESC without a third byte"), _ => { });
+
+        var keys = new List<KeyEvent>();
+        d.DrainStandaloneEscape(keys.Add);
+        d.DrainStandaloneEscape(keys.Add);
+        d.DrainStandaloneEscape(keys.Add);
+
+        Assert.AreEqual(2, keys.Count);
+        Assert.IsTrue(keys.All(k => k.ConsoleKey == ConsoleKey.Escape));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void DrainStandaloneEscape_DoesNotEmitWhenBufferIsEmpty()
     {
         var d = new TerminalInputUtf8Decoder();

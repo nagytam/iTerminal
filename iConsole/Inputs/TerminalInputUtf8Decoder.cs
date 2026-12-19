@@ -29,14 +29,21 @@ public sealed class TerminalInputUtf8Decoder
         }
     }
 
-    // Call after stdin is confirmed empty (EAGAIN / n==0). If the only buffered byte is
-    // 0x1b it is a standalone Escape, not the start of a multi-byte escape sequence.
+    // Call after stdin is confirmed empty (EAGAIN / n==0). A buffered 0x1b that nothing
+    // follows is a standalone Escape, not the start of a multi-byte escape sequence. Two
+    // Escapes pressed together (ESC ESC) are released one at a time: the first is an Escape
+    // on its own, and the second is then left for the next idle pass.
     public void DrainStandaloneEscape(Action<KeyEvent> emitKey)
     {
         if (_buffer.Count == 1 && _buffer[0] == 0x1b)
         {
             emitKey(new KeyEvent('\x1b', ConsoleKey.Escape, false, false, false));
             _buffer.Clear();
+        }
+        else if (_buffer.Count >= 2 && _buffer[0] == 0x1b && _buffer[1] == 0x1b)
+        {
+            emitKey(new KeyEvent('\x1b', ConsoleKey.Escape, false, false, false));
+            _buffer.RemoveAt(0);
         }
     }
 
