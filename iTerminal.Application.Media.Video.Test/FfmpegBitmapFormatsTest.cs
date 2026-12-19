@@ -42,7 +42,19 @@ public class FfmpegBitmapFormatsTest
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            // The ffmpeg process that wrote the sample can still hold it for a moment after the decode: Windows refuses to delete it then.
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    Directory.Delete(folder, recursive: true);
+                    break;
+                }
+                catch (IOException) when (attempt < 50)
+                {
+                    Thread.Sleep(100);
+                }
+            }
         }
     }
 

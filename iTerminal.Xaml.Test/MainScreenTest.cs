@@ -54,7 +54,9 @@ public class MainScreenTest
     {
         // A short name: the panel title shows the whole path, and a long one would not fit a 40-column panel. The sandbox holds the
         // listed folder, the data folder beside it (the database files would otherwise show in the panels) and the sandbox's own bins.
-        _sandbox = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ixt" + Guid.NewGuid().ToString("N")[..8]);
+        // Windows temp folders are long (C:\Users\...\AppData\Local\Temp): a short root keeps the paths on the screen whole.
+        string parent = OperatingSystem.IsWindows() ? System.IO.Path.Combine(System.IO.Path.GetPathRoot(System.IO.Path.GetTempPath())!, "ixt") : System.IO.Path.GetTempPath();
+        _sandbox = System.IO.Path.Combine(parent, "ixt" + Guid.NewGuid().ToString("N")[..8]);
         _root = System.IO.Path.Combine(_sandbox, "f");
         _data = System.IO.Path.Combine(_sandbox, "data");
         Directory.CreateDirectory(System.IO.Path.Combine(_root, "docs", "deep"));
@@ -371,7 +373,39 @@ public class MainScreenTest
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (Directory.Exists(_sandbox))
         {
+            ClearReadOnly(_sandbox);
             Directory.Delete(_sandbox, recursive: true);
+        }
+    }
+
+    /// <summary>Git writes its objects read-only, and Windows does not delete a read-only file: the attribute is cleared first.</summary>
+    private static void ClearReadOnly(string folder)
+    {
+        foreach (string entry in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(entry, FileAttributes.Normal);
+        }
+    }
+
+    /// <summary>Whether this account can create a symbolic link: on Windows that needs Developer Mode or an elevated process.</summary>
+    private static bool CanCreateSymbolicLinks()
+    {
+        string target = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ixtlink-" + Guid.NewGuid().ToString("N")[..8]);
+        string link = target + "-link";
+        try
+        {
+            File.WriteAllText(target, "x");
+            File.CreateSymbolicLink(link, target);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+        finally
+        {
+            File.Delete(link);
+            File.Delete(target);
         }
     }
 
@@ -933,7 +967,7 @@ public class MainScreenTest
 
         await _app.PressAsync("Enter");
         await _app.WaitForTextGoneAsync("$ echo typed-in-bar");
-        var after = await _app.WaitForTextAsync(_root.TrimEnd('/'));
+        var after = await _app.WaitForTextAsync("notes.txt");
         Assert.IsTrue(after.Line(1).Contains(_root, StringComparison.Ordinal), "Enter ran the typed text; the panel stays in its folder instead of opening the parent row.");
     }
 
@@ -2243,6 +2277,10 @@ public class MainScreenTest
     [TestMethod]
     public async Task CtrlL_MakesASymbolicLinkBesideTheFile_RefusesAnExistingName_AndMakesAHardLink()
     {
+        if (!CanCreateSymbolicLinks())
+        {
+            Assert.Inconclusive("this account cannot create symbolic links (on Windows: Developer Mode or an elevated process)");
+        }
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
@@ -4602,7 +4640,7 @@ public class MainScreenTest
         var user = iTerminal.Application.Services.SystemSettings.EnvironmentScope.User;
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+H");
-        await _app.WaitForTextAsync("Saved for systemd user sessions");
+        await _app.WaitForTextAsync(OperatingSystem.IsWindows() ? "Saved in the registry" : "Saved for systemd user sessions");
         await _app.WaitForTextAsync("EDITOR ");
 
         // A name that is not a name is refused, and the form stays open.
