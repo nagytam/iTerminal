@@ -275,8 +275,8 @@ public class TextBoxMaskAndValidatorTest
 
         StringAssert.Contains(screen.Line(0), "(55_) ___");
         int hint = screen.Line(0).IndexOf('_');
-        Assert.AreEqual(Color.Gray, screen.ForegroundAt(hint, 0));
-        Assert.AreNotEqual(Color.Gray, screen.ForegroundAt(hint - 1, 0));
+        Assert.AreEqual(Color.DarkBlue, screen.ForegroundAt(hint, 0));
+        Assert.AreNotEqual(Color.DarkBlue, screen.ForegroundAt(hint - 1, 0));
     }
 
     [Timeout(60_000)]

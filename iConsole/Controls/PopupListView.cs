@@ -153,7 +153,7 @@ public class PopupListView : Control
                 text = string.Empty;
             }
 
-            var rowString = new ConxelString(Fit(text, width), foreground, background);
+            var rowString = new ConxelString(TextWidth.Fit(text, width), foreground, background);
             buffer.Write(ZOrder, new Position((int)AbsolutePosition.X, (int)AbsolutePosition.Y + i),
                 new Size(width, 1), rowString);
         }
@@ -196,11 +196,5 @@ public class PopupListView : Control
         }
 
         _scroll = Math.Clamp(_scroll, 0, Math.Max(0, _items.Count - rows));
-    }
-
-    private static string Fit(string text, int width)
-    {
-        if (width <= 0) return string.Empty;
-        return text.Length > width ? text[..width] : text.PadRight(width);
     }
 }

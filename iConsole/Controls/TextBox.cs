@@ -805,7 +805,8 @@ public partial class TextBox : Control, IReadOnly
             ? Placeholder
             : GetCompletionSuffix(displayText[scrollX..])).Cut(visibleWidth - visibleValue.Length);
         text.Append(visibleValue, foregroundColor, backgroundColor);
-        text.Append(completion, Color.Gray, backgroundColor);
+        // The placeholder and the suggested remainder: grey was about 3.7:1 on the yellow well, dark blue is about 8.7:1 (WCAG 1.4.3).
+        text.Append(completion, Color.DarkBlue, backgroundColor);
         text.Append(string.Empty.ExpandRight(visibleWidth - visibleValue.Length - completion.Length), foregroundColor, backgroundColor);
         text.Append(endBorder, foregroundColor, backgroundColor);
 
