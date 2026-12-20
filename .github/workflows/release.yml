@@ -212,6 +212,25 @@ jobs:
           name: iTerminal-${{ env.VERSION }}-linux
           path: packages
 
+      - name: Fetch the packages already on tnagy.app
+        env:
+          DEPLOY_KEY: ${{ secrets.TNAGY_DEPLOY_KEY }}
+          DEPLOY_HOSTS: ${{ secrets.TNAGY_SSH_KNOWN_HOSTS }}
+          DEPLOY_TARGET: ${{ secrets.TNAGY_DEPLOY_TARGET }}
+        run: |
+          set -euo pipefail
+          [ -n "$DEPLOY_KEY" ] && [ -n "$DEPLOY_HOSTS" ] && [ -n "$DEPLOY_TARGET" ] || { echo "The tnagy.app deploy secrets are not set"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tnagy_deploy && chmod 600 ~/.ssh/tnagy_deploy
+          printf '%s\n' "$DEPLOY_HOSTS" > ~/.ssh/known_hosts
+          # The pool as the server has it, so the three newest versions can be kept with the new one.
+          # --ignore-missing-args: the first deploy has no pool yet.
+          mkdir -p repo/pool/main/i/iterminal
+          rsync -rlt --ignore-missing-args \
+            -e "ssh -i $HOME/.ssh/tnagy_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            "${DEPLOY_TARGET%/}/pool/main/i/iterminal/" repo/pool/main/i/iterminal/
+          ls repo/pool/main/i/iterminal | head -50
+
       - name: Build the apt repository
         env:
           GPG_PRIVATE_KEY: ${{ secrets.UBUNTU_REPO_GPG_PRIVATE_KEY }}
@@ -226,6 +245,13 @@ jobs:
           pool="pool/main/i/iterminal"
           mkdir -p "repo/$pool"
           find packages -name '*.deb' -exec cp {} "repo/$pool/" \;
+          # Keep the three newest versions (the archive's releases). Versions are ordered as dpkg sorts them, with
+          # sort -V; older packages leave the pool, so the indexes built from it below drop them too.
+          keep=$(for f in repo/"$pool"/*.deb; do dpkg-deb -f "$f" Version; done | sort -uV | tail -n 3)
+          echo "Versions kept on tnagy.app:"; echo "$keep"
+          for f in repo/"$pool"/*.deb; do
+            grep -qxF "$(dpkg-deb -f "$f" Version)" <<< "$keep" || rm -f "$f"
+          done
           ls "repo/$pool"
           cd repo
           for suite in $suites; do
@@ -278,7 +304,11 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tnagy_deploy && chmod 600 ~/.ssh/tnagy_deploy
           printf '%s\n' "$DEPLOY_HOSTS" > ~/.ssh/known_hosts
-          # No --delete: packages of earlier versions stay in the pool; the indexes are replaced.
           rsync -rlt --chmod=Dgo+rx,Fgo+r \
             -e "ssh -i $HOME/.ssh/tnagy_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             repo/ "$DEPLOY_TARGET"
+          # Then the pool: --delete removes the packages pruned above, so the server keeps only the three newest versions.
+          # Limited to the pool folder, so nothing else on the server is touched.
+          rsync -rlt --delete --chmod=Dgo+rx,Fgo+r \
+            -e "ssh -i $HOME/.ssh/tnagy_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            repo/pool/main/i/iterminal/ "${DEPLOY_TARGET%/}/pool/main/i/iterminal/"
