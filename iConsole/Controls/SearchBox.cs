@@ -14,7 +14,7 @@ namespace iConsole.Controls;
 /// All editing behaviour (cursor, backspace, Home/End, scroll) is inherited from
 /// <see cref="TextBox"/>; only the render path and Escape handling are overridden.
 /// </summary>
-public class SearchBox : TextBox
+public class SearchBox : TextBox, ITransientOverlayHost
 {
     /// <summary>Character rendered before the input field. Default is <c>/</c>.</summary>
     public string Prefix { get; set; } = "/";
@@ -60,6 +60,15 @@ public class SearchBox : TextBox
 
         Cleared?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// A focused query with text is a sub-state the dialog's Esc has to peel off first: inside a
+    /// <see cref="iConsole.Dialogs.Dialog"/> the first Esc clears the query and the next one closes the dialog.
+    /// </summary>
+    public bool IsOverlayOpen => IsFocused && IsEnabled && Text.Length > 0;
+
+    /// <summary>Clears the query; the box stays open and focused.</summary>
+    public void CloseOverlay() => Clear();
 
     /// <summary>The text keys of <see cref="TextBox"/>, plus Escape, which clears the query.</summary>
     public override IEnumerable<(string Key, string Description)> GetKeyHints()

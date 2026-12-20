@@ -17,7 +17,7 @@ The run of 2026-12-11 (commit `11af4df9`, branch `chore/upgrade-nuget-packages`,
 
 | Scope | Open findings |
 | --- | --- |
-| [iConsole list and text-input controls](#iconsole-list-and-text-input-controls) | 1, 2, 4 to 10 |
+| [iConsole list and text-input controls](#iconsole-list-and-text-input-controls) | 1, 2, 4, 5, 7 to 10 |
 | [Recent UI changes: key map, grid queries, evidence notebook, tab progress, folder selector](#recent-ui-changes-key-map-grid-queries-evidence-notebook-tab-progress-folder-selector) | 12 to 14, 16 to 20, 23 to 28 |
 | [Feedback controls, dialog shell, and the Git, remote, palette and file panel screens](#feedback-controls-dialog-shell-and-the-git-remote-palette-and-file-panel-screens) | 29, 30, 32 to 34, 37 to 43 |
 | [File-operation dialogs: copy and move, delete, rename, multi-rename, conflict prompt, secure wipe](#file-operation-dialogs-copy-and-move-delete-rename-multi-rename-conflict-prompt-secure-wipe) | 46 to 50, 53, 54 |
@@ -31,7 +31,7 @@ The run of 2026-12-11 (commit `11af4df9`, branch `chore/upgrade-nuget-packages`,
 | [Settings theme and language pickers: the theme manager and the language dialog](#settings-theme-and-language-pickers-the-theme-manager-and-the-language-dialog) | 155 to 157 |
 | [System dialogs: Disk manager, Network manager and System information](#system-dialogs-disk-manager-network-manager-and-system-information) | 163 to 166, 169 to 172 |
 
-Totals: 104 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 30, 32 to 34, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 88, 90 to 98, 110 to 115, 117 to 120, 139 to 146, 155 to 157, 163 to 166 and 169 to 173). 29 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 31, 35, 36, 44, 45, 51, 52, 55 to 61, 65 to 67, 73, 89, 109, 116, 162, 167 and 168 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161 and 174 to 183 are survey items.
+Totals: 103 open findings (numbers 1, 2, 4, 5, 7 to 10, 12 to 14, 16 to 20, 23 to 30, 32 to 34, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 88, 90 to 98, 110 to 115, 117 to 120, 139 to 146, 155 to 157, 163 to 166 and 169 to 173). 30 findings are fixed and removed; their numbers stay retired: 3, 6, 11, 15, 21, 22, 31, 35, 36, 44, 45, 51, 52, 55 to 61, 65 to 67, 73, 89, 109, 116, 162, 167 and 168 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161 and 174 to 183 are survey items.
 
 ## Earlier finding numbers
 
@@ -126,12 +126,6 @@ Scope: the controls that show a list of rows or take a line of text, and that mo
    - Improvement: enable `ESC[?2004h` in the input source, deliver the paste as one event, and route it to the focused control's `InsertText` (or ignore it if the control takes no text). `IInputInjector` should have a paste method so a `ConsoleAppDriver` test can cover it. The existing `TextBox.InsertText` is the sink; no new text logic is needed.
    - Effort: M. **Unverified**: confirm with `ITERMINAL_KEY_TRACE=1` while pasting two lines into a dialog box.
    - Status: open. The query boxes are also affected: their length cap is fixed (`GridQueryCompletionModel.Attach`, 8192), the paste is not.
-
-6. **`SearchBox` advertises "Esc: Clear the search", and a `Dialog` never lets it run** - Severity: **Low**. Kind: consistency, keyboard.
-   - Where: [iConsole/Controls/SearchBox.cs:74](../../iConsole/Controls/SearchBox.cs), [iConsole/Commands/ClearSearchCommand.cs:9](../../iConsole/Commands/ClearSearchCommand.cs), [iConsole/Dialogs/Dialog.cs:70](../../iConsole/Dialogs/Dialog.cs) to `:78`. The app's document manager uses a plain `TextBox` and its own hint `DialogHint.ClearSearchThenClose` ([DocumentManagerDialog.cs:682](../../iTerminal.Presentation/Dialogs/Documents/DocumentManagerDialog.cs)); no dialog in `iTerminal.Core` uses `SearchBox`.
-   - Problem: `Dialog` takes Esc before its children, so inside a dialog `ClearSearchCommand` is never reached and the footer hint is wrong. The control is only usable outside a dialog. The "clear first, then close" behaviour the document manager wants is the documented `ITransientOverlayHost` pattern. Heuristic: Consistency, Keyboard and focus (Esc closes one layer at a time).
-   - Improvement: implement `ITransientOverlayHost` on `SearchBox` (`IsOverlayOpen` = the box has text and focus, `CloseOverlay` = `Clear()`), then switch the document manager to it and drop its special hint. Make `Hint.ClearSearch` accurate in both places.
-   - Effort: S.
 
 7. **`AutoCompletion` changes the control tree from a worker thread and waits on a task during initialisation** - Severity: **Medium**. Kind: performance, threading.
    - Where: [iConsole/Controls/AutoCompletion.cs:126](../../iConsole/Controls/AutoCompletion.cs) and `:219` (`Task.Run` -> `UpdateMatches`), `:306` to `:317` (`ApplyVisibility` sets `IsVisible` and calls `ShowPopupAsync`, which attaches the popup), `:274` (`UpdateTask.Wait()` for an in-memory model, reached from `OnInitializeAsync`).
@@ -1186,6 +1180,7 @@ Scope: the three read-mostly system dialogs that were rebuilt as tables, filters
 - **162. A bare E ejects the drive under the cursor** (scope: System dialogs). Fixed: `E` asks `Eject X?  y:yes  n:no` on the summary line for any drive except a removable one that no panel shows, and for a drive a panel shows it asks `… is open in a panel. Eject it?`. y ejects; n, Esc or any other key cancels. Only a removable drive that no panel shows is ejected at once ([DiskManagerDialog.cs](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs), `Eject` and `RunEjectAsync`). Test: `EjectOfAFixedDrive_AsksFirst_AndOnlyYEjects`.
 - **168. A Disk manager message never goes away** (scope: System dialogs). Fixed: the summary line keeps a message until the next key, and moving the cursor to another drive clears it and cancels an eject question ([DiskManagerDialog.cs](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs), `HandleKeyEventAsync` and `FollowCursor`). The count comes back when the message clears. Test: `AMessage_IsClearedByTheNextKey`.
 - **167. Words from constants and enums stay English in five languages** (scope: System dialogs). Fixed: the Disk manager's empty, loading and working texts, the Network manager's Status column (its sort and its filter too, through `NetworkStatusText`), the drive types and interface status in System information, and the 64-bit line are translated. Seventeen keys went into the six `.resx` files in sorted position. The language-switch test the finding asked for is not written yet.
+- **6. `SearchBox` advertises "Esc: Clear the search", and a `Dialog` never lets it run** (scope: iConsole list and text-input controls). Fixed: `SearchBox` implements `ITransientOverlayHost`, so inside a dialog the first Esc clears a non-empty query and the next Esc closes the dialog. Test: `Escape_InADialog_ClearsTheQueryFirst_ThenClosesTheDialog` in `SearchBoxTest` ([SearchBox.cs](../../iConsole/Controls/SearchBox.cs)).
 - Earlier fixes (3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67 and 73) were removed with their text when they were fixed; only their numbers remain, in the totals line above.
 - Partly fixed and still open: finding 156 (Space and the single click, by #1011; the type-ahead remains).
 

@@ -1,4 +1,5 @@
 using iConsole.Controls;
+using iConsole.Dialogs;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
@@ -93,6 +94,35 @@ public class SearchBoxTest
         await box.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.RightArrow, false, false, false));
 
         Assert.AreEqual(0, calls);
+    }
+
+    // ── Escape inside a dialog ──────────────────────────────────────────────────
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Escape_InADialog_ClearsTheQueryFirst_ThenClosesTheDialog()
+    {
+        // The dialog claims Esc ahead of its children, so the query has to be a layer it peels off first;
+        // otherwise the first Esc closes the dialog and the typed query is lost with it.
+        var theme = new Mock<IThemeService>();
+        theme.Setup(m => m.CurrentColorScheme).Returns(new ColorScheme());
+        var dialog = new Dialog("Test", theme.Object) { IsVisible = true };
+        var box = new SearchBox(new Mock<IBeepService>().Object, new Mock<IDateTimeProviderService>().Object, theme.Object)
+        {
+            Text = "hello",
+            ViewSize = new Size(24, 1),
+        };
+        dialog.AddControl(box);
+        box.SetFocus();
+
+        await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.Escape, false, false, false));
+
+        Assert.AreEqual(string.Empty, box.Text);
+        Assert.IsTrue(dialog.IsVisible, "The first Esc only clears the query.");
+
+        await dialog.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.Escape, false, false, false));
+
+        Assert.IsFalse(dialog.IsVisible, "With nothing left to clear, Esc closes the dialog.");
     }
 
     // ── Escape / Cleared ────────────────────────────────────────────────────────
