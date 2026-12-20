@@ -108,6 +108,22 @@ public class TextInputRenderTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void TextBox_PlaceholderReadsAtFourPointFiveToOneOrMoreOnTheWell()
+    {
+        // The placeholder is shown in an empty box; grey on yellow was about 3.7:1, below the text minimum.
+        var textBox = CreateTextBox("Host", string.Empty);
+        textBox.Placeholder = "example.com";
+        var screen = ScreenBuffer.Render(textBox, 20, 1);
+        var x = screen.Lines[0].IndexOf("example", StringComparison.Ordinal);
+
+        Assert.IsGreaterThanOrEqualTo(0, x, "the placeholder is drawn");
+        var ratio = XtermContrast.Ratio(screen.ForegroundAt(x, 0), screen.BackgroundAt(x, 0));
+
+        Assert.IsGreaterThanOrEqualTo(4.5, ratio, $"the placeholder reads at {ratio:0.0}:1");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void TextBox_TypedValueReadsAtFourPointFiveToOneOrMoreOnTheWell()
     {
         // WCAG 1.4.3: the value the user types must be readable on the well, on the common palettes.
@@ -256,7 +272,7 @@ public class TextInputRenderTest
 
         Assert.AreEqual("Country: [Hungary ]", screen.Lines[0]);
         screen.AssertColors("Hu", WellForeground, WellBackground);
-        screen.AssertColors("ngary", Color.Gray, WellBackground);
+        screen.AssertColors("ngary", Color.DarkBlue, WellBackground);
     }
 
     [Timeout(60_000)]
@@ -273,7 +289,7 @@ public class TextInputRenderTest
         var screen = ScreenBuffer.Render(textBox, 20, 1);
 
         Assert.AreEqual("Country: [hungary ]", screen.Lines[0]);
-        screen.AssertColors("ngary", Color.Gray, WellBackground);
+        screen.AssertColors("ngary", Color.DarkBlue, WellBackground);
     }
 
     [Timeout(60_000)]
