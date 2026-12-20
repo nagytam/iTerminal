@@ -33,7 +33,8 @@ public sealed class TransferModel(string verb, string name, string target, IRead
 
     public string ToLabel => UiText.Get("Label.To", "To");
 
-    public string OverwriteLabel => UiText.Get("Label.Overwrite", "Overwrite");
+    // "Overwrite" alone hid that a tick replaces every existing target of the batch without asking.
+    public string OverwriteLabel => UiText.Get("Field.OverwriteExisting", "Overwrite files that are already there");
 
     public string VerifyLabel => UiText.Get("Label.VerifyAfterCopy", "Verify after copy");
 
@@ -354,7 +355,8 @@ public sealed class RenameModel(string folder, string name, bool isFolder = fals
 
     public string NameLabel => UiText.Get("Label.Name", "Name");
 
-    public string OverwriteLabel => UiText.Get("Label.Overwrite", "Overwrite");
+    // "Overwrite" alone hid that a tick replaces every existing target of the batch without asking.
+    public string OverwriteLabel => UiText.Get("Field.OverwriteExisting", "Overwrite files that are already there");
 
     public string ActionText => UiText.Get("Menu.Rename", "Rename");
 

@@ -64,6 +64,20 @@ public class ProgressWindowPresentationTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void EscWhileTheTaskRunsClosesTheWindowAndLetsTheTaskGoOn()
+    {
+        // A stray Esc used to cancel a copy or a move part way; Esc now only closes the window.
+        var task = new FakeTask("Moving report.txt");
+        var (parent, window) = Show(task);
+
+        window.HandleKeyEventAsync(new KeyEvent('\0', ConsoleKey.Escape, false, false, false)).GetAwaiter().GetResult();
+
+        Assert.IsFalse(parent.Controls.AsSnapshot().Contains(window));
+        Assert.IsFalse(task.CancellationTokenSource.IsCancellationRequested, "Esc does not cancel the move");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task OnceTheTaskHasFailedTheButtonCloses()
     {
         // A failed run keeps the window up to show why; a "Cancel" under it read as if something
