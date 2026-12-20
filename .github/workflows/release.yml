@@ -194,3 +194,91 @@ jobs:
             --title "iTerminal $VERSION" \
             --notes "Built from #$PR_NUMBER: $PR_TITLE" \
             --generate-notes
+
+  ubuntu-repo:
+    name: Ubuntu apt repository on tnagy.app
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
+    needs: [linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One deploy at a time: two merges must not write the repository's indexes at once.
+    concurrency:
+      group: tnagy-ubuntu-repo
+      cancel-in-progress: false
+    steps:
+      - name: Download the Linux packages
+        uses: actions/download-artifact@v8
+        with:
+          name: iTerminal-${{ env.VERSION }}-linux
+          path: packages
+
+      - name: Build the apt repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.UBUNTU_REPO_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apt-utils
+          # Ubuntu releases to publish for: the three most recent (26.10, 26.04 LTS, 25.10).
+          suites="stonking resolute questing"
+          arches="amd64 arm64"
+          repo="$PWD/repo"
+          pool="pool/main/i/iterminal"
+          mkdir -p "repo/$pool"
+          find packages -name '*.deb' -exec cp {} "repo/$pool/" \;
+          ls "repo/$pool"
+          cd repo
+          for suite in $suites; do
+            for arch in $arches; do
+              dir="dists/$suite/main/binary-$arch"
+              mkdir -p "$dir"
+              # Split the one index of the pool by its Architecture field (blank-line separated blocks).
+              apt-ftparchive packages "$pool" | awk -v a="$arch" 'BEGIN { RS = ""; FS = "\n" }
+                { for (i = 1; i <= NF; i++) if ($i == "Architecture: " a) { print $0 "\n"; break } }' > "$dir/Packages"
+              gzip -9 -k -f "$dir/Packages"
+            done
+            apt-ftparchive release \
+              -o APT::FTPArchive::Release::Origin="iTerminal" \
+              -o APT::FTPArchive::Release::Label="iTerminal" \
+              -o APT::FTPArchive::Release::Suite="$suite" \
+              -o APT::FTPArchive::Release::Codename="$suite" \
+              -o APT::FTPArchive::Release::Components="main" \
+              -o APT::FTPArchive::Release::Architectures="$arches" \
+              "dists/$suite" > "dists/$suite/Release"
+            if [ -n "$GPG_PRIVATE_KEY" ]; then
+              export GNUPGHOME="$RUNNER_TEMP/gnupg"; mkdir -m 700 -p "$GNUPGHOME"
+              printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+              gpg --batch --yes --clearsign -o "dists/$suite/InRelease" "dists/$suite/Release"
+              gpg --batch --yes -abs -o "dists/$suite/Release.gpg" "dists/$suite/Release"
+            fi
+          done
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            gpg --batch --yes --export > iterminal-archive-keyring.gpg
+          fi
+          cat > index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en"><head><meta charset="utf-8"><title>iTerminal for Ubuntu</title></head>
+          <body>
+          <h1>iTerminal for Ubuntu</h1>
+          <p>Suites: stonking (26.10), resolute (26.04 LTS), questing (25.10). Architectures: amd64, arm64.</p>
+          <p>Add the repository, then install with apt:</p>
+          <pre>deb [signed-by=/etc/apt/keyrings/iterminal.gpg] https://tnagy.app/ubuntu resolute main</pre>
+          </body></html>
+          HTML
+          ls -R dists | head -40
+
+      - name: Publish to tnagy.app
+        env:
+          DEPLOY_KEY: ${{ secrets.TNAGY_DEPLOY_KEY }}
+          DEPLOY_HOSTS: ${{ secrets.TNAGY_SSH_KNOWN_HOSTS }}
+          DEPLOY_TARGET: ${{ secrets.TNAGY_DEPLOY_TARGET }}
+        run: |
+          set -euo pipefail
+          [ -n "$DEPLOY_KEY" ] && [ -n "$DEPLOY_HOSTS" ] && [ -n "$DEPLOY_TARGET" ] || { echo "The tnagy.app deploy secrets are not set"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tnagy_deploy && chmod 600 ~/.ssh/tnagy_deploy
+          printf '%s\n' "$DEPLOY_HOSTS" > ~/.ssh/known_hosts
+          # No --delete: packages of earlier versions stay in the pool; the indexes are replaced.
+          rsync -rlt --chmod=Dgo+rx,Fgo+r \
+            -e "ssh -i $HOME/.ssh/tnagy_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            repo/ "$DEPLOY_TARGET"
