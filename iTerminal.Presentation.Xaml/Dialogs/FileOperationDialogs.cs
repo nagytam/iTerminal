@@ -86,13 +86,16 @@ public sealed partial class DeleteDialog : FormXamlDialog
         ViewModel = model;
         _accept = accept;
         InitializeComponent(services, ViewModel);
+        // The warning is in the error colour; it is empty, and so invisible, while the delete can be undone.
+        PermanentLine.ForegroundColor = themeService.CurrentColorScheme.Error;
     }
 
     public DeleteModel ViewModel { get; }
 
     protected override bool IsForm => true;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(8, Parent.ViewSize.Height));
+    /// <summary>Nine rows: the warning line takes one, and the validation message below the boxes keeps its own row.</summary>
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(9, Parent.ViewSize.Height));
 
     /// <summary>The end of a long path is what matters: the name of what is about to be deleted.</summary>
     public override async Task ShowAsync()

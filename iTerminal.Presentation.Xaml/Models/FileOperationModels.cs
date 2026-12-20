@@ -256,7 +256,14 @@ public sealed class DeleteModel : ObservableModel
 
     public string RecursiveLabel => UiText.Get("Field.RecursivelyDeleteFolder", "Recursively delete folder");
 
-    public string ActionText => UiText.Get("Menu.Delete", "Delete");
+    /// <summary>True when the delete is for good: there is no bin here, or the box is unticked. The button and the warning follow it.</summary>
+    public bool IsPermanent => !MoveToRecycleBin;
+
+    /// <summary>The button says what the key does: "Delete for good" where nothing can be put back.</summary>
+    public string ActionText => IsPermanent ? UiText.Get("Dialog.DeleteForGood", "Delete for good") : UiText.Get("Menu.Delete", "Delete");
+
+    /// <summary>The warning line under the boxes, shown only while the delete is for good.</summary>
+    public string PermanentLine => IsPermanent ? UiText.Get("Field.CannotBeUndone", "This cannot be undone.") : string.Empty;
 
     public bool IsFolder { get; }
 
@@ -280,7 +287,15 @@ public sealed class DeleteModel : ObservableModel
     public bool MoveToRecycleBin
     {
         get => _recycle;
-        set => Set(ref _recycle, value && CanRecycle);
+        set
+        {
+            if (Set(ref _recycle, value && CanRecycle))
+            {
+                OnPropertyChanged(nameof(IsPermanent));
+                OnPropertyChanged(nameof(ActionText));
+                OnPropertyChanged(nameof(PermanentLine));
+            }
+        }
     }
 
     public bool Recursive

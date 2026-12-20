@@ -117,7 +117,7 @@ public class ButtonTest
         await button.HandleMouseEventAsync(new MouseEvent { Position = new Position(2, 0), LeftClicked = true });
         button.Draw(screen);
         Assert.IsTrue(button.IsPressed);
-        Assert.AreEqual(Color.DarkYellow, screen.BackgroundAt(1, 0), "Step 0 is the pressed colour.");
+        Assert.AreEqual(Color.Cyan, screen.BackgroundAt(1, 0), "Step 0 is the pressed colour: the cursor-row colour of the default scheme.");
 
         clock.Advance(TimeSpan.FromMilliseconds(50));
         button.Draw(screen);

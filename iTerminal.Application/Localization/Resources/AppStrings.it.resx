@@ -3496,6 +3496,9 @@
   <data name="Dialog.DeleteFolder" xml:space="preserve">
     <value>Elimina cartella</value>
   </data>
+  <data name="Dialog.DeleteForGood" xml:space="preserve">
+    <value>Elimina definitivamente</value>
+  </data>
   <data name="Dialog.DiskImage" xml:space="preserve">
     <value>Immagine disco</value>
   </data>
@@ -5958,6 +5961,9 @@
   </data>
   <data name="Field.BlankAny" xml:space="preserve">
     <value>vuoto: tutti</value>
+  </data>
+  <data name="Field.CannotBeUndone" xml:space="preserve">
+    <value>Non è possibile annullare l'operazione.</value>
   </data>
   <data name="Field.Compare" xml:space="preserve">
     <value>Confronta</value>

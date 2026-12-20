@@ -193,7 +193,8 @@ public sealed partial class WorkspacesDialog : XamlDialog
         var plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
         var letter = char.ToLowerInvariant(keyEvent.KeyChar);
 
-        // A pending question is answered by y; anything else withdraws it (and then acts as itself).
+        // A pending question is answered by y. Any other plain key withdraws it and is spent on that, so the
+        // letter that was meant as "no" (n, d, a digit) does not also start the command it would name.
         if (_pending != Pending.None)
         {
             var pending = _pending;
@@ -204,7 +205,7 @@ public sealed partial class WorkspacesDialog : XamlDialog
                 return true;
             }
 
-            if (plain && keyEvent.ConsoleKey is ConsoleKey.Enter)
+            if (plain)
             {
                 StateHasChanged();
                 return true;

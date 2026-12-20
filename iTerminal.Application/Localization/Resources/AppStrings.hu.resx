@@ -3496,6 +3496,9 @@
   <data name="Dialog.DeleteFolder" xml:space="preserve">
     <value>Mappa törlése</value>
   </data>
+  <data name="Dialog.DeleteForGood" xml:space="preserve">
+    <value>Végleges törlés</value>
+  </data>
   <data name="Dialog.DiskImage" xml:space="preserve">
     <value>Lemezkép</value>
   </data>
@@ -5958,6 +5961,9 @@
   </data>
   <data name="Field.BlankAny" xml:space="preserve">
     <value>üres: mind</value>
+  </data>
+  <data name="Field.CannotBeUndone" xml:space="preserve">
+    <value>Ez nem vonható vissza.</value>
   </data>
   <data name="Field.Compare" xml:space="preserve">
     <value>Összehasonlítás</value>

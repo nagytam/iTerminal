@@ -6,6 +6,7 @@
   <TextBox x:Name="PathBox" Size="Fixed 1" Label="{Binding NameLabel, Mode=OneTime}" IsReadOnly="True" Text="{Binding Url, Mode=OneTime}" />
   <CheckBox x:Name="RecycleBox" Size="Fixed 1" Label="{Binding RecycleLabel, Mode=OneTime}" IsEnabled="{Binding CanRecycle, Mode=OneTime}" IsChecked="{Binding MoveToRecycleBin}" />
   <CheckBox x:Name="RecursiveBox" Size="Fixed 1" Label="{Binding RecursiveLabel, Mode=OneTime}" IsEnabled="{Binding IsFolder, Mode=OneTime}" IsChecked="{Binding Recursive}" />
+  <Label x:Name="PermanentLine" Size="Fixed 1" Text="{Binding PermanentLine}" />
   <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
-  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" Letter="D" IsDestructive="True" />
+  <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText}" Letter="D" IsDestructive="{Binding IsPermanent}" />
 </StackPanel>

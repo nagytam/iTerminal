@@ -779,7 +779,8 @@ public partial class TextBox : Control, IReadOnly
         var labelBackground = backgroundColor;
         var text = CreateLabel(colorScheme, foregroundColor, backgroundColor);
 
-        foregroundColor = Color.Green;
+        // Black on the yellow well: green on yellow was about 1.3:1 on the usual palettes (WCAG 1.4.3).
+        foregroundColor = Color.Black;
         if (IsReadOnly) backgroundColor = Color.DarkYellow;
         else backgroundColor = IsValid ? Color.Yellow : colorScheme.Error;
         if (!IsEnabled)
