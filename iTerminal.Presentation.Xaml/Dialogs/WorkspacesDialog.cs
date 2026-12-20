@@ -66,7 +66,7 @@ public sealed partial class WorkspacesDialog : XamlDialog
         _workspaces = workspaces;
         _notifications = notifications;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -552,7 +552,7 @@ public sealed partial class WorkspacesDialog : XamlDialog
     /// <summary>Rows for the list: what is left under the summary and header and above the detail, status and hints.</summary>
     private int ListRows => Math.Max(3, InnerHeight - 3 - DetailRows - 2);
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         if (ViewSize.IsEmpty)

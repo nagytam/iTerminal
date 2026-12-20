@@ -89,7 +89,7 @@ public sealed partial class PermissionsDialog : XamlDialog
     {
         _service = service;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -786,7 +786,7 @@ public sealed partial class PermissionsDialog : XamlDialog
         _statusIsError = isError;
     }
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
         if (ViewSize.IsEmpty)
         {

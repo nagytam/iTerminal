@@ -286,6 +286,19 @@ an `InvokeCommandAction` that passes the event arguments would. A delegate that 
 - **`DockPanel`'s side and `GridPanel`'s cells** as attached properties: they are still constructor/`Add` arguments of those panels.
 - **BAML and loose XAML**: pages compile to C#; the run-time `XamlLoader` is a separate, smaller reader.
 - **`x:Name` members are public by default** (WPF: `internal`), because the existing pages and their tests in other assemblies read them.
+- **Pages that draw themselves.** Nine dialogs of `iTerminal.Presentation.Xaml` (`ContactsDialog`, `MailDialog`, `EnvironmentDialog`,
+  `PermissionsDialog`, `ScannerDialog`, `WorkspacesDialog`, `VoiceRecorderDialog`, `BenchmarkDialog`, `StartupWarningDialog`) put a single
+  `DrawingSurface` in their markup and paint the whole page in code, through its `Paint` delegate (`View.Paint = PaintContents`). The markup
+  has no table, form-field grid or key/value list to express their layout, so they sit outside the markup model. Their code-behind runs to
+  several hundred lines each (`MailDialog` is the longest, at over 1 100); a component of those shapes would retire them.
+
+## Naming members of a page
+
+A page member named after a member of its base class hides it (CS0108/CS0114), and the base member is the one the framework calls. The
+renames of the hiding members of the application's pages are the pattern to follow: a drawing method is `PaintContents` (not `Render`, which
+`Control` has), a footer text method is named for what it returns (`FooterHint`, not `FooterText`, which `Window` has), a dialog's
+dismissal callback is `Dismissed` (not `Closed`, the event `Window` raises), and a command is named for its action, as the calculator's
+`=` is `Evaluate` (not `Equals`).
 
 ## Visual Studio editor support
 
@@ -314,15 +327,19 @@ Abstract page base classes (`XamlScreen`, `XamlDialog`, `XamlPanel`) are element
 declared as a global attribute in its owner's own `clr-namespace:` schema (written even when that namespace has no controls), which the
 prefixed form (`local:Dock.Side`) validates against through the elements' `anyAttribute`.
 
-The checked-in copies for this repository are in `iTerminal.Presentation.Xaml/Schemas`. Regenerate them after a control changes:
+The checked-in copies are in the `Schemas` folder of each application project: `iTerminal.Presentation.Xaml`,
+`iTerminal.Presentation.Widgets.Xaml` and `iTerminal.Application.DevelopmentStudio.Xaml`. Each is written from that project's own assembly.
+Regenerate them after a control changes, for each project (the same command for the other two, with their names):
 
 ```bash
 dotnet build iTerminal.Presentation.Xaml/iTerminal.Presentation.Xaml.csproj
 dotnet run Tools/write-xaml-schemas.cs -- iTerminal.Presentation.Xaml/Schemas iTerminal.Presentation.Xaml/bin/Debug/net11.0/iTerminal.Presentation.Xaml.dll
 ```
 
-(The tool writes only files whose content changed.) Setting `ITERMINAL_WRITE_SCHEMA=<folder>` while running the generator tests writes the
-iConsole and iConsole.Xaml schemas alone.
+(The tool writes only files whose content changed.) `iTerminal.Xaml.Test`'s `PageSchemaTest.SchemasAreCurrent_ForTheControlsOfTheProject` writes
+the schemas of each project to a temporary folder and fails, listing the differences and these commands, when a checked-in file is missing,
+extra or out of date. The page test passes against a stale schema (it only checks the pages), so this test is the one that catches drift.
+Setting `ITERMINAL_WRITE_SCHEMA=<folder>` while running the generator tests writes the iConsole and iConsole.Xaml schemas alone.
 
 ### Connecting the schemas to a page
 
@@ -358,8 +375,9 @@ Verified on Linux by tests and command-line builds:
   of iConsole and iConsole.Xaml generates and compiles (`ControlCoverageTest`).
 - The MSBuild items: a temporary project evaluated with `dotnet msbuild -getItem` (`MarkupItemsTest`).
 - The schemas: they compile together in an `XmlSchemaSet`, name every control, list enum values and directives, the presentation namespace has
-  no ambiguous names, the catalog maps every file, and pages in every accepted form validate without an error (`XamlSchemaTest`). The 12
-  pages of `iTerminal.Presentation.Xaml` and `iConsole.Xaml.Test` were validated against the checked-in schemas with no error.
+  no ambiguous names, the catalog maps every file, and pages in every accepted form validate without an error (`XamlSchemaTest`). Every page
+  of the three application projects validates against their checked-in schemas (`iTerminal.Xaml.Test`'s `PageSchemaTest`), and those
+  schemas match what the controls write (`SchemasAreCurrent_ForTheControlsOfTheProject`).
 - The iTerminal XAML application end to end (`iTerminal.Xaml.Test`).
 
 Not verified (Visual Studio cannot run here): that Visual Studio's XML editor offers the completion from these schemas, that it resolves

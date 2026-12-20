@@ -104,7 +104,7 @@ public sealed partial class EnvironmentDialog : XamlDialog
         _settings = settings;
         _session = session;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     /// <summary>The read the dialog last started. Nothing awaits it — a test can.</summary>
@@ -727,7 +727,7 @@ public sealed partial class EnvironmentDialog : XamlDialog
         return UiText.Get("EnvVars.NoteLinux", "Saved for systemd user sessions at the next login; terminal shells may not read it.");
     }
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         if (ViewSize.IsEmpty)
@@ -761,7 +761,7 @@ public sealed partial class EnvironmentDialog : XamlDialog
         }
         else
         {
-            Put(buffer, 1, ih - 1, iw - 2, FooterText(iw - 2), colorScheme.Foreground, colorScheme.Background);
+            Put(buffer, 1, ih - 1, iw - 2, FooterHint(iw - 2), colorScheme.Foreground, colorScheme.Background);
         }
     }
 
@@ -806,7 +806,7 @@ public sealed partial class EnvironmentDialog : XamlDialog
     /// The footer for the current mode, shortened to <paramref name="width"/> by dropping keys from its middle. The last key
     /// (the close key) is kept: on a narrow screen the end of the line was clipped, and "Esc close" went with it.
     /// </summary>
-    private string FooterText(int width)
+    private string FooterHint(int width)
     {
         string text = _mode switch
         {

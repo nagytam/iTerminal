@@ -64,7 +64,7 @@ public sealed partial class ScannerDialog : XamlDialog
     {
         _scanService = scanService;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -567,7 +567,7 @@ public sealed partial class ScannerDialog : XamlDialog
     /// The layout, top to bottom, inside the border: the scanner list, the settings and the save line, the page caption,
     /// the preview, the progress line, the status line, and two lines of keys.
     /// </summary>
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         if (ViewSize.IsEmpty)

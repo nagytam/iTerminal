@@ -144,7 +144,7 @@ public sealed partial class MainScreen : XamlScreen
         Properties = new PropertiesCommand(this);
         Tools = new ToolsCommand(this);
         Palette = new CommandPaletteCommand(this);
-        ContextMenu = new ContextMenuCommand(this);
+        OpenContextMenu = new ContextMenuCommand(this);
         UserMenu = new UserMenuCommand(this);
         DiskUsage = new DiskUsageCommand(this);
         Language = new LanguageCommand(this);
@@ -614,10 +614,10 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Shift+F1: the command palette.</summary>
     public ICommand Palette { get; }
 
-    /// <summary>Shift+F10: the user menu.</summary>
     /// <summary>The Menu key: the menu of the row under the cursor.</summary>
-    public ICommand ContextMenu { get; }
+    public ICommand OpenContextMenu { get; }
 
+    /// <summary>Shift+F10: the user menu.</summary>
     public ICommand UserMenu { get; }
 
     /// <summary>Ctrl+Shift+F12: disk usage.</summary>
@@ -804,7 +804,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Tools);
         AddCommand(Palette);
         AddCommand(UserMenu);
-        AddCommand(ContextMenu);
+        AddCommand(OpenContextMenu);
         AddCommand(CycleBar);
         AddCommand(SwitchBar);
         AddCommand(CommandLog);

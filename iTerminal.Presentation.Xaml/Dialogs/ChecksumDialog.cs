@@ -61,7 +61,7 @@ public sealed partial class ChecksumDialog : XamlDialog
     }
 
     /// <summary>Run when the dialog closes.</summary>
-    public Action? Closed { get; set; }
+    public Action? Dismissed { get; set; }
 
     protected override IControl? InitialFocus => CompareBox;
 
@@ -723,7 +723,7 @@ public sealed partial class ChecksumDialog : XamlDialog
     public override void Close()
     {
         if (!BeginClose()) return;
-        Closed?.Invoke();
+        Dismissed?.Invoke();
         // The read is of no use to anyone once the dialog is gone, and over ssh it is a transfer.
         _cancellation?.Cancel();
         CancelLookup();

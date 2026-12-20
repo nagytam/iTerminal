@@ -52129,6 +52129,11 @@
           <xs:documentation>ICommand</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="ItemForeground" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Func&lt;T, Nullable`1&gt;</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ItemsSource" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>IEnumerable&lt;T&gt;</xs:documentation>

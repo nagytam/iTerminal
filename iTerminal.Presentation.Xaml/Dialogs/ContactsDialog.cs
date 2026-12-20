@@ -80,7 +80,7 @@ public sealed partial class ContactsDialog : XamlDialog
     {
         _store = store;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -505,7 +505,7 @@ public sealed partial class ContactsDialog : XamlDialog
         return true;
     }
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         if (ViewSize.IsEmpty)
@@ -530,10 +530,10 @@ public sealed partial class ContactsDialog : XamlDialog
         DrawRows(buffer, iw, colorScheme);
         DrawFields(buffer, iw, colorScheme);
         DrawMessage(buffer, iw, colorScheme);
-        Put(buffer, 1, ih - 1, iw - 2, FooterText(), colorScheme.Foreground, colorScheme.Background);
+        Put(buffer, 1, ih - 1, iw - 2, FooterHint(), colorScheme.Foreground, colorScheme.Background);
     }
 
-    private string FooterText() => _mode switch
+    private string FooterHint() => _mode switch
     {
         Mode.Form => iConsole.Localization.UiText.Get("Contacts.FooterForm", "Enter next field  Tab/Shift+Tab move  Esc discard"),
         Mode.Filter => iConsole.Localization.UiText.Get("Contacts.FooterFilter", "Type to filter  Enter keep  Esc clear"),

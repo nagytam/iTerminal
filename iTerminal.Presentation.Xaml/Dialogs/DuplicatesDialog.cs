@@ -53,7 +53,7 @@ public sealed partial class DuplicatesDialog : XamlDialog
         InitializeComponent(services);
     }
 
-    public Action? Closed { get; set; }
+    public Action? Dismissed { get; set; }
 
     protected override Size? PreferredSize => Parent is null ? null
         : new Size((int)Math.Min(Math.Max(60, Parent.ViewSize.Width - 6), 150), (int)Math.Max(12, Parent.ViewSize.Height - 4));
@@ -551,7 +551,7 @@ public sealed partial class DuplicatesDialog : XamlDialog
     public override void Close()
     {
         if (!BeginClose()) return;
-        Closed?.Invoke();
+        Dismissed?.Invoke();
         _scan?.Cancel();
         base.Close();
     }
