@@ -22,7 +22,7 @@ public class ProgressWindow : PopUpWindow
     private Button _cancelButton { get; set; }
 
     /// <summary>
-    /// Cancels a running task and closes the window; Esc does the same. Its title follows the task:
+    /// Cancels a running task and closes the window. Its title follows the task:
     /// "Cancel" while there is something to cancel, "Close" once it is over — a failed run keeps the
     /// window up to show why, and a "Cancel" button under a task that has already failed read as if
     /// something were still going on.
@@ -31,7 +31,8 @@ public class ProgressWindow : PopUpWindow
     {
         public override string Title => task.Status == iConsole.Data.TaskStatus.Started ? iConsole.Localization.UiText.Get("Common.Cancel", "Cancel") : iConsole.Localization.UiText.Get("Common.Close", "Close");
 
-        public override Key? Key { get; init; } = new Key(ConsoleKey.Escape, false, false, false);
+        // No key: Esc dismisses the window and leaves the task running (see HandleKeyEventAsync). Cancelling is the button.
+        public override Key? Key { get; init; } = null;
 
         public override Task ExecuteAsync(object? args)
         {
@@ -78,6 +79,30 @@ public class ProgressWindow : PopUpWindow
     /// </summary>
     internal static bool ShowsBusyBar(BackgroundTask task) =>
         task.Status == iConsole.Data.TaskStatus.Started && task.ProgressPercentage <= 0;
+
+    /// <summary>
+    /// Esc closes the window and leaves the task running; it stays in the task manager. A stray Esc used to cancel
+    /// a copy or a move part way, leaving the files split between source and target. Cancelling is the button's
+    /// hot key, and the key hints say so.
+    /// </summary>
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.ConsoleKey == ConsoleKey.Escape && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift)
+        {
+            Close();
+            return true;
+        }
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("Esc", UiText.Get("Common.Close", "Close"));
+        if (_task.Status == iConsole.Data.TaskStatus.Started)
+        {
+            yield return ("C", UiText.Get("Common.Cancel", "Cancel"));
+        }
+    }
 
     /// <summary>
     /// The base's [X] only clears <see cref="iConsole.Controls.Control.IsVisible"/>. This window is modal, and
