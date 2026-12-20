@@ -20,6 +20,7 @@
   <Schema href="iconsole-xaml.xsd" targetNamespace="clr-namespace:iConsole.Xaml" />
   <Schema href="iterminal-presentation-xaml-controls.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Controls" />
   <Schema href="iterminal-presentation-xaml-dialogs.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Dialogs" />
+  <Schema href="iterminal-presentation-xaml-screensavers.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.ScreenSavers" />
   <Schema href="iterminal-presentation-xaml-screens.xsd" targetNamespace="clr-namespace:iTerminal.Presentation.Xaml.Screens" />
   <Schema href="xaml-2006.xsd" targetNamespace="http://schemas.microsoft.com/winfx/2006/xaml" />
 </SchemaCatalog>

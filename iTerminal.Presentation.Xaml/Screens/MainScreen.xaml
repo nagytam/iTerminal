@@ -43,7 +43,7 @@
       <p:MenuItem Title="-" />
       <p:MenuItem Title="Copy Path&#9;Ctrl+Shift+Insert" Command="{Command CopyPath}" />
       <p:MenuItem Title="Copy Name&#9;Ctrl+Shift+N" Command="{Command CopyName}" />
-      <p:MenuItem Title="Context Menu&#9;Menu" Command="{Command ContextMenu}" />
+      <p:MenuItem Title="Context Menu&#9;Menu" Command="{Command OpenContextMenu}" />
       <p:MenuItem Title="Copy Files&#9;F5" Command="{Command Copy}" />
       <p:MenuItem Title="Move&#9;Shift+F6" Command="{Command Move}" />
       <p:MenuItem Title="Rename&#9;F6" Command="{Command Rename}" />

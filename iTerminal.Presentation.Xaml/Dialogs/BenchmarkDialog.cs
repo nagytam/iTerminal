@@ -43,7 +43,7 @@ public sealed partial class BenchmarkDialog : XamlDialog
     {
         _service = service;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -302,7 +302,7 @@ public sealed partial class BenchmarkDialog : XamlDialog
 
     private static string FormatValue(double value) => value switch { >= 100 => value.ToString("N0"), >= 10 => value.ToString("N1"), _ => value.ToString("N2") };
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         int innerWidth = (int)ViewSize.Width - 2;

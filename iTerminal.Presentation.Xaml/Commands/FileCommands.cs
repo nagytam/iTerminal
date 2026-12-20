@@ -970,7 +970,7 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
             services.GetService<iTerminal.Application.Services.Checksums.IPublisherSignatureService>());
         dialog.Load(new iConsole.Data.Url(path), Screen.ViewModel.Files);
         // A saved .sha256 file shows up in the panel once the dialog is gone.
-        dialog.Closed = () => Screen.ViewModel.Relist(string.Empty);
+        dialog.Dismissed = () => Screen.ViewModel.Relist(string.Empty);
         await Screen.ShowDialogAsync(dialog);
     }
 }
@@ -1041,7 +1041,7 @@ public sealed class DuplicatesCommand(MainScreen screen) : FileCommand(screen)
             services.GetRequiredService<iTerminal.Application.Services.IFileSystemService>())
         {
             // What was deleted is gone from the panels once the dialog is.
-            Closed = () => shell.Relist(string.Empty),
+            Dismissed = () => shell.Relist(string.Empty),
         };
         // The folder under the cursor when there is one, else the one the panel shows.
         var panel = side == PanelSide.Left ? Screen.LeftPanel : Screen.RightPanel;

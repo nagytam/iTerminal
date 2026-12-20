@@ -34,7 +34,7 @@ public sealed class CalculatorModel : ObservableModel
         Point = Key(".", () => E.InputDecimalPoint(), () => !IsProgramming);
         PercentKey = Key("%", () => E.Percent());
         Add = Key("+", () => E.ApplyOperator("+"));
-        Equals = Key("=", () => E.Evaluate());
+        Evaluate = Key("=", () => E.Evaluate());
         Sin = Key("sin", () => E.ApplyUnary("sin"));
         Cos = Key("cos", () => E.ApplyUnary("cos"));
         Tan = Key("tan", () => E.ApplyUnary("tan"));
@@ -139,7 +139,7 @@ public sealed class CalculatorModel : ObservableModel
 
     public ICommand Add { get; }
 
-    public ICommand Equals { get; }
+    public ICommand Evaluate { get; }
 
     public ICommand Sin { get; }
 

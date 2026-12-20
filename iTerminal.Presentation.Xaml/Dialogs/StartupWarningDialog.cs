@@ -42,7 +42,7 @@ public sealed partial class StartupWarningDialog : XamlDialog
             _stopStatus = UiText.Get("Startup.StopOther", "Press K to stop the other instance and remove its lock file.");
         }
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -149,7 +149,7 @@ public sealed partial class StartupWarningDialog : XamlDialog
         return await base.HandleKeyEventAsync(keyEvent);
     }
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         int innerWidth = (int)ViewSize.Width - 2;

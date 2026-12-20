@@ -86,7 +86,7 @@ public sealed partial class MailDialog : XamlDialog
         _mail = mail;
         _passwords = passwords;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -969,7 +969,7 @@ public sealed partial class MailDialog : XamlDialog
 
     #region Drawing
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         if (ViewSize.IsEmpty)

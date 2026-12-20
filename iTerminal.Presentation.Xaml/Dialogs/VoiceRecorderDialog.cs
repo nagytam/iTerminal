@@ -54,7 +54,7 @@ public sealed partial class VoiceRecorderDialog : XamlDialog
     {
         _recorder = recorder;
         InitializeComponent(services);
-        View.Render = Render;
+        View.Paint = PaintContents;
     }
 
     private Size? _preferred;
@@ -561,7 +561,7 @@ public sealed partial class VoiceRecorderDialog : XamlDialog
         return lines;
     }
 
-    private void Render(IBuffer buffer)
+    private void PaintContents(IBuffer buffer)
     {
 
         int innerWidth = (int)ViewSize.Width - 2;
@@ -578,11 +578,11 @@ public sealed partial class VoiceRecorderDialog : XamlDialog
             WriteRow(buffer, colorScheme, innerWidth, i + 1, rows[i].Text, rows[i].Color);
         }
 
-        string footer = FooterText();
+        string footer = FooterHint();
         WriteRow(buffer, colorScheme, innerWidth, (int)ViewSize.Height - 2, footer.Length <= innerWidth ? footer : footer.Cut(innerWidth), colorScheme.DisabledForeground);
     }
 
-    private string FooterText()
+    private string FooterHint()
     {
         RecorderState state;
         lock (_gate)

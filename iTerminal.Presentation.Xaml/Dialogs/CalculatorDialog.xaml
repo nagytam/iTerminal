@@ -33,7 +33,7 @@
         <Button x:Name="Basic20Button" Command="{Binding Negate}" />
         <Button x:Name="Basic21Button" Command="{Binding Zero}" />
         <Button x:Name="Basic22Button" Command="{Binding Point}" />
-        <Button x:Name="Basic23Button" Command="{Binding Equals}" />
+        <Button x:Name="Basic23Button" Command="{Binding Evaluate}" />
       </panels:KeyGrid>
     </ix:TabItem>
     <ix:TabItem x:Name="ScientificPage" Header="Scientific">
@@ -77,7 +77,7 @@
         <Button x:Name="Scientific36Button" Command="{Binding Zero}" />
         <Button x:Name="Scientific37Button" Command="{Binding Point}" />
         <Button x:Name="Scientific38Button" Command="{Binding Add}" />
-        <Button x:Name="Scientific39Button" Command="{Binding Equals}" />
+        <Button x:Name="Scientific39Button" Command="{Binding Evaluate}" />
       </panels:KeyGrid>
     </ix:TabItem>
     <ix:TabItem x:Name="ProgrammingPage" Header="Programming">
@@ -116,7 +116,7 @@
         <Button x:Name="Programming31Button" Command="{Binding Two}" />
         <Button x:Name="Programming32Button" Command="{Binding Three}" />
         <Button x:Name="Programming33Button" Command="{Binding Zero}" />
-        <Button x:Name="Programming34Button" Command="{Binding Equals}" />
+        <Button x:Name="Programming34Button" Command="{Binding Evaluate}" />
       </panels:KeyGrid>
     </ix:TabItem>
   </ix:TabView>
