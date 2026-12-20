@@ -3642,6 +3642,9 @@
   <data name="Dialog.DeleteFolder" xml:space="preserve">
     <value>Delete folder</value>
   </data>
+  <data name="Dialog.DeleteForGood" xml:space="preserve">
+    <value>Delete for good</value>
+  </data>
   <data name="Dialog.DiskImage" xml:space="preserve">
     <value>Disk image</value>
   </data>
@@ -6104,6 +6107,9 @@
   </data>
   <data name="Field.BlankAny" xml:space="preserve">
     <value>blank: any</value>
+  </data>
+  <data name="Field.CannotBeUndone" xml:space="preserve">
+    <value>This cannot be undone.</value>
   </data>
   <data name="Field.Compare" xml:space="preserve">
     <value>Compare</value>

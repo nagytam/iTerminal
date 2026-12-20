@@ -3496,6 +3496,9 @@
   <data name="Dialog.DeleteFolder" xml:space="preserve">
     <value>Supprimer le dossier</value>
   </data>
+  <data name="Dialog.DeleteForGood" xml:space="preserve">
+    <value>Supprimer définitivement</value>
+  </data>
   <data name="Dialog.DiskImage" xml:space="preserve">
     <value>Image disque</value>
   </data>
@@ -5958,6 +5961,9 @@
   </data>
   <data name="Field.BlankAny" xml:space="preserve">
     <value>vide : tout</value>
+  </data>
+  <data name="Field.CannotBeUndone" xml:space="preserve">
+    <value>Cette action est irréversible.</value>
   </data>
   <data name="Field.Compare" xml:space="preserve">
     <value>Comparer</value>

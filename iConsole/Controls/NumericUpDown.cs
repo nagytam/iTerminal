@@ -312,7 +312,7 @@ public class NumericUpDown : Control, IReadOnly
         line.HighlightHotKey(HotConsoleKey, HotKeyChar, colorScheme.SelectedFocusedForeground, background);
 
         // Input well — shares TextBox's editable-field colours so inputs look consistent.
-        var wellForeground = IsEnabled ? Color.Green : colorScheme.DisabledForeground;
+        var wellForeground = IsEnabled ? Color.Black : colorScheme.DisabledForeground;
         Color wellBackground;
         if (!IsEnabled) wellBackground = colorScheme.DisabledBackground;
         else wellBackground = IsReadOnly ? Color.DarkYellow : Color.Yellow;

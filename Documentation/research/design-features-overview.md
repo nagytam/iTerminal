@@ -11,25 +11,27 @@ Numbers are never reused. Each run leaves this one document in place: it adds a 
 
 The run of 2026-12-11 (commit `11af4df9`, branch `chore/upgrade-nuget-packages`, source read only) added the scope "System dialogs: Disk manager, Network manager and System information" (findings 162 to 172), finding 173, and Survey 5 (items 174 to 183). It also re-checked the open findings that the commits since 2026-12-02 touch: 116 is fixed and moved to Resolved, 156 is partly fixed and rewritten, 114, 118, 155 and 157 are unchanged. **File moves:** the split of `iTerminal.Core` into layers (#996) emptied `iTerminal.Core/`, so every source link in this document now points at the file's place in `iTerminal.Presentation/`, `iTerminal.Application/`, `iTerminal.Domain/`, `iTerminal.Infrastructure/` or `iTerminal.Composition/`; only the paths were corrected, and the line numbers of the older scopes are still those of the commits named in each scope.
 
+> **Status, 2026-12-20.** The console dialogs that most findings describe were retired in commit `3e8376ad` ("the XAML application is the application"): `iTerminal.Presentation/Dialogs/*.cs` no longer exist. The findings below were checked against the XAML pages that replaced them, in `iTerminal.Presentation.Xaml/Dialogs/` and `Models/`. On this pass four were fixed and removed (31 was already fixed by the rewrite: the Git client asks before Push and Abort merge; 35, 89 and 109 were fixed), and 1 is partly fixed. The file links in the other findings still point at the retired code and are kept as the record of the review; a review of the XAML screens themselves is still to be done.
+
 ## Scopes
 
 | Scope | Open findings |
 | --- | --- |
 | [iConsole list and text-input controls](#iconsole-list-and-text-input-controls) | 1, 2, 4 to 10 |
 | [Recent UI changes: key map, grid queries, evidence notebook, tab progress, folder selector](#recent-ui-changes-key-map-grid-queries-evidence-notebook-tab-progress-folder-selector) | 12 to 14, 16 to 20, 23 to 28 |
-| [Feedback controls, dialog shell, and the Git, remote, palette and file panel screens](#feedback-controls-dialog-shell-and-the-git-remote-palette-and-file-panel-screens) | 29 to 35, 37 to 43 |
+| [Feedback controls, dialog shell, and the Git, remote, palette and file panel screens](#feedback-controls-dialog-shell-and-the-git-remote-palette-and-file-panel-screens) | 29, 30, 32 to 34, 37 to 43 |
 | [File-operation dialogs: copy and move, delete, rename, multi-rename, conflict prompt, secure wipe](#file-operation-dialogs-copy-and-move-delete-rename-multi-rename-conflict-prompt-secure-wipe) | 46 to 50, 53, 54 |
 | [Music player: F3 music viewer, playlist and catalog panels, audio output](#music-player-f3-music-viewer-playlist-and-catalog-panels-audio-output) | 62 to 64, 71, 72 |
 | [Dialog set: tables, live data and labels across the dialogs](#dialog-set-tables-live-data-and-labels-across-the-dialogs) | 68 to 70 |
-| [Menus: menu bar, drop-downs, context menu and the file panel's right-click menu](#menus-menu-bar-drop-downs-context-menu-and-the-file-panels-right-click-menu) | 74 to 83, 109 |
+| [Menus: menu bar, drop-downs, context menu and the file panel's right-click menu](#menus-menu-bar-drop-downs-context-menu-and-the-file-panels-right-click-menu) | 74 to 83 |
 | [F3 viewer log history](#f3-viewer-log-history) | 84, 85 |
-| [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 98 |
+| [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 88, 90 to 98 |
 | [Monitoring dialogs: Task Manager, Disk usage and Process manager](#monitoring-dialogs-task-manager-disk-usage-and-process-manager) | 110 to 115, 117 to 120, 173 |
 | [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 139 to 146 |
 | [Settings theme and language pickers: the theme manager and the language dialog](#settings-theme-and-language-pickers-the-theme-manager-and-the-language-dialog) | 155 to 157 |
 | [System dialogs: Disk manager, Network manager and System information](#system-dialogs-disk-manager-network-manager-and-system-information) | 163 to 166, 169 to 172 |
 
-Totals: 108 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 35, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 98, 109 to 115, 117 to 120, 139 to 146, 155 to 157, 163 to 166 and 169 to 173). 25 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 36, 44, 45, 51, 52, 55 to 61, 65 to 67, 73, 116, 162, 167 and 168 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161 and 174 to 183 are survey items.
+Totals: 104 open findings (numbers 1, 2, 4 to 10, 12 to 14, 16 to 20, 23 to 30, 32 to 34, 37 to 43, 46 to 50, 53, 54, 62 to 64, 68 to 72, 74 to 88, 90 to 98, 110 to 115, 117 to 120, 139 to 146, 155 to 157, 163 to 166 and 169 to 173). 29 findings are fixed and removed; their numbers stay retired: 3, 11, 15, 21, 22, 31, 35, 36, 44, 45, 51, 52, 55 to 61, 65 to 67, 73, 89, 109, 116, 162, 167 and 168 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161 and 174 to 183 are survey items.
 
 ## Earlier finding numbers
 
@@ -37,7 +39,7 @@ Each finding from an earlier pass, with its number in this document. "Open (part
 
 | Earlier reference | Number now | State |
 | --- | --- | --- |
-| R1 finding 1 | 1 | open |
+| R1 finding 1 | 1 | open (partly fixed) |
 | R1 finding 2 | 2 | open |
 | R1 finding 4 | 4 | open |
 | R1 finding 5 | 5 | open |
@@ -62,11 +64,11 @@ Each finding from an earlier pass, with its number in this document. "Open (part
 | R2 finding 18 | 28 | open |
 | R3 finding 1 | 29 | open |
 | R3 finding 2 | 30 | open |
-| R3 finding 3 | 31 | open |
+| R3 finding 3 | 31 | fixed (see Resolved) |
 | R3 finding 4 | 32 | open |
 | R3 finding 5 | 33 | open |
 | R3 finding 6 | 34 | open |
-| R3 finding 7 | 35 | open |
+| R3 finding 7 | 35 | fixed (see Resolved) |
 | R3 finding 9 | 37 | open |
 | R3 finding 10 | 38 | open |
 | R3 finding 11 | 39 | open |
@@ -77,7 +79,7 @@ Each finding from an earlier pass, with its number in this document. "Open (part
 | R4 finding 3 | 46 | open |
 | R4 finding 4 | 47 | open |
 | R4 finding 5 | 48 | open |
-| R4 finding 6 | 49 | open |
+| R4 finding 6 | 49 | open (partly fixed) |
 | R4 finding 7 | 50 | open |
 | R4 finding 10 | 53 | open |
 | R4 finding 11 | 54 | open |
@@ -103,7 +105,7 @@ Scope: the controls that show a list of rows or take a line of text, and that mo
    - Problem: every text field in every dialog is green text on a yellow well, and the placeholder and the grey completion ghost are grey on yellow. Contrast depends on the terminal's own palette, and at 16 colours green on yellow is hard to read; the same colours are used on light and dark themes, so a theme cannot fix it. Heuristic: Accessibility, Consistency (every sibling control, `ListBox` included, takes its colours from `ColorScheme`).
    - Improvement: take the well colours from `ColorScheme` (add `InputForeground`, `InputBackground`, `InputReadOnlyBackground` and use `PlaceholderForeground` or `DisabledForeground` for the ghost text), as `ListBox.GetColor` does. Keep `colorScheme.Error` for invalid. Add a `ScreenBuffer` assertion per theme that the value and placeholder colours differ from the well.
    - Effort: M. **Unverified**: the actual contrast needs a render dump (`ITERMINAL_RENDER_DUMPS=1`) on a 16-colour terminal.
-   - Status: open. The grid, the query lines and the folder selector rows (finding 25) inherit the same colours.
+   - Status: open, partly fixed on 2026-12-20. The typed value and the read-only well are black on yellow now (`TextBox`, `ComboBox`, `NumericUpDown` and `TimePicker`; `TextInputRenderTest` checks the contrast). Still open: the placeholder and the grey completion ghost stay grey on yellow, and the well colours do not come from the theme. The grid, the query lines and the folder selector rows (finding 25) inherit the well.
 
 2. **`ListBox.Draw` copies the whole list once per visible row** - Severity: **Medium**. Kind: performance.
    - Where: [iConsole/Controls/ListBox.cs:285](../../iConsole/Controls/ListBox.cs) (`ListModel.ListItems.ToList()`), `:57` (`Count` reads `ListItems`), `:328` and `:379` (`GetVisualState` reads `ListModel.ListItems[index]` for each row), [iConsole/Model/ListBoxModel.cs:46](../../iConsole/Model/ListBoxModel.cs) and [iConsole/Data/ConcurrentList.cs:43](../../iConsole/Data/ConcurrentList.cs) (`ListItems` is `AsSnapshot()`, a full copy under a lock).
@@ -342,13 +344,6 @@ Scope: the controls that report or confirm something (`Toast`, `ToastHost`, `Pro
     - Effort: M.
     - Status: open (spot-checked at 3ba7401f: `History` still has no reader outside the service and tests).
 
-31. **In the Git client Caps Lock turns pull into push, stage into stash and commit into amend; push and abort-merge never ask** - Severity: **Medium**. Kind: usability (error prevention).
-    - Where: [iTerminal.Presentation/Dialogs/Git/GitClientDialog.cs:1056](../../iTerminal.Presentation/Dialogs/Git/GitClientDialog.cs) to `:1085` (`switch (keyEvent.KeyChar)` is case-sensitive: `'p'` pull, `'P'` push, `'S'` stash, `'C'` amend, `'A'` abort merge), `:901` (`Push`), `:891` (`AbortMerge`), against `:887` (`BeginDeleteBranch` asks y/n) and `:1251` (commit shows a prompt first).
-    - Problem: the dialog tells letters apart only by `KeyChar` case. With Caps Lock on, `p` arrives as `P` and publishes the branch to the remote with no question; `a` during a merge becomes `A` and drops the merge state. Shift+D already asks, so the dialog's own rule ("destructive keys ask first") is applied to some capital letters and not the others. Heuristic: Error prevention, Consistency.
-    - Improvement: ask a y/n in the footer for Push (`BeginConfirm`, text "Push {branch} to {upstream}? (y/n)") and for Abort merge, as Delete branch does; or require `keyEvent.Shift` for the capital actions, so Caps Lock alone cannot reach them. Add a key-handler test with `KeyChar = 'P'` and `Shift = false`.
-    - Effort: S. **Unverified**: whether the Windows and Posix input plug-ins report `Shift = false` with an upper-case `KeyChar` under Caps Lock was not checked (`ITERMINAL_KEY_TRACE=1` would show it).
-    - Status: open (re-checked 2026-11-30: `GitClientDialog.cs:1064` still switches on `'P'`).
-
 32. **Git client keys pressed while an action runs are dropped without a word** - Severity: **Medium**. Kind: usability (feedback).
     - Where: [GitClientDialog.cs:785](../../iTerminal.Presentation/Dialogs/Git/GitClientDialog.cs) to `:791` (`RunAction` returns silently when `_busy`), `:717` (`ToggleStage` the same), `:807` (`_busy` is cleared before `RefreshAllAsync`, so the window is the `git add` itself).
     - Problem: staging is "the key pressed most often in the dialog" (the comment at `:733`). Pressing Space, Down, Space quickly stages the first file and silently ignores the second press, which looks like a successful stage until the file is still in the Unstaged list. There is no beep, no "busy" text. Heuristic: Feedback and visibility, Efficiency.
@@ -366,12 +361,6 @@ Scope: the controls that report or confirm something (`Toast`, `ToastHost`, `Pro
     - Problem: the marks are what F5, F6 and F8 act on. On a terminal where bold yellow is close to the normal text colour (a monochrome or high-contrast palette, a light terminal background), the user cannot see which rows will be deleted. mc and Far give marked rows an extra glyph or a different background. Heuristic: Accessibility (no colour-only meaning), Error prevention.
     - Improvement: prefix marked rows with a glyph in the row's first cell (`*`, as mc does; `FormatItemName` already owns the prefix) or add an underline; keep the colour. Add a `ScreenBuffer` assertion that a marked and an unmarked row differ in text, not only colour.
     - Effort: S to M (column alignment of the name).
-
-35. **The remote manager's delete hint lies: D and Delete re-ask, only y deletes** - Severity: **Medium**. Kind: consistency, usability.
-    - Where: [iTerminal.Presentation/Dialogs/Remote/RemoteConnectionManagerDialog.cs:183](../../iTerminal.Presentation/Dialogs/Remote/RemoteConnectionManagerDialog.cs) to `:186` (the F1 hint while the question is up: "Y / D / Delete: Delete the connection"), `:258` to `:261` and `:276` to `:278` (d and Delete call `AskDelete()` again), `:280` (`'y' when _confirmDelete` is the only delete). The footer text at `:749` says only "y delete  any other key cancels". The tests cover `d` then `y` and `d` then Down ([RemoteConnectionManagerDialogTest.cs:230](../../iTerminal.Core.Test/Dialogs/Remote/RemoteConnectionManagerDialogTest.cs) to `:255`), not `d` then `d`.
-    - Problem: the F1 help promises a second D or Delete confirms, as the Git client's and package manager's prompts do not; the user presses D twice and sees the same question again. Not data loss, but a confirmation that does not answer to the key it names is a trap in the one dialog that stores credentials. Heuristic: Consistency, Error prevention (the hint must match the key).
-    - Improvement: change the hint to "Y: delete" (and keep "any other key keeps it"); or make a second D/Delete confirm and say so in the footer. Pick one, and add the `d`, `d` test.
-    - Effort: S.
 
 37. **Focus on a `Button` or `CheckBox` is shown by a foreground colour change only, and the default scheme makes it low contrast** - Severity: **Medium**. Kind: accessibility.
     - Where: [iConsole/Controls/Buttons/Button.cs:210](../../iConsole/Controls/Buttons/Button.cs) (`GetColor`: Focused is `SelectedFocusedForeground` on the unchanged `ButtonBackground`), [iConsole/Controls/CheckBox.cs:125](../../iConsole/Controls/CheckBox.cs) to `:127` (the same on the plain background), [iConsole/Display/ColorScheme.cs:24](../../iConsole/Display/ColorScheme.cs) to `:39` (Default scheme: `SelectedFocusedForeground = DarkGreen` on `Blue` and `DarkBlue`; `DisabledForeground = White`, equal to `Foreground`; `DisabledBackground = Gray`). The scheme list has `Default`, `Dark` and `Mainframe` ([iConsole/Data/Theme.cs:3](../../iConsole/Data/Theme.cs)); the earlier reviews' phrase "light and dark themes" does not apply, there is no light theme and no high-contrast one. Tui comparison items 26 and 78 ask for a high-contrast theme.
@@ -482,6 +471,7 @@ Scope: the dialogs a user opens most often to change files, taken as one area be
     - Problem: with the bin box unticked by hand on Windows, or on SSH, SMB, FTP and the memory drive, the dialog, title and button are the same as for a recoverable delete. A folder is deleted with everything in it after one Enter, and no count or size is shown until the progress window. The red button also marks a recoverable delete as dangerous, so the colour stops carrying information. Heuristic: Error prevention and recovery.
     - Improvement: when the bin is not used, change the title ("Delete for good"), the button caption ("Delete for good") and draw one line in `ColorScheme.Error` ("This cannot be undone"); keep the red button only in that state. For a folder, show "N items, X in total" once the existing `FolderDeleteDiscoveryTask` has counted (it already walks the tree), on the `_errorLabel` row or a new row.
     - Effort: S for the wording and colour, M for the count.
+    - Status: open, partly fixed on 2026-12-20. The wording and the colour are done: when the delete is for good (no bin here, or the bin box unticked) the button reads "Delete for good" in the error colour, and a line under the boxes says "This cannot be undone." (`DeleteModel.IsPermanent`, `ActionText`, `PermanentLine`). Not done: the item count for a folder before Enter.
 
 50. **The German "not available here" line is cut at the point that says the delete is permanent** - Severity: **Low**. Kind: localization, resilience to size.
     - Where: [DeleteDialog.cs:200](../../iTerminal.Presentation/Dialogs/DeleteDialog.cs) (`NoRecycleBinLabel`), `:169` (dialog 80 wide, so the box is 74 cells), [AppStrings.de.resx](../../iTerminal.Application/Localization/Resources/AppStrings.de.resx) key `Field.MoveToRecycleBinNotHere`. The German text is 77 characters; with the two-cell check mark it needs 79. The other languages are 67 to 69 characters. On a terminal narrower than 80 columns `CenterInParent` shrinks the dialog and every language is cut.
@@ -654,12 +644,6 @@ Scope: the menu stack: `MenuBar`, `MenuItem` (the drop-downs), `ContextMenu` and
 
 ### Findings
 
-109. **The cursor row of every menu is dark green on dark yellow, a pair with very little contrast** - Severity: **Medium**. Kind: accessibility.
-   - Where: [ColorScheme.cs:30](../../iConsole/Display/ColorScheme.cs) and `:31` (`SelectedFocusedForeground = Color.DarkGreen`, `SelectedFocusedBackground = Color.DarkYellow`), [ThemeService.cs:40](../../iConsole/Services/ThemeService.cs) to `:45` (the Dark theme overrides only `Background` and `Foreground`, so it keeps the pair), [MenuItem.cs:746](../../iConsole/Controls/MenuBar/MenuItem.cs), [ContextMenu.cs:285](../../iConsole/Controls/ContextMenu.cs), [Table.cs:287](../../iConsole/Controls/Table.cs); 41 files in `iConsole` and `iTerminal.Core` read `SelectedFocusedBackground`. The Mainframe theme uses black on bright green and is not affected. Survey item 106 (WCAG 1.4.11).
-   - Problem: the colours are the terminal's own palette entries (`AnsiRenderer.cs:71` maps `DarkGreen` to code 32 and `DarkYellow` to 33). With the Windows Terminal Campbell palette as I recall it (19,161,14 on 193,156,0) the contrast ratio is about 1.3:1, and about 1.3:1 with the classic xterm palette (0,205,0 on 205,205,0), against the 3:1 that WCAG asks of a state indicator. A person with low vision, or anyone on a washed-out display, cannot see which entry Enter will run. In a menu the `<…>` marks help; in tables and lists nothing else marks the row. Heuristic: Accessibility, Visibility of status.
-   - Improvement: choose a default `SelectedFocused` pair that the 16-colour palettes keep apart (for example black on cyan or white on dark blue; the decision is a visual one), and add a unit test in `iConsole.Test` that computes the ratio of every theme's selection pairs from the xterm and Campbell palettes and fails below 3:1. Give the Dark theme its own pair, since it inherits this one.
-   - Effort: S. **Unverified**: the ratios are my arithmetic from palette values I recall; a render dump or a screenshot in the two palettes would confirm them. Terminal palettes are user-defined, so the test can only guard the common ones.
-
 79. **A menu entry cannot be disabled, and a command that cannot run closes the menu and says nothing** - Severity: **Medium**. Kind: usability, feedback.
    - Where: [MenuItem.cs:439](../../iConsole/Controls/MenuBar/MenuItem.cs) to `:441` (`command.RunAsync(null)` and then `CloseWholeMenu()`; the result is ignored), [Command.cs:54](../../iConsole/Commands/Command.cs) to `:80` (`RunAsync` returns false when `CanExecute` is false, and swallows an exception into the command log), [ContextMenuItem.cs:49](../../iConsole/Controls/ContextMenuItem.cs) (`IsEnabled`, which `MenuItem` lacks), [FileContextMenu.cs:129](../../iTerminal.Presentation/Controls/Contents/FileContextMenu.cs) to `:141` (the panel menu already hides what cannot run).
    - Problem: Edit and File entries that need a file (Copy, Delete, Compress) or a drive that is not there are drawn as if they could run. The file keys say "Nothing selected" (`NothingToActOnTest`), but an entry that runs the same command from the menu may close the menu with no message, and a command that throws leaves no sign on screen. Heuristic: Feedback and visibility of status, Error prevention and recovery (Nielsen heuristics 1 and 9, Survey 1).
@@ -813,12 +797,6 @@ Scope: three dialogs that share one shape, a list with single-letter keys (N, E,
    - Problem: a typo in the middle of an email, a `Path` entry or a name means deleting everything after it and typing it again. Left and Right do nothing (the workspace form says "End/arrows keep it to edit" in `dialogs.md`, but no key moves a cursor). There is no selection, no Ctrl+C, and Ctrl+A is ignored. Esc drops a long edit with no question, although the remote form asks "Discard the changes? (y/n)" when something changed. Heuristic: Consistency, Efficiency, Error prevention.
    - Improvement: build each form from a `FormPanel` with `TextBox` fields, attached with `AddControl` only while the form is open, as the remote dialog does: five fields for a contact, name and value for a variable (name disabled while changing), one field for a workspace name (`SelectAll()` on open replaces the hand-made "selected" flag). Keep the field-by-field Enter flow through the form's own key handling. Ask "Discard the changes? (y/n)" on Esc when a field differs from its start value, reusing the snapshot comparison from the remote dialog. Test: a character typed in the middle of a field; copy and paste between fields; Esc on an unchanged form goes straight back, on a changed one asks.
    - Effort: M per dialog.
-
-89. **In the workspace manager, answering "n" to a delete or update question opens the save form** - Severity: **Medium**. Kind: usability, error prevention.
-   - Where: [WorkspaceManagerDialog.cs:197](../../iTerminal.Presentation/Dialogs/Workspaces/WorkspaceManagerDialog.cs) to `:213` (a non-y key clears the question and then falls through to the key switch), `:262` to `:265` (`n` is a save key), `:247` to `:258` (a digit switches workspace), `:603` (the question says "any other key keeps it"), [ContactManagerDialog.cs:153](../../iTerminal.Presentation/Dialogs/Contacts/ContactManagerDialog.cs) to `:165` (the sibling consumes the key).
-   - Problem: the prompt is a y/n question. A user who types "n" to keep the workspace gets the save-as form, one who types "d" is asked again, and a digit key switches to another workspace and closes the dialog. The prompt text says any other key keeps it; the source also runs that key. Heuristic: Error prevention, Consistency with the contact and environment dialogs, which only withdraw the question.
-   - Improvement: when `_pending` is set, treat every key except y as "withdraw and stop": set `_pending = Pending.None`, call `StateHasChanged` and return true, as the contact dialog does. Keep Esc as it is (`:173`). Test: with the delete question up, "n", "d", "5" and Down each leave the list and the dialog unchanged and the workspace in place.
-   - Effort: S.
 
 90. **Restoring a workspace checks the folders with blocking calls on the key path and shows no busy state** - Severity: **Medium**. Kind: performance, feedback. **Unverified**.
    - Where: [WorkspaceLayoutService.cs:83](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) to `:86` (`Directory.Exists` and `File.Exists` before the first `await`), [WorkspaceService.cs:156](../../iTerminal.Infrastructure/Services/Workspaces/WorkspaceService.cs) to `:175` (`RestoreAsync`), [WorkspaceManagerDialog.cs:182](../../iTerminal.Presentation/Dialogs/Workspaces/WorkspaceManagerDialog.cs) to `:186` and `:513` to `:534` (the handler awaits the restore after closing the dialog; the toast comes only at the end).
@@ -1198,6 +1176,12 @@ Scope: the three read-mostly system dialogs that were rebuilt as tables, filters
 
 ## Resolved
 
+- **31. Caps Lock turns pull into push in the Git client; push and abort-merge never ask** (scope: Feedback controls). Fixed by the XAML rewrite, verified on 2026-12-20: `GitModel.Push` and `GitModel.AbortMerge` ask `(y/n)` in the footer before they run, and `Answer` runs nothing on any other key ([GitModel.cs](../../iTerminal.Presentation.Xaml/Models/GitModel.cs)).
+- **35. The remote manager's delete hint lies: D and Delete re-ask, only y deletes** (scope: Feedback controls). Fixed: while the question is up the hint names `Y` only, and `D` or Delete asks again without deleting ([ConnectionsDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/ConnectionsDialog.cs)). Test: `Connections_AddsOne_ConnectsOnTheSandboxShell_AndAsksBeforeRemoving` presses `d` and checks the connection stays.
+- **89. In the workspace manager, answering "n" to a delete or update question opens the save form** (scope: List-and-form dialogs). Fixed: a pending question is answered by y; any other plain key withdraws it and is spent on that, so n, d and the digits no longer also run their command ([WorkspacesDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/WorkspacesDialog.cs), `HandleListKey`). Test: `Workspaces_SavesTheScreen_PutsItBackByNumber_RenamesAndDeletes` answers n to the delete question.
+- **109. The cursor row of every menu is dark green on dark yellow, a pair with very little contrast** (scope: Menus). Fixed: the default cursor row is black on cyan, about 16:1 on the xterm palette; the dark theme inherits it, and the press feedback uses the same pair. Test: `CursorRowMeetsThreeToOneOnTheXtermPalette` (Default, Dark and Mainframe) in `ColorSchemeTest`, on the shared palette helper `iConsole.Test.Core.Display.XtermContrast`. The Mainframe pair is unchanged.
+- Finding 49 is partly fixed (see its status): the permanent delete is named on the button and the warning line. The folder item count is still open.
+- Finding 1 is partly fixed (see its status): the typed value and the read-only well are black on yellow in `TextBox`, `ComboBox`, `NumericUpDown` and `TimePicker`, checked by `TextBox_TypedValueReadsAtFourPointFiveToOneOrMoreOnTheWell` in `TextInputRenderTest`.
 - **116. The Process manager can only look: no end-process key, no detail** (scope: Monitoring dialogs). Fixed by #984 and #991: Delete or the Kill button asks `End {name} (PID {id})?  y:yes  n:no` on the summary line, and y ends the process on a worker; the dialog's own process is refused and Esc takes the question down ([ProcessManagerDialog.cs:398](../../iTerminal.Presentation/Dialogs/ProcessManagerDialog.cs)). The rest of the finding (a detail view, refusing a system process by name) was not done; the silent failure is finding 173.
 - **162. A bare E ejects the drive under the cursor** (scope: System dialogs). Fixed: `E` asks `Eject X?  y:yes  n:no` on the summary line for any drive except a removable one that no panel shows, and for a drive a panel shows it asks `… is open in a panel. Eject it?`. y ejects; n, Esc or any other key cancels. Only a removable drive that no panel shows is ejected at once ([DiskManagerDialog.cs](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs), `Eject` and `RunEjectAsync`). Test: `EjectOfAFixedDrive_AsksFirst_AndOnlyYEjects`.
 - **168. A Disk manager message never goes away** (scope: System dialogs). Fixed: the summary line keeps a message until the next key, and moving the cursor to another drive clears it and cancels an eject question ([DiskManagerDialog.cs](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs), `HandleKeyEventAsync` and `FollowCursor`). The count comes back when the message clears. Test: `AMessage_IsClearedByTheNextKey`.

@@ -27,8 +27,10 @@ public class ColorScheme
         Foreground = Color.White;
         SelectedForeground = Color.Blue;
         SelectedBackground = Color.Yellow;
-        SelectedFocusedForeground = Color.DarkGreen;
-        SelectedFocusedBackground = Color.DarkYellow;
+        // The cursor row: a black label on cyan. The old dark green on dark yellow was about 1.3:1 on the
+        // usual 16-colour palettes, under the 3:1 a state indicator needs (WCAG 1.4.11).
+        SelectedFocusedForeground = Color.Black;
+        SelectedFocusedBackground = Color.Cyan;
         DisabledSelectedForeground = Color.DarkYellow;
         DisabledForeground = Color.White;
         DisabledBackground = Color.Gray;

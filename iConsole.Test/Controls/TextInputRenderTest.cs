@@ -5,6 +5,7 @@ using iConsole.Extensions;
 using iConsole.Model.Validations;
 using iConsole.Services;
 using iConsole.Test.Core;
+using iConsole.Test.Core.Display;
 using Moq;
 
 namespace iConsole.Test.Controls;
@@ -18,7 +19,8 @@ namespace iConsole.Test.Controls;
 [TestClass]
 public class TextInputRenderTest
 {
-    private static readonly Color WellForeground = Color.Green;
+    // Black text on the yellow well; green on yellow was about 1.3:1 on the usual palettes (WCAG 1.4.3 needs 4.5:1).
+    private static readonly Color WellForeground = Color.Black;
     private static readonly Color WellBackground = Color.Yellow;
     private static readonly Color ReadOnlyWellBackground = Color.DarkYellow;
 
@@ -102,6 +104,19 @@ public class TextInputRenderTest
 
         screen.AssertColors("Name: ", Scheme.Foreground, Scheme.Background);
         screen.AssertColors(6, 0, 13, WellForeground, WellBackground);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void TextBox_TypedValueReadsAtFourPointFiveToOneOrMoreOnTheWell()
+    {
+        // WCAG 1.4.3: the value the user types must be readable on the well, on the common palettes.
+        var screen = ScreenBuffer.Render(CreateTextBox("Name", "readme.md"), 20, 1);
+        var x = screen.Lines[0].IndexOf("readme", StringComparison.Ordinal);
+
+        var ratio = XtermContrast.Ratio(screen.ForegroundAt(x, 0), screen.BackgroundAt(x, 0));
+
+        Assert.IsGreaterThanOrEqualTo(4.5, ratio, $"the well reads at {ratio:0.0}:1");
     }
 
     [Timeout(60_000)]

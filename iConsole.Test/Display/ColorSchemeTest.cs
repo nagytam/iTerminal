@@ -1,5 +1,6 @@
 using iConsole.Data;
 using iConsole.Display;
+using iConsole.Test.Core.Display;
 
 namespace iConsole.Test.Display;
 
@@ -164,5 +165,20 @@ public class ColorSchemeTest
 
         Assert.AreEqual(Color.Red, colorScheme1.Background);
         Assert.AreEqual(Color.Blue, colorScheme2.Background);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow(Theme.Default)]
+    [DataRow(Theme.Dark)]
+    [DataRow(Theme.Mainframe)]
+    public void CursorRowMeetsThreeToOneOnTheXtermPalette(Theme theme)
+    {
+        // WCAG 1.4.11: the state indicator (the cursor row) must stand out from what is next to it by 3:1.
+        var scheme = new iConsole.Services.ThemeService().ColorSchemes[theme];
+
+        var ratio = XtermContrast.Ratio(scheme.SelectedFocusedForeground, scheme.SelectedFocusedBackground);
+
+        Assert.IsGreaterThanOrEqualTo(3.0, ratio, $"{theme}: the cursor row is {ratio:0.0}:1");
     }
 }

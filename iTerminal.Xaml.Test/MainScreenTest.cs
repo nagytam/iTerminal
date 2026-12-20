@@ -747,6 +747,9 @@ public class MainScreenTest
         await _app.PressAsync("F8");
         await _app.WaitForTextAsync("Delete file");
         await _app.WaitForTextAsync("not available here, deleted for good");
+        // No bin here: the button says the delete is for good, and the warning says it cannot be undone.
+        await _app.WaitForTextAsync("Delete for good");
+        await _app.WaitForTextAsync("This cannot be undone.");
         Assert.IsTrue(File.Exists(Path.Combine(_root, "notes.txt")), "Nothing is deleted before the answer.");
 
         await _app.PressAsync("Enter");
@@ -4919,6 +4922,15 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Renamed to 'Home2'.");
         await _app.PressAsync("d");
         await _app.WaitForTextAsync("Delete 'Home2'? y deletes");
+
+        // Any other key keeps the workspace and only withdraws the question: n must not open the save form.
+        await _app.PressAsync("n");
+        await _app.WaitForTextGoneAsync("Delete 'Home2'? y deletes");
+        Assert.IsFalse(_app.Screen.Contains("Save the screen as a workspace:"), "n does not open the save form");
+        Assert.AreEqual(1, workspaces.GetAll().Count, "the workspace is kept");
+
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete 'Home2'? y deletes");
         await _app.PressAsync("y");
         await _app.WaitForTextAsync("Deleted 'Home2'.");
         Assert.AreEqual(0, workspaces.GetAll().Count);
@@ -5537,6 +5549,12 @@ public class MainScreenTest
 
         await _app.PressAsync("Delete");
         await _app.WaitForTextAsync("Delete \"Build box\"? Press y");
+
+        // Only y deletes: a second d asks again and the connection stays, as the hint on the dialog says.
+        await _app.PressAsync("d");
+        await _app.WaitForTextAsync("Delete \"Build box\"? Press y");
+        Assert.AreEqual(1, connections.GetAll().Count, "d does not delete");
+
         await _app.TypeAsync("y");
         await _app.WaitUntilAsync(_ => connections.GetAll().Count == 0, "removed");
     }

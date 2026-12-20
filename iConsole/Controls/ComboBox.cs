@@ -268,7 +268,7 @@ public class ComboBox<T> : Control, IReadOnly
         var line = new ConxelString(prefix, foreground, background);
         line.HighlightHotKey(HotConsoleKey, HotKeyChar, colorScheme.SelectedFocusedForeground, background);
 
-        var wellForeground = Color.Green;
+        var wellForeground = Color.Black; // the same black on yellow as TextBox's well
         var wellBackground = IsReadOnly ? Color.DarkYellow : Color.Yellow;
 
         // Reserve the leading "[", trailing "]" and the ▾ glyph when sizing the visible text.

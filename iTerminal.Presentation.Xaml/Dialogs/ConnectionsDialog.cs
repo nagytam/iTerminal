@@ -94,7 +94,8 @@ public sealed partial class ConnectionsDialog : XamlDialog
         }
         if (ViewModel.IsAsking)
         {
-            yield return ("Y / D / Delete", UiText.Get("DialogHint.DeleteConnection", "Delete the connection"));
+            // Only y deletes: D and Delete ask again, so the hint names the one key that answers yes.
+            yield return ("Y", UiText.Get("DialogHint.DeleteConnection", "Delete the connection"));
             yield return ("Any other key", UiText.Get("DialogHint.KeepConnection", "Keep the connection"));
             yield break;
         }

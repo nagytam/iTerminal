@@ -271,7 +271,7 @@ public class TimePicker : Control, IReadOnly
 
         ColorScheme colorScheme = ThemeService.CurrentColorScheme;
         bool disabled = IsReadOnly || !IsEnabled;
-        Color wellForeground = disabled ? colorScheme.DisabledForeground : Color.Green;
+        Color wellForeground = disabled ? colorScheme.DisabledForeground : Color.Black;
         Color wellBackground = disabled ? colorScheme.DisabledBackground : Color.Yellow;
         ConxelString line = new(string.Empty, colorScheme.Foreground, colorScheme.Background);
         line.Append(Border.Start, wellForeground, wellBackground);
