@@ -1777,7 +1777,8 @@ public sealed class AiModelsCommand(MainScreen screen, bool info) : FileCommand(
         Screen.ShowDialogAsync(new Dialogs.AiModelsDialog(Theme, Screen.Services, new AiModelsModel(
             Screen.Services.GetRequiredService<iTerminal.Application.AI.IAiModelSelection>(),
             Screen.ViewModel.Chat,
-            Screen.Services.GetServices<iTerminal.Application.AI.IAiModelSource>())));
+            Screen.Services.GetServices<iTerminal.Application.AI.IAiModelSource>(),
+            Screen.Services.GetRequiredService<iTerminal.Application.AI.IAiProviderInstaller>())));
 }
 
 /// <summary>Ctrl+F1: favourites, drives, history and other places to show in the active panel.</summary>

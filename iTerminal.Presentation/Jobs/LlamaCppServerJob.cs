@@ -19,7 +19,7 @@ namespace iTerminal.Presentation.Jobs;
 public class LlamaCppServerJob(
     ILlamaCppServer server,
     IAiModelSelection selection,
-    IEnumerable<IRuntimeDependency> runtimeDependencies,
+    ILlamaCppRuntimeDependency dependency,
     IAiChatService chatService,
     AiChatModel model,
     Serilog.ILogger logger) : Job
@@ -29,8 +29,7 @@ public class LlamaCppServerJob(
 
     protected override async Task RunAsync(CancellationToken cancellationToken)
     {
-        ILlamaCppRuntimeDependency? dependency = runtimeDependencies.OfType<ILlamaCppRuntimeDependency>().FirstOrDefault();
-        if (dependency is null || !server.IsLocal)
+        if (!server.IsLocal)
         {
             return;
         }

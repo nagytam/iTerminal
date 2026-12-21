@@ -4,8 +4,11 @@ using iTerminal.Application.AI;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>A source as it was last read: whether it answers, the models it holds, or why it could not be read.</summary>
-public sealed record AiSourceState(IAiModelSource Source, AiModelSourceStatus? Status, IReadOnlyList<AiLocalModel> Models, string? Error);
+/// <summary>
+/// A source as it was last read: whether it answers, the models it holds, or why it could not be read. <see cref="Installable"/>
+/// says I installs and starts it here (a local provider); <see cref="Installed"/> says its program is already there.
+/// </summary>
+public sealed record AiSourceState(IAiModelSource Source, AiModelSourceStatus? Status, IReadOnlyList<AiLocalModel> Models, string? Error, bool Installable = false, bool Installed = false);
 
 /// <summary>A row of the source list: the source's name, address and state, and a mark when the chat uses it.</summary>
 public sealed record AiSourceRow(AiSourceState State, bool Active)
@@ -55,9 +58,9 @@ public sealed record AiModelRow(IAiModelSource Source, string Name, AiLocalModel
 
 /// <summary>
 /// Ctrl+F2: the model sources (the local Ollama server and llama.cpp, and the configured remote endpoints), the models of the
-/// highlighted source and the models it offers to download. Enter makes the highlighted model the chat's model; D downloads the
-/// model named in the box, Del asks and deletes, L and U load and unload. Every request runs on its own task and lands in
-/// <see cref="Tick"/>.
+/// highlighted source and the models it offers to download. Enter makes the highlighted model the chat's model; I installs and
+/// starts a local provider that is not running; D downloads the model named in the box, Del asks and deletes, L and U load and
+/// unload. Every request runs on its own task and lands in <see cref="Tick"/>.
 /// </summary>
 public sealed class AiModelsModel : ObservableModel, IDisposable
 {
@@ -67,6 +70,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private readonly IAiModelSelection _selection;
     private readonly AiChatModel _chat;
     private readonly IReadOnlyList<IAiModelSource> _sources;
+    private readonly IAiProviderInstaller _installer;
     private readonly CancellationTokenSource _cancellation = new();
     private IReadOnlyList<AiSourceState> _states = [];
     private IReadOnlyList<AiSourceRow> _sourceRows = [];
@@ -86,13 +90,15 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     private AiModelRow? _deleting;
     private Task<IReadOnlyList<AiSourceState>>? _listing;
     private Task<string>? _action;
+    private volatile string _progressLine = string.Empty;
     private long _lastRead;
 
-    public AiModelsModel(IAiModelSelection selection, AiChatModel chat, IEnumerable<IAiModelSource> sources)
+    public AiModelsModel(IAiModelSelection selection, AiChatModel chat, IEnumerable<IAiModelSource> sources, IAiProviderInstaller installer)
     {
         _selection = selection;
         _chat = chat;
         _sources = [.. sources];
+        _installer = installer;
         RefreshHeader();
         Read();
     }
@@ -204,6 +210,29 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         Read();
     }
 
+    /// <summary>
+    /// I: installs the highlighted local provider when its program is missing, and starts its server. The models it holds are
+    /// listed once it answers, and Enter then selects one. A remote source, or a provider that cannot run here, is refused.
+    /// </summary>
+    public void Install()
+    {
+        if (_currentSource?.State is not { } state)
+        {
+            Status = UiText.Get("AiManager.NoneSelected", "No model is selected.");
+            return;
+        }
+
+        string name = state.Source.Name;
+        if (!state.Installable)
+        {
+            Status = $"{name} is not a local provider that can be installed here.";
+            return;
+        }
+
+        Run($"Installing {name}…", $"{name} is installed and running.",
+            token => _installer.InstallAsync(name, new Progress<string>(line => _progressLine = line), token));
+    }
+
     /// <summary>D: the highlighted model when its source offers it and it is not held; null when a name must be asked for.</summary>
     public string? HighlightedDownload() => _current is { Local: null, Source.CanManageModels: true } row ? row.Name : null;
 
@@ -269,6 +298,11 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
             _listing = null;
             Read();
         }
+        else if (_action is not null && _progressLine is { Length: > 0 } progress)
+        {
+            // An install reports each step here; the worker only writes the field, the model is read on the idle tick.
+            Status = progress;
+        }
         if (_listing is { IsCompleted: true } listed)
         {
             _listing = null;
@@ -301,7 +335,8 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         foreach (var state in _states)
         {
             sb.Append('\n').Append(state.Source.Name).Append('|').Append(state.Source.Address).Append('|')
-                .Append(state.Status?.Reachable).Append('|').Append(state.Status?.Version).Append('|').Append(state.Error);
+                .Append(state.Status?.Reachable).Append('|').Append(state.Status?.Version).Append('|').Append(state.Error)
+                .Append('|').Append(state.Installable).Append('|').Append(state.Installed);
             foreach (var model in state.Models)
             {
                 sb.Append("\n  ").Append(model.Name).Append('|').Append(model.SizeBytes).Append('|').Append(model.Loaded).Append('|').Append(model.Details);
@@ -446,6 +481,16 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
 
         if (state.Status is not { Reachable: true })
         {
+            if (state.Installable && !state.Installed)
+            {
+                return $" {state.Source.Name} is not installed. Press I to install and start it.";
+            }
+
+            if (state.Installable)
+            {
+                return $" {state.Source.Name} is installed but does not answer at {state.Source.Address}. Press I to start it.";
+            }
+
             return $" {state.Source.Name} does not answer at {state.Source.Address}. Start it, then press F5.";
         }
 
@@ -486,6 +531,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
             return;
         }
         Status = running;
+        _progressLine = string.Empty;
         var token = _cancellation.Token;
         _action = Task.Run(async () =>
         {
@@ -499,7 +545,10 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         List<AiSourceState> states = [];
         foreach (var source in _sources)
         {
-            states.Add(await ReadSourceAsync(source, token));
+            AiSourceState state = await ReadSourceAsync(source, token);
+            // Read here, on the listing task: the installer looks at the disk, which the idle tick must not do.
+            bool installable = _installer.CanInstall(source.Name);
+            states.Add(state with { Installable = installable, Installed = installable && _installer.IsInstalled(source.Name) });
         }
         return states;
     }

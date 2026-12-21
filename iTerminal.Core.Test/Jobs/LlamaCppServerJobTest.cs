@@ -24,7 +24,7 @@ public class LlamaCppServerJobTest
     private static readonly AiModelChoice OllamaChoice = new("Ollama", AiProvider.Ollama, "http://localhost:11434/v1/", "qwen3", string.Empty);
 
     private static LlamaCppServerJob NewJob(FakeLlamaCppServer server, AiModelChoice choice, FakeLlamaCppRuntime runtime) =>
-        new(server, new FixedSelection(choice), [runtime], new Mock<IAiChatService>().Object, new AiChatModel(), Serilog.Core.Logger.None);
+        new(server, new FixedSelection(choice), runtime, new Mock<IAiChatService>().Object, new AiChatModel(), Serilog.Core.Logger.None);
 
     [TestMethod]
     [Timeout(5000)]

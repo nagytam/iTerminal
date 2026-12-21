@@ -76,6 +76,10 @@ public static class TerminalApp
         }
         services.AddSingleton<iTerminal.Application.AI.IAiModelSource, SandboxServices.LlamaCppModels>();
         services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer, SandboxServices.LlamaCppServer>();
+        // The AI model dialog's install: no provider is downloaded or started (see SandboxServices).
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+            .RemoveAll<iTerminal.Application.AI.IAiProviderInstaller>(services);
+        services.AddSingleton<iTerminal.Application.AI.IAiProviderInstaller, SandboxServices.AiProviderInstaller>();
         services.AddSingleton<iTerminal.Application.Services.RuntimeDependencies.ILlamaCppRuntimeDependency, SandboxServices.LlamaCppRuntime>();
         services.AddSingleton<iTerminal.Application.Services.Sdk.ISdkManager, SandboxServices.Sdks>();
         services.AddSingleton<Presentation.Widgets.Services.Stocks.IStockQuoteProvider, SandboxServices.StockQuotes>();
