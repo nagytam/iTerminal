@@ -23,26 +23,10 @@ public class OllamaServerJobTest
 
     private static OllamaServerJob CreateJob(
         OllamaServer server,
-        IEnumerable<IRuntimeDependency> runtimeDependencies,
+        IOllamaRuntimeDependency dependency,
         IAiChatService chatService,
         BackgroundStartService backgroundStart) =>
-        new(server, runtimeDependencies, chatService, new AiChatModel(), Serilog.Core.Logger.None, backgroundStart);
-
-    [TestMethod]
-    [Timeout(5000)]
-    public async Task DoesNothing_WhenOllamaIsNotTheProvider()
-    {
-        var chat = new Mock<IAiChatService>();
-        var job = CreateJob(
-            new OllamaServer(new Uri("http://localhost:11434/")),
-            [],
-            chat.Object,
-            TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
-
-        await job.ExecuteAsync(CancellationToken.None);
-
-        chat.Verify(c => c.CheckAvailabilityAsync(It.IsAny<AiChatModel>()), Times.Never);
-    }
+        new(server, dependency, chatService, new AiChatModel(), Serilog.Core.Logger.None, backgroundStart);
 
     [TestMethod]
     [Timeout(5000)]
@@ -55,7 +39,7 @@ public class OllamaServerJobTest
         chat.Setup(c => c.CheckAvailabilityAsync(It.IsAny<AiChatModel>())).Returns(Task.CompletedTask);
         // Nothing is installed in this folder, so the job only watches the server and never starts one.
         var dependency = new OllamaRuntimeDependency(Path.Combine(Path.GetTempPath(), $"iTerminal.Job.{Guid.NewGuid():N}"), "qwen3.5:0.8b", server);
-        var job = CreateJob(server, [dependency], chat.Object, TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
+        var job = CreateJob(server, dependency, chat.Object, TestBackgroundStart.Configured(BackgroundStartMode.Immediately));
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
 
         await job.ExecuteAsync(cancellation.Token);
@@ -72,7 +56,7 @@ public class OllamaServerJobTest
         var chat = new Mock<IAiChatService>();
         chat.Setup(c => c.CheckAvailabilityAsync(It.IsAny<AiChatModel>())).Returns(Task.CompletedTask);
         var dependency = new OllamaRuntimeDependency(Path.Combine(Path.GetTempPath(), $"iTerminal.Job.{Guid.NewGuid():N}"), "qwen3.5:0.8b", server);
-        var job = CreateJob(server, [dependency], chat.Object, TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
+        var job = CreateJob(server, dependency, chat.Object, TestBackgroundStart.Configured(BackgroundStartMode.OnDemand));
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
 
         await job.ExecuteAsync(cancellation.Token);

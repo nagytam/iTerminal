@@ -41,6 +41,7 @@ public sealed partial class AiModelsDialog : XamlDialog
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
         yield return ("Enter / A", "Use this model");
+        yield return ("I", "Install and start");
         yield return ("D", "Download");
         yield return ("Del", "Delete");
         yield return ("L", "Load");
@@ -93,6 +94,9 @@ public sealed partial class AiModelsDialog : XamlDialog
             {
                 case ConsoleKey.Enter or ConsoleKey.A:
                     ViewModel.Activate();
+                    return true;
+                case ConsoleKey.I:
+                    ViewModel.Install();
                     return true;
                 case ConsoleKey.D:
                     await RequestDownloadAsync();

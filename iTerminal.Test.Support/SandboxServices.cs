@@ -1226,6 +1226,20 @@ public static class SandboxServices
     }
 
     /// <summary>
+    /// No provider is installed or started: the AI model dialog's I key is refused for every source, so no run downloads
+    /// Ollama or llama.cpp or starts a server on the machine.
+    /// </summary>
+    public sealed class AiProviderInstaller : iTerminal.Application.AI.IAiProviderInstaller
+    {
+        public bool CanInstall(string sourceName) => false;
+
+        public bool IsInstalled(string sourceName) => false;
+
+        public Task InstallAsync(string sourceName, IProgress<string> progress, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not install AI providers.");
+    }
+
+    /// <summary>
     /// Nothing to install and nothing to check: no test downloads Playwright, and the start-up offer never
     /// opens over the panels. The dialog itself is still reachable from the Tools menu, with nothing in it.
     /// </summary>

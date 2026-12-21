@@ -15,7 +15,7 @@ namespace iTerminal.Presentation.Jobs;
 /// </summary>
 public class OllamaServerJob(
     IOllamaServer server,
-    IEnumerable<IRuntimeDependency> runtimeDependencies,
+    IOllamaRuntimeDependency dependency,
     IAiChatService chatService,
     AiChatModel model,
     Serilog.ILogger logger,
@@ -26,8 +26,7 @@ public class OllamaServerJob(
 
     protected override async Task RunAsync(CancellationToken cancellationToken)
     {
-        IOllamaRuntimeDependency? dependency = runtimeDependencies.OfType<IOllamaRuntimeDependency>().FirstOrDefault();
-        if (dependency is null || !server.IsLocal)
+        if (!server.IsLocal)
         {
             return;
         }

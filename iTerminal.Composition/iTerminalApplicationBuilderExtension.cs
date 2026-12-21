@@ -621,12 +621,14 @@ public static class iTerminalApplicationBuilderExtension
                 new HttpClient()));
         }
 
+        // The Ollama program is not a runtime dependency: the AI model dialog installs and starts it (IAiProviderInstaller), so it
+        // is kept out of the dependency list, the start-up offer and the Tools menu. The start-up job runs it when Ollama is the provider.
+        services.AddSingleton<IOllamaRuntimeDependency>(sp => new OllamaRuntimeDependency(
+            Path.Combine(runtimesDirectory, "ollama"),
+            ai.ModelId,
+            sp.GetRequiredService<OllamaServer>()));
         if (ai.Provider == AiProvider.Ollama)
         {
-            services.AddSingleton<IRuntimeDependency>(sp => new OllamaRuntimeDependency(
-                Path.Combine(runtimesDirectory, "ollama"),
-                ai.ModelId,
-                sp.GetRequiredService<OllamaServer>()));
             services.AddSingleton<IJob, OllamaServerJob>();
         }
 
@@ -637,14 +639,18 @@ public static class iTerminalApplicationBuilderExtension
             string llamaModels = Path.Combine(runtimesDirectory, "llamacpp", "models");
             services.AddSingleton(_ => new iTerminal.Infrastructure.AI.LlamaCppServer(new Uri(ai.LlamaCppBaseUrl)));
             services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer>(sp => sp.GetRequiredService<iTerminal.Infrastructure.AI.LlamaCppServer>());
+            // Not a runtime dependency either: the AI model dialog installs and starts llama.cpp (IAiProviderInstaller).
             services.AddSingleton<ILlamaCppRuntimeDependency>(sp => new iTerminal.Infrastructure.Services.RuntimeDependencies.LlamaCppRuntimeDependency(
                 Path.Combine(runtimesDirectory, "llamacpp"),
                 () => IsActiveLlamaCpp(sp) || iTerminal.Infrastructure.AI.LlamaCppModelCatalog.Models.Any(model => File.Exists(Path.Combine(llamaModels, model.FileName)))));
-            services.AddSingleton<IRuntimeDependency>(sp => sp.GetRequiredService<ILlamaCppRuntimeDependency>());
             // Registered by its type, so the end-to-end host can take this one out and put its sandbox source in its place.
             services.AddSingleton<iTerminal.Application.AI.IAiModelSource, iTerminal.Infrastructure.AI.LlamaCppModelSource>();
             services.AddSingleton<IJob, iTerminal.Presentation.Jobs.LlamaCppServerJob>();
         }
+
+        // The installer behind the AI model dialog's I key: installs a local provider and starts its server. macOS has no llama.cpp
+        // registration, so its llama.cpp parameters are null there.
+        services.AddSingleton<iTerminal.Application.AI.IAiProviderInstaller, iTerminal.Infrastructure.AI.AiProviderInstaller>();
 
         // The Whisper speech model for voice input in the AI bar. The engine ships with the application; the model is
         // offered at start-up like Ollama until it is installed or skipped.
