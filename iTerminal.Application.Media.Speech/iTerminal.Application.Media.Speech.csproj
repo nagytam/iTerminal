@@ -13,8 +13,8 @@
     IWhisperModelLocator. The voice-input service is in iTerminal.Infrastructure and the AI prompt bar in iTerminal.Presentation.
   -->
   <ItemGroup>
-    <PackageReference Include="Whisper.net" Version="1.9.1" />
-    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
     <ProjectReference Include="..\iConsole\iConsole.csproj" />
   </ItemGroup>
 
