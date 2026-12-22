@@ -4,6 +4,7 @@ using iTerminal.Presentation.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Application.Services.Checksums;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Services.Checksums;
 
@@ -216,7 +217,7 @@ public static class HashManifest
 
         string manifestName = FocusedEntry.NameOf(manifestUrl);
         List<ManifestFile> tree = await ListAsync(baseFolder, [], fileSystem, path => string.Equals(path, manifestName, StringComparison.OrdinalIgnoreCase), cancellationToken);
-        StringComparer comparer = baseFolder.ContainerType == ContainerType.FileSystem && OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        StringComparer comparer = baseFolder.ContainerType == ContainerType.FileSystem && FileNameComparison.IgnoresCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         Dictionary<string, ManifestFile> present = new(comparer);
         foreach (ManifestFile file in tree)
         {

@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using iTerminal.Application.DevelopmentStudio.Workloads.Model;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
+using iConsole.Helper;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads.Java;
 
@@ -184,7 +185,7 @@ public static partial class JavaSourceLayout
         if (package.Length == 0) return folder;
 
         string[] segments = package.Split('.');
-        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        StringComparison comparison = FileNameComparison.Comparison;
         string full = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar);
         if (!full.EndsWith(Path.DirectorySeparatorChar + string.Join(Path.DirectorySeparatorChar, segments), comparison)) return folder;
 

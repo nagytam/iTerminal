@@ -1,6 +1,7 @@
 using iConsole.Data;
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Services;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Model;
 
@@ -17,10 +18,10 @@ public static class TerminalCompletion
 
     /// <summary>Names compare case-insensitively on Windows, as the file system does, and ordinally elsewhere.</summary>
     public static StringComparison Comparison =>
-        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        FileNameComparison.Comparison;
 
     private static StringComparer NameComparer =>
-        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        FileNameComparison.Comparer;
 
     /// <summary>
     /// Where the word at the end of <paramref name="line"/> starts, and whether it is the first word. A blank outside

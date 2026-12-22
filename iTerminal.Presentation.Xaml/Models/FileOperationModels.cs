@@ -1,4 +1,5 @@
 using iConsole.Localization;
+using iConsole.Helper;
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>Copy or move: what goes, the folder it goes to (the other panel's, changeable), and whether an item there may be replaced.</summary>
@@ -279,7 +280,7 @@ public sealed class DeleteModel : ObservableModel
             {
                 return iConsole.Localization.UiText.Get("Field.MoveToRecycleBinNotHere", "Move to Recycle bin — not available here, deleted for good");
             }
-            return OperatingSystem.IsLinux()
+            return OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()
                 ? iConsole.Localization.UiText.Get("Field.MoveToTrash", "Move to Trash")
                 : iConsole.Localization.UiText.Get("Field.MoveToRecycleBin", "Move to Recycle bin");
         }
@@ -576,7 +577,7 @@ public sealed class CreateLinkModel : ObservableModel
         if (!string.IsNullOrEmpty(otherFolder))
         {
             var other = Path.TrimEndingDirectorySeparator(otherFolder);
-            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            var comparison = FileNameComparison.Comparison;
             if (!string.Equals(other, folder, comparison))
             {
                 return Path.Combine(other, name);

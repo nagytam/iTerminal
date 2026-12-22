@@ -483,8 +483,10 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iConsole.Services.ILogFileHistory, iTerminal.Application.Services.LogFileHistoryService>();
         // Each configurable background service's start mode (BackgroundStart.<service>, default on demand).
         services.AddSingleton<iTerminal.Application.Services.BackgroundStart.IBackgroundStartService, iTerminal.Application.Services.BackgroundStart.BackgroundStartService>();
-        // Where a local delete with the bin ticked goes on Linux: the freedesktop Trash, home or per-volume.
-        services.AddSingleton<iTerminal.Application.Services.Recycle.ITrashService, iTerminal.Application.Services.Recycle.FreedesktopTrash>();
+        // Where a local delete with the bin ticked goes: the freedesktop Trash on Linux (home or per-volume), the Trash Finder shows on macOS.
+        services.AddSingleton<iTerminal.Application.Services.Recycle.ITrashService>(_ => OperatingSystem.IsMacOS()
+            ? new iTerminal.Application.Services.Recycle.MacOsTrash()
+            : new iTerminal.Application.Services.Recycle.FreedesktopTrash());
         services.AddTransient<IFileSystemService, FileSystemService>();
         services.AddSingleton<IMemoryDriveService, MemoryDriveService>();
         // SSH host keys and FTPS certificates seen so far: trusted on first use, refused when they change.

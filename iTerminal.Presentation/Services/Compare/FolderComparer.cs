@@ -6,6 +6,7 @@ using iConsole.Interfaces;
 using iTerminal.Domain.Model.ContentModels;
 using System.Globalization;
 using System.Security.Cryptography;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Services.Compare;
 
@@ -105,7 +106,7 @@ public static class FolderComparer
     private static readonly TimeSpan PreciseTolerance = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan CoarseTolerance = TimeSpan.FromSeconds(60);
 
-    private static StringComparer NameComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    private static StringComparer NameComparer => FileNameComparison.Comparer;
 
     /// <summary>One child of a compared folder, with what its drive could say about it.</summary>
     internal sealed record Node(string Name, Url Url, bool IsFolder, long? Size, DateTime? Time, bool PreciseTime);

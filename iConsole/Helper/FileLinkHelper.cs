@@ -77,7 +77,7 @@ public static class FileLinkHelper
             }
 
             var resolved = Path.TrimEndingDirectorySeparator(target.FullName);
-            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            var comparison = FileNameComparison.Comparison;
             // A root keeps its own separator ("/", "C:\\"), so it is not given a second one: every path is inside it.
             var ancestorPrefix = resolved.EndsWith(Path.DirectorySeparatorChar) ? resolved : resolved + Path.DirectorySeparatorChar;
             return link.Equals(resolved, comparison)

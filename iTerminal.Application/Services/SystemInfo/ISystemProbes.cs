@@ -62,7 +62,11 @@ public interface ISystemProbeFactory
 
 public sealed class SystemProbeFactory : ISystemProbeFactory
 {
-    public ISystemProbes Create() => OperatingSystem.IsWindows() ? new WindowsSystemProbes() : new LinuxSystemProbes();
+    public ISystemProbes Create()
+    {
+        if (OperatingSystem.IsWindows()) return new WindowsSystemProbes();
+        return OperatingSystem.IsMacOS() ? new MacOsSystemProbes() : new LinuxSystemProbes();
+    }
 }
 
 /// <summary>The reads that work the same on every platform: identity, drives, network interfaces and their counters.</summary>

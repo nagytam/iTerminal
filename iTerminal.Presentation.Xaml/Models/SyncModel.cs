@@ -1,6 +1,7 @@
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Presentation.Services.Compare;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -160,7 +161,7 @@ public sealed class SyncModel(IFileSystem files, string left, string right) : Ob
     /// <summary>Whether <paramref name="inner"/> is <paramref name="outer"/> or inside it.</summary>
     private static bool Nested(string outer, string inner)
     {
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = FileNameComparison.Comparison;
         var o = Path.TrimEndingDirectorySeparator(Path.GetFullPath(outer));
         var i = Path.TrimEndingDirectorySeparator(Path.GetFullPath(inner));
         return string.Equals(o, i, comparison) || i.StartsWith(o + Path.DirectorySeparatorChar, comparison);

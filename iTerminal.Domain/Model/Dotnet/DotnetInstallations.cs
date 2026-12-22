@@ -89,7 +89,7 @@ public static class DotnetInstallations
     {
         if (string.IsNullOrWhiteSpace(folder)) return;
         string canonical = CanonicalFolder(folder);
-        if (!roots.Contains(canonical, OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal))
+        if (!roots.Contains(canonical, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal))
         {
             roots.Add(canonical);
         }

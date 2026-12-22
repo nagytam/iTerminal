@@ -1,3 +1,4 @@
+using iConsole.Helper;
 namespace iTerminal.Application.Helper;
 
 /// <summary>
@@ -21,7 +22,7 @@ public static class ArchivePaths
         }
 
         string full = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = FileNameComparison.Comparison;
         return full.StartsWith(root, comparison) ? full : null;
     }
 }

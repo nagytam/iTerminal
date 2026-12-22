@@ -1,6 +1,6 @@
 name: Release builds
 
-# Builds the Windows installer, the Windows portable archive, the Linux packages and the macOS portable archives. Merging a
+# Builds the Windows installer, the Windows portable archive, the Linux packages and the macOS portable archives and disk images. Merging a
 # pull request into main runs it and publishes the packages as a GitHub Release tagged v<version>; a manual run only attaches
 # them to the run as artifacts.
 
@@ -104,7 +104,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    name: macOS portable archives (arm64, x64)
+    name: macOS portable archives and disk images (arm64, x64)
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: macos-latest
     timeout-minutes: 45
@@ -127,6 +127,14 @@ jobs:
             dotnet publish iTerminal/iTerminal.csproj -c Release -r "$rid" --self-contained -p:Version=$VERSION -o "$folder"
             touch "$folder/iTerminal.portable"
             COPYFILE_DISABLE=1 tar -czf "$folder.tar.gz" "$folder"
+          done
+
+      - name: Build the app bundles and disk images
+        run: |
+          # iTerminal.app in a disk image, per architecture, from the portable folders of the step above (the same publish). The
+          # launcher inside opens Terminal.app to run the program. Not signed with a Developer ID and not notarized.
+          for rid in osx-arm64 osx-x64; do
+            Tools/macos/make-app.sh "iTerminal-$VERSION-$rid-portable" "$VERSION" "$rid" macos-disk-images
           done
 
       - name: Check that the app starts
@@ -159,7 +167,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: iTerminal-${{ env.VERSION }}-macos
-          path: iTerminal-*-portable.tar.gz
+          path: |
+            iTerminal-*-portable.tar.gz
+            macos-disk-images/*.dmg
           if-no-files-found: error
 
   release:

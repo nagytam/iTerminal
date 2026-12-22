@@ -24,10 +24,10 @@ internal static class ConsoleInterruptShield
             return SetConsoleCtrlHandler(IntPtr.Zero, true) ? new Restore(() => SetConsoleCtrlHandler(IntPtr.Zero, false)) : Restore.Nothing;
         }
 
-        if (OperatingSystem.IsLinux())
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         {
             List<(int Signal, byte[] Previous)> saved = [];
-            foreach (var signal in LinuxSignals)
+            foreach (var signal in PosixSignals)
             {
                 var previous = new byte[SigactionSize];
                 if (sigaction(signal, IgnoreAction(), previous) == 0)
@@ -66,15 +66,16 @@ internal static class ConsoleInterruptShield
 
     #endregion
 
-    #region Linux
+    #region Linux and macOS
 
     private const int SIGINT = 2;
     private const int SIGQUIT = 3;
-    private const int SIGTSTP = 20;
-    private static readonly int[] LinuxSignals = [SIGINT, SIGQUIT, SIGTSTP];
+
+    /// <summary>SIGTSTP is 20 on Linux and 18 on macOS.</summary>
+    private static readonly int[] PosixSignals = OperatingSystem.IsMacOS() ? [SIGINT, SIGQUIT, 18] : [SIGINT, SIGQUIT, 20];
 
     /// <summary>
-    /// Room for glibc's <c>struct sigaction</c> (152 bytes on x64 and arm64, handler first). It is
+    /// Room for glibc's <c>struct sigaction</c> (152 bytes on x64 and arm64, handler first; Darwin's is 16 bytes, with the handler first too). It is
     /// treated as opaque: what is saved is handed back as it was, which is the only way to put the
     /// runtime's own <c>SA_SIGINFO</c> handler back — <c>signal()</c> would reinstall it with the
     /// wrong calling convention.

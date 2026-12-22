@@ -11,24 +11,24 @@ public class PosixInputExtensionsTest
 {
     [Timeout(60_000)]
     [TestMethod]
-    public void AddLinuxTerminalInput_ReturnsOriginalServiceCollection()
+    public void AddPosixTerminalInput_ReturnsOriginalServiceCollection()
     {
         ServiceCollection services = [];
 
-        IServiceCollection result = services.AddLinuxTerminalInput();
+        IServiceCollection result = services.AddPosixTerminalInput();
 
         Assert.AreSame(services, result);
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public void AddLinuxTerminalInput_RegistersLinuxInputServicesOnlyOnLinux()
+    public void AddPosixTerminalInput_RegistersPosixInputServicesOnlyOnLinuxAndMacOS()
     {
         ServiceCollection services = [];
 
-        services.AddLinuxTerminalInput();
+        services.AddPosixTerminalInput();
 
-        if (OperatingSystem.IsLinux())
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         {
             Assert.IsTrue(services.Any(service => service.ServiceType == typeof(PosixTerminalInputPublisherJob)));
             Assert.IsTrue(services.Any(service => service.ServiceType == typeof(ITerminalInputSource)));

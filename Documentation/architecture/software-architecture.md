@@ -67,7 +67,7 @@ Test projects mirror the source projects, and the end-to-end suite `iTerminal.Xa
 `iTerminal/Program.cs` is the host. It parses the launch options, creates the builder, and registers the layers in order:
 
 1. `AddDefaultConsoleDriver()` and `AddiConsoleCore()` register the terminal and the `iConsole` framework.
-2. `AddLinuxTerminalInput()` or `AddInputWindowsAsync()` register the platform input.
+2. `AddPosixTerminalInput()` (Linux and macOS) or `AddInputWindowsAsync()` (Windows) register the platform input.
 3. `AddiTerminal()` (in `iTerminal.Composition`) registers Application, Infrastructure and Presentation services, the jobs and the database.
 4. `AddWidgets()` and `AddDevelopmentStudio()` register the feature modules, and `AddXamlWidgets()`, `AddXamlDevelopmentStudio()`, `AddXamlTools()` and `AddXamlDialogs()` register the XAML pages, the XAML tools and the dialog commands.
 
