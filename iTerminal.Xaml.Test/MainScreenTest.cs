@@ -2931,7 +2931,12 @@ public class MainScreenTest
         await _app.PressAsync("Insert");
         await WaitForMarkedAsync("b.txt");
         await ChooseAsync("Edit", "Compare Files");
-        var shown = await _app.WaitForTextAsync("2 differences: 1 changed, 0 only left, 1 only right.");
+        // The summary can be drawn a frame before the rows, so wait until the rows are on screen too.
+        var shown = await _app.WaitUntilAsync(
+            screen => screen.Contains("2 differences: 1 changed, 0 only left, 1 only right.")
+                && screen.Lines.Any(line => line.Contains("five", StringComparison.Ordinal) && line.Contains("│", StringComparison.Ordinal))
+                && screen.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains("│", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)),
+            "the summary and both changed rows to be drawn");
         Assert.IsTrue(shown.Lines.Any(line => line.Contains("two", StringComparison.Ordinal) && line.Contains("│", StringComparison.Ordinal) && line.Contains("TWO", StringComparison.Ordinal)), "The changed line stands beside its old self.");
         Assert.IsTrue(shown.Lines.Any(line => line.Contains("five", StringComparison.Ordinal) && line.IndexOf('│') < line.IndexOf("five", StringComparison.Ordinal)), "The line only the right file has is on the right.");
 
