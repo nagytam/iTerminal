@@ -34,6 +34,8 @@ public sealed partial class MainScreen
     private IControl? _focusBeforeLog;
     private EmbeddedTerminalPane? _shellPane;
     private PanelSide _shellSide;
+    /// <summary>The panel that had the focus last; Esc in the AI bar gives the focus back to it.</summary>
+    private PanelSide _chatReturnSide;
     private (int Ai, int Log, int Shell) _barRows = (1, BarRows, 6);
 
     /// <summary>What is under the panels, as a workspace saves it.</summary>
@@ -280,6 +282,14 @@ public sealed partial class MainScreen
         {
             _shellSide = ActiveSide;
         }
+    }
+
+    /// <summary>
+    /// Esc in the AI bar with nothing to cancel or clear: the focus goes back to the file panel that had it, as Tab does.
+    /// </summary>
+    private void LeaveAiBar()
+    {
+        (_chatReturnSide == PanelSide.Right ? RightPanel : LeftPanel).Activate();
     }
 
     private IControl? Focused() => AiBar.IsFocused ? AiBar : Log.IsFocused ? Log : RightPanel.IsFocused ? RightPanel : LeftPanel.IsFocused ? LeftPanel : null;

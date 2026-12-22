@@ -659,6 +659,65 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Tab_FromTheAiBar_LeavesItForTheNextPanel()
+    {
+        var main = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        main.ViewModel.Chat.ModelInfo = "test-model";
+        ((FakeChat)_app.GetRequiredService<iTerminal.Application.AI.IAiChatService>()).ServerRuns = true;
+        await _app.WaitForTextAsync("AI  [test-model]>");
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        Assert.IsTrue(main.AiBar.IsFocused, "Tab twice from the left panel reaches the AI bar.");
+
+        await _app.PressAsync("Shift+Tab");
+        Assert.IsTrue(main.RightPanel.IsFocused, "Shift+Tab from the AI bar goes to the previous panel, the right one.");
+
+        await _app.PressAsync("Tab");
+        Assert.IsTrue(main.AiBar.IsFocused, "Tab from the right panel reaches the AI bar again.");
+
+        await _app.PressAsync("Tab");
+        Assert.IsTrue(main.LeftPanel.IsFocused, "Tab from the AI bar goes to the next panel, the left one.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Esc_InTheAiBar_ClearsTheQuestion_ThenLeavesTheBarForThePanel()
+    {
+        var main = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        main.ViewModel.Chat.ModelInfo = "test-model";
+        ((FakeChat)_app.GetRequiredService<iTerminal.Application.AI.IAiChatService>()).ServerRuns = true;
+        await _app.WaitForTextAsync("AI  [test-model]>");
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("z");
+        await _app.WaitUntilAsync(_ => main.ViewModel.AiInput == "z", "the question is typed");
+
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(_ => main.ViewModel.AiInput.Length == 0, "Esc clears the question");
+        Assert.IsTrue(main.AiBar.IsFocused, "Esc with a question typed only clears it; the bar keeps the focus.");
+
+        await _app.PressAsync("Escape");
+        await _app.WaitUntilAsync(_ => main.RightPanel.IsFocused, "Esc with nothing to clear leaves the bar");
+        Assert.IsFalse(main.AiBar.IsFocused);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Tab_FromAnUnavailableAiBar_LeavesItForTheNextPanel()
+    {
+        var main = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+        await OpenDocsOnTheRightAsync();
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("Tab");
+        Assert.IsTrue(main.AiBar.IsFocused, "Tab twice from the left panel reaches the AI bar.");
+        await _app.PressAsync("Tab");
+        Assert.IsTrue(main.LeftPanel.IsFocused, "Tab from the unavailable AI bar goes to the left panel.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task TheKeyLine_IsOnTheLastRow()
     {
         var screen = await _app.WaitForTextAsync("[F10-Quit]");
