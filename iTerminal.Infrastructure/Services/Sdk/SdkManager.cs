@@ -3,6 +3,7 @@ using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Application.Services.Sdk;
 using iTerminal.Application.Services;
 using iTerminal.Infrastructure.Services.RuntimeDependencies;
+using iConsole.Helper;
 
 namespace iTerminal.Infrastructure.Services.Sdk;
 
@@ -142,7 +143,7 @@ public sealed class SdkManager : ISdkManager
     {
         string folder = Path.GetFullPath(versionFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         string parent = Path.GetDirectoryName(folder) ?? string.Empty;
-        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        StringComparison comparison = FileNameComparison.Comparison;
         bool managed = parent.Equals(Path.GetFullPath(DotNetRoot).TrimEnd(Path.DirectorySeparatorChar), comparison)
             || parent.Equals(Path.GetFullPath(JdkRoot).TrimEnd(Path.DirectorySeparatorChar), comparison);
         if (!managed)

@@ -19,9 +19,10 @@ var builder = iConsoleApplication.CreateBuilder(args);
 
 builder.Services.AddDefaultConsoleDriver();
 builder.Services.AddiConsoleCore();
-if (OperatingSystem.IsLinux())
+if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
 {
-    builder.Services.AddLinuxTerminalInput();
+    // Raw stdin and mouse reports: the POSIX input on Linux and macOS.
+    builder.Services.AddPosixTerminalInput();
 }
 else
 {

@@ -27,7 +27,7 @@ public sealed partial class DuplicatesDialog : XamlDialog
     private readonly IDuplicateFinderService _service;
     private readonly IFileSystem? _fileSystem;
     private readonly Func<string, Task>? _goTo;
-    private readonly HashSet<string> _marked = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    private readonly HashSet<string> _marked = new(FileNameComparison.Comparer);
     private DuplicateScan? _scan;
     private List<DuplicateGroup> _groups = [];
     private List<Row> _rows = [];
@@ -485,7 +485,7 @@ public sealed partial class DuplicatesDialog : XamlDialog
         }
 
         _confirming = true;
-        var where = OperatingSystem.IsWindows() || OperatingSystem.IsLinux() ? Say("DupFinder.Where.Bin", "to the recycle bin") : Say("DupFinder.Where.Gone", "for good");
+        var where = OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? Say("DupFinder.Where.Bin", "to the recycle bin") : Say("DupFinder.Where.Gone", "for good");
         SetStatus(Say("DupFinder.Status.ConfirmDelete", "Delete {0} files ({1}) {2}? y/n", _marked.Count.ToString("N0"), MarkedBytes().ToFileSize(), where), isError: true);
     }
 

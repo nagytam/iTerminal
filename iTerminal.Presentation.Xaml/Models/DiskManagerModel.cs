@@ -1,5 +1,6 @@
 using iConsole.Data;
 using iTerminal.Application.Services.Drives;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -505,7 +506,7 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     }
 
     private bool InUse(string root) =>
-        panelFolders().Any(folder => folder.StartsWith(root, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+        panelFolders().Any(folder => folder.StartsWith(root, FileNameComparison.Comparison));
 }
 
 /// <summary>

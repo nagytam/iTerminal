@@ -11,14 +11,24 @@ public static class ApplicationInfo
 
     /// <summary>
     /// The folder the app's own data folder goes under: <c>%APPDATA%</c> on Windows,
-    /// <c>$XDG_CONFIG_HOME</c> or <c>~/.config</c> elsewhere — created if it is not there. Asked for
-    /// without that, .NET answers with an <em>empty string</em> on a Linux account that has no
+    /// <c>~/Library/Application Support</c> on macOS, <c>$XDG_CONFIG_HOME</c> or <c>~/.config</c> elsewhere — created if it is not
+    /// there. Asked for without that, .NET answers with an <em>empty string</em> on a Linux account that has no
     /// <c>~/.config</c> yet, and "iTerminal" under an empty string is a folder in whatever
     /// directory the app was started from: the database, the vault keys and the playlists landed
     /// in the user's working directory, a new set in every folder the app was run in.
+    /// The macOS folder is spelled out rather than asked for, so it does not depend on what the runtime maps the answer to.
     /// </summary>
-    public static string UserDataRoot() =>
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+    public static string UserDataRoot()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+        }
+
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support");
+        Directory.CreateDirectory(root);
+        return root;
+    }
 
     public static string Title => $"{Name} {Version}";
 

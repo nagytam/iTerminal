@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using iTerminal.Application.Services;
 using iConsole.Data;
+using iConsole.Helper;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -497,7 +498,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// <summary>A file or folder, and everything in a folder, as archive entries; the archive itself is left out, and links are not followed.</summary>
     private static void Collect(string path, string entryName, List<iTerminal.Application.Services.Archives.ArchiveItem> items, string archivePath)
     {
-        if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(archivePath), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(archivePath), FileNameComparison.Comparison))
         {
             return;
         }

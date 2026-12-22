@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using iConsole.Helper;
 
 namespace iTerminal.Application.Services.Links;
 
@@ -90,7 +91,7 @@ public class LinkService : ILinkService
             throw new IOException($"{linkPath} is not a link, and has no other name.");
         }
 
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = FileNameComparison.Comparison;
         if (string.Equals(linkPath, targetPath, comparison))
         {
             throw new IOException("A link cannot lead to itself.");

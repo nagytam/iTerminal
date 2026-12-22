@@ -10,7 +10,7 @@ using iConsole.Services;
 namespace iConsole.Inputs.Posix.Jobs;
 
 /// <summary>
-/// Linux: raw stdin + SGR mouse (shared <see cref="TerminalInputUtf8Decoder"/> / <see cref="TerminalMouseAnsi"/>).
+/// Linux and macOS: raw stdin + SGR mouse (shared <see cref="TerminalInputUtf8Decoder"/> / <see cref="TerminalMouseAnsi"/>).
 /// Same <see cref="ITerminalInputSource"/> shape as Windows <c>MouseEventPublisherJob</c> for a single consumer.
 /// </summary>
 public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, IConsoleHandoverParticipant
@@ -75,7 +75,7 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
 
         _focusReporting = false;
     }
-    private LinuxStdin.Termios _original;
+    private byte[] _original = new byte[PosixStdin.TermiosSize];
     private bool _termiosCaptured;
     private bool _mouseEnabled;
 
@@ -116,7 +116,7 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
 
     protected override Task RunAsync(CancellationToken cancellationToken)
     {
-        if (!OperatingSystem.IsLinux())
+        if (!PosixStdin.IsSupported)
         {
             return Task.CompletedTask;
         }
@@ -208,13 +208,13 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
         {
             fixed (byte* p = buffer)
             {
-                n = LinuxStdin.read(LinuxStdin.StdinFd, p, (nuint)buffer.Length);
+                n = PosixStdin.read(PosixStdin.StdinFd, p, (nuint)buffer.Length);
             }
         }
 
         if (n < 0)
         {
-            if (Marshal.GetLastPInvokeError() == LinuxStdin.Eagain)
+            if (Marshal.GetLastPInvokeError() == PosixStdin.Eagain)
             {
                 _decoder.DrainStandaloneEscape(k => { KeyQueue.Enqueue(k); InputAvailableSignal.Release(); });
                 Thread.Sleep(1);
@@ -305,33 +305,17 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
 
     private bool TryEnterRawMode()
     {
-        _original.c_cc = new byte[32];
-        if (LinuxStdin.TcGetAttr(LinuxStdin.StdinFd, ref _original) != 0)
+        _original = new byte[PosixStdin.TermiosSize];
+        if (PosixStdin.TcGetAttr(PosixStdin.StdinFd, _original) != 0)
         {
             return false;
         }
 
         _termiosCaptured = true;
-        var raw = new LinuxStdin.Termios
-        {
-            c_iflag = _original.c_iflag,
-            c_oflag = _original.c_oflag,
-            c_cflag = _original.c_cflag,
-            c_lflag = _original.c_lflag,
-            c_line = _original.c_line,
-            c_ispeed = _original.c_ispeed,
-            c_ospeed = _original.c_ospeed,
-            c_cc = new byte[32],
-        };
-        if (_original.c_cc is not null)
-        {
-            Array.Copy(_original.c_cc, raw.c_cc, Math.Min(_original.c_cc.Length, 32));
-        }
-
-        raw.c_lflag &= ~(LinuxStdin.ICanon | LinuxStdin.Echo | LinuxStdin.ISig);
-        raw.c_cc[LinuxStdin.VMin] = 0;
-        raw.c_cc[LinuxStdin.VTime] = 0;
-        return LinuxStdin.TcSetAttr(LinuxStdin.StdinFd, LinuxStdin.TcsaFlush, ref raw) == 0;
+        // VMIN and VTIME are zero, so a read returns at once: the loop polls, and macOS needs no O_NONBLOCK for that.
+        var raw = PosixStdin.RawFrom(_original, PosixStdin.Layout);
+        // TCSAFLUSH: anything typed into the child and not read is dropped with the change.
+        return PosixStdin.TcSetAttr(PosixStdin.StdinFd, PosixStdin.TcsaFlush, raw) == 0;
     }
 
     private bool TryRestoreTermios()
@@ -342,18 +326,25 @@ public sealed class PosixTerminalInputPublisherJob : Job, ITerminalInputSource, 
         }
 
         _termiosCaptured = false;
-        return LinuxStdin.TcSetAttr(LinuxStdin.StdinFd, LinuxStdin.TcsaNow, ref _original) == 0;
+        return PosixStdin.TcSetAttr(PosixStdin.StdinFd, PosixStdin.TcsaNow, _original) == 0;
     }
 
     private static bool TrySetNonBlockingStdin(bool enable)
     {
-        var flags = LinuxStdin.fcntl(LinuxStdin.StdinFd, LinuxStdin.FGetFl, 0);
+        // macOS: the raw mode of TryEnterRawMode already makes reads return at once. fcntl is variadic, and a P/Invoke cannot call
+        // a variadic function on Apple silicon, so it is not called there.
+        if (OperatingSystem.IsMacOS())
+        {
+            return true;
+        }
+
+        var flags = PosixStdin.fcntl(PosixStdin.StdinFd, PosixStdin.FGetFl, 0);
         if (flags < 0)
         {
             return false;
         }
 
-        var next = enable ? flags | LinuxStdin.ONonBlock : flags & ~LinuxStdin.ONonBlock;
-        return LinuxStdin.fcntl(LinuxStdin.StdinFd, LinuxStdin.FSetFl, next) >= 0;
+        var next = enable ? flags | PosixStdin.ONonBlock : flags & ~PosixStdin.ONonBlock;
+        return PosixStdin.fcntl(PosixStdin.StdinFd, PosixStdin.FSetFl, next) >= 0;
     }
 }
