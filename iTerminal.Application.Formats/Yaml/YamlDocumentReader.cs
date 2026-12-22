@@ -20,7 +20,16 @@ public static class YamlDocumentReader
     public static JsonNode? Read(string text)
     {
         var stream = new YamlStream();
-        stream.Load(new StringReader(text));
+        try
+        {
+            stream.Load(new StringReader(text));
+        }
+        catch (InvalidOperationException exception) when (exception.Message.Contains("maximum depth", StringComparison.OrdinalIgnoreCase))
+        {
+            // YamlDotNet 18.1.2 reports its nesting limit as an InvalidOperationException, not as a syntax error.
+            throw new FormatException("the file nests too deeply", exception);
+        }
+
         if (stream.Documents.Count == 0)
         {
             return null;

@@ -23,8 +23,11 @@ public sealed class ConsoleAppDriverOptions
     /// <summary>Terminal height in rows.</summary>
     public int Height { get; init; } = 40;
 
-    /// <summary>How long a wait gives the application before failing the test.</summary>
-    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(15);
+    /// <summary>
+    /// How long a wait gives the application before failing the test. The hosted Windows runners are slower to start and draw
+    /// than the Linux ones, so they get three times as long.
+    /// </summary>
+    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(OperatingSystem.IsWindows() ? 45 : 15);
 
     /// <summary>How long the screen must stay unchanged to count as settled.</summary>
     public TimeSpan SettleTime { get; init; } = TimeSpan.FromMilliseconds(150);
