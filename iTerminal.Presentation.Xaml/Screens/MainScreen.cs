@@ -1161,8 +1161,19 @@ public sealed partial class MainScreen : XamlScreen
             ActivePanel.Activate();
             return await ActivePanel.List.HandleKeyEventAsync(keyEvent);
         }
+        if (IsPanelFocused)
+        {
+            _chatReturnSide = ActiveSide;
+        }
         if (Log.HandleLogKey(keyEvent) || await AiBar.HandleAiKeyAsync(keyEvent))
         {
+            return true;
+        }
+        // The AI bar declines Esc when there is nothing to cancel or clear: then Esc leaves it for the panel.
+        if (AiBar.IsFocused && keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && keyEvent.ConsoleKey == ConsoleKey.Escape
+            && !keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt)
+        {
+            LeaveAiBar();
             return true;
         }
         if (keyEvent.KeyPressType == iConsole.Data.KeyPressType.Down && (LeftPanel.IsFocused || RightPanel.IsFocused) && !keyEvent.Control && !keyEvent.Alt)
