@@ -6,9 +6,12 @@
             Orientation="Vertical" Gap="0">
   <Label x:Name="SourceLine" Size="Fixed 1" Text="{Binding Source, Mode=OneTime}" />
   <Label Size="Fixed 1" Text="" />
-  <panels:FieldForm x:Name="Fields" Size="Fixed 3">
+  <panels:FieldForm x:Name="Fields" Size="Fixed 4">
     <ix:ItemsComboBox x:Name="ModeBox" x:TypeArguments="iTerminal.Application.Services.Encryption.EncryptionMode" Size="Fixed 1"
                       ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Modes}" SelectedItem="{Binding Mode}"
+                      IsEnabled="{Binding IsTyping}" />
+    <ix:ItemsComboBox x:Name="FactorBox" x:TypeArguments="x:String" Size="Fixed 1"
+                      ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.EncryptionModel.Factors}" SelectedItem="{Binding Factor}"
                       IsEnabled="{Binding IsTyping}" />
     <PasswordBox x:Name="PassBox" Size="Fixed 1" Label="Passphrase" IsEnabled="{Binding IsTyping}" />
     <PasswordBox x:Name="ConfirmBox" Size="Fixed 1" Label="Confirm" IsEnabled="{Binding IsConfirmEnabled}" />
@@ -16,7 +19,6 @@
   <Label Size="Fixed 1" Text="" />
   <Label x:Name="NoteFirstLine" Size="Fixed 1" Text="{Binding FirstNote}" />
   <Label x:Name="NoteSecondLine" Size="Fixed 1" Text="{Binding SecondNote}" />
-  <Label Size="Fixed 1" Text="" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="ErrorLine" Size="Fixed 1" Text="{Binding Error}" />
   <Label Size="Fill 1" Text="" />

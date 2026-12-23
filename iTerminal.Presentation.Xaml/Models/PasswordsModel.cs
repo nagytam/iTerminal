@@ -1,5 +1,6 @@
 ﻿using iConsole.Controls;
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.YubiKey;
 using iTerminal.Domain.Model.Passwords;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -17,9 +18,10 @@ public sealed record PasswordRow(PasswordEntry Entry, bool Reveal)
 /// <summary>
 /// Ctrl+Shift+X: the saved passwords of the network connections, mail accounts and services, by title. V shows or hides the passwords; N adds
 /// one and E or Enter changes one in the form below (a title is required; Ctrl+S or Enter saves, Esc goes back); D deletes after a y. The
-/// store is unlocked at start-up with a key the application made; when that key is lost the dialog says so and lists nothing.
+/// store is unlocked at start-up with a key the application made; when that key is lost the dialog says so and lists nothing. K seals the
+/// store under the selected YubiKey (or removes that again); a store sealed that way is opened with U, which waits for the key's touch.
 /// </summary>
-public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
+public sealed class PasswordsModel(IPasswordManager passwords, YubiKeyPasswordProtection? yubiKey = null) : ObservableModel
 {
     public const string Empty = "Nothing saved yet. N adds a password;\nnetwork and mail passwords appear here as they are saved.";
 
@@ -27,7 +29,8 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     private const string Mask = "••••••••";
 
     private const string ListHint = "Enter edit  N new  D delete  V show  Esc:close";
-    private const string AskHint = "y delete  any other key cancels";
+    private const string UnlockHint = "U unlock with the YubiKey  Esc:close";
+    private const string AskHint = "y confirms  any other key cancels";
     private const string FormHint = "Tab field  Space category  Ctrl+R show password  Ctrl+S save  Esc back";
 
     /// <summary>The column titles over the list, aligned with <see cref="PasswordRow"/>.</summary>
@@ -44,7 +47,10 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     private string _status = string.Empty;
     private string? _editing;
     private bool _formOpen;
-    private PasswordEntry? _pendingDelete;
+    private (string Question, Action Run)? _pending;
+    private Task<string>? _work;
+    private bool _protected;
+    private readonly string _listHint = yubiKey is null ? ListHint : ListHint.Replace("  Esc:close", "  K YubiKey  Esc:close", StringComparison.Ordinal);
     private string _title = string.Empty;
     private string _user = string.Empty;
     private string _category = nameof(PasswordCategory.Other);
@@ -81,8 +87,17 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     /// <summary>The highlighted entry's notes, under the password; empty when it has none.</summary>
     public string NotesDetail => _current is { Entry.Notes.Length: > 0 } row ? " Notes: " + row.Entry.Notes : string.Empty;
 
-    /// <summary>The key hints inside the box, on the row above the footer: the list's, the form's or the question's.</summary>
-    public string Hint => " " + (_pendingDelete is not null ? AskHint : _formOpen ? FormHint : ListHint);
+    /// <summary>The key hints inside the box, on the row above the footer: the list's, the form's, the question's, or the unlock's while the store is closed.</summary>
+    public string Hint => " " + (IsAsking ? AskHint : _formOpen ? FormHint : !IsAvailable && _protected && yubiKey is not null ? UnlockHint : _listHint);
+
+    /// <summary>Whether K can act: the YubiKey features are available in this build.</summary>
+    public bool CanUseYubiKey => yubiKey is not null;
+
+    /// <summary>Whether U can open the store: it is sealed under a YubiKey, is closed, and no key is being waited for.</summary>
+    public bool CanUnlockWithYubiKey => yubiKey is not null && _protected && !IsAvailable && _work is null;
+
+    /// <summary>True while a YubiKey is being waited for (a touch, or the key being plugged in).</summary>
+    public bool IsWaiting => _work is not null;
 
     private void NotifyDetail()
     {
@@ -120,18 +135,21 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
     /// <summary>The status line with the box's inset.</summary>
     public string StatusText => " " + _status;
 
-    public bool IsAsking => _pendingDelete is not null;
+    public bool IsAsking => _pending is not null;
 
     public bool IsAvailable { get; private set; }
 
     /// <summary>The store unlocked (it normally is) and the list read; a lost key leaves it empty and says so.</summary>
     public void Load(string? select = null)
     {
-        IsAvailable = passwords.IsUnlocked || passwords.Unlock();
+        _protected = yubiKey is { IsProtected: true };
+        IsAvailable = passwords.IsUnlocked || (!_protected && passwords.Unlock());
         if (!IsAvailable)
         {
             Rows = [];
-            Status = "The password store cannot be opened: the key iTerminal made for it is gone.";
+            Status = _protected
+                ? "Sealed under a YubiKey. Press U and touch the key to open the store."
+                : "The password store cannot be opened: the key iTerminal made for it is gone.";
             return;
         }
         var keep = select ?? _current?.Entry.Id;
@@ -234,19 +252,119 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
         {
             return;
         }
-        _pendingDelete = entry;
-        Status = $"Delete \"{entry.Title}\"? Press y to delete, anything else cancels.";
+        Ask($"Delete \"{entry.Title}\"? Press y to delete, anything else cancels.", () =>
+        {
+            passwords.Delete(entry.Id);
+            Load();
+            Status = $"Deleted \"{entry.Title}\".";
+        });
+    }
+
+    /// <summary>K: protects the unlocked store with the selected YubiKey, or removes that protection after a y.</summary>
+    public void AskYubiKey()
+    {
+        if (yubiKey is null || _work is not null)
+        {
+            return;
+        }
+        if (!passwords.IsUnlocked)
+        {
+            Status = "Unlock the password store first.";
+            return;
+        }
+        if (yubiKey.IsProtected)
+        {
+            Ask("Remove the YubiKey protection? The passwords then open without a key. Press y to remove it, anything else cancels.", () =>
+            {
+                yubiKey.Unprotect();
+                _protected = false;
+                Load();
+                Status = "The YubiKey protection is removed.";
+            });
+            return;
+        }
+        Ask("Protect the passwords with the selected YubiKey? They then open only with that key: without it they are lost. Press y to protect them, anything else cancels.", StartProtect);
+    }
+
+    /// <summary>U: opens the sealed store with the YubiKey. The wait for the key runs in the background; <see cref="PollWork"/> lands the outcome.</summary>
+    public void StartUnlock()
+    {
+        if (yubiKey is null || !CanUnlockWithYubiKey)
+        {
+            return;
+        }
+        Status = "Touch the YubiKey to open the password store.";
+        _work = Task.Run(() => UnlockWorkAsync(yubiKey));
+        OnPropertyChanged(nameof(IsWaiting));
+    }
+
+    private void StartProtect()
+    {
+        if (yubiKey is null)
+        {
+            return;
+        }
+        Status = "Touch the YubiKey to protect the password store.";
+        _work = Task.Run(() => ProtectWorkAsync(yubiKey));
+        OnPropertyChanged(nameof(IsWaiting));
+    }
+
+    /// <summary>On the idle passes: the outcome of a YubiKey wait, once it has landed on the list.</summary>
+    public void PollWork()
+    {
+        if (_work is not { IsCompleted: true } done)
+        {
+            return;
+        }
+        _work = null;
+        var message = done.IsFaulted ? done.Exception?.GetBaseException().Message ?? string.Empty : done.Result;
+        OnPropertyChanged(nameof(IsWaiting));
+        Load();
+        Status = message;
+    }
+
+    private static async Task<string> UnlockWorkAsync(YubiKeyPasswordProtection protection)
+    {
+        try
+        {
+            return await protection.UnlockAsync()
+                ? "Unlocked with the YubiKey."
+                : "That YubiKey does not open this password store.";
+        }
+        catch (YubiKeyException exception)
+        {
+            return exception.Message;
+        }
+    }
+
+    private static async Task<string> ProtectWorkAsync(YubiKeyPasswordProtection protection)
+    {
+        try
+        {
+            await protection.ProtectAsync();
+            return "Protected: the passwords now open only with the selected YubiKey.";
+        }
+        catch (Exception exception) when (exception is YubiKeyException or InvalidOperationException)
+        {
+            return exception.Message;
+        }
+    }
+
+    private void Ask(string question, Action run)
+    {
+        _pending = (question, run);
+        Status = question;
         OnPropertyChanged(nameof(IsAsking));
         OnPropertyChanged(nameof(Hint));
     }
 
     public void Answer(bool yes)
     {
-        if (_pendingDelete is not { } entry)
+        if (_pending is not { } pending)
         {
             return;
         }
-        _pendingDelete = null;
+        _pending = null;
         OnPropertyChanged(nameof(IsAsking));
         OnPropertyChanged(nameof(Hint));
         if (!yes)
@@ -254,9 +372,7 @@ public sealed class PasswordsModel(IPasswordManager passwords) : ObservableModel
             Status = string.Empty;
             return;
         }
-        passwords.Delete(entry.Id);
-        Load();
-        Status = $"Deleted \"{entry.Title}\".";
+        pending.Run();
     }
 
     private void Open(string status)

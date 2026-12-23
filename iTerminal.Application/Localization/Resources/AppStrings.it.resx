@@ -5659,6 +5659,9 @@
   <data name="Encryption.HintLose" xml:space="preserve">
     <value>Senza la passphrase i dati non sono recuperabili.</value>
   </data>
+  <data name="Encryption.HintLoseYubiKey" xml:space="preserve">
+    <value>Senza la frase o la YubiKey, i dati non si possono recuperare.</value>
+  </data>
   <data name="Encryption.Kept" xml:space="preserve">
     <value>Gli originali sono stati conservati.</value>
   </data>
@@ -5670,6 +5673,9 @@
   </data>
   <data name="Encryption.ModeEncrypt" xml:space="preserve">
     <value>Cifra</value>
+  </data>
+  <data name="Encryption.NoYubiKey" xml:space="preserve">
+    <value>Il supporto YubiKey non è disponibile in questa versione.</value>
   </data>
   <data name="Encryption.Nothing" xml:space="preserve">
     <value>Niente da elaborare: segna prima dei file.</value>
@@ -6189,6 +6195,9 @@
   </data>
   <data name="Field.SaveTo" xml:space="preserve">
     <value>Salva in</value>
+  </data>
+  <data name="Field.SecondFactor" xml:space="preserve">
+    <value>Fattore</value>
   </data>
   <data name="Field.ShareName" xml:space="preserve">
     <value>Nome della condivisione</value>

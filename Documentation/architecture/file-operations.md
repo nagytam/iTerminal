@@ -115,6 +115,8 @@ Printing the file under the cursor and managing the print queue is one dialog, l
 - **Error messages from the service are English**, like the wipe's; every string the dialog itself draws is in the six `.resx` files.
 - **Tests.** `FileEncryptionServiceTest` (round trips at the chunk boundaries, wrong passphrase, tamper in header/chunk/tag, swapped chunks, truncation at and inside a chunk, appended bytes, header bounds, no overwrite, no temp file left, cancel) uses a low iteration count and a 1 000-byte chunk through the public `Iterations` / `ChunkSize` properties; the end-to-end tests in `iTerminal.Xaml.Test/MainScreenTest.cs` run the dialog in the whole app. The end-to-end test answers `n` to the delete question: `y` reaches the machine's real recycle bin (`FileSystemService`), which the sandbox does not replace, and is covered with a mock in the dialog test.
 
+- **A YubiKey can be the second factor (Factor box, "Passphrase and YubiKey").** Each file is then keyed with the passphrase and the key's HMAC-SHA1 answer to the file's own salt (slot 2, KDF id 2 in the header; `FileEncryptionService.DeriveFileKeyAsync`). Without the key a file in this form is refused (`YubiKeyRequired`); a passphrase-only file is unchanged. Losing the key loses the file. See [yubikey.md](yubikey.md).
+
 ### Streams and attributes (`StreamsDialog`, `Services/Streams/`)
 `StreamsDialog` lists the NTFS alternate data streams (Windows) or extended attributes (Linux, macOS) of the file or folder under the cursor, with the size of each, previews the one under its cursor as text or hex, and deletes it. It is in the File menu, the right-click menu and the command palette, and **has no chord**: every free chord was being claimed by another feature at the time.
 

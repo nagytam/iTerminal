@@ -1,7 +1,8 @@
-using iConsole.Data;
+﻿using iConsole.Data;
 using iConsole.Localization;
 using iTerminal.Application.Services.Encryption;
 using iTerminal.Application.Services.Properties;
+using iTerminal.Application.Services.YubiKey;
 using iTerminal.Application.Services.Wipe;
 using iTerminal.Application.Services;
 
@@ -23,8 +24,13 @@ public enum EncryptionStage
 /// The passphrase is not held here: it lives in the dialog's masked boxes and is handed straight to the run. Nothing is overwritten, and
 /// the originals are deleted only after a separate y/n. The texts, phases and checks are those of <c>EncryptionDialog</c>.
 /// </summary>
-public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyList<string> paths, bool canRecycle) : ObservableModel
+public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyList<string> paths, bool canRecycle, IYubiKeyService? yubiKey = null) : ObservableModel
 {
+    /// <summary>The factors the Factor box offers: the passphrase alone, or the passphrase and the YubiKey's answer (slot 2).</summary>
+    public static IReadOnlyList<string> Factors { get; } = ["Passphrase only", "Passphrase and YubiKey"];
+
+    private string _factor = Factors[0];
+
     private EncryptionStage _stage = EncryptionStage.Typing;
     private string _status = string.Empty;
     private string _error = string.Empty;
@@ -80,7 +86,28 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
         ? UiText.Get("Encryption.HintEncrypt", "Writes name.enc beside each file; the passphrase is never stored.")
         : UiText.Get("Encryption.HintDecrypt", "Writes the original beside each .enc file; nothing is overwritten.");
 
-    public string SecondNote => IsEncrypting ? UiText.Get("Encryption.HintLose", "Lose the passphrase and the data cannot be recovered.") : string.Empty;
+    public string SecondNote => !IsEncrypting
+        ? string.Empty
+        : UseYubiKey
+            ? UiText.Get("Encryption.HintLoseYubiKey", "Lose the passphrase or the YubiKey and the data cannot be recovered.")
+            : UiText.Get("Encryption.HintLose", "Lose the passphrase and the data cannot be recovered.");
+
+    /// <summary>The second factor: the passphrase alone, or the passphrase with the selected YubiKey. Set it before the run starts.</summary>
+    public string Factor
+    {
+        get => _factor;
+        set
+        {
+            if (_stage == EncryptionStage.Typing && Set(ref _factor, value))
+            {
+                OnPropertyChanged(nameof(UseYubiKey));
+                OnPropertyChanged(nameof(SecondNote));
+            }
+        }
+    }
+
+    /// <summary>Whether each file asks the YubiKey for its answer, the second factor.</summary>
+    public bool UseYubiKey => _factor == Factors[1];
 
     public EncryptionStage Stage
     {
@@ -153,13 +180,25 @@ public sealed class EncryptionModel(IFileEncryptionService service, IReadOnlyLis
             Error = UiText.Get("Encryption.Mismatch", "The passphrases do not match.");
             return false;
         }
+        YubiKeyChallengeResponder? responder = null;
+        if (UseYubiKey)
+        {
+            if (yubiKey is null)
+            {
+                Error = UiText.Get("Encryption.NoYubiKey", "YubiKey support is not available in this build.");
+                return false;
+            }
+
+            responder = yubiKey.ChallengeResponseAsync;
+        }
+
         Error = string.Empty;
         _cancellation = new CancellationTokenSource();
         var token = _cancellation.Token;
         var progress = new Progress<EncryptionProgress>(value => _progress = value);
         Stage = EncryptionStage.Working;
         Status = WorkingText();
-        _work = Task.Run(() => service.ProcessAsync(paths, Mode, passphrase, progress, token));
+        _work = Task.Run(() => service.ProcessAsync(paths, Mode, passphrase, progress, token, responder));
         return true;
     }
 

@@ -1071,7 +1071,7 @@ public sealed class EncryptCommand(MainScreen screen) : FileCommand(screen)
         }
         var service = Screen.Services.GetRequiredService<iTerminal.Application.Services.Encryption.IFileEncryptionService>();
         var wipe = Screen.Services.GetRequiredService<iTerminal.Application.Services.Wipe.ISecureWipeService>();
-        await Screen.ShowDialogAsync(new Dialogs.EncryptionDialog(Theme, Screen.Services, new EncryptionModel(service, paths, shell.CanRecycle),
+        await Screen.ShowDialogAsync(new Dialogs.EncryptionDialog(Theme, Screen.Services, new EncryptionModel(service, paths, shell.CanRecycle, Screen.Services.GetService<iTerminal.Application.Services.YubiKey.IYubiKeyService>()),
             async originals =>
             {
                 // The recycle bin where the policy has one; otherwise the originals are overwritten, not just unlinked.
@@ -1601,7 +1601,27 @@ public sealed class PasswordsCommand(MainScreen screen) : FileCommand(screen)
 
     protected override Task OpenAsync() =>
         Screen.ShowDialogAsync(new Dialogs.PasswordsDialog(Theme, Screen.Services, new PasswordsModel(
-            Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>())));
+            Screen.Services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>(),
+            Screen.Services.GetService<iTerminal.Application.Services.YubiKey.YubiKeyPasswordProtection>())));
+}
+
+/// <summary>The YubiKey dialog (palette only): the keys, slot 2's challenge-response, the OATH codes on the key, and the password store's YubiKey protection.</summary>
+public sealed class YubiKeyCommand(MainScreen screen) : FileCommand(screen)
+{
+    protected override bool WorksOnDrives => true;
+
+    public override string Title => "YubiKey";
+
+    public override string Description => "Open the YubiKey dialog: choose the key the features use, test its challenge-response slot, read its one-time codes, and seal the password store under it.";
+
+    protected override Task OpenAsync()
+    {
+        var services = Screen.Services;
+        return Screen.ShowDialogAsync(new Dialogs.YubiKeyDialog(Theme, services, new YubiKeyModel(
+            services.GetRequiredService<iTerminal.Application.Services.YubiKey.IYubiKeyService>(),
+            services.GetService<iTerminal.Application.Services.YubiKey.YubiKeyPasswordProtection>(),
+            services.GetRequiredService<iTerminal.Application.Services.IPasswordManager>())));
+    }
 }
 
 /// <summary>Ctrl+Shift+F2: the saved screen layouts.</summary>

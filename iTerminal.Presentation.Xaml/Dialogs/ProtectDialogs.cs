@@ -1,4 +1,4 @@
-using iConsole.Buffers;
+﻿using iConsole.Buffers;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Display;
@@ -30,7 +30,7 @@ public sealed partial class EncryptionDialog : FormXamlDialog
         _deleteOriginals = deleteOriginals;
         _finished = finished;
         InitializeComponent(services, ViewModel);
-        Fields.Attach(UiText.Get("Field.Mode", "Mode"));
+        Fields.Attach(UiText.Get("Field.Mode", "Mode"), UiText.Get("Field.SecondFactor", "Factor"));
     }
 
     public EncryptionModel ViewModel { get; }

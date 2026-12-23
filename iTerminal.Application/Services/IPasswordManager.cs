@@ -39,4 +39,25 @@ public interface IPasswordManager
     void SaveSecret(string profileId, string secret);
 
     void DeleteSecret(string profileId);
+
+    /// <summary>
+    /// True when the store is sealed under a YubiKey's answer instead of the app's own key. <see cref="Unlock"/> does not open such a
+    /// store (its answer needs a touch, which must not be waited for on the key path); <see cref="UnlockWithYubiKey"/> does.
+    /// </summary>
+    bool RequiresYubiKey { get; }
+
+    /// <summary>The challenge a YubiKey-protected store was sealed with, or null when it is not protected.</summary>
+    byte[]? YubiKeyChallenge();
+
+    /// <summary>Opens a YubiKey-protected store with the key's answer to <see cref="YubiKeyChallenge"/>. False when the answer is not the right one, or the store is not protected.</summary>
+    bool UnlockWithYubiKey(byte[] response);
+
+    /// <summary>
+    /// Seals the unlocked store under the answer to <paramref name="challenge"/> and drops the app's own key from it. Throws while locked,
+    /// and when the answer does not open the sealed copy (the store is then left as it was).
+    /// </summary>
+    void ProtectWithYubiKey(byte[] challenge, byte[] response);
+
+    /// <summary>Seals the unlocked store under the app's own key again, so it opens without a YubiKey. Throws while locked.</summary>
+    void RemoveYubiKeyProtection();
 }
