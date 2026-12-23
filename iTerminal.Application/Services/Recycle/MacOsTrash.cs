@@ -1,13 +1,15 @@
 using System.Runtime.InteropServices;
+using iTerminal.Application.Services.Mac;
 
 namespace iTerminal.Application.Services.Recycle;
 
 /// <summary>
-/// Puts local files in the macOS Trash, the one Finder shows: <c>~/.Trash</c> for a file on the boot volume, and
-/// <c>/Volumes/&lt;name&gt;/.Trashes/&lt;uid&gt;</c> for a file on a disk mounted under <c>/Volumes</c>, which is where macOS keeps that
-/// disk's Trash. A move is a rename, so it stays on one volume. A name already in the Trash gets a number, as Finder gives it
-/// (<c>report 2.pdf</c>). Finder keeps no record of where a file came from, so none is written: a freedesktop <c>info</c> record
-/// would be a stray folder that nothing reads.
+/// Puts local files in the macOS Trash, the one Finder shows. The default constructor hands the move to the system
+/// (<c>-[NSFileManager trashItemAtURL:resultingItemURL:error:]</c>), which puts the file where Finder expects it and records where it
+/// came from, so Finder's "Put Back" restores it. Where that API cannot be reached, and in the tests, the file is moved by hand: to
+/// <c>~/.Trash</c> for a file on the boot volume, or <c>/Volumes/&lt;name&gt;/.Trashes/&lt;uid&gt;</c> for a file on a disk mounted under
+/// <c>/Volumes</c>. A hand move is a rename, so it stays on one volume, and a name already in the Trash gets a number, as Finder
+/// gives it (<c>report 2.pdf</c>). A hand move records nothing, so Put Back does not work for it.
 /// </summary>
 public sealed class MacOsTrash : ITrashService
 {
@@ -15,19 +17,22 @@ public sealed class MacOsTrash : ITrashService
 
     private readonly string _homeTrash;
     private readonly uint _uid;
+    private readonly bool _useSystemTrash;
 
-    /// <summary>The current user's Trash on this Mac.</summary>
+    /// <summary>The current user's Trash on this Mac, through the system's own move to the Trash.</summary>
     public MacOsTrash()
-        : this(DefaultHomeTrash(), CurrentUid())
+        : this(DefaultHomeTrash(), CurrentUid(), useSystemTrash: true)
     {
     }
 
     /// <param name="homeTrash">The Trash of the boot volume (<c>~/.Trash</c>); replaced in tests.</param>
     /// <param name="uid">The user id the Trash of a mounted volume is named for.</param>
-    public MacOsTrash(string homeTrash, uint uid)
+    /// <param name="useSystemTrash">Whether the move goes through NSFileManager; false moves the file by hand, as the tests need.</param>
+    public MacOsTrash(string homeTrash, uint uid, bool useSystemTrash = false)
     {
         _homeTrash = homeTrash;
         _uid = uid;
+        _useSystemTrash = useSystemTrash;
     }
 
     public static string DefaultHomeTrash() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".Trash");
@@ -66,6 +71,12 @@ public sealed class MacOsTrash : ITrashService
             throw new IOException("A mounted volume cannot be moved to the Trash.");
         }
 
+        if (_useSystemTrash && MacObjectiveC.Available)
+        {
+            MoveWithFinder(full);
+            return true;
+        }
+
         var trash = volume is null ? _homeTrash : Path.Combine(volume, ".Trashes", _uid.ToString());
         Directory.CreateDirectory(trash);
         var target = FreeName(trash, name);
@@ -79,6 +90,29 @@ public sealed class MacOsTrash : ITrashService
         }
 
         return true;
+    }
+
+    /// <summary>Moves <paramref name="full"/> to the Trash through NSFileManager; the system names the Trash item and records its origin.</summary>
+    private static void MoveWithFinder(string full)
+    {
+        MacObjectiveC.WithPool(() =>
+        {
+            IntPtr manager = MacObjectiveC.Send(MacObjectiveC.Class("NSFileManager"), MacObjectiveC.Selector("defaultManager"));
+            IntPtr resulting = IntPtr.Zero;
+            IntPtr error = IntPtr.Zero;
+            byte moved = MacObjectiveC.SendTrash(
+                manager,
+                MacObjectiveC.Selector("trashItemAtURL:resultingItemURL:error:"),
+                MacObjectiveC.FileUrl(full),
+                ref resulting,
+                ref error);
+            if (moved == 0)
+            {
+                throw new IOException($"{Path.GetFileName(full)} could not be moved to the Trash: {MacObjectiveC.Describe(error)}.");
+            }
+
+            return 0;
+        });
     }
 
     /// <summary>Whether <paramref name="full"/> is already in a Trash: the boot volume's, or a mounted volume's own.</summary>

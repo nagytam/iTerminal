@@ -24,12 +24,13 @@ Apple silicon Macs take the `arm64` files; Intel Macs take `x64`. The Mac's own 
   ```
 
 - **Automation.** The first start asks whether the launcher may control **Terminal**. Allow it; without it the app does not start. It is under *System Settings → Privacy & Security → Automation*.
+- **Minimum system.** The bundle says it needs macOS 12 or later (`LSMinimumSystemVersion`); the Finder then refuses to start it on an older system instead of failing inside the program.
 
 - **Running it from the portable archive** needs no launcher: start `./iTerminal` in Terminal.app, iTerm2 or any terminal.
 
 ## Terminal settings that matter
 
-- **Alt chords** (Alt+F1 for the AI bar, the Alt+printable type-to-search, the menus). Terminal.app sends the Option key as a special character unless it is told to act as Alt. In Terminal.app: *Settings → Profiles → Keyboard → Use Option as Meta key*. iTerm2 has the same setting under *Profiles → Keys*.
+- **Alt chords** (Alt+F1 for the AI bar, the Alt+printable type-to-search, the menus). Terminal.app sends the Option key as a special character unless it is told to act as Alt. In Terminal.app: *Settings → Profiles → Keyboard → Use Option as Meta key*. iTerm2 has the same setting under *Profiles → Keys*. The first start shows a notice about this once, for 20 seconds.
 - **Function keys.** F1 to F12 are the media keys on the built-in keyboard by default. Hold Fn, or turn on *Use F1, F2, etc. keys as standard function keys* in *System Settings → Keyboard*.
 - **Mouse.** Clicks, the wheel and the panel selection use the terminal's mouse reporting, which Terminal.app and iTerm2 support.
 - **Graphics.** Sixel pictures are drawn where the terminal reports Sixel support (`ITERMINAL_SIXEL` forces the choice); elsewhere the text is shown.
@@ -38,7 +39,7 @@ Apple silicon Macs take the `arm64` files; Intel Macs take `x64`. The Mac's own 
 ## Files and folders
 
 - **Data folder.** The database, the vault keys, the playlists, the known hosts and the password store are in `~/Library/Application Support/iTerminal` (macOS's own place for application data). Earlier builds used `~/.config/iTerminal`; move that folder there to keep your settings, or set the `DataDirectory` key.
-- **Move to Trash.** The Delete dialog's box reads *Move to Trash* on macOS. A file goes into `~/.Trash` (the Trash Finder shows) or, for a file on a disk under `/Volumes`, into that disk's `.Trashes/<uid>`. A name already in the Trash gets a number, as Finder gives it (`report 2.pdf`). Restoring is done in Finder: macOS keeps no record of where a file came from, so iTerminal does not list the Trash.
+- **Move to Trash.** The Delete dialog's box reads *Move to Trash* on macOS. The move is the system's own (`NSFileManager trashItemAtURL`), so the file lands where Finder keeps its Trash, on the boot disk or on the disk it is on, and Finder's *Put Back* restores it to where it was. iTerminal does not list the Trash; restore is done in Finder.
 - **Case.** The usual macOS volume ignores case, so `Report.txt` and `report.txt` are one file there; the comparisons of names (the folder compare, sync, duplicates, archives and links) follow that. A case-sensitive APFS volume is compared the same way, which is the price of the default.
 - **Privacy prompts.** macOS asks the first time iTerminal reads Documents, Desktop, Downloads, a removable disk or another app's data. Declining turns the read into *Operation not permitted*. Grant access under *Privacy & Security → Files and Folders*, or *Full Disk Access* for the whole folder tree.
 - **Quarantine and origin.** The Properties dialog shows where a downloaded file came from (`com.apple.quarantine` and the `xattr` tool), as on Linux.
@@ -49,15 +50,17 @@ Apple silicon Macs take the `arm64` files; Intel Macs take `x64`. The Mac's own 
 | Feature | On macOS |
 | --- | --- |
 | Embedded shell pane (the terminal pane inside iTerminal) | Not offered. It needs a pseudo-terminal with the window size and the session set, and the macOS calls for those differ from Linux (the terminal's `ioctl` is variadic, which a P/Invoke cannot call on Apple silicon, and the spawn flag for a new session is not confirmed on a Mac). Ctrl+O still hands the whole terminal to the shell. |
-| Audio output (music player, F3 audio) | No output: there is no CoreAudio sink yet, so the output list is empty. Voice input records through `ffmpeg -f avfoundation` (the Homebrew directories are searched for it). |
-| Mounting and ejecting disks, formatting | Not offered (`diskutil` and `hdiutil` are not wired to the drive actions). |
-| System clipboard for files (Ctrl+C on files, then paste in Finder) | Within iTerminal only. Text goes to the system clipboard through `pbcopy` and `pbpaste`. |
+| Audio output (music player, F3 audio) | Through CoreAudio's AudioQueue to the default output. Only the default output is listed: the others need AudioObject enumeration, which is not done yet. Voice input records through `ffmpeg -f avfoundation` (the Homebrew directories are searched for it), and the inputs of the selector are the ones ffmpeg lists. |
+| Ejecting disks | `diskutil eject` on the mount point, which ejects the whole disk, as the Finder does. The boot volume is refused. |
+| Mounting disk images | `.iso` and `.dmg` through `hdiutil attach`, read-only, under `/Volumes`. `.vhd` and `.vhdx` are Windows formats and are refused. |
+| Formatting | Not offered: it erases a volume, and the format list in the dialog is the Windows one. |
+| System clipboard for files | The files go on the pasteboard as file URLs, so Cmd+V in Finder pastes them and a copy from Finder pastes here. A cut is remembered only inside iTerminal, because the pasteboard has no cut. Text goes through `pbcopy` and `pbpaste`. |
 | Virtual machine manager | Not offered (no backend). |
 | Bluetooth file transfer (`obex://`) | Not offered (BlueZ is Linux only). |
 | MTP phones and cameras (`mtp://`) | Not offered (GVfs on Linux, the shell on Windows). |
 | llama.cpp models | Not offered: the llama.cpp build is not carried for macOS. Ollama and the OpenAI-compatible providers work. |
-| GPU, battery and disk figures in the system information | Not shown: they need IOKit. CPU, memory and network figures are read through the kernel (`sysctl`, `host_statistics`). |
-| Trash listing and restore | Not listed (see above). |
+| GPU and disk figures in the system information | Not shown: they need IOKit. CPU, memory and network figures are read through the kernel (`sysctl`, `host_statistics`); the battery comes from `pmset -g batt`, read at most every five seconds. |
+| Trash listing | Not listed (restore is Finder's Put Back, see above). |
 
 ## Signing and notarization
 
@@ -66,5 +69,5 @@ The release archives and disk images are not signed with a Developer ID certific
 ## Verification status
 
 - **Built and checked in CI** (`release.yml`, the `macos` job on `macos-latest`): both architectures publish, the portable archives are made, the bundle and disk image are built, and the program is started for ten seconds and must not exit with 126, 127 or 137.
-- **Unit tests run on Linux** for the macOS code paths that are pure: the termios layouts of Darwin (`PosixStdinTest`) and the macOS Trash placement and naming (`MacOsTrashTest`). The launcher's quoting was checked by hand with a stand-in `osascript`.
-- **Not run on a Mac yet**: the keyboard and mouse input through Terminal.app, the interrupt shield (Ctrl+C while a program runs in the lent terminal), the macOS system probes (`MacOsSystemProbesTest` runs only on macOS), the data folder under `Library/Application Support`, and the Automation prompt of the launcher. These are the first things to check on a Mac after a change to this page.
+- **Checked on a Mac** (macOS 27, Apple silicon): the unit tests of the changed code run there, including the battery report, the AVFoundation device list, the disk-image plists, the Trash, and a short silence played through CoreAudio. The Trash test moved a file through `NSFileManager` into the home Trash and removed it again. The end-to-end suite has 26 failures on this Mac, the same 26 as on the code before these changes; they are not yet investigated.
+- **Not run on a Mac yet**: the keyboard and mouse input through Terminal.app, the interrupt shield (Ctrl+C while a program runs in the lent terminal), the Automation prompt of the launcher, eject and mount of real disks, a voice recording through ffmpeg, and the file clipboard between iTerminal and Finder.

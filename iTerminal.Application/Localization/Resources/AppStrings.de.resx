@@ -5395,6 +5395,12 @@
   <data name="Drive.EjectLetter" xml:space="preserve">
     <value>Nur ein Laufwerk mit Buchstaben kann ausgeworfen werden.</value>
   </data>
+  <data name="Drive.EjectMountPoint" xml:space="preserve">
+    <value>Nur ein Laufwerk, das in einem Ordner eingehängt ist, kann ausgeworfen werden.</value>
+  </data>
+  <data name="Drive.EjectSystem" xml:space="preserve">
+    <value>Das Systemvolume kann nicht ausgeworfen werden.</value>
+  </data>
   <data name="Drive.FormatLetter" xml:space="preserve">
     <value>Nur ein Laufwerk mit Buchstaben kann formatiert werden.</value>
   </data>
@@ -5403,6 +5409,9 @@
   </data>
   <data name="Drive.FormatWindowsOnly" xml:space="preserve">
     <value>Formatieren gibt es nur unter Windows.</value>
+  </data>
+  <data name="Drive.MountMacTypes" xml:space="preserve">
+    <value>Unter macOS können nur .iso- und .dmg-Dateien eingehängt werden.</value>
   </data>
   <data name="Drive.MountTypes" xml:space="preserve">
     <value>Nur .iso-, .vhd- und .vhdx-Dateien können eingebunden werden.</value>
@@ -7635,6 +7644,12 @@
   </data>
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Das Element unter dem Cursor verschieben</value>
+  </data>
+  <data name="Hint.OptionMeta.Message" xml:space="preserve">
+    <value>Terminal: Einstellungen &gt; Profile &gt; Tastatur &gt; „Option als Meta-Taste verwenden“. iTerm2: Profile &gt; Tasten.</value>
+  </data>
+  <data name="Hint.OptionMeta.Title" xml:space="preserve">
+    <value>Alt-Tasten brauchen Option als Meta</value>
   </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Enter:anwenden</value>

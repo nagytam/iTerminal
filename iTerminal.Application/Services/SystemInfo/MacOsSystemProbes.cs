@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -8,7 +9,8 @@ namespace iTerminal.Application.Services.SystemInfo;
 /// macOS reads, the way Activity Monitor and <c>top</c> take them: the processor model and the memory size through
 /// <c>sysctlbyname</c>, the processor ticks and the free pages through <c>host_statistics</c> and <c>host_statistics64</c>. No
 /// program is started. The graphics cards, the batteries and the disk counters need IOKit, which is not called here: their lists are
-/// empty, and the system information dialog shows them as absent.
+/// empty, and the system information dialog shows them as absent. The batteries come from <c>pmset -g batt</c>, the report macOS
+/// itself prints, read at most once every few seconds.
 /// </summary>
 public sealed class MacOsSystemProbes : SystemProbesBase
 {
@@ -85,9 +87,57 @@ public sealed class MacOsSystemProbes : SystemProbesBase
 
     public override double? ReadGpuLoadPercent() => null;
 
-    public override IReadOnlyList<string> BatteryNames() => [];
+    /// <summary>How long one <c>pmset</c> report serves the reads that follow it: the dialog asks for every battery field each refresh.</summary>
+    private static readonly TimeSpan PowerReportLifetime = TimeSpan.FromSeconds(5);
 
-    public override BatteryReading? ReadBattery(string name) => null;
+    private static readonly Lock PowerLock = new();
+    private static DateTime _powerReadAt = DateTime.MinValue;
+    private static IReadOnlyDictionary<string, BatteryReading> _batteries = new Dictionary<string, BatteryReading>();
+
+    public override IReadOnlyList<string> BatteryNames() => Batteries().Keys.ToList();
+
+    public override BatteryReading? ReadBattery(string name) => Batteries().TryGetValue(name, out BatteryReading? reading) ? reading : null;
+
+    private static IReadOnlyDictionary<string, BatteryReading> Batteries()
+    {
+        lock (PowerLock)
+        {
+            if (DateTime.UtcNow - _powerReadAt < PowerReportLifetime)
+            {
+                return _batteries;
+            }
+
+            _batteries = MacOsPowerParsers.ParseBatteries(PmsetBatteryReport());
+            _powerReadAt = DateTime.UtcNow;
+            return _batteries;
+        }
+    }
+
+    /// <summary>The text of <c>pmset -g batt</c>; empty when the tool is missing, hangs or fails, which reads as no battery.</summary>
+    private static string PmsetBatteryReport()
+    {
+        try
+        {
+            using Process process = new()
+            {
+                StartInfo = new ProcessStartInfo("/usr/bin/pmset", "-g batt")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                },
+            };
+            process.Start();
+            _ = process.StandardError.ReadToEndAsync();
+            string report = process.StandardOutput.ReadToEnd();
+            return process.WaitForExit(TimeSpan.FromSeconds(3)) && process.ExitCode == 0 ? report : string.Empty;
+        }
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            return string.Empty;
+        }
+    }
 
     public override IReadOnlyList<string> DiskNames() => [];
 

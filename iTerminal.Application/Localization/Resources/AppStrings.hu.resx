@@ -5395,6 +5395,12 @@
   <data name="Drive.EjectLetter" xml:space="preserve">
     <value>Csak betűjelű meghajtó adható ki.</value>
   </data>
+  <data name="Drive.EjectMountPoint" xml:space="preserve">
+    <value>Csak mappába csatolt meghajtó üríthető ki.</value>
+  </data>
+  <data name="Drive.EjectSystem" xml:space="preserve">
+    <value>A rendszerkötet nem üríthető ki.</value>
+  </data>
   <data name="Drive.FormatLetter" xml:space="preserve">
     <value>Csak betűjelű meghajtó formázható.</value>
   </data>
@@ -5403,6 +5409,9 @@
   </data>
   <data name="Drive.FormatWindowsOnly" xml:space="preserve">
     <value>A formázás csak Windowson érhető el.</value>
+  </data>
+  <data name="Drive.MountMacTypes" xml:space="preserve">
+    <value>macOS alatt csak .iso és .dmg fájl csatolható.</value>
   </data>
   <data name="Drive.MountTypes" xml:space="preserve">
     <value>Csak .iso, .vhd és .vhdx fájlok csatolhatók.</value>
@@ -7571,6 +7580,12 @@
   </data>
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>A kurzor alatti elem mozgatása</value>
+  </data>
+  <data name="Hint.OptionMeta.Message" xml:space="preserve">
+    <value>Terminal: Beállítások &gt; Profilok &gt; Billentyűzet &gt; „Option használata Meta billentyűként”. iTerm2: Profilok &gt; Billentyűk.</value>
+  </data>
+  <data name="Hint.OptionMeta.Title" xml:space="preserve">
+    <value>Az Alt-billentyűkhöz az Option legyen Meta</value>
   </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Enter:alkalmaz</value>

@@ -1,12 +1,13 @@
 using iConsole.Localization;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using iTerminal.Application.Services.Processes;
 
 namespace iTerminal.Application.Services.Drives;
 
 /// <summary>
 /// <see cref="IDriveActionsService"/> over the platform's own tools: PowerShell's storage cmdlets and
-/// the shell's Eject verb on Windows, <c>udisksctl</c> on Linux. Nothing is P/Invoked — the cmdlets
+/// the shell's Eject verb on Windows, <c>udisksctl</c> on Linux, <c>diskutil</c> and <c>hdiutil</c> on macOS. Nothing is P/Invoked — the cmdlets
 /// are what Explorer's own actions end in, and a tool's output can be faked in a test.
 ///
 /// <para>A drive letter or a path reaches a script only after it has been checked against a strict
@@ -27,7 +28,7 @@ public sealed partial class DriveActionsService : IDriveActionsService
         _powerShell = powerShell ?? FindPowerShell();
     }
 
-    public bool IsSupported => OperatingSystem.IsWindows() || OperatingSystem.IsLinux();
+    public bool IsSupported => OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS();
 
     public bool CanFormat => OperatingSystem.IsWindows();
 
@@ -41,6 +42,7 @@ public sealed partial class DriveActionsService : IDriveActionsService
     {
         if (OperatingSystem.IsWindows()) return EjectWindowsAsync(root, cancellationToken);
         if (OperatingSystem.IsLinux()) return EjectLinuxAsync(root, cancellationToken);
+        if (OperatingSystem.IsMacOS()) return EjectMacAsync(root, cancellationToken);
         return Unsupported();
     }
 
@@ -108,6 +110,29 @@ public sealed partial class DriveActionsService : IDriveActionsService
         }
 
         return Ok($"{root} can be removed safely.");
+    }
+
+    /// <summary>
+    /// macOS: <c>diskutil eject</c> takes the mount point (<c>/Volumes/USB</c>) and ejects the whole disk it sits on, which is the
+    /// Finder's own Eject. The boot volume is refused before any tool is run.
+    /// </summary>
+    private async Task<DriveActionResult> EjectMacAsync(string root, CancellationToken cancellationToken)
+    {
+        string mount = root.Length > 1 ? root.TrimEnd('/') : root;
+        if (string.IsNullOrEmpty(mount) || !mount.StartsWith('/'))
+        {
+            return Fail(UiText.Get("Drive.EjectMountPoint", "Only a drive mounted at a folder can be ejected."));
+        }
+
+        if (mount == "/")
+        {
+            return Fail(UiText.Get("Drive.EjectSystem", "The system volume cannot be ejected."));
+        }
+
+        var output = await _runner.RunAsync("diskutil", ["eject", mount], cancellationToken: cancellationToken);
+        return output.Success
+            ? Ok($"{mount} can be removed safely.")
+            : Fail(Describe(output, $"{mount} could not be ejected."));
     }
 
     // ---- format --------------------------------------------------------------------------------
@@ -183,6 +208,7 @@ public sealed partial class DriveActionsService : IDriveActionsService
 
     public Task<DriveActionResult> MountImageAsync(string imagePath, CancellationToken cancellationToken = default)
     {
+        if (OperatingSystem.IsMacOS()) return MountMacAsync(imagePath, cancellationToken);
         if (!IsImage(imagePath)) return Task.FromResult(Fail(UiText.Get("Drive.MountTypes", "Only .iso, .vhd and .vhdx files can be mounted.")));
         if (OperatingSystem.IsWindows()) return MountWindowsAsync(imagePath, cancellationToken);
         if (OperatingSystem.IsLinux()) return MountLinuxAsync(imagePath, cancellationToken);
@@ -193,7 +219,99 @@ public sealed partial class DriveActionsService : IDriveActionsService
     {
         if (OperatingSystem.IsWindows()) return UnmountWindowsAsync(imagePath, cancellationToken);
         if (OperatingSystem.IsLinux()) return UnmountLinuxAsync(imagePath, cancellationToken);
+        if (OperatingSystem.IsMacOS()) return UnmountMacAsync(imagePath, cancellationToken);
         return Unsupported();
+    }
+
+    /// <summary>
+    /// macOS attaches an ISO or a DMG with <c>hdiutil attach</c>, which mounts it under <c>/Volumes</c> the way a double-click does.
+    /// VHD and VHDX are Windows formats that <c>hdiutil</c> does not read, so they are refused here.
+    /// </summary>
+    private async Task<DriveActionResult> MountMacAsync(string imagePath, CancellationToken cancellationToken)
+    {
+        string extension = Path.GetExtension(imagePath);
+        if (!extension.Equals(".iso", StringComparison.OrdinalIgnoreCase) && !extension.Equals(".dmg", StringComparison.OrdinalIgnoreCase))
+        {
+            return Fail(UiText.Get("Drive.MountMacTypes", "On macOS only .iso and .dmg files can be mounted."));
+        }
+
+        var output = await _runner.RunAsync("hdiutil", ["attach", "-plist", "-readonly", "-noverify", "-noautofsck", imagePath], cancellationToken: cancellationToken);
+        if (!output.Success)
+        {
+            return Fail(Describe(output, $"{Path.GetFileName(imagePath)} could not be mounted."));
+        }
+
+        var mountPoint = MacImageEntities(output.StandardOutput).Select(entity => entity.MountPoint).FirstOrDefault(point => point is not null);
+        return mountPoint is null
+            ? Ok($"{Path.GetFileName(imagePath)} is attached (it has no mount point yet).")
+            : Ok($"{Path.GetFileName(imagePath)} is mounted at {mountPoint}.");
+    }
+
+    private async Task<DriveActionResult> UnmountMacAsync(string imagePath, CancellationToken cancellationToken)
+    {
+        var info = await _runner.RunAsync("hdiutil", ["info", "-plist"], cancellationToken: cancellationToken);
+        if (!info.Success)
+        {
+            return Fail(Describe(info, $"{Path.GetFileName(imagePath)} could not be checked."));
+        }
+
+        var full = Path.GetFullPath(imagePath);
+        var device = MacAttachedDevices(info.StandardOutput)
+            .Where(image => string.Equals(image.ImagePath, full, StringComparison.Ordinal))
+            .Select(image => image.Device)
+            .FirstOrDefault(d => d is not null);
+        if (device is null)
+        {
+            return Fail($"{Path.GetFileName(imagePath)} is not mounted.");
+        }
+
+        var detach = await _runner.RunAsync("hdiutil", ["detach", device], cancellationToken: cancellationToken);
+        return detach.Success
+            ? Ok($"{Path.GetFileName(imagePath)} is unmounted.")
+            : Fail(Describe(detach, $"{Path.GetFileName(imagePath)} could not be unmounted."));
+    }
+
+    /// <summary>The mount point and device of each entity an <c>hdiutil attach -plist</c> report lists.</summary>
+    internal static IReadOnlyList<(string? Device, string? MountPoint)> MacImageEntities(string plist)
+    {
+        XElement root = PlistRoot(plist);
+        return PlistArray(root, "system-entities")
+            .Select(entity => (PlistValue(entity, "dev-entry"), PlistValue(entity, "mount-point")))
+            .ToList();
+    }
+
+    /// <summary>The image path and the first device of each image in an <c>hdiutil info -plist</c> report.</summary>
+    internal static IReadOnlyList<(string ImagePath, string? Device)> MacAttachedDevices(string plist)
+    {
+        XElement root = PlistRoot(plist);
+        return PlistArray(root, "images")
+            .Select(image => (
+                PlistValue(image, "image-path") is { } path ? Path.GetFullPath(path) : string.Empty,
+                PlistArray(image, "system-entities").Select(entity => PlistValue(entity, "dev-entry")).FirstOrDefault(d => d is not null)))
+            .ToList();
+    }
+
+    private static XElement PlistRoot(string plist)
+    {
+        try
+        {
+            return XDocument.Parse(plist).Root?.Element("dict") ?? new XElement("dict");
+        }
+        catch (System.Xml.XmlException)
+        {
+            return new XElement("dict");
+        }
+    }
+
+    /// <summary>The dictionaries in the array stored under <paramref name="key"/> of a plist dictionary.</summary>
+    private static IEnumerable<XElement> PlistArray(XElement dict, string key) =>
+        dict.Elements("key").FirstOrDefault(k => k.Value == key)?.ElementsAfterSelf().FirstOrDefault()?.Elements("dict") ?? [];
+
+    /// <summary>The string stored under <paramref name="key"/> of a plist dictionary, or null.</summary>
+    private static string? PlistValue(XElement dict, string key)
+    {
+        XElement? value = dict.Elements("key").FirstOrDefault(k => k.Value == key)?.ElementsAfterSelf().FirstOrDefault();
+        return value?.Name.LocalName == "string" ? value.Value : null;
     }
 
     private async Task<DriveActionResult> MountWindowsAsync(string imagePath, CancellationToken cancellationToken)
