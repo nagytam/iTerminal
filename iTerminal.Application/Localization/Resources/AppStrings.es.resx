@@ -5395,6 +5395,12 @@
   <data name="Drive.EjectLetter" xml:space="preserve">
     <value>Solo se puede expulsar una unidad con letra.</value>
   </data>
+  <data name="Drive.EjectMountPoint" xml:space="preserve">
+    <value>Solo se puede expulsar una unidad montada en una carpeta.</value>
+  </data>
+  <data name="Drive.EjectSystem" xml:space="preserve">
+    <value>El volumen del sistema no se puede expulsar.</value>
+  </data>
   <data name="Drive.FormatLetter" xml:space="preserve">
     <value>Solo se puede formatear una unidad con letra.</value>
   </data>
@@ -5403,6 +5409,9 @@
   </data>
   <data name="Drive.FormatWindowsOnly" xml:space="preserve">
     <value>El formateo solo se ofrece en Windows.</value>
+  </data>
+  <data name="Drive.MountMacTypes" xml:space="preserve">
+    <value>En macOS solo se pueden montar archivos .iso y .dmg.</value>
   </data>
   <data name="Drive.MountTypes" xml:space="preserve">
     <value>Solo se pueden montar archivos .iso, .vhd y .vhdx.</value>
@@ -7571,6 +7580,12 @@
   </data>
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Mover el elemento bajo el cursor</value>
+  </data>
+  <data name="Hint.OptionMeta.Message" xml:space="preserve">
+    <value>Terminal: Ajustes &gt; Perfiles &gt; Teclado &gt; «Usar Option como tecla Meta». iTerm2: Perfiles &gt; Teclas.</value>
+  </data>
+  <data name="Hint.OptionMeta.Title" xml:space="preserve">
+    <value>Las teclas Alt necesitan Option como Meta</value>
   </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Intro:aplicar</value>

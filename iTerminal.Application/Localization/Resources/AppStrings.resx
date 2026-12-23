@@ -5541,6 +5541,12 @@
   <data name="Drive.EjectLetter" xml:space="preserve">
     <value>Only a drive with a letter can be ejected.</value>
   </data>
+  <data name="Drive.EjectMountPoint" xml:space="preserve">
+    <value>Only a drive mounted at a folder can be ejected.</value>
+  </data>
+  <data name="Drive.EjectSystem" xml:space="preserve">
+    <value>The system volume cannot be ejected.</value>
+  </data>
   <data name="Drive.FormatLetter" xml:space="preserve">
     <value>Only a drive with a letter can be formatted.</value>
   </data>
@@ -5549,6 +5555,9 @@
   </data>
   <data name="Drive.FormatWindowsOnly" xml:space="preserve">
     <value>Formatting is offered on Windows only.</value>
+  </data>
+  <data name="Drive.MountMacTypes" xml:space="preserve">
+    <value>On macOS only .iso and .dmg files can be mounted.</value>
   </data>
   <data name="Drive.MountTypes" xml:space="preserve">
     <value>Only .iso, .vhd and .vhdx files can be mounted.</value>
@@ -7781,6 +7790,12 @@
   </data>
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Move the item under the cursor</value>
+  </data>
+  <data name="Hint.OptionMeta.Message" xml:space="preserve">
+    <value>Terminal: Settings &gt; Profiles &gt; Keyboard &gt; Use Option as Meta key. iTerm2: Profiles &gt; Keys.</value>
+  </data>
+  <data name="Hint.OptionMeta.Title" xml:space="preserve">
+    <value>Alt keys need Option as Meta</value>
   </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Enter:apply</value>

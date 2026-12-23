@@ -5395,6 +5395,12 @@
   <data name="Drive.EjectLetter" xml:space="preserve">
     <value>Seul un lecteur avec une lettre peut être éjecté.</value>
   </data>
+  <data name="Drive.EjectMountPoint" xml:space="preserve">
+    <value>Seul un disque monté dans un dossier peut être éjecté.</value>
+  </data>
+  <data name="Drive.EjectSystem" xml:space="preserve">
+    <value>Le volume système ne peut pas être éjecté.</value>
+  </data>
   <data name="Drive.FormatLetter" xml:space="preserve">
     <value>Seul un lecteur avec une lettre peut être formaté.</value>
   </data>
@@ -5403,6 +5409,9 @@
   </data>
   <data name="Drive.FormatWindowsOnly" xml:space="preserve">
     <value>Le formatage n’est proposé que sous Windows.</value>
+  </data>
+  <data name="Drive.MountMacTypes" xml:space="preserve">
+    <value>Sous macOS, seuls les fichiers .iso et .dmg peuvent être montés.</value>
   </data>
   <data name="Drive.MountTypes" xml:space="preserve">
     <value>Seuls les fichiers .iso, .vhd et .vhdx peuvent être montés.</value>
@@ -7571,6 +7580,12 @@
   </data>
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Déplacer l'élément sous le curseur</value>
+  </data>
+  <data name="Hint.OptionMeta.Message" xml:space="preserve">
+    <value>Terminal : Réglages &gt; Profils &gt; Clavier &gt; « Utiliser Option comme touche Méta ». iTerm2 : Profils &gt; Touches.</value>
+  </data>
+  <data name="Hint.OptionMeta.Title" xml:space="preserve">
+    <value>Les touches Alt demandent Option comme Méta</value>
   </data>
   <data name="Hint.Part.Apply" xml:space="preserve">
     <value>Entrée:appliquer</value>

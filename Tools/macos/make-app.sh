@@ -33,6 +33,8 @@ fi
 script_dir=$(cd "$(dirname "$0")" && pwd -P)
 repo_dir=$(cd "$script_dir/../.." && pwd -P)
 short=$(printf '%s' "$version" | cut -d. -f1-3)
+# The oldest macOS the bundle is started on: the oldest .NET supports (the self-contained runtime runs no older).
+minimum=${ITERMINAL_MACOS_MINIMUM:-12.0}
 work=$(mktemp -d "${TMPDIR:-/tmp}/iterminal-app.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
@@ -83,6 +85,8 @@ cat > "$contents/Info.plist" <<PLIST
     <string>$short</string>
     <key>CFBundleVersion</key>
     <string>$version</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>$minimum</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>NSAppleEventsUsageDescription</key>
@@ -93,15 +97,19 @@ cat > "$contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# The icon, from the 256-pixel PNG of the app, when the icon tools are there.
-png="$repo_dir/iTerminal/Assets/iTerminal.png"
-if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && [ -f "$png" ]; then
+# The icon. The master is the largest PNG the repository carries (Assets/iTerminal-1024.png when it is there, else the 256-pixel
+# iTerminal.png); a master smaller than 1024 pixels is scaled up for the larger slots, which is sharper with a 1024-pixel master.
+# Every slot iconutil reads is written, the 512-pixel ones included, so a Retina Dock and Finder have a size to pick.
+master="$repo_dir/iTerminal/Assets/iTerminal-1024.png"
+[ -f "$master" ] || master="$repo_dir/iTerminal/Assets/iTerminal.png"
+if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && [ -f "$master" ]; then
     iconset="$work/iTerminal.iconset"
     mkdir -p "$iconset"
-    for spec in 16:icon_16x16 32:icon_16x16@2x 32:icon_32x32 64:icon_32x32@2x 128:icon_128x128 256:icon_128x128@2x 256:icon_256x256; do
+    for spec in 16:icon_16x16 32:icon_16x16@2x 32:icon_32x32 64:icon_32x32@2x 128:icon_128x128 256:icon_128x128@2x \
+        256:icon_256x256 512:icon_256x256@2x 512:icon_512x512 1024:icon_512x512@2x; do
         size=${spec%%:*}
         name=${spec#*:}
-        sips -z "$size" "$size" "$png" --out "$iconset/$name.png" >/dev/null
+        sips -z "$size" "$size" "$master" --out "$iconset/$name.png" >/dev/null
     done
     iconutil -c icns "$iconset" -o "$contents/Resources/iTerminal.icns"
 fi

@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,6 +53,11 @@ public static class TerminalApp
     {
         // The production logger writes iTerminal.log into the working directory.
         services.AddSingleton<Serilog.ILogger>(Serilog.Core.Logger.None);
+        // The macOS notice about Option as Meta would cover the screen a few seconds into every run; the tests drive the keys themselves.
+        foreach (var hint in services.Where(d => d.ServiceType == typeof(iConsole.Jobs.IJob) && d.ImplementationType == typeof(iTerminal.Presentation.Jobs.OptionMetaHintJob)).ToList())
+        {
+            services.Remove(hint);
+        }
         // The terminal's progress sequence never reaches the developer's own terminal during a run.
         services.AddSingleton<iConsole.Services.ITerminalProgressService, SandboxServices.TerminalProgress>();
 

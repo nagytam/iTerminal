@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text.RegularExpressions;
 
 namespace iTerminal.Application.Media.Speech;
 
@@ -14,12 +15,12 @@ public sealed record MicrophoneDevice(string Id, string Name, string Backend)
 
 /// <summary>
 /// The microphones of this system, for the input selector. The first entry is always the system default (empty id), so a
-/// selector has something to show even where nothing can be enumerated. macOS lists only that default: ffmpeg's avfoundation
-/// device indexes mean nothing to a user.
+/// selector has something to show even where nothing can be enumerated. On macOS the inputs come from ffmpeg's AVFoundation
+/// device list, and the id is the device's index there.
 ///
 /// <para>Enumeration runs a child program on Linux, so call it from a background task, not a key or render path. It never throws.</para>
 /// </summary>
-public static class MicrophoneDevices
+public static partial class MicrophoneDevices
 {
     /// <summary>The id of the system default input, as stored in the settings.</summary>
     public const string DefaultId = "";
@@ -43,6 +44,10 @@ public static class MicrophoneDevices
             {
                 devices.AddRange(ParsePactlSources(RunLines("pactl", "list short sources")));
             }
+            else if (OperatingSystem.IsMacOS() && FindFfmpeg() is { } ffmpeg)
+            {
+                devices.AddRange(ParseAvFoundationAudioDevices(RunLines(ffmpeg, "-hide_banner -nostdin -f avfoundation -list_devices true -i \"\"", includeStandardError: true)));
+            }
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -50,6 +55,54 @@ public static class MicrophoneDevices
         }
 
         return devices;
+    }
+
+    /// <summary>
+    /// Parses the audio part of <c>ffmpeg -f avfoundation -list_devices true -i ""</c>, which ffmpeg prints on its error stream:
+    /// a header line, then one <c>[index] name</c> per device. The video devices are listed first and skipped.
+    /// </summary>
+    internal static IReadOnlyList<MicrophoneDevice> ParseAvFoundationAudioDevices(IEnumerable<string> lines)
+    {
+        List<MicrophoneDevice> devices = [];
+        bool inAudio = false;
+        foreach (string line in lines)
+        {
+            if (line.Contains("AVFoundation audio devices", StringComparison.Ordinal))
+            {
+                inAudio = true;
+                continue;
+            }
+
+            if (!inAudio)
+            {
+                continue;
+            }
+
+            Match match = AvFoundationDevice().Match(line);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            string index = match.Groups["index"].Value;
+            string name = match.Groups["name"].Value.Trim();
+            if (name.Length > 0)
+            {
+                devices.Add(new MicrophoneDevice(index, name, "AVFoundation"));
+            }
+        }
+
+        return devices;
+    }
+
+    /// <summary>ffmpeg on the PATH, or in the Homebrew directories an app started from Finder does not search.</summary>
+    private static string? FindFfmpeg()
+    {
+        string path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        return path.Split(':', StringSplitOptions.RemoveEmptyEntries)
+            .Concat(["/opt/homebrew/bin", "/usr/local/bin"])
+            .Select(folder => Path.Combine(folder, "ffmpeg"))
+            .FirstOrDefault(File.Exists);
     }
 
     /// <summary>
@@ -105,7 +158,7 @@ public static class MicrophoneDevices
     }
 
     /// <summary>The output of a child program, one string per line; empty when it is missing, hangs or fails.</summary>
-    private static IReadOnlyList<string> RunLines(string program, string arguments)
+    private static IReadOnlyList<string> RunLines(string program, string arguments, bool includeStandardError = false)
     {
         try
         {
@@ -121,14 +174,21 @@ public static class MicrophoneDevices
             };
             process.Start();
             Task<string> output = process.StandardOutput.ReadToEndAsync();
-            _ = process.StandardError.ReadToEndAsync();
+            Task<string> errors = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(ListTimeout))
             {
                 process.Kill(entireProcessTree: true);
                 return [];
             }
 
-            return output.Wait(ListTimeout) ? output.Result.Split('\n') : [];
+            if (!output.Wait(ListTimeout))
+            {
+                return [];
+            }
+
+            return includeStandardError
+                ? output.Result.Split('\n').Concat(errors.Result.Split('\n')).ToList()
+                : output.Result.Split('\n');
         }
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or System.IO.IOException)
         {
@@ -154,4 +214,7 @@ public static class MicrophoneDevices
 
     [DllImport("winmm.dll", EntryPoint = "waveInGetDevCapsW", CharSet = CharSet.Unicode)]
     private static extern int waveInGetDevCapsW(IntPtr deviceId, ref WaveInCaps caps, int size);
+
+    [GeneratedRegex(@"\[(?<index>\d+)\]\s+(?<name>.+?)\s*$", RegexOptions.CultureInvariant)]
+    private static partial Regex AvFoundationDevice();
 }

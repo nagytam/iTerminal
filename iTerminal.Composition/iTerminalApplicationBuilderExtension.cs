@@ -248,6 +248,7 @@ public static class iTerminalApplicationBuilderExtension
         // runtime and keeps the first that works on this machine (see IAudioOutputBackend).
         services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.WinMmAudioOutputBackend>();
         services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.PulseAudioOutputBackend>();
+        services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.CoreAudioOutputBackend>();
         services.AddSingleton<IAudioOutputBackend, iTerminal.Application.Media.Audio.Sinks.AplayAudioOutputBackend>();
         services.AddSingleton<iTerminal.Application.Services.Music.IAudioDeviceService, iTerminal.Infrastructure.Services.Music.AudioDeviceService>();
         services.AddSingleton<iTerminal.Application.Services.Music.IAudioInputDeviceService, iTerminal.Infrastructure.Services.Music.AudioInputDeviceService>();
@@ -413,6 +414,8 @@ public static class iTerminalApplicationBuilderExtension
         services.AddTransient<iTerminal.Presentation.Commands.InteractiveShellCommand>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveDriveService, iTerminal.Infrastructure.Services.Archives.ArchiveDriveService>();
         services.AddSingleton<IJob, DriveInfoJob>();
+        // macOS only: the once-only notice that Alt chords need Option as Meta in Terminal.app.
+        services.AddSingleton<IJob, OptionMetaHintJob>();
         services.AddSingleton<IJob, NetworkInfoJob>();
         services.AddSingleton<IJob, SettingsSynchronizationJob>();
         services.AddSingleton<IJob, MemoryDriveSynchronizationJob>();
@@ -442,6 +445,7 @@ public static class iTerminalApplicationBuilderExtension
             if (OperatingSystem.IsWindows()) system = new iTerminal.Application.Services.Clipboard.WindowsFileClipboardService();
             else if (OperatingSystem.IsLinux()) system = new iTerminal.Application.Services.Clipboard.LinuxFileClipboardService(
                 provider.GetRequiredService<iTerminal.Application.Services.Processes.IExternalProcessRunner>());
+            else if (OperatingSystem.IsMacOS()) system = new iTerminal.Application.Services.Clipboard.MacFileClipboardService();
             else system = new iTerminal.Application.Services.Clipboard.InProcessFileClipboardService();
             return new iTerminal.Application.Services.Clipboard.FallbackFileClipboardService(
                 system, new iTerminal.Application.Services.Clipboard.InProcessFileClipboardService());
