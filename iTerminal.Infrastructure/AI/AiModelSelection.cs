@@ -39,6 +39,12 @@ public sealed class AiModelSelection : IAiModelSelection
     /// <summary>The choice the configuration names, used until the person picks another.</summary>
     public static AiModelChoice DefaultChoice(AiOptions options)
     {
+        // On a Mac the chat starts with an MLX model: the configured Ollama provider is the default everywhere else.
+        if (options.Provider == AiProvider.Ollama && OperatingSystem.IsMacOS())
+        {
+            return new AiModelChoice(LocalAiSources.Mlx, AiProvider.OpenAI, LocalAiSources.MlxBaseUrlWithVersion, LocalAiSources.DefaultMlxModel, string.Empty);
+        }
+
         bool ollama = options.Provider == AiProvider.Ollama;
         return new AiModelChoice(
             ollama ? "Ollama" : "API",

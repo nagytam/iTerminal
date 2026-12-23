@@ -50,9 +50,11 @@ public class AiModelSelectionTest
         var settings = Settings();
         var selection = new AiModelSelection(Configured, settings.Object, new SwitchableChatClient(new NamedClient("first")), _ => new NamedClient("unused"));
 
-        Assert.AreEqual("llama3.2:latest", selection.Active.ModelId);
-        Assert.AreEqual("Ollama", selection.Active.SourceName);
-        Assert.AreEqual("llama3.2:latest", selection.EffectiveOptions.ModelId);
+        // On a Mac the configured Ollama default is replaced by the MLX model the chat starts with.
+        string source = OperatingSystem.IsMacOS() ? LocalAiSources.Mlx : "Ollama";
+        Assert.AreEqual(OperatingSystem.IsMacOS() ? LocalAiSources.DefaultMlxModel : "llama3.2:latest", selection.Active.ModelId);
+        Assert.AreEqual(source, selection.Active.SourceName);
+        Assert.AreEqual(selection.Active.ModelId, selection.EffectiveOptions.ModelId);
     }
 
     [TestMethod]
@@ -91,7 +93,7 @@ public class AiModelSelectionTest
 
         AiModelChoice initial = AiModelSelection.InitialChoice(Configured, settings.Object);
 
-        Assert.AreEqual("llama3.2:latest", initial.ModelId);
+        Assert.AreEqual(OperatingSystem.IsMacOS() ? LocalAiSources.DefaultMlxModel : "llama3.2:latest", initial.ModelId);
     }
 
     [TestMethod]

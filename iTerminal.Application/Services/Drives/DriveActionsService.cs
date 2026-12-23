@@ -286,7 +286,8 @@ public sealed partial class DriveActionsService : IDriveActionsService
         XElement root = PlistRoot(plist);
         return PlistArray(root, "images")
             .Select(image => (
-                PlistValue(image, "image-path") is { } path ? Path.GetFullPath(path) : string.Empty,
+                // hdiutil reports an absolute POSIX path; it is kept as reported (Path.GetFullPath would rewrite it on Windows).
+                PlistValue(image, "image-path") ?? string.Empty,
                 PlistArray(image, "system-entities").Select(entity => PlistValue(entity, "dev-entry")).FirstOrDefault(d => d is not null)))
             .ToList();
     }

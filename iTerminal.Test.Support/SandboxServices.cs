@@ -1226,6 +1226,44 @@ public static class SandboxServices
     }
 
     /// <summary>
+    /// A local platform's model source with the same name and provider as the real one, with no model listed, nothing downloaded
+    /// and nothing deleted. It is never reachable, so the dialog offers no action on it and no server is started.
+    /// </summary>
+    public sealed class UnreachableLocalModels(string name, iTerminal.Application.AI.AiProvider provider, string address, string baseUrl) : iTerminal.Application.AI.IAiModelSource
+    {
+        public string Name => name;
+
+        public string Address => address;
+
+        public string BaseUrl => baseUrl;
+
+        public string ApiKeyEnvVar => string.Empty;
+
+        public iTerminal.Application.AI.AiProvider Provider => provider;
+
+        public bool CanManageModels => true;
+
+        public IReadOnlyList<string> SuggestedModels { get; } = [];
+
+        public Task<iTerminal.Application.AI.AiModelSourceStatus> GetStatusAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new iTerminal.Application.AI.AiModelSourceStatus(false, null));
+
+        public Task<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>> ListModelsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.AI.AiLocalModel>>([]);
+
+        public Task PullModelAsync(string model, IProgress<string>? progress, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not download models.");
+
+        public Task DeleteModelAsync(string model, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not delete models.");
+
+        public Task LoadModelAsync(string model, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The end-to-end suite does not load models.");
+
+        public Task UnloadModelAsync(string model, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    /// <summary>
     /// No provider is installed or started: the AI model dialog's I key is refused for every source, so no run downloads
     /// Ollama or llama.cpp or starts a server on the machine.
     /// </summary>
@@ -1233,7 +1271,7 @@ public static class SandboxServices
     {
         public bool CanInstall(string sourceName) => false;
 
-        public bool IsInstalled(string sourceName) => false;
+        public Task<bool> IsInstalledAsync(string sourceName, CancellationToken cancellationToken) => Task.FromResult(false);
 
         public Task InstallAsync(string sourceName, IProgress<string> progress, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("The end-to-end suite does not install AI providers.");

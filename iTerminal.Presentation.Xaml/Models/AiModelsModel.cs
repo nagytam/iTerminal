@@ -548,7 +548,7 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
             AiSourceState state = await ReadSourceAsync(source, token);
             // Read here, on the listing task: the installer looks at the disk, which the idle tick must not do.
             bool installable = _installer.CanInstall(source.Name);
-            states.Add(state with { Installable = installable, Installed = installable && _installer.IsInstalled(source.Name) });
+            states.Add(state with { Installable = installable, Installed = installable && await _installer.IsInstalledAsync(source.Name, token) });
         }
         return states;
     }
