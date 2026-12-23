@@ -60,7 +60,8 @@ public class InstantiateAllTypesTest
                 continue;
             }
 
-            IEnumerable<Type> types = asm.GetExportedTypes().Where(t => t.IsClass && !t.IsAbstract && !t.IsGenericType);
+            // Delegates are classes too, but they are a signature, not an object to construct (YubiKeyChallengeResponder, for one).
+            IEnumerable<Type> types = asm.GetExportedTypes().Where(t => t.IsClass && !t.IsAbstract && !t.IsGenericType && !typeof(Delegate).IsAssignableFrom(t));
 
             foreach (Type type in types)
             {
