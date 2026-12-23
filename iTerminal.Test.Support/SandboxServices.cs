@@ -1694,6 +1694,28 @@ public static class SandboxServices
     /// Download marks kept in memory: no test reads or removes the Zone.Identifier stream or extended attributes of a file of the
     /// machine running the suite. <see cref="Mark"/> gives a path a mark; <see cref="RemoveAsync"/> forgets it.
     /// </summary>
+    /// <summary>Reports no YubiKey and no ykman: the end-to-end suite never runs the real command against a key plugged into the machine.</summary>
+    public sealed class YubiKeys : iTerminal.Application.Services.YubiKey.IYubiKeyService
+    {
+        private const string NoTool = "YubiKey Manager is not used in the sandbox.";
+
+        public string? SelectedSerial { get; set; }
+
+        public Task<bool> IsToolInstalledAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public Task<IReadOnlyList<string>> ListSerialsAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<string>>([]);
+
+        public Task<string> DescribeSlotsAsync(CancellationToken cancellationToken = default) => Task.FromResult(string.Empty);
+
+        public Task<byte[]> ChallengeResponseAsync(byte[] challenge, CancellationToken cancellationToken = default) =>
+            Task.FromException<byte[]>(new iTerminal.Application.Services.YubiKey.YubiKeyException(iTerminal.Application.Services.YubiKey.YubiKeyFailure.ToolMissing, NoTool));
+
+        public Task<IReadOnlyList<string>> ListOathAccountsAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<string>>([]);
+
+        public Task<string> OathCodeAsync(string account, CancellationToken cancellationToken = default) =>
+            Task.FromException<string>(new iTerminal.Application.Services.YubiKey.YubiKeyException(iTerminal.Application.Services.YubiKey.YubiKeyFailure.ToolMissing, NoTool));
+    }
+
     public sealed class FileOrigins : iTerminal.Application.Services.Origin.IFileOriginService
     {
         private readonly Lock _lock = new();

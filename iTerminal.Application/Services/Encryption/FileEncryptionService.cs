@@ -3,6 +3,7 @@ using iConsole.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
 using iConsole.Data;
+using iTerminal.Application.Services.YubiKey;
 
 namespace iTerminal.Application.Services.Encryption;
 
@@ -24,6 +25,9 @@ public enum EncryptionFailure
 
     /// <summary>The header is cut short or carries values outside the accepted bounds.</summary>
     BadHeader,
+
+    /// <summary>The file was encrypted with a YubiKey as well, and no YubiKey was offered to open it.</summary>
+    YubiKeyRequired,
 
     /// <summary>The first chunk failed authentication: the passphrase is wrong, or the start of the file is damaged.</summary>
     WrongPassphraseOrCorrupt,
@@ -65,9 +69,11 @@ public interface IFileEncryptionService
     /// <summary>Where the output of <paramref name="source"/> goes: <c>x.enc</c> for <c>x</c>; <c>x</c> for <c>x.enc</c>, else <c>x.decrypted</c>.</summary>
     string TargetPathFor(string source, EncryptionMode mode);
 
-    Task EncryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default);
+    /// <param name="yubiKey">When given, the file also needs the YubiKey's answer: the output is the YubiKey form, and the key is combined with that answer.</param>
+    Task EncryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default, YubiKeyChallengeResponder? yubiKey = null);
 
-    Task DecryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default);
+    /// <param name="yubiKey">Answers a file of the YubiKey form. Without it such a file is refused with <see cref="EncryptionFailure.YubiKeyRequired"/>; a passphrase-only file ignores it.</param>
+    Task DecryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default, YubiKeyChallengeResponder? yubiKey = null);
 
     /// <summary>
     /// Runs every file of <paramref name="paths"/> to a separate output, one after another. A file that fails is listed and the
@@ -78,7 +84,8 @@ public interface IFileEncryptionService
         EncryptionMode mode,
         string passphrase,
         IProgress<EncryptionProgress>? progress = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        YubiKeyChallengeResponder? yubiKey = null);
 }
 
 /// <inheritdoc cref="IFileEncryptionService"/>
@@ -104,6 +111,10 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
     internal const int NoncePrefixLength = 8;
     internal const byte FormatVersion = 1;
     internal const byte KdfPbkdf2Sha256 = 1;
+
+    /// <summary>PBKDF2 as above, and the key combined with the YubiKey's answer to the salt (see <see cref="FileKeyPurpose"/>).</summary>
+    internal const byte KdfPbkdf2AndYubiKey = 2;
+    private const string FileKeyPurpose = "iTerminal.FileEncryption.YubiKey.v1";
     internal const byte CipherAes256Gcm = 1;
     private static readonly byte[] Magic = "ITENC"u8.ToArray();
 
@@ -125,7 +136,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             : source + ".decrypted";
     }
 
-    public async Task EncryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
+    public async Task EncryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default, YubiKeyChallengeResponder? yubiKey = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(passphrase);
         if (ChunkSize is < 1 or > MaxChunkSize || Iterations is < MinIterations or > MaxIterations)
@@ -136,14 +147,14 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         var header = new byte[HeaderLength];
         Magic.CopyTo(header, 0);
         header[5] = FormatVersion;
-        header[6] = KdfPbkdf2Sha256;
+        header[6] = yubiKey is null ? KdfPbkdf2Sha256 : KdfPbkdf2AndYubiKey;
         header[7] = CipherAes256Gcm;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(8), (uint)Iterations);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(12), (uint)ChunkSize);
         RandomNumberGenerator.Fill(header.AsSpan(16, SaltLength));
         RandomNumberGenerator.Fill(header.AsSpan(16 + SaltLength, NoncePrefixLength));
 
-        var key = DeriveKey(passphrase, header.AsSpan(16, SaltLength), Iterations);
+        var key = await DeriveFileKeyAsync(passphrase, header.AsSpan(16, SaltLength).ToArray(), Iterations, header[6], yubiKey, cancellationToken);
         var current = new byte[ChunkSize];
         var next = new byte[ChunkSize];
         try
@@ -193,7 +204,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         }
     }
 
-    public async Task DecryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
+    public async Task DecryptAsync(Stream input, Stream output, string passphrase, IProgress<long>? progress = null, CancellationToken cancellationToken = default, YubiKeyChallengeResponder? yubiKey = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(passphrase);
         var header = new byte[HeaderLength];
@@ -209,7 +220,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             throw new EncryptionException(EncryptionFailure.BadHeader, "The file ends inside its header.");
         }
 
-        if (header[5] != FormatVersion || header[6] != KdfPbkdf2Sha256 || header[7] != CipherAes256Gcm)
+        if (header[5] != FormatVersion || header[6] is not (KdfPbkdf2Sha256 or KdfPbkdf2AndYubiKey) || header[7] != CipherAes256Gcm)
         {
             throw new EncryptionException(EncryptionFailure.Unsupported, "The file was written by a version or with settings this iTerminal does not support.");
         }
@@ -221,7 +232,13 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             throw new EncryptionException(EncryptionFailure.BadHeader, "The file's header holds values that are out of range.");
         }
 
-        var key = DeriveKey(passphrase, header.AsSpan(16, SaltLength), (int)iterations);
+        var usesYubiKey = header[6] == KdfPbkdf2AndYubiKey;
+        if (usesYubiKey && yubiKey is null)
+        {
+            throw new EncryptionException(EncryptionFailure.YubiKeyRequired, "This file was encrypted with a YubiKey as well. Choose the YubiKey option and connect that key.");
+        }
+
+        var key = await DeriveFileKeyAsync(passphrase, header.AsSpan(16, SaltLength).ToArray(), (int)iterations, header[6], yubiKey, cancellationToken);
         var sealedSize = (int)chunkSize + TagLength;
         var current = new byte[sealedSize];
         var next = new byte[sealedSize];
@@ -241,7 +258,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             {
                 if (currentLength < TagLength)
                 {
-                    throw Fail(counter);
+                    throw Fail(counter, usesYubiKey);
                 }
 
                 var nextLength = currentLength == sealedSize ? await ReadFullAsync(input, next, cancellationToken) : 0;
@@ -255,7 +272,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
                 }
                 catch (CryptographicException)
                 {
-                    throw Fail(counter);
+                    throw Fail(counter, usesYubiKey);
                 }
 
                 await output.WriteAsync(plain.AsMemory(0, plainLength), cancellationToken);
@@ -278,8 +295,10 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         }
     }
 
-    private static EncryptionException Fail(uint chunk) => chunk == 0
-        ? new EncryptionException(EncryptionFailure.WrongPassphraseOrCorrupt, "Wrong passphrase, or the file is damaged.")
+    private static EncryptionException Fail(uint chunk, bool usesYubiKey) => chunk == 0
+        ? new EncryptionException(EncryptionFailure.WrongPassphraseOrCorrupt, usesYubiKey
+            ? "Wrong passphrase or YubiKey, or the file is damaged."
+            : "Wrong passphrase, or the file is damaged.")
         : new EncryptionException(EncryptionFailure.Corrupt, $"The file is damaged or was changed (part {chunk + 1}).");
 
     public async Task<EncryptionResult> ProcessAsync(
@@ -287,7 +306,8 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         EncryptionMode mode,
         string passphrase,
         IProgress<EncryptionProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        YubiKeyChallengeResponder? yubiKey = null)
     {
         var total = paths.Sum(SafeLength);
         long completed = 0;
@@ -304,7 +324,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             var fileProgress = new InlineProgress(bytes => progress?.Report(new EncryptionProgress(before + bytes, total, path)));
             try
             {
-                var target = await ProcessOneAsync(path, mode, passphrase, fileProgress, cancellationToken);
+                var target = await ProcessOneAsync(path, mode, passphrase, fileProgress, cancellationToken, yubiKey);
                 items.Add(new EncryptionItem(path, target, null));
             }
             catch (OperationCanceledException)
@@ -327,7 +347,7 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         public void Report(long value) => report(value);
     }
 
-    private async Task<string> ProcessOneAsync(string path, EncryptionMode mode, string passphrase, IProgress<long> progress, CancellationToken cancellationToken)
+    private async Task<string> ProcessOneAsync(string path, EncryptionMode mode, string passphrase, IProgress<long> progress, CancellationToken cancellationToken, YubiKeyChallengeResponder? yubiKey)
     {
         var sourceUrl = new Url(path);
         if (!await fileSystem.ExistsFileAsync(sourceUrl, cancellationToken))
@@ -352,11 +372,11 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
             {
                 if (mode == EncryptionMode.Encrypt)
                 {
-                    await EncryptAsync(input, output, passphrase, progress, cancellationToken);
+                    await EncryptAsync(input, output, passphrase, progress, cancellationToken, yubiKey);
                 }
                 else
                 {
-                    await DecryptAsync(input, output, passphrase, progress, cancellationToken);
+                    await DecryptAsync(input, output, passphrase, progress, cancellationToken, yubiKey);
                 }
 
                 // To the disk, not just to the OS: an original may be deleted right after, and a power loss must not leave neither.
@@ -417,6 +437,47 @@ public sealed class FileEncryptionService(IFileSystemService fileSystem) : IFile
         finally
         {
             CryptographicOperations.ZeroMemory(password);
+        }
+    }
+
+    /// <summary>
+    /// The file key. Without the YubiKey form it is the passphrase's PBKDF2 key. With it, the PBKDF2 key and the YubiKey's answer to
+    /// the file's own salt are joined and run through HKDF, so the file needs both the passphrase and that key.
+    /// </summary>
+    private static async Task<byte[]> DeriveFileKeyAsync(string passphrase, byte[] salt, int iterations, byte kdf, YubiKeyChallengeResponder? yubiKey, CancellationToken cancellationToken)
+    {
+        var passphraseKey = DeriveKey(passphrase, salt, iterations);
+        if (kdf != KdfPbkdf2AndYubiKey)
+        {
+            return passphraseKey;
+        }
+
+        if (yubiKey is null)
+        {
+            CryptographicOperations.ZeroMemory(passphraseKey);
+            throw new InvalidOperationException("The YubiKey form needs a YubiKey responder.");
+        }
+
+        byte[] response = [];
+        byte[] secret = [];
+        try
+        {
+            response = await yubiKey(salt, cancellationToken);
+            if (response.Length != YubiKeyKeys.ResponseLength)
+            {
+                throw new YubiKeyException(YubiKeyFailure.Failed, "The YubiKey gave an answer of the wrong length.");
+            }
+
+            secret = new byte[passphraseKey.Length + response.Length];
+            passphraseKey.CopyTo(secret, 0);
+            response.CopyTo(secret, passphraseKey.Length);
+            return YubiKeyKeys.DeriveKey(secret, salt, FileKeyPurpose);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(passphraseKey);
+            CryptographicOperations.ZeroMemory(response);
+            CryptographicOperations.ZeroMemory(secret);
         }
     }
 

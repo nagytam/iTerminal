@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.YubiKey;
 using iTerminal.Infrastructure.Data;
 
 namespace iTerminal.Infrastructure.Services;
@@ -27,6 +28,9 @@ public sealed class PasswordManager : IPasswordManager
     private const string MetaVerifier = "verifier";
     private const string MetaRemembered = "remembered";
     private const string MailPrefix = "mail:";
+    private const string MetaYubiKey = "yubikey";
+    private const string MetaYubiKeyChallenge = "yubikeyChallenge";
+    private const string YubiKeyPurpose = "iTerminal.PasswordManager.YubiKey.v1";
 
     private readonly string _databasePath;
     private readonly string _legacyKeyDirectory;
@@ -77,6 +81,12 @@ public sealed class PasswordManager : IPasswordManager
             try
             {
                 var meta = ReadMeta(connection);
+                if (meta.ContainsKey(MetaYubiKey))
+                {
+                    // Sealed under a YubiKey's answer: that needs a touch, so it is opened by UnlockWithYubiKey on a background task.
+                    return false;
+                }
+
                 if (meta.ContainsKey(MetaKey))
                 {
                     return TryOpenGeneratedKey(connection, meta);
@@ -103,6 +113,140 @@ public sealed class PasswordManager : IPasswordManager
             {
                 connection.Dispose();
             }
+        }
+    }
+
+    public bool RequiresYubiKey
+    {
+        get
+        {
+            lock (_lock)
+            {
+                using var connection = Open();
+                return ReadMeta(connection).ContainsKey(MetaYubiKey);
+            }
+        }
+    }
+
+    public byte[]? YubiKeyChallenge()
+    {
+        lock (_lock)
+        {
+            using var connection = Open();
+            var meta = ReadMeta(connection);
+            return meta.ContainsKey(MetaYubiKey) && meta.TryGetValue(MetaYubiKeyChallenge, out var challenge)
+                ? Convert.FromBase64String(challenge)
+                : null;
+        }
+    }
+
+    public bool UnlockWithYubiKey(byte[] response)
+    {
+        lock (_lock)
+        {
+            if (_key is not null)
+            {
+                return true;
+            }
+
+            using var connection = Open();
+            var key = OpenWithYubiKey(ReadMeta(connection), response);
+            if (key is null)
+            {
+                return false;
+            }
+
+            _key = key;
+            _entries = ReadEntries(connection, key);
+            return true;
+        }
+    }
+
+    public void ProtectWithYubiKey(byte[] challenge, byte[] response)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(challenge.Length);
+        ArgumentOutOfRangeException.ThrowIfZero(response.Length);
+        lock (_lock)
+        {
+            RequireUnlocked();
+            var key = _key!;
+            var kek = YubiKeyKeys.DeriveKey(response, challenge, YubiKeyPurpose);
+            try
+            {
+                using var connection = Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    WriteYubiKeyMeta(connection, transaction, key, challenge, kek);
+                    transaction.Commit();
+                }
+
+                // The sealed copy must open with this answer before the app's own key is dropped: a store that cannot be opened is lost.
+                var check = OpenWithYubiKey(ReadMeta(connection), response);
+                if (check is null)
+                {
+                    using var transaction = connection.BeginTransaction();
+                    WriteMeta(connection, transaction, key);
+                    transaction.Commit();
+                    throw new InvalidOperationException("The YubiKey's answer could not be stored. The password manager keeps its own key.");
+                }
+
+                CryptographicOperations.ZeroMemory(check);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(kek);
+            }
+        }
+    }
+
+    public void RemoveYubiKeyProtection()
+    {
+        lock (_lock)
+        {
+            RequireUnlocked();
+            using var connection = Open();
+            using var transaction = connection.BeginTransaction();
+            WriteMeta(connection, transaction, _key!);
+            transaction.Commit();
+        }
+    }
+
+    /// <summary>The store's key, unwrapped with a YubiKey's answer; null when the answer is not the one the store was sealed with.</summary>
+    private static byte[]? OpenWithYubiKey(Dictionary<string, string> meta, byte[] response)
+    {
+        if (!meta.TryGetValue(MetaYubiKey, out var wrapped)
+            || !meta.TryGetValue(MetaYubiKeyChallenge, out var challengeText)
+            || !meta.TryGetValue(MetaVerifier, out var verifier))
+        {
+            return null;
+        }
+
+        var kek = Array.Empty<byte>();
+        try
+        {
+            kek = YubiKeyKeys.DeriveKey(response, Convert.FromBase64String(challengeText), YubiKeyPurpose);
+            var encoded = PasswordCrypto.Open(kek, wrapped);
+            if (encoded is null)
+            {
+                return null;
+            }
+
+            var key = Convert.FromBase64String(encoded);
+            if (key.Length == PasswordCrypto.KeySize && PasswordCrypto.Open(key, verifier) == Verifier)
+            {
+                return key;
+            }
+
+            CryptographicOperations.ZeroMemory(key);
+            return null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(kek);
         }
     }
 
@@ -349,6 +493,15 @@ public sealed class PasswordManager : IPasswordManager
         }
 
         return meta;
+    }
+
+    /// <summary>The YubiKey form of the meta table: the verifier, the key sealed under the answer, and the challenge. The app's own sealed key is not written.</summary>
+    private static void WriteYubiKeyMeta(SqliteConnection connection, SqliteTransaction transaction, byte[] key, byte[] challenge, byte[] kek)
+    {
+        Run(connection, transaction, "DELETE FROM PasswordManagerMeta");
+        Run(connection, transaction, "INSERT INTO PasswordManagerMeta (Key, Value) VALUES ($k, $v)", ("$k", MetaVerifier), ("$v", PasswordCrypto.Seal(key, Verifier)));
+        Run(connection, transaction, "INSERT INTO PasswordManagerMeta (Key, Value) VALUES ($k, $v)", ("$k", MetaYubiKey), ("$v", PasswordCrypto.Seal(kek, Convert.ToBase64String(key))));
+        Run(connection, transaction, "INSERT INTO PasswordManagerMeta (Key, Value) VALUES ($k, $v)", ("$k", MetaYubiKeyChallenge), ("$v", Convert.ToBase64String(challenge)));
     }
 
     private void WriteMeta(SqliteConnection connection, SqliteTransaction transaction, byte[] key)

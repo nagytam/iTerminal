@@ -205,6 +205,8 @@ public static class TerminalApp
         services.AddSingleton<iTerminal.Application.Services.AccessControl.IAccessControlService, SandboxServices.AccessControl>();
         // No test reads or removes the download mark of a file of the machine it runs on.
         services.AddSingleton<SandboxServices.FileOrigins>();
+        services.AddSingleton<SandboxServices.YubiKeys>();
+        services.AddSingleton<iTerminal.Application.Services.YubiKey.IYubiKeyService>(provider => provider.GetRequiredService<SandboxServices.YubiKeys>());
         services.AddSingleton<iTerminal.Application.Services.Origin.IFileOriginService>(provider => provider.GetRequiredService<SandboxServices.FileOrigins>());
         // No test scans for, pairs with or forgets a device of the machine it runs on.
         services.AddSingleton<iTerminal.Application.Services.Bluetooth.IBluetoothService, SandboxServices.Bluetooth>();

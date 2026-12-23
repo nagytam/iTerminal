@@ -580,6 +580,9 @@ public static class iTerminalApplicationBuilderExtension
             Path.Combine(databaseDirectory, "passwords.sqlite"),
             Path.Combine(databaseDirectory, "keys"),
             serviceProvider.GetRequiredService<IDbContextFactory<iTerminalDbContext>>()));
+        // YubiKey: the ykman command is the only path to the key; the features take the key's answer through the service, and the password store's protection is built on it.
+        services.AddSingleton<iTerminal.Application.Services.YubiKey.IYubiKeyService, iTerminal.Infrastructure.Services.YubiKey.YkmanYubiKeyService>();
+        services.AddSingleton<iTerminal.Application.Services.YubiKey.YubiKeyPasswordProtection>();
         services.AddSingleton<INetworkProfileService, NetworkProfileService>();
         services.AddSingleton<INetworkDiscoveryService, NetworkDiscoveryService>();
         // Components downloaded into the data folder instead of shipped (see RuntimeDependencyService). The

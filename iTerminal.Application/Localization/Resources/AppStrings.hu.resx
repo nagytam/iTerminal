@@ -5659,6 +5659,9 @@
   <data name="Encryption.HintLose" xml:space="preserve">
     <value>Jelmondat nélkül az adatok nem állíthatók helyre.</value>
   </data>
+  <data name="Encryption.HintLoseYubiKey" xml:space="preserve">
+    <value>A jelmondat vagy a YubiKey nélkül az adatok nem állíthatók helyre.</value>
+  </data>
   <data name="Encryption.Kept" xml:space="preserve">
     <value>Az eredetik megmaradtak.</value>
   </data>
@@ -5670,6 +5673,9 @@
   </data>
   <data name="Encryption.ModeEncrypt" xml:space="preserve">
     <value>Titkosítás</value>
+  </data>
+  <data name="Encryption.NoYubiKey" xml:space="preserve">
+    <value>Ebben a buildben nem érhető el a YubiKey-támogatás.</value>
   </data>
   <data name="Encryption.Nothing" xml:space="preserve">
     <value>Nincs mit feldolgozni: előbb jelöljön ki fájlokat.</value>
@@ -6189,6 +6195,9 @@
   </data>
   <data name="Field.SaveTo" xml:space="preserve">
     <value>Mentés ide</value>
+  </data>
+  <data name="Field.SecondFactor" xml:space="preserve">
+    <value>Tényező</value>
   </data>
   <data name="Field.ShareName" xml:space="preserve">
     <value>Megosztás neve</value>

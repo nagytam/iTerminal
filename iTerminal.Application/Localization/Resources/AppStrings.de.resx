@@ -5659,6 +5659,9 @@
   <data name="Encryption.HintLose" xml:space="preserve">
     <value>Geht die Passphrase verloren, sind die Daten nicht wiederherstellbar.</value>
   </data>
+  <data name="Encryption.HintLoseYubiKey" xml:space="preserve">
+    <value>Ohne Passphrase oder YubiKey lassen sich die Daten nicht wiederherstellen.</value>
+  </data>
   <data name="Encryption.Kept" xml:space="preserve">
     <value>Die Originale wurden behalten.</value>
   </data>
@@ -5670,6 +5673,9 @@
   </data>
   <data name="Encryption.ModeEncrypt" xml:space="preserve">
     <value>Verschlüsseln</value>
+  </data>
+  <data name="Encryption.NoYubiKey" xml:space="preserve">
+    <value>YubiKey-Unterstützung ist in diesem Build nicht verfügbar.</value>
   </data>
   <data name="Encryption.Nothing" xml:space="preserve">
     <value>Nichts zu verarbeiten: erst Dateien markieren.</value>
@@ -6189,6 +6195,9 @@
   </data>
   <data name="Field.SaveTo" xml:space="preserve">
     <value>Speichern unter</value>
+  </data>
+  <data name="Field.SecondFactor" xml:space="preserve">
+    <value>Faktor</value>
   </data>
   <data name="Field.ShareName" xml:space="preserve">
     <value>Freigabename</value>

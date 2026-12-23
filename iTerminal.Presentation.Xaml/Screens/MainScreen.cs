@@ -53,6 +53,7 @@ public sealed partial class MainScreen : XamlScreen
         Contacts = new ContactsCommand(this);
         Recipes = new RecipesCommand(this);
         Passwords = new PasswordsCommand(this);
+        YubiKey = new YubiKeyCommand(this);
         Workspaces = new WorkspacesCommand(this);
         Plugins = new PluginsCommand(this);
         NetworkTools = new NetworkToolsCommand(this);
@@ -305,6 +306,8 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Recipes { get; }
 
     public ICommand Passwords { get; }
+
+    public ICommand YubiKey { get; }
 
     public ICommand Workspaces { get; }
 
@@ -748,6 +751,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Contacts);
         AddCommand(Recipes);
         AddCommand(Passwords);
+        AddCommand(YubiKey);
         AddCommand(Workspaces);
         AddCommand(Plugins);
         AddCommand(NetworkTools);

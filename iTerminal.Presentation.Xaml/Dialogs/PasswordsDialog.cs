@@ -62,6 +62,10 @@ public sealed partial class PasswordsDialog : XamlDialog
         yield return ("Enter/E", iConsole.Localization.UiText.Get("DialogHint.EditEntry", "Edit the entry"));
         yield return ("D", iConsole.Localization.UiText.Get("DialogHint.DeleteEntryAsks", "Delete the entry (asks first)"));
         yield return ("V", iConsole.Localization.UiText.Get("DialogHint.ShowHidePasswords", "Show or hide the passwords"));
+        if (ViewModel.CanUseYubiKey)
+        {
+            yield return ("K", "Protect with the YubiKey, or remove that protection");
+        }
     }
 
     public PasswordsModel ViewModel { get; }
@@ -110,6 +114,7 @@ public sealed partial class PasswordsDialog : XamlDialog
             _rated = typed;
             ViewModel.Rate(typed);
         }
+        ViewModel.PollWork();
         SyncForm();
         base.OnIdle();
     }
@@ -127,6 +132,11 @@ public sealed partial class PasswordsDialog : XamlDialog
             return await base.HandleKeyEventAsync(keyEvent);
         }
         var plain = !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift;
+        if (plain && keyEvent.ConsoleKey == ConsoleKey.U && PasswordList.IsFocused && ViewModel.CanUnlockWithYubiKey)
+        {
+            ViewModel.StartUnlock();
+            return true;
+        }
         if (ViewModel.IsAsking && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {
             ViewModel.Answer(plain && char.ToLowerInvariant(keyEvent.KeyChar) == 'y');
@@ -189,6 +199,9 @@ public sealed partial class PasswordsDialog : XamlDialog
                 case ConsoleKey.V:
                     ViewModel.ToggleReveal();
                     ToggleReveal();
+                    return true;
+                case ConsoleKey.K when ViewModel.CanUseYubiKey:
+                    ViewModel.AskYubiKey();
                     return true;
             }
         }
