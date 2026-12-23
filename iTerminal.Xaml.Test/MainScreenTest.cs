@@ -55,8 +55,9 @@ public class MainScreenTest
     {
         // A short name: the panel title shows the whole path, and a long one would not fit a 40-column panel. The sandbox holds the
         // listed folder, the data folder beside it (the database files would otherwise show in the panels) and the sandbox's own bins.
-        // Windows temp folders are long (C:\Users\...\AppData\Local\Temp): a short root keeps the paths on the screen whole.
-        string parent = OperatingSystem.IsWindows() ? System.IO.Path.Combine(System.IO.Path.GetPathRoot(System.IO.Path.GetTempPath())!, "ixt") : System.IO.Path.GetTempPath();
+        // Windows temp folders are long (C:\Users\...\AppData\Local\Temp), and so is macOS's (/var/folders/xx/.../T/): a short root keeps the
+        // paths on the screen whole. /tmp is the short root on macOS (a link to /private/tmp, which the paths do not show).
+        string parent = ShortTempRoot();
         _sandbox = System.IO.Path.Combine(parent, "ixt" + Guid.NewGuid().ToString("N")[..8]);
         _root = System.IO.Path.Combine(_sandbox, "f");
         _data = System.IO.Path.Combine(_sandbox, "data");
@@ -399,10 +400,26 @@ public class MainScreenTest
         }
     }
 
+    /// <summary>
+    /// The folder the sandboxes are made in: the drive root's <c>ixt</c> on Windows, <c>/tmp</c> on macOS (a short link to
+    /// <c>/private/tmp</c>, whose longer path would be cut off the panels), the temp folder elsewhere.
+    /// </summary>
+    private static string ShortTempRoot() =>
+        OperatingSystem.IsWindows() ? System.IO.Path.Combine(System.IO.Path.GetPathRoot(System.IO.Path.GetTempPath())!, "ixt")
+        : OperatingSystem.IsMacOS() && Directory.Exists("/tmp") ? "/tmp"
+        : System.IO.Path.GetTempPath();
+
+    /// <summary>
+    /// On macOS <c>/tmp</c> is a link to <c>/private/tmp</c>, and the build tools report the resolved path. This drops that prefix, so a
+    /// path reported by a tool can be compared with the path the test wrote.
+    /// </summary>
+    private static string WithoutPrivateLink(string path) =>
+        OperatingSystem.IsMacOS() && path.StartsWith("/private/", StringComparison.Ordinal) ? path["/private".Length..] : path;
+
     /// <summary>Whether this account can create a symbolic link: on Windows that needs Developer Mode or an elevated process.</summary>
     private static bool CanCreateSymbolicLinks()
     {
-        string target = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ixtlink-" + Guid.NewGuid().ToString("N")[..8]);
+        string target = System.IO.Path.Combine(ShortTempRoot(), "ixtlink-" + Guid.NewGuid().ToString("N")[..8]);
         string link = target + "-link";
         try
         {
@@ -4172,6 +4189,10 @@ public class MainScreenTest
     [TestMethod]
     public async Task ShiftAltF9_ListsTheMachines_ShutsDownAfterY_StartsWithEnter_AndOpensTheConsole()
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.Inconclusive("The virtual machine manager has no backend on macOS (libvirt is Linux-only), so Shift+Alt+F9 is not offered there.");
+        }
         var virsh = _app.GetRequiredService<iTerminal.Test.SandboxServices.VirtCli>();
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Shift+Alt+F9");
@@ -4758,7 +4779,9 @@ public class MainScreenTest
         var user = iTerminal.Application.Services.SystemSettings.EnvironmentScope.User;
         await _app.WaitForTextAsync("notes.txt");
         await _app.PressAsync("Ctrl+Shift+H");
-        await _app.WaitForTextAsync(OperatingSystem.IsWindows() ? "Saved in the registry" : "Saved for systemd user sessions");
+        await _app.WaitForTextAsync(OperatingSystem.IsWindows() ? "Saved in the registry"
+            : OperatingSystem.IsMacOS() ? "Saved in ~/.zprofile"
+            : "Saved for systemd user sessions");
         await _app.WaitForTextAsync("EDITOR ");
 
         // A name that is not a name is refused, and the form stays open. A space is valid in a Windows name, so the name has an "=", which no platform takes.
@@ -5705,6 +5728,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task Viewer_Picture_IsDrawn_AndTellsAboutItself()
     {
+        RequireFfmpegForPictures();
         await ViewNewFileAsync("dot.png", path =>
         {
             using var bitmap = new SkiaSharp.SKBitmap(8, 8);
@@ -5733,6 +5757,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task Viewer_Picture_MetadataIsEdited_IntoTheFile()
     {
+        RequireFfmpegForPictures();
         await ViewNewFileAsync("dot.jpg", path => WritePicture(path, SkiaSharp.SKEncodedImageFormat.Jpeg));
         await _app.WaitForTextAsync("dot.jpg  8×8");
         await _app.TypeAsync("e");
@@ -5748,6 +5773,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task Viewer_Picture_IsASixelBitmap_OnATerminalThatDrawsThem()
     {
+        RequireFfmpegForPictures();
         var before = iConsole.Graphics.TerminalGraphics.Current;
         iConsole.Graphics.TerminalGraphics.Current = new iConsole.Graphics.TerminalGraphics(isSixelSupported: true);
         try
@@ -5789,6 +5815,18 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Stopped  00:00 / 00:01");
         await _app.TypeAsync("s");
         await _app.WaitForTextAsync("This file is not playing.");
+    }
+
+    /// <summary>
+    /// A PNG or JPEG is decoded through ffmpeg (only the SVG, icon, PSD and raw decoders are built in), so these tests need it on the PATH.
+    /// Without it the viewer shows the picture area empty, which is a gap of its own, not what these tests check.
+    /// </summary>
+    private void RequireFfmpegForPictures()
+    {
+        if (!_app.GetRequiredService<iTerminal.Application.Media.Video.FfmpegVideoDecoderFactory>().IsAvailable)
+        {
+            Assert.Inconclusive("ffmpeg is not installed.");
+        }
     }
 
     [Timeout(60_000)]
@@ -6245,7 +6283,7 @@ public class MainScreenTest
         studio.Build();
         await SettleAsync(studio, () => !studio.IsBusy);
         StringAssert.StartsWith(studio.Status, "Build failed");
-        Assert.IsTrue(studio.Errors.Any(error => error.Diagnostic.IsError && error.Path == source && error.Diagnostic.Line == 1),
+        Assert.IsTrue(studio.Errors.Any(error => error.Diagnostic.IsError && WithoutPrivateLink(error.Path) == WithoutPrivateLink(source) && error.Diagnostic.Line == 1),
             string.Join('\n', studio.Output));
     }
 
