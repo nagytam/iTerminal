@@ -65,4 +65,10 @@
     <None Include="..\Test\FileTypes\example.bib" Link="FileTypes\example.bib" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The macOS disk image and installer package examples in Test/FileTypes, written by hdiutil and pkgbuild. -->
+  <ItemGroup>
+    <None Include="..\Test\FileTypes\example.dmg" Link="FileTypes\example.dmg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.pkg" Link="FileTypes\example.pkg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

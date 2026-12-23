@@ -21,6 +21,10 @@ What is here:
   loaded by libopenmpt, which named the format and played a note.
 - **Documents:** pdf, docx, docm, dotx, dotm, xlsx, xlsm, xltx, xltm, pptx, pptm, potx, potm, ppsx, ppsm, odt, ott, ods,
   ots, odp, otp, odg, otg, and the older binary formats doc, xls, ppt (converted by LibreOffice), rtf, xps, oxps and epub.
+- **macOS packages:** dmg (a compressed disk image, UDZO, made with `hdiutil create` from a folder of two small files; the
+  partition table is shown, and the APFS partition's files are not listed) and pkg (a flat installer package made with
+  `pkgbuild` from a payload of two files and a preinstall script: the identifier `org.example.iterminal.sample`, version
+  1.0, install location `/`). Both were written by Apple's own tools.
 - **E-mail and e-books:** eml, msg (an Outlook message in an OLE compound file, with subject, body, sender and
   recipient), fb2, epub, mobi and azw (an uncompressed MOBI book, the same bytes under both names).
 - **Databases:** sqlite, sqlite3, db and db3 (a SQLite file with one table of two rows).
