@@ -606,16 +606,16 @@ public static class iTerminalApplicationBuilderExtension
             runtimesDirectory,
             provider.GetRequiredService<ISettingsService>()));
 
-        // Ollama is a dependency only when the AI prompt is configured to use it. Registration cannot be skipped
-        // from inside a factory, so the configured value is read here, once.
-        // The AI model dialog lists the local Ollama server whatever the chat provider is, and every remote endpoint configured
-        // under AI:Sources. The server is started only when the provider is Ollama, as before.
+        // The local AI platforms run through TNagy.AIRuntime: Ollama everywhere, MLX (mlx-lm) on Apple silicon Macs. Building the
+        // runtime starts nothing; the servers start when a platform is installed and used (the jobs below, or a chat).
+        // The configured value is read here, once, because registration cannot be skipped from inside a factory.
         AiOptions ai = new();
         configuration?.GetSection("AI").Bind(ai);
-        string localBaseUrl = ai.Provider == AiProvider.Ollama ? ai.ApiBaseUrl : ai.LocalBaseUrl;
-        services.AddSingleton(_ => new OllamaServer(new Uri(localBaseUrl)));
-        services.AddSingleton<IOllamaServer>(sp => sp.GetRequiredService<OllamaServer>());
-        services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(sp => new iTerminal.Infrastructure.AI.OllamaModelSource(sp.GetRequiredService<OllamaServer>()));
+        services.AddSingleton(_ => iTerminal.Infrastructure.AI.LocalAiRuntimeFactory.Create(ai, runtimesDirectory));
+        services.AddSingleton<iTerminal.Infrastructure.AI.OllamaServer>();
+        services.AddSingleton<iTerminal.Application.AI.IOllamaAiServer>(sp => sp.GetRequiredService<iTerminal.Infrastructure.AI.OllamaServer>());
+        // The Ollama model source is listed whatever the chat provider is; the remote endpoints of AI:Sources follow it.
+        services.AddSingleton<iTerminal.Application.AI.IAiModelSource, iTerminal.Infrastructure.AI.OllamaModelSource>();
         foreach (iTerminal.Application.AI.AiRemoteSourceOptions remote in ai.Sources)
         {
             iTerminal.Application.AI.AiRemoteSourceOptions source = remote;
@@ -627,15 +627,18 @@ public static class iTerminalApplicationBuilderExtension
                 new HttpClient()));
         }
 
-        // The Ollama program is not a runtime dependency: the AI model dialog installs and starts it (IAiProviderInstaller), so it
-        // is kept out of the dependency list, the start-up offer and the Tools menu. The start-up job runs it when Ollama is the provider.
-        services.AddSingleton<IOllamaRuntimeDependency>(sp => new OllamaRuntimeDependency(
-            Path.Combine(runtimesDirectory, "ollama"),
-            ai.ModelId,
-            sp.GetRequiredService<OllamaServer>()));
         if (ai.Provider == AiProvider.Ollama)
         {
-            services.AddSingleton<IJob, OllamaServerJob>();
+            services.AddSingleton<IJob, iTerminal.Presentation.Jobs.OllamaServerJob>();
+        }
+
+        // MLX, the default chat model on a Mac (see AiModelSelection.DefaultChoice). Registered on macOS only.
+        if (OperatingSystem.IsMacOS())
+        {
+            services.AddSingleton<iTerminal.Infrastructure.AI.MlxServer>();
+            services.AddSingleton<iTerminal.Application.AI.IMlxAiServer>(sp => sp.GetRequiredService<iTerminal.Infrastructure.AI.MlxServer>());
+            services.AddSingleton<iTerminal.Application.AI.IAiModelSource, iTerminal.Infrastructure.AI.MlxModelSource>();
+            services.AddSingleton<IJob, iTerminal.Presentation.Jobs.MlxServerJob>();
         }
 
         // llama.cpp, the server for the llama.cpp models in the AI model dialog. Registered on every provider and on every platform
@@ -741,6 +744,16 @@ public static class iTerminalApplicationBuilderExtension
     {
         AiOptions baseOptions = sp.GetRequiredService<IOptions<AiOptions>>().Value;
         AiOptions effective = choice.ApplyTo(baseOptions);
+
+        // MLX: the library's own chat client. Its server listens on an address the library chooses and is started (or switched to
+        // the model) on each request, so the OpenAI client below cannot reach it on its own.
+        if (choice.SourceName == iTerminal.Application.AI.LocalAiSources.Mlx
+            && sp.GetService<iTerminal.Infrastructure.AI.MlxServer>() is { } mlx)
+        {
+            var mlxOptions = new TNagy.AIRuntime.ChatClientOptions { ReasoningEffort = baseOptions.DisableThinking ? ReasoningEffort.None : null };
+            return mlx.Provider.CreateChatClient(choice.ModelId, mlxOptions).AsBuilder().UseFunctionInvocation().Build();
+        }
+
         bool configuredEndpoint = choice.Provider == AiProvider.None
             || (choice.BaseUrl == baseOptions.ApiBaseUrl && choice.ApiKeyEnvVar == baseOptions.ApiKeyEnvVar);
         string? key = choice.Provider == AiProvider.None

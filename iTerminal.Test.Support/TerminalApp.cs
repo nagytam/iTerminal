@@ -81,6 +81,27 @@ public static class TerminalApp
             services.Remove(descriptor);
         }
         services.AddSingleton<iTerminal.Application.AI.IAiModelSource, SandboxServices.LlamaCppModels>();
+        // Ollama and MLX run through TNagy.AIRuntime, which would install and start their servers on this machine: the real
+        // model sources, their servers and their start-up jobs are taken out, and each source is replaced by one that is never reachable.
+        foreach (ServiceDescriptor descriptor in services
+            .Where(d => d.ServiceType == typeof(iTerminal.Application.AI.IAiModelSource)
+                && (d.ImplementationType == typeof(iTerminal.Infrastructure.AI.OllamaModelSource) || d.ImplementationType == typeof(iTerminal.Infrastructure.AI.MlxModelSource)))
+            .ToList())
+        {
+            services.Remove(descriptor);
+        }
+        foreach (ServiceDescriptor descriptor in services
+            .Where(d => d.ServiceType == typeof(iConsole.Jobs.IJob) && (d.ImplementationType == typeof(iTerminal.Presentation.Jobs.OllamaServerJob) || d.ImplementationType == typeof(iTerminal.Presentation.Jobs.MlxServerJob)))
+            .ToList())
+        {
+            services.Remove(descriptor);
+        }
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+            .RemoveAll<iTerminal.Application.AI.IOllamaAiServer>(services);
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions
+            .RemoveAll<iTerminal.Application.AI.IMlxAiServer>(services);
+        services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(_ => new SandboxServices.UnreachableLocalModels(iTerminal.Application.AI.LocalAiSources.Ollama, iTerminal.Application.AI.AiProvider.Ollama, "http://127.0.0.1:11434", "http://127.0.0.1:11434/v1/"));
+        services.AddSingleton<iTerminal.Application.AI.IAiModelSource>(_ => new SandboxServices.UnreachableLocalModels(iTerminal.Application.AI.LocalAiSources.Mlx, iTerminal.Application.AI.AiProvider.OpenAI, iTerminal.Application.AI.LocalAiSources.MlxAddress, iTerminal.Application.AI.LocalAiSources.MlxBaseUrlWithVersion));
         services.AddSingleton<iTerminal.Application.AI.ILlamaCppServer, SandboxServices.LlamaCppServer>();
         // The AI model dialog's install: no provider is downloaded or started (see SandboxServices).
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions

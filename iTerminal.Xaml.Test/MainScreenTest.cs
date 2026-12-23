@@ -4363,7 +4363,11 @@ public class MainScreenTest
         await ChooseAsync("Edit", "Compare Files");
         await _app.WaitForTextAsync("2 bytes in 2 place(s).");
         // Row 0x08 holds the first difference, marked: the right side has 'z' (7a) where the left has a zero; row 0x20 the second.
-        var screen = await _app.WaitForTextAsync("I.KL.NO.");
+        // Wait for the whole table in one condition: the rows are drawn in one pass, but the check must not depend on which frame it lands in.
+        var screen = await _app.WaitUntilAsync(
+            snapshot => snapshot.Lines.Any(line => line.Contains("│00008 497a 4b4c 004e 4f00 IzKL.NO.", StringComparison.Ordinal))
+                && snapshot.Contains("00000 0042 4300 4546 0048 .BC.EF.H") && snapshot.Contains("│00000"),
+            "the first two rows of the comparison");
         Assert.IsTrue(screen.Lines.Any(line => line.Contains("│00008 497a 4b4c 004e 4f00 IzKL.NO.", StringComparison.Ordinal)), "the right side of the first difference is the other file's byte");
         Assert.IsTrue(screen.Contains("00000 0042 4300 4546 0048 .BC.EF.H") && screen.Contains("│00000"), "a row that is the same is not marked");
         await _app.WaitForTextAsync("│00020 4779");
