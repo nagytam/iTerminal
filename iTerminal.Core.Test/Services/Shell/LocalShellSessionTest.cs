@@ -74,9 +74,14 @@ public class LocalShellSessionTest
         var result = await RunWithin(session, "cd sub");
 
         Assert.AreEqual(ShellRunState.Completed, result.State);
-        Assert.AreEqual(Path.Combine(_folder, "sub"), result.Folder);
-        Assert.AreEqual(Path.Combine(_folder, "sub"), session.Folder);
+        // macOS: the shell reports the physical folder (/private/var for the temporary folder under /var), so both spellings are compared.
+        Assert.AreEqual(Unlinked(Path.Combine(_folder, "sub")), Unlinked(result.Folder));
+        Assert.AreEqual(Unlinked(Path.Combine(_folder, "sub")), Unlinked(session.Folder));
     }
+
+    /// <summary>On macOS <c>/var</c> and <c>/tmp</c> are links to <c>/private/...</c>; the prefix is dropped so the two spellings match.</summary>
+    private static string Unlinked(string path) =>
+        OperatingSystem.IsMacOS() && path.StartsWith("/private/", StringComparison.Ordinal) ? path["/private".Length..] : path;
 
     [TestMethod]
     [Timeout(60_000)]

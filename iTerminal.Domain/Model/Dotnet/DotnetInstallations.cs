@@ -125,7 +125,9 @@ public static class DotnetInstallations
             if (Directory.Exists(candidate)) entry = new DirectoryInfo(candidate);
             else if (File.Exists(candidate)) entry = new FileInfo(candidate);
             FileSystemInfo? target = entry?.ResolveLinkTarget(returnFinalTarget: true);
-            return target is null ? candidate : WithoutTrailingSeparator(target.FullName);
+            // A link's target is taken as written, and that may run through another link (macOS's /var is one to /private/var, and a
+            // temporary folder under it is written as /var/...), so the target is resolved the same way.
+            return target is null ? candidate : ResolveLink(WithoutTrailingSeparator(target.FullName));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {

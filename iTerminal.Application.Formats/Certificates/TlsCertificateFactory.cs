@@ -26,6 +26,13 @@ public static class TlsCertificateFactory
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.1")], false));
 
         using X509Certificate2 created = request.CreateSelfSigned(now.AddHours(-1), now.Add(validity));
-        return X509CertificateLoader.LoadPkcs12(created.Export(X509ContentType.Pfx), null, X509KeyStorageFlags.EphemeralKeySet);
+        return X509CertificateLoader.LoadPkcs12(created.Export(X509ContentType.Pfx), null, KeyStorageFlags());
     }
+
+    /// <summary>
+    /// The key storage the copy is loaded with. Windows and Linux keep the key in memory (<c>EphemeralKeySet</c>). .NET on macOS
+    /// rejects that flag with <see cref="PlatformNotSupportedException"/>, so there the key is loaded as exportable instead.
+    /// </summary>
+    private static X509KeyStorageFlags KeyStorageFlags() =>
+        OperatingSystem.IsMacOS() ? X509KeyStorageFlags.Exportable : X509KeyStorageFlags.EphemeralKeySet;
 }

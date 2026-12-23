@@ -165,11 +165,18 @@ public class LinkService : ILinkService
 
     private static int GetNameCountUnix(string path)
     {
-        // struct stat is laid out per architecture; st_nlink is read where it is on the two that matter.
+        // struct stat is laid out per operating system and architecture; st_nlink is read where it is on the ones that matter.
         var buffer = new byte[512];
-        if (stat(path, buffer) != 0)
+        if (StatFile(path, buffer) != 0)
         {
             return 1;
+        }
+
+        // Darwin's struct stat has 64-bit inodes on both architectures, and st_nlink is the 16-bit field after st_mode. Reading the
+        // Linux offset there reads st_gid, which made every ordinary file look like a hard link (and so editable).
+        if (OperatingSystem.IsMacOS())
+        {
+            return BitConverter.ToUInt16(buffer, 6);
         }
 
         return RuntimeInformation.ProcessArchitecture switch
@@ -286,6 +293,15 @@ public class LinkService : ILinkService
 
     [DllImport("libc", SetLastError = true)]
     private static extern int stat(string path, byte[] buffer);
+
+    /// <summary>On Intel macOS, <c>stat</c> is the old 32-bit-inode call; the 64-bit one is <c>stat$INODE64</c>, the one the headers use.</summary>
+    [DllImport("libc", EntryPoint = "stat$INODE64", SetLastError = true)]
+    private static extern int StatInode64(string path, byte[] buffer);
+
+    private static int StatFile(string path, byte[] buffer) =>
+        OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.X64
+            ? StatInode64(path, buffer)
+            : stat(path, buffer);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

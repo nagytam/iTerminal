@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace iTerminal.Core.Test;
@@ -19,6 +20,10 @@ public static class TestAssemblySetup
     [AssemblyInitialize]
     public static void AssemblyInitialize(TestContext _)
     {
+        // Number grouping follows the machine's region (a Swiss region groups with apostrophes), and the tests expect the invariant one.
+        // Only the format culture is set; the UI language is not touched.
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         ThreadPool.GetMinThreads(out int workerThreads, out int completionPortThreads);
         ThreadPool.SetMinThreads(
             Math.Max(workerThreads, MinimumThreads),
