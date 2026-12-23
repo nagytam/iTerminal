@@ -60,6 +60,7 @@ rather than a path, so a document on an SSH, archive or memory drive reads the s
   `HtmlTextExtractor`. The extra-record flags are at 0xF2 from the start of record 0; a book whose text is only pictures
   says so. Huffman decoding (`MobiTextReaderTest`) is ported from the MIT-licensed lingo-reader table walk and is
   tested on synthetic HUFF/CDIC records; the sample books used during development were all PalmDOC.
+- **macOS packages** (`DiskImageReader`, `FlatPackageReader`, `iTerminal.Application.Formats/MacOs/`): a `.dmg` (UDIF) is read from its `koly` trailer and its XML partition table, so the view shows the image size, the checksums, the encryption and each partition's size and block compression; the file system inside (HFS+, APFS) is not read, so its files are not listed. A `.pkg` (flat xar) is read from its zlib-compressed table of contents: `PackageInfo` (identifier, version, install location), `Distribution` (title) and the file list with sizes. Payloads and scripts are not extracted. A file without the header is shown as text.
 - **iWork** (`IWorkTextReader`, `iTerminal.Application.Formats/IWork/`, `.pages`, `.numbers`, `.key`): the zip's `Index/*.iwa` archives, each a run
   of Snappy chunks (`SnappyDecompressor`) of protobuf messages read by field number (`ProtobufWire`, `IwaDocument`). A
   Pages or Keynote document is its `TSWP.StorageArchive` text storages, the body first; a Numbers document is its sheets,

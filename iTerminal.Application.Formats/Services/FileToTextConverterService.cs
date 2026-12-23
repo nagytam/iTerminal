@@ -31,6 +31,7 @@ using iTerminal.Application.Formats.Sbom;
 using iTerminal.Application.Formats.Ssh;
 using iTerminal.Application.Formats.Mail;
 using iTerminal.Application.Formats.Bibliography;
+using iTerminal.Application.Formats.MacOs;
 
 using iConsole.Services;
 namespace iTerminal.Application.Formats.Services;
@@ -147,6 +148,13 @@ public class FileToTextConverterService : IFileToTextConverterService
     private static readonly HashSet<string> ShellLinkExtensions =
         new(StringComparer.OrdinalIgnoreCase) { "lnk" };
 
+    // Apple disk images (UDIF) and flat installer packages (xar). A file without the format's header is shown as text.
+    private static readonly HashSet<string> DiskImageExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { "dmg" };
+
+    private static readonly HashSet<string> MacOsPackageExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { "pkg" };
+
     /// <summary>
     /// Formats whose text is read from their structure rather than from the bytes as a code page: an RTF file carries
     /// its own code page, and an e-mail, e-book or XPS document its own charsets, so a code page chosen for it means
@@ -177,7 +185,9 @@ public class FileToTextConverterService : IFileToTextConverterService
         || VCardExtensions.Contains(extension)
         || ICalendarExtensions.Contains(extension)
         || MboxExtensions.Contains(extension)
-        || ShellLinkExtensions.Contains(extension);
+        || ShellLinkExtensions.Contains(extension)
+        || DiskImageExtensions.Contains(extension)
+        || MacOsPackageExtensions.Contains(extension);
 
     private static void AddLines(ITextModel textModel, IReadOnlyList<string> lines)
     {
@@ -497,6 +507,14 @@ public class FileToTextConverterService : IFileToTextConverterService
             {
                 await ReadBinaryFileAsync(url, fileSystem, textModel, ShellLinkReader.Read);
             }
+            else if (DiskImageExtensions.Contains(url.Extension))
+            {
+                await ReadMacOsFileAsync(url, fileSystem, textModel, DiskImageReader.IsDiskImage, DiskImageReader.Read);
+            }
+            else if (MacOsPackageExtensions.Contains(url.Extension))
+            {
+                await ReadMacOsFileAsync(url, fileSystem, textModel, FlatPackageReader.IsFlatPackage, FlatPackageReader.Read);
+            }
             else
             {
                 await ReadTextFileAsync(url, fileSystem, textModel);
@@ -583,6 +601,33 @@ public class FileToTextConverterService : IFileToTextConverterService
         if (IWorkTextReader.IsZip(content))
         {
             AddLines(textModel, IWorkTextReader.Read(content));
+        }
+        else
+        {
+            await ReadTextFileAsync(url, fileSystem, textModel);
+        }
+    }
+
+    /// <summary>
+    /// A disk image or a flat package is read as its format when its header is there, and otherwise as text, as a file
+    /// with a .dmg or .pkg name that is not one of them was shown before.
+    /// </summary>
+    private static async Task ReadMacOsFileAsync(
+        Url url,
+        IFileSystem fileSystem,
+        ITextModel textModel,
+        Func<byte[], bool> recognises,
+        Func<byte[], IReadOnlyList<string>> read)
+    {
+        var memoryFile = await fileSystem.ReadFileAsync(url);
+        if (memoryFile?.Content is not { } content)
+        {
+            return;
+        }
+
+        if (recognises(content))
+        {
+            AddLines(textModel, read(content));
         }
         else
         {
