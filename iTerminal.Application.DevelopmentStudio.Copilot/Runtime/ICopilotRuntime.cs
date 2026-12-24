@@ -26,12 +26,30 @@ public interface ICopilotRuntime : IAsyncDisposable
     Task<ICopilotRuntimeSession> StartSessionAsync(CopilotSessionStart start, CancellationToken cancellationToken = default);
 }
 
+/// <summary>An agent the session can work with: a custom agent from the agent folders, or one the runtime ships (a subagent).</summary>
+/// <param name="Name">The name the agent is selected by.</param>
+/// <param name="Description">What the agent is for; empty when it says nothing.</param>
+/// <param name="IsSelected">Whether it is the agent the session is working as now.</param>
+public sealed record CopilotAgentInfo(string Name, string Description, bool IsSelected);
+
 /// <summary>One session of the runtime: a conversation with the agent in one folder.</summary>
 public interface ICopilotRuntimeSession : IAsyncDisposable
 {
-    /// <summary>Sends the prompt and returns when the agent has finished its turn. Each reply goes to <paramref name="onMessage"/>, each tool activity to <paramref name="onActivity"/>.</summary>
+    /// <summary>
+    /// Sends the prompt and returns when the agent has finished its turn. Each reply goes to <paramref name="onMessage"/>, each tool
+    /// activity (a tool, a skill, a subagent starting, finishing or failing) to <paramref name="onActivity"/>.
+    /// </summary>
     Task SendAsync(string prompt, Action<string> onMessage, Action<string> onActivity, CancellationToken cancellationToken = default);
 
     /// <summary>Stops the turn in progress.</summary>
     Task AbortAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The agents this session can select, the custom ones and the runtime's own.</summary>
+    Task<IReadOnlyList<CopilotAgentInfo>> ListAgentsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Makes the named agent the one the session works as, from the next turn; a null or empty name returns to the default agent.</summary>
+    Task SelectAgentAsync(string? name, CancellationToken cancellationToken = default);
+
+    /// <summary>Turns a skill on or off for this session, without a new session.</summary>
+    Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default);
 }

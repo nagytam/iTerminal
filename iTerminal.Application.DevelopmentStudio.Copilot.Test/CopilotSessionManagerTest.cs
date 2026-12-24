@@ -1,4 +1,5 @@
 using iTerminal.Application.DevelopmentStudio.Copilot.Runtime;
+using iTerminal.Application.DevelopmentStudio.Copilot.Settings;
 using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Copilot.Worktrees;
 
@@ -135,5 +136,69 @@ public class CopilotSessionManagerTest
         Assert.IsFalse(await session.SendAsync("   "));
         await manager.CloseAsync(session);
         Assert.IsFalse(await session.SendAsync("late"));
+    }
+
+    [TestMethod]
+    public async Task ASkillSwitchIsKeptForTheNextSessionAndToldToTheOpenOnes()
+    {
+        var settings = new MemorySettings();
+        var runtime = new FakeRuntime();
+        var manager = new CopilotSessionManager(runtime, new GitWorktreeService(new FakeGit { RepositoryRoot = Root }), settings);
+        CopilotChatSession session = await manager.NewSessionAsync(Root);
+
+        await manager.SetSkillEnabledAsync("tidy", enabled: false);
+        await manager.SetSkillEnabledAsync("Tidy", enabled: true);
+        await manager.SetSkillEnabledAsync("docs", enabled: false);
+
+        CollectionAssert.AreEqual(new[] { "docs" }, CopilotSettings.Read(settings).Disabled.ToArray(), "the names turned off are stored");
+        Assert.AreEqual(3, runtime.Sessions[0].SkillChanges.Count, "the open session is told of each change");
+        Assert.AreEqual(("tidy", false), runtime.Sessions[0].SkillChanges[0]);
+        Assert.IsFalse(session.IsClosed);
+    }
+
+    [TestMethod]
+    public async Task ANewSessionStartsWithTheDisabledSkillsAndTheDefaultAgentOfTheSettings()
+    {
+        var settings = new MemorySettings();
+        CopilotSettings.WriteDisabledSkills(settings, ["docs"]);
+        CopilotSettings.WriteDefaultAgent(settings, "reviewer");
+        var git = new FakeGit { RepositoryRoot = null };
+        var runtime = new FakeRuntime();
+        var manager = new CopilotSessionManager(runtime, new GitWorktreeService(git), settings);
+
+        await manager.NewSessionAsync(Root);
+
+        CopilotOptions options = runtime.Starts[0].Options;
+        CollectionAssert.AreEqual(new[] { "docs" }, options.Disabled.ToArray());
+        Assert.AreEqual("reviewer", options.DefaultAgent);
+    }
+
+    [TestMethod]
+    public async Task SelectingAnAgentIsNoticedInTheTranscriptAndListsTheSessionsAgents()
+    {
+        var (manager, _, runtime) = Create();
+        CopilotChatSession session = await manager.NewSessionAsync(Root);
+
+        IReadOnlyList<CopilotAgentInfo> agents = await session.ListAgentsAsync();
+        await session.SelectAgentAsync("reviewer");
+        await session.SelectAgentAsync(null);
+
+        CollectionAssert.AreEqual(new[] { "reviewer", "explore" }, agents.Select(agent => agent.Name).ToArray(), "listed as the session reports them");
+        CollectionAssert.AreEqual(new[] { "reviewer", string.Empty }, runtime.Sessions[0].SelectedAgents.ToArray());
+        Assert.AreEqual("agent: default", session.Transcript[^1].Text);
+    }
+
+    [TestMethod]
+    public async Task ATurnThatFailsIsReportedBySessionAndAWorkflowCanStopOnIt()
+    {
+        var (manager, _, runtime) = Create();
+        CopilotChatSession session = await manager.NewSessionAsync(Root);
+        runtime.Sessions[0].Turn = _ => false;
+
+        bool sent = await session.SendAsync("build it");
+
+        Assert.IsTrue(sent, "the turn was started");
+        Assert.IsTrue(session.LastTurnFailed);
+        Assert.AreEqual(CopilotRole.Error, session.Transcript[^1].Role);
     }
 }

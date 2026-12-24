@@ -26,6 +26,7 @@ public sealed class CopilotChatSession : IAsyncDisposable
     private int _version;
     private bool _busy;
     private bool _closed;
+    private bool _lastTurnFailed;
 
     internal CopilotChatSession(string id, string title, string workingDirectory, string? branch, bool isWorktree, ICopilotRuntimeSession runtime)
     {
@@ -63,6 +64,12 @@ public sealed class CopilotChatSession : IAsyncDisposable
         get { lock (_gate) return _closed; }
     }
 
+    /// <summary>Whether the last turn ended with a failure (the runtime's message is in the transcript as an error). A workflow stops on it.</summary>
+    public bool LastTurnFailed
+    {
+        get { lock (_gate) return _lastTurnFailed; }
+    }
+
     /// <summary>Moves with every change to the transcript or the state, so a view can tell that it must redraw.</summary>
     public int Version
     {
@@ -85,29 +92,55 @@ public sealed class CopilotChatSession : IAsyncDisposable
         {
             if (_busy || _closed || string.IsNullOrWhiteSpace(prompt)) return false;
             _busy = true;
+            _lastTurnFailed = false;
             Add(CopilotRole.User, prompt);
         }
 
+        bool failed = false;
         try
         {
             await _runtime.SendAsync(prompt, text => Add(CopilotRole.Assistant, text), text => Add(CopilotRole.Activity, text), cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            failed = true;
             Add(CopilotRole.Error, "Cancelled.");
         }
         catch (Exception exception)
         {
+            failed = true;
             Add(CopilotRole.Error, exception.Message);
         }
         finally
         {
-            lock (_gate) _busy = false;
+            lock (_gate)
+            {
+                _busy = false;
+                _lastTurnFailed = failed;
+            }
             Touch();
         }
 
         return true;
     }
+
+    /// <summary>Writes a line the studio itself says (a command's answer, a workflow's step) into the transcript, without a turn.</summary>
+    public void Note(CopilotRole role, string text) => Add(role, text);
+
+    /// <summary>The agents this session can select. A session that has closed lists none.</summary>
+    public async Task<IReadOnlyList<CopilotAgentInfo>> ListAgentsAsync(CancellationToken cancellationToken = default) =>
+        IsClosed ? [] : await _runtime.ListAgentsAsync(cancellationToken);
+
+    /// <summary>Selects the agent the session works as from its next turn; null or empty returns to the default agent.</summary>
+    public async Task SelectAgentAsync(string? name, CancellationToken cancellationToken = default)
+    {
+        await _runtime.SelectAgentAsync(name, cancellationToken);
+        Note(CopilotRole.Activity, string.IsNullOrWhiteSpace(name) ? "agent: default" : $"agent: {name.Trim()}");
+    }
+
+    /// <summary>Turns a skill on or off for this session.</summary>
+    public Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default) =>
+        _runtime.SetSkillEnabledAsync(name, enabled, cancellationToken);
 
     /// <summary>Stops the turn in progress, if any.</summary>
     public async Task AbortAsync(CancellationToken cancellationToken = default)

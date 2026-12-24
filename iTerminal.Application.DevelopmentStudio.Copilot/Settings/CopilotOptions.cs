@@ -30,6 +30,8 @@ public enum CopilotProvider
 /// <param name="Provider">Where the model comes from.</param>
 /// <param name="BaseUrl">The endpoint of the OpenAI-compatible provider; empty to use the AI chat's endpoint (<c>AI:ApiBaseUrl</c>).</param>
 /// <param name="ApiKeyEnvVar">The environment variable holding the endpoint's key; empty to use the AI chat's when the endpoint is the AI chat's too.</param>
+/// <param name="DisabledSkills">The names of the skills that are turned off; every other skill the folders hold is on.</param>
+/// <param name="DefaultAgent">The custom agent new sessions work as; empty for the runtime's default agent.</param>
 public sealed record CopilotOptions(
     string Model,
     string ReasoningEffort,
@@ -39,10 +41,15 @@ public sealed record CopilotOptions(
     CopilotApprovalMode ApprovalMode,
     CopilotProvider Provider = CopilotProvider.FollowAiChat,
     string BaseUrl = "",
-    string ApiKeyEnvVar = "")
+    string ApiKeyEnvVar = "",
+    IReadOnlyList<string>? DisabledSkills = null,
+    string DefaultAgent = "")
 {
     /// <summary>The options when nothing is set: the default model, the CLI on the PATH, no folders, and approval asked for each action.</summary>
     public static CopilotOptions Defaults { get; } = new(string.Empty, string.Empty, string.Empty, [], [], CopilotApprovalMode.Ask, CopilotProvider.FollowAiChat);
+
+    /// <summary>The skills that are turned off, never null.</summary>
+    public IReadOnlyList<string> Disabled => DisabledSkills ?? [];
 }
 
 /// <summary>The keys the Copilot settings are kept under, and how they are read. The keys are not reserved (they do not start with <c>__</c>).</summary>
@@ -57,6 +64,8 @@ public static class CopilotSettings
     public const string ProviderKey = "DevelopmentStudio.Copilot.Provider";
     public const string BaseUrlKey = "DevelopmentStudio.Copilot.BaseUrl";
     public const string ApiKeyEnvVarKey = "DevelopmentStudio.Copilot.ApiKeyEnvVar";
+    public const string DisabledSkillsKey = "DevelopmentStudio.Copilot.DisabledSkills";
+    public const string DefaultAgentKey = "DevelopmentStudio.Copilot.DefaultAgent";
 
     /// <summary>The efforts the settings offer; an empty effort leaves the choice to the model.</summary>
     public static IReadOnlyList<string> ReasoningEfforts { get; } = ["", "low", "medium", "high"];
@@ -71,7 +80,23 @@ public static class CopilotSettings
         ApprovalMode: Enum.TryParse(settings.Get(ApprovalModeKey), out CopilotApprovalMode mode) && Enum.IsDefined(mode) ? mode : CopilotApprovalMode.Ask,
         Provider: Enum.TryParse(settings.Get(ProviderKey), out CopilotProvider provider) && Enum.IsDefined(provider) ? provider : CopilotProvider.FollowAiChat,
         BaseUrl: settings.Get(BaseUrlKey) ?? string.Empty,
-        ApiKeyEnvVar: settings.Get(ApiKeyEnvVarKey) ?? string.Empty);
+        ApiKeyEnvVar: settings.Get(ApiKeyEnvVarKey) ?? string.Empty,
+        DisabledSkills: StudioSettings.DecodeList(settings.Get(DisabledSkillsKey)),
+        DefaultAgent: settings.Get(DefaultAgentKey) ?? string.Empty);
+
+    /// <summary>Stores the skills that are turned off, as the next session reads them.</summary>
+    public static void WriteDisabledSkills(ISettingsService settings, IEnumerable<string> names)
+    {
+        settings.Set(DisabledSkillsKey, StudioSettings.EncodeList(names.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name, StringComparer.OrdinalIgnoreCase)));
+        settings.Write();
+    }
+
+    /// <summary>Stores the custom agent new sessions work as; an empty name keeps the runtime's default.</summary>
+    public static void WriteDefaultAgent(ISettingsService settings, string name)
+    {
+        settings.Set(DefaultAgentKey, name.Trim());
+        settings.Write();
+    }
 
     /// <summary>The effort stored, when it is one of <see cref="ReasoningEfforts"/>; otherwise none.</summary>
     public static string ReadEffort(string? stored) => ReasoningEfforts.Contains(stored ?? string.Empty) ? stored ?? string.Empty : string.Empty;

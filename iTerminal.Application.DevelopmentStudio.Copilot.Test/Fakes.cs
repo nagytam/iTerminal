@@ -76,17 +76,41 @@ internal sealed class FakeRuntimeSession(FakeRuntime owner) : ICopilotRuntimeSes
 {
     public bool Disposed { get; private set; }
     public List<string> Prompts { get; } = [];
+    public List<string> SelectedAgents { get; } = [];
+    public List<(string Name, bool Enabled)> SkillChanges { get; } = [];
+    public List<CopilotAgentInfo> Agents { get; set; } = [new("reviewer", "Reviews the change", false), new("explore", "Explores the code", false)];
+    /// <summary>What the next send answers: the replies it gives, the activity it reports, and whether it fails.</summary>
+    public Func<string, bool>? Turn { get; set; }
 
     public Task SendAsync(string prompt, Action<string> onMessage, Action<string> onActivity, CancellationToken cancellationToken = default)
     {
         Prompts.Add(prompt);
         if (owner.SendFailure is { } failure) return Task.FromException(failure);
+        if (Turn is { } turn && !turn(prompt))
+        {
+            return Task.FromException(new InvalidOperationException("the turn failed"));
+        }
         onActivity("read_file");
         onMessage("echo: " + prompt);
         return Task.CompletedTask;
     }
 
     public Task AbortAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task<IReadOnlyList<CopilotAgentInfo>> ListAgentsAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<CopilotAgentInfo>>(Agents.Select(agent => agent with { IsSelected = agent.Name == SelectedAgents.LastOrDefault() }).ToList());
+
+    public Task SelectAgentAsync(string? name, CancellationToken cancellationToken = default)
+    {
+        SelectedAgents.Add(name ?? string.Empty);
+        return Task.CompletedTask;
+    }
+
+    public Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default)
+    {
+        SkillChanges.Add((name, enabled));
+        return Task.CompletedTask;
+    }
 
     public ValueTask DisposeAsync()
     {

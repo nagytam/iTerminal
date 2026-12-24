@@ -1,9 +1,12 @@
 using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Application.DevelopmentStudio.Copilot.Sessions;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
+using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Dialogs;
 using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Application.DevelopmentStudio.Xaml.Dialogs;
 
@@ -110,9 +113,14 @@ public sealed partial class WorktreesDialog : XamlDialog
 /// <summary>Copilot chat. Its layout is in <c>CopilotDialog.xaml</c>.</summary>
 public sealed partial class CopilotDialog : XamlDialog
 {
+    private readonly IThemeService _theme;
+    private readonly IServiceProvider _services;
+
     public CopilotDialog(IThemeService themeService, IServiceProvider services, CopilotModel model)
         : base("Copilot", themeService)
     {
+        _theme = themeService;
+        _services = services;
         ViewModel = model;
         InitializeComponent(services, ViewModel);
     }
@@ -152,8 +160,15 @@ public sealed partial class CopilotDialog : XamlDialog
                 case ConsoleKey.Escape when ViewModel.IsBusy:
                     ViewModel.Stop();
                     return true;
+                case ConsoleKey.Enter when ViewModel.WantsManager:
+                    ViewModel.Prompt = string.Empty;
+                    await OpenManagerAsync();
+                    return true;
                 case ConsoleKey.Enter:
                     ViewModel.Send();
+                    return true;
+                case ConsoleKey.F2:
+                    await OpenManagerAsync();
                     return true;
                 case ConsoleKey.PageUp:
                     ViewModel.Scroll(5);
@@ -165,4 +180,9 @@ public sealed partial class CopilotDialog : XamlDialog
         }
         return await base.HandleKeyEventAsync(keyEvent);
     }
+
+    /// <summary>The skill and agent manager, over the chat; the chat's session is not affected by it.</summary>
+    private Task OpenManagerAsync() => ShowDialogAsync(new CopilotManagerDialog(_theme, _services, new CopilotManagerModel(
+        _services.GetRequiredService<ISettingsService>(),
+        _services.GetRequiredService<CopilotSessionManager>())));
 }

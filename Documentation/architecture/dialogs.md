@@ -579,11 +579,27 @@ plain C# behind `ICopilotRuntime`, so they are unit tested with fakes.
   Y or Tools > Copilot chat (also View > Source panel: Copilot chat) shows it there and starts a session when there is none; E or
   View > Source panel: the editor shows the editor instead, and the choice is kept in the `DevelopmentStudio.SourceView` setting. Opening
   a file (Enter, an error, a stop, a coverage row, an analysis finding) shows the editor, since those need it. In the chat, Enter sends,
-  Ctrl+N starts a session, Ctrl+Left/Right switch sessions, Ctrl+X stops the answer, Ctrl+W closes the session, Ctrl+K lists the skills
-  and custom agents of the settings. The sessions outlive the view; the transcript redraws when the session's `Version` moves. While the
+  Ctrl+N starts a session, Ctrl+Left/Right switch sessions, Ctrl+X stops the answer, Ctrl+W closes the session, F2 or `/skills` opens the skills
+  and agents manager. The sessions outlive the view; the transcript redraws when the session's `Version` moves. While the
   agent asks a question, the studio sends every key to the chat, so the answer is y or n wherever the focus is.
 - **Approvals.** A read is always approved. Any other action (write, shell, URL, MCP tool) waits for y or n in the footer
   (`Ask`) or is refused (`ReadOnly`). There is no approve-all. With the studio closed nothing can be approved, so the action is refused (`StudioCopilotView.DetachApprovals`).
+- **Chat commands.** The input line takes the studio's own commands as well as prompts (`Commands/CopilotCommand.cs`, a pure parser): `/help`,
+  `/agent [name|off]` (no name lists the session's agents, built-in ones included, and selects one for the next turn), `/skills` or `/agents`
+  (or F2) to open the manager, `/workflows` and `/workflow <name> <request>`, `/new` (the next prompt starts a new session; the old one is closed,
+  its worktree kept) and `/stop`. Notes written before a session starts are kept and moved into it.
+- **Workflows.** `Workflows/CopilotWorkflow.cs`: a fixed list of steps, each a prompt with `{request}` in it, closed by a check
+  (`dotnet build` or `dotnet test`, run with the studio's process runner in the session's folder; a folder with no solution or project has
+  no check). A failed check goes back to the agent with the end of its output, up to the workflow's repair limit. `CopilotWorkflowRunner`
+  takes the sending and the check as delegates, so its rules are unit tested. Built in: `implement`, `test-first` and `review`.
+- **Skills and agents.** `CopilotManagerDialog` (F2 in the chat, or `/skills`) lists the skills and custom agents of the settings' folders
+  with the first problem the checks find in each (`Catalog/CopilotAuthoring.cs`: the front matter, a description, a skill's body, a name's
+  characters). Space switches a skill on or off (stored in `DevelopmentStudio.Copilot.DisabledSkills`, and told to the open sessions with the
+  SDK's enable and disable calls) or makes an agent the default for new sessions (`DevelopmentStudio.Copilot.DefaultAgent`). N and A create a
+  skill (its folder and `SKILL.md`) or an agent (`<name>.agent.md`) from a template in the first folder of its kind; Enter opens the file in the
+  editor (`EditorDialog`, Ctrl+S saves), and the list is read again when it closes; Del removes a skill's own folder or an agent's file after a y.
+- **Subagents.** The runtime runs subagents itself; the transcript shows each one's start, finish or failure (`subagent <name> started` and
+  so on) and each skill the agent invokes, as activity lines.
 - **Worktrees explorer.** F6 cycles to the Worktree Explorer (after the Spec Explorer). It lists `git worktree list` of the studio's
   repository and marks each worktree with an open chat. Enter opens the chat of the worktree under the cursor; Del removes the worktree
   after a y (git refuses a worktree with changes, and the refusal is shown; the main working tree is never removed). The explorer

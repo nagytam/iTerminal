@@ -74,3 +74,21 @@ public class CopilotPolicyAndSettingsTest
         Assert.AreEqual(CopilotProvider.FollowAiChat, CopilotSettings.Read(settings).Provider);
     }
 }
+
+[TestClass]
+public class CopilotSkillAndAgentSettingsTest
+{
+    [TestMethod]
+    public void DisabledSkillsAndTheDefaultAgentAreReadAndStored()
+    {
+        var settings = new MemorySettings();
+        CopilotSettings.WriteDisabledSkills(settings, ["tidy", "Tidy", "docs"]);
+        CopilotSettings.WriteDefaultAgent(settings, "  reviewer ");
+
+        CopilotOptions options = CopilotSettings.Read(settings);
+
+        CollectionAssert.AreEqual(new[] { "docs", "tidy" }, options.Disabled.ToArray(), "names are kept once, in order");
+        Assert.AreEqual("reviewer", options.DefaultAgent);
+        Assert.AreEqual(0, CopilotSettings.Read(new MemorySettings()).Disabled.Count, "a missing list is empty");
+    }
+}

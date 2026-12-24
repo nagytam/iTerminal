@@ -7885,6 +7885,13 @@ internal sealed class FakeCopilot : iTerminal.Application.DevelopmentStudio.Copi
 
         public Task AbortAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
+        public Task<IReadOnlyList<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotAgentInfo>> ListAgentsAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.DevelopmentStudio.Copilot.Runtime.CopilotAgentInfo>>([]);
+
+        public Task SelectAgentAsync(string? name, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }
