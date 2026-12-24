@@ -128,7 +128,9 @@ public class SqlStudioModelTest
         string target = Path.Combine(_folder, "exports");
         _model.ExportResults(target);
 
-        WaitUntil(() => Directory.Exists(target) && Directory.EnumerateFiles(target, "*.csv").Any(), "the CSV file");
+        // The export writes the file on a background task and posts its status when every file is written. The file is open while it
+        // is written, and Windows refuses to read it then, so the test waits for that status rather than for the file to exist.
+        WaitUntil(() => _model.Status.StartsWith("Exported 1 result set", StringComparison.Ordinal), "the export to finish");
         string csv = File.ReadAllText(Directory.EnumerateFiles(target, "*.csv").First());
         Assert.AreEqual("Id,Name\r\n1,Ann\r\n", csv);
     }
