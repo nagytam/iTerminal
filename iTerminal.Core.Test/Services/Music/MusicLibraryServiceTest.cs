@@ -79,11 +79,19 @@ public class MusicLibraryServiceTest
     {
         SettingsService empty = new();
 
-        string expected = OperatingSystem.IsLinux()
-            ? "/home/tamas/nata/music"
-            : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        string expected = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
 
         Assert.AreEqual(expected, MusicLibraryService.ResolveMusicFolder(empty));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void MusicFolder_IsNeverAHardCodedDeveloperPath()
+    {
+        string folder = MusicLibraryService.ResolveMusicFolder(new SettingsService());
+
+        Assert.IsFalse(folder.Contains("nata", StringComparison.Ordinal), folder);
+        Assert.IsFalse(folder.Contains("/home/tamas", StringComparison.Ordinal), folder);
     }
 
     [Timeout(60_000)]

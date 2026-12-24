@@ -1,3 +1,4 @@
+using iConsole.Localization;
 using iConsole.Data;
 using iTerminal.Application.Services.Drives;
 using iConsole.Helper;
@@ -196,7 +197,10 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
     }
 
     /// <summary>The count under the list: how many drives are shown of how many, and of which kind.</summary>
-    public string Summary => $"{_rows.Count} of {_all.Count} drives, {KindText}";
+    /// <remarks>With a filter typed, it names the text: a match may be on a column the table has no room to show.</remarks>
+    public string Summary => _filter.Trim().Length > 0
+        ? string.Format(UiText.Get("DiskManager.SummaryMatching", "{0} of {1} drives match \"{2}\", {3}"), _rows.Count, _all.Count, _filter.Trim(), KindText)
+        : $"{_rows.Count} of {_all.Count} drives, {KindText}";
 
     /// <summary>The line under the list: the last action's result or question, else the count, or that work is going on.</summary>
     public string StatusLine => Status.Length > 0 ? Status : _work is not null ? "Working..." : Summary;

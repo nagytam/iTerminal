@@ -4012,8 +4012,8 @@
   <data name="DialogHint.CopyChecksumUnderPointer" xml:space="preserve">
     <value>A mutató alatti ellenőrző összeg másolása</value>
   </data>
-  <data name="DialogHint.CopyNetworkAddress" xml:space="preserve">
-    <value>A kijelölt interfész IPv4-címének másolása</value>
+  <data name="DialogHint.CopyNetworkField" xml:space="preserve">
+    <value>A kijelölt interfész IPv4-címének másolása, különben IPv6-címe, átjárója vagy MAC-címe (a táblázat legyen fókuszban)</value>
   </data>
   <data name="DialogHint.CopySha256" xml:space="preserve">
     <value>Az SHA-256 ellenőrző összeg másolása</value>
@@ -5130,6 +5130,9 @@
   </data>
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Lemezkép leválasztva</value>
+  </data>
+  <data name="DiskManager.SummaryMatching" xml:space="preserve">
+    <value>{1} meghajtóból {0} illeszkedik erre: "{2}", {3}</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>minden típus</value>
@@ -9444,8 +9447,8 @@
   <data name="Network.ConnectOver" xml:space="preserve">
     <value>Kapcsolódás ide: {0}, {1} használatával</value>
   </data>
-  <data name="Network.Copied" xml:space="preserve">
-    <value>{0} a vágólapra másolva.</value>
+  <data name="Network.CopiedField" xml:space="preserve">
+    <value>A(z) {0} {1} a vágólapra került.</value>
   </data>
   <data name="Network.CopyFailed" xml:space="preserve">
     <value>A címet nem sikerült másolni: {0}</value>
@@ -9462,11 +9465,23 @@
   <data name="Network.Detail.Traffic" xml:space="preserve">
     <value>Fogadott {0}   Küldött {1}</value>
   </data>
+  <data name="Network.Field.Gateway" xml:space="preserve">
+    <value>átjáró</value>
+  </data>
+  <data name="Network.Field.Ipv4" xml:space="preserve">
+    <value>IPv4</value>
+  </data>
+  <data name="Network.Field.Ipv6" xml:space="preserve">
+    <value>IPv6</value>
+  </data>
+  <data name="Network.Field.Mac" xml:space="preserve">
+    <value>MAC</value>
+  </data>
   <data name="Network.Heading" xml:space="preserve">
     <value>Hálózati böngésző</value>
   </data>
-  <data name="Network.NoAddress" xml:space="preserve">
-    <value>Ennek az interfésznek nincs IPv4-címe.</value>
+  <data name="Network.NoCopyable" xml:space="preserve">
+    <value>Ennek az interfésznek nincs másolható címe vagy MAC-címe.</value>
   </data>
   <data name="Network.NoMatch" xml:space="preserve">
     <value> Egyetlen interfész sem felel meg a szűrőnek.</value>
@@ -10178,6 +10193,12 @@
   </data>
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>Leállítja ezt: {0} (PID {1})?  y:igen  n:nem</value>
+  </data>
+  <data name="Process.KillOwn" xml:space="preserve">
+    <value>Az iTerminal itt nem állítja le saját magát. Használjon shellt a leállításhoz.</value>
+  </data>
+  <data name="Process.KillRefused" xml:space="preserve">
+    <value>A(z) {0} folyamat (PID {1}) nem állítható le: a hozzáférés megtagadva. Indítsa az iTerminalt rendszergazdaként, vagy állítsa le shellből.</value>
   </data>
   <data name="Process.Pause" xml:space="preserve">
     <value>Szüneteltetés</value>
@@ -10978,6 +10999,9 @@
     <value>Ctrl+↑/↓:lap  Tab:következő mező  Esc:bezárás</value>
     <comment>The key hint on the bottom row of the Settings dialog.</comment>
   </data>
+  <data name="Settings.HintPages" xml:space="preserve">
+    <value>Ctrl+1..{0}:oldal</value>
+  </data>
   <data name="Settings.LeftOrder" xml:space="preserve">
     <value>Bal panel rendezése</value>
   </data>
@@ -11025,6 +11049,9 @@
   </data>
   <data name="SettingsPage.Hosts" xml:space="preserve">
     <value>Mentett gépek és hitelesítő adataik: Hálózatböngésző (Alt+Shift+F8).</value>
+  </data>
+  <data name="SettingsPage.Immediately" xml:space="preserve">
+    <value>Azonnal</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
     <value>Hálózati csatolók: Hálózatkezelő.</value>
@@ -11712,6 +11739,18 @@
   </data>
   <data name="SysInfo.Collecting" xml:space="preserve">
     <value>Rendszerinformációk gyűjtése…</value>
+  </data>
+  <data name="SysInfo.Env.SecretsHidden" xml:space="preserve">
+    <value>A titkos értékek el vannak rejtve: a V megmutatja őket.</value>
+  </data>
+  <data name="SysInfo.Env.SecretsShown" xml:space="preserve">
+    <value>A titkos értékek láthatók: a V elrejti őket.</value>
+  </data>
+  <data name="SysInfo.Hint.Close" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="SysInfo.Hint.Reveal" xml:space="preserve">
+    <value>Titkos értékek megjelenítése vagy elrejtése</value>
   </data>
   <data name="SysInfo.Io.Read" xml:space="preserve">
     <value>Olvasás {0}</value>

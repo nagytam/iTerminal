@@ -133,14 +133,24 @@ public sealed partial class DiskManagerDialog : XamlDialog
 
         Surface.Place(StatusLabel, 2, statusRow, Math.Max(1, width - 4), 1);
 
+        // A button that would push Close out of the frame is left out on a narrow terminal, the last one first; Close keeps its place.
+        const int CloseMinWidth = 8;
         var x = 2;
+        var buttonsFit = true;
         foreach (var button in new[] { OpenButton, EjectButton, FormatButton, ImageButton, RefreshButton })
         {
             var buttonWidth = button.Title.Length + 2;
-            Surface.Place(button, x, buttonRow, buttonWidth, 1);
-            x += buttonWidth + 1;
+            buttonsFit = buttonsFit && x + buttonWidth + 1 + CloseMinWidth <= width - 2;
+            button.IsVisible = buttonsFit;
+            if (buttonsFit)
+            {
+                Surface.Place(button, x, buttonRow, buttonWidth, 1);
+                x += buttonWidth + 1;
+            }
         }
-        Surface.Place(Done, x, buttonRow, Math.Max(8, width - x - 2), 1);
+
+        var closeX = Math.Min(x, Math.Max(2, width - 2 - CloseMinWidth));
+        Surface.Place(Done, closeX, buttonRow, Math.Max(CloseMinWidth, width - closeX - 2), 1);
     }
 
     public override IEnumerable<(string Key, string Description)> GetKeyHints()

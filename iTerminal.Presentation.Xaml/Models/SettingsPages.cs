@@ -21,7 +21,7 @@ public sealed record StartChoice(BackgroundStartMode Mode)
 {
     public override string ToString() => Mode switch
     {
-        BackgroundStartMode.Immediately => "Immediately",
+        BackgroundStartMode.Immediately => UiText.Get("SettingsPage.Immediately", "Immediately"),
         BackgroundStartMode.Delayed => string.Format(UiText.Get("SettingsPage.Delayed", "Delayed ({0:0} s)"), BackgroundStartService.DelayedStart.TotalSeconds),
         _ => UiText.Get("SettingsPage.OnDemand", "On demand"),
     };

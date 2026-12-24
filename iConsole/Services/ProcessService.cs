@@ -41,6 +41,25 @@ public class ProcessService
         }
     }
 
+    /// <summary>Whether a process with <paramref name="id"/> is still listed by the system.</summary>
+    public static bool Exists(int id)
+    {
+        try
+        {
+            Process.GetProcessById(id).Dispose();
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (Exception e) when (IsUnreadable(e))
+        {
+            // Listed, but this user may not read it: it exists.
+            return true;
+        }
+    }
+
     /// <summary>Reads every running process, ordered by id.</summary>
     public IReadOnlyList<ProcessSample> Sample()
     {

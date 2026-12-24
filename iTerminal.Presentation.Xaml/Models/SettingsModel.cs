@@ -42,7 +42,12 @@ public sealed partial class SettingsModel : ObservableModel
 
     public static IReadOnlyList<ScreenSaverChoice> ScreenSavers { get; } = [.. Enum.GetValues<ScreenSaverKind>().Select(kind => new ScreenSaverChoice(kind))];
 
-    public static string Footer => UiText.Get("Settings.Hint", "Ctrl+Up/Down:page  Tab:next field  Esc:close");
+    // The Settings dialog has nine pages, each on Ctrl+<number>; the footer names the range.
+    private const int PageHotKeys = 9;
+
+    public static string Footer =>
+        string.Format(UiText.Get("Settings.HintPages", "Ctrl+1..{0}:page"), PageHotKeys)
+        + "  " + UiText.Get("Settings.Hint", "Ctrl+Up/Down:page  Tab:next field  Esc:close");
 
     /// <summary>The general page's lines, wrapped to the page, a continuation indented.</summary>
     public static List<string> WrapGeneral(int width)
