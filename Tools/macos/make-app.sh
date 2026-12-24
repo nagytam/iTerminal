@@ -132,7 +132,18 @@ if command -v hdiutil >/dev/null 2>&1; then
     ln -s /Applications "$stage/Applications"
     dmg="$out/iTerminal-$version-$rid.dmg"
     rm -f "$dmg"
-    hdiutil create -quiet -volname "iTerminal $short" -srcfolder "$stage" -ov -format UDZO "$dmg"
+    # hdiutil sometimes fails on a busy runner (a volume still attached, Spotlight holding the staging folder), and that failure is
+    # not the build's: it is retried a few times, and the last error is printed so a real one is seen.
+    attempt=1
+    until hdiutil create -volname "iTerminal $short" -srcfolder "$stage" -ov -format UDZO "$dmg"; do
+        if [ "$attempt" -ge 3 ]; then
+            echo "hdiutil could not make $dmg after $attempt attempts" >&2
+            exit 1
+        fi
+        attempt=$((attempt + 1))
+        rm -f "$dmg"
+        sleep 5
+    done
     echo "Built $dmg"
 else
     echo "hdiutil is not here, so no disk image was made"

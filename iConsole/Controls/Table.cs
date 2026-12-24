@@ -60,7 +60,7 @@ public class Table<T> : Control
     public int CursorRow => (int)ScrollableModel.CursorPosition.Y;
 
     /// <summary>The data item at the cursor, or <c>default</c> when the collection is empty.</summary>
-    public T? SelectedRow => _rows.Count > CursorRow ? _rows[CursorRow] : default;
+    public T? SelectedRow => _rows.TryGetAt(CursorRow, out T? row) ? row : default;
 
     /// <summary>
     /// Drawn on the first body row, in the disabled colours, while the table has no rows. Empty by

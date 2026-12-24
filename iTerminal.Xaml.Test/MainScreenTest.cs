@@ -3713,6 +3713,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task UpdateOffer_OpensAsXaml_EnterInstalls_ShowsTheLog_AndTellsTheAppToClose()
     {
+        _updates.Available = FakeUpdates.Offer;
         var closing = 0;
         await _app.WaitForTextAsync("notes.txt");
         // As the update check job does: the dialog by its kind, over the screen.
@@ -3739,6 +3740,7 @@ public class MainScreenTest
     [TestMethod]
     public async Task UpdateOffer_SSkipsTheRelease_AndAFailedInstallSaysSo()
     {
+        _updates.Available = FakeUpdates.Offer;
         await _app.WaitForTextAsync("notes.txt");
         var factory = _app.GetRequiredService<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>();
         var command = factory.CreateScope().Command(iTerminal.Presentation.Services.DialogCommands.DialogCommandKind.UpdateDialog);
@@ -3770,7 +3772,14 @@ public class MainScreenTest
 
         public string CurrentVersion => "1.0.0";
 
-        public iTerminal.Application.Services.Updates.UpdateInfo? Available { get; } =
+        /// <summary>
+        /// Nothing is on offer until a test offers it: the scheduled update check of the app would otherwise open the update dialog
+        /// at a random moment of any test (30 seconds after start-up) and take the keys the test sends.
+        /// </summary>
+        public iTerminal.Application.Services.Updates.UpdateInfo? Available { get; set; }
+
+        /// <summary>The release 9.9.9, which the update tests offer.</summary>
+        public static iTerminal.Application.Services.Updates.UpdateInfo Offer { get; } =
             new("9.9.9", new iTerminal.Application.Services.RuntimeDependencies.GitHubAsset("iTerminal-9.9.9.msi", "https://example.invalid/iTerminal-9.9.9.msi", 2_097_152, null));
 
         public bool IsSkipped { get; private set; }
