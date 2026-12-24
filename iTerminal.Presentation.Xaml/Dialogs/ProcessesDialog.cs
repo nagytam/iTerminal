@@ -66,6 +66,9 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
     private bool _paused;
     // The process a Delete is waiting to end, until its y or n. Shown on the summary line while it waits.
     private ProcessSample? _pendingKill;
+    // Why the last kill did not end its process, or why it was not tried. Set by the kill worker or on the UI thread, shown on
+    // the summary line until the next key.
+    private volatile string? _killNotice;
 
     public ProcessesDialog(IThemeService themeService, IServiceProvider services, ProcessService processService, ITimeProvider time)
         : base(UiText.Get("Dialog.ProcessManager", "Process manager"), themeService)
@@ -247,7 +250,7 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
         // While a kill waits for its answer the question stays on the summary line; the count comes back after the answer.
         if (pendingKill is null)
         {
-            SummaryLine.Text = Summary(shown, latest.Count);
+            SummaryLine.Text = _killNotice ?? Summary(shown, latest.Count);
         }
     }
 
@@ -341,8 +344,15 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
             Rebuild();
         }
 
-        if (Processes.SelectedRow is not { } row || row.Id == Environment.ProcessId)
+        if (Processes.SelectedRow is not { } row)
         {
+            return;
+        }
+
+        if (row.Id == Environment.ProcessId)
+        {
+            _killNotice = UiText.Get("Process.KillOwn", "iTerminal does not end itself here. Use a shell to end it.");
+            _viewChanged = true;
             return;
         }
 
@@ -371,9 +381,17 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
         int id = pending.Id;
         _killedId = id;
         _killWatchUntil = _time.MonotonicMilliseconds + (long)KillWatchTimeout.TotalMilliseconds;
+        string name = pending.Name;
+        _killNotice = null;
         _ = Task.Run(() =>
         {
-            ProcessService.Kill(id);
+            // A process that is still listed after the refusal is one the system would not end: say so, and why.
+            if (!ProcessService.Kill(id) && ProcessService.Exists(id))
+            {
+                _killNotice = string.Format(UiText.Get("Process.KillRefused",
+                    "Could not end {0} (PID {1}): access denied. Run iTerminal as an administrator, or end it from a shell."), name, id);
+            }
+
             _sampleAfterKill = true;
         });
         _viewChanged = true;
@@ -394,6 +412,13 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        // A notice about a kill stays until the next key, which takes it down and puts the count back.
+        if (_killNotice is not null)
+        {
+            _killNotice = null;
+            _viewChanged = true;
+        }
+
         // Esc is not an answer: it takes the question down through IsOverlayOpen and CloseOverlay, and the dialog stays open.
         if (_pendingKill is not null && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {

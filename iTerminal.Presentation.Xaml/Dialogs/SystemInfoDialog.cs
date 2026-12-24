@@ -31,6 +31,9 @@ public sealed partial class SystemInfoDialog : XamlDialog
     private SystemSnapshot? _shown;
     private bool _shownFailing;
     private volatile bool _languageChanged;
+    // Secret values (tokens, keys, passwords) are hidden unless the user shows them for this session with V.
+    private bool _revealSecrets;
+    private volatile bool _revealChanged;
 
     public SystemInfoDialog(IThemeService themeService, IServiceProvider services, ISystemSampler sampler, ILocalizer localizer)
         : base(UiText.Get("Dialog.SystemInformation", "System Information"), themeService)
@@ -40,6 +43,8 @@ public sealed partial class SystemInfoDialog : XamlDialog
         InitializeComponent(services);
         MemoryGauge.Label = UiText.Get("SysInfo.Label.MemoryUsed", "Memory used");
         MemoryTrend.Foreground = Color.Cyan;
+        // A long line (a drive with its free space, an interface with its status) wraps instead of running off the right edge.
+        Report.WrapLines = true;
         Report.TextModel.Lines = [.. CollectingLines(false)];
         _watch = _sampler.Watch();
         _localizer.LanguageChanged += OnLanguageChanged;
@@ -54,8 +59,9 @@ public sealed partial class SystemInfoDialog : XamlDialog
         base.OnIdle();
 
         SystemSnapshot? snapshot = _sampler.Current;
-        bool languageChanged = _languageChanged;
+        bool languageChanged = _languageChanged || _revealChanged;
         _languageChanged = false;
+        _revealChanged = false;
         bool failing = _sampler.PassFailing;
         if (snapshot is null)
         {
@@ -92,6 +98,39 @@ public sealed partial class SystemInfoDialog : XamlDialog
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => _languageChanged = true;
+
+    public override IEnumerable<(string Key, string Description)> GetKeyHints()
+    {
+        yield return ("V", Text("SysInfo.Hint.Reveal", "Show or hide secret values"));
+        yield return ("Esc", Text("SysInfo.Hint.Close", "Close"));
+    }
+
+    public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
+    {
+        if (keyEvent.KeyPressType == KeyPressType.Down
+            && keyEvent.ConsoleKey == ConsoleKey.V
+            && !keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt)
+        {
+            _revealSecrets = !_revealSecrets;
+            _revealChanged = true;
+            return true;
+        }
+
+        return await base.HandleKeyEventAsync(keyEvent);
+    }
+
+    /// <summary>Whether an environment variable's value is a secret by its name, so it is hidden here.</summary>
+    public static bool IsSecretName(string name)
+    {
+        string upper = name.ToUpperInvariant();
+        return upper.Contains("TOKEN", StringComparison.Ordinal)
+            || upper.Contains("SECRET", StringComparison.Ordinal)
+            || upper.Contains("PASSWORD", StringComparison.Ordinal)
+            || upper.Contains("PASSWD", StringComparison.Ordinal)
+            || upper.Contains("PWD", StringComparison.Ordinal)
+            || upper.Contains("CREDENTIAL", StringComparison.Ordinal)
+            || upper.Contains("KEY", StringComparison.Ordinal);
+    }
 
     private void FeedMemoryStrip(SystemSnapshot snapshot)
     {
@@ -388,10 +427,14 @@ public sealed partial class SystemInfoDialog : XamlDialog
         sb.AppendLine(Header("SysInfo.Section.Environment", "Environment Variables"));
         if (s.EnvironmentVariables.State == ProbeState.Ok && s.EnvironmentVariables.Value is { } variables)
         {
+            sb.AppendLine("  " + (_revealSecrets
+                ? Text("SysInfo.Env.SecretsShown", "Secret values are shown: V hides them.")
+                : Text("SysInfo.Env.SecretsHidden", "Secret values are hidden: V shows them.")));
             // Sorted by name, so a variable can be found by eye; the process hands them over in no particular order.
             foreach (KeyValuePair<string, string> variable in variables.OrderBy(v => v.Key, StringComparer.OrdinalIgnoreCase))
             {
-                sb.AppendLine($"  {Fit(variable.Key, 40)} = {variable.Value}");
+                string value = _revealSecrets || !IsSecretName(variable.Key) ? variable.Value : "********";
+                sb.AppendLine($"  {Fit(variable.Key, 40)} = {value}");
             }
         }
         else

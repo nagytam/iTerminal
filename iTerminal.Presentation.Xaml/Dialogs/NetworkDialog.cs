@@ -347,15 +347,40 @@ public sealed partial class NetworkDialog : XamlDialog
         ];
     }
 
+    /// <summary>
+    /// The value Ctrl+C copies for an interface: its first IPv4 address, else its first IPv6 address, its first gateway or its
+    /// MAC address, so an interface without IPv4 (a tunnel, a VPN) still has something to copy. Null when it has none.
+    /// </summary>
+    public static (string Field, string Value)? CopyableField(NetworkInterfaceDetails network)
+    {
+        if (network.Ipv4Address is { } ipv4)
+        {
+            return (UiText.Get("Network.Field.Ipv4", "IPv4"), ipv4);
+        }
+
+        if (network.Ipv6Addresses.Count > 0)
+        {
+            return (UiText.Get("Network.Field.Ipv6", "IPv6"), network.Ipv6Addresses[0]);
+        }
+
+        if (network.GatewayAddresses.Count > 0)
+        {
+            return (UiText.Get("Network.Field.Gateway", "gateway"), network.GatewayAddresses[0]);
+        }
+
+        return string.IsNullOrWhiteSpace(network.MacAddress) ? null : (UiText.Get("Network.Field.Mac", "MAC"), network.MacAddress);
+    }
+
     private void CopySelectedAddress()
     {
-        if (Interfaces.SelectedRow?.Ipv4Address is not { } address)
+        if (Interfaces.SelectedRow is not { } row || CopyableField(row) is not { } field)
         {
-            _message = UiText.Get("Network.NoAddress", "This interface has no IPv4 address.");
+            _message = UiText.Get("Network.NoAddress", "This interface has no address to copy.");
             return;
         }
 
-        _message = string.Format(CultureInfo.CurrentCulture, UiText.Get("Network.Copied", "Copied {0} to the clipboard."), address);
+        string address = field.Value;
+        _message = string.Format(CultureInfo.CurrentCulture, UiText.Get("Network.CopiedField", "Copied {0} {1} to the clipboard."), field.Field, address);
         Task copy = TextClipboard.Current.SetTextAsync(address, CancellationToken.None);
         _ = copy.ContinueWith(task =>
         {
@@ -374,14 +399,14 @@ public sealed partial class NetworkDialog : XamlDialog
         yield return ("Ctrl+Home/End", UiText.Get("DialogHint.JumpFirstLastNetwork", "Jump to the first or last interface"));
         yield return ("Ctrl+Left/Right", UiText.Get("DialogHint.NetworkSortColumn", "Choose the column to sort by (table focused)"));
         yield return ("Ctrl+Down", UiText.Get("DialogHint.NetworkSortDirection", "Reverse the sort order"));
-        yield return ("Ctrl+C", UiText.Get("DialogHint.CopyNetworkAddress", "Copy the IPv4 address of the selected interface (table focused)"));
+        yield return ("Ctrl+C", UiText.Get("DialogHint.CopyNetworkField", "Copy the IPv4 address of the selected interface, else its IPv6 address, gateway or MAC (table focused)"));
     }
 
     private sealed class CopyAddressCommand(NetworkDialog dialog) : Command
     {
         public override string Title => UiText.Title("Copy address");
 
-        public override bool CanExecute() => dialog.Interfaces.SelectedRow?.Ipv4Address is not null;
+        public override bool CanExecute() => dialog.Interfaces.SelectedRow is { } row && CopyableField(row) is not null;
 
         public override Task ExecuteAsync(object? args)
         {

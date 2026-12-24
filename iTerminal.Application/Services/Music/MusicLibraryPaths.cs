@@ -18,11 +18,13 @@ public static class MusicLibraryPaths
             return configured.Trim();
         }
 
-        if (OperatingSystem.IsLinux())
+        string music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        if (!string.IsNullOrWhiteSpace(music))
         {
-            return "/home/tamas/nata/music";
+            return music;
         }
 
-        return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        // No Music folder is registered (for example a bare Linux session): the conventional folder under the home directory.
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Music");
     }
 }

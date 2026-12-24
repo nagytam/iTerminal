@@ -4012,8 +4012,8 @@
   <data name="DialogHint.CopyChecksumUnderPointer" xml:space="preserve">
     <value>Die Prüfsumme unter dem Zeiger kopieren</value>
   </data>
-  <data name="DialogHint.CopyNetworkAddress" xml:space="preserve">
-    <value>IPv4-Adresse der gewählten Schnittstelle kopieren</value>
+  <data name="DialogHint.CopyNetworkField" xml:space="preserve">
+    <value>Die IPv4-Adresse der gewählten Schnittstelle kopieren, sonst ihre IPv6-Adresse, das Gateway oder die MAC (Tabelle fokussiert)</value>
   </data>
   <data name="DialogHint.CopySha256" xml:space="preserve">
     <value>Die SHA-256-Prüfsumme kopieren</value>
@@ -5130,6 +5130,9 @@
   </data>
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Ausgehängt</value>
+  </data>
+  <data name="DiskManager.SummaryMatching" xml:space="preserve">
+    <value>{0} von {1} Laufwerken passen zu "{2}", {3}</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>alle Typen</value>
@@ -9517,8 +9520,8 @@
   <data name="Network.ConnectOver" xml:space="preserve">
     <value>Mit {0} über {1} verbinden</value>
   </data>
-  <data name="Network.Copied" xml:space="preserve">
-    <value>{0} in die Zwischenablage kopiert.</value>
+  <data name="Network.CopiedField" xml:space="preserve">
+    <value>{0} {1} in die Zwischenablage kopiert.</value>
   </data>
   <data name="Network.CopyFailed" xml:space="preserve">
     <value>Die Adresse konnte nicht kopiert werden: {0}</value>
@@ -9535,11 +9538,23 @@
   <data name="Network.Detail.Traffic" xml:space="preserve">
     <value>Empfangen {0}   Gesendet {1}</value>
   </data>
+  <data name="Network.Field.Gateway" xml:space="preserve">
+    <value>Gateway</value>
+  </data>
+  <data name="Network.Field.Ipv4" xml:space="preserve">
+    <value>IPv4</value>
+  </data>
+  <data name="Network.Field.Ipv6" xml:space="preserve">
+    <value>IPv6</value>
+  </data>
+  <data name="Network.Field.Mac" xml:space="preserve">
+    <value>MAC</value>
+  </data>
   <data name="Network.Heading" xml:space="preserve">
     <value>Netzwerkbrowser</value>
   </data>
-  <data name="Network.NoAddress" xml:space="preserve">
-    <value>Diese Schnittstelle hat keine IPv4-Adresse.</value>
+  <data name="Network.NoCopyable" xml:space="preserve">
+    <value>Diese Schnittstelle hat keine Adresse oder MAC zum Kopieren.</value>
   </data>
   <data name="Network.NoMatch" xml:space="preserve">
     <value> Keine Schnittstelle passt zum Filter.</value>
@@ -10251,6 +10266,12 @@
   </data>
   <data name="Process.ConfirmKill" xml:space="preserve">
     <value>{0} (PID {1}) beenden?  y:ja  n:nein</value>
+  </data>
+  <data name="Process.KillOwn" xml:space="preserve">
+    <value>iTerminal beendet sich hier nicht selbst. Beenden Sie es über eine Shell.</value>
+  </data>
+  <data name="Process.KillRefused" xml:space="preserve">
+    <value>{0} (PID {1}) konnte nicht beendet werden: Zugriff verweigert. Starten Sie iTerminal als Administrator oder beenden Sie den Prozess über eine Shell.</value>
   </data>
   <data name="Process.Pause" xml:space="preserve">
     <value>Anhalten</value>
@@ -11051,6 +11072,9 @@
     <value>Strg+Auf/Ab:Seite  Tab:nächstes Feld  Esc:schließen</value>
     <comment>The key hint on the bottom row of the Settings dialog.</comment>
   </data>
+  <data name="Settings.HintPages" xml:space="preserve">
+    <value>Strg+1..{0}:Seite</value>
+  </data>
   <data name="Settings.LeftOrder" xml:space="preserve">
     <value>Sortierung links</value>
   </data>
@@ -11098,6 +11122,9 @@
   </data>
   <data name="SettingsPage.Hosts" xml:space="preserve">
     <value>Gespeicherte Hosts und ihre Zugangsdaten: Netzwerkbrowser (Alt+Shift+F8).</value>
+  </data>
+  <data name="SettingsPage.Immediately" xml:space="preserve">
+    <value>Sofort</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
     <value>Netzwerkschnittstellen: Netzwerkverwaltung.</value>
@@ -11785,6 +11812,18 @@
   </data>
   <data name="SysInfo.Collecting" xml:space="preserve">
     <value>Systeminformationen werden gesammelt…</value>
+  </data>
+  <data name="SysInfo.Env.SecretsHidden" xml:space="preserve">
+    <value>Geheime Werte sind ausgeblendet: V zeigt sie.</value>
+  </data>
+  <data name="SysInfo.Env.SecretsShown" xml:space="preserve">
+    <value>Geheime Werte sind sichtbar: V blendet sie aus.</value>
+  </data>
+  <data name="SysInfo.Hint.Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="SysInfo.Hint.Reveal" xml:space="preserve">
+    <value>Geheime Werte ein- oder ausblenden</value>
   </data>
   <data name="SysInfo.Io.Read" xml:space="preserve">
     <value>Lesen {0}</value>
