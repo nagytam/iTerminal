@@ -1,7 +1,7 @@
-using System.Text;
 using System.Threading;
 using iConsole.Commands;
 using iConsole.Controls.Editors;
+using iConsole.Helper;
 using iConsole.Localization;
 using iConsole.Prompts;
 using iConsole.Services;
@@ -21,6 +21,7 @@ public sealed partial class EditorDialog : XamlDialog
 {
     private readonly IPromptService _prompts;
     private readonly EditorBackupStore? _backups;
+    private readonly INotificationService? _notifications;
     private readonly int _line;
     private bool _discardConfirmed;
     private int _asking;
@@ -58,6 +59,7 @@ public sealed partial class EditorDialog : XamlDialog
         _openAsHex = openAsHex;
         _prompts = services.GetRequiredService<IPromptService>();
         _backups = services.GetService<EditorBackupStore>();
+        _notifications = services.GetService<INotificationService>();
         ViewModel = new EditorModel(services.GetRequiredService<IFileSystemService>(), path);
         Save = new SaveTextCommand(this);
         SaveShortcut = new SaveTextShortcutCommand(this);
@@ -108,7 +110,7 @@ public sealed partial class EditorDialog : XamlDialog
         var width = lines.Count == 0 ? 0 : lines.Max(line => line.Length);
         // The key hints share the row with the position: its buttons, then the encoding and the position.
         // A button that does not fit is left out, the last first, so the position and the state stay on the row.
-        var position = $"UTF-8     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{width}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
+        var position = $"{TextEncodings.DisplayName(ViewModel.Encoding)}     Ln {Text.CursorLine}/{Text.TextModel.Lines.Count} Col {Text.CursorColumn}/{width}     {(Text.IsReadOnly ? "Read-only" : "Writable")}  {(Text.IsDirty ? "Changed" : "Unchanged")}";
         var buttons = new List<string> { "[F2-Save]", "[F3-FindNext]", "[F6-ReadOnly]", "[F7-Search]", "[Ctrl-R-Replace]" };
         FitButtons(buttons, position);
     }
@@ -202,6 +204,7 @@ public sealed partial class EditorDialog : XamlDialog
             : await ViewModel.SaveAsync(CurrentLines());
         if (!saved)
         {
+            ReportRefusal();
             return false;
         }
 
@@ -211,6 +214,13 @@ public sealed partial class EditorDialog : XamlDialog
         DeleteBackup();
         StateHasChanged();
         return true;
+    }
+
+    /// <summary>Says why nothing was saved or switched: in the title, and in a notification, as a long title does not fit the screen.</summary>
+    private void ReportRefusal()
+    {
+        _notifications?.Notify(ViewModel.Title, ViewModel.Status, NotificationSeverity.Error);
+        StateHasChanged();
     }
 
     /// <summary>
@@ -309,9 +319,22 @@ public sealed partial class EditorDialog : XamlDialog
     /// </summary>
     private async Task EnterHexAsync()
     {
-        byte[] bytes = Text.IsDirty
-            ? TextBytes()
-            : (_fileBytes ??= await ViewModel.ReadBytesAsync());
+        // A file that cannot be read, or text that cannot be saved, has no bytes to show: the title says why.
+        byte[]? bytes;
+        if (Text.IsDirty)
+        {
+            bytes = ViewModel.TryGetBytes(CurrentLines(), out byte[] textBytes) ? textBytes : null;
+        }
+        else
+        {
+            bytes = _fileBytes ??= await ViewModel.ReadBytesAsync();
+        }
+
+        if (bytes is null)
+        {
+            ReportRefusal();
+            return;
+        }
 
         Hex.Load(bytes);
         _hexChanged = false;
@@ -326,22 +349,21 @@ public sealed partial class EditorDialog : XamlDialog
 
     /// <summary>
     /// Leaves the hex view for the text. Bytes that were edited, or that a binary is shown from, are read as text only when they read back
-    /// unchanged as UTF-8; otherwise the editor stays in the hex view and the title says why.
+    /// unchanged in the file's encoding; otherwise the editor stays in the hex view and the title says why.
     /// </summary>
     private async Task<bool> LeaveHexAsync()
     {
         if (_hexChanged || _openAsHex)
         {
-            if (!EditorModel.TryDecodeExactly(Hex.Bytes, ViewModel.LineEnding, out string[] lines, out string lineEnding))
+            if (!ViewModel.TryAdoptBytes(Hex.Bytes, out string[] lines))
             {
-                ViewModel.Status = string.Format(UiText.Get("Editor.NotText", "Not text: the bytes do not read back unchanged in {0}, so the hex view stays."), "UTF-8");
-                StateHasChanged();
+                ViewModel.Status = string.Format(UiText.Get("Editor.NotText", "Not text: the bytes do not read back unchanged in {0}, so the hex view stays."), ViewModel.Encoding.WebName);
+                ReportRefusal();
                 return false;
             }
 
             bool wasDirty = Text.IsDirty;
             ReplaceLines(lines);
-            ViewModel.LineEnding = lineEnding;
             Text.IsDirty = wasDirty;
             _hexChanged = false;
         }
@@ -363,9 +385,6 @@ public sealed partial class EditorDialog : XamlDialog
         _hexChanged = true;
         StateHasChanged();
     }
-
-    /// <summary>The text as it is saved: what the editor shows, written with its line break, in UTF-8.</summary>
-    private byte[] TextBytes() => Encoding.UTF8.GetBytes(string.Join(ViewModel.LineEnding, CurrentLines()));
 
     private void ReplaceLines(IReadOnlyList<string> lines)
     {
@@ -417,7 +436,7 @@ public sealed partial class EditorDialog : XamlDialog
         }
 
         _lastBackedUp = lines;
-        var backup = new EditorBackup(DateTime.UtcNow, lines, ViewModel.LineEnding, Encoding.UTF8.WebName);
+        var backup = new EditorBackup(DateTime.UtcNow, lines, ViewModel.LineEnding, ViewModel.Encoding.WebName);
         PendingBackup = Task.Run(() => store.Write(key, backup)).ContinueWith(task =>
         {
             // Observing the exception keeps a failed write from being left unobserved; the next change tries again.

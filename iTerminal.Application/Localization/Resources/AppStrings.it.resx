@@ -3628,6 +3628,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Dipendenze di runtime</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Salva ricerca</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Ricerche salvate</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Gestione schermate</value>
   </data>
@@ -4069,6 +4075,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>Elimina il profilo salvato (chiede prima)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>Elimina la ricerca salvata</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Elimina la stazione</value>
   </data>
@@ -4362,6 +4371,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Carica</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>Inserisci la ricerca nei campi di Trova file</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Cerca un indirizzo</value>
@@ -4756,6 +4768,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>Salva la schermata come nuova area di lavoro</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>Salva la ricerca con un nome</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>Salva i tag</value>
   </data>
@@ -4767,6 +4782,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>Salva l'area di lavoro con questo nome</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Carica o elimina una ricerca salvata</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>Passa la SBOM tra XML e JSON</value>
@@ -5637,6 +5655,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Lettura dei processi…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> Nessuna ricerca salvata. Ctrl+S in Trova file ne salva una.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nessuno schermo.</value>
@@ -7656,6 +7677,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Invio:mostra</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:salva</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:salvate</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>scansione…</value>
   </data>
@@ -7673,6 +7700,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Spazio:attiva</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Invio:carica  Canc:elimina  Esc:chiudi</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:indietro  Del/c:cancella  Space:premi il tasto  Ctrl+←/→:modalità  Esc:chiudi</value>
@@ -8766,6 +8796,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Gestione rete</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(nessuna)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Ufficio</value>
   </data>
@@ -8805,11 +8838,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Stessa cartella nell'altro pannello</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Ricerche salvate</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Scansiona</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Analizza con Microsoft Defender</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Risultati della ricerca</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Cancellazione sicura</value>
@@ -8928,6 +8967,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>Elimina {0} elementi</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Eliminare la ricerca salvata {0}? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>Indicizzazione dei documenti non riuscita: {0}</value>
   </data>
@@ -9032,6 +9074,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Errore: ricerca non riuscita — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Dai un nome alla ricerca.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Salvata come {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Ricerca in corso…</value>
@@ -10554,6 +10602,15 @@
   <data name="Recycle.RestoringOne" xml:space="preserve">
     <value>Ripristino di {0}…</value>
   </data>
+  <data name="Remote.Active" xml:space="preserve">
+    <value>Attivo</value>
+  </data>
+  <data name="Remote.Auto" xml:space="preserve">
+    <value>Automatico</value>
+  </data>
+  <data name="Remote.BucketPlaceholder" xml:space="preserve">
+    <value>bucket o bucket/prefisso (vuoto: tutti i bucket)</value>
+  </data>
   <data name="Remote.ConnError" xml:space="preserve">
     <value>Errore di connessione: {0}: {1}</value>
   </data>
@@ -10570,7 +10627,13 @@
     <value>Una nuova connessione. Invio o Ctrl+S la salva, Esc torna indietro.</value>
   </data>
   <data name="Remote.Empty" xml:space="preserve">
-    <value>Nulla di salvato. N aggiunge una connessione SSH, PowerShell, FTP o WebDAV.</value>
+    <value>Ancora nulla di salvato. N aggiunge una connessione SSH, PowerShell, FTP, WebDAV, SMB o S3.</value>
+  </data>
+  <data name="Remote.EndpointPlaceholder" xml:space="preserve">
+    <value>endpoint (vuoto: Amazon S3)</value>
+  </data>
+  <data name="Remote.FieldData" xml:space="preserve">
+    <value>Dati</value>
   </data>
   <data name="Remote.FieldFolder" xml:space="preserve">
     <value>Cartella</value>
@@ -10593,6 +10656,12 @@
   <data name="Remote.FieldPort" xml:space="preserve">
     <value>Porta</value>
   </data>
+  <data name="Remote.FieldRegion" xml:space="preserve">
+    <value>Regione</value>
+  </data>
+  <data name="Remote.FieldSecurity" xml:space="preserve">
+    <value>Sicurezza</value>
+  </data>
   <data name="Remote.FieldTransport" xml:space="preserve">
     <value>Trasporto</value>
   </data>
@@ -10603,10 +10672,13 @@
     <value>Utente</value>
   </data>
   <data name="Remote.FileUserInvalid" xml:space="preserve">
-    <value>Un nome utente FTP o WebDAV non può contenere @ / \ o : (viene scritto nell’indirizzo dell’unità).</value>
+    <value>Il nome utente di un’unità di file non può contenere @ / \ o : (è scritto nell’indirizzo).</value>
   </data>
   <data name="Remote.FolderInvalid" xml:space="preserve">
     <value>La cartella contiene caratteri di controllo.</value>
+  </data>
+  <data name="Remote.FtpConflict" xml:space="preserve">
+    <value>Un’altra connessione FTP ha questo host e utente con impostazioni di sicurezza o dati diverse.</value>
   </data>
   <data name="Remote.HintForm" xml:space="preserve">
     <value>Tab campo  Sinistra/Destra tipo  Invio/Ctrl+S salva  Esc indietro</value>
@@ -10616,6 +10688,9 @@
   </data>
   <data name="Remote.HostInvalid" xml:space="preserve">
     <value>L’host deve essere un nome host o un indirizzo IP.</value>
+  </data>
+  <data name="Remote.KeyIdNeeded" xml:space="preserve">
+    <value>Una connessione S3 richiede l’ID della chiave di accesso in Utente.</value>
   </data>
   <data name="Remote.KeyInvalid" xml:space="preserve">
     <value>Il percorso del file di chiave contiene caratteri di controllo.</value>
@@ -10638,14 +10713,20 @@
   <data name="Remote.NewConnection" xml:space="preserve">
     <value>Nuova connessione</value>
   </data>
+  <data name="Remote.NoTls" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
   <data name="Remote.OnlyFileDrives" xml:space="preserve">
-    <value>solo per FTP e WebDAV</value>
+    <value>solo per unità di file</value>
   </data>
   <data name="Remote.OnlyPowerShell" xml:space="preserve">
     <value>solo per PowerShell</value>
   </data>
   <data name="Remote.Opens" xml:space="preserve">
     <value>apre {0}</value>
+  </data>
+  <data name="Remote.Passive" xml:space="preserve">
+    <value>Passivo</value>
   </data>
   <data name="Remote.PasswordNone" xml:space="preserve">
     <value>(nessuna: anonimo o senza richiesta)</value>
@@ -10656,14 +10737,29 @@
   <data name="Remote.PortInvalid" xml:space="preserve">
     <value>La porta deve essere compresa tra 1 e 65535.</value>
   </data>
+  <data name="Remote.RegionInvalid" xml:space="preserve">
+    <value>Una regione contiene solo lettere, cifre e trattini.</value>
+  </data>
   <data name="Remote.Runs" xml:space="preserve">
     <value>Esegue: {0}</value>
+  </data>
+  <data name="Remote.S3Conflict" xml:space="preserve">
+    <value>Il gestore di password ha un’altra voce S3 per questo ID chiave con impostazioni diverse.</value>
+  </data>
+  <data name="Remote.SecretNeeded" xml:space="preserve">
+    <value>Inserire la chiave di accesso segreta in Password.</value>
   </data>
   <data name="Remote.SessionFailed" xml:space="preserve">
     <value>La sessione non è stata avviata.</value>
   </data>
+  <data name="Remote.ShareNeeded" xml:space="preserve">
+    <value>Una connessione SMB richiede il nome di una condivisione in Cartella.</value>
+  </data>
+  <data name="Remote.SharePlaceholder" xml:space="preserve">
+    <value>condivisione o condivisione/cartella</value>
+  </data>
   <data name="Remote.Status.BrowseProtocols" xml:space="preserve">
-    <value>Solo le connessioni SSH, FTP e WebDAV si possono esplorare come unità.</value>
+    <value>Una connessione PowerShell non può essere sfogliata come unità.</value>
   </data>
   <data name="Remote.Status.CannotStart" xml:space="preserve">
     <value>Questa connessione non può essere avviata.</value>
@@ -10702,10 +10798,13 @@
     <value>L'unità SSH dei pannelli si connette solo sulla porta 22.</value>
   </data>
   <data name="Remote.Summary" xml:space="preserve">
-    <value>{0} salvate  ·  le shell chiedono password; FTP/WebDAV: gestore password</value>
+    <value>{0} salvate  ·  le shell chiedono la password; le unità usano il gestore di password</value>
   </data>
   <data name="Remote.UserInvalid" xml:space="preserve">
     <value>Il nome utente contiene caratteri che non possono essere passati in sicurezza.</value>
+  </data>
+  <data name="Remote.VaultClosed" xml:space="preserve">
+    <value>Impossibile aprire il gestore di password; non è stato salvato nulla.</value>
   </data>
   <data name="Rep.NotSha" xml:space="preserve">
     <value>Non è uno SHA-256.</value>

@@ -11,6 +11,12 @@ public class NetworkConnectionProfile
     /// <summary>SMB only.</summary>
     public string? ShareName { get; set; }
 
+    /// <summary>FTP only.</summary>
+    public FtpTlsMode FtpTls { get; set; }
+
+    /// <summary>FTP only.</summary>
+    public FtpDataMode FtpData { get; set; }
+
     /// <summary>SSH only.</summary>
     public SshAuthMethod? SshAuthMethod { get; set; }
 

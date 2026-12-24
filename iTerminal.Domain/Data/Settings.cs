@@ -29,6 +29,9 @@ public static class Settings
     /// <summary>The saved SSH and PowerShell remoting connections of the remote connection manager, as JSON.</summary>
     public const string RemoteConnections = nameof(RemoteConnections);
 
+    /// <summary>The searches saved from Find Files, as JSON.</summary>
+    public const string SavedSearches = nameof(SavedSearches);
+
     /// <summary>The saved workspaces (named screen layouts) of the workspace manager, as JSON, in the order they were saved.</summary>
     public const string Workspaces = nameof(Workspaces);
 

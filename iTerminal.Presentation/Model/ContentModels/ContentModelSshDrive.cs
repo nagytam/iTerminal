@@ -43,6 +43,12 @@ public class ContentModelSshDrive(
         var privateKeyPath = profile?.PrivateKeyPath;
         if (profile is not null && profile.HasSavedCredential && profile.SshAuthMethod == SshAuthMethod.Password)
         {
+            // The vault is locked after a restart until something opens it.
+            if (passwordManager is { IsUnlocked: false })
+            {
+                passwordManager.Unlock();
+            }
+
             password = passwordManager?.GetSecret(profile.Id);
         }
         if (string.IsNullOrEmpty(privateKeyPath) && string.IsNullOrEmpty(password))

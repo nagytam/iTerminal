@@ -33,6 +33,11 @@ public class ContentModelSmbDrive(
             && string.Equals(p.Host, url.Host, StringComparison.OrdinalIgnoreCase)
             && string.Equals(p.ShareName, url.Share, StringComparison.OrdinalIgnoreCase)
             && string.Equals(p.Username, url.Username, StringComparison.OrdinalIgnoreCase));
+        // The vault is locked after a restart until something opens it.
+        if ((profile is { HasSavedCredential: true } || !string.IsNullOrEmpty(url.Username)) && !passwordManager.IsUnlocked)
+        {
+            passwordManager.Unlock();
+        }
         var password = profile is not null && profile.HasSavedCredential ? passwordManager.GetSecret(profile.Id) : null;
         // A login typed on the 7-SMB page is kept in the password safe under its host and user, not as a profile.
         if (password is null && !string.IsNullOrEmpty(url.Username))

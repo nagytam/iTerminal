@@ -3628,6 +3628,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Futtatókörnyezeti függőségek</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Keresés mentése</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Mentett keresések</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Képernyőkezelő</value>
   </data>
@@ -4069,6 +4075,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>A mentett profil törlése (előbb rákérdez)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>A mentett keresés törlése</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Állomás törlése</value>
   </data>
@@ -4362,6 +4371,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Betöltés</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>A keresés betöltése a Fájlkeresés mezőibe</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Cím keresése</value>
@@ -4756,6 +4768,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>A képernyő mentése új munkaterületként</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>A keresés mentése néven</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>A címkék mentése</value>
   </data>
@@ -4767,6 +4782,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>A munkaterület mentése ezen a néven</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Mentett keresés betöltése vagy törlése</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>SBOM váltása XML és JSON között</value>
@@ -5637,6 +5655,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Folyamatok olvasása…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> Nincs mentett keresés. A Fájlkeresésben a Ctrl+S ment egyet.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nincs képernyő.</value>
@@ -7656,6 +7677,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Enter:megmutat</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:mentés</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:mentettek</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>vizsgálat…</value>
   </data>
@@ -7673,6 +7700,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Szóköz:vált</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Enter:betöltés  Del:törlés  Esc:bezárás</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:vissza  Del/c:törlés  Space:gomb megnyomása  Ctrl+←/→:mód  Esc:bezár</value>
@@ -8766,6 +8796,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Hálózatkezelő</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(nincs)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Iroda</value>
   </data>
@@ -8805,11 +8838,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Ugyanaz a mappa a másik panelban</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Mentett keresések</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Beolvasás</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Vizsgálat a Microsoft Defenderrel</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Keresési eredmények</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Biztonságos törlés</value>
@@ -8928,6 +8967,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>{0} elem törlése</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Törli a(z) {0} mentett keresést? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>A dokumentumok indexelése sikertelen: {0}</value>
   </data>
@@ -9032,6 +9074,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Hiba: a keresés sikertelen — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Adjon nevet a keresésnek.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Mentve: {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Keresés…</value>
@@ -10554,6 +10602,15 @@
   <data name="Recycle.RestoringOne" xml:space="preserve">
     <value>{0} visszaállítása…</value>
   </data>
+  <data name="Remote.Active" xml:space="preserve">
+    <value>Aktív</value>
+  </data>
+  <data name="Remote.Auto" xml:space="preserve">
+    <value>Automatikus</value>
+  </data>
+  <data name="Remote.BucketPlaceholder" xml:space="preserve">
+    <value>vödör vagy vödör/előtag (üres: minden vödör)</value>
+  </data>
   <data name="Remote.ConnError" xml:space="preserve">
     <value>Kapcsolódási hiba: {0}: {1}</value>
   </data>
@@ -10570,7 +10627,13 @@
     <value>Új kapcsolat. Az Enter vagy a Ctrl+S menti, az Esc visszalép.</value>
   </data>
   <data name="Remote.Empty" xml:space="preserve">
-    <value>Még nincs mentve semmi. N: SSH-, PowerShell-, FTP- vagy WebDAV-kapcsolat.</value>
+    <value>Még nincs mentett kapcsolat. Az N SSH-, PowerShell-, FTP-, WebDAV-, SMB- vagy S3-kapcsolatot ad hozzá.</value>
+  </data>
+  <data name="Remote.EndpointPlaceholder" xml:space="preserve">
+    <value>végpont (üres: Amazon S3)</value>
+  </data>
+  <data name="Remote.FieldData" xml:space="preserve">
+    <value>Adat</value>
   </data>
   <data name="Remote.FieldFolder" xml:space="preserve">
     <value>Mappa</value>
@@ -10593,6 +10656,12 @@
   <data name="Remote.FieldPort" xml:space="preserve">
     <value>Port</value>
   </data>
+  <data name="Remote.FieldRegion" xml:space="preserve">
+    <value>Régió</value>
+  </data>
+  <data name="Remote.FieldSecurity" xml:space="preserve">
+    <value>Biztonság</value>
+  </data>
   <data name="Remote.FieldTransport" xml:space="preserve">
     <value>Átvitel</value>
   </data>
@@ -10603,10 +10672,13 @@
     <value>Felhasználó</value>
   </data>
   <data name="Remote.FileUserInvalid" xml:space="preserve">
-    <value>Az FTP- vagy WebDAV-felhasználónév nem tartalmazhat @ / \ vagy : karaktert (a meghajtó címébe kerül).</value>
+    <value>A fájlmeghajtó felhasználóneve nem tartalmazhat @ / \ vagy : jelet (bekerül a meghajtó címébe).</value>
   </data>
   <data name="Remote.FolderInvalid" xml:space="preserve">
     <value>A mappa vezérlőkaraktereket tartalmaz.</value>
+  </data>
+  <data name="Remote.FtpConflict" xml:space="preserve">
+    <value>Egy másik FTP-kapcsolat ugyanezt a gépet és felhasználót más biztonsági vagy adatbeállítással tartalmazza.</value>
   </data>
   <data name="Remote.HintForm" xml:space="preserve">
     <value>Tab mező  Balra/Jobbra típus  Enter/Ctrl+S mentés  Esc vissza</value>
@@ -10616,6 +10688,9 @@
   </data>
   <data name="Remote.HostInvalid" xml:space="preserve">
     <value>A gép neve állomásnév vagy IP-cím legyen.</value>
+  </data>
+  <data name="Remote.KeyIdNeeded" xml:space="preserve">
+    <value>Az S3-kapcsolathoz a hozzáférési kulcs azonosítója kell a Felhasználó mezőben.</value>
   </data>
   <data name="Remote.KeyInvalid" xml:space="preserve">
     <value>A kulcsfájl elérési útja vezérlőkaraktereket tartalmaz.</value>
@@ -10638,14 +10713,20 @@
   <data name="Remote.NewConnection" xml:space="preserve">
     <value>Új kapcsolat</value>
   </data>
+  <data name="Remote.NoTls" xml:space="preserve">
+    <value>Nincs</value>
+  </data>
   <data name="Remote.OnlyFileDrives" xml:space="preserve">
-    <value>csak FTP-hez és WebDAV-hoz</value>
+    <value>csak fájlmeghajtókhoz</value>
   </data>
   <data name="Remote.OnlyPowerShell" xml:space="preserve">
     <value>csak PowerShellhez</value>
   </data>
   <data name="Remote.Opens" xml:space="preserve">
     <value>megnyitja: {0}</value>
+  </data>
+  <data name="Remote.Passive" xml:space="preserve">
+    <value>Passzív</value>
   </data>
   <data name="Remote.PasswordNone" xml:space="preserve">
     <value>(nincs: névtelen vagy nem kér semmit)</value>
@@ -10656,14 +10737,29 @@
   <data name="Remote.PortInvalid" xml:space="preserve">
     <value>A portnak 1 és 65535 között kell lennie.</value>
   </data>
+  <data name="Remote.RegionInvalid" xml:space="preserve">
+    <value>A régió csak betűket, számjegyeket és kötőjelet tartalmazhat.</value>
+  </data>
   <data name="Remote.Runs" xml:space="preserve">
     <value>Futtatja: {0}</value>
+  </data>
+  <data name="Remote.S3Conflict" xml:space="preserve">
+    <value>A jelszókezelőben van egy másik S3-bejegyzés ehhez a kulcsazonosítóhoz, eltérő beállításokkal.</value>
+  </data>
+  <data name="Remote.SecretNeeded" xml:space="preserve">
+    <value>Írja be a titkos hozzáférési kulcsot a Jelszó mezőbe.</value>
   </data>
   <data name="Remote.SessionFailed" xml:space="preserve">
     <value>A munkamenet nem indult el.</value>
   </data>
+  <data name="Remote.ShareNeeded" xml:space="preserve">
+    <value>Az SMB-kapcsolathoz megosztásnév kell a Mappa mezőben.</value>
+  </data>
+  <data name="Remote.SharePlaceholder" xml:space="preserve">
+    <value>megosztás vagy megosztás/mappa</value>
+  </data>
   <data name="Remote.Status.BrowseProtocols" xml:space="preserve">
-    <value>Csak SSH, FTP és WebDAV kapcsolat böngészhető meghajtóként.</value>
+    <value>A PowerShell-kapcsolat nem böngészhető meghajtóként.</value>
   </data>
   <data name="Remote.Status.CannotStart" xml:space="preserve">
     <value>Ez a kapcsolat nem indítható.</value>
@@ -10702,10 +10798,13 @@
     <value>A panelek SSH meghajtója csak a 22-es porton kapcsolódik.</value>
   </data>
   <data name="Remote.Summary" xml:space="preserve">
-    <value>{0} mentve  ·  shellek: jelszót kérnek; FTP/WebDAV: jelszókezelő</value>
+    <value>{0} mentve  ·  a parancsértelmezők jelszót kérnek; a meghajtók a jelszókezelőt használják</value>
   </data>
   <data name="Remote.UserInvalid" xml:space="preserve">
     <value>A felhasználónév olyan karaktereket tartalmaz, amelyeket nem lehet biztonságosan továbbadni.</value>
+  </data>
+  <data name="Remote.VaultClosed" xml:space="preserve">
+    <value>A jelszókezelő nem nyitható meg, ezért semmi sem lett mentve.</value>
   </data>
   <data name="Rep.NotSha" xml:space="preserve">
     <value>Nem SHA-256.</value>

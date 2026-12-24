@@ -110,6 +110,38 @@ public class ContentModelSearchResultsTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task APanelOfAKeptRunKeepsItsResultsThroughALaterSearch()
+    {
+        var (model, service) = await SearchedAsync("one*");
+        var id = service.Latest!.Id;
+        service.Keep(id);
+        model.SetUrl(new Url(Container.SEARCH_RESULTS + id + "/"));
+        await model.ListingTask;
+
+        await service.StartAsync(new FileSearchQuery(_root, "two*"));
+        model.Refresh(forceRefresh: true);
+        await model.ListingTask;
+
+        CollectionAssert.AreEqual(new[] { "..", "one.log" }, model.Entries.AsSnapshot().Select(r => r.DisplayName).ToArray());
+        StringAssert.Contains(model.Title, "one*");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ARunThatWasNotKeptSaysSo()
+    {
+        var (model, _) = await SearchedAsync("one*");
+
+        model.SetUrl(new Url(Container.SEARCH_RESULTS + "0badf00d/"));
+        await model.ListingTask;
+
+        Assert.AreEqual("..", model.Entries.AsSnapshot().Single().DisplayName);
+        StringAssert.Contains(model.Title, "no longer kept");
+        Assert.AreEqual(model.ReturnUrl.FullUrl, model.Entries.AsSnapshot().Single().Url.FullUrl, ".. leaves the list");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task EnterOnAHitGoesToItsFolderWithTheCursorOnIt()
     {
         var (model, _) = await SearchedAsync("two*");

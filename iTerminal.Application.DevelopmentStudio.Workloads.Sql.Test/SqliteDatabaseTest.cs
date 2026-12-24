@@ -9,10 +9,11 @@ namespace iTerminal.Application.DevelopmentStudio.Workloads.Sql.Test;
 [TestClass]
 public class SqliteDatabaseTest : WorkloadTestBase
 {
+    /// <summary>The file is made on an unpooled connection: a pooled one keeps the file open after it is disposed, and Windows will not delete the folder then.</summary>
     private string CreateDatabase()
     {
         string path = Path.Combine(CreateFolder("sqlite"), "shop.db");
-        using var connection = new SqliteConnection("Data Source=" + path + ";Mode=ReadWriteCreate");
+        using var connection = new SqliteConnection("Data Source=" + path + ";Mode=ReadWriteCreate;Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = """

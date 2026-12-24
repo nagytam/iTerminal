@@ -1,13 +1,14 @@
 using iConsole.Localization;
 using iTerminal.Application.Services.Remote;
 using iTerminal.Application.Services.Shell;
+using iTerminal.Domain.Model.Network;
 using iTerminal.Domain.Model.Remote;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>What the edit form holds, as it opens and as it is saved.</summary>
 public sealed record ConnectionValues(string Name, int Type, string Host, string Port, string User, string KeyFile, int Transport, string Notes,
-    string Password, string Folder);
+    string Password, string Folder, int Tls = 0, int Data = 0, string Region = "");
 
 /// <summary>
 /// Alt+F2: the saved connections and the state of the manager. Enter connects on the lent terminal (an FTP or WebDAV one opens as a drive),
@@ -23,6 +24,8 @@ public sealed class ConnectionsModel : ObservableModel
         (RemoteProtocol.Ftp, false, "FTP"),
         (RemoteProtocol.WebDav, false, "WebDAV http"),
         (RemoteProtocol.WebDav, true, "WebDAV https"),
+        (RemoteProtocol.Smb, false, "SMB"),
+        (RemoteProtocol.S3, false, "S3"),
     ];
 
     /// <summary>The list rows the manager shows.</summary>
@@ -104,7 +107,7 @@ public sealed class ConnectionsModel : ObservableModel
         }
         else if (connection.Protocol != RemoteProtocol.Ssh)
         {
-            SetStatus(Say("Remote.Status.BrowseProtocols", "Only SSH, FTP and WebDAV connections can be browsed as a drive."), true);
+            SetStatus(Say("Remote.Status.BrowseProtocols", "A PowerShell connection cannot be browsed as a drive."), true);
         }
         else if (connection.Port is not null and not 22)
         {
@@ -203,7 +206,7 @@ public sealed class ConnectionsModel : ObservableModel
         }
         return new ConnectionValues(source.Name, type, source.Host, source.Port?.ToString() ?? string.Empty, source.Username,
             source.PrivateKeyPath ?? string.Empty, source.Transport == PowerShellTransport.WinRm ? 0 : 1, source.Notes ?? string.Empty,
-            string.Empty, source.RemotePath ?? string.Empty);
+            string.Empty, source.RemotePath ?? string.Empty, (int)source.FtpTls, (int)source.FtpData, source.Region ?? string.Empty);
     }
 
     /// <summary>Saves the form; null when saved, else the field at fault, with the reason on the status line.</summary>
@@ -220,9 +223,12 @@ public sealed class ConnectionsModel : ObservableModel
         connection.Notes = NullIfEmpty(values.Notes);
         connection.Secure = protocol == RemoteProtocol.WebDav && secure;
         connection.RemotePath = NullIfEmpty(values.Folder);
-        // Only an FTP or WebDAV entry has somewhere to keep a password; the others are asked on the terminal.
-        var password = protocol is RemoteProtocol.Ftp or RemoteProtocol.WebDav && values.Password.Length > 0 ? values.Password : null;
-        var port = values.Port.Trim();
+        connection.FtpTls = (FtpTlsMode)values.Tls;
+        connection.FtpData = (FtpDataMode)values.Data;
+        connection.Region = NullIfEmpty(values.Region);
+        // Only a file drive has somewhere to keep a password; the others are asked on the terminal.
+        var password = RemoteConnection.IsFileProtocol(protocol) && values.Password.Length > 0 ? values.Password : null;
+        var port = protocol is RemoteProtocol.Smb or RemoteProtocol.S3 ? string.Empty : values.Port.Trim();
         if (port.Length == 0)
         {
             connection.Port = null;
@@ -244,8 +250,12 @@ public sealed class ConnectionsModel : ObservableModel
         {
             SetStatus(problem.Message, true);
             return connection.Name.Length == 0 ? nameof(values.Name)
-                : !RemoteConnection.IsValidHost(connection.Host) ? nameof(values.Host)
-                : connection.Port is null or (>= 1 and <= 65535) ? nameof(values.User) : nameof(values.Port);
+                : !connection.HasValidHost ? nameof(values.Host)
+                : connection.Port is < 1 or > 65535 ? nameof(values.Port)
+                : protocol == RemoteProtocol.Smb && string.IsNullOrEmpty(connection.RemotePath?.Trim('/', '\\')) ? nameof(values.Folder)
+                : protocol == RemoteProtocol.S3 && connection.Region?.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') == true ? nameof(values.Region)
+                : protocol == RemoteProtocol.S3 && connection.Username.Length > 0 ? nameof(values.Password)
+                : nameof(values.User);
         }
         Load(connection.Id);
         SetStatus(Say("Remote.Status.Saved", "Saved \"{0}\".", connection.Name), false);
@@ -258,7 +268,9 @@ public sealed class ConnectionsModel : ObservableModel
 /// <summary>A new connection or a saved one being changed. The password is read from its box and kept by the password manager.</summary>
 public sealed class ConnectionFormModel(IRemoteConnectionService connections, RemoteConnection? existing) : ObservableModel
 {
-    public static readonly IReadOnlyList<RemoteProtocol> Protocols = Enum.GetValues<RemoteProtocol>();
+    /// <summary>The short form's choices. SMB and S3 need fields it does not have; they are added in Remote connections.</summary>
+    public static readonly IReadOnlyList<RemoteProtocol> Protocols =
+        [RemoteProtocol.Ssh, RemoteProtocol.PowerShell, RemoteProtocol.Ftp, RemoteProtocol.WebDav];
 
     private RemoteProtocol _protocol = existing?.Protocol ?? RemoteProtocol.Ssh;
     private string _name = existing?.Name ?? string.Empty;

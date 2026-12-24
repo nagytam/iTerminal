@@ -14,9 +14,21 @@ public sealed partial class MainScreen
     /// </summary>
     internal void ShowTransferProgressOnIdle(TransferProgressModel progress) => _queuedTransfer = progress;
 
+    private ConflictPromptDialog? _conflictPrompt;
+
+    /// <summary>
+    /// Opens an overwrite question on the next idle pass, from any thread. It is opened there, as the progress window is, so the two have
+    /// one order: a progress window never opens over a question that waits for an answer and takes its keys.
+    /// </summary>
+    internal void ShowConflictPromptOnIdle(ConflictPromptDialog prompt) => PostToIdle(() =>
+    {
+        _conflictPrompt = prompt;
+        _ = ShowDialogAsync(prompt);
+    });
+
     private void ShowQueuedTransferProgress()
     {
-        if (_queuedTransfer is not { } progress)
+        if (_conflictPrompt is { IsAnswered: false } || _queuedTransfer is not { } progress)
         {
             return;
         }

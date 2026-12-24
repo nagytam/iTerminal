@@ -293,6 +293,11 @@ public class MenuItem : PopUpWindow
         if (screenWidth > 0 && parentMenu.AbsolutePosition.X + column + width > screenWidth)
         {
             column = 1 - width;
+            // No room on the left either: over the parent, against the right edge, rather than off the screen.
+            if (parentMenu.AbsolutePosition.X + column < 0)
+            {
+                column = Math.Max(0, screenWidth - width) - parentMenu.AbsolutePosition.X;
+            }
         }
 
         // Near the bottom of the screen the submenu moves up, so its bottom border stays on the last row. It never goes
@@ -382,6 +387,9 @@ public class MenuItem : PopUpWindow
         Controls.Add(menuItem);
     }
 
+    /// <summary>False for an entry whose text is the user's own, such as a name they gave: <see cref="Localize"/> leaves it alone.</summary>
+    public bool IsLocalizable { get; init; } = true;
+
     /// <summary>The English text the entry was built with; what a language without a translation falls back to.</summary>
     private string? _sourceText;
 
@@ -409,7 +417,7 @@ public class MenuItem : PopUpWindow
             menuItem.Localize(localizer);
         }
 
-        if (_sourceText == "-")
+        if (_sourceText == "-" || !IsLocalizable)
         {
             return;
         }
