@@ -8912,6 +8912,21 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="IsLocalizable" use="optional">
+        <xs:annotation>
+          <xs:documentation>Boolean</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="True" />
+                <xs:enumeration value="False" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:union>
+        </xs:simpleType>
+      </xs:attribute>
       <xs:attribute name="IsModal" use="optional">
         <xs:annotation>
           <xs:documentation>Boolean</xs:documentation>

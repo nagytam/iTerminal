@@ -2320,7 +2320,8 @@ public class MainScreenTest
         // Find *.md containing "needle", in the panel's folder and its subfolders.
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.md");
-        await _app.PressAsync("Tab");
+        // Past the name's "Regular expression" box.
+        await _app.PressSequenceAsync("Tab", "Tab");
         await _app.TypeAsync("needle");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Found 1 in");
