@@ -28,4 +28,11 @@
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 
+  <!-- The finance examples in Test/FileTypes, copied beside the tests so the F3 viewer reads the same files a user does. -->
+  <ItemGroup>
+    <None Include="..\Test\FileTypes\example.ofx" Link="FileTypes\example.ofx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.qfx" Link="FileTypes\example.qfx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.qif" Link="FileTypes\example.qif" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

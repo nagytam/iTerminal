@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using iTerminal.Application.Formats.Certificates;
@@ -10,6 +11,8 @@ using iTerminal.Application.Formats.Json;
 using iTerminal.Application.Formats.Toml;
 using iTerminal.Application.Formats.Yaml;
 using iTerminal.Application.Formats.Markdown;
+using iTerminal.Application.Formats.Ofx;
+using iTerminal.Application.Formats.Qif;
 using iTerminal.Application.Formats.Parquet;
 using iTerminal.Application.Formats.Sqlite;
 using iTerminal.Application.Formats.Xml;
@@ -66,6 +69,25 @@ public static class FormatDocument
         if (TomlFileTypes.IsTomlFile(path))
         {
             return () => Tree(path, () => services.GetRequiredService<IStructuredDocumentParser>().ParseToml(Text(path))?.ToJsonString(Indented) ?? "null");
+        }
+        if (OfxFileTypes.IsOfxFile(path))
+        {
+            var parsed = new Lazy<OfxDocument>(() => OfxDocumentReader.Read(Text(path)));
+            return () => Task.FromResult<IReadOnlyList<FormatSection>>(
+            [
+                Section("Summary", () => OfxSummary(parsed.Value)),
+                Section("Transactions", () => OfxTransactions(parsed.Value)),
+            ]);
+        }
+        if (QifFileTypes.IsQifFile(path))
+        {
+            var parsed = new Lazy<QifDocument>(() => QifDocumentReader.Read(Text(path)));
+            return () => Task.FromResult<IReadOnlyList<FormatSection>>(
+            [
+                Section("Summary", () => QifSummary(parsed.Value)),
+                Section("Accounts", () => QifAccounts(parsed.Value)),
+                Section("Transactions", () => QifTransactions(parsed.Value)),
+            ]);
         }
         if (XmlFileTypes.IsXmlFile(path))
         {
@@ -238,6 +260,87 @@ public static class FormatDocument
         }
         return lines;
     }
+
+    private static List<string> OfxSummary(OfxDocument document)
+    {
+        List<string> lines =
+        [
+            $"OFX {document.Version}",
+            $"Institution: {document.Institution ?? "-"}{(document.InstitutionId is { Length: > 0 } id ? $" (FID {id})" : string.Empty)}",
+            $"Statements: {document.Statements.Count}",
+        ];
+        foreach ((OfxStatement statement, int number) in document.Statements.Select((s, i) => (s, i + 1)))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"{number}. {statement.Kind} account {statement.AccountId}{(statement.AccountType is null ? string.Empty : $" ({statement.AccountType})")}");
+            lines.Add($"   Bank: {statement.BankId ?? "-"}   Currency: {(statement.Currency.Length > 0 ? statement.Currency : "-")}");
+            lines.Add($"   Period: {Day(statement.Start)} to {Day(statement.End)}");
+            lines.Add($"   Ledger balance: {Amount(statement.LedgerBalance)} as of {Day(statement.LedgerBalanceDate)}");
+            lines.Add($"   Available balance: {Amount(statement.AvailableBalance)}");
+            lines.Add($"   Transactions: {statement.Transactions.Count}");
+        }
+        return lines;
+    }
+
+    private static List<string> OfxTransactions(OfxDocument document)
+    {
+        var rows = document.Statements.SelectMany(statement => statement.Transactions.Select(t => new[]
+        {
+            statement.AccountId,
+            Day(t.Posted),
+            t.Type,
+            Amount(t.Amount),
+            t.Name ?? string.Empty,
+            t.Memo ?? string.Empty,
+            t.CheckNumber is { Length: > 0 } check ? $"#{check}" : t.Id ?? string.Empty,
+        })).ToList();
+        return rows.Count == 0 ? ["No transactions in this file."] : Table(["Account", "Date", "Type", "Amount", "Name", "Memo", "Number or ID"], rows);
+    }
+
+    private static List<string> QifSummary(QifDocument document)
+    {
+        List<string> lines =
+        [
+            $"QIF file: {document.Sections.Count} sections",
+            $"Transactions: {document.Sections.Where(s => s.IsTransactionList).Sum(s => s.Records.Count)}",
+            string.Empty,
+        ];
+        lines.AddRange(document.Sections.Select(section => $"{(section.Header.Length > 0 ? $"!{section.Header}" : "(no header)")}: {section.Records.Count} records"));
+        return lines;
+    }
+
+    private static List<string> QifAccounts(QifDocument document)
+    {
+        var rows = document.Sections.Where(s => s.Header.Equals("Account", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(s => s.Records)
+            .Select(r => new[] { r.First('N') ?? string.Empty, r.First('T') ?? string.Empty, r.First('D') ?? string.Empty })
+            .ToList();
+        return rows.Count == 0 ? ["No accounts in this file."] : Table(["Name", "Type", "Description"], rows);
+    }
+
+    private static List<string> QifTransactions(QifDocument document)
+    {
+        var rows = document.Sections.Where(s => s.IsTransactionList).SelectMany(section => section.Records.Select(r =>
+        {
+            int splits = r.All('S').Count();
+            return new[]
+            {
+                section.Type,
+                r.First('D') ?? string.Empty,
+                r.First('T') ?? r.First('U') ?? string.Empty,
+                r.First('P') ?? r.First('Y') ?? string.Empty,
+                splits > 0 ? $"{splits} splits" : r.First('L') ?? string.Empty,
+                r.First('M') ?? string.Empty,
+                section.Type.Equals("Invst", StringComparison.OrdinalIgnoreCase) ? string.Empty : r.First('N') ?? string.Empty,
+                r.First('C') ?? string.Empty,
+            };
+        })).ToList();
+        return rows.Count == 0 ? ["No transactions in this file."] : Table(["Type", "Date", "Amount", "Payee", "Category", "Memo", "Number", "Cleared"], rows);
+    }
+
+    private static string Day(DateOnly? day) => day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-";
+
+    private static string Amount(decimal? amount) => amount?.ToString("0.00", CultureInfo.InvariantCulture) ?? "-";
 
     private static string[] Certificate(CertificateInfo c) =>
     [
