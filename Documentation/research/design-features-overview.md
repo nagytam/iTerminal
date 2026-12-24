@@ -11,6 +11,8 @@ Numbers are never reused. Each run leaves this one document in place: it adds a 
 
 The run of 2026-12-11 (commit `11af4df9`, branch `chore/upgrade-nuget-packages`, source read only) added the scope "System dialogs: Disk manager, Network manager and System information" (findings 162 to 172), finding 173, and Survey 5 (items 174 to 183). It also re-checked the open findings that the commits since 2026-12-02 touch: 116 is fixed and moved to Resolved, 156 is partly fixed and rewritten, 114, 118, 155 and 157 are unchanged. **File moves:** the split of `iTerminal.Core` into layers (#996) emptied `iTerminal.Core/`, so every source link in this document now points at the file's place in `iTerminal.Presentation/`, `iTerminal.Application/`, `iTerminal.Domain/`, `iTerminal.Infrastructure/` or `iTerminal.Composition/`; only the paths were corrected, and the line numbers of the older scopes are still those of the commits named in each scope.
 
+The run of 2026-12-24 (commit `dc1afac0`, source read only; no build, no tests, no run) re-reviewed the file-operation dialogs on the XAML pages that replaced them (findings 46, 47, 49, 50, 53 and 54 carried over, findings 184 to 192 new), added Survey 6 (items 193 to 200), and recorded what the two usability pull requests #1099 and #1100 fixed. Six findings moved to [Resolved](#resolved) on this pass (32, 71, 75, 94, 114 and 118), and the sections no longer repeat the findings that Resolved already listed. The other scopes were not re-read.
+
 > **Status, 2026-12-20.** The console dialogs that most findings describe were retired in commit `3e8376ad` ("the XAML application is the application"): `iTerminal.Presentation/Dialogs/*.cs` no longer exist. The findings below were checked against the XAML pages that replaced them, in `iTerminal.Presentation.Xaml/Dialogs/` and `Models/`. On this pass four were fixed and removed (31 was already fixed by the rewrite: the Git client asks before Push and Abort merge; 35, 89 and 109 were fixed), and 1 is partly fixed. The file links in the other findings still point at the retired code and are kept as the record of the review; a review of the XAML screens themselves is still to be done.
 
 ## Scopes
@@ -19,19 +21,19 @@ The run of 2026-12-11 (commit `11af4df9`, branch `chore/upgrade-nuget-packages`,
 | --- | --- |
 | [iConsole list and text-input controls](#iconsole-list-and-text-input-controls) | 1, 2, 4, 5, 7 to 10 |
 | [Recent UI changes: key map, grid queries, evidence notebook, tab progress, folder selector](#recent-ui-changes-key-map-grid-queries-evidence-notebook-tab-progress-folder-selector) | 12 to 14, 16 to 20, 23 to 28 |
-| [Feedback controls, dialog shell, and the Git, remote, palette and file panel screens](#feedback-controls-dialog-shell-and-the-git-remote-palette-and-file-panel-screens) | 30, 32 to 34, 37 to 43 |
-| [File-operation dialogs: copy and move, delete, rename, multi-rename, conflict prompt, secure wipe](#file-operation-dialogs-copy-and-move-delete-rename-multi-rename-conflict-prompt-secure-wipe) | 46, 47, 49, 50, 53, 54 |
-| [Music player: F3 music viewer, playlist and catalog panels, audio output](#music-player-f3-music-viewer-playlist-and-catalog-panels-audio-output) | 62 to 64, 71, 72 |
+| [Feedback controls, dialog shell, and the Git, remote, palette and file panel screens](#feedback-controls-dialog-shell-and-the-git-remote-palette-and-file-panel-screens) | 30, 33, 34, 37 to 43 |
+| [File-operation dialogs: copy and move, delete, rename, multi-rename, conflict prompt, secure wipe](#file-operation-dialogs-copy-and-move-delete-rename-multi-rename-conflict-prompt-secure-wipe) | 46, 47, 49, 50, 53, 54, 184 to 192 |
+| [Music player: F3 music viewer, playlist and catalog panels, audio output](#music-player-f3-music-viewer-playlist-and-catalog-panels-audio-output) | 62 to 64, 72 |
 | [Dialog set: tables, live data and labels across the dialogs](#dialog-set-tables-live-data-and-labels-across-the-dialogs) | 68 to 70 |
-| [Menus: menu bar, drop-downs, context menu and the file panel's right-click menu](#menus-menu-bar-drop-downs-context-menu-and-the-file-panels-right-click-menu) | 74 to 83 |
+| [Menus: menu bar, drop-downs, context menu and the file panel's right-click menu](#menus-menu-bar-drop-downs-context-menu-and-the-file-panels-right-click-menu) | 74, 76 to 83 |
 | [F3 viewer log history](#f3-viewer-log-history) | 84, 85 |
-| [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 88, 90 to 98 |
-| [Monitoring dialogs: Task Manager, Disk usage and Process manager](#monitoring-dialogs-task-manager-disk-usage-and-process-manager) | 110 to 115, 117 to 120, 173 |
-| [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 139 to 146 |
+| [List-and-form dialogs: contact manager, environment variables editor, workspace manager](#list-and-form-dialogs-contact-manager-environment-variables-editor-workspace-manager) | 86 to 88, 90 to 93, 95 to 98 |
+| [Monitoring dialogs: Task Manager, Disk usage and Process manager](#monitoring-dialogs-task-manager-disk-usage-and-process-manager) | 110 to 113, 115, 117, 119, 120 |
+| [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 140 to 143, 145 |
 | [Settings theme and language pickers: the theme manager and the language dialog](#settings-theme-and-language-pickers-the-theme-manager-and-the-language-dialog) | 155 to 157 |
-| [System dialogs: Disk manager, Network manager and System information](#system-dialogs-disk-manager-network-manager-and-system-information) | 163 to 166, 169 to 172 |
+| [System dialogs: Disk manager, Network manager and System information](#system-dialogs-disk-manager-network-manager-and-system-information) | 166, 169, 172 |
 
-Totals: 101 open findings (numbers 1, 2, 4, 5, 7 to 10, 12 to 14, 16 to 20, 23 to 28, 30, 32 to 34, 37 to 43, 46, 47, 49, 50, 53, 54, 62 to 64, 68 to 72, 74 to 88, 90 to 98, 110 to 115, 117 to 120, 139 to 146, 155 to 157, 163 to 166 and 169 to 173). 32 findings are fixed and removed; their numbers stay retired: 3, 6, 29, 48, 11, 15, 21, 22, 31, 35, 36, 44, 45, 51, 52, 55 to 61, 65 to 67, 73, 89, 109, 116, 162, 167 and 168 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161 and 174 to 183 are survey items.
+Totals: 95 open findings (numbers 1, 2, 4, 5, 7 to 10, 12 to 14, 16 to 20, 23 to 28, 30, 33, 34, 37 to 43, 46, 47, 49, 50, 53, 54, 62 to 64, 68 to 70, 72, 74, 76 to 88, 90 to 93, 95 to 98, 110 to 113, 115, 117, 119, 120, 140 to 143, 145, 155 to 157, 166, 169, 172 and 184 to 192). 47 findings are fixed and removed; their numbers stay retired: 3, 6, 11, 15, 21, 22, 29, 31, 32, 35, 36, 44, 45, 48, 51, 52, 55 to 61, 65 to 67, 71, 73, 75, 89, 94, 109, 114, 116, 118, 139, 144, 146, 162 to 165, 167, 168, 170, 171 and 173 (see [Resolved](#resolved)). Numbers 99 to 108, 121 to 138, 147 to 154, 158 to 161, 174 to 183 and 193 to 200 are survey items.
 
 ## Earlier finding numbers
 
@@ -331,12 +333,6 @@ Scope: the controls that report or confirm something (`Toast`, `ToastHost`, `Pro
     - Effort: M.
     - Status: open (spot-checked at 3ba7401f: `History` still has no reader outside the service and tests).
 
-32. **Git client keys pressed while an action runs are dropped without a word** - Severity: **Medium**. Kind: usability (feedback).
-    - Where: [GitClientDialog.cs:785](../../iTerminal.Presentation/Dialogs/Git/GitClientDialog.cs) to `:791` (`RunAction` returns silently when `_busy`), `:717` (`ToggleStage` the same), `:807` (`_busy` is cleared before `RefreshAllAsync`, so the window is the `git add` itself).
-    - Problem: staging is "the key pressed most often in the dialog" (the comment at `:733`). Pressing Space, Down, Space quickly stages the first file and silently ignores the second press, which looks like a successful stage until the file is still in the Unstaged list. There is no beep, no "busy" text. Heuristic: Feedback and visibility, Efficiency.
-    - Improvement: queue one pending action (keep the latest key press and run it when `_busy` clears), or at least call `IBeepService` / `SetMessage("Working…")` for a dropped key. Staging several files in a row should work at typing speed.
-    - Effort: S to M. **Unverified**: the time one stage takes on a real repository was not measured.
-
 33. **Once one entry is marked, every file panel `Draw` scans the whole listing** - Severity: **Medium**. Kind: performance.
     - Where: [iTerminal.Presentation/Controls/Contents/ContentBrowser.cs:548](../../iTerminal.Presentation/Controls/Contents/ContentBrowser.cs) (`GetFooter()` in `Draw`), [iTerminal.Presentation/Model/ContentModels/ContentModelBase.cs:250](../../iTerminal.Presentation/Model/ContentModels/ContentModelBase.cs) to `:256` (`EntryCountFooter` calls `GetMarkedEntries()`, then sums sizes) and `:387` (`FilteredEntries.Where(IsMarked)`), `IsMarked` at `:303` to `:315` (a `TrimEnd` string and a lock per entry). `MarkedCount` (`:281`) does the same and is read by `ClearMarksCommand.CanExecute` ([ClearMarksCommand.cs:12](../../iTerminal.Presentation/Commands/Marks/ClearMarksCommand.cs)), which the command palette and F1 help call for every command.
     - Problem: with no marks the footer is cheap (`_marks.Count == 0` returns early). With one mark in a folder of 100 000 entries, every repaint of either panel (each cursor move) allocates a trimmed string and takes a lock per entry, before drawing 30 rows. This is a frame-budget risk exactly when a user is doing the heavy task (marking many files). Heuristic: Performance, Resilience to content.
@@ -416,88 +412,141 @@ Scope: the controls that report or confirm something (`Toast`, `ToastHost`, `Pro
 ### Suggested order
 
 1. Quick wins (S): finding 35 (hint or key), finding 31 (confirm push and abort, or require Shift), finding 42 (check-mark glyphs), finding 38 (notify on close).
-2. Medium, high leverage: finding 29 (progress window Esc), finding 30 (notifications list and dismiss-all), finding 33 (cache the marks summary; a frame-budget risk), finding 34 (mark glyph), finding 37 (focus cue), finding 32 (queue or signal the dropped key).
+2. Medium, high leverage: finding 29 (progress window Esc), finding 30 (notifications list and dismiss-all), finding 33 (cache the marks summary; a frame-budget risk), finding 34 (mark glyph), finding 37 (focus cue).
 3. Low: findings 39, 40, 41, 43, in that order; 41 before any dialog uses `Table<T>`.
 
 Nothing here is High: no finding shows a loss of data or a measured miss of the 200 ms budget. Findings 29, 31 and 33 could reach that on a real system and should be confirmed first with a key trace, a `ConsoleAppDriver` test and `RecordingStopwatchFactory`.
 
 ## File-operation dialogs: copy and move, delete, rename, multi-rename, conflict prompt, secure wipe
 
-Scope: the dialogs a user opens most often to change files, taken as one area because they share `FormDialog`, the Enter-runs-the-command rule and the progress window: `TransferDialog` (Copy, Move), `DeleteDialog`, `RenameDialog`, `MultiRenameDialog`, `ConflictPromptDialog` with `FileConflictResolver`, and `SecureWipeDialog`. Reviewed on 2026-11-20 at commit 3ba7401f on branch `docs/research-security-survey-3`. The working tree held only the three uncommitted research-document edits (survey 3); no source file differs from the commit. Read: `CLAUDE.md`, `key-patterns.md` (destructive keys and the Delete dialog), `file-operations.md` (wipe and the transfer sections, by grep and the wipe section in full), the three research overviews as they are on disk (the survey 3 text and the items on hot keys, quick dialogs, forms and sanitisation), the feedback-controls and Git client section above, and the source of `FormDialog`, `TransferDialog`, `CopyDialog`, `MoveDialog`, `DeleteDialog`, `DeleteCommand`, `TransferCommand` (`ExecuteAsync`, `ConsumeMarks`), `RenameDialog`, `CreateEntryDialog`, `MultiRenameDialog`, `MultiRenameCommand`, `MultiRenamePlanner` (header and statuses), `ConflictPromptDialog`, `ConflictPromptService`, `FileConflictResolver`, `SecureWipeDialog`, `Dialog` (focus, Esc, idle), `PopUpWindow.CenterInParent`, `HotKeys.VisibleIn`, `Control.HandleHotKeyEventAsync`, `Button` (destructive colour) and the German, French, Spanish, Italian and Hungarian strings that the findings quote. Re-reviewed on 2026-11-30 at commit 4066eee1 on branch `fix/filesystem-async-and-music-player`: every open finding was checked against the source and its line numbers updated. Findings 44, 45, 51 and 52 are fixed in `SecureWipeDialog` (a footer per phase, a 400 ms Enter guard and a counted total on the armed screen, the heading built once, the texts through `UiText`) and are removed. Not done: no app launch, no tests run, no render dump, no key trace, no timing. Everything that rests on reading alone is marked **unverified**.
+Scope: the dialogs a user opens most often to change files, with what runs after Enter: `TransferDialog`, `DeleteDialog`, `RenameDialog`, `MultiRenameDialog`, `ConflictPromptDialog`, `TransferProgressDialog` and `WipeDialog`, all now in `iTerminal.Presentation.Xaml`. Re-reviewed on 2026-12-24 at commit `dc1afac0`, because Survey 6 bears on it most and because the XAML pages and the operations behind them had not been reviewed. Read: `CLAUDE.md`, `FileOperationDialogs.cs`, `FileOperationModels.cs`, `FormXamlDialog.cs`, `FormButtons.cs`, the XAML pages, `ConflictPromptDialog.cs`, `ConflictPromptModel.cs`, `MultiRenameModel.cs`, `TransferProgressModel.cs`, `WipeModel`, the file commands, the transfer, delete and rename code of `ShellViewModel`, `PanelModel.Relist`, `FileSystemService`, `IFileSystem`, `FileConflictResolver` and `FileConflictPolicy`. Not done: no app launch, no tests run, no render dump, no key trace, no timing. Everything that rests on reading alone is marked **unverified**.
 
 ### Summary
 
-- The destructive paths are mostly well guarded: Delete starts on the Recycle Bin or Trash where one exists, copy checks free space, wipe asks twice, rename can be undone. The problems are in what the screens say while they guard.
-- The secure wipe dialog is now phase-aware: the footer changes with the phase, an Enter that follows the arming at once is ignored, and the armed screen shows the total to be written (its four earlier findings are fixed and removed).
-- Multi-rename cannot be reviewed by keyboard: the preview list cannot take focus, so a keyboard user sees the first ten or so rows and cannot scroll to the rows that are blocked or duplicated (finding 46).
-- The copy and move "Overwrite" box takes its hot key from the word "Target", so the key is wrong in English and invisible in four translations; it also means "overwrite everything without asking", which the label does not say (finding 48). The conflict prompt gives no sizes or dates for the choices "Keep newer" and "Keep larger" (finding 47).
-- Delete looks the same whether the files go to the bin or are gone for good, and the German warning that says so is cut off (findings 49 and 50).
+- Two High findings: replacing a folder on a move or rename deletes the folder that was there, for good, while every word on screen speaks of files (finding 184); and Esc on the progress window does not stop a local copy or move of the item in hand, which then reports success (finding 185).
+- Several safeguards of the console dialogs did not survive the move to XAML: the free-space check, undo of multi-rename and of moves, the progress of a delete, and the guard against a second Enter on the wipe (findings 186, 187, 190 and 191).
+- Every operation that succeeds clears the marks in both panels (finding 53), and the first error ends a batch (finding 188).
+- Wins: operations run off the key handler, the delete dialog names a permanent delete in words and colour, the multi-rename preview costs no disk access, and the overwrite question has no default answer.
 
 ### Findings
 
-46. **The multi-rename preview cannot be scrolled from the keyboard, and the reason a row is skipped is at the far end of the row** - Severity: **Medium**. Kind: usability (keyboard, error prevention), accessibility.
-    - Where: [iTerminal.Presentation/Dialogs/MultiRenameDialog.cs:89](../../iTerminal.Presentation/Dialogs/MultiRenameDialog.cs) (`_previewList.CanFocus = false`, so that Enter reaches the Rename command), `:31` (`PreviewLimit` = 500, no "more" row), `:205` to `:217` (`"{old} -> {new}  status"`, plain text, one colour), `:254` (list height = dialog height minus 9, so 11 rows on an 80x24 terminal), `:209` (the count line "{0} to rename, {1} not renamed").
-    - Problem: the preview is the safety net for the batch, but only the first rows can be read with the keyboard. A blocked, duplicate or "already exists" row at position 40 is counted in the line above but cannot be found. With long names the status words ("blocked by another entry") fall past the right edge, and rows that will not be renamed look like rows that will. Heuristic: Keyboard, Error prevention, Accessibility (a status carried only by trailing text).
-    - Improvement: let the dialog forward Up, Down, PageUp, PageDown and Ctrl+Home/End to the list model while a text box has the focus (a single-line box does not use them), as the folder selector forwards keys to its list; start a not-renamed row with a glyph (`!`) and colour it with `ColorScheme.Error`; end the list with a row "… and N more rows" when the cap cuts it; add a key to jump to the next problem row. A `ListBox<string>` with a `RowColor` callback is enough; no new control.
-    - Effort: M.
+184. **Replacing a folder on a move or rename deletes the folder that was there, and the question speaks of a file** - Severity: **High**. Kind: usability (error prevention, data loss).
+   - Where: [FileSystemService.cs:188](../../iTerminal.Infrastructure/Services/FileSystemService.cs) (`Directory.Delete(target, recursive: true)`, then `Directory.Move`), [ShellViewModel.cs:190](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (the same question for a folder as for a file), [FileConflictResolver.cs:53](../../iTerminal.Application/Services/FileConflictResolver.cs), [FileOperationModels.cs:38](../../iTerminal.Presentation.Xaml/Models/FileOperationModels.cs) ("Overwrite files that are already there"), `:360` (the same in Rename). Survey 6 items 196 and 198.
+   - Problem: with `photos` on both sides, F6 asks "photos is already in the target folder."; Overwrite, or the ticked box, removes the whole target folder, past the Recycle Bin, before the source takes its place. A copy of the same folder merges into it, so the same answer means two things. Heuristic: Error prevention, Consistency.
+   - Improvement: for a folder target, say what will happen ("The folder photos exists. Replace it and delete what is in it, or merge?") with Merge as a choice; send the replaced folder to the Recycle Bin where there is one; change the box label to name folders. Move the old folder aside and delete it only after `Directory.Move` has succeeded: .NET cannot move a directory across volumes, so there the delete would be followed by a failure (**unverified**). Test with a folder that holds a file the source does not have.
+   - Effort: M.
 
-47. **The conflict prompt names the file but not what differs, and the first key lands on the "Apply to all" tick box** - Severity: **Medium**. Kind: usability.
-    - Where: [iTerminal.Application/Services/FileConflictResolver.cs:53](../../iTerminal.Application/Services/FileConflictResolver.cs) (message: "{0} is already in the target folder."), [iConsole/Dialogs/ConflictPromptDialog.cs:43](../../iConsole/Dialogs/ConflictPromptDialog.cs) (the tick box is added before the six buttons) with the rule in `Dialog.OnInitializeLayout` (first focusable control gets the focus, [Dialog.cs:47](../../iConsole/Dialogs/Dialog.cs)), `:115` to `:127` (`Draw` splits the message and builds a `ConxelString` per frame, fixed `White` on `DarkRed`).
-    - Problem: the choices include Keep newer and Keep larger, but the prompt shows neither side's date or size, so the user must cancel and look. Opening on the tick box means that Enter, the key every other dialog uses to confirm, does not choose Overwrite, Skip or anything else (what Enter does on a `CheckBox` was not traced; if it toggles, the tick changes silently). Heuristic: Efficiency, Error prevention, Consistency with the other prompts.
-    - Improvement: make the message two lines, "Source: 12.3 MB, 2026-11-14 10:02" and "Target: 11.8 MB, 2026-11-19 08:40", from the two entries the resolver already has (`sourceUrl`, `targetUrl`); add the tick box last or give the safest button (Skip) the first focus; draw the message from a cached `ConxelString` array and use the theme's error colours.
-    - Effort: S to M. **Unverified**: the Enter behaviour on the tick box; a `ConsoleAppDriver` test (open a conflict, press Enter, read the outcome) would settle it.
+185. **Esc on the progress window does not stop the item being copied, and the result says it was copied** - Severity: **High**. Kind: usability (error recovery, feedback).
+   - Where: [TransferProgressDialog.cs:36](../../iTerminal.Presentation.Xaml/Dialogs/TransferProgressDialog.cs) (`Close` cancels and closes), [ShellViewModel.cs:176](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (the token is checked once per top-level row), `:203` and `:219`, [IFileSystem.cs:36](../../iConsole/Interfaces/IFileSystem.cs) (the default overload ignores the token, and `FileSystemService` does not override it). Relates to resolved finding 29. Survey 6 item 195.
+   - Problem: for one large folder or file, the usual case, Esc takes the window away, the copy runs to its end, and the status line says "Copied". A move still removes the source. With several rows, Esc does stop before the next one, and it does so at one press with no question and no way to leave the copy running. Heuristic: Visibility of status, User control.
+   - Improvement: walk folders file by file in the app and pass the token down to a stream copy for large files; keep the window up with "Stopping…" until the work ends; on Esc ask "Stop the copy? y/n", and offer a key that hides the window and leaves the copy running, as the console progress window does. Test with a fake file system that blocks in a folder copy, then presses Esc.
+   - Effort: M to L. **Unverified** at run time; the token path was read.
 
-49. **A permanent delete looks the same as a delete to the bin, and it can take a whole folder tree in one Enter** - Severity: **Medium**. Kind: usability (error prevention).
-    - Where: [iTerminal.Presentation/Dialogs/DeleteDialog.cs:108](../../iTerminal.Presentation/Dialogs/DeleteDialog.cs) (button "Delete", always `IsDestructive`, so always red), `:132` to `:133` and `:141` to `:142` (Recursive is ticked for any folder), `:212` to `:217` (the bin box is the only place that says which kind of delete it is), `:148` to `:157` (title "Delete folder" or "Delete N items" in both cases), [DeleteCommand.cs:20](../../iTerminal.Presentation/Commands/DeleteCommand.cs) (Enter anywhere runs it). `key-patterns.md` says destructive actions ask first and that Delete defaults to the bin only where one exists; this is met, but the asking dialog does not say what it is asking.
-    - Problem: with the bin box unticked by hand on Windows, or on SSH, SMB, FTP and the memory drive, the dialog, title and button are the same as for a recoverable delete. A folder is deleted with everything in it after one Enter, and no count or size is shown until the progress window. The red button also marks a recoverable delete as dangerous, so the colour stops carrying information. Heuristic: Error prevention and recovery.
-    - Improvement: when the bin is not used, change the title ("Delete for good"), the button caption ("Delete for good") and draw one line in `ColorScheme.Error` ("This cannot be undone"); keep the red button only in that state. For a folder, show "N items, X in total" once the existing `FolderDeleteDiscoveryTask` has counted (it already walks the tree), on the `_errorLabel` row or a new row.
-    - Effort: S for the wording and colour, M for the count.
-    - Status: open, partly fixed on 2026-12-20. The wording and the colour are done: when the delete is for good (no bin here, or the bin box unticked) the button reads "Delete for good" in the error colour, and a line under the boxes says "This cannot be undone." (`DeleteModel.IsPermanent`, `ActionText`, `PermanentLine`). Not done: the item count for a folder before Enter.
+186. **A delete shows nothing while it runs, and no file operation reaches the task manager** - Severity: **Medium**. Kind: usability (feedback).
+   - Where: [FileCommands.cs:61](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs) (`Begin` is a bare `Task.Run`), `:54` (a second F8 while one runs does nothing), [ShellViewModel.cs:323](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) to `:343` (no progress, `CancellationToken.None`).
+   - Problem: after Enter on a large folder the panel looks unchanged until the delete ends. Nothing says it is running, nothing can stop it, and F8 pressed again is ignored without a word. F9 does not list it, the tab shows no progress, and quitting asks only about task-manager tasks, so it can cut a delete or a hidden transfer off (**unverified** for quit). Heuristic: Visibility of status, User control.
+   - Improvement: run copy, move and delete as `BackgroundTask`s through `TaskManager`, or give delete the progress window that transfers have; say "Another file operation is running" when `Begin` refuses.
+   - Effort: M.
 
-50. **The German "not available here" line is cut at the point that says the delete is permanent** - Severity: **Low**. Kind: localization, resilience to size.
-    - Where: [DeleteDialog.cs:200](../../iTerminal.Presentation/Dialogs/DeleteDialog.cs) (`NoRecycleBinLabel`), `:169` (dialog 80 wide, so the box is 74 cells), [AppStrings.de.resx](../../iTerminal.Application/Localization/Resources/AppStrings.de.resx) key `Field.MoveToRecycleBinNotHere`. The German text is 77 characters; with the two-cell check mark it needs 79. The other languages are 67 to 69 characters. On a terminal narrower than 80 columns `CenterInParent` shrinks the dialog and every language is cut.
-    - Problem: the half of the sentence that is lost is "wird endgültig gelöscht", the warning. Heuristic: Resilience to size and content, Localization.
-    - Improvement: shorten the text ("hier nicht verfügbar — endgültig") or move the explanation to its own `Label` row under the box, wrapped by `InfoLines.Wrap`. Add a test that every translation of the line fits in 74 cells.
-    - Effort: S.
+187. **A copy starts without checking that it fits** - Severity: **Medium**. Kind: usability (error prevention).
+   - Where: [ShellViewModel.cs:151](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (`TransferAsync` measures bytes for the bar and compares them with nothing), [TransferSpaceGuard.cs:15](../../iTerminal.Presentation/Tasks/TransferSpaceGuard.cs) (used only by the task classes the XAML commands no longer run). `mc-parity.md` still lists "free-space guard before a copy".
+   - Problem: a copy larger than the free space runs until the disk is full and ends in the system's error, possibly with a partial file left (**unverified**). Heuristic: Error prevention.
+   - Improvement: after `Measure`, compare the total with `IFreeSpaceFileSystem` for the target and ask before starting, reusing the guard's texts.
+   - Effort: S to M.
 
-53. **The marks are cleared before a delete or rename has run, so a cancelled or failed batch cannot be repeated** - Severity: **Low**. Kind: usability (error recovery).
-    - Where: [DeleteCommand.cs:110](../../iTerminal.Presentation/Commands/DeleteCommand.cs) (batch: `ConsumeMarks` before `taskManager.Add`), `:79` (single: after the progress window opens), [MultiRenameCommand.cs:73](../../iTerminal.Presentation/Commands/MultiRenameCommand.cs), [TransferCommand.cs:124](../../iTerminal.Presentation/Commands/TransferCommand.cs) and `:180`; [TransferCommand.cs:294](../../iTerminal.Presentation/Commands/TransferCommand.cs) to `:300` (`ClearMarks`, `Update`). The reason in the comments is right (stale marks would repeat the batch).
-    - Problem: with finding 29 (Esc on the progress window cancels at once) a user who stops a 200-file delete halfway has lost the selection and must mark the rest again from memory. Heuristic: Error recovery.
-    - Improvement: clear the marks of the entries that finished, not all of them: `BatchOperationTask` knows each step's status; on a cancelled or failed run re-mark the steps that did not complete (`SetMark`) from the `RefreshWhenFinished` callback. Only for the cancelled and failed cases.
-    - Effort: M. **Unverified**: that `BatchOperationTask` exposes the per-step status to the callback was not read.
+188. **The first error ends the whole batch, and the panels are not listed again** - Severity: **Medium**. Kind: usability (error recovery).
+   - Where: [ShellViewModel.cs:225](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (only cancellation is caught; `Reload` is after the loop, not in a `finally`), `:336` to `:343` (the same for delete), [FileCommands.cs:90](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs) (a message box with the exception text, for I/O and access errors only). Survey 6 item 194; Survey 5 item 180.
+   - Problem: one locked file in two hundred stops the rest. The message does not say how many were done, there is no Retry or Skip, and the rows already moved or deleted stay listed. Another exception type is lost on the worker and nothing is shown. `MultiRenameAsync` already relists in a `finally`. Heuristic: Error recovery.
+   - Improvement: catch per row, ask through `IErrorPromptService` (Skip, Skip all, Retry, Cancel), relist in a `finally`, and end with "Copied 199 of 200; not report.docx: in use".
+   - Effort: M.
 
-54. **The rename dialog's key hints replace the form's, and the box accepts a path without saying so** - Severity: **Low**. Kind: consistency, discoverability.
-    - Where: [iTerminal.Presentation/Dialogs/RenameDialog.cs:170](../../iTerminal.Presentation/Dialogs/RenameDialog.cs) to `:175` (hints Enter, Tab, Esc only; `FormDialog.GetKeyHints` also lists Shift+Tab), `:43` to `:62` (`ResolveTarget`: text with a separator is the full target, so a rename can move the entry), `:92` (label "Name"). Copy and Move label their box "To" and show the resolved target under it ([TransferDialog.cs:256](../../iTerminal.Presentation/Dialogs/TransferDialog.cs)).
-    - Problem: typing `sub/x` into a box called "Name" moves the file; nothing in the dialog says that, and the Overwrite box has no hint either. Heuristic: Discoverability, Consistency.
-    - Improvement: call `base.GetKeyHints()` first and add the Overwrite line; show the same resolved-target line as the transfer dialog when the text contains a separator. The three selection details (name without extension) are good and stay.
-    - Effort: S.
+53. **Every operation clears the marks in both panels, the skipped and the other panel's included** - Severity: **Medium**. Kind: usability (error recovery).
+   - Where: [PanelModel.cs:37](../../iTerminal.Presentation.Xaml/Models/PanelModel.cs) (`Relist` keeps the cursor by name and not the marks), [FilePanel.cs:92](../../iTerminal.Presentation.Xaml/Controls/FilePanel.cs), [ShellViewModel.cs:545](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (`Reload` reads both panels). Survey 6 item 193 (mc keeps failed and skipped files tagged).
+   - Problem: rows skipped at a conflict or left by a cancel lose their mark, so the batch cannot be repeated on the rest. Marks made in the other panel vanish after an F7 or a rename on this side. Heuristic: Error recovery, User control.
+   - Improvement: in `Relist`, carry `IsMarked` over by name, then clear only the rows the operation finished.
+   - Effort: S. **Unverified** at run time.
+
+189. **The progress bar moves once per top-level item** - Severity: **Medium**. Kind: usability (feedback).
+   - Where: [TransferProgressModel.cs:85](../../iTerminal.Presentation.Xaml/Models/TransferProgressModel.cs) (`RowDone`), [ShellViewModel.cs:219](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs); its class comment says so.
+   - Problem: copying one folder of thousands of files, or one large file, between local folders shows 0% and "Files: 0/N" until it is over, which looks like a hang. Copies off a drive do report bytes. Heuristic: Visibility of status.
+   - Improvement: the per-file walk of finding 185 gives a count and the current file name; report bytes through the `StreamToAsync` progress that the drive path already uses.
+   - Effort: S once 185 is done.
+
+190. **The menu says "Undo rename or move", and only one single rename can be undone** - Severity: **Medium**. Kind: usability (error recovery), consistency.
+   - Where: [MainScreen.xaml:51](../../iTerminal.Presentation.Xaml/Screens/MainScreen.xaml), [ShellViewModel.Panels.cs:128](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.Panels.cs), [ShellViewModel.cs:355](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (`_renamed` is set only here), `:430` (`MultiRenameAsync` records nothing). `mc-parity.md` lists undo of rename, multi-rename and dialog moves. Survey 6 item 198.
+   - Problem: after a multi-rename or an F6 move, Ctrl+Z says "Nothing to undo." or, worse, undoes an older rename. Heuristic: Error recovery, Consistency.
+   - Improvement: record the list of done (from, to) pairs of the last rename, multi-rename or move and undo them in reverse, or forget the older record when another operation runs and rename the menu entry.
+   - Effort: M.
+
+191. **A second Enter wipes at once, before the total is shown** - Severity: **Medium**. Kind: usability (error prevention).
+   - Where: [ProtectModels.cs:410](../../iTerminal.Presentation.Xaml/Models/ProtectModels.cs) (`Confirm` runs on the second call with no time or count check), [ProtectDialogs.cs:164](../../iTerminal.Presentation.Xaml/Dialogs/ProtectDialogs.cs). The console dialog ignored an Enter within 400 ms (one of the retired findings 44, 45, 51 and 52).
+   - Problem: Enter pressed twice, or held long enough to repeat, destroys the files before the user has read the warning or the "written in total" line, which is counted in the background. Heuristic: Error prevention.
+   - Improvement: ignore an Enter within 400 ms of arming and until `Measure` has ended, with an injected `ITimeProvider`; better, arm with Enter and run with Y. Test both.
+   - Effort: S. **Unverified**: key repeat was not traced.
+
+47. **The overwrite question names the file but not what differs, and it opens on the tick box** - Severity: **Medium**. Kind: usability.
+   - Where: [FileConflictResolver.cs:53](../../iTerminal.Application/Services/FileConflictResolver.cs), [ConflictPromptDialog.cs:34](../../iTerminal.Presentation.Xaml/Dialogs/ConflictPromptDialog.cs) (`InitialFocus => ApplyToAllBox`), [ConflictPromptDialog.xaml:9](../../iTerminal.Presentation.Xaml/Dialogs/ConflictPromptDialog.xaml) (fixed white on dark red). Survey 6 item 193.
+   - Problem: Keep newer and Keep larger are offered without either side's date or size, which mc and Microsoft's guidance both put in this question. Enter does nothing on the tick box, which takes Space only (**unverified** in the dialog). Heuristic: Recognition rather than recall, Consistency.
+   - Improvement: two lines, "Source: 12.3 MB, 2026-11-14 10:02" and "Target: ...", from the two URLs; focus Skip first; take the error colours from the theme.
+   - Effort: S to M.
+
+46. **The multi-rename preview cannot be scrolled from the keyboard** - Severity: **Medium**. Kind: usability, accessibility.
+   - Where: [FileOperationDialogs.cs:353](../../iTerminal.Presentation.Xaml/Dialogs/FileOperationDialogs.cs) (`PreviewList.CanFocus = false`), [MultiRenameModel.cs:110](../../iTerminal.Presentation.Xaml/Models/MultiRenameModel.cs) (the reason is trailing text in one colour).
+   - Problem: rows below the first screenful cannot be read with the keyboard, so a blocked or duplicate name there is counted and not found; with long names the reason falls past the right edge. Heuristic: Keyboard, Error prevention.
+   - Improvement: forward Up, Down, PageUp and PageDown from the three boxes to the list; start a row that will not be renamed with `!` and colour it with `ColorScheme.Error`.
+   - Effort: S to M.
+   - Status: partly fixed by #1100; a preview cut at 500 rows now ends with "… and N more rows".
+
+192. **Much of what these dialogs and their results say is English only** - Severity: **Medium**. Kind: localization.
+   - Where: [FileOperationModels.cs:246](../../iTerminal.Presentation.Xaml/Models/FileOperationModels.cs) ("Delete N items", "Delete folder"), `:412` and the other validation messages, [FileOperationDialogs.cs:124](../../iTerminal.Presentation.Xaml/Dialogs/FileOperationDialogs.cs) (dialog titles), [ProtectModels.cs:354](../../iTerminal.Presentation.Xaml/Models/ProtectModels.cs) (the whole wipe screen), [TransferProgressModel.cs:125](../../iTerminal.Presentation.Xaml/Models/TransferProgressModel.cs) ("Files:", "Size:"), `:46` (`Progress.CancelFooter` has no key in any `.resx` file), [ShellViewModel.cs:233](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (result lines), [GitModel.cs:272](../../iTerminal.Presentation.Xaml/Models/GitModel.cs).
+   - Problem: a German or Hungarian user reads a translated form with an English title, error, warning and result; the text that says a wipe cannot be undone is among them. Heuristic: Consistency, Error recovery.
+   - Improvement: `UiText.Get` with keys in all six files, the file operations first and the warnings before the status lines; add a test that opens each dialog in `de`.
+   - Effort: M.
+
+49. **A folder is deleted with no word of how much is in it** - Severity: **Low**. Kind: usability (error prevention).
+   - Where: [FileOperationModels.cs:237](../../iTerminal.Presentation.Xaml/Models/FileOperationModels.cs) (Recursive starts ticked), `:233` (several items are one line, "N items: a, b, c"), [FileOperationDialogs.cs:104](../../iTerminal.Presentation.Xaml/Dialogs/FileOperationDialogs.cs) (the box is scrolled to its end). Survey 6 item 198.
+   - Problem: one Enter removes a tree whose size is unknown; for a long selection only the last names are in view. Heuristic: Error prevention.
+   - Improvement: count files and bytes on a worker (`ShellViewModel.Measure`) and show "N files, X" when it lands.
+   - Effort: S to M.
+   - Status: partly fixed. The permanent delete is named on the button and on a warning line; the count is open.
+
+50. **The German "not available here" line is cut where it says the delete is for good** - Severity: **Low**. Kind: localization, resilience to size. **Unverified**: arithmetic, not drawn.
+   - Where: [DeleteDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/DeleteDialog.xaml), key `Field.MoveToRecycleBinNotHere` (77 characters in German; the form is 74 cells on an 80-column dialog, two of them the check mark).
+   - Problem: the end of the sentence is lost. The new warning line under the boxes says it again, which lowers the harm. Heuristic: Localization.
+   - Improvement: shorten the German text; add a test that each translation fits 72 cells.
+   - Effort: S.
+
+54. **The rename dialog's key hints leave out Shift+Tab** - Severity: **Low**. Kind: consistency.
+   - Where: [FileOperationDialogs.cs:134](../../iTerminal.Presentation.Xaml/Dialogs/FileOperationDialogs.cs) (it replaces the form's hints).
+   - Problem: F1 lists fewer keys here than in the sibling dialogs. Heuristic: Consistency.
+   - Improvement: yield `base.GetKeyHints()` between Enter and Esc.
+   - Effort: S.
+   - Status: the other half is fixed: a name with a path separator is now refused with "cannot be a name".
 
 ### What works well
 
-- `TransferSpaceGuard` checks free space before a copy and prompts, and `TransferDialog` shows the resolved destination live under the box (`UpdateTargetPreview`), so a bare name typed into "To" is never a surprise.
-- `DeleteDialog` starts on the Recycle Bin (Trash on Linux) only where one exists, disables the box elsewhere and says why (`ApplyRecycleBinAvailability`), and scrolls the read-only path to its end so the name being deleted stays visible.
-- `RenameDialog` selects the name without its extension (`NameSelection`), so typing keeps `.docx`; the batch rename is undoable with Ctrl+Z (`RenameUndoService`).
-- `MultiRenamePlanner` works on names only, so the preview can recompute on every key without touching a disk; `MultiRenameCommand.CanExecute` is false when no row would be renamed, and non-`Ok` rows are never submitted.
-- `FormDialog` clears an error when the user starts typing again, and `CenterInParent` clamps a dialog to the screen, so 80x24 shows every dialog here whole.
-- The wipe dialog says plainly what an overwrite cannot reach (SSD remapping, snapshots, copy-on-write), asks twice, and states that Esc keeps what was already wiped.
-- The conflict resolver serialises prompts, keeps "apply to all" for the run, and Esc means Cancel of the whole run, as the dialog's comment says.
+- Copy, move, delete and rename run on a worker ([FileCommands.cs:67](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs)), and an I/O or access error reaches a message box.
+- The delete dialog starts on the Recycle Bin or Trash where there is one; without it the button reads "Delete for good" in the error colour with a warning line, and the title and colour follow the tick at once.
+- The overwrite question has no default button, offers Skip, Rename, Keep newer and Keep larger with a letter each, and Esc cancels the run.
+- A folder cannot replace itself or a folder it is inside ([FileSystemService.cs](../../iTerminal.Infrastructure/Services/FileSystemService.cs)).
+- The rename box selects the name without its extension; multi-rename plans from names alone, so typing never waits for the disk.
+- The transfer box holds the full target path for one item, shows it under the box and accepts a new name; the typed error clears when the user types.
+- The wipe dialog keeps its footer to the keys of the phase and says what an overwrite cannot reach.
 
 ### Research cross-reference
 
-- **Console survey item 147 (hot-key marker in a caption):** confirmed and given a cost by finding 48. Five dialogs here pass fixed letters, and one passes the wrong caption; an `&` marker in the caption would make the key and its underline come from one string and survive translation.
-- **Console survey item 94 (quick modal dialogs):** the conflict prompt and the wipe's four-phase machine are two more hand-built confirmations (the Git client's inline prompt is in the Feedback controls section); the wipe's per-phase footer (`Wipe.FooterArmed`, `Wipe.FooterRunning`) shows what a shared "prompt with phases" helper would give the others.
-- **Tui comparison item 72 (form bound to a model):** `DeleteDialog`, `RenameDialog` and `TransferDialog` each repeat the same Url, label and button wiring on top of `FormDialog`; no change needed before the research item is built.
-- **Security survey item 23 (sanitisation category and record for a wipe):** needs a layout decision first. The Choosing screen already uses most of its rows and the armed screen now carries the total line (`Wipe.Total`); a category line and a "record saved" line would need a taller dialog or a second page. The research text about what the dialog states matches the source.
-- **AI survey item 16 (shared approval shape):** these dialogs hold the preview a human sees before a delete, move or wipe; if the AI approval dialog and these dialogs are to say the same thing ("N items, X in total, permanent"), finding 49 should be built first so the summary exists as data (the wipe's armed screen already shows a total). Not checked in `AiActionApprovalService`.
-- **Console survey item 1 (wide characters):** `TransferDialog`, `DeleteDialog` and `MultiRenameDialog` still count characters in `ScrollableSize`, `Shrink` and `PadRight`; covered by finding 4, not repeated here.
+- **Survey 6 items 193 to 198** are the design side of findings 47, 53, 184, 185, 188 and 190.
+- **Survey 5 item 180** (an error that says what to do next): finding 188 extends it to the file operations.
+- **Survey 5 item 182** (a read-only run) would gate these commands; nothing here depends on it.
+- **AI overview, a shared shape for approvals:** finding 49's counted summary would give it the data. Not re-checked in the research document.
+- Layout decisions needed first: the folder question of finding 184 (one more answer in a three-by-two grid) and a hide key for the progress window (finding 185).
+- `mc-parity.md` disagrees with the source on the free-space guard (finding 187) and on undo of multi-rename and moves (finding 190). It was not edited.
 
 ### Suggested order
 
-1. Quick wins (S): finding 48 (caption for the hot key, label wording), finding 50 (German line), finding 54 (rename hints).
-2. Medium, high leverage: finding 49 (permanent delete wording), finding 46 (preview keyboard and status), finding 47 (conflict details and focus).
-3. Low: finding 53 (re-mark after a cancelled batch), after finding 29 (Esc on the progress window) is decided, because they interact.
-
-Nothing here is High: no finding shows data loss or a measured miss of the 200 ms budget. Finding 47 should be confirmed first with a `ConsoleAppDriver` test (what Enter does on the "Apply to all" box).
+1. Quick wins (S): finding 53 (keep marks), finding 191 (wipe guard), finding 187 (free space), findings 50 and 54.
+2. High: finding 184 (folder replace), then finding 185 with 189 (per-file copy that can stop and report).
+3. Medium: findings 188, 186, 190, 47, 46 and 192, then 49.
 
 ## Music player: F3 music viewer, playlist and catalog panels, audio output
 
@@ -505,7 +554,7 @@ Scope: the music player. It was picked as one area because it is the feature wit
 
 ### Summary
 
-- Nothing High is open: the earlier High finding (the audio device list built on the UI thread) and the Medium findings about the missing transport keys, the cut viewer key line, the queue that could not be reordered, saved or loaded, the "Unknown artist" rows, the album order and the catalog rebuild cost are all fixed and removed. What is left is two small faults left by the device fix (findings 71 and 72) and polish (findings 62 to 64).
+- Nothing High is open: the earlier High finding (the audio device list built on the UI thread) and the Medium findings about the missing transport keys, the cut viewer key line, the queue that could not be reordered, saved or loaded, the "Unknown artist" rows, the album order and the catalog rebuild cost are all fixed and removed. What is left is one small fault left by the device fix (finding 72) and polish (findings 62 to 64).
 - Strengths to keep: the shared player singleton, the stale-read guard on tag reads, rows rebuilt only when the queue, the cursor or the state moved, and a status line that puts the engine's errors before the viewer's own.
 
 ### Findings
@@ -528,12 +577,6 @@ Scope: the music player. It was picked as one area because it is the feature wit
     - Problem: music libraries are where CJK and emoji titles are most common; the viewer's rows and the panel header count characters, so a wide title overflows or splits a pair (finding 4 covers the control level). On a short terminal the viewer shows an empty frame with no message. In a 40 column panel the footer's middle (volume, repeat, shuffle) is what `Shrink` removes, while the hint text at the end stays. Heuristic: Resilience to size and content.
     - Improvement: use `TextWidth.Of` and `TextWidth.Fit` in `WriteLine` and the header (as `CsvGrid` now does); draw a "Terminal too small" line when the dialog cannot fit its rows; move the hint to the front of the footer so that the state items, not the hint, are the part elided only when needed.
     - Effort: S to M. **Unverified**: all three by reading only; a `ScreenBuffer` test with a CJK title and an 80x12 buffer would show them.
-
-71. **A rescan no longer reports its result, and "Looking for outputs…" stays in the footer afterwards** - Severity: **Low**. Kind: usability (feedback). Found while checking the audio device fix (finding 55, removed).
-    - Where: [ContentModelMusicPlaylist.cs:394](../../iTerminal.Presentation/Model/ContentModels/ContentModelMusicPlaylist.cs) to `:398` (`RescanDevices` calls `Refresh()` and sets the status to `Music.Probing`), `:131` (`OnDevicesChanged` only calls `Refresh()`), [ContentModelMusicBase.cs:133](../../iTerminal.Presentation/Model/ContentModels/ContentModelMusicBase.cs) to `:135` and `:149` (`StatusMessage` is cleared only by `SetUrl`), `Music.Rescanned` in `AppStrings.resx:8754` (no caller in `iTerminal.Core`).
-    - Problem: before the change the status read "Devices rescanned (PulseAudio)" and was true when it showed. Now it reads "Looking for outputs…" at once and keeps reading it after the probe has landed, until the user leaves the folder, so a finished probe looks like one that never ends. The new list rows and the output row do change, but the footer says otherwise. Heuristic: Feedback and visibility of status.
-    - Improvement: remember in the model that a rescan was asked for; in `OnDevicesChanged`, when that flag is set, clear it and call `SetStatus` with the existing `Music.Rescanned` text (backend name and device count); otherwise clear a leftover `Music.Probing` status. Test: a `FakeAudio` backend with `AudioDeviceServiceTest`'s held-open probe, then assert `StatusMessage` after the release.
-    - Effort: S. **Unverified**: read from source; a model test over the fake device service would confirm.
 
 72. **The viewer builds the device name on every idle pass to decide whether to repaint, which the dialog already does every 50 ms** - Severity: **Low**. Kind: performance. Found while checking the audio device fix (finding 55, removed).
     - Where: [MusicFileViewerDialog.cs:597](../../iTerminal.Presentation/Dialogs/Music/MusicFileViewerDialog.cs) to `:607` (`OnIdle` calls `CurrentDeviceName()` before `base.OnIdle()`), `:578` to `:591` (`GetDevices()` under a lock, a `FirstOrDefault` closure, a string compare, `UiText.Get` while probing), [Dialog.cs:107](../../iConsole/Dialogs/Dialog.cs) to `:119` (the base repaints at most every 50 ms).
@@ -560,7 +603,7 @@ Scope: the music player. It was picked as one area because it is the feature wit
 
 ### Suggested order
 
-1. Quick wins (S): finding 71 (rescan status), finding 72 (idle lookup), finding 62 (strings and colours), finding 63 (idle repaint and static rows).
+1. Quick wins (S): finding 72 (idle lookup), finding 62 (strings and colours), finding 63 (idle repaint and static rows).
 2. Low: finding 64.
 
 ## Dialog set: tables, live data and labels across the dialogs
@@ -661,12 +704,6 @@ Scope: the menu stack: `MenuBar`, `MenuItem` (the drop-downs), `ContextMenu` and
    - Improvement: make `MenuItem` Esc close the open submenu first (as Left does, `CloseOrRetreat` at `:493`) and the bar next; pick one wrap rule for both menus and note it in `ui-framework.md`.
    - Effort: S.
 
-75. **Two words in the panel menu are not translated: "Open" and the English command titles** - Severity: **Low**. Kind: localization.
-   - Where: [FileContextMenu.cs:52](../../iTerminal.Presentation/Controls/Contents/FileContextMenu.cs) (`("Open", "Enter", open)`; there is no `Ctx.Open` key in the `.resx` files), `:75`, `:92` and `:93` (`null` title, so the command's English `Title` is used for Open with, Git pull and Git sync).
-   - Problem: the menu is otherwise localized (`Ctx.*` keys), so a German user sees "Open" first and untranslated entries after. Heuristic: Consistency.
-   - Improvement: add `Ctx.Open`, `Ctx.GitPullRebase` and `Ctx.GitSync` to all six `.resx` files in sorted position and pass them as titles; reuse the `Menu.*` key for Open with if one exists.
-   - Effort: S.
-
 82. **Menu widths and click positions count characters, not cells** - Severity: **Low**. Kind: resilience to content.
    - Where: [MenuBar.cs:71](../../iConsole/Controls/MenuBar/MenuBar.cs) and `:83`, [MenuItem.cs:69](../../iConsole/Controls/MenuBar/MenuItem.cs), `:86`, `:147`, [TerminalMenuBar.cs:454](../../iTerminal.Presentation/Controls/MenuBar/TerminalMenuBar.cs), [ContextMenu.cs:326](../../iConsole/Controls/ContextMenu.cs) and `:338`, [FileContextMenu.cs:102](../../iTerminal.Presentation/Controls/Contents/FileContextMenu.cs). `TextWidth.Of` and `TextWidth.Fit` exist in `iConsole/Display/TextWidth.cs` and `CsvGrid` already uses them.
    - Problem: a title or an entry with a wide character (a CJK or emoji name from a plugin or a program name in "Open with") is counted as one cell, so the drop-down is too narrow and a click lands on the wrong title. The six shipped languages are all narrow, so nothing is wrong today. Heuristic: Resilience to content.
@@ -707,7 +744,7 @@ Scope: the menu stack: `MenuBar`, `MenuItem` (the drop-downs), `ContextMenu` and
 
 ### Suggested order
 
-1. Quick wins (S): finding 109 (two colour values and a ratio test), finding 75 (three `.resx` keys), finding 83 (Esc and wrap rule), finding 82 (`TextWidth`), finding 80 (check on a 0x08 terminal), finding 81 (cache the columns).
+1. Quick wins (S): finding 109 (two colour values and a ratio test), finding 83 (Esc and wrap rule), finding 82 (`TextWidth`), finding 80 (check on a 0x08 terminal), finding 81 (cache the columns).
 2. Medium: finding 78 (underline and suffix), finding 79 (disabled entries and a toast), then findings 76 and 74 as one sequence (the scroll window in `ContextMenu`, then groups and hot keys on the panel menu), then finding 77 (page keys, letter jump, wheel).
 
 ## F3 viewer log history
@@ -726,6 +763,7 @@ Scope: the log history added to the F3 viewer in #833: `ViewerOlderLogCommand` a
    - Problem: a user who opens `app.log` has no sign that a history of the last logs exists, or which key steps through it. Once there, the title does not say "2 of 5", and a key press at the end of the list does nothing and says nothing. Heuristic: Discoverability, Feedback and visibility of status.
    - Improvement: in `GetKeyHints` yield "Ctrl+PageUp/PageDown" with a new `Hint.OlderNewerLog` text (six `.resx` files) while `IsShowingLog` and the history has a neighbour, as `CalendarDialog` does for its year keys (`CalendarDialog.cs:153`). Optionally add the position to `ComposeTitle`. Test: a viewer on a `.log` with two logs in the history lists the hint; on a `.txt` it does not.
    - Effort: S.
+   - Status: partly fixed by #1100, still open. The viewer lists Ctrl+PageUp and Ctrl+PageDown ([FileViewerDialog.cs:390](../../iConsole/Dialogs/FileViewerDialog.cs)), but whenever a history service exists, so a text file that is no log lists them too; the position and the end-of-history feedback are not added.
 
 85. **Ctrl+PageUp and Ctrl+PageDown are tab-switch keys in some terminal emulators** - Severity: **Low**. Kind: usability, consistency with the key rules.
    - Where: [ViewerOlderLogCommand.cs:12](../../iConsole/Commands/ViewerOlderLogCommand.cs), [ViewerNewerLogCommand.cs](../../iConsole/Commands/ViewerNewerLogCommand.cs), `key-patterns.md` (chords the host leaves alone).
@@ -755,7 +793,7 @@ Scope: three dialogs that share one shape, a list with single-letter keys (N, E,
 
 - The three dialogs follow the project's hard rules well: whole-rectangle painting, the environment editor never touches the registry or a file on the UI thread, destructive actions ask first, a dialog is clamped to the terminal, and the highlight follows the item by id or name.
 - Biggest problems: the contact list re-reads, filters and sorts the whole store once per compared row (finding 86), the environment editor has no list editor for a long value such as `Path` (finding 87), and all three forms are append-only text with no cursor, where the remote connection form already uses `FormPanel` (finding 88).
-- The y/n question behaves differently in each dialog: in the workspace manager "n" opens the save form (finding 89), in the other two Esc closes the whole dialog (finding 94).
+- The y/n question behaves differently in each dialog: in the workspace manager "n" opens the save form (finding 89, fixed), and Esc closed the whole dialog in the other two (finding 94, fixed).
 - Text that is not localized or not width-aware sits in the same few places (findings 91 and 92).
 
 ### Findings
@@ -803,12 +841,6 @@ Scope: three dialogs that share one shape, a list with single-letter keys (N, E,
    - Improvement: convert in this order, each with its own tests and localized column headers in six `.resx` files: the environment variables (`Table<SystemEnvironmentVariable>`, a `SortRequested` on Name; `_loaded` becomes `EmptyText`), the contacts (`Table<Contact>`, the highlight by id stays through `ReplaceAll`), the workspaces (`Table<Workspace>` with the mark, number, name and two location columns). The filter, forms and status lines stay. The `1-9` keys of the workspace list stay as they are.
    - Effort: M per dialog.
 
-94. **Esc during a y/n question closes the whole dialog in the contact and environment dialogs** - Severity: **Low**. Kind: consistency, keyboard and focus.
-   - Where: [ContactManagerDialog.cs:154](../../iTerminal.Presentation/Dialogs/Contacts/ContactManagerDialog.cs) to `:168` and [EnvironmentVariablesDialog.cs:340](../../iTerminal.Presentation/Dialogs/EnvVars/EnvironmentVariablesDialog.cs) to `:352` (Esc sets `Browse` and `break`s into the dialog's own close), [WorkspaceManagerDialog.cs:173](../../iTerminal.Presentation/Dialogs/Workspaces/WorkspaceManagerDialog.cs) to `:179` (Esc withdraws the question only), `CLAUDE.md` ("Esc closes one layer at a time").
-   - Problem: the question is a layer, and Esc is the key people use to say "no, back out". In the contact and environment dialogs it withdraws the question and also closes the dialog behind it, so a user who started a delete and thought better loses the list position and any filter. The comment says this is on purpose; the workspace manager does the opposite, and the hint in each dialog ("Any other key: Keep") does not mention it. Heuristic: Keyboard and focus, Consistency.
-   - Improvement: return true after withdrawing the question on Esc, in both dialogs, so the next Esc closes. Test: delete question, Esc, the dialog is still open and the contact is still listed; a second Esc closes it.
-   - Effort: S.
-
 95. **The workspace list reads and parses the saved JSON on every draw** - Severity: **Low**. Kind: performance.
    - Where: [WorkspaceManagerDialog.cs:626](../../iTerminal.Presentation/Dialogs/Workspaces/WorkspaceManagerDialog.cs) (`_workspaces.ActiveName` inside `DrawList`), [WorkspaceService.cs:28](../../iTerminal.Infrastructure/Services/Workspaces/WorkspaceService.cs) to `:37` (takes a lock, reads the setting and calls `Read()`, which deserializes the whole list at `:190`), [WorkspaceManagerDialog.cs:117](../../iTerminal.Presentation/Dialogs/Workspaces/WorkspaceManagerDialog.cs) (`_activeName` already holds the same value from `Reload`), `:572` (`Draw` holds `_sync`).
    - Problem: each frame deserializes every saved layout to learn a name the dialog already has, under the dialog's lock. With nine workspaces the cost is small, so this does not reach the budget, but it repeats on every key and every repaint, and it holds the lock that the key handler needs. Heuristic: Performance.
@@ -852,7 +884,7 @@ Scope: three dialogs that share one shape, a list with single-letter keys (N, E,
 
 ### Suggested order
 
-1. Quick wins (S): finding 89 (consume the key), finding 94 (Esc), finding 95 (use `_activeName`), the `Selected` local of finding 86, finding 96 (colours), finding 92 (`TextWidth.Fit`).
+1. Quick wins (S): finding 95 (use `_activeName`), the `Selected` local of finding 86, finding 96 (colours), finding 92 (`TextWidth.Fit`).
 2. High severity: finding 86 (cache the sorted list). Then finding 87 (the path-list editor), which needs a layout decision first.
 3. Medium: finding 91 (messages and the field index), finding 90 (restore check), finding 88 (forms on `FormPanel`), then finding 93 (tables), finding 97 (one key list), finding 98 (masking).
 
@@ -865,7 +897,7 @@ Scope: the three dialogs that show something changing while the user watches: `T
 - The three dialogs follow the project's hard rules where the bug history points: the scan and the process sample run off the UI thread and land through `OnIdle`, the cursor follows an item by identity, destructive keys ask first, and a narrow terminal drops columns instead of cutting names.
 - The Task Manager shows what the code calls a task, not what the user asked for: a compress is `iTerminal.Core.Tasks.CompressTask`, a panel refresh is `FilePanelRefreshTask file:///…`, and no row has progress or a queued or running mark (finding 110).
 - Disk usage is a read-only picture. `r` rescans from the folder the view was opened on and drops the user's place, `g` closes the dialog, and nothing deletes, so the clean-up loop is "look, close, delete, reopen, wait for a full rescan" (finding 111). The size model counts file lengths and has no guard for pseudo-filesystems (finding 112), and its bar chart can draw a slice in the background colour and has no legend (finding 113).
-- The Process manager is solid and, since #984, ends a process after a y/n question; it still opens on a wrong message for the first sample (finding 114) and says nothing when the end fails (finding 173).
+- The Process manager is solid and, since #984, ends a process after a y/n question; and it now says that it is reading, that a sample failed and why an end was refused.
 - No finding is High: nothing here loses data or was shown to break the 200 ms budget.
 
 ### Findings
@@ -875,12 +907,14 @@ Scope: the three dialogs that show something changing while the user watches: `T
    - Problem: a copy from the panel reads "Copy 3 items" (in English, with an English plural), a compress reads `iTerminal.Core.Tasks.CompressTask`, and the panel's own refreshes read `FilePanelRefreshTask file:///…`. No row shows how far a task is, although `BackgroundTask` holds the percentage, the remaining time and the current step in `Description`, and no row says whether it is queued, running or paused, although Ctrl+↑/↓ works only on a queued one. The cancel question quotes the same text, so with two copies running the user cannot tell which one Del will cancel. Heuristic: Visibility of status, Error prevention (cancel the right task), Recognition rather than recall.
    - Improvement: draw each row as a state mark (queued, running, paused; words or glyphs with a text fallback), a localized name from `Subject` or the first line of `Description`, and the percentage and remaining time when `ProgressPercentage` is above zero. `BackgroundTask` already has a `Subject` ([BackgroundTask.cs:20](../../iConsole/Tasks/BackgroundTask.cs), "what the task is being done to, in a few words") that the dialog does not read; the dialog can read it and the percentage from `BackgroundTask` (the one family that implements `IBackgroundTask`) or the interface can gain both. Give `CompressTask`, `ExtractTask`, `FolderSyncTask` and the discovery tasks a localized `Name`, turn the plural in `BatchOperationTask` into a `UiText` key with its count, and fold the panel's `Priority.Background` refresh tasks into one "n background refreshes" row, or hide them. Replace the `"[paused] "` literal with a key. Add a `ScreenBuffer` test with a real `BatchOperationTask` and a `CompressTask`, not the test's `NamedTask`.
    - Effort: M.
+   - Status: partly fixed by #1100. The paused mark is localized; the rows, progress and state are unchanged.
 
 111. **Disk usage cannot be acted on: `r` rescans the root and drops the user's place, `g` closes the dialog, and nothing deletes** - Severity: **Medium**. Kind: usability (efficiency, feedback).
    - Where: [DiskUsageDialog.cs:91](../../iTerminal.Presentation/Dialogs/DiskUsageDialog.cs) to `:101` (`StartScan` sets `_current` to null, the cursor to 0 and clears `_cursorOf`), `:361` to `:363` (`R` calls `StartScan(_scan.Path)`, the folder the view was opened on), `:444` to `:462` (`GoToPanelAsync` closes the dialog), `:464` (`Close` cancels the scan). The pattern to reuse is in [DuplicateFinderDialog.cs:19](../../iTerminal.Presentation/Dialogs/DuplicateFinderDialog.cs) (Delete asks y/n, then moves the files to the recycle bin on a background task). Survey 2 items 123, 130 and 131.
    - Problem: a person who reads the picture wants to free the space it shows. They go three levels down to a cache folder, see that it is the problem, and then have to close the view (`g`), delete in the panel, open Ctrl+Shift+F12 again and wait for a full scan of the whole tree, landing on the top level. `r` after a deletion does the same walk and the same jump back to the top, so the dialog's own "measure again" loses the place it was meant to refresh. The footer has no word for deleting. Heuristic: Efficiency, Visibility of status, Consistency with the duplicate finder.
    - Improvement: three steps, each one `/incremental-improvement`. (1) After a rescan lands, go back down to the folder and the cursor row the user was on (keep the path list of `_current`, apply it in the `OnIdle` branch that sets `_current`); S. (2) Let `r` re-measure only `_current` with `_service.Start(_current.Path)` and replace that subtree, then correct the sizes and counts of its ancestors; M. (3) Add Delete on the row under the cursor with a y/n in the footer, moving to the recycle bin where there is one (`IFileSystemService.DeleteFolder(moveToRecycleBin: true)`, as the duplicate finder does), then re-measure the parent; M to L. The end-to-end suite needs the `SandboxServices` recycle bin, as the duplicate finder's tests do.
    - Effort: S for (1), M each for (2) and (3).
+   - Status: partly fixed by #1100. A rescan returns to the folder the view was on ([DiskUsageDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/DiskUsageDialog.cs), `Rescan`), though the cursor goes to its first row; re-measuring one folder and Delete are open.
 
 112. **The size model counts file lengths, and a scan of a whole system drive has no guard for pseudo-filesystems or other mounts** - Severity: **Medium**. Kind: usability (accuracy), performance. **Unverified** (no scan was run).
    - Where: [DiskUsageService.cs:139](../../iTerminal.Application/Services/DiskUsage/DiskUsageService.cs) (the comment: "Sizes are file lengths, not the allocated clusters"), `:144` (`EnumerationOptions`: `IgnoreInaccessible`, `AttributesToSkip = None`), `:179` (only a reparse point is skipped), `:199` (`file.Length`). Survey 2 items 129 and 130.
@@ -894,12 +928,6 @@ Scope: the three dialogs that show something changing while the user watches: `T
    - Improvement: pick the slice colours from a list that leaves out the scheme's `Background` and `Foreground`, and tie them to the rows by writing a coloured `■` swatch in front of each of the first six rows (the same glyph the legend uses), so the bar maps to the list. Take the cursor row colours from `ColorScheme.SelectedFocusedForeground` and `SelectedFocusedBackground`, the folder rows from `Foreground` (the trailing `/` already marks a folder without colour) and the "other" row from `DisabledForeground`; the `▶` already carries the cursor without colour. Add a `ScreenBuffer` test per theme that no slice colour equals the background.
    - Effort: S to M.
 
-114. **The Process manager opens on "No process matches the filter." and has no state for a failed sample** - Severity: **Low**. Kind: usability (feedback).
-   - Where: [ProcessManagerDialog.cs:72](../../iTerminal.Presentation/Dialogs/ProcessManagerDialog.cs) (`EmptyText` is "No process matches the filter."), `:151` to `:157` (nothing is rebuilt until the first sample lands), [Table.cs:248](../../iConsole/Controls/Table.cs) (an empty table draws its `EmptyText`), `:160` to `:180` (`StartSample`: an exception ends in `finally`, and the task's exception is never observed), [ProcessService.cs:34](../../iConsole/Services/ProcessService.cs) (reads every process, two or three system calls each). The comment at `:151` says the list "does not flash 'no process'"; the table does, because the control draws its own empty text.
-   - Problem: for the time one sample takes (not measured; on Windows a few hundred milliseconds is likely) the dialog states the filter matched nothing, before the user has typed one. The CPU column shows "-" for the first second too, and the default sort is by CPU, so the order changes once when the second sample lands. If `Sample` throws, the list stays as it was, or stays on the wrong message, with no sign. Heuristic: Visibility of status.
-   - Improvement: set `EmptyText` to a "Reading processes…" key until `_shownVersion > 0`, then to the filter text; show "-" with a dimmed foreground, or note "CPU after the first second" in the summary; catch the failure in `StartSample` and put a message in `_summary`. Add a `ScreenBuffer` test that draws the dialog before the first sample.
-   - Effort: S. **Unverified**: the length of the first sample was not measured.
-
 115. **Finished and failed tasks leave the Task Manager at once** - Severity: **Low**. Kind: usability (error recovery). **Unverified** (what the progress window and the error prompt keep was not traced).
    - Where: [TaskManager.cs:191](../../iConsole/Tasks/TaskManager.cs) (`Tasks.Remove(task)` when the task ends), [BackgroundTask.cs:49](../../iConsole/Tasks/BackgroundTask.cs) (`Error`) and `:70` (`Failure`, kept whole), [TaskManagerDialog.cs:36](../../iTerminal.Presentation/Dialogs/TaskManagerDialog.cs) ("No background tasks are running."). Survey 1 item 104 marked the task list present; yazi's list also keeps failed tasks. Survey 2 item 128.
    - Problem: a copy that failed while the user was in another dialog is gone from the only screen that lists tasks, and with it the reason. Heuristic: Error recovery, Visibility of status.
@@ -911,12 +939,7 @@ Scope: the three dialogs that show something changing while the user watches: `T
    - Problem: the totals line under a folder's name, the most read line of the dialog, stays English in the five other languages, and the footer and the F1 list name different keys (the footer leaves out paging and Home/End). Heuristic: Consistency (text), Localization.
    - Improvement: one `DiskUsage.Totals` key with the size, file and folder counts as arguments (and `DiskUsage.PartialNote`, `DiskUsage.Percent`), in all six `.resx` files in sorted position; use `EmptyText` semantics for the empty folder; draw the footer from `GetKeyHints()` through `FitHints`, as `key-patterns.md` describes.
    - Effort: S.
-
-118. **Esc in the Process manager's filter closes the dialog instead of clearing the text first** - Severity: **Low**. Kind: consistency, keyboard and focus.
-   - Where: [ProcessManagerDialog.cs:67](../../iTerminal.Presentation/Dialogs/ProcessManagerDialog.cs) (a `TextBox` filter, no `ITransientOverlayHost`), [Dialog.cs:70](../../iConsole/Dialogs/Dialog.cs) (a dialog takes Esc before its children); the document manager does clear first (`DialogHint.ClearSearchThenClose`). Related: finding 6.
-   - Problem: a user who typed a filter and presses Esc to start again closes the dialog and the sample, as in no other filter box in the app. Heuristic: Keyboard and focus (Esc closes one layer at a time), Consistency.
-   - Improvement: do the same as finding 6 proposes for `SearchBox`: when the box has text and focus, Esc clears it and the next Esc closes. Put the hint in `GetKeyHints`.
-   - Effort: S.
+   - Status: partly fixed by #1100. The paused mark is localized; the Disk usage texts were not re-read.
 
 119. **Disk usage cuts and pads names by UTF-16 length** - Severity: **Low**. Kind: resilience to content. **Unverified** (no render of wide text).
    - Where: [DiskUsageDialog.cs:290](../../iTerminal.Presentation/Dialogs/DiskUsageDialog.cs) (`name.Cut(nameWidth).ExpandRight(nameWidth)`), [StringHelper.cs:37](../../iConsole/Helper/StringHelper.cs) (`Cut` counts chars), [TextWidth.cs:95](../../iConsole/Display/TextWidth.cs) (`Fit`). Related: findings 4 and 92.
@@ -928,12 +951,6 @@ Scope: the three dialogs that show something changing while the user watches: `T
    - Where: [DiskUsageDialog.cs:167](../../iTerminal.Presentation/Dialogs/DiskUsageDialog.cs) to `:178` (`UpdateLines` on every `OnIdle` while the scan runs, which also calls `StateHasChanged`), `:191` to `:208` (`Rows()` copies and, by name, sorts the children), `:74` to `:81` (`Selected` calls it), `:316` to `:371` (a key calls `Rows()`, then `UpdateLines` calls it again, and `UpdateChart` sorts the rows once more at `:150`).
    - Problem: while a scan of a big tree runs, the dialog builds a line list and repaints at the idle rate although the counters change a few times a second; and a folder with thousands of sub-folders is sorted two or three times for each arrow key. Neither reaches the 200 ms budget with normal trees, but both are repeated work. Heuristic: Performance.
    - Improvement: during the scan call `UpdateLines` only when `FilesScanned` or `CurrentFolder` changed; cache `Rows()` per (folder, sort mode) and clear it in `StartScan`, `Enter`, `GoUp` and `S`. Confirm with a `PhaseDurations` test on a fake tree with 20 000 children.
-   - Effort: S.
-
-173. **Ending a process that the system refuses says nothing** - Severity: **Medium**. Kind: usability (feedback, error recovery). Found in the re-check of finding 116, which #984 fixed.
-   - Where: [ProcessManagerDialog.cs:416](../../iTerminal.Presentation/Dialogs/ProcessManagerDialog.cs) to `:433` (`AnswerKill`: `ProcessService.Kill(id)` on a worker, then `_sampleAfterKill = true`; the result is dropped), [ProcessService.cs:30](../../iConsole/Services/ProcessService.cs) to `:42` (`Kill` returns false on an access error or a process that has gone, and never says which), `:398` to `:410` (`BeginKill` refuses only the dialog's own process, silently). Survey 2 item 133; Survey 5 item 176.
-   - Problem: the user answers y, the row stays in the list at the next sample, and no line says "access denied" or "already ended". A system or elevated process is the usual cause on Windows and Linux, so the case is common, and the dialog looks as if the key did nothing. A silent refusal of the dialog's own process (`BeginKill` returns without a word) is the same. Heuristic: Visibility of status, Error recovery (WCAG 3.3.1 and 3.3.3 ask for the error to be named and a way out to be suggested).
-   - Improvement: let `Kill` return a small result (ended, gone, denied, own process), put the word on the summary line the way the question uses it (`_summary`, from `OnIdle`, never from the worker), for example "Could not end svchost (PID 880): access denied. Run iTerminal as an administrator, or use a shell." Keep the message until the next key. Add a `ProcessManagerDialogTest` with a fake kill that returns denied.
    - Effort: S.
 
 ### What works well
@@ -954,7 +971,7 @@ Scope: the three dialogs that show something changing while the user watches: `T
 
 ### Suggested order
 
-1. Quick wins (S): finding 114 (a "Reading processes…" text), finding 117 (keys and one key list), finding 118 (Esc clears the filter), finding 119 (`TextWidth.Fit`), finding 120 (cache the rows), the first step of finding 111 (rescan back to the same place).
+1. Quick wins (S): finding 117 (keys and one key list), finding 119 (`TextWidth.Fit`), finding 120 (cache the rows).
 2. Medium: finding 110 (readable Task Manager rows), finding 113 (chart colours and swatches), finding 112 (mounts and size model), then the rest of finding 111 (re-measure one folder, Delete with y/n).
 3. Then finding 115 (ended tasks), which is a new feature more than a repair.
 
@@ -965,18 +982,12 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
 ### Summary
 
 - The pages follow the project's rules well: each change is saved as it is made, the Panels page drops its spacer rows on a short terminal, the Global page wraps its text, and the screen saver and background pages say when a change takes effect.
-- Biggest problem: on Linux the default music folder is a developer's home path written into the source, so the hint on the Music page tells every user that "the system Music folder" is `/home/tamas/nata/music` (finding 139).
+- The earlier biggest problem, a developer's home path as the default music folder on Linux (finding 139), is fixed.
 - The folder boxes on the Music and Documents pages save and test the disk on every keystroke, on the key handler (finding 140).
-- At 80 columns the page area is about 42 cells wide. The Background page then gives its drop-downs one cell, and most hint lines on the other pages are cut at the edge (findings 141 and 142, **unverified** until drawn).
+- At 80 columns the page area is about 42 cells wide. The Background page cuts its labels, and most hint lines on the other pages are cut at the edge (findings 141 and 142, **unverified** until drawn).
 - Wins: nothing is lost by Esc, there is no OK or Apply to find, and the Panels page is the model of how a page should shrink.
 
 ### Findings
-
-139. **The default music folder on Linux is one developer's home path** - Severity: **Medium**. Kind: usability (consistency).
-    - Where: [iTerminal.Infrastructure/Services/Music/MusicLibraryService.cs:131](../../iTerminal.Infrastructure/Services/Music/MusicLibraryService.cs) (`return "/home/tamas/nata/music"` for `OperatingSystem.IsLinux()`), shown by [SettingsMusicTabPage.cs:121](../../iTerminal.Presentation/Dialogs/SettingsMusicTabPage.cs) ("Empty uses the system Music folder: {0}"). The same path has been there since the first public commit. `ResolveDocumentsFolder` ([DocumentLibraryService.cs:212](../../iTerminal.Infrastructure/Services/Documents/DocumentLibraryService.cs)) does it properly with `Environment.GetFolderPath`.
-    - Problem: on any Linux machine but the author's, an empty box means a folder that does not exist, and the page says it is the system Music folder. The library indexes nothing and the music catalog stays empty until the user finds the setting and types a path. Heuristic: Consistency (the Documents page resolves its default), Error recovery (the page's own hint promises a working default).
-    - Improvement: delete the Linux branch so `Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)` is used on every platform (.NET returns the XDG music folder on Linux); if it comes back empty, fall back to `Path.Combine(UserProfile, "Music")`. Add a test next to `SettingsMusicTabPageTest` that an empty setting resolves to a path containing no `tamas`, and one that mirrors the Documents resolver's test.
-    - Effort: S.
 
 140. **The folder boxes save on every keystroke and call `Directory.Exists` on the key handler** - Severity: **Medium**. Kind: performance, usability (error prevention).
     - Where: [SettingsMusicTabPage.cs:46](../../iTerminal.Presentation/Dialogs/SettingsMusicTabPage.cs) and `:91` to `:116` (`TextBox.PropertyChanged` -> `Set` -> `UpdateHint` -> `Directory.Exists` at `:122`), [SettingsDocumentsTabPage.cs:47](../../iTerminal.Presentation/Dialogs/SettingsDocumentsTabPage.cs), `:81` to `:93` and `:114`. `TextBox` has a `Submitted` event on Enter ([TextBox.cs:25](../../iConsole/Controls/TextBox.cs)). Survey item 151.
@@ -984,11 +995,12 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
     - Improvement: write the setting on Enter (`Submitted`) and when the box loses focus, not on each change; keep the typed text as it is until then. Run the `Directory.Exists` check on a background task and park the result for `OnIdle`, with an "Checking…" text meanwhile (the pattern of `EnvironmentVariablesDialog`'s `Outcome`). Esc should still leave the saved value alone.
     - Effort: M. **Unverified**: how often and how soon the indexer reads the setting was not traced; a `ConsoleAppDriver` test that types a path and counts reads would show it.
 
-141. **The Background page gives its drop-downs one cell on an 80-column screen** - Severity: **Medium**. Kind: usability (resilience to size).
-    - Where: [SettingsBackgroundTabPage.cs:21](../../iTerminal.Presentation/Dialogs/SettingsBackgroundTabPage.cs) (`LabelWidth = 46`) and `:91` to `:94` (`mode.ViewSize = Math.Max(1, ViewSize.Width - LabelWidth)`), [SettingsDialog.cs:53](../../iTerminal.Presentation/Dialogs/SettingsDialog.cs) (dialog is 0.8 of the screen), [Tab.cs:146](../../iConsole/Controls/Tabs/Tab.cs) and `:151` (strip width = longest page name + 6; page = the rest). The English label "Runtime dependency check (Runtime dependencies)" is 47 characters, longer than the 46 reserved. Survey item 147.
-    - Problem: on 80 columns the dialog is 64 wide, the tab is 62, the strip is 20 (`8-Screen saver`), so the page is 42 cells. The labels take 46, the mode box gets `Math.Max(1, -4)` = 1 cell, and the choice (Immediately, Delayed, On demand) cannot be read on the page where the choice is the whole point. German and Hungarian labels are longer. No test draws the page at a small size. Heuristic: Resilience to size, Accessibility (reflow at the smallest supported size).
-    - Improvement: size the label as `Math.Min(46, ViewSize.Width / 2)` and cut it with `TextWidth.Fit`, or put the drop-down on the row under its label below a width threshold, as the Panels page does with its spacer rows. Add a `ScreenBuffer` test at 80x24 that the page shows "On demand" for every row.
-    - Effort: S to M. **Unverified**: computed from the layout code, not drawn; `ITERMINAL_RENDER_DUMPS=1` at 80x24 would confirm the widths.
+141. **The Background page cuts its labels on an 80-column screen** - Severity: **Low**. Kind: usability (resilience to size). **Unverified**: arithmetic from the layout, not drawn.
+   - Where: [SettingsDialog.xaml:86](../../iTerminal.Presentation.Xaml/Dialogs/SettingsDialog.xaml) and the rows under it (label `Fill 3`, drop-down `Fill 2`).
+   - Problem: the drop-downs have room now, but the label gets three fifths of the page, about 25 cells on 80 columns, and the longest labels are over 40 characters, so the reader sees which mode is chosen and not always for what. Heuristic: Resilience to size.
+   - Improvement: shorten the labels (drop the repeated name in brackets), or put the drop-down under its label below a width threshold; assert on a drawn page at 80x24.
+   - Effort: S.
+   - Status: partly fixed by #1100; the one-cell drop-down is gone, the cut labels remain.
 
 142. **Hint and label text on seven of the eight pages is cut at the page edge; only the Global page wraps** - Severity: **Medium**. Kind: usability (resilience to size), localization.
     - Where: [Label.cs:39](../../iConsole/Controls/Label.cs) (pads to the width and writes; no wrapping), cut lines at [SettingsBackgroundTabPage.cs:49](../../iTerminal.Presentation/Dialogs/SettingsBackgroundTabPage.cs) (about 105 characters), [SettingsScreenSaverTabPage.cs:55](../../iTerminal.Presentation/Dialogs/SettingsScreenSaverTabPage.cs) (about 85), [SettingsMusicTabPage.cs:121](../../iTerminal.Presentation/Dialogs/SettingsMusicTabPage.cs) to `:123` and [SettingsDocumentsTabPage.cs:113](../../iTerminal.Presentation/Dialogs/SettingsDocumentsTabPage.cs) to `:119` (the hint holds a full path), [SettingsPanelsTabPage.cs:57](../../iTerminal.Presentation/Dialogs/SettingsPanelsTabPage.cs) (the natural-order check box label is 53 characters). The Global page's own comment records the same cut on 80 columns ("…remote hosts: Folde") and fixes it with `WrapWords` ([SettingsGlobalTabPage.cs:93](../../iTerminal.Presentation/Dialogs/SettingsGlobalTabPage.cs), [StringHelper.cs:49](../../iConsole/Helper/StringHelper.cs)). Survey item 147.
@@ -1002,23 +1014,12 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
     - Improvement: attach the same completion with `WithAutoCompletion`, and let Ctrl+F1 or a "Browse" key choose a folder through the folder selector. Do it after finding 140, since both change the same handler.
     - Effort: S to M.
 
-144. **"Immediately" is not translated, and the pages read their text once at construction** - Severity: **Low**. Kind: localization.
-    - Where: [SettingsBackgroundTabPage.cs:56](../../iTerminal.Presentation/Dialogs/SettingsBackgroundTabPage.cs) (`"Immediately"` is a literal; the other two modes use `UiText.Get`; no `Immediately` key exists in any `AppStrings*.resx`), and every page builds its labels and tab names in its constructor with `UiText.Get`. `SettingsDialog` is registered transient ([iTerminalApplicationBuilderExtension.cs:340](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs)); the language notice (`LanguageChanged`) is read only by the menu bar, the footer and `SystemInfoDialog`.
-    - Problem: in Hungarian, one of three choices on a page is English, and a person who changes the language with Ctrl+Shift+F3 may still see the old language on the pages until the dialog is built again. Heuristic: Consistency.
-    - Improvement: add `SettingsPage.Immediately` to all six `.resx` files at its sorted place and use it; re-read the page texts on `LanguageChanged` in `OnIdle` as `HotKeys` does, or build the dialog on each open.
-    - Effort: S for the string, M for the re-read. **Unverified**: whether the command keeps one dialog instance across opens was not traced; a test that switches language and reads the page title would show it.
-
 145. **Two of eight pages only point elsewhere, and the pointers cannot be used** - Severity: **Low**. Kind: usability (discoverability, efficiency).
     - Where: [SettingsGlobalTabPage.cs:20](../../iTerminal.Presentation/Dialogs/SettingsGlobalTabPage.cs) to `:22`, [SettingsNetworkTabPage.cs:16](../../iTerminal.Presentation/Dialogs/SettingsNetworkTabPage.cs) to `:17` (plain `Label` lines such as "Colour theme: Theme manager (Alt+F6)."), the page names `1-Global ` and `2-Network`. The Network page is two lines with no setting on it. `LinkLabel` exists in `iConsole`. Survey items 148 and 152; library comparison item 124.
     - Problem: the first page the dialog opens on is a list of places where settings are, with one check box; the user must close the dialog and press the key shown. "Global" tells nothing, and the second pointer line ("Network manager.") gives no key although the command has one (Ctrl+F5, [NetworkManagerDialogCommand.cs:12](../../iTerminal.Presentation/Commands/NetworkManagerDialogCommand.cs)). Heuristic: Discoverability, Efficiency, Consistency (the other six pages edit what they name).
     - Improvement: make each pointer line a `LinkLabel`-style row whose Enter closes the dialog and runs the named command through its `Command.RunAsync`; add the missing key text; rename page 1 for what it holds (for example "Display and themes") and fold page 2 into it, which also frees a number. Keep the numbers stable for anyone who learned them, or accept the shift and update `Settings.Hint` and the documentation.
     - Effort: M.
-
-146. **The key hint does not mention the page numbers** - Severity: **Low**. Kind: usability (discoverability).
-    - Where: [SettingsDialog.cs:29](../../iTerminal.Presentation/Dialogs/SettingsDialog.cs) ("Ctrl+Up/Down:page  Tab:next field  Esc:close"), [Tab.cs:637](../../iConsole/Controls/Tabs/Tab.cs) to `:648` (the F1 hint lists "Ctrl+<number>"), `Tab` draws the digit in the page name with `HighlightHotKey` ([Tab.cs:330](../../iConsole/Controls/Tabs/Tab.cs)).
-    - Problem: the numbers are in the page names but the line meant to say how to move between eight pages leaves out the quickest way; F1 has it. Heuristic: Discoverability, Consistency (hint and F1 disagree).
-    - Improvement: "Ctrl+1..8:page  Ctrl+Up/Down:page  Tab:field  Esc:close", in all six `.resx` files (`Settings.Hint`); build the digit range from the page count so a ninth page needs no edit.
-    - Effort: S.
+   - Status: partly fixed by #1100. The network pointer names Ctrl+F5; the pointers are still plain text.
 
 ### What works well
 
@@ -1027,7 +1028,7 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
 - The Global page wraps its text to the width and ends with an ellipsis when it does not fit; its comment records the bug that led to it.
 - Pages that need a restart or a later event say so in the page (`Settings.BgHint`, the OCR hint "Applies to images indexed from now on", `ScreenSaver.Hint`), so the cause of "nothing happened" is on screen.
 - Choosing an unchanged value does not rewrite the setting (`OnModeChanged`, `OnEffectChanged`); the combo boxes keep their mode order as the stored value.
-- The Music and Documents hints name the folder an empty box falls back to, so an empty box never reads as "nothing is indexed" (the Linux value of finding 139 aside).
+- The Music and Documents hints name the folder an empty box falls back to, so an empty box never reads as "nothing is indexed".
 - Tab pages carry a digit hot key, shown highlighted in the page name, and `Tab.GetKeyHints` documents it in F1.
 
 ### Research cross-reference
@@ -1041,9 +1042,9 @@ Scope: `SettingsDialog` (Tools > Settings, Shift+F8) and its eight tab pages: Gl
 
 ### Suggested order
 
-1. Quick wins (S): finding 139 (the Linux path), finding 146 (the hint), the string part of finding 144.
+1. Quick wins (S): none left; findings 139, 144 and 146 are fixed.
 2. Medium: finding 140 (commit on Enter or blur, background check), then findings 141 and 142 together (one wrapped label and one width rule, with an 80x24 `ScreenBuffer` test per page).
-3. Then finding 143 (completion), finding 145 (actionable pointers) and the re-read of finding 144.
+3. Then finding 143 (completion) and finding 145 (actionable pointers).
 
 Nothing in this review is High: no finding loses data or blocks a task that has no other route, and the 200 ms risk in finding 140 depends on a slow drive.
 
@@ -1058,6 +1059,7 @@ Scope: `ThemeManagerDialog` (Alt+F6) and `LanguageDialog` (Ctrl+Shift+F3), and t
     - Problem: to see a theme the user must apply it, and applying saves it for the next start. Esc closes the dialog but leaves the last theme tried in force and saved, so "I only wanted to look" costs a second visit to put the old theme back. The status line that says what happened, `{theme} theme applied.` ([ThemeManagerDialog.cs:141](../../iTerminal.Presentation/Dialogs/ThemeManagerDialog.cs)), is a literal English string and has no `.resx` key. This is the usability angle of Survey 1 items 106 and 107 and finding 109: a theme that is hard to read cannot be undone with Esc either. Heuristic: User control and error recovery.
     - Improvement: remember the theme at open; apply on Up and Down as a preview without saving (one `GetRootControl()?.Refresh()` per move, as `ApplySelected` already does), save on Enter, and restore the old theme on Esc. If previewing is too costly on a slow terminal, keep Enter and change the footer to say "Esc: close (the theme stays)".
     - Effort: S.
+   - Status: partly fixed by #1100. The status messages and the title are localized; Esc and preview are unchanged.
 
 156. **The language dialog takes no letter, and its Enter, Space and click rules are written nowhere** - Severity: **Low**. Kind: consistency. Extends finding 43. Partly fixed by #1011: Space now applies the language and a single click only moves the cursor.
     - Where: [LanguageDialog.cs:77](../../iTerminal.Presentation/Dialogs/LanguageDialog.cs) to `:110` (Up, Down, Home, End, Enter and Space; no type-ahead; the key list at `:77` says "Enter/Space"), [ThemeManagerDialog.cs:162](../../iTerminal.Presentation/Dialogs/ThemeManagerDialog.cs) (Enter and Space apply and the dialog stays open), `:48` (`EnableTypeAhead = true`).
@@ -1079,53 +1081,24 @@ Scope: the three read-mostly system dialogs that were rebuilt as tables, filters
 
 - The three dialogs follow the project's rules where the bug history points: reads run on worker tasks and land through `OnIdle`, the cursor follows a drive or an interface by identity through every refresh, a list says "Reading…" before its first pass, and Format asks for the drive letter back.
 - The most useful keys of the Disk manager are bare letters on the table, so a person who types a letter expecting a filter, as the Network manager and the panel allow, ejects the drive under the cursor with no question (finding 162, fixed: see Resolved).
-- System information puts every environment variable's value on screen and its Drives and Network Interfaces lines are about 100 columns wide, so at 80x24 the free space, the bar and the interface status are out of view (findings 163 and 164).
-- The three dialogs answer Esc, `/`, first focus, the key line and a finished action differently from each other and from the Process manager (findings 165, 166 and 169; 168 is fixed).
+- System information's unmasked environment values and over-wide lines (findings 163 and 164) are fixed.
+- The three dialogs answer Esc, `/`, first focus, the key line and a finished action differently from each other and from the Process manager (findings 166 and 169; 165 and 168 are fixed).
 - Nothing here is High: no finding loses data (Format and its drive-letter check are sound), and nothing was shown to break the 200 ms budget.
 
 ### Findings
 
-163. **System information prints every environment variable's value, tokens and keys included** - Severity: **Medium**. Kind: usability (privacy). Extends finding 98.
-    - Where: [SystemInfoDialog.cs:443](../../iTerminal.Presentation/Dialogs/SystemInfoDialog.cs) to `:451` (`Fit(variable.Key, 40) = value` for each variable), `:20` (the dialog opens with Ctrl+F11 to a summary of processor load and memory). Finding 98 is the same list in the environment editor.
-    - Problem: a person who opens System information to read the memory figure while sharing a screen or recording a demo does not expect secrets. The last section holds `GITHUB_TOKEN`, `AWS_SECRET_ACCESS_KEY` and the like, in clear, below the fold, and the values also reach a render dump. The editor has the same flaw but is a place a person goes to look at variables; this report is not. Heuristic: Error prevention, Accessibility (screen sharing).
-    - Improvement: one helper in `iTerminal.Application` (the same one finding 98 asks for) that says whether a variable name looks secret (`TOKEN`, `SECRET`, `PASSWORD`, `PWD`, `KEY`, `CREDENTIAL`, case-insensitive), and print `••••••` for such a value here. A key in this dialog (`V`) can reveal them for the session; the default is hidden. Add a `SystemInfoDialogTest` with a fake snapshot that holds `API_TOKEN`.
-    - Effort: S.
-
-164. **The Drives and Network Interfaces lines are wider than an 80-column terminal, so the free space and the interface status are cut off** - Severity: **Medium**. Kind: usability (resilience to size). **Unverified**: the width is arithmetic from the format strings, not a render.
-    - Where: [SystemInfoDialog.cs:466](../../iTerminal.Presentation/Dialogs/SystemInfoDialog.cs) to `:485` (`DriveLine`: name, type, format, Total, Used, Free, a bar, then Label), `:412` to `:424` (the interface line: name cut to 30, Type, Status), `:199` (every header is padded to 64), `:73` to `:90` (the dialog is 90 per cent of the screen; the viewer is two columns narrower), [TextViewerControl.cs:279](../../iConsole/Controls/Viewers/TextViewerControl.cs) (`WrapLines`, off by default; this dialog never sets it).
-    - Problem: a drive line is about 95 characters before the Label, and an interface line about 100, with the status last. On 80x24 the dialog is 72 wide and the text about 68, so `Free`, the bar and the label of every drive, and the status of every interface, are off the right edge. They can be reached only by scrolling sideways, which nothing says. The Disk manager shows the same drives as a table with a bar that shrinks to fit. Heuristic: Resilience to size, Visibility of status.
-    - Improvement: put what a reader wants first and what can be dropped last (`Free`, `Used %` with the bar, then Total, type, format, label), and let a drive and an interface take two lines when the viewer is under 100 columns, or set `WrapLines = true` on this viewer. Add a `ScreenBuffer` test at 80x24 that "Free" and the interface status are drawn.
-    - Effort: S to M.
-
-165. **At the usual 80x24 the Disk manager hides its Label, Type and File system columns, yet the filter and `T` match on them** - Severity: **Low**. Kind: usability (visibility). **Unverified**: arithmetic from the constants.
-    - Where: [DiskManagerDialog.cs:277](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs) to `:293` (`ColumnsFor`: an optional column is added only while the drive column keeps 14), `:390` to `:395` (`MatchesText` looks at label, type and file system), `:229` (the dialog is 80 per cent of the parent), [DiskManagerDialogTest.cs:193](../../iTerminal.Core.Test/Dialogs/DiskManagerDialogTest.cs) (the test names 40 and 120 only).
-    - Problem: on 80 columns the dialog is 64 wide and the table 60; the four fixed columns take 33 plus gaps, the drive column keeps 23, and adding the 14-wide label would leave 8, so none of the three optional columns shows until the terminal is about 88 columns wide. Typing "backup" or "ntfs" then keeps some rows and drops others with nothing on the row to say why, and the details pane shows only the row under the cursor. Heuristic: Visibility of status, Recognition rather than recall.
-    - Improvement: let the usage bar column shrink to five cells before the label is dropped (the percentage already stays), or show the matched field in the status line ("2 of 5 drives, label contains backup"). The reflow rule of `ColumnsFor` is already tested, so one more case at 60 is a test.
-    - Effort: S.
-
-166. **The three monitor dialogs answer Esc, the first focus and the key line differently from each other and from the Process manager** - Severity: **Low**. Kind: consistency. Extends finding 118.
+166. **The three monitor dialogs answer Esc, the first focus and the key line differently from each other and from the Process manager** - Severity: **Low**. Kind: consistency. Extends the Esc rule of resolved finding 118.
     - Where: [NetworkManagerDialog.cs:31](../../iTerminal.Presentation/Dialogs/NetworkManagerDialog.cs) (no `ITransientOverlayHost`; Esc closes the dialog with filter text in it; `dialogs.md` documents "Esc closes the dialog"), `:105` (filter first, so the sort keys written as "table focused" need a Tab first), `:440` to `:449` (no footer; only the F1 list), [DiskManagerDialog.cs:454](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs) (Esc clears the filter first; `/` focuses it), `:911` to `:929` (a footer key line), [ProcessManagerDialog.cs:88](../../iTerminal.Presentation/Dialogs/ProcessManagerDialog.cs) (a filter box, Esc closes).
     - Problem: Disk manager: table first, `/` for the filter, Esc clears it, a footer lists the keys. Network manager and Process manager: the filter has the focus, a letter filters, Esc closes the dialog, no footer. The Disk manager's `T` kind filter is not cleared by Esc, though the text says Esc clears "the filter". A person moving between them has to relearn the first key each time. Heuristic: Consistency, Keyboard and focus (Esc closes one layer at a time).
     - Improvement: pick the Network and Process manager's model, which is the panel's and the better for a short list: a typed letter filters, Esc clears the text first, and the next closes. Give the Disk manager's actions Ctrl+letter or buttons-only keys while the filter has the focus, or make `E`, `F` and `M` need the table focus plus the eject question that finding 162 added (now in place). Draw the footer of all three from `GetKeyHints()` through `StringHelper.FitHints`, as `key-patterns.md` ("A dialog's footer shows its status and its keys") describes.
     - Effort: M.
+   - Status: partly fixed by #1100. Esc clears the filter text first in the Network and Process managers, and clears the drive-kind filter in the Disk manager. The first focus and the footer still differ.
 
 169. **System information has no key line and no way to find a word in its report** - Severity: **Low**. Kind: usability (discoverability, efficiency). **Unverified** for the F1 list (the viewer's scroll keys are listed by `TextViewerControl.GetKeyHints`; whether the dialog shows them was not traced).
     - Where: [SystemInfoDialog.cs:20](../../iTerminal.Presentation/Dialogs/SystemInfoDialog.cs) (no `GetKeyHints`, no footer, no close button), [TextViewerControl.cs:17](../../iConsole/Controls/Viewers/TextViewerControl.cs) (`SearchModel`), [FileViewerDialog.cs:231](../../iConsole/Dialogs/FileViewerDialog.cs) (the F3 viewer passes `SearchModel` to its search commands and hints).
     - Problem: the report has 16 sections and, with a normal environment, well over 100 lines. A person who wants the GPU driver or one variable scrolls by line or page; the F3 viewer in the same app lets them search. Nothing on screen says Esc closes or that the arrows scroll. Heuristic: Discoverability, Efficiency, Consistency with the F3 viewer.
     - Improvement: list Esc, scrolling and Find in `GetKeyHints`, attach the viewer's `SearchModel` and the F3 viewer's find commands the way `FileViewerDialog` does, and add Ctrl+Up and Ctrl+Down (or `[` and `]`) to jump to the previous and next section header.
     - Effort: M.
-
-170. **Copy address copies only the first IPv4 address; the MAC, the gateway and an IPv6-only interface have no copy** - Severity: **Low**. Kind: usability (efficiency).
-    - Where: [NetworkManagerDialog.cs:421](../../iTerminal.Presentation/Dialogs/NetworkManagerDialog.cs) to `:438` (`CopySelectedAddress`: `Ipv4Address` only; "This interface has no IPv4 address."), `:455` (`CanExecute` needs an IPv4 address), `:391` to `:415` (the details pane shows IPv6, gateway, DNS and MAC as plain labels). Wake-on-LAN (network overview item 5) would need the MAC too.
-    - Problem: the values a person copies from a network screen are the address, the gateway, the DNS server and the MAC. An interface with only an IPv6 address, common on a tunnel or a VPN, gets a disabled button and a message. Heuristic: Efficiency, Flexibility.
-    - Improvement: make the details pane a `ListBox` of "label: value" rows, and let Ctrl+C copy the value under its cursor (IPv4 stays the default when the table has focus). No new control: `ListBox` and `TextClipboard.Current` are used already.
-    - Effort: M.
-
-171. **No smallest size: the Disk manager's button row runs past its frame below about 74 columns, and the Network manager's table meets its details below 14 rows** - Severity: **Low**. Kind: resilience to size. **Unverified**: arithmetic from the constants. Survey 3 item 147.
-    - Where: [DiskManagerDialog.cs:258](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs) to `:266` (five buttons 42 columns wide plus five gaps, so the close button starts at column 49 and is at least 8 wide, whatever the width), `:229` (80 per cent of the screen); [NetworkManagerDialog.cs:40](../../iTerminal.Presentation/Dialogs/NetworkManagerDialog.cs) (`ChromeRows = 10`), `:241` (`Math.Max(4, height - ChromeRows)`), `:251` (details top).
-    - Problem: on a 74-column terminal the Disk manager is 59 wide and its Close button reaches the border; on a 60-column terminal the dialog is 48 wide and the button starts at column 49, outside the frame, so the way out by mouse is off screen (Esc still works). On a terminal under about 14 rows the Network manager's table, which is never shorter than four rows, overlaps the details lines. The pop-up clamp (`CenterInParent`) keeps the dialog on screen but not its parts. Heuristic: Resilience to size.
-    - Improvement: the rule of Survey 3 item 147: a `MinimumSize` that `CenterInParent` honours and a one-line "Make the terminal larger" below it; until then let the Disk manager's button row wrap or drop `Disk image` first. Test at 60x16 with `ScreenBuffer`.
-    - Effort: S.
 
 172. **Two small per-idle allocations: the Disk manager copies the drive list 20 times a second, and System information builds its report twice for each sample** - Severity: **Low**. Kind: performance. **Unverified** (no timing).
     - Where: [DiskManagerDialog.cs:209](../../iTerminal.Presentation/Dialogs/DiskManagerDialog.cs) to `:215` (`AsSnapshot()` and `SequenceEqual` on each idle pass, at the 50 ms throttle of `Dialog.OnIdle`), [SystemInfoDialog.cs:257](../../iTerminal.Presentation/Dialogs/SystemInfoDialog.cs) to `:265` (`BuildReport` runs `BuildReportRows` once to find the widest label and again to pad; the environment variables are sorted in both; then `Split(Environment.NewLine)`), `:48` (`LineChart.Foreground = Color.Cyan`, a fixed colour).
@@ -1144,19 +1117,24 @@ Scope: the three read-mostly system dialogs that were rebuilt as tables, filters
 
 ### Research cross-reference
 
-- Network overview item 5 (Wake-on-LAN from the network manager) needs the MAC address as a copyable and selectable value and a free row in the layout; finding 170's details list is the place, and finding 171's minimum size comes first.
+- Network overview item 5 (Wake-on-LAN from the network manager) needs the MAC address as a copyable and selectable value and a free row in the layout.
 - Findings 98 and 163 are the same list in two dialogs and one helper serves both. Findings 118 and 166 are the same Esc rule. Finding 1, 113 and 172 (the trend colour) are the colour family.
-- Survey 2 items 129 and 130 (ncdu's flags and apparent size) apply to the Disk usage dialog, not to these three. Survey 5 items 178 (column chooser) and 179 (a key table for every dialog) are the design side of findings 165 and 169.
-- Security overview items that add a row to System information (LUKS, audit, and the like) are probes; each adds a line to the report, which makes finding 164 (line width) and finding 169 (search) more pressing.
+- Survey 2 items 129 and 130 (ncdu's flags and apparent size) apply to the Disk usage dialog, not to these three. Survey 5 items 178 (column chooser) and 179 (a key table for every dialog) are the design side of resolved finding 165 and of finding 169.
+- Security overview items that add a row to System information (LUKS, audit, and the like) are probes; each adds a line to the report, which makes finding 169 (search) more pressing.
 
 ### Suggested order
 
-1. Quick wins (S): finding 163 (mask the secret values), finding 173 (say why a kill failed; Monitoring scope). Findings 162, 167 and 168 are done (see Resolved).
-2. Then finding 164 (reorder and wrap the System information lines), finding 165 (the label when it matters), finding 171 (a minimum size) and finding 172.
-3. Finding 166 (one first-focus and Esc model) and finding 169 (find in the report), then finding 170 (a details list).
+1. Quick wins (S): finding 172. Findings 162, 163, 164, 167, 168, 171 and 173 are done (see Resolved).
+2. Then finding 166 (one first-focus and Esc model) and finding 169 (find in the report).
 
 ## Resolved
 
+- **32. Git client keys pressed while an action runs are dropped without a word** (scope: Feedback controls). Fixed by #1100: Enter, Space, a letter or a digit pressed while an action runs puts "Git is still working; try again." on the status line ([GitDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/GitDialog.cs), [GitModel.cs](../../iTerminal.Presentation.Xaml/Models/GitModel.cs)). The key is not queued, and the sentence is not localized (finding 192).
+- **71. A rescan no longer reports its result** (scope: Music). Fixed by #1100: "N outputs found." is shown when the probe that the rescan asked for lands ([ContentModelMusicPlaylist.cs](../../iTerminal.Presentation/Model/ContentModels/ContentModelMusicPlaylist.cs)).
+- **75. "Open" and command titles in the panel menu are not translated** (scope: Menus). Fixed: the XAML panel menu takes every entry from a `Ctx.*` or `Menu.*` key or `UiText.Title` ([MainScreen.ContextMenu.cs](../../iTerminal.Presentation.Xaml/Screens/MainScreen.ContextMenu.cs)).
+- **94. Esc during a y/n question closes the whole dialog** (scope: List-and-form dialogs). Fixed by #1100: Esc withdraws the delete question and stays in the list ([ContactsDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/ContactsDialog.cs), [EnvironmentDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/EnvironmentDialog.cs)).
+- **114. The Process manager opens on "No process matches the filter."** (scope: Monitoring dialogs). Fixed by #1100: "Reading processes…" until the first sample, a failed first sample says so, and an empty sample says "No processes listed." ([ProcessesDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/ProcessesDialog.cs)).
+- **118. Esc in the Process manager's filter closes the dialog** (scope: Monitoring dialogs). Fixed by #1100: Esc clears the filter first ([ProcessesDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/ProcessesDialog.cs)).
 - **173. Ending a process that the system refuses says nothing** (scope: Monitoring dialogs). Fixed: `ProcessService.Exists` tells a refused kill from a process that has gone, and the Process manager puts `Could not end X (PID n): access denied. …` on the summary line until the next key; Delete on the dialog's own process now says why it is refused ([ProcessesDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/ProcessesDialog.cs)).
 - **139. The default music folder on Linux is one developer's home path** (scope: Music). Fixed: the system Music folder is used on every platform, with `~/Music` when none is registered ([MusicLibraryPaths.cs](../../iTerminal.Application/Services/Music/MusicLibraryPaths.cs)). Test: `MusicFolder_IsNeverAHardCodedDeveloperPath`.
 - **163. System information prints every environment variable's value, tokens and keys included** (scope: System dialogs). Fixed: names containing TOKEN, SECRET, PASSWORD, PASSWD, PWD, CREDENTIAL or KEY show `********`; `V` shows or hides them for the session, and the section says which ([SystemInfoDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/SystemInfoDialog.cs)). Tests: `SystemInfoSecretsTest`.
@@ -1457,3 +1435,50 @@ Sources considered and skipped: Midnight Commander and Total Commander (covered 
 - A single focused widget (bottom): Ctrl+Shift+Z, Survey 1 item 100.
 - Delete in the background (gdu, experimental): `BatchOperationTask` and the progress window (`key-patterns.md`, "The copy/move/delete dialogs close on Enter").
 - Stats-only, non-interactive output (gdu `-n`, `-s`): not applicable to the interactive app; `iTerminal` has no batch mode (not searched).
+
+### Survey 6: Midnight Commander, elio, Textual, and the GNOME, Apple and Windows guidance on confirmations
+
+Surveyed on 2026-12-24 from each source's manual, documentation, README or guideline page, not from run-time behaviour. Six sources: two terminal file managers, one terminal framework and three guidelines, chosen around one question: what a user is told and can do when a file operation is about to destroy something or goes wrong. Midnight Commander was compared by feature in `mc-parity.md` but its manual had not been read here for design patterns. "Not found" means a case-insensitive grep of `iConsole/`, `iConsole.Xaml/`, `iTerminal.Application/`, `iTerminal.Domain/`, `iTerminal.Infrastructure/`, `iTerminal.Presentation/`, `iTerminal.Presentation.Xaml/`, `iTerminal.Composition/` and `iTerminal/` (`*.cs`, build output left out) at commit `dc1afac0` returned nothing for the terms listed.
+
+| Source | Kind | Link | Version or date | Design pattern | Source URL |
+| --- | --- | --- | --- | --- | --- |
+| Midnight Commander | terminal file manager | https://github.com/MidnightCommander/mc | tag 4.8.33, 2025-01-23; repository active 2026-12 | the replace question shows both files' dates and sizes and offers older, smaller, size differs, append and resume; skip, suspend and abort while running; copy in the background; failed and skipped files stay tagged; ignore, ignore all, retry or abort on an error; "safe delete" and "safe overwrite" make No the default; the user picks which actions confirm | https://source.midnight-commander.org/man/mc.html |
+| elio | terminal file manager | https://github.com/elio-fm/elio | v1.16.0, 2026-12-12 | `d` trashes, `r` restores from the trash, `D` deletes for good; `?` shows the bindings, the user's overrides included | https://raw.githubusercontent.com/elio-fm/elio/main/README.md |
+| Textual | terminal UI framework | https://github.com/Textualize/textual | v8.2.8, 2026-06-30 | an action that cannot run is either hidden from the footer or shown dimmed, and the footer follows the state | https://textual.textualize.io/guide/actions/ |
+| GNOME HIG, Dialogs | guideline | https://developer.gnome.org/hig/ | no date on the page | prefer undo to confirmation; where there is none, say exactly what will happen; a specific verb on the button; no default for a destructive action | https://developer.gnome.org/hig/patterns/feedback/dialogs.html |
+| Apple HIG, Alerts | guideline | https://developer.apple.com/design/human-interface-guidelines/ | last change 2024-02-02 | no alert for common actions that can be undone; a button title that names the result; a Cancel beside every destructive action, and no default where the text must be read | https://developer.apple.com/design/human-interface-guidelines/alerts |
+| Windows, Confirmations | guideline | https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm | updated 2025-07-24; written for Windows 7 | give all the facts needed to answer, as for a file replace; the safe answer is the default for a risky action; say "permanently"; one answer for a bulk operation | https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm |
+
+Sources considered and skipped: joshuto (its README names trash and bulk rename with no design detail), Total Commander (the search returned forum threads, not documentation), Far Manager and Double Commander (Surveys 1 and 2), the older GNOME and Apple mirrors the search returned (they disagree with the current pages).
+
+**Feedback and error recovery**
+
+193. **More answers to "the file exists"** - mc offers overwrite when the sizes differ or the target is smaller, append, resume of a partial file, and never replacing with an empty file. **Partly present**: Overwrite, Skip, Rename, Keep newer and Keep larger with "apply to all" ([ConflictPromptModel.cs](../../iTerminal.Presentation.Xaml/Models/ConflictPromptModel.cs)); the missing facts in the question are finding 47. Not found: `SizeDiffers`, `IfSmaller`, `Reget`, `ResumeCopy`, `AppendToTarget`, `zero-length`. Low, except resume for large transfers over a network. Seen in: Midnight Commander.
+194. **Ignore, ignore all, retry or abort in a running operation** - **Partly present**: `IErrorPromptService` exists and the task classes of `iTerminal.Presentation/Tasks` take it, but the XAML file commands do not use it (finding 188). Seen in: Midnight Commander.
+195. **Skip, pause or background a running copy** - **Partly present**: the Task Manager pauses and reorders `TaskManager` tasks, but XAML transfers are not such tasks and their window has Esc only (findings 185 and 186). Not found: `SkipCurrent`, `SkipFile`, `PauseTransfer`, `RunInBackground`, `ToBackground`. Seen in: Midnight Commander.
+
+**Error prevention**
+
+196. **The safe answer is the default for what cannot be undone** - **Partly present**: the overwrite question has no default button; Enter confirms a permanent delete from anywhere in `DeleteDialog` ([FormXamlDialog.cs:65](../../iTerminal.Presentation.Xaml/Dialogs/FormXamlDialog.cs)). The smallest form: when the delete is for good, put the focus on Cancel or ask for a second key. Not found: `SafeDelete`, `SafeOverwrite`, `ConfirmDefault`, `DefaultNo`. Seen in: Midnight Commander, GNOME HIG, Apple HIG, Windows confirmations.
+197. **The user chooses which actions confirm** - mc has a page for delete, overwrite, execute, quit and history. **Not found**: every delete asks. Searched: `SkipDeleteConfirm`, `ConfirmDeleteSetting`, `AskBeforeDelete`, `ConfirmOverwriteSetting`, `Settings.Confirm`. Not recommended for permanent deletes, which `CLAUDE.md` makes ask; for a delete to the Recycle Bin the guidelines would allow it. Seen in: Midnight Commander.
+198. **Undo before confirmation** - **Partly present**: a delete to the bin can be restored from the recycle drive, and Ctrl+Z undoes one rename (finding 190). Not found: `UndoDelete`, `UndoMove`, `UndoCopy`, `UndoTransfer`. An undo of the last bin delete and move would cover most mistakes without another question. Seen in: GNOME HIG, Apple HIG, Windows confirmations.
+
+**Navigation and keys**
+
+199. **A key that cannot act is dimmed or hidden** - **Present**: the XAML key bar greys a button whose key can do nothing and leaves out the container keys where they do not apply ([KeyBar.cs:81](../../iTerminal.Presentation.Xaml/Controls/KeyBar.cs)). Seen in: Textual.
+200. **The key list shows the user's own bindings** - **Partly present**: F1 takes each command's `KeyDisplayText` ([HelpModel.cs](../../iTerminal.Presentation.Xaml/Models/HelpModel.cs)), but the key bar's titles are literals such as "F5-Copy" ([KeyBar.cs:22](../../iTerminal.Presentation.Xaml/Controls/KeyBar.cs)), so finding 12 holds for the XAML screen too. Seen in: elio.
+
+**Suggested order**
+
+1. Items 194 and 195 as part of findings 188 and 185: they are the same work.
+2. Item 196 (S), then item 198 (M, with finding 190).
+3. Item 193 when resume is wanted; item 197 only after a decision on the confirmation rule.
+
+**Candidates already covered**
+
+- Both files' dates and sizes in the replace question: finding 47.
+- Failed and skipped files stay marked: finding 53.
+- A specific verb on the button and the word for "permanently": present ("Delete for good", "Overwrite", "Skip").
+- One answer for a bulk operation: present ("Apply to all remaining conflicts").
+- Trash and permanent delete on separate keys, restore from trash: Survey 5 item 181; the recycle drive restores.
+- Dimmed entries in menus: finding 79.

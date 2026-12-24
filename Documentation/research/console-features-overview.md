@@ -1043,3 +1043,74 @@ Searched again on branch `chore/upgrade-nuget-packages` at commit `11af4df9`. Th
 ### Status after the change of 2026-12-11
 
 - Item 132 (reorderable list): **Partly**, and the generic part is built in `ListBox<T>`. The `Reorderable` flag (off by default) makes Ctrl+Up and Ctrl+Down move the item under the cursor, and the cursor follows it (`ListBox.MoveCursorItem`). The order is written into the model's `Items` through `IListBoxModel<T>.MoveItemPast`, so a later refresh keeps it. Still missing: the same in `VirtualListBox<T>`, and mouse drag. The two keys are a proposal until the user confirms them.
+
+#### Survey 14: S-Lang and the languages searched for the first time
+
+Survey 14, dated 2026-12-24: one library was read, S-Lang (the library and its language, with the `slsh` shell). The brief named no libraries, so the scope was the languages no survey covers. Searches found no maintained terminal widget library in MUMPS, Sather, Limbo, Umka, ooc, GDScript, Visual FoxPro and Xbase++; Pike, Mercury, Euphoria, Octave, Hy, NASM and PHP were already covered. The basis is the project pages and search results, not run-time behaviour. "Not found" means a grep of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/` (`*.cs`) on branch `docs/compare-console-survey-14` at commit `dc1afac0`, the state of `main` when the run started.
+
+**Libraries read**
+
+- **S-Lang** (library, language and the `slsh` shell). The project page and the documentation index were read. They name screen management, keyboard input, keymaps and an embeddable interpreter, and name no buttons, lists, menus or dialogs. The latest release named is 2.3.3; its date (5 August 2022) comes from a search snippet and was not checked on the download page (**unverified**). Development snapshots dated 2025 exist, and no newer release was found. The reference PDF returned no readable text, so its screen chapter was not checked. Sources: [project](https://www.jedsoft.org/slang/), [documentation index](https://git.jedsoft.org/slang/docs.html), [snapshots](https://jedsoft.org/snapshots).
+
+**Items**
+
+No new item. S-Lang's screen management is low-level output that the renderer already does (see "Rendering pipeline" in `ui-framework.md`), and its keymaps are the pluggable key bindings already in the older comparison (item 25).
+
+Considered and skipped (Survey 14):
+
+- S-Lang as a widget library: no widget set was named on the pages read, and the latest upstream release is from 2022. Its low-level screen output is covered by the renderer. Skipped as a widget source; it is the only library in its language, so this is recorded here.
+- MUMPS (M): the results were a 1995 handbook note on a binding to the ANSI X3.64 terminal codes and the C ncurses form library, which M cannot call without a binding. No M screen-forms library was found (search only, **unverified**).
+- Sather: no curses or widget library in the results. The hits were ncurses, CDK, ocurses and Perl's curses widgets, all in covered languages or in C (search only, **unverified**).
+- Limbo (Inferno): the only toolkit found is the graphical Tk module set and its dialog helpers ([Inferno manual](https://typewritten.org/Manual/Bell/Inferno/1.1ed/mpgs90.html), search snippet, **unverified**).
+- Umka: the only binding in the results is for raylib, a graphics library. No terminal module was found ([repository](https://github.com/vtereshkov/umka-lang), search snippet, **unverified**).
+- ooc: no ncurses binding was found. ooc compiles to C, so a binding would be a C binding (search only, **unverified**).
+- GDScript (Godot): the results were in-game debug consoles and a terminal emulator template for a game ([godot-console](https://github.com/bpharris/godot-console), search snippet, **unverified**). No widget library.
+- Visual FoxPro and Xbase++: vendor documentation of built-in character-mode commands such as `TEXT`, `ACCEPT`, `INPUT` and `WAIT` in Xbase++ VIO mode ([Xbase++ guide](https://doc.alaska-software.com/content/xppguide_h2_applications_in_character_mode_vio_mode.cxp), search snippet, **unverified**). No third-party text-mode library was found.
+
+Already covered (Survey 14 candidates):
+
+- Pike, Mercury (a 2001 ncurses binding in its `extras` folder, with no current library), Euphoria (its text-mode kits are DOS-era or wrap Newt, a C library), Octave, Hy and Symfony Tui (PHP, announced 25 March 2026) are covered by the consolidated list ("Considered and skipped") and by Survey 5. Symfony Tui is in PHP, which Survey 6 covers.
+- NASM (the `cell` project) is in Survey 11.
+
+**Suggested order for Survey 14**
+
+No new items, so there is nothing to rank.
+
+#### Status after the pull of 2026-12-24
+
+Searched on branch `docs/compare-console-survey-14` at commit `dc1afac0`. The older comparison (`Documentation/architecture/ui-framework/tui-library-comparison.md`) is a read-only record and still says "Not found" for the items below; the status it should carry is recorded here.
+
+- Item 5 of the older comparison (focus reporting, `?1004h`): **built.** `TerminalFocusReporting.cs` and `TerminalFocusService.cs` define `TerminalFocus`, and `FocusReported` is raised in `TerminalInputUtf8Decoder.cs`.
+- Item 59 (cursor shape, DECSCUSR): **built.** `CursorShape` is on `IConsoleDriver`, and `SystemConsoleDriver.cs` and `VirtualSequenceConsoleDriver.cs` write it.
+- Item 62 (pointer shape, OSC 22): **built.** `PointerShapeService` is used by `ToolTipHost.cs` and registered in `iConsoleApplicationBuilderExtension.cs`.
+- Item 66 (cross-axis alignment): **built.** `CrossAlignment` is in `StackPanel.cs`.
+- Item 77 (screenshot export): **built.** `ScreenRecorder` has `ToHtml()` and `ToSvg()` in `iConsole/Diagnostics/ScreenRecorder.cs`. The older text names only `DumpBufferToHtml`.
+- Item 110 (scrolling text): **built.** `Marquee` and `MarqueeLabel` exist, and `BoxPanel` and `PopUpWindow` scroll their titles.
+- Item 117 (line and range decorations): **built.** `TextDecoration` and `DecorationSet` are in `TextViewerControl.Decorations.cs`.
+- Item 129 (OSC 9;4 progress): **built.** `TerminalProgressSequences` is used by `TerminalProgress.cs` and `TerminalProgressService.cs`.
+- Item 130 (secret text entry): **built.** `PasswordBox` (`iConsole/Controls/PasswordBox.cs`) is a `TextBox` whose `DisplayText` is masked with a bullet character. The older text searched `PasswordChar`, `IsPassword` and `EchoMode`, which are not the names used.
+
+Checked again and still missing, with the terms searched (no relevant match):
+
+- Item 3 (colour depth): `COLORTERM`, `ColorDepth`, `NO_COLOR`, none. `Quantiz` matches only AI model quantisation in `IAiModelSource.cs` and `LibraryModelSource.cs`, which is not colour.
+- Item 2 (bracketed paste): `BracketedPaste`, none.
+- Item 38 (FIGlet): `Figlet`, none.
+- Item 44 (focus groups): `FocusGroup`, `TabIndex`, none.
+- Item 49 (kill ring): `KillRing`, `Yank`, none.
+- Item 61 (explicit character width, OSC 66): `]66;`, none.
+- Item 63 (OSC 133 and OSC 7): `]133;`, `]7;`, none.
+- Item 65 (content-based sizing): `PreferredSize`, none.
+- Item 68 (tile and cascade): `Tile(`, `Cascade`, no relevant match.
+- Item 78 (accessibility roles): `HighContrast`, `ScreenReader`, `AriaLabel`, `AccessibleName`, none.
+- Item 79 (frame-time overlay): `FrameTime`, `DiagnosticsOverlay`, none.
+- Item 96 (emoji shortcodes): `Emoji` matches only the width code (`TextWidth.cs`, `ConxelString.cs`, `DocumentChunker.cs`), with no shortcode table.
+- Item 97 (middle ellipsis): `TextPath`, `MiddleEllipsis`, none.
+- Item 124 (property grid): `PropertyEditor`, `PropertySheet`, `PropertyGrid`, `KeyValueEditor`, none.
+- Item 125 (external editor): `GetEnvironmentVariable("EDITOR")` and `"VISUAL"`, none. A case-insensitive `EDITOR` matches unrelated names.
+- Item 126 (pager): `Pager` matches only `Pagination` and unrelated names.
+- Item 131 (named hit zones): `HitRegion`, `HitZone`, `HitTest` match only local methods in `RadioGroup.cs` and `FileViewerDialog.cs`.
+
+Other notes:
+
+- The Overview of this document says the highest item is 161 (Survey 8). It is 164 (Survey 11). Survey 14 adds no item, so the next new number is 165.
+- `ui-framework.md` (not edited) still lists focus reporting as "Not found" in its gap table, while its own "Focus reporting" section describes it as built. Its window-title row is also out of date, as recorded under "Status after the change of 2026-12-11".
