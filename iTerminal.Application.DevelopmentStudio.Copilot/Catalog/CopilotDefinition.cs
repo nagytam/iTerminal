@@ -18,7 +18,7 @@ public static class CopilotDefinitionParser
         return new CopilotDefinition(name, description, path);
     }
 
-    private static Dictionary<string, string> ReadFrontMatter(string text)
+    internal static Dictionary<string, string> ReadFrontMatter(string text)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         using var reader = new StringReader(text);

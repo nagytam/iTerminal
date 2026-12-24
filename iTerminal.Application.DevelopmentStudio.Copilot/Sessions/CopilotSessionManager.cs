@@ -98,6 +98,29 @@ public sealed class CopilotSessionManager(ICopilotRuntime runtime, IGitWorktreeS
         await session.DisposeAsync();
     }
 
+    /// <summary>
+    /// Turns a skill on or off: the setting is stored for the sessions that start after it, and each open session is told at once.
+    /// A session the runtime cannot tell writes the failure into its transcript, and the others are still told.
+    /// </summary>
+    public async Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default)
+    {
+        List<string> disabled = [.. CopilotSettings.Read(settings).Disabled.Where(item => !item.Equals(name, StringComparison.OrdinalIgnoreCase))];
+        if (!enabled) disabled.Add(name);
+        CopilotSettings.WriteDisabledSkills(settings, disabled);
+
+        foreach (CopilotChatSession session in Sessions.Where(session => !session.IsClosed))
+        {
+            try
+            {
+                await session.SetSkillEnabledAsync(name, enabled, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                session.Note(CopilotRole.Error, $"skill {name}: {exception.Message}");
+            }
+        }
+    }
+
     /// <summary>Closes the sessions working in a worktree the explorer has removed, so no session is left on a folder that is gone.</summary>
     public async Task WorktreeRemovedAsync(string worktreePath)
     {

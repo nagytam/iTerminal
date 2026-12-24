@@ -81,8 +81,9 @@ public sealed class SdkCopilotRuntime(IOptions<AiOptions>? ai = null, IPasswordM
             },
             // The SDK refuses a default provider while the GitHub Copilot API is on, so the endpoint's sessions turn it off.
             GitHub = connection is null ? null : new SessionGitHubOptions { Capi = new() { Enabled = false } },
-            Skills = new SessionSkillOptions { Directories = [.. start.Options.SkillFolders] },
-            Agents = new SessionAgentOptions { Directories = [.. start.Options.AgentFolders] },
+            // The skills the user turned off stay off; the default agent is the one new sessions work as, until the chat selects another.
+            Skills = new SessionSkillOptions { Directories = [.. start.Options.SkillFolders], DisabledSkills = [.. start.Options.Disabled] },
+            Agents = new SessionAgentOptions { Directories = [.. start.Options.AgentFolders], Selected = NullIfEmpty(start.Options.DefaultAgent) },
             Permissions = new SessionPermissionOptions
             {
                 OnRequest = (request, _) => DecideAsync(request, start, cancellationToken),
@@ -219,6 +220,29 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
         _subscription = session.On<SessionEvent>(OnEvent);
     }
 
+    public async Task<IReadOnlyList<CopilotAgentInfo>> ListAgentsAsync(CancellationToken cancellationToken = default)
+    {
+        AgentList listed = await _session.Rpc.Agent.ListAsync(new SessionAgentListRequest { IncludeBuiltInAgents = true }, cancellationToken);
+        AgentGetCurrentResult current = await _session.Rpc.Agent.GetCurrentAsync(cancellationToken);
+        string? selected = current.Agent?.Name;
+        return listed.Agents
+            .Select(agent => new CopilotAgentInfo(agent.Name, agent.Description ?? string.Empty, agent.Name == selected))
+            .OrderBy(agent => agent.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public async Task SelectAgentAsync(string? name, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(name)) await _session.Rpc.Agent.DeselectAsync(cancellationToken);
+        else await _session.Rpc.Agent.SelectAsync(name.Trim(), cancellationToken);
+    }
+
+    public async Task SetSkillEnabledAsync(string name, bool enabled, CancellationToken cancellationToken = default)
+    {
+        if (enabled) await _session.Rpc.Skills.EnableAsync(name, cancellationToken);
+        else await _session.Rpc.Skills.DisableAsync(name, cancellationToken);
+    }
+
     public async Task SendAsync(string prompt, Action<string> onMessage, Action<string> onActivity, CancellationToken cancellationToken = default)
     {
         var idle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -249,6 +273,9 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
 
     public Task AbortAsync(CancellationToken cancellationToken = default) => _session.AbortAsync(cancellationToken);
 
+    private static string SubagentName(string? displayName, string? name) =>
+        string.IsNullOrWhiteSpace(displayName) ? name ?? "agent" : displayName;
+
     public async ValueTask DisposeAsync()
     {
         _subscription.Dispose();
@@ -264,6 +291,18 @@ internal sealed class SdkCopilotRuntimeSession : ICopilotRuntimeSession
                 break;
             case ToolExecutionStartEvent tool:
                 _onActivity?.Invoke(tool.Data.ToolName);
+                break;
+            case SkillInvokedEvent skill:
+                _onActivity?.Invoke($"skill {skill.Data.Name}");
+                break;
+            case SubagentStartedEvent started:
+                _onActivity?.Invoke($"subagent {SubagentName(started.Data.AgentDisplayName, started.Data.AgentName)} started");
+                break;
+            case SubagentCompletedEvent completed:
+                _onActivity?.Invoke($"subagent {SubagentName(completed.Data.AgentDisplayName, completed.Data.AgentName)} finished");
+                break;
+            case SubagentFailedEvent failed:
+                _onActivity?.Invoke($"subagent {SubagentName(failed.Data.AgentDisplayName, failed.Data.AgentName)} failed: {failed.Data.Error}");
                 break;
             case SessionErrorEvent error when error.Data.EligibleForAutoSwitch != true:
                 // The service failed the turn: the turn ends here, or the wait for the idle event would never return.

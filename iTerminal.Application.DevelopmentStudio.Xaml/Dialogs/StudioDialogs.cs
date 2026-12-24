@@ -209,7 +209,7 @@ public sealed partial class StudioDialog : XamlDialog
                 return true;
             case 'i':
                 await ShowDialogAsync(new CopilotDialog(_theme, _services,
-                    new CopilotModel(_services.GetRequiredService<CopilotSessionManager>(), ViewModel.ScanFolder)));
+                    new CopilotModel(_services.GetRequiredService<CopilotSessionManager>(), _services.GetRequiredService<IDevelopmentProcessRunner>(), ViewModel.ScanFolder)));
                 return true;
             // The file list of a project is read in the background, a moment after the project shows; d opens the debugger on the
             // project's own file until then, as F5 does, rather than dropping the key.
