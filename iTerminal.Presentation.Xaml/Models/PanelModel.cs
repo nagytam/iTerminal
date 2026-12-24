@@ -41,7 +41,9 @@ public sealed class PanelModel : INotifyPropertyChanged
         Entries = entries;
         if (previous is not null && _entries.Count > 0)
         {
-            Current = _entries.FirstOrDefault(row => row.Name == previous.Name) ?? _entries[Math.Clamp(place, 0, _entries.Count - 1)];
+            // On a drive two rows can share a name (search hits in different folders), so the address counts first.
+            Current = _entries.FirstOrDefault(row => row.Name == previous.Name && row.Url?.FullUrl == previous.Url?.FullUrl)
+                ?? _entries.FirstOrDefault(row => row.Name == previous.Name) ?? _entries[Math.Clamp(place, 0, _entries.Count - 1)];
         }
     }
 
@@ -91,10 +93,10 @@ public sealed class PanelModel : INotifyPropertyChanged
             { Name: ".." } => (Path.GetFileName(Path.GetDirectoryName(Folder.TrimEnd('/', '\\'))) is { Length: > 0 } parent
                 ? string.Format(UiText.Get("Info.UpTo", "Up to: {0}"), parent)
                 : UiText.Get("Info.UpParent", "Up to the parent folder"), string.Empty),
-            { IsFolder: true } row => (UiText.Get("Info.Folder", "Folder:") + " " + row.Name, FolderCountText(row)),
+            { IsFolder: true } row => (UiText.Get("Info.Folder", "Folder:") + " " + Fitted(row, UiText.Get("Info.Folder", "Folder:"), FolderCountText(row), width), FolderCountText(row)),
             { } row when DisguiseWarning(row) is { } warning => (warning, string.Empty),
-            { } row => (UiText.Get("Info.File", "File:") + " " + FileDisguise.Mask(row.Name),
-                UiText.Get("Info.FileSize", "File size:") + " " + (row.SizeText ?? row.Size.ToFileSize().Trim())),
+            { } row => (UiText.Get("Info.File", "File:") + " " + FileDisguise.Mask(Fitted(row, UiText.Get("Info.File", "File:"), SizeOf(row), width)),
+                SizeOf(row)),
         };
         var left = width - (detail.Length == 0 ? 0 : detail.Length + 2);
         if (left < 1)
@@ -104,6 +106,12 @@ public sealed class PanelModel : INotifyPropertyChanged
         name = name.Length > left ? name[..(left - 1)] + "}" : name;
         return detail.Length == 0 ? name.PadRight(width) : name.PadRight(left) + "  " + detail;
     }
+
+    private static string SizeOf(FileEntry row) => UiText.Get("Info.FileSize", "File size:") + " " + (row.SizeText ?? row.Size.ToFileSize().Trim());
+
+    /// <summary>The row's folder and name in what the info line has left beside its prefix and its detail.</summary>
+    private static string Fitted(FileEntry row, string prefix, string detail, int width) =>
+        row.Label(width - prefix.Length - 1 - (detail.Length == 0 ? 0 : detail.Length + 2));
 
     /// <summary>A folder's file count (recursive), or "Files: …" until it is counted.</summary>
     private string FolderCountText(FileEntry row)

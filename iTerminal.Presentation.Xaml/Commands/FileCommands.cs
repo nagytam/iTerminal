@@ -253,20 +253,23 @@ public sealed class FindFilesCommand(MainScreen screen, string title = "Find fil
 
     public override async Task ExecuteAsync(object? args)
     {
-        if (screen.RefuseOnDrive(Title))
+        var side = screen.ActiveSide;
+        // A results panel stands for the folder that was searched, so a new search starts there; other drives have no folder to search.
+        var results = screen.ViewModel.DriveOf(side) as iTerminal.Presentation.Model.ContentModels.ContentModelSearchResults;
+        if (results is null && screen.RefuseOnDrive(Title))
         {
             return;
         }
-        var side = screen.ActiveSide;
+        var folder = results is null ? screen.ViewModel.FolderOf(side) : results.StartFolder ?? screen.ViewModel.LocalFolderOf(side);
         var theme = screen.Services.GetRequiredService<IThemeService>();
-        var dialog = new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: id => screen.OpenSearchResults(side, id), goTo: hit =>
+        var dialog = new Dialogs.FindFilesDialog(theme, screen.Services, folder, toPanel: id => screen.OpenSearchResults(side, id), goTo: hit =>
         {
-            var folder = Path.GetDirectoryName(hit.Path);
-            if (folder is null)
+            var hitFolder = Path.GetDirectoryName(hit.Path);
+            if (hitFolder is null)
             {
                 return;
             }
-            screen.ViewModel.NavigateTo(side, folder);
+            screen.ViewModel.NavigateTo(side, hitFolder);
             var panel = side == PanelSide.Left ? screen.LeftPanel : screen.RightPanel;
             var name = Path.GetFileName(hit.Path);
             panel.ViewModel.Current = panel.ViewModel.Entries.FirstOrDefault(entry => entry.Name == name) ?? panel.ViewModel.Current;

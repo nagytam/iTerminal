@@ -210,6 +210,16 @@ public sealed partial class ShellViewModel
                 _rightParent = (drive.Url.FullUrl, up);
             }
         }
+        if (drive is iTerminal.Presentation.Model.ContentModels.ContentModelSearchResults)
+        {
+            // A hit's display name is its path below the searched folder; what comes before the name is shown with it.
+            Dictionary<string, string> paths = drive.Entries.AsSnapshot().Where(entry => entry.Url is not null)
+                .GroupBy(entry => entry.Url.FullUrl).ToDictionary(group => group.Key, group => group.First().DisplayName);
+            rows = [.. rows.Select(row => row.Name != ".." && row.Url is { } hit && paths.TryGetValue(hit.FullUrl, out var path)
+                    && path.Length > row.Name.Length && path.EndsWith(row.Name, StringComparison.Ordinal)
+                ? row with { Folder = path[..^row.Name.Length] }
+                : row)];
+        }
         var order = OrderOf(side);
         rows = order.Key == SortKey.Name && !order.Descending ? rows : order.Apply(rows);
         if (side == PanelSide.Left)

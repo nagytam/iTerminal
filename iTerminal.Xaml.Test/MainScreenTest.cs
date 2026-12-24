@@ -6965,8 +6965,19 @@ public class MainScreenTest
         await _app.PressAsync("Ctrl+P");
         await _app.WaitForTextGoneAsync("Include subfolders");
         await _app.WaitForTextAsync("search: * in ");
-        // A folder among the hits is named, not a blank row.
-        await _app.WaitForTextAsync("║deep ");
+        // Each hit shows where it is below the searched folder; a folder among them is not a blank row.
+        await _app.WaitForTextAsync("║" + Path.Combine("docs", "deep") + " ");
+        await _app.WaitForTextAsync("║" + Path.Combine("docs", "inside.txt"));
+
+        // Find Files opens from the results, in the folder that was searched, and a result chosen there leaves them.
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("inside");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("search: * in ");
+        await _app.WaitForTextAsync("║inside.txt");
     }
 
     [TestMethod]
@@ -7035,7 +7046,7 @@ public class MainScreenTest
         await _app.ClickAsync("My notes");
         await _app.WaitForTextAsync("search: notes in ");
 
-        // Find Files works on local folders, so from the other panel.
+        // From the other panel, on the local folder.
         await _app.PressAsync("Tab");
         await _app.PressAsync("F7");
         await _app.WaitForTextAsync("Ctrl+P:results to panel");
