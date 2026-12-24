@@ -623,3 +623,81 @@ Re-checked at branch `chore/upgrade-nuget-packages`, commit `11af4df9`, by grep 
 - Item 15 (per-test discovery and results): **partly built**. `TestOutputParser` has `TestCaseOutcome` (passed, failed, skipped) and the test rows show it. Not found: message, `.trx`, `Duration` as a field (the test fixtures contain `[1 ms]` text, the parser's use of it was not read).
 - Items 1 to 3, 6, 8, 9, 10, 14, 16, 17, 22, 61, 66, 67, 70, 73, 75, 93: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `"attach"`, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `RunToCursor`, `stepInTargets`, `"threads"`, `vulnerable` still find nothing in `iTerminal.Application.DevelopmentStudio*`.
 - Item 23 and 41: the language server client (`LspClient`, `CSharpLanguageServer`) sends only `initialize`, `didOpen`, `didChange`, `shutdown` and `exit`; no symbol, definition, reference or hierarchy request is sent.
+
+#### Survey 9: Visual Studio, Visual Studio Code, Eclipse and PyCharm: the studio after the XAML port, project and file creation, solution tree, debugger start
+
+Basis: the official documentation, not run-time behaviour. Visual Studio (Windows, 2022 and the current release) from learn.microsoft.com (pages updated 2026-10-08); Visual Studio Code from code.visualstudio.com (the debugging page dated 12/15/2026, the C# project management page dated 6/6/2023 and therefore possibly out of date; no product version shown); Eclipse JDT from help.eclipse.org ("latest" page, no date or version); PyCharm 2026.3 from www.jetbrains.com/help/pycharm (page dated 06 November 2026). Surveyed on 2026-12-24 at commit `dc1afac0` of `main`, on the branch `docs/compare-dev-xaml-studio` cut from it; nothing is committed. Since survey 8 the studio's windows were replaced: commit `3e8376ad` deleted `DevelopmentStudioDialog` and added `iTerminal.Application.DevelopmentStudio.Xaml`. "Not found" means a case-insensitive grep of `*.cs` and `*.xaml` in `iTerminal.Application.DevelopmentStudio*` (without the test projects), with `iTerminal.Application/`, `iTerminal.Presentation*/`, `iTerminal.Infrastructure/` and `iConsole/` where a term is general, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 108 are not repeated. Item numbers continue after item 108. The status block below this survey records what the port changed in earlier items; read it first.
+
+Sources:
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| VS | New project from a template (File > New > Project); Solution Explorer context menu with add reference, rename and test commands; solution folders | Solution and projects | https://learn.microsoft.com/en-us/visualstudio/ide/solutions-and-projects-in-visual-studio | updated 2026-10-08 | A solution holds projects, which are created from templates and managed in one tree. |
+| VS Code | C# Dev Kit Solution Explorer: add a new file from a template, solution folders, add an existing project, remove a folder from the solution; references are changed with the `dotnet` commands | Solution and projects | https://code.visualstudio.com/docs/csharp/project-management | 6/6/2023 (old) | A solution tree with file creation, and the CLI for dependencies. |
+| Eclipse | New Java Project wizard: name, location, JRE (default, per project or execution environment), source and class folder layout, working sets, build path | Solution and projects | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/reference/ref-wizard-java-project.htm | no date shown | A project is created with its runtime chosen. |
+| PyCharm | New files from file templates, directories and Python packages, nested paths created on the way | Solution and projects | https://www.jetbrains.com/help/pycharm/populating-projects.html | 2026.3, 06 November 2026 | Content is added to the project from the IDE. |
+| VS | Breakpoints set from the editor margin and shown as symbols beside the line | Debugging | https://learn.microsoft.com/en-us/visualstudio/debugger/using-breakpoints | updated 2026-10-08 | The source editor is where breakpoints are set and seen. |
+| VS | Output window: panes per source, next and previous message jump to the source line | Build and tasks | https://learn.microsoft.com/en-us/visualstudio/ide/reference/output-window | updated 2026-10-08 | Each tool writes to its own pane. |
+| VS Code | F5 starts debugging; during a session F5 is Continue or Pause | Debugging | https://code.visualstudio.com/docs/debugtest/debugging | 12/15/2026 | One key starts, pauses and resumes. |
+
+Features considered and skipped: custom project templates (VS; authoring, not a daily action), Project file editing and file nesting (VS; the file list and the editor already open a project file, and nesting is for ASP.NET Core), Eclipse build path pages for source filters and export order (the studio reads Maven and Gradle files and does not own a build path of its own), PyCharm HTML file templates (web content, low fit), creating a virtual environment with a new project (item 44), rename and delete of files in the studio (the file manager does both; no page read for the IDEs' refactoring-aware rename, see item 23).
+
+**Solution and projects**
+
+109. **Create a project, add it to a solution, add a file from a template, add a project reference.** Seen in VS (new project from a template and add reference, verified), VS Code (add file from a template and add existing project, verified on a 2023 page), Eclipse (New Java Project wizard, verified), PyCharm (files and packages from templates, verified). Partly present: `NuGetDialog` adds a package reference, and the file manager creates and edits files outside the studio. Not found: `dotnet new`, `dotnet sln`, `NewProject`, `ProjectTemplate`, `AddReference`, `ProjectReference`, `NewFile`, `AddNewItem`, `FileTemplate`. `dotnet new`, `dotnet sln` and `dotnet add reference` would be the console route; their documentation was not read, **unverified**. **Fit: high**: a user starting work has to leave the studio.
+110. **Solution tree.** Solutions holding projects, projects holding folders and files, expanded and collapsed in place. Seen in VS (verified), VS Code (verified, 2023 page). Partly present: `StudioDialog.xaml` shows a flat `ProjectList` (`ProjectRow`) and a flat `FileList` (`FileRow`, the relative paths of the selected project, capped at 2000). `DevelopmentProject.SolutionPath` and `StudioSettings.ExpandedFoldersKey` remain in the workload project and the window reads neither. Not found in the studio window projects: `TreeNode`, `IsExpanded`, `ExpandedFolders`, `SolutionPath`. The old window had this tree. **Fit: high**.
+
+**Editor**
+
+111. **Breakpoints, diagnostics and coverage shown in the source that is edited.** Seen in VS (breakpoints in the editor margin, verified), VS Code (coverage in the editor, survey 8). Partly present: `DebugDialog` lists source lines (`SourceRow`) with a breakpoint and current-line mark, and F9 toggles there; Enter on a file opens `EditorDialog`, which shows none of them, coverage is a text list in the output pane (`StudioModel.Coverage`), and language server and build diagnostics appear only in `ErrorsDialog`. Not found in the studio projects: `GutterMark`, `StudioSourceEditor`, `EnableFolding`. The old window had a gutter with all of these. **Fit: high**.
+
+**Improvement opportunities**
+
+112. **F5 starts debugging with one press.** Existing: `StudioDialog` (F5 or `d`) opens `DebugDialog`, and `DebugModel` waits with the status "F5 starts debugging." until F5 is pressed again. In VS Code F5 starts the run (verified). **Finding**, read from the source, not run. Benefit: one key from the explorer to the first breakpoint, with the debug window opened by the same press.
+113. **Choose the JDK that builds Java.** Existing: `SdkDialog` installs JDKs, `ISdkManager.UseJavaHome` and `ActiveJavaHome` store a choice, and `WorkloadSettings.JavaHome` passes it to `JavaToolchain`; no studio code calls `UseJavaHome` or reads `ActiveJavaHome`, and `StudioModel.ToolchainFor` makes the settings without a `JavaHome`. Eclipse chooses a JRE per project (verified). **Finding**, read from the source, not run: an installed JDK cannot be chosen in the studio, and a choice saved by the old window is ignored. `Documentation/architecture/dialogs.md` still describes Enter on an installed JDK making it the Java in use. Benefit: an installed JDK is usable.
+114. **A background build does not replace what is on screen.** Existing: `StudioModel.Watch` starts "Background build" through `Start`, which clears `_output` and `_errors`. VS keeps a separate Output pane per source (verified). **Finding**, read from the source, not run: saving a file outside the studio can replace a test run's log and error list while they are being read. Benefit: the results of the user's own command stay until the user starts another.
+
+**Suggested order** (new items only, by value to iTerminal; restoring what the port dropped is listed in the status block below and ranks with these)
+
+1. Item 113: a small wiring change that makes JDK installs usable.
+2. Item 112, then 114: debugger start and background output, both small.
+3. Item 111: the gutter, on which items 1, 99 and 102 also depend.
+4. Item 110: the solution tree, on which the test tree of items 15 to 18 can be built again.
+5. Item 109: new project, file and reference through the `dotnet` command.
+
+**Candidates already covered**
+
+- Adding, updating and removing NuGet packages: present (`NuGetDialog`, `n`).
+- Jump from a build message to its line: partly present (`ErrorsDialog`, `e` then Enter); stepping is item 24.
+- Creating and renaming files: present in the file manager, outside the studio.
+- Dependent and temporary breakpoints named on the Visual Studio page: items 7 and 99. Data breakpoints: item 98.
+
+#### Status after the pull of 2026-12-24
+
+Re-checked at commit `dc1afac0` by grep and by reading `StudioDialogs.cs`, `StudioModel.cs`, `DebugModel.cs` and `SettingsAndOpenModels.cs` in `iTerminal.Application.DevelopmentStudio.Xaml`; nothing was run. Earlier text is not edited; these lines supersede it, including "Already at or ahead of the IDEs" and several "Candidates already covered" lists. `Documentation/architecture/dialogs.md` still describes the old window, and a grep of `Documentation/plans/xaml-parity.md` and `dialog-parity.md` for studio, debugger, SBOM and test explorer finds nothing, so the losses below appear in no parity list that was searched.
+
+Built or resolved:
+
+- Item 22 (go to line): **built in effect**. Studio files open in `EditorDialog`, which has `GoToLineCommand` (Ctrl+G).
+- Item 68 (bookmark key clash): **resolved** by structure. The editor is its own dialog, so the studio's F9 (`StudioModel.MoveLists`) does not take the editor's F9. Not run.
+- Item 26 (edit in the studio): still present, through `EditorDialog` instead of `StudioSourceEditor`.
+
+Changed for the worse (present or partly present before, less now):
+
+- Item 13 (run tests after every build): **partly built**. `StudioModel.Watch` builds, and tests a test project, only for the project under the cursor when its sources change. The build and test of all solutions on open and refresh, restore, test discovery and parallel runs are gone (`ConflictFreeScheduler` has no caller in the studio).
+- Items 15, 16 and 102 (tests): `l` prints a count and the raw list in the output pane. There is no test tree, no per-test state or colour, and no pass and fail totals; `TestOutputParser` (`ParseOutcomes` included) has no caller outside tests. Item 15 is **missing** again apart from the names.
+- Item 77 (break all): **missing**. `DebugSession.PauseAsync` has no caller, and F5 on a running program only says it is running.
+- Item 79 (keep and edit watches): watches can be added (`w`) but no longer removed; `_watches` in `DebugModel` is only appended to.
+- Item 37 (changed-line marks): the studio's mark column is gone (see item 111).
+- Item 107 (studio actions in a palette): the studio's menu bar, item menu and hot key buttons are gone; actions are found from three footer text lines (`Keys`, `AnalysisKeys`, `MoreKeys`). Items 88 and 96 are unchanged: the keys are a `switch` in `StudioDialog.HandleListKeyAsync`.
+- Item 59 (virtual environments by content): `StudioModel.Ignored` is now a further list of folder names (`.venv`, `venv`).
+
+Features the document listed as present or ahead that no studio code now reaches:
+
+- SBOM export: `IDotnetSolutionService.GenerateSbom` is not called by the studio, and the `s` key opens settings. The settings page still offers an SBOM format.
+- The Explorer tabs other than the solution list: the Test and File Explorer trees and the Worktree Explorer as tabs. Specs (`f`), documentation (`x`) and worktrees (`w`) open as dialogs.
+- Settings without a reader: "SBOM format", "Explorer tab at start" and "Output tab at start" are written by `StudioSettingsModel` and read by nothing else.
+- Copilot settings: `CopilotSettings.Read` is used by `CopilotSessionManager`, and no page writes the approval mode, provider or model.
+- Coverage in the source gutter: gone (item 111); the Python and Java profiler (`p`) and the coverage totals remain.
+
+Unchanged: items 1 to 3, 6, 8 to 10, 14, 17, 24, 40 (`StartupProjectStore` is in memory only), 52, 61, 62, 66, 67, 70, 73, 75, 76 (`PythonWorkload` still sets `justMyCode` to false), 78, 82 and 93; the terms `hitCondition`, `logMessage`, `setVariable`, `RepeatLast`, `RerunFailed`, `TestFilter`, `RunToCursor`, `stepInTargets`, `"threads"`, `LocalHistory` and `--vulnerable` still find nothing. Item 25 (breakpoints between sessions) stays built.

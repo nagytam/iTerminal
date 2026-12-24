@@ -175,3 +175,83 @@ Research table:
 
 - Item 5 (keep-alive and automatic reconnect for SSH and FTP) moved from Missing to **Have**. `SshFileSystemService.KeepAliveInterval` (30 s) is set on the SSH and SCP clients; `EnsureConnected` reopens a lost session before a command, and `Read` runs a read again once after a lost session, while a copy, move or delete is never retried. `FtpFileSystemService.ApplyKeepAlive` sends a NOOP every 60 s and reconnects a lost control connection (`FtpSelfConnectMode.OnConnectionLost`). Commit 840cc7fc (2026-12-04) added this after the surveyed commit a366516a (2026-12-03). The "Suggested order" list in the header still ranks item 5 first; it is built now.
 - Items 1, 2, 3, 4, 6 and 7 were searched again across all layers on this date. Their statuses are unchanged: items 1, 2, 4, 6 and 7 Missing, and item 3 Partly present, because the source still has no address-change event.
+
+#### Survey 3: Remote protocol extensions, HTTP versions and integrity, TLS details, SSH connection sharing, and captive portals
+
+Topics: OpenSSH's SFTP extensions (free-space query, POSIX rename, hard link), FTP restart with REST, HTTP/2 for WebDAV and cloud drives, the Repr-Digest integrity fields on HTTP downloads, the TLS session details of a host the user names, SSH connection sharing, and captive portal detection. Date: 2026-12-24. Basis: official docs (RFCs, a project's protocol document and man page, Microsoft's API reference), not run-time behaviour; items that rest on a search snippet, or on a document not read in full, are marked unverified. Source searched: branch `docs/research-network-features`, commit `dc1afac0` (the same commit as `main`). "Not found" means a case-insensitive `*.cs` grep, with test paths left out, of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/` found no match for the listed terms.
+
+Research table:
+
+| Candidate | Kind | Official link | Version and date | Features verified |
+| --- | --- | --- | --- | --- |
+| OpenSSH SFTP protocol extensions (PROTOCOL) | Project protocol document | https://github.com/openssh/openssh-portable/blob/master/PROTOCOL | Current upstream file, read 2026-12-24, no release number | statvfs@openssh.com and fstatvfs@openssh.com (advertised as version 2): block size, total, free and user-free block counts, inode counts, flags; posix-rename@openssh.com (version 1); hardlink@openssh.com (version 1) |
+| RFC 3659 Extensions to FTP | Standard | https://www.rfc-editor.org/rfc/rfc3659 | March 2007, Proposed Standard; updates RFC 959 | REST sets a byte offset for the next RETR or STOR only; valid in STREAM mode; 350 reply; zero disables it |
+| draft-ietf-secsh-filexfer-02 (SFTP) | Internet-Draft, expired | https://datatracker.ietf.org/doc/html/draft-ietf-secsh-filexfer-02 | October 2001; expired April 2002; no standing | READ and WRITE carry a 64-bit offset and an opaque handle; APPEND and TRUNC open flags. Read for the offset only; the revision OpenSSH implements was not read |
+| RFC 9113 HTTP/2 | Standard | https://www.rfc-editor.org/rfc/rfc9113 | June 2022, Standards Track; replaces RFC 7540 and 8740 | Binary framing; concurrent streams on one connection; compressed header fields; h2 over TLS by ALPN; h2c deprecated |
+| .NET HttpClient.DefaultRequestVersion | Platform API | https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestversion | Page updated 2026-12-09, net-11.0 | Default is HTTP/1.1; applies to the convenience methods, not to SendAsync, where the request's own Version applies |
+| .NET HttpClient.DefaultVersionPolicy | Platform API | https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultversionpolicy | Search snippet only | Unverified: RequestVersionOrLower is the default, negotiating through ALPN and falling back to HTTP/1.1 |
+| RFC 9530 Digest Fields | Standard | https://www.rfc-editor.org/rfc/rfc9530 | February 2024, Standards Track; obsoletes RFC 3230 | Content-Digest covers the content as transferred; Repr-Digest covers the selected representation; Want-Repr-Digest; sha-256 and sha-512 active, md5 and sha deprecated; recipients may ignore digests and leave mismatch handling to local policy |
+| .NET SslStream.NegotiatedCipherSuite | Platform API | https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream.negotiatedciphersuite | Page updated 2026-07-01, net-11.0 | Available only after a successful AuthenticateAsClient or AuthenticateAsServer; throws before that or after a failure; not CLS-compliant; replaces the older cipher and hash properties |
+| .NET SslStream.SslProtocol | Platform API | https://learn.microsoft.com/dotnet/api/system.net.security.sslstream.sslprotocol | Search snippet only | Unverified: the protocol is the one both sides support |
+| ssh_config(5), ControlMaster, ControlPath, ControlPersist | Project man page | https://man.openbsd.org/ssh_config | OpenBSD-current, page dated 2026-12-23 | ControlMaster no, yes, ask, auto, autoask; ControlPath tokens such as %C and advice to keep the socket in a directory others cannot write; ControlPersist no, yes, or an idle time |
+| RFC 8908 Captive Portal API | Standard | https://www.rfc-editor.org/rfc/rfc8908 | September 2020, Proposed Standard | JSON status with a required captive flag; optional portal URL, venue URL, extendable flag, remaining time or bytes; media type application/captive+json; HTTPS required, with the certificate checked against the host name |
+| RFC 8910 Captive-Portal Identification in DHCP and Router Advertisements | Standard | https://www.rfc-editor.org/rfc/rfc8910 | September 2020, Proposed Standard | The API URI comes through DHCPv4 option 114, DHCPv6 option 103 or the IPv6 Router Advertisement option 37; a special URI says that no portal exists |
+
+**Protocols**
+
+16. **SFTP free-space query and the OpenSSH rename and hard-link extensions.** Missing: an SSH drive cannot report the free space of a remote folder, so a copy to an SSH host gets no space check before it starts. `IFreeSpaceFileSystem` is implemented by `FileSystemService` only (three files mention it: the interface, `TransferSpaceGuard` and `FileSystemService`). Fits `SshFileSystemService`, which would implement `IFreeSpaceFileSystem` with a `statvfs@openssh.com` request when the server advertises it and no answer otherwise, so `TransferSpaceGuard` needs no change. The rename and hard-link extensions would add a POSIX rename and a hard link where the standard rename does not reach. Seen in: OpenSSH PROTOCOL (verified: statvfs and fstatvfs return the block size, the total, free and user-free block counts, the inode counts and the flags; advertised as version 2; posix-rename and hardlink are at version 1; a client must check the advertised version first). Unverified: whether the SSH library used by the drive can send an extended request (not checked). Not found: `statvfs`, `StatVfs`, `posix-rename`, `hardlink@`.
+
+17. **Resume of FTP transfers with REST.** Missing: a broken FTP download or upload starts again from byte zero; nothing sends REST or passes an offset. Fits `FtpFileSystemService`: a download keeps its partial bytes in a temporary file, and a later attempt sends REST with that offset and reads on, falling back to a full transfer when the server does not answer 350. It is the FTP counterpart of item 11. Seen in: RFC 3659 section 5.3 (verified: REST sets the byte offset for the next RETR or STOR only, must be the last command before it, is valid in STREAM mode, and zero disables it). Unverified: whether the FTP library in use exposes an offset for a read or a write (not checked); the SFTP offset comes from the expired 2001 draft, so the current SFTP revision needs reading before any SFTP resume is built. Not found: `REST`, `ContentOffset`, `OpenAppend`, `AppendFile`, `ResumePosition`. The word "resume" matches only the task pause and resume in `iConsole/Tasks/` (`PauseGate`), which is not a transfer resume.
+
+**HTTP**
+
+18. **HTTP/2 for WebDAV and cloud drives.** Missing: the drives' HTTP clients use the default version, HTTP/1.1; nothing sets a version. `WebDavFileSystemService` builds its `HttpClientHandler` with `PreAuthenticate` and no version (`WebDavFileSystemService.cs`, around line 62), and `HttpFileSystemServiceBase` takes its handler from the constructor. Fits both: the version belongs on each `HttpRequestMessage` (a `DefaultRequestVersion` would not reach `SendAsync`), with a version policy that negotiates HTTP/2 over TLS through ALPN and falls back to HTTP/1.1. Seen in: RFC 9113 (verified: concurrent streams over one connection, binary framing, compressed headers, h2 over TLS through ALPN, h2c deprecated); .NET `DefaultRequestVersion` (verified: HTTP/1.1 by default, and it does not apply to `SendAsync`). Unverified: the `DefaultVersionPolicy` default and fallback (search snippet only). Not checked: whether a WebDAV server or a cloud API serves HTTP/2, which is the server's choice. Not found: `HttpVersion`, `DefaultRequestVersion`, `VersionPolicy`, `RequestVersion`, `HTTP/2`, `Http2`.
+
+**Integrity**
+
+19. **Repr-Digest check on HTTP downloads.** Missing: a file downloaded over HTTP or WebDAV is never compared with a digest the server sent. The local hash exists (`ChecksumService` in `iTerminal.Application/Services/Checksums/`), but no response field is read. Fits `HttpFileSystemServiceBase` and `WebDavFileSystemService` on the GET path: read `Repr-Digest` or `Content-Digest` from the response, hash the saved bytes with a sha-256 or sha-512 algorithm the server names, and report a mismatch in the footer rather than keep the file silently. The RFC leaves the response to a mismatch to local policy, so the choice is the app's. Seen in: RFC 9530 (verified: Content-Digest and Repr-Digest; Want-Repr-Digest; sha-256 and sha-512 active; md5 and sha deprecated; recipients may ignore digests). Not checked: which servers send these fields. Not found: `Repr-Digest`, `Content-Digest`, `Want-Digest`, `Want-Repr-Digest`.
+
+**TLS**
+
+20. **TLS session details for a host the user names.** Missing: no code reports the TLS version or the cipher suite of a connection. The two `SslStream` users, `Pop3Client` (`iTerminal.Application/Services/Mail/`) and `LdapDirectoryClient` (`iTerminal.Infrastructure/Services/Mail/`), do not show the negotiated values. Fits `NetworkToolService` as a new `NetworkToolKind`, next to `HttpHeaders`, which already probes one named host; the host would be checked by `NetworkToolTargets`, and the result would show the protocol, the cipher suite and the certificate's dates from the existing certificate viewer. Seen in: .NET `SslStream.NegotiatedCipherSuite` (verified: type `TlsCipherSuite`; available only after a successful authentication; an `InvalidOperationException` before that or after a failure; not CLS-compliant). Unverified: `SslProtocol` (search snippet only). Not found: `NegotiatedCipherSuite`, `SslProtocol`, `CipherSuite`.
+
+**Connections**
+
+21. **SSH connection sharing (ControlMaster, ControlPath, ControlPersist).** Missing: each SSH drive opens its own client (`new SshClient` at `SshFileSystemService.cs` line 60, `new ScpClient` at line 164), so every drive and every SCP copy makes its own connection and key exchange. OpenSSH's sharing works through the external `ssh` program and a control socket, which the code does not use, so the choice of library or process is a design decision before any build. If an external `ssh` is used, it is a system program: it would be found on the PATH and not downloaded, following the `SystemToolRuntimeDependency` pattern in `runtime-dependencies.md`. Seen in: ssh_config(5) (verified: ControlMaster values; ControlPath tokens and the advice to keep the socket in a directory others cannot write; ControlPersist keeps the master for an idle time after the last client). Unverified: whether the SSH library can share a connection (not checked). Not found: `ControlMaster`, `ControlPersist`, `ControlPath`. The only hit is the keyword list of the syntax highlighter (`iConsole/Helper/SyntaxHighlighter.cs`).
+
+22. **Captive portal detection.** Missing: the Online indicator cannot tell a captive portal from the internet. `InternetConnectivityJob` treats a completed TCP handshake to 1.1.1.1:443 or 8.8.8.8:53 as online (`Endpoints`, line 19, with a 3 s timeout). That is an inference from the probe, not from a source: a portal that answers the handshake would read as online. Fits `InternetConnectivityJob` (it would read the API URI from DHCP or the router advertisement, if the platform exposes it, and query the RFC 8908 status over HTTPS) and `InternetConnectivityService` (a third state, "behind a portal", for the Online indicator). Seen in: RFC 8908 (verified: JSON status with the required captive flag; optional portal and venue URLs, extendable flag, remaining time or bytes; `application/captive+json`; HTTPS only); RFC 8910 (verified: the API URI through DHCPv4 option 114, DHCPv6 option 103 or the IPv6 Router Advertisement option 37; a special URI says that no portal exists). Unverified: whether the platform exposes the DHCP-supplied URI (not searched). Not found: `captive`, `portal`, `RFC 8908`, `msftconnecttest`, `generate_204`.
+
+**Suggested order**
+
+1. FTP resume with REST (item 17): a broken upload or download restarts from zero today, and it closes the FTP half of the resume gap in item 11.
+2. SFTP free-space query (item 16): a copy to a remote host with a full disk fails only at the end.
+3. HTTP/2 (item 18): a small setting change, but measure it on a real WebDAV server before keeping it.
+4. Captive portal detection (item 22): the Online indicator can say "online" behind a portal; confirm the platform exposes the DHCP URI first.
+5. TLS session details (item 20): one new `NetworkToolKind` for a host the user names.
+6. Repr-Digest check (item 19): useful only where the server sends the field, so check the target servers first.
+7. SSH connection sharing (item 21): needs a design decision on the external `ssh` process before any work.
+
+**Candidates already covered**
+
+- Keep-alive and reconnect for SSH and FTP: item 5 (Have).
+- Resume of HTTP downloads: item 11. SFTP check-file hash: item 8. Certificate expiry: item 12. Happy Eyeballs: item 14. Throughput test: item 15. SSH agent and SSH config import: items 10 and 13.
+- Retry with `Retry-After` for the cloud drives: present in `HttpFileSystemServiceBase` (the `RetryAfter` handling near line 120); not a new item.
+- Digest and NTLM sign-in for WebDAV: the `HttpClientHandler` negotiates the scheme for the WebDAV drive; see `panels-and-drives.md`.
+- Bandwidth limit for remote copies: the gap listed in `Documentation/mc-parity.md` (item 15 there), not repeated.
+
+**Candidates considered and not added**
+
+- RFC 7616 (HTTP Digest): the handler already negotiates it (see above); the RFC was read only from a search result.
+- NFSv4.1 (RFC 8881), SMB multichannel and DNS over HTTPS: not searched in this survey; left for a later one.
+- A host or port sweep beyond the existing discovery probes: not proposed, to keep the network features to the user's own hosts.
+- `UdpNtpService` (`iTerminal.Infrastructure/Services/NetworkTime/`) already sends an NTP query; it is present, not a candidate.
+
+#### Status after the pull of 2026-12-24
+
+- Item 5 (keep-alive and reconnect) is still **Have**: `KeepAliveInterval` is set in `SshFileSystemService.cs` (line 26) and `FtpFileSystemService.cs` (line 35).
+- Items 1, 2, 3, 4, 6, 7, 9, 13 and 14 are still Missing. The terms of the earlier surveys find nothing, except the syntax highlighter's keyword lists (`ProxyJump`, `ssh_config`, `ConnectTimeout`), which are not features. Item 3 is Missing rather than Partly present: the line of 2026-12-11 above that calls item 3 partly present reads as item 6, which is the one with the address-change event.
+- Item 8 is still Missing: the `check-file`, `md5sum` and `sha256sum` hits are the local checksum code and its parsers of checksum lists.
+- Item 11 is still Missing: no `RangeHeaderValue`, `If-Range` or 206 handling exists.
+- Item 10: the `SshAuthMethod` enum (still `Password` and `PrivateKey`) moved from `iTerminal.Application` to `iTerminal.Domain/Model/Network/SshAuthMethod.cs`. Status unchanged.
+- Item 12: `CertificateInfo` and its `ValidityAt` moved from `iConsole/Certificates` to `iTerminal.Application.Formats/Certificates/CertificateInfo.cs` (`ValidityAt` at line 34). Status unchanged, Partly present; the location in the survey text is out of date.
+- Item 15: the only throughput probe is still the loopback benchmark (`NetworkProbes`, "Loopback throughput"), so Partly present, as before.

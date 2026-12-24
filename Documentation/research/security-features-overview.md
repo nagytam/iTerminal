@@ -1368,3 +1368,116 @@ These are the new items only, ranked by value to iTerminal.
 **Totals after survey 13**
 
 93 items. Built: 3 (items 3, 20 and 22). Partly: 18. Missing: 72, of which items 87 to 93 are new.
+
+### Survey 14: pickle and model-file scanning, safetensors headers, Shamir recovery shares, Defender attack surface reduction status, the EICAR test file, personal-data scanning and the AIDE integrity check
+
+Surveyed on 2026-12-24 on branch `docs/research-security-survey-14`, cut from `main` at commit `dc1afac0`. Topics: the picklescan pickle scanner, the safetensors file header, the SLIP-0039 Shamir secret-sharing standard, the Microsoft Defender attack surface reduction (ASR) rules, the EICAR anti-malware test file, the bulk_extractor personal-data scanner and the AIDE file integrity checker. The basis is official documentation (project repositories and READMEs, the Trezor SLIP repository, Microsoft Learn and the EICAR download page), not run-time behaviour. Where only a search snippet was available, the item says so. The DPAPI route for the vault key was checked and is already covered (see "Already covered"). "Not found" means a case-insensitive grep of `*.cs` at commit `dc1afac0` over `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/`, and also over `iTerminal.Application.Formats/` and `iTerminal.Security/`, which hold the format readers and the pure security code.
+
+**Model files**
+
+94. **Pickle opcode scan of model files (read-only).**
+    - Missing: nothing in the repository reads the opcodes of a pickle stream, so a PyTorch or other pickle-based model file gets no check before a user opens it. The terms `pickle` and `modelscan` match nothing.
+    - Fits: a pure opcode reader in `iTerminal.Security/` that lists the global imports and the call opcodes a pickle stream would make, with a format folder `iTerminal.Application.Formats/Pickle/` for the file reader. The scan must read opcodes and never unpickle, so the file never runs. A zip-packed model is read in memory through the existing archive reader, with no extraction to disk. The result is a hint with its basis, never a verdict (security-tools section 5, rule 9).
+    - Seen in: the picklescan README (MIT licence). The project describes itself as a security scanner that detects pickle files performing suspicious actions, and it can load pickles from zip archives in the PyTorch layout ([picklescan](https://github.com/mmaitre314/picklescan)). The repository page showed no release tag or date.
+    - Size: not estimated. Effort note: the design must be confirmed first. The page does not say whether the scanner reads opcodes statically or loads the file, so the static design is not verified, and a source read of the project is needed before the item is built.
+    - Not found: `pickle`, `modelscan`. Both match nothing in the six folders.
+    - Unverified: whether picklescan works statically; its latest release and date; the search snippets that name other scanners (ModelScan and PickleGuard) were not read and are not cited.
+
+95. **safetensors header reader (read-only).**
+    - Missing: no code reads a safetensors header, so tensor names, dtypes, shapes and the size of the data are not shown for a `.safetensors` file. The terms `safetensors` and `data_offsets` match nothing.
+    - Fits: a header reader in `iTerminal.Application.Formats/Safetensors/`, which reads the 8-byte length and the JSON header and never the tensor data. It checks the length against the file size before it reads the header, so a damaged or hostile length cannot cause a large allocation. The summary shows in the F3 viewer for the extension. The reader is pure parsing, so it needs no runtime dependency.
+    - Seen in: the safetensors README (Apache-2.0 licence). The first eight bytes hold an unsigned little-endian length; a UTF-8 JSON header follows, begins with `{`, and may end with spaces. Each tensor has a dtype, a shape and `data_offsets` (a begin offset counted from the start of the data buffer, inclusive, and an end offset, exclusive). An optional `__metadata__` key holds a string map, and duplicate keys are not allowed ([safetensors](https://github.com/huggingface/safetensors)).
+    - Size: small.
+    - Not found: `safetensors`, `data_offsets`.
+    - Unverified: the release tag and date (the page showed none). A 2023 security review of the format by Trail of Bits, read only as a search snippet, called the format underspecified; whether the specification has since been tightened is not checked ([review](https://www.trailofbits.com/documents/2023-03-eleutherai-huggingface-safetensors-securityreview%20(2).pdf)). A header-size ceiling of 100 MB appears in secondary guides only and is not used here as a rule.
+
+**Secrets and recovery**
+
+96. **Recovery shares for the vault key (SLIP-0039).**
+    - Missing: the vault key is sealed under the Data Protection keys, and no code splits a secret into shares. The terms `shamir`, `slip.?0039` and `secret sharing` match nothing. `PasswordManager.cs` already says that when those keys are gone (another user, a wiped profile) the file cannot be opened again, so a lost profile means a lost vault.
+    - Fits: a pure split and combine in `iConsole` with its tests in `iConsole.Test`, a service in `iTerminal.Application` and a dialog in `iTerminal.Presentation.Xaml`. The shares are shown once, and the user writes them down or stores each share where they choose. The app keeps none of them: they never enter `Settings`, the vault table or a log line. This is a new secret channel, so the dialog must say where each share goes, as security-tools section 5, rule 4 requires.
+    - Seen in: the SLIP-0039 specification, final, created 18 December 2017. It splits a secret byte by byte over GF(256), in up to 16 groups with up to 16 members each, adds a three-word checksum to each share, and can encrypt the secret with a passphrase using a Feistel network with PBKDF2-HMAC-SHA256. The specification says a passphrase cannot be checked, so a wrong passphrase still gives a valid-looking secret; the dialog must explain this ([SLIP-0039](https://github.com/satoshilabs/slips/blob/master/slip-0039.md)).
+    - Size: medium. The encoding is small; most of the work is the warning and the dialog.
+    - Not found: `shamir`, `slip.?0039`, `secret sharing`.
+    - Unverified: a reference implementation in Python (trezor/python-shamir-mnemonic) and its licence, named in search snippets and not read; whether a .NET port exists.
+
+**Hardening**
+
+97. **Attack surface reduction rule status (Windows Defender, read-only).**
+    - Missing: nothing reads whether the ASR rules are configured, or in which mode each one runs. The terms `attack.?surface`, `AttackSurfaceReduction` and `MpPreference` match nothing.
+    - Fits: a read in `iTerminal.Application/Services/Defender/`, beside `DefenderScanService`, sharing the `Get-MpPreference` route with the controlled folder access status (item 88) and the exclusion status (item 86). The list of rules with their state shows in Properties or the Defender dialog. Any change stays a command the user runs. The read runs on a background task.
+    - Seen in: Microsoft Learn, "ASR rules reference" (updated 14 December 2026). It lists 19 rules (three standard and sixteen others), each with a GUID, with operating system support, and says the rules are a Defender Antivirus feature on any Windows edition that includes that antivirus, configured locally with PowerShell or Group Policy ([ASR reference](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference)). The troubleshooting page, read as a search snippet only, names `AttackSurfaceReductionRules_Ids` and `AttackSurfaceReductionRules_Actions` as the `Get-MpPreference` properties ([troubleshooting](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-asr-rules)). The demonstration page is the source for the mode values 0, 1 and 2, read as a snippet only ([demonstration](https://learn.microsoft.com/en-za/defender-endpoint/defender-endpoint-demonstration-attack-surface-reduction-rules)).
+    - Size: not estimated. Effort note: Windows only, and the route is the one that items 86 and 88 need.
+    - Not found: `attack.?surface`, `AttackSurfaceReduction`, `MpPreference`.
+    - Unverified: the meaning of the action values, since only a snippet gave them; whether a standard account can read the properties without elevation.
+
+**Detection and testing aids**
+
+98. **EICAR test file writer, to check scanner wiring.**
+    - Missing: nothing writes the standard anti-malware test file, so a user cannot check that the Defender scan, or a later ClamAV engine (security-tools 3.2), is connected without a real sample. The term `eicar` matches nothing.
+    - Fits: a command in `iTerminal.Application/Services/Defender/` that writes the test file into a folder the user chooses, after a y/n in the footer. The string is built in code, so the app never downloads a sample. The app never runs the file. The end-to-end suite replaces the scanner with `SandboxServices`, because a real scan would reach the real machine (`CLAUDE.md`, tests rule).
+    - Seen in: the EICAR download page. The standard test file is 68 bytes, with optional trailing whitespace up to 128 bytes in total. Scanners that support it should detect a file that begins with the standard string and is exactly that length. The page warns that scanners may quarantine the file and that the download is at the user's own risk ([EICAR](https://www.eicar.org/download-anti-malware-testfile/)).
+    - Size: small.
+    - Not found: `eicar`.
+    - Unverified: none beyond the page.
+
+99. **Personal-data pattern scan (email addresses and card numbers), read-only.**
+    - Missing: the secret scanner (item 87) is not built and looks for secrets, not personal data. The terms `luhn`, `\biban\b`, `credit.?card` and `bulk.?extractor` match nothing.
+    - Fits: a pure matcher in `iConsole` (a pattern for each kind of value, plus its checksum), tested in `iConsole.Test`, run over a folder as a background task by a service in `iTerminal.Application`. The report masks each match, showing only the first and last few characters, as security-tools 3.4 sets out. A match is a hint with its basis, and it is never logged or sent to a model.
+    - Seen in: the bulk_extractor README. The project is a C++17 forensics tool that scans disk images, files and folders without parsing the file system, extracts email addresses and credit card numbers into feature files, and decodes some encodings before it rescans them. The page shows release 2.2.0 dated 17 August 2026 and gives no tag. It has no native Windows build, only a cross-compiled one ([bulk_extractor](https://github.com/simsong/bulk_extractor)). The page names no licence and links to a LICENSE file, which was not read.
+    - Size: small to medium. Effort note: the engine (item 87) and this matcher share the masking and report code, so the two are best decided together.
+    - Not found: `luhn`, `\biban\b`, `credit.?card`, `bulk.?extractor`.
+    - Unverified: the Luhn check, which this survey did not read from an official source, so its definition must be checked before the matcher is written; the IBAN check, which needs ISO 13616, a paid standard that was not read; the licence of bulk_extractor; the release date, which rests on the one page.
+
+100. **AIDE integrity check on demand (runtime dependency).**
+    - Missing: the file integrity monitor of security-tools 3.7 is a proposal, and no code runs an external integrity checker. The term `\baide\b` matches nothing.
+    - Fits: the runtime-dependency pattern in `Documentation/architecture/runtime-dependencies.md`. A service in `iTerminal.Application` runs an installed `aide` through `IExternalProcessRunner`, using the user's own configuration and database, and shows the count of added, removed and changed entries. The app neither creates nor updates the database unless the user runs the command. An absent program gives a plain message. No job runs it on a timer unless a setting asks for it.
+    - Seen in: the AIDE repository. It describes AIDE as a tool for monitoring file system changes, under GPL-2.0, and its README gives version 0.19. The page shows no release tag or date ([AIDE](https://github.com/aide/aide)). The program is called, not bundled, so the GPL applies to the program only.
+    - Size: small.
+    - Not found: `\baide\b`.
+    - Unverified: the release date. A search snippet dates 0.19 to 5 April 2025, which is more than a year old, so the project's activity must be checked before the item is built. The `--check` option and its output format were not read from the manual page.
+
+**Suggested order (survey 14)**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. Pickle opcode scan (94): a real risk for model files, but the static design must be confirmed from the project's source first.
+2. Attack surface reduction status (97): read-only, and it reuses the Defender route of items 86 and 88.
+3. safetensors header reader (95): a pure parser with no runtime dependency.
+4. EICAR test file writer (98): cheap, and it checks scanner wiring without a real sample.
+5. Recovery shares for the vault key (96): valuable, but it adds a new secret channel and needs the maintainer's decision on where the shares go.
+6. Personal-data scan (99): decided together with the secret scanner (item 87).
+7. AIDE integrity check (100): a runtime dependency, after its release activity is confirmed.
+
+**Already covered, or considered and not added (survey 14)**
+
+- Vault key protection on Windows: the vault seals its key under the app's Data Protection keys, which use DPAPI on Windows (`iTerminal.Infrastructure/Services/PasswordManager.cs`, the comments at lines 18 to 22 and the `KeyProtector` method). This covers the DPAPI route, so it is not a new item. The .NET `ProtectedData` class is Windows only and is not needed for that reason ([ProtectedData](https://learn.microsoft.com/dotnet/api/system.security.cryptography.protecteddata)).
+- YARA: security-tools 3.2. A newer implementation, YARA-X, was not checked in this survey and can be checked against that item later.
+- gitleaks and Betterleaks: item 87.
+- Defender exclusions and controlled folder access: items 86 and 88. Item 97 is their sibling for the ASR rules.
+- Secret scanning: security-tools 3.4 and item 87. Item 99 covers personal data, which the secret scanner does not.
+- Forensic timeline and evidence records: security-tools 3.1.
+- File integrity monitors and file-attribute checks: security-tools 3.7, items 24 and 41.
+- SLSA provenance: item 9 (in-toto attestations). SLSA was not researched further.
+- Password strength (zxcvbn-style): security-tools 3.4. Not researched in this survey.
+- Password crackers such as hashcat: declined by security-tools section 1 (password cracking). Not researched.
+- Volatility (memory image analysis): not researched; a memory image is outside what a file manager reads.
+- Velociraptor: an endpoint collection system with agents and a server. Not researched; its server model does not fit a local file manager.
+- Grype: an image scanner like Trivy (item 14). Not researched.
+- Syft: an SBOM generator. Item 4 covers the reader side. Not researched.
+- Semgrep and CodeQL: code analysis, not a file-manager feature. CodeQL output is SARIF (item 25).
+- Password manager exports (Bitwarden and 1Password files): not researched. An export holds plaintext secrets, so a reader would need a rule that it never displays them first.
+- macOS Keychain: not researched. The vault already relies on the Data Protection keys.
+- OpenSSF model signing for model files: not researched. A candidate for the next survey beside items 94 and 95.
+- Hadolint: a Dockerfile linter. Item 73 covers infrastructure-as-code scanning. Not researched.
+
+#### Status after the pull of 2026-12-24
+
+- No status change. Items 3, 20 and 22 stay Built: `MLDsa` matches `iTerminal.Application/Services/Signing/SignatureService.cs` and `iTerminal.Security/Signing/SignatureTypes.cs`, `SecurityHeaderGrader` matches `iTerminal.Security/Headers/SecurityHeaderGrader.cs`, and `OpenPgpSignatureReader` matches `iTerminal.Security/OpenPgp/OpenPgpSignatureReader.cs`.
+- Item 18 (certificate revocation): stays Partly. The term `X509RevocationMode` now matches `iTerminal.Application.Formats/Pdf/PdfSignatureReader.cs` (line 298), where the PDF signature check sets `NoCheck`, so revocation is switched off for PDF signatures. The certificate reader still sets no revocation mode.
+- Item 30 (constant-time comparison): stays Partly. `FixedTimeEquals` now matches `iTerminal.Application/Services/Sharing/FileShareRequestHandler.cs` (line 143), a path move from `iTerminal.Core/` and the same single use.
+- Items 16, 21, 86, 87 and 88 were re-checked by term search and still match nothing: `Secret Service`, `libsecret`, `landlock`, `CheckExclusion`, `gitleaks`, `betterleaks`, `ControlledFolder` and `controlled folder`.
+
+**Totals after survey 14**
+
+100 items. Built: 3 (items 3, 20 and 22). Partly: 18. Missing: 79, of which items 94 to 100 are new.
