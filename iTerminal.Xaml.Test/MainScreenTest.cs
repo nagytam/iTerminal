@@ -3345,13 +3345,48 @@ public class MainScreenTest
         await _app.PressAsync("Alt+Shift+F11");
     }
 
+    /// <summary>
+    /// A long-running process whose id is part of no other process's id or name: the process manager filters by both, so the
+    /// id 668 also listed 5668 and 3668.
+    /// </summary>
+    private static System.Diagnostics.Process StartAProcessTheFilterFindsAlone()
+    {
+        System.Diagnostics.ProcessStartInfo start = new(OperatingSystem.IsWindows() ? "ping" : "sleep",
+            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true };
+        // The rejected ones stay alive until one is found, so that their ids are not handed out again.
+        List<System.Diagnostics.Process> rejected = [];
+        try
+        {
+            while (rejected.Count < 50)
+            {
+                System.Diagnostics.Process child = System.Diagnostics.Process.Start(start)!;
+                string id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!System.Diagnostics.Process.GetProcesses().Any(other => other.Id != child.Id
+                    && (other.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(id, StringComparison.Ordinal)
+                        || other.ProcessName.Contains(id, StringComparison.Ordinal))))
+                {
+                    return child;
+                }
+                rejected.Add(child);
+            }
+            throw new AssertFailedException("No process id that the filter finds alone.");
+        }
+        finally
+        {
+            foreach (System.Diagnostics.Process process in rejected)
+            {
+                process.Kill();
+                process.Dispose();
+            }
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task AltF12_FiltersByTheId_AndEndsTheProcessOnlyOnY()
     {
         // The only process this test ends is one it started itself.
-        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep",
-            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true })!;
+        using System.Diagnostics.Process child = StartAProcessTheFilterFindsAlone();
         try
         {
             var id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
