@@ -259,7 +259,7 @@ public sealed class FindFilesCommand(MainScreen screen, string title = "Find fil
         }
         var side = screen.ActiveSide;
         var theme = screen.Services.GetRequiredService<IThemeService>();
-        var dialog = new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: () => screen.ViewModel.OpenUrl(side, new iConsole.Data.Url(iConsole.Data.Container.SEARCH_RESULTS)), goTo: hit =>
+        var dialog = new Dialogs.FindFilesDialog(theme, screen.Services, screen.ViewModel.FolderOf(side), toPanel: id => screen.OpenSearchResults(side, id), goTo: hit =>
         {
             var folder = Path.GetDirectoryName(hit.Path);
             if (folder is null)

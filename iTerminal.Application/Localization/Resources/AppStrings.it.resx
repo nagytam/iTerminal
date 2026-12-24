@@ -3628,6 +3628,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Dipendenze di runtime</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Salva ricerca</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Ricerche salvate</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Gestione schermate</value>
   </data>
@@ -4069,6 +4075,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>Elimina il profilo salvato (chiede prima)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>Elimina la ricerca salvata</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Elimina la stazione</value>
   </data>
@@ -4362,6 +4371,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Carica</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>Inserisci la ricerca nei campi di Trova file</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Cerca un indirizzo</value>
@@ -4756,6 +4768,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>Salva la schermata come nuova area di lavoro</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>Salva la ricerca con un nome</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>Salva i tag</value>
   </data>
@@ -4767,6 +4782,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>Salva l'area di lavoro con questo nome</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Carica o elimina una ricerca salvata</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>Passa la SBOM tra XML e JSON</value>
@@ -5637,6 +5655,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Lettura dei processi…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> Nessuna ricerca salvata. Ctrl+S in Trova file ne salva una.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nessuno schermo.</value>
@@ -7656,6 +7677,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Invio:mostra</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:salva</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:salvate</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>scansione…</value>
   </data>
@@ -7673,6 +7700,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Spazio:attiva</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Invio:carica  Canc:elimina  Esc:chiudi</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:indietro  Del/c:cancella  Space:premi il tasto  Ctrl+←/→:modalità  Esc:chiudi</value>
@@ -8766,6 +8796,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Gestione rete</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(nessuna)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Ufficio</value>
   </data>
@@ -8805,11 +8838,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Stessa cartella nell'altro pannello</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Ricerche salvate</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Scansiona</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Analizza con Microsoft Defender</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Risultati della ricerca</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Cancellazione sicura</value>
@@ -8928,6 +8967,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>Elimina {0} elementi</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Eliminare la ricerca salvata {0}? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>Indicizzazione dei documenti non riuscita: {0}</value>
   </data>
@@ -9032,6 +9074,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Errore: ricerca non riuscita — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Dai un nome alla ricerca.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Salvata come {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Ricerca in corso…</value>

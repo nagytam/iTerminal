@@ -3628,6 +3628,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Dépendances d'exécution</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Enregistrer la recherche</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Recherches enregistrées</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Gestionnaire d'écrans</value>
   </data>
@@ -4069,6 +4075,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>Supprimer le profil enregistré (demande d'abord)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>Supprimer la recherche enregistrée</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Supprimer la station</value>
   </data>
@@ -4362,6 +4371,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Charger</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>Placer la recherche dans les champs de recherche de fichiers</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Rechercher une adresse</value>
@@ -4756,6 +4768,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>Enregistrer l'écran comme nouvel espace de travail</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>Enregistrer la recherche sous un nom</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>Enregistrer les balises</value>
   </data>
@@ -4767,6 +4782,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>Enregistrer l'espace de travail sous ce nom</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Charger ou supprimer une recherche enregistrée</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>Basculer la SBOM entre XML et JSON</value>
@@ -5637,6 +5655,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Lecture des processus…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> Aucune recherche enregistrée. Ctrl+S dans la recherche de fichiers en enregistre une.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Aucun écran.</value>
@@ -7656,6 +7677,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Entrée:révéler</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:enregistrer</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:enregistrées</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>analyse…</value>
   </data>
@@ -7673,6 +7700,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Espace:basculer</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Entrée:charger  Suppr:supprimer  Échap:fermer</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:retour  Del/c:effacer  Space:appuyer sur la touche  Ctrl+←/→:mode  Esc:fermer</value>
@@ -8766,6 +8796,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Gestionnaire réseau</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(aucune)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Bureau</value>
   </data>
@@ -8805,11 +8838,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Même dossier dans l'autre panneau</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Recherches enregistrées</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Numériser</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Analyser avec Microsoft Defender</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Résultats de recherche</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Effacement sécurisé</value>
@@ -8928,6 +8967,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>Supprimer {0} éléments</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Supprimer la recherche enregistrée {0} ? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>Échec de l’indexation des documents : {0}</value>
   </data>
@@ -9032,6 +9074,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Erreur : la recherche a échoué — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Donnez un nom à la recherche.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Enregistrée sous {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Recherche…</value>

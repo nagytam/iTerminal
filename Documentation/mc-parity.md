@@ -58,7 +58,7 @@ general knowledge of each product and are approximate.
 | Aliases (`@home`, `docs:`) / jump-by-key bookmarks | - | - | P | P | P | Y | - |
 | Quick filter while typing | P (type-to-search) | Y | Y | Y | Y | Y | Y |
 | Index-backed instant search | **?** (`FolderIndexJob` exists; Find walks the disk) | - | P | - | - | P | Y |
-| Saved searches / virtual result panels | P (`search://` lives with the run) | - | Y | - | Y | Y | Y |
+| Saved searches / virtual result panels | Y (saved by name; one `search://` panel per kept search, until quit) | - | Y | - | Y | Y | Y |
 | Archives as folders | Y (read), compress/extract | Y | Y | Y | Y | Y | P |
 | Write into an archive in place | P (rewrites ZIP/TAR) | P | Y | Y | Y | Y | P |
 | Remote protocols | Y (8 + phone) | Y | Y | Y | Y | Y | P |
@@ -107,7 +107,7 @@ by power users; **P3** polish or niche.
 ### P2
 
 8. **Search that is fast and reusable.** Check whether `FolderIndexJob`'s index can answer a
-   name search instantly; add regex, saved searches, and results that stay as a panel.
+   name search instantly. (Regex, saved searches and results that stay as a panel are done.)
 9. **Panel geometry.** Horizontal split, width ratio, hide one panel; extend `WorkspaceLayout`
    to carry them so a workspace restores the whole screen.
 10. **Custom columns and sort by them** (extension, tags, label, EXIF date, hash, owner).

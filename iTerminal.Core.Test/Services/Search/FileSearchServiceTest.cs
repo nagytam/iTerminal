@@ -63,6 +63,57 @@ public class FileSearchServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task ARegularExpressionMatchesTheName()
+    {
+        var service = new FileSearchService();
+
+        await service.StartAsync(new FileSearchQuery(_root, "^FILE[12]\\.txt$", NameIsRegex: true));
+
+        CollectionAssert.AreEqual(new[] { "file1.txt", "file2.txt" }, service.Hits.Select(h => Path.GetFileName(h.Path)).ToArray());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task ABlankRegularExpressionMatchesEveryName()
+    {
+        var service = new FileSearchService();
+
+        Assert.IsTrue(SearchCriteria.TryBuild(new SavedSearch("", NameIsRegex: true, Folder: _root), out var query, out var error), error);
+        await service.StartAsync(query!);
+
+        Assert.AreEqual(5, service.Hits.Count);
+    }
+
+    [TestMethod]
+    [DataRow("(", "", "regular expression is not valid")]
+    [DataRow("a", "much", "Older days are numbers")]
+    public void CriteriaThatCannotMakeASearchSayWhy(string name, string days, string expected)
+    {
+        Assert.IsFalse(SearchCriteria.TryBuild(new SavedSearch("x", name, NameIsRegex: true, Folder: _root, OlderDays: days), out _, out var error));
+
+        StringAssert.Contains(error, expected);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AKeptRunStaysWhenAnotherSearchStarts()
+    {
+        var service = new FileSearchService();
+        await service.StartAsync(new FileSearchQuery(_root, "file1*"));
+        var first = service.Latest!.Id;
+        service.Keep(first);
+
+        await service.StartAsync(new FileSearchQuery(_root, "file2*"));
+        var unkept = service.Latest!.Id;
+        await service.StartAsync(new FileSearchQuery(_root, "file3*"));
+
+        Assert.AreEqual("file1.txt", Path.GetFileName(service.Find(first)!.Hits.Single().Path));
+        Assert.IsNull(service.Find(unkept), "a run nobody kept is dropped by the next");
+        Assert.AreEqual(first, service.Kept.Single().Id);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AFailedSearchIsReportedNotThrown()
     {
         var service = new FileSearchService();

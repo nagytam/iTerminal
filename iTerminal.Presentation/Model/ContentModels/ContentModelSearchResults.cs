@@ -12,7 +12,8 @@ using Serilog;
 namespace iTerminal.Presentation.Model.ContentModels;
 
 /// <summary>
-/// The <c>search://</c> drive: the hits of the last F7 search as a panel listing.
+/// The <c>search://</c> drive: the hits of a search as a panel listing. <c>search://</c> follows the search started last,
+/// <c>search://&lt;id&gt;/</c> shows one kept run.
 ///
 /// <para>Every row is the real <c>file://</c> URL of the file it stands for, named by its path
 /// relative to where the search started. That is what makes the panel more than a list: F3 views a
@@ -24,11 +25,12 @@ namespace iTerminal.Presentation.Model.ContentModels;
 /// new hits (throttled there to a few times a second). A listing also drops hits that no longer
 /// exist, so a file deleted from here leaves the list without a new search.</para>
 /// </summary>
-public sealed class ContentModelSearchResults : ContentModelAsyncDrive, IDisposable
+public sealed class ContentModelSearchResults : ContentModelAsyncDrive, ITitledDrive, IDisposable
 {
     private readonly IFileSearchService _searchService;
     private readonly IFileSystem _fileSystem;
     private bool _isDisposed;
+    private (string? Id, int Version) _listed;
 
     public ContentModelSearchResults(
         string name,
@@ -56,15 +58,38 @@ public sealed class ContentModelSearchResults : ContentModelAsyncDrive, IDisposa
 
     private void OnResultsChanged(object? sender, EventArgs e)
     {
-        if (!_isDisposed)
+        if (_isDisposed || Url is null)
         {
+            return;
+        }
+
+        // Only this panel's own run: a search shown elsewhere must not make every panel check its files again.
+        FileSearchRun? run = Run(Url);
+        (string? Id, int Version) current = (run?.Id, run?.Version ?? 0);
+        if (current != _listed)
+        {
+            _listed = current;
             Refresh();
         }
     }
 
+    /// <summary>The run the address names; null before the first search, or for a run that was not kept.</summary>
+    private FileSearchRun? Run(Url url)
+    {
+        string id = url.FullUrl.StartsWith(Container.SEARCH_RESULTS, StringComparison.Ordinal)
+            ? url.FullUrl[Container.SEARCH_RESULTS.Length..].Trim('/')
+            : string.Empty;
+        return id.Length == 0 ? _searchService.Latest : _searchService.Find(id);
+    }
+
+    /// <summary>The list is flat, so ".." always leaves it: a run's id is not a folder inside the drive.</summary>
+    protected override bool IsDriveRoot(Url url) => true;
+
+    public string Title => Url is null ? Container.SEARCH_RESULTS : DescribeLocation();
+
     protected override IEntry ParentEntry(Url url)
     {
-        var start = _searchService.Query?.StartFolder;
+        var start = Run(url)?.Query.StartFolder;
         return string.IsNullOrEmpty(start)
             ? base.ParentEntry(url)
             : new VirtualDriveEntry(new Url(start.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar), "..", "Up");
@@ -72,9 +97,10 @@ public sealed class ContentModelSearchResults : ContentModelAsyncDrive, IDisposa
 
     protected override Task<IReadOnlyList<IEntry>> ListAsync(Url url, CancellationToken cancellationToken)
     {
-        var start = _searchService.Query?.StartFolder ?? string.Empty;
+        FileSearchRun? run = Run(url);
+        var start = run?.Query.StartFolder ?? string.Empty;
         List<IEntry> entries = [];
-        foreach (var hit in _searchService.Hits)
+        foreach (var hit in run?.Hits ?? [])
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (hit.IsFolder ? !Directory.Exists(hit.Path) : !File.Exists(hit.Path))
@@ -96,15 +122,18 @@ public sealed class ContentModelSearchResults : ContentModelAsyncDrive, IDisposa
 
     protected override string DescribeLocation()
     {
-        var query = _searchService.Query;
-        if (query is null)
+        FileSearchRun? run = Url is null ? _searchService.Latest : Run(Url);
+        if (run is null)
         {
-            return "search: nothing searched yet — F7";
+            return Url is null || Url.FullUrl == Container.SEARCH_RESULTS
+                ? "search: nothing searched yet — F7"
+                : "search: these results are no longer kept — F7";
         }
 
+        FileSearchQuery query = run.Query;
         var what = query.NamePatterns.Trim().Length > 0 ? query.NamePatterns.Trim() : "*";
         var containing = query.SearchesContent ? $" containing \"{query.ContainingText}\"" : string.Empty;
-        var running = _searchService.IsRunning ? $" — searching… {_searchService.Progress.FilesScanned:N0} files" : string.Empty;
+        var running = run.IsRunning ? " — searching…" : string.Empty;
         return $"search: {what}{containing} in {query.StartFolder}{running}";
     }
 

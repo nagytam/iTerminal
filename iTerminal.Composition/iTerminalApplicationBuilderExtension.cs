@@ -325,6 +325,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Git.IGitDriveService, iTerminal.Application.Services.Git.GitDriveService>();
         services.AddSingleton<iTerminal.Application.Services.Docker.IDockerDriveService, iTerminal.Infrastructure.Services.Docker.DockerDriveService>();
         services.AddSingleton<iTerminal.Application.Services.Search.IFileSearchService, iTerminal.Application.Services.Search.FileSearchService>();
+        services.AddSingleton<iTerminal.Application.Services.Search.ISavedSearchService, iTerminal.Application.Services.Search.SavedSearchService>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveCompressionService, iTerminal.Infrastructure.Services.Archives.ArchiveCompressionService>();
         services.AddSingleton<iTerminal.Application.Services.Archives.IArchiveExtractionService, iTerminal.Infrastructure.Services.Archives.ArchiveExtractionService>();
         // Ctrl+L: symbolic and hard links on the local disk.

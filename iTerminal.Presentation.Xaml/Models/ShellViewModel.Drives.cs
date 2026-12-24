@@ -195,7 +195,9 @@ public sealed partial class ShellViewModel
         // A drive's parent row is told by its display name: its name may be the drive's own (an archive's escaped path).
         IReadOnlyList<FileEntry> rows = [.. drive.Entries.AsSnapshot().Select(entry => iTerminal.Domain.Model.ParentEntry.IsParentEntry(entry)
             ? new FileEntry("..", true, Url: entry.Url)
-            : new FileEntry(entry.Name, entry.Url.PathType == PathType.Folder,
+            : new FileEntry(
+            // A folder that is a local path (a search hit) has no name of its own in its URL: the last part of the path.
+            entry.Name.Length > 0 ? entry.Name : Path.GetFileName(Path.TrimEndingDirectorySeparator(entry.Url.FullName)), entry.Url.PathType == PathType.Folder,
             Url: entry.Url, SizeText: entry.FileSize.Trim().Length == 0 ? null : entry.FileSize.Trim()))];
         if (rows.FirstOrDefault(row => row.Name == "..")?.Url is { } up)
         {
