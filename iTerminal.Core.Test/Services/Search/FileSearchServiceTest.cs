@@ -114,6 +114,34 @@ public class FileSearchServiceTest
 
     [Timeout(60_000)]
     [TestMethod]
+    [DataRow(false, "Found 5 in 5 files, 1 folder.")]
+    [DataRow(true, "Search stopped.")]
+    public async Task AKeptRunGoesOnUntilEverySearchIsStopped(bool stopAll, string expected)
+    {
+        var service = new FileSearchService();
+        FileSearchRun? first = null;
+        // The start is announced before the walk begins, so the second search is surely there while the first still runs.
+        service.ResultsChanged += (_, _) =>
+        {
+            if (first is null)
+            {
+                first = service.Latest!;
+                service.Keep(first.Id);
+                _ = service.StartAsync(new FileSearchQuery(_root, "file3*"));
+                if (stopAll)
+                {
+                    service.CancelAll();
+                }
+            }
+        };
+
+        await service.StartAsync(new FileSearchQuery(_root, "*.txt"));
+
+        Assert.AreEqual(expected, first!.StatusMessage);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task AFailedSearchIsReportedNotThrown()
     {
         var service = new FileSearchService();
