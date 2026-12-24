@@ -29,6 +29,9 @@ public sealed partial class ConflictPromptDialog : XamlDialog
 
     public ConflictPromptModel ViewModel { get; }
 
+    /// <summary>True once the question has an answer or was abandoned.</summary>
+    public bool IsAnswered => _choice.Task.IsCompleted;
+
     protected override Size? PreferredSize => new Size(74, 12);
 
     protected override iConsole.Controls.IControl? InitialFocus => ApplyToAllBox;

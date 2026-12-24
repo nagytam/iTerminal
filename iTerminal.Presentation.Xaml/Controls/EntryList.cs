@@ -87,8 +87,8 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
                 var entry = index < items.Count ? items[index] : null;
                 var current = entry is not null && index == cursor;
                 var (foreground, background) = ColorsOf(entry, current, colors);
-                var name = entry is null ? string.Empty : FileDisguise.Mask(entry.Name);
                 var room = last ? size : size - 1;
+                var name = entry is null ? string.Empty : FileDisguise.Mask(entry.Label(room));
                 var text = new ConxelString();
                 foreach (var character in name.Length > room ? name[..room] : name.PadRight(room))
                 {
@@ -176,7 +176,7 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
             }
         }
 
-        var name = entry is null ? string.Empty : FileDisguise.Mask(entry.Name);
+        string NameIn(int length) => entry is null ? string.Empty : FileDisguise.Mask(entry.Label(length));
         var date = entry is { Modified: var modified } && modified != default ? modified.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : string.Empty;
         var time = entry is { Modified: var changed } && changed != default ? changed.ToString("HH:mm", CultureInfo.InvariantCulture) : string.Empty;
         var rule = Border.VerticalSingle.ToString();
@@ -184,7 +184,7 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
         if (entry?.IsLong == true && width >= AttributeLength + EntryBase.DateLength + EntryBase.TimeLength + 11)
         {
             var longName = width - AttributeLength - EntryBase.DateLength - EntryBase.TimeLength - 3;
-            Cell(name, longName);
+            Cell(NameIn(longName), longName);
             Cell(rule, 1);
             Cell(entry.Attributes, AttributeLength);
             Cell(rule, 1);
@@ -198,6 +198,7 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
         var (nameLength, showDate, showTime) = EntryBase.ColumnLayout(width + 2);
         var size = entry is null ? string.Empty
             : entry.SizeText ?? (entry.IsFolder ? UiText.Get("Listing.FolderMark", "Folder") : entry.Size.ToFileSize());
+        var name = NameIn(nameLength);
         Cell(name, nameLength);
         Cell(name.Length > nameLength ? "}" : suspicious ? "!" : rule, 1);
         Cell(size, EntryBase.SizeLength, right: true);

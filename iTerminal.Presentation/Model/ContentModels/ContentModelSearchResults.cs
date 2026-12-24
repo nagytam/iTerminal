@@ -85,6 +85,9 @@ public sealed class ContentModelSearchResults : ContentModelAsyncDrive, ITitledD
     /// <summary>The list is flat, so ".." always leaves it: a run's id is not a folder inside the drive.</summary>
     protected override bool IsDriveRoot(Url url) => true;
 
+    /// <summary>The folder the search shown here started in; null before the first search, or for a run that was not kept.</summary>
+    public string? StartFolder => Url is null ? null : Run(Url)?.Query.StartFolder;
+
     public string Title => Url is null ? Container.SEARCH_RESULTS : DescribeLocation();
 
     protected override IEntry ParentEntry(Url url)
