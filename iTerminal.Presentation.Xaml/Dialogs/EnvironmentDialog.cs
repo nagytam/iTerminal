@@ -326,21 +326,15 @@ public sealed partial class EnvironmentDialog : XamlDialog
             case Mode.Filter:
                 return HandleFilterKey(keyEvent);
             case Mode.ConfirmDelete:
-                // Esc is the dialog's own: it withdraws the question as it closes the dialog.
-                if (keyEvent.ConsoleKey != ConsoleKey.Escape)
+                // Esc withdraws the question and stays in the list; any other key but y withdraws it too.
+                _mode = Mode.Browse;
+                if (keyEvent.ConsoleKey == ConsoleKey.Y && !keyEvent.Control && !keyEvent.Alt)
                 {
-                    _mode = Mode.Browse;
-                    if (keyEvent.ConsoleKey == ConsoleKey.Y && !keyEvent.Control && !keyEvent.Alt)
-                    {
-                        DeleteSelected();
-                    }
-
-                    StateHasChanged();
-                    return true;
+                    DeleteSelected();
                 }
 
-                _mode = Mode.Browse;
-                break;
+                StateHasChanged();
+                return true;
         }
 
         // The slash is Shift+7 on some layouts, so it is read by its character, not as a plain key.

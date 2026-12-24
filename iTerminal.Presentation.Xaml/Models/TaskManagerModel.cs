@@ -7,7 +7,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 /// <summary>A background task of the list, and whether it was paused when the list was read.</summary>
 public sealed record TaskRow(IBackgroundTask Task, bool Paused)
 {
-    public override string ToString() => (Paused ? "[paused] " : string.Empty) + Task.DisplayName;
+    public override string ToString() => (Paused ? iConsole.Localization.UiText.Get("Tasks.Paused", "[paused]") + " " : string.Empty) + Task.DisplayName;
 }
 
 /// <summary>

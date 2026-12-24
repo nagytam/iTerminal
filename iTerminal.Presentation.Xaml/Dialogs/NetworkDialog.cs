@@ -420,6 +420,14 @@ public sealed partial class NetworkDialog : XamlDialog
         // Any key ends the message of the last command, so it does not linger over the counts.
         _message = null;
 
+        // Esc with filter text clears it first; the next Esc closes the dialog.
+        if (keyEvent.ConsoleKey == ConsoleKey.Escape && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift
+            && Filter.Text.Length > 0)
+        {
+            Filter.Text = string.Empty;
+            return true;
+        }
+
         if (Filter.IsFocused
             && keyEvent.ConsoleKey is ConsoleKey.UpArrow or ConsoleKey.DownArrow or ConsoleKey.PageUp or ConsoleKey.PageDown)
         {

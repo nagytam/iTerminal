@@ -31,11 +31,16 @@ public class FolderPathCompletionModel : ICompletionModel
 
     public Task? UpdateTask { get; set; }
 
+    /// <summary>
+    /// Windows and macOS file systems ignore case by default, so "Docs" and "docs" are one folder there; Linux keeps them apart.
+    /// </summary>
+    private static StringComparison PathComparison => OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
     public IEnumerable<string> Completions
     {
         get
         {
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seen = new HashSet<string>(PathComparer);
             foreach (var typedPath in _typedPaths.Completions.Where(typedPath => !string.IsNullOrWhiteSpace(typedPath) && seen.Add(typedPath)))
             {
                 yield return typedPath;
@@ -47,6 +52,8 @@ public class FolderPathCompletionModel : ICompletionModel
         }
     }
 
+    private static StringComparer PathComparer => OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
     public void InsertCompletion(string value) => _typedPaths.InsertCompletion(value);
 
     public void UpdateMatchingValues(string value)
@@ -55,8 +62,8 @@ public class FolderPathCompletionModel : ICompletionModel
         // Paths that start with the text go first (stable sort): the box greys the first match after the cursor, and a path
         // that merely contains the text cannot extend it.
         IEnumerable<string> matches = Completions
-            .Where(c => c.Contains(value, StringComparison.InvariantCultureIgnoreCase))
-            .OrderBy(c => c.StartsWith(value, StringComparison.InvariantCultureIgnoreCase) ? 0 : 1);
+            .Where(c => c.Contains(value, PathComparison))
+            .OrderBy(c => c.StartsWith(value, PathComparison) ? 0 : 1);
         foreach (var completion in matches)
         {
             MatchingValues.Add(completion);

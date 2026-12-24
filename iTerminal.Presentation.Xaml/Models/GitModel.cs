@@ -264,6 +264,15 @@ public sealed class GitModel : ObservableModel
     /// <summary>Whether an action is running. Reading the repository again does not count: an action may start meanwhile.</summary>
     public bool IsBusy => _action is not null;
 
+    /// <summary>Says why a key was not acted on while an action runs; the status line keeps it until the next change.</summary>
+    public void SayStillWorking()
+    {
+        if (IsBusy)
+        {
+            Status = "Git is still working; try again.";
+        }
+    }
+
     public void Refresh()
     {
         if (_read is not null)

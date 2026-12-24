@@ -2655,6 +2655,9 @@
   <data name="Ctx.Move" xml:space="preserve">
     <value>Move</value>
   </data>
+  <data name="Ctx.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
   <data name="Ctx.OpenWith" xml:space="preserve">
     <value>Open with {0}</value>
   </data>
@@ -5277,8 +5280,20 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Unmounted</value>
   </data>
+  <data name="DiskManager.NoMatch" xml:space="preserve">
+    <value> No drive matches the filter.</value>
+  </data>
+  <data name="DiskManager.None" xml:space="preserve">
+    <value> No drives found.</value>
+  </data>
+  <data name="DiskManager.Reading" xml:space="preserve">
+    <value> Reading the drives…</value>
+  </data>
   <data name="DiskManager.SummaryMatching" xml:space="preserve">
     <value>{0} of {1} drives match "{2}", {3}</value>
+  </data>
+  <data name="DiskManager.Working" xml:space="preserve">
+    <value>Working...</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>all types</value>
@@ -5759,6 +5774,15 @@
   </data>
   <data name="Empty.Processes" xml:space="preserve">
     <value> No process matches the filter.</value>
+  </data>
+  <data name="Empty.ProcessesFailed" xml:space="preserve">
+    <value> Could not read the process list. Trying again.</value>
+  </data>
+  <data name="Empty.ProcessesNone" xml:space="preserve">
+    <value> No processes listed.</value>
+  </data>
+  <data name="Empty.ProcessesReading" xml:space="preserve">
+    <value> Reading processes…</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> No screens.</value>
@@ -7803,6 +7827,9 @@
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Move the item under the cursor</value>
   </data>
+  <data name="Hint.OlderNewerLog" xml:space="preserve">
+    <value>Older or newer log</value>
+  </data>
   <data name="Hint.OptionMeta.Message" xml:space="preserve">
     <value>Terminal: Settings &gt; Profiles &gt; Keyboard &gt; Use Option as Meta key. iTerm2: Profiles &gt; Keys.</value>
   </data>
@@ -9282,6 +9309,9 @@
   <data name="Multi.Status.Unchanged" xml:space="preserve">
     <value>unchanged</value>
   </data>
+  <data name="MultiRename.MoreRows" xml:space="preserve">
+    <value>… and {0} more rows</value>
+  </data>
   <data name="Music.Cat.AddedMany" xml:space="preserve">
     <value>Added {0} tracks from {1}</value>
   </data>
@@ -9470,6 +9500,9 @@
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Previous track</value>
+  </data>
+  <data name="Music.ProbeDone" xml:space="preserve">
+    <value>{0} outputs found.</value>
   </data>
   <data name="Music.Probing" xml:space="preserve">
     <value>Looking for outputs…</value>
@@ -11273,7 +11306,7 @@
     <value>Immediately</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
-    <value>Network interfaces: Network manager.</value>
+    <value>Network interfaces: Network manager (Ctrl+F5).</value>
   </data>
   <data name="SettingsPage.MusicDefault" xml:space="preserve">
     <value>Empty uses the system Music folder: {0}</value>
@@ -12478,6 +12511,9 @@
   <data name="Task.WithErrorsSuffix" xml:space="preserve">
     <value>{0} with {1} error(s){2}: {3}</value>
   </data>
+  <data name="Tasks.Paused" xml:space="preserve">
+    <value>[paused]</value>
+  </data>
   <data name="Terminal.NoCommand" xml:space="preserve">
     <value>No terminal command has been run yet.</value>
   </data>
@@ -12546,6 +12582,9 @@
   </data>
   <data name="TextMeta.SaveFailedWhy" xml:space="preserve">
     <value>Could not save the text: {0}</value>
+  </data>
+  <data name="Theme.Applied" xml:space="preserve">
+    <value>{0} theme applied.</value>
   </data>
   <data name="Theme.CannotApply" xml:space="preserve">
     <value>The {0} theme cannot be applied here.</value>
@@ -13488,6 +13527,15 @@
   </data>
   <data name="Video.Tip.Stop" xml:space="preserve">
     <value>Stop and go back to the first picture</value>
+  </data>
+  <data name="Viewer.NewerLog" xml:space="preserve">
+    <value>Newer log</value>
+  </data>
+  <data name="Viewer.OlderLog" xml:space="preserve">
+    <value>Older log</value>
+  </data>
+  <data name="Viewer.Wrap" xml:space="preserve">
+    <value>Wrap</value>
   </data>
   <data name="Virtual.FileSize" xml:space="preserve">
     <value>File size: {0}</value>

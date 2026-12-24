@@ -95,7 +95,13 @@ public sealed class MultiRenameModel : ObservableModel
         var entries = _rows.Select((row, index) => (row.Name, MultiRenamePattern.Expand(_pattern, row.Name, row.IsFolder, index + 1, _find, _replace))).ToList();
         Plan = MultiRenamePlanner.Plan(entries, _folderNames, OperatingSystem.IsWindows());
         OkCount = Plan.Count(row => row.Status == RenameStatus.Ok);
-        Preview = [.. Plan.Take(PreviewLimit).Select(Format)];
+        List<string> preview = [.. Plan.Take(PreviewLimit).Select(Format)];
+        // Past the cap the list says how many rows it does not show, so a skipped row is not hidden by the cut.
+        if (Plan.Count > PreviewLimit)
+        {
+            preview.Add(string.Format(iConsole.Localization.UiText.Get("MultiRename.MoreRows", "… and {0} more rows"), Plan.Count - PreviewLimit));
+        }
+        Preview = preview;
         OnPropertyChanged(nameof(Plan));
         OnPropertyChanged(nameof(Preview));
         OnPropertyChanged(nameof(CountLine));

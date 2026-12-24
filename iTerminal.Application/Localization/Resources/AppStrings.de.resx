@@ -2509,6 +2509,9 @@
   <data name="Ctx.Move" xml:space="preserve">
     <value>Verschieben</value>
   </data>
+  <data name="Ctx.Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
   <data name="Ctx.OpenWith" xml:space="preserve">
     <value>Mit {0} öffnen</value>
   </data>
@@ -5131,8 +5134,20 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Ausgehängt</value>
   </data>
+  <data name="DiskManager.NoMatch" xml:space="preserve">
+    <value> Kein Laufwerk passt zum Filter.</value>
+  </data>
+  <data name="DiskManager.None" xml:space="preserve">
+    <value> Keine Laufwerke gefunden.</value>
+  </data>
+  <data name="DiskManager.Reading" xml:space="preserve">
+    <value> Laufwerke werden gelesen…</value>
+  </data>
   <data name="DiskManager.SummaryMatching" xml:space="preserve">
     <value>{0} von {1} Laufwerken passen zu "{2}", {3}</value>
+  </data>
+  <data name="DiskManager.Working" xml:space="preserve">
+    <value>Arbeitet…</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>alle Typen</value>
@@ -5613,6 +5628,15 @@
   </data>
   <data name="Empty.Processes" xml:space="preserve">
     <value> Kein Prozess entspricht dem Filter.</value>
+  </data>
+  <data name="Empty.ProcessesFailed" xml:space="preserve">
+    <value> Die Prozessliste konnte nicht gelesen werden. Neuer Versuch.</value>
+  </data>
+  <data name="Empty.ProcessesNone" xml:space="preserve">
+    <value> Keine Prozesse aufgelistet.</value>
+  </data>
+  <data name="Empty.ProcessesReading" xml:space="preserve">
+    <value> Prozesse werden gelesen…</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Keine Bildschirme.</value>
@@ -7657,6 +7681,9 @@
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Das Element unter dem Cursor verschieben</value>
   </data>
+  <data name="Hint.OlderNewerLog" xml:space="preserve">
+    <value>Ältere oder neuere Protokolldatei</value>
+  </data>
   <data name="Hint.OptionMeta.Message" xml:space="preserve">
     <value>Terminal: Einstellungen &gt; Profile &gt; Tastatur &gt; „Option als Meta-Taste verwenden“. iTerm2: Profile &gt; Tasten.</value>
   </data>
@@ -9136,6 +9163,9 @@
   <data name="Multi.Status.Unchanged" xml:space="preserve">
     <value>unverändert</value>
   </data>
+  <data name="MultiRename.MoreRows" xml:space="preserve">
+    <value>… und {0} weitere Zeilen</value>
+  </data>
   <data name="Music.Cat.AddedMany" xml:space="preserve">
     <value>{0} Titel aus {1} hinzugefügt</value>
   </data>
@@ -9324,6 +9354,9 @@
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Vorheriger Titel</value>
+  </data>
+  <data name="Music.ProbeDone" xml:space="preserve">
+    <value>{0} Ausgaben gefunden.</value>
   </data>
   <data name="Music.Probing" xml:space="preserve">
     <value>Suche nach Ausgaben…</value>
@@ -11127,7 +11160,7 @@
     <value>Sofort</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
-    <value>Netzwerkschnittstellen: Netzwerkverwaltung.</value>
+    <value>Netzwerkschnittstellen: Netzwerkverwaltung (Strg+F5).</value>
   </data>
   <data name="SettingsPage.MusicDefault" xml:space="preserve">
     <value>Leer verwendet den System-Musikordner: {0}</value>
@@ -12332,6 +12365,9 @@
   <data name="Task.WithErrorsSuffix" xml:space="preserve">
     <value>{0} mit {1} Fehler(n){2}: {3}</value>
   </data>
+  <data name="Tasks.Paused" xml:space="preserve">
+    <value>[angehalten]</value>
+  </data>
   <data name="Terminal.NoCommand" xml:space="preserve">
     <value>Noch kein Terminalbefehl ausgeführt.</value>
   </data>
@@ -12400,6 +12436,9 @@
   </data>
   <data name="TextMeta.SaveFailedWhy" xml:space="preserve">
     <value>Der Text konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="Theme.Applied" xml:space="preserve">
+    <value>Design {0} angewendet.</value>
   </data>
   <data name="Theme.CannotApply" xml:space="preserve">
     <value>Das Design „{0}“ kann hier nicht angewendet werden.</value>
@@ -13342,6 +13381,15 @@
   </data>
   <data name="Video.Tip.Stop" xml:space="preserve">
     <value>Anhalten und zum ersten Bild zurück</value>
+  </data>
+  <data name="Viewer.NewerLog" xml:space="preserve">
+    <value>Neueres Protokoll</value>
+  </data>
+  <data name="Viewer.OlderLog" xml:space="preserve">
+    <value>Älteres Protokoll</value>
+  </data>
+  <data name="Viewer.Wrap" xml:space="preserve">
+    <value>Umbrechen</value>
   </data>
   <data name="Virtual.FileSize" xml:space="preserve">
     <value>Dateigröße: {0}</value>

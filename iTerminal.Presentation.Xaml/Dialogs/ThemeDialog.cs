@@ -12,7 +12,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 public sealed partial class ThemeDialog : FormXamlDialog
 {
     public ThemeDialog(IThemeService themeService, IServiceProvider services, ISettingsService? settings)
-        : base("Theme manager", themeService)
+        : base(iConsole.Localization.UiText.Get("Dialog.ThemeManager", "Theme manager"), themeService)
     {
         ViewModel = new ThemeModel(themeService, settings);
         InitializeComponent(services, ViewModel);

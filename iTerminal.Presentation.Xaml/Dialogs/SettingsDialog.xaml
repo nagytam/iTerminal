@@ -86,32 +86,32 @@
     <ix:TabItem x:Name="BackgroundPage" Header="Background">
       <StackPanel x:Name="BackgroundStack" Orientation="Vertical" Gap="0">
         <StackPanel x:Name="BgRow0" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding FolderIndexLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="FolderIndexBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding FolderIndexStart}" />
+          <Label Size="Fill 3" Text="{Binding FolderIndexLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="FolderIndexBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding FolderIndexStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow1" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding DocumentLibraryLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="DocumentLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DocumentLibraryStart}" />
+          <Label Size="Fill 3" Text="{Binding DocumentLibraryLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="DocumentLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DocumentLibraryStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow2" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding MusicLibraryLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="MusicLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding MusicLibraryStart}" />
+          <Label Size="Fill 3" Text="{Binding MusicLibraryLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="MusicLibraryBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding MusicLibraryStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow3" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding OllamaServerLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="OllamaServerBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding OllamaStart}" />
+          <Label Size="Fill 3" Text="{Binding OllamaServerLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="OllamaServerBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding OllamaStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow4" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding UpdateCheckLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="UpdateCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding UpdateCheckStart}" />
+          <Label Size="Fill 3" Text="{Binding UpdateCheckLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="UpdateCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding UpdateCheckStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow5" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding RuntimeDependencyCheckLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="RuntimeDependencyCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DependencyCheckStart}" />
+          <Label Size="Fill 3" Text="{Binding RuntimeDependencyCheckLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="RuntimeDependencyCheckBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding DependencyCheckStart}" />
         </StackPanel>
         <StackPanel x:Name="BgRow6" Size="Fixed 1" Orientation="Horizontal" Gap="0">
-          <Label Size="Fixed 46" Text="{Binding NetworkInfoLabel, Mode=OneTime}" />
-          <ix:ItemsComboBox x:Name="NetworkInfoBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 1" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding NetworkStart}" />
+          <Label Size="Fill 3" Text="{Binding NetworkInfoLabel, Mode=OneTime}" />
+          <ix:ItemsComboBox x:Name="NetworkInfoBox" x:TypeArguments="iTerminal.Presentation.Xaml.Models.StartChoice" Size="Fill 2" ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.SettingsModel.StartModes}" SelectedItem="{Binding NetworkStart}" />
         </StackPanel>
         <Label Size="Fixed 1" Text="" />
         <TextBlock Size="Fixed 2" Text="{Binding BackgroundHint, Mode=OneTime}" />

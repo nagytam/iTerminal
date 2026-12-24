@@ -387,6 +387,10 @@ public class FileViewerDialog : Dialog
         yield return ("F8", UiText.Get("Viewer.HintCodePage", "Next code page (Shift: previous)"));
         yield return ("F3", UiText.Get("Hint.FindNext", "Find the next match"));
         yield return ("Ctrl+F3", UiText.Get("Hint.FindPrevious", "Find the previous match"));
+        if (_logFileHistory is not null)
+        {
+            yield return ("Ctrl+PageUp/Ctrl+PageDown", UiText.Get("Hint.OlderNewerLog", "Older or newer log"));
+        }
         if (!_hexMode)
         {
             yield return ("F6", _following

@@ -72,12 +72,12 @@ public sealed class ThemeModel : ObservableModel
         }
         if (!_themes.TrySetTheme(row.Theme))
         {
-            Status = $"The {row.Theme} theme cannot be applied here.";
+            Status = string.Format(iConsole.Localization.UiText.Get("Theme.CannotApply", "The {0} theme cannot be applied here."), row.Theme);
             return false;
         }
         ThemePersistence.Save(_settings, row.Theme);
         Load(row.Theme);
-        Status = $"{row.Theme} theme applied.";
+        Status = string.Format(iConsole.Localization.UiText.Get("Theme.Applied", "{0} theme applied."), row.Theme);
         return true;
     }
 

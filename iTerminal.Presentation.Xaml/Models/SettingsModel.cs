@@ -73,7 +73,7 @@ public sealed partial class SettingsModel : ObservableModel
 
     public string SixelLabel => UiText.Get("Field.DrawPicturesAsSixel", "Draw pictures as Sixel bitmaps");
     public string HostsLine => UiText.Get("SettingsPage.Hosts", "Saved hosts and their credentials: Network browser (Alt+Shift+F8).");
-    public string InterfacesLine => UiText.Get("SettingsPage.Interfaces", "Network interfaces: Network manager.");
+    public string InterfacesLine => UiText.Get("SettingsPage.Interfaces", "Network interfaces: Network manager (Ctrl+F5).");
     public string DateLabel => UiText.Get("Field.EnableDate", "Enable date");
     public string TimeLabel => UiText.Get("Field.EnableTime", "Enable time");
     public string OnlineLabel => UiText.Get("Field.EnableOnline", "Enable online status");

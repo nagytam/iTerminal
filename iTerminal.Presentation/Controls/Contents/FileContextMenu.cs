@@ -51,7 +51,7 @@ public static class FileContextMenu
         var snapshot = commands.ToList();
         var items = new List<(string Title, string Key, Func<Task> Run)>
         {
-            ("Open", "Enter", open),
+            (UiText.Get("Ctx.Open", "Open"), "Enter", open),
         };
 
         var path = FileAssociationRunner.LocalFilePath(entry.Url);
