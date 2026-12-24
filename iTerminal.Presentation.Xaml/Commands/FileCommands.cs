@@ -408,6 +408,12 @@ public sealed class EditCommand(MainScreen screen) : Command
         }
         var path = Path.Combine(screen.ViewModel.FolderOf(screen.ActiveSide), entry.Name);
         var theme = screen.Services.GetRequiredService<iConsole.Services.IThemeService>();
+        if (iTerminal.Application.Formats.Office.OfficeDocuments.KindOf(path) is not null)
+        {
+            // A Word, Excel or PowerPoint file is edited as its text, and saved as the same kind of package.
+            await screen.ShowDialogAsync(new Dialogs.OfficeEditorDialog(theme, screen.Services, new Models.OfficeEditorModel(path), entry.Name));
+            return;
+        }
         await screen.ShowDialogAsync(new Dialogs.EditorDialog(theme, screen.Services, path, openAsHex: OpensAsHex(path)));
     }
 
