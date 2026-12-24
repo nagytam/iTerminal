@@ -1,0 +1,10 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.OfficeEditorDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.OfficeEditorModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="HeadingLine" Size="Fixed 1" Text="{Binding Heading}" IsBold="true" />
+  <c:LinesControl x:Name="Content" Size="Fill 1" Lines="{Binding Lines}" />
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <Label x:Name="FooterLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Xaml.Models.OfficeEditorModel.Footer}" />
+</StackPanel>
