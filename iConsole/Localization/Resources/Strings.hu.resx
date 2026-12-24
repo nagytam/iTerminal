@@ -424,6 +424,12 @@
   <data name="Disguise.TypeMismatch" xml:space="preserve">
     <value>A tartalom {0}, de a név .{1} kiterjesztést mutat</value>
   </data>
+  <data name="Editor.CannotEncode" xml:space="preserve">
+    <value>Nem menthető: a szövegben olyan karakterek vannak, amelyeket a(z) {0} nem tud ábrázolni.</value>
+  </data>
+  <data name="Editor.CannotRead" xml:space="preserve">
+    <value>Ez a fájl nem olvasható.</value>
+  </data>
   <data name="Editor.Discard" xml:space="preserve">
     <value>Elvetés</value>
   </data>
@@ -459,6 +465,9 @@
   </data>
   <data name="Editor.LineRange" xml:space="preserve">
     <value>Sor (1-{0})</value>
+  </data>
+  <data name="Editor.LossyText" xml:space="preserve">
+    <value>Nem menthető: a fájl {0} kódolással nem olvasható vissza változatlanul. A bájtokat az F4-gyel szerkesztheti.</value>
   </data>
   <data name="Editor.MatchCase" xml:space="preserve">
     <value>Kis- és nagybetű</value>

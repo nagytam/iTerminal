@@ -1455,6 +1455,50 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
     }
 
+    /// <summary>F4 then F2 on a file that is not UTF-8 writes it in the encoding it had, not in UTF-8.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F2_InTheEditor_KeepsTheFilesEncoding()
+    {
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        // 0xE9 is a letter in every single-byte ANSI code page and is not valid UTF-8, whatever culture the run has.
+        File.WriteAllBytes(path, [0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9]);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root ");
+
+        await _app.TypeAsync("z");
+        await _app.WaitForTextAsync("zroot ");
+        await _app.PressAsync("F2");
+        await _app.WaitUntilAsync(() => File.ReadAllBytes(path).SequenceEqual(new byte[] { 0x7A, 0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9 }),
+            "the file keeps its single byte encoding");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>A character the file's encoding cannot hold is not written as something else: the save is refused and the title says why.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F2_InTheEditor_RefusesACharacterTheEncodingCannotHold()
+    {
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        byte[] original = [0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9];
+        File.WriteAllBytes(path, original);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root ");
+
+        // No single byte code page holds both this and the letters around it.
+        await _app.TypeAsync("\u4E2D");
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Cannot save:");
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(path));
+        await _app.PressAsync("Esc");
+    }
+
     /// <summary>F5 in the viewer's hex dump goes to the byte typed, not to the row it falls on: 223 is 0xDF, shown in the status.</summary>
     [Timeout(60_000)]
     [TestMethod]

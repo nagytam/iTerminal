@@ -440,6 +440,12 @@
   <data name="Disguise.TypeMismatch" xml:space="preserve">
     <value>Content is {0}, but the name says .{1}</value>
   </data>
+  <data name="Editor.CannotEncode" xml:space="preserve">
+    <value>Cannot save: the text has characters that {0} cannot hold.</value>
+  </data>
+  <data name="Editor.CannotRead" xml:space="preserve">
+    <value>Cannot read this file.</value>
+  </data>
   <data name="Editor.Discard" xml:space="preserve">
     <value>Discard</value>
   </data>
@@ -475,6 +481,9 @@
   </data>
   <data name="Editor.LineRange" xml:space="preserve">
     <value>Line (1-{0})</value>
+  </data>
+  <data name="Editor.LossyText" xml:space="preserve">
+    <value>Cannot save: the file does not read back unchanged in {0}. Edit its bytes with F4.</value>
   </data>
   <data name="Editor.MatchCase" xml:space="preserve">
     <value>Match case</value>

@@ -424,6 +424,12 @@
   <data name="Disguise.TypeMismatch" xml:space="preserve">
     <value>Il contenuto è {0}, ma il nome dice .{1}</value>
   </data>
+  <data name="Editor.CannotEncode" xml:space="preserve">
+    <value>Impossibile salvare: il testo contiene caratteri che {0} non può rappresentare.</value>
+  </data>
+  <data name="Editor.CannotRead" xml:space="preserve">
+    <value>Impossibile leggere questo file.</value>
+  </data>
   <data name="Editor.Discard" xml:space="preserve">
     <value>Scarta</value>
   </data>
@@ -459,6 +465,9 @@
   </data>
   <data name="Editor.LineRange" xml:space="preserve">
     <value>Riga (1-{0})</value>
+  </data>
+  <data name="Editor.LossyText" xml:space="preserve">
+    <value>Impossibile salvare: il file non viene riletto invariato in {0}. Modificare i byte con F4.</value>
   </data>
   <data name="Editor.MatchCase" xml:space="preserve">
     <value>Maiuscole/minuscole</value>
