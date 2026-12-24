@@ -1,5 +1,6 @@
 using iConsole.Desktops;
 using iConsole.Services;
+using iTerminal.Presentation.Xaml.Screens;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Application;
@@ -19,7 +20,14 @@ public sealed class XamlConflictPromptService(IServiceProvider services) : IConf
         {
             var screen = services.GetRequiredService<IDesktop>().Screens[0];
             var dialog = new Dialogs.ConflictPromptDialog(title, message, services.GetRequiredService<IThemeService>(), services);
-            await screen.ShowDialogAsync(dialog);
+            if (screen is MainScreen main)
+            {
+                main.ShowConflictPromptOnIdle(dialog);
+            }
+            else
+            {
+                await screen.ShowDialogAsync(dialog);
+            }
             try
             {
                 return await dialog.WaitForChoiceAsync(cancellationToken);

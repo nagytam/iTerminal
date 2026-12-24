@@ -6656,6 +6656,32 @@ public class MainScreenTest
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(folder, "notes.txt")), "Skip keeps the file already there.");
     }
 
+    /// <summary>A transfer started while an overwrite question is up opens its progress window later, so the question keeps the keys.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Paste_WhileAQuestionIsUp_DoesNotCoverItWithItsProgress()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "notes.txt"), "old");
+        await _app.WaitForTextAsync("notes.txt");
+        var prompts = _app.GetRequiredService<iConsole.Services.IConflictPromptService>();
+        var runner = _app.GetRequiredService<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner>();
+        var first = prompts.ChooseAsync("Paste", "An earlier question.", CancellationToken.None);
+        await _app.WaitForTextAsync("An earlier question.");
+
+        var folder = Path.Combine(_root, "docs");
+        await runner.StartAsync(cut: false, host: null!, [new iConsole.Data.Url(Path.Combine(_root, "notes.txt"))],
+            [new iConsole.Data.Url(Path.Combine(folder, "notes.txt"))], new iConsole.Data.Url(folder));
+        // Long enough for several idle passes, one of which would open the progress window.
+        await Task.Delay(500);
+
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextGoneAsync("An earlier question.");
+        Assert.IsTrue(first.IsCompleted, "The key answered the question on the screen.");
+        await _app.WaitForTextAsync("File already exists");
+        await AnswerConflictAsync("Ctrl+S");
+        await _app.WaitForTextAsync("1 already there, skipped.");
+    }
+
     [TestMethod]
     public async Task Panels_UndoRename_GivesTheOldNameBack()
     {
