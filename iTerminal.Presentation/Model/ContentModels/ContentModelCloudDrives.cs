@@ -53,6 +53,12 @@ public class ContentModelS3Drive(
 
     protected override Task<IReadOnlyList<IEntry>> ListAsync(Url url, CancellationToken cancellationToken)
     {
+        // A URL that names a key expects its secret, and the vault is locked after a restart until something opens it.
+        if (!string.IsNullOrEmpty(url.Username) && passwordManager is { IsUnlocked: false })
+        {
+            passwordManager.Unlock();
+        }
+
         var credentials = S3CredentialResolver.Resolve(url.Username, passwordManager, options);
         s3FileSystemService.Connect(credentials.AccessKeyId, credentials.SecretAccessKey, credentials.SessionToken, credentials.Region, credentials.Endpoint);
         return s3FileSystemService.ListAsync(url, cancellationToken);

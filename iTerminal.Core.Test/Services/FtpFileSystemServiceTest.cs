@@ -3,6 +3,7 @@ using FluentFTP;
 using FluentFTP.Exceptions;
 using iConsole.Data;
 using iTerminal.Core.Services;
+using iTerminal.Domain.Model.Network;
 using Moq;
 
 namespace iTerminal.Core.Test.Services;
@@ -92,6 +93,63 @@ public class FtpFileSystemServiceTest
         }
 
         CollectionAssert.AreEqual(new[] { true, false, true, false }, _secureRequests);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void ApplyOptions_SetsTheChosenModesAndLeavesAutomaticAlone()
+    {
+        var config = new FtpConfig();
+        var (encryption, data) = (config.EncryptionMode, config.DataConnectionType);
+
+        FtpFileSystemService.ApplyOptions(config, new FtpConnectionOptions());
+        Assert.AreEqual(encryption, config.EncryptionMode);
+        Assert.AreEqual(data, config.DataConnectionType);
+
+        FtpFileSystemService.ApplyOptions(config, new FtpConnectionOptions(FtpTlsMode.Implicit, FtpDataMode.Active));
+        Assert.AreEqual(FtpEncryptionMode.Implicit, config.EncryptionMode);
+        Assert.AreEqual(FtpDataConnectionType.AutoActive, config.DataConnectionType);
+
+        FtpFileSystemService.ApplyOptions(config, new FtpConnectionOptions(Data: FtpDataMode.Passive));
+        Assert.AreEqual(FtpDataConnectionType.AutoPassive, config.DataConnectionType);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Connect_HonoursTheChosenSecurity()
+    {
+        _client.SetupGet(c => c.IsConnected).Returns(false);
+        _client.Setup(c => c.Connect()).Throws(new FtpSecurityNotAvailableException("no TLS"));
+        Func<string, int, string, string, bool, IFtpClient> factory = (_, _, _, _, secure) =>
+        {
+            _secureRequests.Add(secure);
+            return _client.Object;
+        };
+
+        // Explicit: no fall back, even where plain FTP is allowed or the login is anonymous.
+        using var required = new FtpFileSystemService(factory, () => true);
+        Assert.ThrowsExactly<IOException>(() => required.Connect("ftp.example.org", null, null, new FtpConnectionOptions(FtpTlsMode.Explicit)));
+        CollectionAssert.AreEqual(new[] { true }, _secureRequests);
+
+        // None: plain from the start.
+        _secureRequests.Clear();
+        _client.Setup(c => c.Connect());
+        using var plain = new FtpFileSystemService(factory);
+        plain.Connect("ftp.example.org", "alice", "pw", new FtpConnectionOptions(FtpTlsMode.None));
+        CollectionAssert.AreEqual(new[] { false }, _secureRequests);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Connect_OpensANewClientWhenTheChoicesChange()
+    {
+        using var service = CreateService();
+
+        service.Connect("ftp.example.org", "alice", "pw");
+        service.Connect("ftp.example.org", "alice", "pw");
+        service.Connect("ftp.example.org", "alice", "pw", new FtpConnectionOptions(FtpTlsMode.None));
+
+        CollectionAssert.AreEqual(new[] { true, false }, _secureRequests);
     }
 
     [Timeout(60_000)]

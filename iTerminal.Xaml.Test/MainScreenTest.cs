@@ -5664,6 +5664,56 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task RemoteConnections_SavesAnSmbAndAnS3Site()
+    {
+        var connections = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
+        await _app.WaitForTextAsync("notes.txt");
+        // The form's thirteen rows need more than the suite's usual 14-row screen.
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Alt+F2");
+        await _app.WaitForTextAsync("B browse files  N new");
+
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("Nas");
+        await _app.PressAsync("Tab");
+        // From SSH to SMB, the sixth segment.
+        for (var i = 0; i < 5; i++)
+        {
+            await _app.PressAsync("Right");
+        }
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("nas.example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("needs a share name");
+        // The refusal puts the cursor in the Folder field.
+        await _app.TypeAsync("media");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 1, "SMB saved");
+        Assert.AreEqual("smb://nas.example.test/media/", connections.GetAll()[0].DriveUrl);
+
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("Backups");
+        await _app.PressAsync("Tab");
+        for (var i = 0; i < 6; i++)
+        {
+            await _app.PressAsync("Right");
+        }
+        await _app.PressAsync("Tab");
+        // The endpoint stays empty (Amazon); the port is disabled, so the next field is the user.
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("AKIAEXAMPLE");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("secret access key");
+        await _app.TypeAsync("not-a-real-secret");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 2, "S3 saved");
+        var s3 = connections.GetAll().Single(c => c.Name == "Backups");
+        Assert.AreEqual("s3://AKIAEXAMPLE@/", s3.DriveUrl);
+        Assert.IsTrue(s3.HasSavedCredential);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Connections_AddsOne_ConnectsOnTheSandboxShell_AndAsksBeforeRemoving()
     {
         var shell = _app.GetRequiredService<iTerminal.Test.SandboxServices.Shell>();

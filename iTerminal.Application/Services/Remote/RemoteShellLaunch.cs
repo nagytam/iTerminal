@@ -23,7 +23,7 @@ public static class RemoteShellLaunch
 
         if (connection.IsFileDrive)
         {
-            error = "An FTP or WebDAV connection opens as a panel (B), not as a shell.";
+            error = "A file-drive connection opens as a panel (B), not as a shell.";
             return false;
         }
 

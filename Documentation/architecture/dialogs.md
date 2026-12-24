@@ -444,16 +444,30 @@ Tools > Bluetooth devices lists the devices the host knows: paired ones and, on 
 - No setting is stored: the list is read each time the dialog opens.
 
 ### The remote connection manager (`iTerminal.Presentation.Xaml/Dialogs/ConnectionsDialog.cs`, `Services/Remote/`, `Model/Remote/`)
-Alt+F2 (Tools > Remote connections) opens `ConnectionsDialog`: saved SSH, PowerShell remoting, **FTP and
-WebDAV** targets. Enter on an SSH or PowerShell entry lends the whole terminal to the session through
+Alt+F2 (Tools > Remote connections) opens `ConnectionsDialog`: saved SSH, PowerShell remoting, **FTP,
+WebDAV, SMB and S3** targets. Enter on an SSH or PowerShell entry lends the whole terminal to the session through
 `IInteractiveShellService` — the same hand-over as Ctrl+O — so it is a real `ssh` or `Enter-PSSession` with
 its prompt, colours, full-screen programs and Ctrl+C; `exit` comes back to the manager. B opens an SSH
 connection in the active panel as the existing SFTP drive. N / E / D add, edit and delete (D asks y/n). On the
 form is a `FormPanel` of `TextBox`, `PasswordBox` and two `SegmentedControl`s, so the cursor, selection, copy and
 paste work in every field; Left/Right on the Type field choose SSH, PowerShell, FTP, WebDAV (HTTP) or WebDAV over
-HTTPS, and a field the type does not use is dimmed and skipped by Tab. Enter or Ctrl+S saves; Esc goes back at once,
-or asks y/n first when anything in the form changed. The form is attached to the dialog only while an entry is edited.
+HTTPS, SMB or S3, and a field the type does not use is dimmed and skipped by Tab. Enter or Ctrl+S saves; Esc goes back at once,
+or asks y/n first when anything in the form changed. The form is attached to the dialog only while an entry is edited. `RemoveControl` leaves the form's `Parent` set, so
+whether it is attached is read from `Controls`; testing `Parent` left every form after the first one blank.
 
+- **SMB** takes a host (name characters and dots only, as the `smb://` address carries it), an optional user and
+  `share[/folder]`. It is saved as an `Smb` network profile with that share, which `ContentModelSmbDrive` matches.
+- **S3** takes an optional endpoint (host or `http(s)` address; empty is Amazon), the access key id as the user, the
+  secret key, a region and `bucket[/prefix]`. It is a password manager entry alone, titled `S3 …` with `endpoint=` and
+  `region=` notes, which `S3CredentialResolver` reads. The resolver picks by key id, so a second entry for the same key
+  id with another secret, endpoint or region is refused.
+- **FTP has Security and Data choices.** Automatic is explicit FTPS with the `Ftp.AllowPlain` rule; Explicit and
+  Implicit never fall back; None is plain FTP by the user's choice. Data is automatic, passive or active. They are kept
+  on the network profile, which the drive reads for anonymous logins too, so two entries for one host and user must agree.
+- **Changing an entry's type removes its login first**, so one server's secret is never sent to another kind of server.
+  Every refusal is checked before anything is removed.
+- **A drive opens the locked password manager when it expects a saved login** (FTP, WebDAV, SMB, S3). Nothing else
+  unlocks it after a restart, and a locked manager answers no password. A YubiKey-protected store stays locked.
 - **FTP and WebDAV entries are drives, not shells.** Enter and B both open `ftp://user@host[:port]/folder` or
   `dav[s]://…` in the active panel (`RemoteConnection.DriveUrl`; the port is left off when it is the default). They
   add a **Password** and a **Folder** field. `RemoteShellLaunch.TryCreate` refuses them ("opens as a panel").
@@ -484,9 +498,9 @@ or asks y/n first when anything in the form changed. The form is attached to the
 - **The panel drive (B) has the drive's limits**: SSH only, port 22 only (the `ssh://` URL has no port), and
   credentials resolved by `ContentModelSshDrive` (a network profile or `~/.ssh/id_rsa`), not by this entry's
   key file. The dialog says so rather than opening a drive that would connect somewhere else.
-- Entries are JSON in the `RemoteConnections` setting (`IRemoteConnectionService`). An FTP or WebDAV entry also
+- Entries are JSON in the `RemoteConnections` setting (`IRemoteConnectionService`). An FTP, WebDAV or SMB entry also
   writes a `NetworkConnectionProfile` (the network browser's store) so the drives find its login; the id is shared.
-  A user name for those two may not hold `@ / \ :` — it is written into the drive's address.
+  A user name for a file drive may not hold `@ / \ :` — it is written into the drive's address.
 
 ### Mark by pattern and Format drive: failures stay in the dialog
 

@@ -10618,6 +10618,15 @@
   <data name="Recycle.RestoringOne" xml:space="preserve">
     <value>{0} wird wiederhergestellt…</value>
   </data>
+  <data name="Remote.Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Remote.Auto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="Remote.BucketPlaceholder" xml:space="preserve">
+    <value>Bucket oder Bucket/Präfix (leer: alle Buckets)</value>
+  </data>
   <data name="Remote.ConnError" xml:space="preserve">
     <value>Verbindungsfehler: {0}: {1}</value>
   </data>
@@ -10634,7 +10643,13 @@
     <value>Eine neue Verbindung. Enter oder Ctrl+S speichert sie, Esc geht zurück.</value>
   </data>
   <data name="Remote.Empty" xml:space="preserve">
-    <value>Noch nichts gespeichert. N fügt SSH-, FTP- oder WebDAV-Verbindungen hinzu.</value>
+    <value>Noch nichts gespeichert. N fügt eine SSH-, PowerShell-, FTP-, WebDAV-, SMB- oder S3-Verbindung hinzu.</value>
+  </data>
+  <data name="Remote.EndpointPlaceholder" xml:space="preserve">
+    <value>Endpunkt (leer: Amazon S3)</value>
+  </data>
+  <data name="Remote.FieldData" xml:space="preserve">
+    <value>Daten</value>
   </data>
   <data name="Remote.FieldFolder" xml:space="preserve">
     <value>Ordner</value>
@@ -10657,6 +10672,12 @@
   <data name="Remote.FieldPort" xml:space="preserve">
     <value>Port</value>
   </data>
+  <data name="Remote.FieldRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="Remote.FieldSecurity" xml:space="preserve">
+    <value>Sicherheit</value>
+  </data>
   <data name="Remote.FieldTransport" xml:space="preserve">
     <value>Transport</value>
   </data>
@@ -10667,10 +10688,13 @@
     <value>Benutzer</value>
   </data>
   <data name="Remote.FileUserInvalid" xml:space="preserve">
-    <value>Ein FTP- oder WebDAV-Benutzername darf kein @ / \ oder : enthalten (er wird in die Adresse des Laufwerks geschrieben).</value>
+    <value>Der Benutzername eines Dateilaufwerks darf @ / \ oder : nicht enthalten (er steht in der Adresse des Laufwerks).</value>
   </data>
   <data name="Remote.FolderInvalid" xml:space="preserve">
     <value>Der Ordner enthält Steuerzeichen.</value>
+  </data>
+  <data name="Remote.FtpConflict" xml:space="preserve">
+    <value>Eine andere FTP-Verbindung hat diesen Host und Benutzer mit anderen Sicherheits- oder Dateneinstellungen.</value>
   </data>
   <data name="Remote.HintForm" xml:space="preserve">
     <value>Tab Feld  Links/Rechts Typ  Enter/Ctrl+S speichern  Esc zurück</value>
@@ -10680,6 +10704,9 @@
   </data>
   <data name="Remote.HostInvalid" xml:space="preserve">
     <value>Der Host muss ein Hostname oder eine IP-Adresse sein.</value>
+  </data>
+  <data name="Remote.KeyIdNeeded" xml:space="preserve">
+    <value>Eine S3-Verbindung braucht die Zugriffsschlüssel-ID unter Benutzer.</value>
   </data>
   <data name="Remote.KeyInvalid" xml:space="preserve">
     <value>Der Schlüsseldateipfad enthält Steuerzeichen.</value>
@@ -10702,14 +10729,20 @@
   <data name="Remote.NewConnection" xml:space="preserve">
     <value>Neue Verbindung</value>
   </data>
+  <data name="Remote.NoTls" xml:space="preserve">
+    <value>Keine</value>
+  </data>
   <data name="Remote.OnlyFileDrives" xml:space="preserve">
-    <value>nur für FTP und WebDAV</value>
+    <value>nur für Dateilaufwerke</value>
   </data>
   <data name="Remote.OnlyPowerShell" xml:space="preserve">
     <value>nur für PowerShell</value>
   </data>
   <data name="Remote.Opens" xml:space="preserve">
     <value>öffnet {0}</value>
+  </data>
+  <data name="Remote.Passive" xml:space="preserve">
+    <value>Passiv</value>
   </data>
   <data name="Remote.PasswordNone" xml:space="preserve">
     <value>(keins: anonym oder ohne Abfrage)</value>
@@ -10720,14 +10753,29 @@
   <data name="Remote.PortInvalid" xml:space="preserve">
     <value>Der Port muss zwischen 1 und 65535 liegen.</value>
   </data>
+  <data name="Remote.RegionInvalid" xml:space="preserve">
+    <value>Eine Region enthält nur Buchstaben, Ziffern und Bindestriche.</value>
+  </data>
   <data name="Remote.Runs" xml:space="preserve">
     <value>Ausführen: {0}</value>
+  </data>
+  <data name="Remote.S3Conflict" xml:space="preserve">
+    <value>Der Passwortmanager hat für diese Zugriffsschlüssel-ID einen anderen S3-Eintrag mit anderen Einstellungen.</value>
+  </data>
+  <data name="Remote.SecretNeeded" xml:space="preserve">
+    <value>Geben Sie den geheimen Zugriffsschlüssel unter Passwort ein.</value>
   </data>
   <data name="Remote.SessionFailed" xml:space="preserve">
     <value>Die Sitzung wurde nicht gestartet.</value>
   </data>
+  <data name="Remote.ShareNeeded" xml:space="preserve">
+    <value>Eine SMB-Verbindung braucht einen Freigabenamen unter Ordner.</value>
+  </data>
+  <data name="Remote.SharePlaceholder" xml:space="preserve">
+    <value>Freigabe oder Freigabe/Ordner</value>
+  </data>
   <data name="Remote.Status.BrowseProtocols" xml:space="preserve">
-    <value>Nur SSH-, FTP- und WebDAV-Verbindungen können als Laufwerk durchsucht werden.</value>
+    <value>Eine PowerShell-Verbindung kann nicht als Laufwerk durchsucht werden.</value>
   </data>
   <data name="Remote.Status.CannotStart" xml:space="preserve">
     <value>Diese Verbindung kann nicht gestartet werden.</value>
@@ -10766,10 +10814,13 @@
     <value>Das SSH-Laufwerk der Panels verbindet nur über Port 22.</value>
   </data>
   <data name="Remote.Summary" xml:space="preserve">
-    <value>{0} gespeichert  ·  Shells fragen nach Passwort; FTP/WebDAV: Passwortmanager</value>
+    <value>{0} gespeichert  ·  Shells fragen nach dem Passwort; Dateilaufwerke nutzen den Passwortmanager</value>
   </data>
   <data name="Remote.UserInvalid" xml:space="preserve">
     <value>Der Benutzername enthält Zeichen, die sich nicht sicher weitergeben lassen.</value>
+  </data>
+  <data name="Remote.VaultClosed" xml:space="preserve">
+    <value>Der Passwortmanager ließ sich nicht öffnen, daher wurde nichts gespeichert.</value>
   </data>
   <data name="Rep.NotSha" xml:space="preserve">
     <value>Kein SHA-256.</value>
