@@ -79,7 +79,11 @@ public class MusicLibraryServiceTest
     {
         SettingsService empty = new();
 
-        string expected = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        // The resolver falls back to ~/Music when no Music folder is registered (as on a CI Linux runner).
+        string music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        string expected = string.IsNullOrWhiteSpace(music)
+            ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Music")
+            : music;
 
         Assert.AreEqual(expected, MusicLibraryService.ResolveMusicFolder(empty));
     }

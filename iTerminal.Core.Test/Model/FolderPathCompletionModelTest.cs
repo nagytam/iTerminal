@@ -130,6 +130,17 @@ public class FolderPathCompletionModelTest
         var (model, _, history) = Create();
         history.Add(new Url(@"C:\Projects"));
 
+        // Windows paths compare ignoring case; Linux paths are case-sensitive (the same rule as PathComparison).
+        if (OperatingSystem.IsLinux())
+        {
+            model.UpdateMatchingValues("projects");
+            Assert.AreEqual(0, model.MatchingValues.Count);
+
+            model.UpdateMatchingValues("Projects");
+            Assert.AreEqual(1, model.MatchingValues.Count);
+            return;
+        }
+
         model.UpdateMatchingValues("projects");
 
         Assert.AreEqual(1, model.MatchingValues.Count);

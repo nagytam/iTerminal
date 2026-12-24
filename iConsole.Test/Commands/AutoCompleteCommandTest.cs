@@ -39,17 +39,18 @@ public class AutoCompleteCommandTest
     public async Task ATabPressedBeforeTheMatchUpdateLandsWaitsForIt()
     {
         // Matches are computed on a background task per keystroke; a quick Tab used to read the
-        // previous keystroke's matches — here, none — and do nothing.
+        // previous keystroke's matches — here, none — and do nothing. The update is driven by the test itself, so
+        // Tab is pressed while it is still pending and the outcome does not depend on how long a runner takes.
         var text = new TextModel("cry");
         var completions = new CompletionModel([@"C:\projects\crypton"]);
         completions.UpdateMatchingValues("no match yet");
-        completions.UpdateTask = Task.Run(async () =>
-        {
-            await Task.Delay(40);
-            completions.UpdateMatchingValues(@"C:\projects");
-        });
+        var landed = new TaskCompletionSource();
+        completions.UpdateTask = landed.Task;
 
-        await new AutoCompleteCommand(text, completions).ExecuteAsync(null);
+        var tab = new AutoCompleteCommand(text, completions).ExecuteAsync(null);
+        completions.UpdateMatchingValues(@"C:\projects");
+        landed.SetResult();
+        await tab;
 
         Assert.AreEqual(@"C:\projects\crypton", text.Lines[0]);
     }
