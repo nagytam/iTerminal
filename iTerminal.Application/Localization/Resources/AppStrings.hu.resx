@@ -2509,6 +2509,9 @@
   <data name="Ctx.Move" xml:space="preserve">
     <value>Áthelyezés</value>
   </data>
+  <data name="Ctx.Open" xml:space="preserve">
+    <value>Megnyitás</value>
+  </data>
   <data name="Ctx.OpenWith" xml:space="preserve">
     <value>Megnyitás: {0}</value>
   </data>
@@ -5131,8 +5134,20 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Lemezkép leválasztva</value>
   </data>
+  <data name="DiskManager.NoMatch" xml:space="preserve">
+    <value> Egyik meghajtó sem felel meg a szűrőnek.</value>
+  </data>
+  <data name="DiskManager.None" xml:space="preserve">
+    <value> Nincs meghajtó.</value>
+  </data>
+  <data name="DiskManager.Reading" xml:space="preserve">
+    <value> Meghajtók olvasása…</value>
+  </data>
   <data name="DiskManager.SummaryMatching" xml:space="preserve">
     <value>{1} meghajtóból {0} illeszkedik erre: "{2}", {3}</value>
+  </data>
+  <data name="DiskManager.Working" xml:space="preserve">
+    <value>Dolgozom…</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>minden típus</value>
@@ -5613,6 +5628,15 @@
   </data>
   <data name="Empty.Processes" xml:space="preserve">
     <value> Egy folyamat sem felel meg a szűrőnek.</value>
+  </data>
+  <data name="Empty.ProcessesFailed" xml:space="preserve">
+    <value> A folyamatlista nem olvasható. Újrapróbálkozás.</value>
+  </data>
+  <data name="Empty.ProcessesNone" xml:space="preserve">
+    <value> Nincs listázott folyamat.</value>
+  </data>
+  <data name="Empty.ProcessesReading" xml:space="preserve">
+    <value> Folyamatok olvasása…</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nincs képernyő.</value>
@@ -7593,6 +7617,9 @@
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>A kurzor alatti elem mozgatása</value>
   </data>
+  <data name="Hint.OlderNewerLog" xml:space="preserve">
+    <value>Régebbi vagy újabb napló</value>
+  </data>
   <data name="Hint.OptionMeta.Message" xml:space="preserve">
     <value>Terminal: Beállítások &gt; Profilok &gt; Billentyűzet &gt; „Option használata Meta billentyűként”. iTerm2: Profilok &gt; Billentyűk.</value>
   </data>
@@ -9072,6 +9099,9 @@
   <data name="Multi.Status.Unchanged" xml:space="preserve">
     <value>változatlan</value>
   </data>
+  <data name="MultiRename.MoreRows" xml:space="preserve">
+    <value>… és még {0} sor</value>
+  </data>
   <data name="Music.Cat.AddedMany" xml:space="preserve">
     <value>{0} szám hozzáadva innen: {1}</value>
   </data>
@@ -9260,6 +9290,9 @@
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Előző szám</value>
+  </data>
+  <data name="Music.ProbeDone" xml:space="preserve">
+    <value>{0} kimenet található.</value>
   </data>
   <data name="Music.Probing" xml:space="preserve">
     <value>Kimenetek keresése…</value>
@@ -11063,7 +11096,7 @@
     <value>Azonnal</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
-    <value>Hálózati csatolók: Hálózatkezelő.</value>
+    <value>Hálózati csatolók: Hálózatkezelő (Ctrl+F5).</value>
   </data>
   <data name="SettingsPage.MusicDefault" xml:space="preserve">
     <value>Üresen a rendszer Zene mappája: {0}</value>
@@ -12268,6 +12301,9 @@
   <data name="Task.WithErrorsSuffix" xml:space="preserve">
     <value>{0}, {1} hibával{2}: {3}</value>
   </data>
+  <data name="Tasks.Paused" xml:space="preserve">
+    <value>[szüneteltetve]</value>
+  </data>
   <data name="Terminal.NoCommand" xml:space="preserve">
     <value>Még nem futtattál terminálparancsot.</value>
   </data>
@@ -12336,6 +12372,9 @@
   </data>
   <data name="TextMeta.SaveFailedWhy" xml:space="preserve">
     <value>A szöveg mentése nem sikerült: {0}</value>
+  </data>
+  <data name="Theme.Applied" xml:space="preserve">
+    <value>A(z) {0} téma alkalmazva.</value>
   </data>
   <data name="Theme.CannotApply" xml:space="preserve">
     <value>A(z) {0} téma itt nem alkalmazható.</value>
@@ -13278,6 +13317,15 @@
   </data>
   <data name="Video.Tip.Stop" xml:space="preserve">
     <value>Leállítás és vissza az első képhez</value>
+  </data>
+  <data name="Viewer.NewerLog" xml:space="preserve">
+    <value>Újabb napló</value>
+  </data>
+  <data name="Viewer.OlderLog" xml:space="preserve">
+    <value>Régebbi napló</value>
+  </data>
+  <data name="Viewer.Wrap" xml:space="preserve">
+    <value>Tördelés</value>
   </data>
   <data name="Virtual.FileSize" xml:space="preserve">
     <value>Fájlméret: {0}</value>

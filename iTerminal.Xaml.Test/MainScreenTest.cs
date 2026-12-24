@@ -4337,7 +4337,7 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Speed 1 Gbit/s");
 
         await _app.PressAsync("Ctrl+C");
-        await _app.WaitForTextAsync("Copied 192.168.1.20 to the clipboard.");
+        await _app.WaitForTextAsync("Copied IPv4 192.168.1.20 to the clipboard.");
         Assert.AreEqual("192.168.1.20", await clipboard.GetTextAsync());
 
         await _app.PressAsync("Tab");

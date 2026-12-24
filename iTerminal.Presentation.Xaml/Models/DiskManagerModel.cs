@@ -203,12 +203,12 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         : $"{_rows.Count} of {_all.Count} drives, {KindText}";
 
     /// <summary>The line under the list: the last action's result or question, else the count, or that work is going on.</summary>
-    public string StatusLine => Status.Length > 0 ? Status : _work is not null ? "Working..." : Summary;
+    public string StatusLine => Status.Length > 0 ? Status : _work is not null ? UiText.Get("DiskManager.Working", "Working...") : Summary;
 
     /// <summary>The text of the list while it is empty.</summary>
-    public string EmptyText => !_loaded ? " Reading the drives…"
-        : _filter.Trim().Length > 0 || _kind != KindFilter.All ? " No drive matches the filter."
-        : " No drives found.";
+    public string EmptyText => !_loaded ? UiText.Get("DiskManager.Reading", " Reading the drives…")
+        : _filter.Trim().Length > 0 || _kind != KindFilter.All ? UiText.Get("DiskManager.NoMatch", " No drive matches the filter.")
+        : UiText.Get("DiskManager.None", " No drives found.");
 
     /// <summary>The six lines of facts under the table for the drive under the cursor; the rest are empty.</summary>
     public IReadOnlyList<string> DetailLines
@@ -430,6 +430,13 @@ public sealed class DiskManagerModel(IDiskList disks, IDriveActionsService actio
         if (_filter.Length > 0)
         {
             Filter = string.Empty;
+            return true;
+        }
+        // The T kind filter counts as a filter too: Esc puts all the drives back before it closes anything.
+        if (_kind != KindFilter.All)
+        {
+            _kind = KindFilter.All;
+            Rebuild();
             return true;
         }
         return false;

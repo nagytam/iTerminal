@@ -65,7 +65,36 @@ public sealed partial class DiskUsageDialog : XamlDialog
     public void Load(string folderPath)
     {
         _scan?.Cancel();
+        _resumePath = null;
         StartScan(folderPath);
+    }
+
+    // The folder the view was on when R measured again; the new scan goes back to it, not to the top.
+    private string? _resumePath;
+
+    private void Rescan()
+    {
+        _resumePath = _current?.Path;
+        StartScan(_scan!.Path);
+    }
+
+    private static DiskUsageNode? FindNode(DiskUsageNode node, string path)
+    {
+        if (string.Equals(node.Path, path, StringComparison.Ordinal))
+        {
+            return node;
+        }
+
+        foreach (DiskUsageNode child in node.Children)
+        {
+            // Only the children that lead to the path can hold it.
+            if (path.StartsWith(child.Path, StringComparison.Ordinal) && FindNode(child, path) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
 
@@ -153,7 +182,8 @@ public sealed partial class DiskUsageDialog : XamlDialog
         else if (!_announcedEnd)
         {
             _announcedEnd = true;
-            _current = _scan.Root;
+            _current = _resumePath is null ? _scan.Root : FindNode(_scan.Root, _resumePath) ?? _scan.Root;
+            _resumePath = null;
             _cursor = 0;
             _top = 0;
             UpdateLines();
@@ -332,7 +362,7 @@ public sealed partial class DiskUsageDialog : XamlDialog
                     UpdateLines();
                     return true;
                 case ConsoleKey.R:
-                    StartScan(_scan.Path);
+                    Rescan();
                     return true;
                 case ConsoleKey.G:
                     await GoToPanelAsync();

@@ -69,6 +69,9 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
     // Why the last kill did not end its process, or why it was not tried. Set by the kill worker or on the UI thread, shown on
     // the summary line until the next key.
     private volatile string? _killNotice;
+    // Set by the sampling worker when a sample fails; cleared by the next one that lands.
+    private volatile bool _sampleFailed;
+    private bool _failureShown;
 
     public ProcessesDialog(IThemeService themeService, IServiceProvider services, ProcessService processService, ITimeProvider time)
         : base(UiText.Get("Dialog.ProcessManager", "Process manager"), themeService)
@@ -79,7 +82,7 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
 
         FilterBox.Label = UiText.Get("Field.Filter", "Filter");
         FilterBox.Placeholder = UiText.Get("Field.ProcessNameOrId", "process name or id");
-        Processes.EmptyText = UiText.Get("Empty.Processes", " No process matches the filter.");
+        Processes.EmptyText = UiText.Get("Empty.ProcessesReading", " Reading processes…");
         Processes.SortColumn = _sortColumn;
         Processes.SortDescending = _sortDescending;
         Processes.SortRequested += (_, column) => SortBy(column);
@@ -190,7 +193,13 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
             }
         }
 
-        // Nothing is shown before the first sample lands, so the list does not flash "no process" while it waits.
+        // Nothing is shown before the first sample lands; a failed first sample says so instead of reading forever.
+        if (version == 0 && _sampleFailed && !_failureShown)
+        {
+            _failureShown = true;
+            Processes.EmptyText = UiText.Get("Empty.ProcessesFailed", " Could not read the process list. Trying again.");
+        }
+
         if (version > 0 && (version != _shownVersion || _viewChanged))
         {
             _shownVersion = version;
@@ -213,6 +222,12 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
                     _latest = samples;
                     _latestVersion++;
                 }
+
+                _sampleFailed = false;
+            }
+            catch (Exception)
+            {
+                _sampleFailed = true;
             }
             finally
             {
@@ -245,6 +260,9 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
             cursor = Math.Clamp(Processes.ScrollableModel.CursorPosition.Y, 0, Math.Max(0, shown.Count - 1));
         }
 
+        Processes.EmptyText = latest.Count == 0
+            ? UiText.Get("Empty.ProcessesNone", " No processes listed.")
+            : UiText.Get("Empty.Processes", " No process matches the filter.");
         Processes.ScrollableModel.CursorPosition.Y = cursor;
         Processes.ScrollableModel.ScrollToVisible();
         // While a kill waits for its answer the question stays on the summary line; the count comes back after the answer.
@@ -432,6 +450,14 @@ public sealed partial class ProcessesDialog : XamlDialog, ITransientOverlayHost
             }
             // Any other key drops the question and then does what it does.
             AnswerKill(false);
+        }
+
+        // Esc with a filter typed clears the filter first; the next Esc closes the dialog, as in the other monitors.
+        if (keyEvent.ConsoleKey == ConsoleKey.Escape && !keyEvent.Control && !keyEvent.Alt && !keyEvent.Shift
+            && FilterBox.Text.Length > 0)
+        {
+            FilterBox.Text = string.Empty;
+            return true;
         }
 
         if (Processes.IsFocused && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.Delete)

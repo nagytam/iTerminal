@@ -129,7 +129,19 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
     /// A device probe landed on its background task. Rebuilds the rows, since the output row and the
     /// device list both read the probe's result.
     /// </summary>
-    private void OnDevicesChanged(object? sender, EventArgs e) => Refresh();
+    // Set by a rescan of the outputs; the result is reported on the status line when the probe lands.
+    private bool _rescanPending;
+
+    private void OnDevicesChanged(object? sender, EventArgs e)
+    {
+        if (_rescanPending && !_deviceService.IsProbing)
+        {
+            _rescanPending = false;
+            SetStatus(string.Format(UiText.Get("Music.ProbeDone", "{0} outputs found."), _deviceService.GetDevices().Count));
+        }
+
+        Refresh();
+    }
 
     private bool HasRowStateMoved()
     {
@@ -394,6 +406,7 @@ public sealed class ContentModelMusicPlaylist : ContentModelMusicBase
 
             case MusicAction.RescanDevices:
                 // The probe runs in the background; the list repaints when it lands (OnDevicesChanged).
+                _rescanPending = true;
                 _deviceService.Refresh();
                 SetStatus(UiText.Get("Music.Probing", "Looking for outputs…"));
                 break;

@@ -2509,6 +2509,9 @@
   <data name="Ctx.Move" xml:space="preserve">
     <value>Sposta</value>
   </data>
+  <data name="Ctx.Open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
   <data name="Ctx.OpenWith" xml:space="preserve">
     <value>Apri con {0}</value>
   </data>
@@ -5131,8 +5134,20 @@
   <data name="DiskImage.Unmounted" xml:space="preserve">
     <value>Immagine smontata</value>
   </data>
+  <data name="DiskManager.NoMatch" xml:space="preserve">
+    <value> Nessuna unità corrisponde al filtro.</value>
+  </data>
+  <data name="DiskManager.None" xml:space="preserve">
+    <value> Nessuna unità trovata.</value>
+  </data>
+  <data name="DiskManager.Reading" xml:space="preserve">
+    <value> Lettura delle unità…</value>
+  </data>
   <data name="DiskManager.SummaryMatching" xml:space="preserve">
     <value>{0} unità su {1} corrispondono a "{2}", {3}</value>
+  </data>
+  <data name="DiskManager.Working" xml:space="preserve">
+    <value>In corso…</value>
   </data>
   <data name="DiskMgr.AllTypes" xml:space="preserve">
     <value>tutti i tipi</value>
@@ -5613,6 +5628,15 @@
   </data>
   <data name="Empty.Processes" xml:space="preserve">
     <value> Nessun processo corrisponde al filtro.</value>
+  </data>
+  <data name="Empty.ProcessesFailed" xml:space="preserve">
+    <value> Impossibile leggere l'elenco dei processi. Riprovo.</value>
+  </data>
+  <data name="Empty.ProcessesNone" xml:space="preserve">
+    <value> Nessun processo elencato.</value>
+  </data>
+  <data name="Empty.ProcessesReading" xml:space="preserve">
+    <value> Lettura dei processi…</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nessuno schermo.</value>
@@ -7593,6 +7617,9 @@
   <data name="Hint.MoveItem" xml:space="preserve">
     <value>Sposta l'elemento sotto il cursore</value>
   </data>
+  <data name="Hint.OlderNewerLog" xml:space="preserve">
+    <value>Log precedente o successivo</value>
+  </data>
   <data name="Hint.OptionMeta.Message" xml:space="preserve">
     <value>Terminal: Impostazioni &gt; Profili &gt; Tastiera &gt; «Usa Option come tasto Meta». iTerm2: Profili &gt; Tasti.</value>
   </data>
@@ -9072,6 +9099,9 @@
   <data name="Multi.Status.Unchanged" xml:space="preserve">
     <value>invariato</value>
   </data>
+  <data name="MultiRename.MoreRows" xml:space="preserve">
+    <value>… e altre {0} righe</value>
+  </data>
   <data name="Music.Cat.AddedMany" xml:space="preserve">
     <value>{0} tracce aggiunte da {1}</value>
   </data>
@@ -9260,6 +9290,9 @@
   </data>
   <data name="Music.Previous" xml:space="preserve">
     <value>Traccia precedente</value>
+  </data>
+  <data name="Music.ProbeDone" xml:space="preserve">
+    <value>{0} uscite trovate.</value>
   </data>
   <data name="Music.Probing" xml:space="preserve">
     <value>Ricerca delle uscite…</value>
@@ -11063,7 +11096,7 @@
     <value>Subito</value>
   </data>
   <data name="SettingsPage.Interfaces" xml:space="preserve">
-    <value>Interfacce di rete: gestione rete.</value>
+    <value>Interfacce di rete: gestione rete (Ctrl+F5).</value>
   </data>
   <data name="SettingsPage.MusicDefault" xml:space="preserve">
     <value>Vuoto usa la cartella Musica di sistema: {0}</value>
@@ -12268,6 +12301,9 @@
   <data name="Task.WithErrorsSuffix" xml:space="preserve">
     <value>{0} con {1} errore/i{2}: {3}</value>
   </data>
+  <data name="Tasks.Paused" xml:space="preserve">
+    <value>[in pausa]</value>
+  </data>
   <data name="Terminal.NoCommand" xml:space="preserve">
     <value>Nessun comando del terminale è ancora stato eseguito.</value>
   </data>
@@ -12336,6 +12372,9 @@
   </data>
   <data name="TextMeta.SaveFailedWhy" xml:space="preserve">
     <value>Impossibile salvare il testo: {0}</value>
+  </data>
+  <data name="Theme.Applied" xml:space="preserve">
+    <value>Tema {0} applicato.</value>
   </data>
   <data name="Theme.CannotApply" xml:space="preserve">
     <value>Il tema {0} non può essere applicato qui.</value>
@@ -13278,6 +13317,15 @@
   </data>
   <data name="Video.Tip.Stop" xml:space="preserve">
     <value>Ferma e torna al primo fotogramma</value>
+  </data>
+  <data name="Viewer.NewerLog" xml:space="preserve">
+    <value>Log successivo</value>
+  </data>
+  <data name="Viewer.OlderLog" xml:space="preserve">
+    <value>Log precedente</value>
+  </data>
+  <data name="Viewer.Wrap" xml:space="preserve">
+    <value>A capo</value>
   </data>
   <data name="Virtual.FileSize" xml:space="preserve">
     <value>Dimensione del file: {0}</value>

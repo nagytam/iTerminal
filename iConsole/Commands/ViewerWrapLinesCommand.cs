@@ -9,7 +9,7 @@ namespace iConsole.Commands;
 /// </summary>
 public class ViewerWrapLinesCommand(TextViewerControl viewer, Key? key = null) : Command
 {
-    public override string Title => "Wrap";
+    public override string Title => iConsole.Localization.UiText.Get("Viewer.Wrap", "Wrap");
     public override Key? Key { get; init; } = key ?? new Key(ConsoleKey.F2, false, false, false);
 
     /// <summary>Only in the text view: the hex dump has no lines to wrap.</summary>

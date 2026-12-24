@@ -63,6 +63,14 @@ public sealed partial class GitDialog : XamlDialog
             return true;
         }
 
+        // A key that would act while an action runs is not acted on, and the status line says so.
+        bool typing = keyEvent.ConsoleKey is ConsoleKey.Enter or ConsoleKey.Spacebar
+            || (!keyEvent.Control && !keyEvent.Alt && char.IsLetterOrDigit(keyEvent.KeyChar));
+        if (keyEvent.KeyPressType == KeyPressType.Down && typing && ViewModel.IsBusy && !ViewModel.IsAsking)
+        {
+            ViewModel.SayStillWorking();
+        }
+
         if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey != ConsoleKey.Escape)
         {
             if (ViewModel.IsAsking)
