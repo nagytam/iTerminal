@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?OFX OFXHEADER="200" VERSION="220" SECURITY="NONE" OLDFILEUID="NONE" NEWFILEUID="NONE"?>
+<OFX>
+  <SIGNONMSGSRSV1>
+    <SONRS>
+      <STATUS>
+        <CODE>0</CODE>
+        <SEVERITY>INFO</SEVERITY>
+      </STATUS>
+      <DTSERVER>20260131120000.000</DTSERVER>
+      <LANGUAGE>ENG</LANGUAGE>
+      <FI>
+        <ORG>Example Card Services</ORG>
+        <FID>2000</FID>
+      </FI>
+      <INTU.BID>2000</INTU.BID>
+    </SONRS>
+  </SIGNONMSGSRSV1>
+  <CREDITCARDMSGSRSV1>
+    <CCSTMTTRNRS>
+      <TRNUID>1002</TRNUID>
+      <STATUS>
+        <CODE>0</CODE>
+        <SEVERITY>INFO</SEVERITY>
+      </STATUS>
+      <CCSTMTRS>
+        <CURDEF>EUR</CURDEF>
+        <CCACCTFROM>
+          <ACCTID>4111XXXXXXXX1111</ACCTID>
+        </CCACCTFROM>
+        <BANKTRANLIST>
+          <DTSTART>20260101000000.000</DTSTART>
+          <DTEND>20260131235959.000</DTEND>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20260103120000.000</DTPOSTED>
+            <TRNAMT>-18.90</TRNAMT>
+            <FITID>CC20260103001</FITID>
+            <NAME>Coffee House</NAME>
+            <MEMO>Latte &amp; croissant</MEMO>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20260112120000.000</DTPOSTED>
+            <TRNAMT>-129.99</TRNAMT>
+            <FITID>CC20260112001</FITID>
+            <NAME>Online Bookshop</NAME>
+            <MEMO>Order 88213</MEMO>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>CREDIT</TRNTYPE>
+            <DTPOSTED>20260125120000.000</DTPOSTED>
+            <TRNAMT>45.00</TRNAMT>
+            <FITID>CC20260125001</FITID>
+            <NAME>Refund</NAME>
+            <MEMO>Returned item</MEMO>
+          </STMTTRN>
+        </BANKTRANLIST>
+        <LEDGERBAL>
+          <BALAMT>-103.89</BALAMT>
+          <DTASOF>20260131120000.000</DTASOF>
+        </LEDGERBAL>
+        <AVAILBAL>
+          <BALAMT>1896.11</BALAMT>
+          <DTASOF>20260131120000.000</DTASOF>
+        </AVAILBAL>
+      </CCSTMTRS>
+    </CCSTMTTRNRS>
+  </CREDITCARDMSGSRSV1>
+</OFX>

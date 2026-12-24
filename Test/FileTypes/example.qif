@@ -1,0 +1,50 @@
+!Option:AutoSwitch
+!Account
+NChecking
+TBank
+DExample checking account
+^
+!Option:AutoSwitch
+!Type:Bank
+D1/2/2026
+T-42.50
+CX
+PGrocery Mart
+MWeekly shopping
+LFood:Groceries
+N1042
+^
+D1/15/2026
+T2500.00
+CR
+PACME Payroll
+MJanuary salary
+LIncome:Salary
+^
+D1/20/2026
+T-1200.00
+PRent & Utilities
+MApartment 4B
+L--Split--
+S Housing:Rent
+$-900.00
+E January rent
+S Utilities:Electricity
+$-300.00
+E January power
+^
+D1/28/2026
+T-100.00
+PATM Withdrawal
+MMain Street branch
+LCash
+^
+!Type:Cat
+NFood:Groceries
+DWeekly and daily food
+E
+^
+NIncome:Salary
+DEmployment income
+I
+^
