@@ -466,7 +466,7 @@ whether it is attached is read from `Controls`; testing `Parent` left every form
   on the network profile, which the drive reads for anonymous logins too, so two entries for one host and user must agree.
 - **Changing an entry's type removes its login first**, so one server's secret is never sent to another kind of server.
   Every refusal is checked before anything is removed.
-- **A drive opens the locked password manager when it expects a saved login** (FTP, WebDAV, SMB, S3). Nothing else
+- **A drive opens the locked password manager when it expects a saved login** (FTP, SFTP, WebDAV, SMB, S3). Nothing else
   unlocks it after a restart, and a locked manager answers no password. A YubiKey-protected store stays locked.
 - **FTP and WebDAV entries are drives, not shells.** Enter and B both open `ftp://user@host[:port]/folder` or
   `dav[s]://…` in the active panel (`RemoteConnection.DriveUrl`; the port is left off when it is the default). They
