@@ -69,6 +69,16 @@
   <ItemGroup>
     <None Include="..\Test\FileTypes\example.dmg" Link="FileTypes\example.dmg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Test\FileTypes\example.pkg" Link="FileTypes\example.pkg" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The Apple binary and compiled examples in Test/FileTypes: font collection and resource-fork font, icon file, compiled script, mail message, web archive, asset catalog, nib and storyboard. -->
+    <None Include="..\Test\FileTypes\example.ttc" Link="FileTypes\example.ttc" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.dfont" Link="FileTypes\example.dfont" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.icns" Link="FileTypes\example.icns" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.scpt" Link="FileTypes\example.scpt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.emlx" Link="FileTypes\example.emlx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.webarchive" Link="FileTypes\example.webarchive" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.car" Link="FileTypes\example.car" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.nib" Link="FileTypes\example.nib" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Test\FileTypes\example.storyboardc\**\*" Link="FileTypes\example.storyboardc\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

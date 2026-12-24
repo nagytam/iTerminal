@@ -25,6 +25,18 @@ What is here:
   partition table is shown, and the APFS partition's files are not listed) and pkg (a flat installer package made with
   `pkgbuild` from a payload of two files and a preinstall script: the identifier `org.example.iterminal.sample`, version
   1.0, install location `/`). Both were written by Apple's own tools.
+- **Apple binary and compiled formats:** ttc (a collection of two faces, the sample TrueType font and the sample OpenType
+  font, with the table data each face shares; built from `example.ttf` and `example.otf` by a script that writes the
+  `ttcf` header), dfont (a Mac resource fork with the two fonts as `sfnt` resources, named `Sample Sans` and unnamed, and
+  one `STR ` resource, in the resource-fork layout), icns (an icon file made with
+  `iconutil -c icns` from an iconset of four generated PNG pictures, 16 to 128 pixels, with their @2x forms), scpt (an
+  AppleScript compiled with `osacompile` from a short script with a handler and a dialog), webarchive (a Safari web archive
+  made with `textutil -convert webarchive` from a small HTML page with a list), car (an asset catalog, the BOMStore with its
+  CoreUI header and named blocks; written by a script, because `actool` is not on the machine that made the set), nib
+  (an Interface Builder nib, the NIBArchive header and key table; written by a script, because `ibtool` is not there
+  either), emlx (an Apple Mail message: the length line, an RFC 822 message and a property list trailer; written by a
+  script, not by Mail), and storyboardc (a compiled storyboard folder: a binary `Info.plist` and one scene nib, written
+  by a script like the nib).
 - **E-mail and e-books:** eml, msg (an Outlook message in an OLE compound file, with subject, body, sender and
   recipient), fb2, epub, mobi and azw (an uncompressed MOBI book, the same bytes under both names).
 - **Databases:** sqlite, sqlite3, db and db3 (a SQLite file with one table of two rows).

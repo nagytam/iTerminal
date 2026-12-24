@@ -1,0 +1,18 @@
+300
+From: Sample Sender <sender@example.org>
+To: Sample Reader <reader@example.org>
+Subject: iTerminal emlx sample
+Date: Mon, 21 Dec 2026 10:00:00 +0000
+Content-Type: text/plain; charset=utf-8
+
+This message is stored the way Apple Mail stores one: a length line, the message, and a property list.
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>flags</key>
+	<integer>8590195713</integer>
+	<key>remote-id</key>
+	<string>1001</string>
+</dict>
+</plist>

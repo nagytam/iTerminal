@@ -49,7 +49,8 @@ public sealed record FontInfo(
 /// <summary>
 /// Reads the tables of a TrueType or OpenType font that a viewer shows: the name table, the head, maxp, OS/2 and cmap tables.
 /// It reads the bytes only and never draws or loads the font. Every offset is checked against the file, so a damaged table is
-/// skipped rather than read past. A collection (<c>.ttc</c>) and a file with no tables are refused.
+/// skipped rather than read past. A file with no tables is refused. A collection (<c>.ttc</c>) is read face by face through
+/// <see cref="Read(byte[], int)"/>, from the offsets its header gives.
 /// </summary>
 public static class FontFileReader
 {
@@ -58,14 +59,20 @@ public static class FontFileReader
     private const uint OpenTypeTag = 0x4F54544F; // 'OTTO'
 
     /// <summary>The font's information. Throws <see cref="FormatException"/> when the bytes are not an sfnt font.</summary>
-    public static FontInfo Read(byte[] bytes)
+    public static FontInfo Read(byte[] bytes) => Read(bytes, 0);
+
+    /// <summary>
+    /// The information of the font whose table directory starts at <paramref name="faceOffset"/>: 0 for a single font, or
+    /// the offset of one face in a collection. The table offsets are read from the whole file, as the format gives them.
+    /// </summary>
+    public static FontInfo Read(byte[] bytes, int faceOffset)
     {
-        if (bytes.Length < 12)
+        if (faceOffset < 0 || bytes.Length - faceOffset < 12)
         {
             throw new FormatException("the file is too short to hold a font");
         }
 
-        uint version = BinaryPrimitives.ReadUInt32BigEndian(bytes);
+        uint version = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(faceOffset));
         string outlines = version switch
         {
             TrueTypeVersion or TrueTypeTag => "TrueType",
@@ -73,7 +80,7 @@ public static class FontFileReader
             _ => throw new FormatException("the file does not start with a font header"),
         };
 
-        var tables = Directory(bytes);
+        var tables = Directory(bytes, faceOffset);
         if (tables.Count == 0)
         {
             throw new FormatException("the font has no tables");
@@ -127,13 +134,13 @@ public static class FontFileReader
     }
 
     /// <summary>The table directory: each tag with the offset and length of its table, for the tables whose bytes lie in the file.</summary>
-    private static Dictionary<string, (int Offset, int Length)> Directory(byte[] bytes)
+    private static Dictionary<string, (int Offset, int Length)> Directory(byte[] bytes, int faceOffset)
     {
         var tables = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
-        int count = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(4));
+        int count = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(faceOffset + 4));
         for (int i = 0; i < count; i++)
         {
-            int record = 12 + i * 16;
+            int record = faceOffset + 12 + i * 16;
             if (record + 16 > bytes.Length)
             {
                 break;

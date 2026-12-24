@@ -32,6 +32,9 @@ using iTerminal.Application.Formats.Ssh;
 using iTerminal.Application.Formats.Mail;
 using iTerminal.Application.Formats.Bibliography;
 using iTerminal.Application.Formats.MacOs;
+using iTerminal.Application.Formats.AssetCatalog;
+using iTerminal.Application.Formats.Nib;
+using iTerminal.Application.Formats.WebArchive;
 
 using iConsole.Services;
 namespace iTerminal.Application.Formats.Services;
@@ -155,6 +158,23 @@ public class FileToTextConverterService : IFileToTextConverterService
     private static readonly HashSet<string> MacOsPackageExtensions =
         new(StringComparer.OrdinalIgnoreCase) { "pkg" };
 
+    // Apple's binary and compiled formats, each shown as a summary of its structure: a font collection, a Mac resource-fork
+    // font, an icon file, a compiled AppleScript, a Mail message, a Safari web archive, a compiled asset catalog and the nibs
+    // of a storyboard. A file that is not what its name says falls back to the text view inside each summary.
+    private static readonly Dictionary<string, Func<byte[], IReadOnlyList<string>>> AppleSummaries =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ttc"] = TrueTypeCollection.Summarize,
+            ["dfont"] = ResourceForkFontSummary.Summarize,
+            ["icns"] = IcnsSummary.Summarize,
+            ["scpt"] = CompiledScriptSummary.Summarize,
+            ["emlx"] = EmlxReader.Read,
+            ["webarchive"] = WebArchiveReader.Read,
+            ["car"] = AssetCatalogSummary.Summarize,
+            ["nib"] = NibArchiveSummary.Summarize,
+            ["storyboardc"] = CompiledStoryboardSummary.Summarize,
+        };
+
     /// <summary>
     /// Formats whose text is read from their structure rather than from the bytes as a code page: an RTF file carries
     /// its own code page, and an e-mail, e-book or XPS document its own charsets, so a code page chosen for it means
@@ -187,7 +207,8 @@ public class FileToTextConverterService : IFileToTextConverterService
         || MboxExtensions.Contains(extension)
         || ShellLinkExtensions.Contains(extension)
         || DiskImageExtensions.Contains(extension)
-        || MacOsPackageExtensions.Contains(extension);
+        || MacOsPackageExtensions.Contains(extension)
+        || AppleSummaries.ContainsKey(extension);
 
     private static void AddLines(ITextModel textModel, IReadOnlyList<string> lines)
     {
@@ -363,6 +384,10 @@ public class FileToTextConverterService : IFileToTextConverterService
             else if (PkiContainerSummary.Applies(url.Name))
             {
                 await ReadBinarySummaryAsync(url, fileSystem, textModel, content => PkiContainerSummary.Summarize(url.Name, content));
+            }
+            else if (AppleSummaries.TryGetValue(url.Extension, out Func<byte[], IReadOnlyList<string>>? appleSummary))
+            {
+                await ReadBinarySummaryAsync(url, fileSystem, textModel, appleSummary);
             }
             else if (TextSummarizerFor(url.Name) is { } summarize)
             {
