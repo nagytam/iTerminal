@@ -107,6 +107,11 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
                 if (cargoPackageFolders.Any(folder => file.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))) continue;
                 items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Rust, DevelopmentProjectKind.Script, file));
             }
+            else if (extension.Equals(".sql", StringComparison.OrdinalIgnoreCase))
+            {
+                // A script of the SQL workload: it is opened in the SQL studio, which connects to a database; the studio runs nothing here.
+                items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Sql, DevelopmentProjectKind.Script, file));
+            }
             else if (extension.Equals(".ps1", StringComparison.OrdinalIgnoreCase))
             {
                 items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.PowerShell, DevelopmentProjectKind.Script, file, file.EndsWith(".Tests.ps1", StringComparison.OrdinalIgnoreCase)));

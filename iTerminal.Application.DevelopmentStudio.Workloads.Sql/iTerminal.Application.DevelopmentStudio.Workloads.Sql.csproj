@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    SQL workload: SQL Server (Microsoft.Data.SqlClient) and SQLite (Microsoft.Data.Sqlite) behind one ISqlDatabase, the batch splitter (GO),
+    the metadata the Object Explorer shows, the scripts it generates, the CSV export and the query history. Its tests are in
+    iTerminal.Application.DevelopmentStudio.Workloads.Sql.Test.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <!-- SqlClient 8 brings Microsoft.Bcl.Cryptography 10.0.15, which has GHSA-jhxf-6qff-p2jg (CVE-2026-128145); 11.0.1 is the fixed release. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

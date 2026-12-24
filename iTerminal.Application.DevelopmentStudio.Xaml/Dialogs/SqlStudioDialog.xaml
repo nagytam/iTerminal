@@ -1,0 +1,22 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            xmlns:c="clr-namespace:iTerminal.Presentation.Xaml.Controls"
+            xmlns:p="clr-namespace:iConsole.Controls.Editors"
+            x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.SqlStudioDialog"
+            DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlStudioModel"
+            Orientation="Vertical" Gap="0">
+  <Label x:Name="ConnectionLine" Size="Fixed 1" Text="{Binding ConnectionLabel}" IsBold="true" />
+  <StackPanel Size="Fill 1" Orientation="Horizontal" Gap="1">
+    <ix:ItemsListBox x:Name="Explorer" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlExplorerRow" Size="Fill 1"
+                     ItemsSource="{Binding Rows}" CurrentItem="{Binding Row}" />
+    <StackPanel Size="Fill 3" Orientation="Vertical" Gap="0">
+      <Label x:Name="TabsLine" Size="Fixed 1" Text="{Binding WindowTabs}" />
+      <p:TextEditorControl x:Name="Editor" Size="Fill 2" />
+      <c:LinesControl x:Name="Results" Size="Fill 2" Lines="{Binding ResultLines}" />
+      <c:LinesControl x:Name="Messages" Size="Fill 1" Lines="{Binding MessageLines}" />
+    </StackPanel>
+  </StackPanel>
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" IsBold="true" />
+  <Label x:Name="KeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlStudioModel.Keys}" />
+  <Label x:Name="MoreKeysLine" Size="Fixed 1" Text="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlStudioModel.MoreKeys}" />
+</StackPanel>
