@@ -1,6 +1,8 @@
 # Profiling overview
 
-> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time, and their links point at files that have since moved. P4 is the first run of the XAML application.
+
+On 2026-12-24 findings 3, 12, 15, 17, 20 and 23 were removed: they are fixed, or the code they described no longer runs (see the status list of P4).
 
 Measured hot spots of the unit tests and the running application, kept as one document. Each run below is one scope measured on one date. Findings are numbered across the whole document and cited elsewhere as "finding N". The profiler agent appends a new section for every run and never rewrites an older one; a later run records the new number of an earlier finding in "Status of earlier findings". Numbers from different machines are not compared as facts.
 
@@ -8,6 +10,8 @@ Measured hot spots of the unit tests and the running application, kept as one do
 | --- | --- | --- |
 | P1 | Unit tests (`iConsole.Test`, `iTerminal.Core.Test`, `iConsole.Inputs.Posix.Test`) and the running app | Linux, 48 CPUs, 499 GB |
 | P2 | Unit tests (all eight projects that build on Linux) and the running app | Linux, 48 CPUs, 499 GB |
+| P3 | Unit tests (all 11 projects that build on Linux) and the running app | Linux, 48 CPUs, 499 GB |
+| P4 | Unit tests (26 projects) and the XAML application | Linux, 48 CPUs, 499 GB |
 
 ## P1 2026-11-20: unit tests and the running application
 
@@ -15,7 +19,7 @@ Scope `tests` and `app`; the end-to-end suite (`iTerminal.Test`) was not run, be
 
 ### Summary
 
-- The idle app is not idle: 25 % of one core in steady state (35.9 % in the first 30 s) and 6.9 kB of terminal output per second with nothing happening, because both render loops and the key reader poll with `Thread.Sleep(1)` and both render jobs repaint the whole screen once a second (finding 1). A `git rev-parse` process starts every 3 s in a folder that is not a repository (finding 3).
+- The idle app is not idle: 25 % of one core in steady state (35.9 % in the first 30 s) and 6.9 kB of terminal output per second with nothing happening, because both render loops and the key reader poll with `Thread.Sleep(1)` and both render jobs repaint the whole screen once a second (finding 1).
 - Start-up to the first frame takes 5.35 s warm and 5.96 s cold (median of 3 each). Only 0.4 s of that is the runtime, and 2.7 to 3.0 s lies between `run` and the start of the database initializer (finding 4).
 - Both big test projects spend 10 to 12 s of 24 to 34 s wall-clock before the first test: a project with 7 tests takes 9.6 s wall for 0.4 s of tests (finding 2). Test time itself is 12.2 s and 21.8 s.
 - Inside the test run, the long tail is small tests that build a temporary SQLite database through EF (2.5 to 2.8 s each, finding 5) and fixed waits (findings 6 to 10); the longest single test is 7.3 s (finding 7).
@@ -179,12 +183,7 @@ The cached tables are not dropped on a second start, so the rule in `CLAUDE.md` 
    - Expected gain: 8 to 10 s per project run, so `iConsole.Test` from about 24 s to about 15 s wall (**estimate** from the 7-test project, 9.6 s wall for 0.4 s of tests). `dotnet test iTerminal.slnx` runs the projects side by side, so the saving on the whole solution is smaller; that was not measured.
    - Effort: M. **Unverified** on this repository: no runner switch was tried.
 
-3. **A `git rev-parse` process starts every 3 seconds while the app is idle** - Impact: **Medium**. Area: idle.
-   - Evidence: `strace -f -e trace=execve` for 20 s at the file panels in a folder that is not a repository: `git rev-parse --show-toplevel` at 15:53:32.098, :35.102, :38.105, :41.102, :44.102, :47.103 and so on (every 3.0 s); `wait4` and `vfork` counted 4 in a 12 s window under `strace -c`.
-   - Cause: `GitLens.ScheduleRefreshIfNeeded` is called from the draw path and starts a refresh whenever `RefreshInterval` (2 s, [iTerminal.Core/Controls/Lenses/GitLens.cs:18](../../iTerminal.Core/Controls/Lenses/GitLens.cs)) has passed, also when the last answer was "not a repository" ([GitLens.cs:109](../../iTerminal.Core/Controls/Lenses/GitLens.cs), `RefreshStateAsync` at [GitLens.cs:156](../../iTerminal.Core/Controls/Lenses/GitLens.cs) runs `GetRepositoryRootAsync` first). The draw cadence of finding 1 probably makes the effective period 3 s (**unverified**).
-   - Improvement: remember a negative answer per directory and ask again only when the directory changes or after a long interval (for example 60 s); for a repository, refresh on the panel's own refresh and file-system event rather than on a clock. The run stays on a background task, so no key handler is touched.
-   - Expected gain: 0.33 process starts per second removed at idle, about 20 per minute (**estimate**: the cost of one start was not timed; a spawn of `git` takes some milliseconds of CPU plus the fork of a 230 MB process).
-   - Effort: S.
+<!-- finding 3 removed 2026-12-24, see P4 -->
 
 4. **Start-up takes 5.4 to 6.0 s to the first frame, and 2.7 to 3.0 s of it lie between `run` and the database initializer** - Impact: **Medium**. Area: start-up.
    - Evidence: median `first-frame` 5 963 ms cold and 5 353 ms warm (3 runs each; range 5 282 to 6 095 ms). `main` at 391 to 397 ms, `run` at 1 466 to 1 487 ms, `db-init-start` at 4 151 to 4 457 ms, `desktop-start` at 4 637 to 5 315 ms. The three singletons in `StartupWarmUp` are done by 3.0 to 3.3 s, so about 1.1 to 1.4 s pass between the last warm-up and `db-init-start`. Marks are placed in [iTerminal/Program.cs:27](../../iTerminal/Program.cs) to `:75`, [DatabaseInitializationHostedService.cs:31](../../iTerminal.Core/Application/DatabaseInitializationHostedService.cs) and `:52`, and [StartupWarmUp.cs:37](../../iTerminal.Core/Application/StartupWarmUp.cs).
@@ -242,12 +241,7 @@ The cached tables are not dropped on a second start, so the rule in `CLAUDE.md` 
     - Expected gain: about 2.3 s for this test (**estimate**).
     - Effort: S.
 
-12. **Returning to a 10 001-entry folder that is sorted by size and has 10 000 marked rows takes 1.7 s** - Impact: **Low** (under the 3 000 ms budget). Area: rendering, allocation.
-    - Evidence: Ctrl+F8 away and back took 1 718 ms to show the folder again, with 5.02 s of CPU in that window (**single sample**). Without sort and marks the same step took 349, 357 and 390 ms with 0.87 to 0.96 s of CPU.
-    - Cause: not found. The extra 1.4 s and 4 CPU seconds come with the sort or with restoring 10 000 marks; the two were not separated.
-    - Improvement: repeat with the sort alone and the marks alone; then look at where the sort (`ContentModelBase.FilteredEntries`, [file-operations.md](../architecture/file-operations.md)) or the mark restore is done per entry rather than once per swap.
-    - Expected gain: unknown until the cause is found; the budget is not at risk now, but 100 000 entries would scale this badly (**estimate**).
-    - Effort: S to find, then S to M. **Unverified**.
+<!-- finding 12 removed 2026-12-24, see P4 -->
 
 13. **The serial test classes stretch the end of `iTerminal.Core.Test`** - Impact: **Low**. Area: test.
     - Evidence: 51 `DoNotParallelize` classes with 430 tests take 15.5 s of test time (the largest: `ContentModelMusicCatalogTest` 2.4 s, `AiChatClientFactoryTest` 2.3 s, `SystemSettingsServiceTest` 1.9 s, `ContentModelMusicPlaylistTest` 1.9 s); the parallel tests are done at 18.0 s of a 21.4 s span.
@@ -267,9 +261,9 @@ The cached tables are not dropped on a second start, so the rule in `CLAUDE.md` 
 
 ### Suggested order
 
-1. Quick wins (S): finding 3 (git probe), finding 11 (`RecordingTest` sleep), finding 10 (OAuth poll interval), finding 7 (TicTacToe), finding 8 (PDF keys), finding 6 (mount table).
+1. Quick wins (S): finding 11 (`RecordingTest` sleep), finding 10 (OAuth poll interval), finding 7 (TicTacToe), finding 8 (PDF keys), finding 6 (mount table).
 2. High: finding 1 (idle render and key loops) first, because it is the cost of every minute the app is open; then finding 2 (test host floor), which saves 9 to 10 s on every test run.
-3. The rest: finding 4 (add the start-up marks first, then fix), finding 5 (template database), finding 9 and 13 (waits and serial classes), finding 12 (after a second measurement).
+3. The rest: finding 4 (add the start-up marks first, then fix), finding 5 (template database), finding 9 and 13 (waits and serial classes).
 
 ### How to reproduce
 
@@ -292,8 +286,8 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 ### Summary
 
 - `BlockingCompletionModelTest.AnOpeningUpdateThatFinishesAfterAKeystrokeDoesNotCloseTheList` took 32.2 s in 2 of 3 runs and 0.2 s in the third, and stretched `iConsole.Test` from a 13.2 s test span to 39.0 s (wall 48.8 s against 25.3 s). It is a race in the test's own model, which waits out a 30 s gate (finding 14). In P1 this class took no such time.
-- `iTerminal.Application.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` and `iTerminal.Application.Media.Speech.Test` run their tests one after another (no `Parallelize` attribute): the sum of test durations equals the span (11 s against 11.7 s for Video, 12 s against 12.3 s for Audio). One test in the Audio project waits out a real 5 s process timeout and takes 5.85 s of its 12.3 s span (findings 15 and 16).
-- The idle app still uses 29.3 % of one core warm (27.4 to 31.3 %) and writes 7.3 kB/s with nothing happening, and 43 to 46 % of one core once a 10 001-entry folder is shown (findings 1 and 17). `git rev-parse` still starts every 3 s (finding 3).
+- One test in `iTerminal.Application.Media.Audio.Test` waits out a real 5 s process timeout and takes 5.85 s of its 12.3 s span (finding 16).
+- The idle app still uses 29.3 % of one core warm (27.4 to 31.3 %) and writes 7.3 kB/s with nothing happening, and 43 to 46 % of one core once a 10 001-entry folder is shown (finding 1).
 - Start-up to the first frame takes 5.67 s cold and 5.06 s warm (medians of 3), 0.3 s less than in P1; about 3 s of it lies between `run` and `db-init-start`. Shutdown takes 0.22 s.
 - Every project still pays 8 to 11 s of fixed cost before the first test: 7 tests take 9.8 s wall for 0.4 s of tests (finding 2). All 12 373 tests that ran passed; 46 of 6 421 in `iTerminal.Core.Test` and 3 in other projects did not execute.
 - All measured key presses show first output within 96 ms, and the 10 001-entry folder is on screen within 57 to 80 ms of Enter, so no budget is at risk.
@@ -453,27 +447,16 @@ Numbers continue from P1 (the last was 13).
     - Expected gain: `iConsole.Test` span from 39 s to about 13 s and wall-clock from 49 s to about 25 s in the runs that hit it (**estimate**, from run 3); a flaky 32 s wait is removed from CI as well.
     - Effort: S.
 
-15. **Three test projects run their tests one after another** - Impact: **High** for `iTerminal.Application.Media.Video.Test` (9 s of 20.8 s), **Medium** for the other two. Area: test.
-    - Evidence: no `[assembly: Parallelize]` in `iTerminal.Application.Media.Video.Test`, `iTerminal.Application.Media.Audio.Test` or `iTerminal.Application.Media.Speech.Test` (the other five test projects have it in `AssemblyInfo.cs`, for example [iConsole.Test/AssemblyInfo.cs:5](../../iConsole.Test/AssemblyInfo.cs)). The sum of test durations equals the span: Video 11 s against 11.7 s, Audio 12 s against 12.3 s, Speech 6 s against 6.5 s (3 runs). Video has 114 tests, most of them 0.35 to 1 s each (an ffmpeg process per file, for example `FfmpegBitmapFormatsTest`), and no `[DoNotParallelize]` in the project.
-    - Cause: MSTest runs methods serially unless the assembly asks for parallel execution.
-    - Improvement: add the same `Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)` attribute that `iConsole.Test` has to the Video project, and check that its tests use their own temporary files; in the Audio project the two `[DoNotParallelize]` classes ([AplayAudioOutputBackendTest.cs:12](../../iTerminal.Application.Media.Audio.Test/AplayAudioOutputBackendTest.cs), [AudioDecoderFactoryTest.cs:8](../../iTerminal.Application.Media.Audio.Test/AudioDecoderFactoryTest.cs)) stay serial and the rest parallel. These are unit tests that each start their own ffmpeg process, not the end-to-end suite.
-    - Expected gain: Video span from 11.7 s to about 1 to 2 s on 48 CPUs, so wall-clock from 20.8 s to about 11 s (**estimate**: 114 tests of at most 1 s on up to 48 workers); Audio and Speech 2 to 6 s each. On a CI runner with 4 CPUs the gain is a quarter of that.
-    - Effort: S. **Unverified**: that the tests are independent was not checked beyond the `[DoNotParallelize]` search.
-    - Status (fix branch `fix/parallelize-media-tests`, 2026-11-22): **Fixed.** An `AssemblyInfo.cs` with the same `Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)` attribute was added to the Video, Audio and Speech test projects. All tests still pass: Video 113 passed and 1 skipped, Audio 40 passed, Speech 26 passed and 1 skipped. Single runs, Release, `--no-build`: Video wall-clock 20.8 s to 9.1 s; Audio 20.1 s to 14.6 s (span 12.3 s to 6 s); Speech 17.4 s to 13.4 s. The independence check was done by reading the temp-file and process-wide state in these projects: all temp paths use GUID names, and the only process-wide change (`PATH` in `AplayAudioOutputBackendTest`) is in a `[DoNotParallelize]` class. Video's 9.1 s is under the 11 s estimate, but it is one run; the gain on a 4-CPU CI runner was not measured.
+<!-- finding 15 removed 2026-12-24, see P4 -->
 
 16. **`GetDevices_GivesUpOnAHungAplayInsteadOfWaitingForIt` waits out the real 5 s timeout** - Impact: **High** for its project (5.85 s of the 12.3 s span, 29 % of the 20.1 s wall). Area: test.
-    - Evidence: 5.85 s median in 3 runs ([AplayAudioOutputBackendTest.cs:62](../../iTerminal.Application.Media.Audio.Test/AplayAudioOutputBackendTest.cs) to `:80`): a fake `aplay` runs `sleep 60`, and the call returns after the 5 s the production code allows ([AplayAudioSink.cs:286](../../iTerminal.Application.Media.Audio/Sinks/AplayAudioSink.cs), `process.WaitForExit(5000)`). The project is serial (finding 15), so the wait is on the critical path.
+    - Evidence: 5.85 s median in 3 runs ([AplayAudioOutputBackendTest.cs:62](../../iTerminal.Application.Media.Audio.Test/AplayAudioOutputBackendTest.cs) to `:80`): a fake `aplay` runs `sleep 60`, and the call returns after the 5 s the production code allows ([AplayAudioSink.cs:286](../../iTerminal.Application.Media.Audio/Sinks/AplayAudioSink.cs), `process.WaitForExit(5000)`). The project was serial at the time, so the wait was on the critical path.
     - Cause: the timeout is a constant, so the test can only wait it out.
     - Improvement: give `AplayAudioOutputBackend` an optional timeout in its constructor (default 5 s) and pass 200 ms from the test, which already builds the backend itself at `:73`. The `GetDevices` call in the same file needs the same parameter.
     - Expected gain: 5.6 s of the 12.3 s span of this project (**estimate**: the 5 s becomes about 0.2 s).
     - Effort: S.
 
-17. **The idle app costs 43 to 46 % of one core when a 10 001-entry folder is on screen** - Impact: **Medium**. Area: idle, rendering.
-    - Evidence: 43.2 and 46.0 % of one core over 10 s in two scenario runs with the folder shown and nothing pressed, against 27.4 to 31.3 % in the small folder (3 warm runs). The runs differ in uptime (the scenario run is a minute older) and in data folder, so the 15 points are a lead, not a measured cost of the folder.
-    - Cause: not found. The once-a-second full repaint of finding 1 touches the whole tree; with 10 001 rows the list may do per-entry work in `Draw` (or in a lens such as the git lens of finding 3) for rows that are not on screen. This is a reading of the numbers and the code path, so it is **unverified**.
-    - Improvement: after finding 1 is done, measure again; if the gap stays, sample it with `dotnet-trace` and look at the list controls' `Draw` for work done for off-screen rows (the project's `PagedDataSource` only reads the visible page).
-    - Expected gain: up to 15 points of one core while a large folder is open (**estimate**, the size of the gap).
-    - Effort: S to find, then S to M.
+<!-- finding 17 removed 2026-12-24, see P4 -->
 
 18. **`LocalShellSessionTest.Cancellation_EndsALongRun` and two neighbours take 3.5 to 4.2 s for a 0.5 s cancel** - Impact: **Low**. Area: test.
     - Evidence: 4.23 s (Bash) and 4.08 s (Sh) median in 3 runs ([LocalShellSessionTest.cs:147](../../iTerminal.Core.Test/Services/Shell/LocalShellSessionTest.cs) to `:155`: cancel after 500 ms of `sleep 30`); `LocalShellSessionServiceTest.Switch_IsRefusedWhileACommandRuns` 3.57 s; the class sums to 40.1 s over 16 tests.
@@ -497,7 +480,6 @@ Same machine class as P1. "Open" means the measurement and the source still show
 | --- | --- | --- |
 | 1 render loops and key reader poll, full repaint once a second | 25.0 to 25.7 % steady, 6.9 kB/s | **Open.** `Thread.Sleep(1)` is still at [ControlRendererJob.cs:36](../../iConsole/Jobs/ControlRendererJob.cs), [ConsoleBufferRendererJob.cs:155](../../iConsole/Jobs/ConsoleBufferRendererJob.cs), [KeyboardEventPublisherJob.cs:45](../../iConsole/Jobs/KeyboardEventPublisherJob.cs) and [PosixTerminalInputPublisherJob.cs:215](../../iConsole.Inputs.Posix/Jobs/PosixTerminalInputPublisherJob.cs), and both fallbacks are still 1 s. 29.3 % warm (27.4 to 31.3), 7.3 kB/s. The window differs (P1 after 35 s, here 19 s after the dialog), so the 4 points are not a regression. |
 | 2 fixed cost before the first test | 9 to 12 s | **Open.** 7.7 to 10.9 s in all eight projects, 9.4 s for the 7-test project (9.6 s in P1). |
-| 3 `git rev-parse` every 3 s | every 3.0 s | **Open.** Four starts at 3.0 s spacing under `strace -f -e trace=execve`; the `RefreshInterval` of 2 s and the rule at [GitLens.cs:126](../../iTerminal.Core/Controls/Lenses/GitLens.cs) are unchanged. |
 | 4 start-up 5.4 to 6.0 s | 5 963 cold, 5 353 warm | **Open, slightly better.** 5 667 cold, 5 059 warm; the per-service marks were not added. |
 | 5 temporary SQLite databases take 2.5 to 2.8 s per test | per-test cost | **Cause revised, still open.** The slow tests (3.0 s `CacheServiceTest`, 2.9 s `TerminalScreenTest`) all start 1.2 to 2.1 s after the first test and end together; the other 23 tests of `CacheServiceTest` take under 0.2 s ([CacheServiceTest.cs:27](../../iTerminal.Core.Test/Services/CacheServiceTest.cs) `EnsureCreated`). So it is a one-time cost of the first EF model build in the process that the first wave of workers waits for, not a cost per test. A shared template database would save less than P1 estimated; warming EF on a background task in `AssemblyInitialize` ([TestAssemblySetup.cs:19](../../iTerminal.Core.Test/TestAssemblySetup.cs)) while other tests start would shorten the wave (**estimate** 0 to 1 s of the 16.7 s span). `new SettingsService()` (a temporary database, [SettingsService.cs:29](../../iTerminal.Core/Services/SettingsService.cs)) is used 127 times in 47 test files. |
 | 6 `DriveInfoJob` reads the mount table | 548 opens in 20 s | **Open, not re-measured.** The pass is unchanged at [DriveInfoJob.cs:97](../../iTerminal.Core/Jobs/DriveInfoJob.cs) (`WaitOne(5000)`) and now reads one more value per drive (`UsedFraction`). |
@@ -506,7 +488,6 @@ Same machine class as P1. "Open" means the measurement and the source still show
 | 9 fixed waits in follow, `DateTimer`, `NotificationJob` tests | 1.1 to 2.3 s each | **Open.** `FileViewerFollowTest` 6 tests 6.9 s, `DateTimerTest` 1.50 s twice, `NotificationJobTest` 1.29 s. |
 | 10 OAuth poll interval | 4.06 s | **Open.** 4.12 s. |
 | 11 `RecordingTest` sleeps 3.5 s | 3.91 s | **Open.** 3.91 s; it is now in `iTerminal.Application.Media.Speech.Test` ([RecordingTest.cs:209](../../iTerminal.Application.Media.Speech.Test/RecordingTest.cs), `Thread.Sleep(3500)`). |
-| 12 return to a sorted, fully marked 10 001-entry folder 1.7 s | 1 718 ms, single sample | **Not re-measured.** |
 | 13 serial test classes stretch the end | 51 classes | **Not re-measured.** |
 
 ### What is already fast
@@ -520,9 +501,9 @@ Same machine class as P1. "Open" means the measurement and the source still show
 
 ### Suggested order
 
-1. Quick wins (S): finding 14 (the 30 s race, up to 25 s of `iConsole.Test` in CI), finding 15 (`Parallelize` for the Video project first), finding 16 (inject the aplay timeout), then P1's findings 3, 11, 10, 7 and 8, and finding 19.
+1. Quick wins (S): finding 14 (the 30 s race, up to 25 s of `iConsole.Test` in CI), finding 16 (inject the aplay timeout), then P1's findings 11, 10, 7 and 8, and finding 19.
 2. High: P1 finding 1 (idle render and key loops), then P1 finding 2 (the 8 to 11 s test-host floor, the same on every project).
-3. The rest: finding 17 (after finding 1, measure again), P1 findings 4 and 5 (the cause of 5 is revised above), finding 18, P1 findings 9, 12 and 13.
+3. The rest: P1 findings 4 and 5 (the cause of 5 is revised above), finding 18, P1 findings 9 and 13.
 
 ### How to reproduce
 
@@ -545,8 +526,8 @@ Scope `tests` and `app`, chosen because the request named neither; the end-to-en
 
 - `BlockingCompletionModelTest.AnOpeningUpdateThatFinishesAfterAKeystrokeDoesNotCloseTheList` took 32.2 s in 3 of 3 runs (2 of 3 in P2) and holds `iConsole.Test` at a 39.2 s test span and 51.0 s wall-clock, against 13.2 s and 25.3 s in the one P2 run that missed it (P2 finding 14, still open).
 - The 11 test projects take 199 s of wall-clock one after another, and about 100 s of that is the fixed cost before the first test (9.1 to 11.9 s per project, P1 finding 2, still open); `iTerminal.Security.Test` runs 71 tests in 0.6 s inside 9.9 s.
-- `iTerminal.Application.DevelopmentStudio.Test` is new and runs its tests one after another: 11 s of test time against a 11.5 s span and 21.0 s wall-clock; the other ten projects with real work are parallel (finding 20). After the P2 fix, `iTerminal.Application.Media.Audio.Test` (5.63 s of a 7.0 s span) and `iTerminal.Application.Media.Speech.Test` (3.99 s of a 4.3 s span) are each held up by one test that waits out a real timeout (P2 findings 16 and 11).
-- The idle app costs 37.8 % of one core (35.1, 37.8, 39.7) and writes one full 12.7 kB frame every second (12.8 kB/s), with about 2 600 context switches per second in the render and key-reader threads; P1 finding 1 is unchanged and the measured output is higher than the 7.3 kB/s of P2. `git rev-parse` still starts every 3.0 s (5 of 5 starts).
+- After the P2 fix of the media projects, `iTerminal.Application.Media.Audio.Test` (5.63 s of a 7.0 s span) and `iTerminal.Application.Media.Speech.Test` (3.99 s of a 4.3 s span) are each held up by one test that waits out a real timeout (P2 findings 16 and 11).
+- The idle app costs 37.8 % of one core (35.1, 37.8, 39.7) and writes one full 12.7 kB frame every second (12.8 kB/s), with about 2 600 context switches per second in the render and key-reader threads; P1 finding 1 is unchanged and the measured output is higher than the 7.3 kB/s of P2.
 - Start-up to the first frame takes 5.92 s cold and 5.36 s warm (medians of 3), about 0.25 to 0.3 s slower than P2; F10 pressed up to 3.0 s after the first frame was ignored, and one pressed 3.2 s after it worked (finding 21).
 - Every measured key press gives first output within 4 to 47 ms except the command palette at 120 to 122 ms (finding 22); the 10 001-entry folder is on screen 27 to 32 ms after Enter and quit takes 0.14 s.
 
@@ -702,13 +683,7 @@ The three cached folders are the start folder, its parent and `big/` (10 001 ent
 
 Numbers continue from P2 (the last was 19).
 
-20. **`iTerminal.Application.DevelopmentStudio.Test` runs its tests one after another** - Impact: **High** (its 11 s of test time is the whole 11.5 s span, 55 % of the 21.0 s wall-clock). Area: test.
-    - Evidence: no `Parallelize` attribute in the project (it has no `AssemblyInfo.cs`; the `iTerminal.Presentation.Widgets.Test` has one at [AssemblyInfo.cs:5](../../iTerminal.Presentation.Widgets.Test/AssemblyInfo.cs)); the sum of test durations (11, 11, 11 s) equals the span (11.8, 11.5, 11.5 s) in 3 runs, and the wall-clock is 21.2, 21.0, 21.0 s. `git grep DoNotParallelize` finds nothing in the project, and the project's `TestDatabase` already gives every test its own file copied from a shared template ([TestDatabase.cs:17](../../iTerminal.Application.DevelopmentStudio.Test/TestDatabase.cs)).
-    - Cause: MSTest runs methods serially unless the assembly asks otherwise (the same cause as P2 finding 15 for the three media projects).
-    - Improvement: add an `AssemblyInfo.cs` with `[assembly: Parallelize(Workers = 0, Scope = ExecutionScope.MethodLevel)]`, as in the Widgets project, and check that the tests with a language-server or process fake use their own temp folders.
-    - Expected gain: span from 11.5 s to about 3 s (the longest test is `InstantiateAllTypesTest` at 3.07 s), so wall-clock from 21 s to about 12 s (**estimate**; 222 tests, none over 3.1 s, on up to 48 workers). On a 4-CPU runner the gain is about a quarter of that.
-    - Effort: S. **Unverified**: independence was checked only by searching for `DoNotParallelize`, environment and working-directory changes (none found).
-    - Status: **fixed** by the `iTerminal.Application.DevelopmentStudio.Test/AssemblyInfo.cs` change in the same PR. Three runs after it: 222 of 222 passed each time, total test duration 5 to 6 s (the wall-clock was not re-measured).
+<!-- finding 20 removed 2026-12-24, see P4 -->
 
 21. **Keys pressed in the first 3 s after the first frame are dropped** - Impact: **Medium** (a person typing ahead, or a script, loses keys; no budget is broken). Area: start-up.
     - Evidence: on a warm start, F10 sent 0.5, 1, 2, 2.5 and 3.0 s after the first-frame mark appeared in the trace file did not quit the app (waited 5 s to 15 s each); F10 at 3.2, 3.4, 3.5, 4 and 4.5 s quit it in 0.21 to 0.25 s. The terminal had left canonical mode at 5.99 s after spawn, the same moment the first frame was seen (`tcgetattr` on the pty polled every 10 ms), so the terminal driver was reading. The keys were not queued: a dropped F10 never took effect later. 1 run per delay (**single sample** each), so the edge between 3.0 and 3.2 s is not exact.
@@ -724,12 +699,7 @@ Numbers continue from P2 (the last was 19).
     - Expected gain: first output from 120 ms to about 30 ms (**estimate**, the level of the other dialogs).
     - Effort: S.
 
-23. **The resident set at idle is 292 to 294 MB, against 226 MB in P2** - Impact: **Low**. Area: allocation.
-    - Evidence: `VmRSS` 292, 292 and 294 MB at about 31 s of process age on three fresh copies of a warm data folder (P2: 225 to 227 MB, at about 40 s, a different data folder, 6 starts). The difference is 66 MB (29 %). Output at idle rose in the same comparison from 7.3 to 12.8 kB/s.
-    - Cause: not found. Candidates: the 10 001-entry listing of `big/` loaded from the folder cache at start-up (1 664 KB in the database, 10 001 entries as objects), the Development studio and the widgets, or the start-up windows differing. The comparison is not like for like, so it is a lead, not a regression. **Unverified.**
-    - Improvement: repeat P2's exact scenario (empty folder, 40 s) to see whether the 66 MB is real; if it is, take a `dotnet-gcdump` at idle and list the types by size.
-    - Expected gain: unknown until the first step is done (**estimate** 0 to 60 MB).
-    - Effort: S to find.
+<!-- finding 23 removed 2026-12-24, see P4 -->
 
 ### Status of earlier findings
 
@@ -739,7 +709,6 @@ Same machine class as P1 and P2. "Open" means the measurement and the source sti
 | --- | --- | --- |
 | 1 render loops and key reader poll, full repaint once a second | 29.3 % warm, 7.3 kB/s | **Open.** 37.8 % (35.1, 37.8, 39.7), 12.8 kB/s; a full 12.7 kB frame in every 100 ms slot once a second, 1 686 + 913 context switches per second in the render and key-reader threads. `Thread.Sleep(1)` is still at [ControlRendererJob.cs:36](../../iConsole/Jobs/ControlRendererJob.cs), [ConsoleBufferRendererJob.cs:151](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) and [KeyboardEventPublisherJob.cs:45](../../iConsole/Jobs/KeyboardEventPublisherJob.cs). The window is later than in P2, so the 8 points are not called a regression. |
 | 2 fixed cost before the first test | 7.7 to 10.9 s | **Open.** 9.1 to 11.9 s in all 11 projects, about 100 s of the 199 s total wall-clock. |
-| 3 `git rev-parse` every 3 s | every 3.0 s | **Open.** 5 starts at 3.0 s spacing under `strace -f -e trace=execve`; `RefreshInterval` is still 2 s ([GitLens.cs:18](../../iTerminal.Core/Controls/Lenses/GitLens.cs)). |
 | 4 start-up 5.4 to 6.0 s | 5 667 cold, 5 059 warm | **Open.** 5 924 cold, 5 356 warm; per-service marks still missing; the largest span is `run` to `db-init-start` at 2.4 to 2.8 s. |
 | 5 first EF model build stalls the first test wave | 3.0 s `CacheServiceTest` | **Open.** `CacheServiceTest` 3.35 s, `TerminalScreenTest` class 17.1 s; the same one wave. The new Widgets and Development studio projects show it too (`BreakpointStoreTest.ToggleSetsThenRemovesABreakpoint` 1.82 s against 0.9 s for the next one). |
 | 6 `DriveInfoJob` reads the mount table | not re-measured | **Not re-measured.** |
@@ -748,12 +717,9 @@ Same machine class as P1 and P2. "Open" means the measurement and the source sti
 | 9 fixed waits in follow, `DateTimer`, `NotificationJob` tests | 6.9, 1.50, 1.29 s | **Open.** 6.8, 1.50 (twice), 1.27 s. |
 | 10 OAuth poll interval | 4.12 s | **Open.** 4.11 s. |
 | 11 `RecordingTest` sleeps 3.5 s | 3.91 s | **Open.** 3.99 s, now 93 % of its project's 4.3 s span. |
-| 12 return to a sorted, fully marked 10 001-entry folder | not re-measured | **Not re-measured.** |
 | 13 serial test classes stretch the end | not re-measured | **Not re-measured.** |
 | 14 race in `BlockingCompletionModelTest` | 32.2 s in 2 of 3 runs | **Open, worse.** 32.23 s in 3 of 3 runs; `iConsole.Test` wall 51.0 s. The gate is still `OpeningGate.Wait(TimeSpan.FromSeconds(30))` at [BlockingCompletionModelTest.cs:183](../../iConsole.Test/Controls/BlockingCompletionModelTest.cs). |
-| 15 three media test projects serial | Fixed on a branch | **Fixed, confirmed on `main`.** Video span 1.7 s (wall 11.0 s, was 20.8 s), Audio span 7.0 s (was 12.3 s), Speech span 4.3 s (was 6.5 s). The same cause is new in finding 20. |
 | 16 `GetDevices` waits out a real 5 s timeout | 5.85 s | **Open.** 5.63 s, now 80 % of the Audio project's 7.0 s span ([AplayAudioSink.cs:290](../../iTerminal.Application.Media.Audio/Sinks/AplayAudioSink.cs)). |
-| 17 idle 43 to 46 % with a 10 001-entry folder | 43.2, 46.0 % (2 runs) | **Not reproduced.** 38.5 % (33.7, 38.7, 38.5) with the folder shown against 37.8 % without it, a difference inside the spread of three runs. The P2 gap came from runs of different age. |
 | 18 `LocalShellSessionTest.Cancellation_EndsALongRun` | 4.23, 4.08 s | **Open.** 4.88 and 4.69 s. |
 | 19 game tests wait out the 2 s search budget | 2.0 to 2.1 s, five tests | **Open.** 2.00 to 2.08 s, five tests ([ChessGame.cs:306](../../iTerminal.Application.Games/ChessGame.cs)). |
 
@@ -768,9 +734,9 @@ Same machine class as P1 and P2. "Open" means the measurement and the source sti
 
 ### Suggested order
 
-1. Quick wins (S): finding 20 (`Parallelize` for the Development studio tests, about 9 s per CI run), P2 finding 14 (the 30 s race, now 3 of 3 runs, up to 26 s in `iConsole.Test`), P2 finding 16 (inject the aplay timeout, 5.6 s) and P1 finding 11 (the 3.5 s sleep, 3.99 s), finding 22 (the palette).
+1. Quick wins (S): P2 finding 14 (the 30 s race, now 3 of 3 runs, up to 26 s in `iConsole.Test`), P2 finding 16 (inject the aplay timeout, 5.6 s) and P1 finding 11 (the 3.5 s sleep, 3.99 s), finding 22 (the palette).
 2. High: P1 finding 1 (idle render and key loops, 37.8 % of a core and a full frame per second), then P1 finding 2 (the 9 to 12 s test-host floor, about 100 s of 199 s).
-3. The rest: finding 21 (find the cause first), P1 finding 3 and P1 finding 4 (add the per-service marks), finding 23 (re-measure), P2 findings 18 and 19, P1 findings 5 and 7 to 10.
+3. The rest: finding 21 (find the cause first), P1 finding 4 (add the per-service marks), P2 findings 18 and 19, P1 findings 5 and 7 to 10.
 
 ### How to reproduce
 
@@ -784,3 +750,250 @@ All commands run from the repository root; put traces, TRX files and scripts in 
 6. Input at start-up: on a warm data folder wait for `first-frame` in the trace file, sleep a delay, send F10 and poll for exit (5 s); repeat with delays 0.5 to 4.5 s. In the same harness `termios.tcgetattr(master_fd)` every 10 ms shows when `ICANON` is cleared.
 7. Database: open `<scratch>/run_x/data/iTerminal.sqlite` read-only with Python's `sqlite3`, count rows per table, read `DatabaseMetadata`, and `select name, count(*)*4096/1024 from dbstat group by name` for the size per table.
 8. Afterwards `git status --short` must show only this document from this run (other agents may have changed other files in the same checkout), and no `iTerminal.dll` or `bwrap` process may be left.
+
+## P4 2026-12-24: unit tests (26 projects) and the XAML application
+
+Scope `tests` and `app`; the end-to-end suite (`iTerminal.Xaml.Test`) was not run, because it was not asked for by name. Branch `main`, commit `ecd1c8c3`, the first run after the XAML application replaced the original one. Machine: Linux 7.3.0-23-generic, 48 CPUs, 499 GB RAM, .NET SDK 11.0.101; the hardware is that of P1 to P3, the kernel and SDK are newer, and the application is a different one, so application numbers are compared with P3 only as a lead. Everything was built and run from a clone of the commit in a scratch folder, because other work was going on in the checkout. Other processes on the machine loaded it during the first runs (load average up to 18 for `iConsole.Inputs.Posix.Test` and `iConsole.Test`); the other test runs and the application runs had a load of 2 to 6. Tools: `dotnet-trace`, `dotnet-counters` and `dotnet-gcdump` are not installed and nothing was installed. Instead the runtime's own EventPipe (`DOTNET_EnableEventPipe`) wrote traces that a throw-away reader on the `Microsoft.Diagnostics.Tracing.TraceEvent` package from the local NuGet cache analyzed; the other tools were the TRX files, `StartupTrace`, `/proc` counters, `strace`, `bwrap --unshare-net` and a pseudo terminal driven from Python. Three findings were checked by changing the scratch clone and measuring both builds; no source in the repository was changed. Not measured: CPU time by method (the EventPipe sampler reports wall-clock samples at safepoints, so only its stacks and allocation events are used), thread-pool queue length, the published ReadyToRun build, the end-to-end suite, `iConsole.Inputs.Windows.Test` (Windows only), "mark all", the time of a sort, and docker, music, MTP and remote drives.
+
+### Summary
+
+- Opening a folder now lists it on the key-handler thread: Enter on 10 000 files gives first output after 105 to 358 ms and shows the list after 401 to 481 ms (P3, original application: 27 to 32 ms) (finding 24).
+- At idle the application uses 53.6 % of one core and allocates 7.45 MB/s, or 36.45 MB/s with a 10 000-file folder on screen; a 10 ms sleep in the control render loop alone took the CPU from 59.5 to 31.6 % (findings 1, 25, 27).
+- The start-up warm-ups are no longer called; calling them again took the warm first frame from 5 781 to 5 108 ms (finding 26).
+- The 26 test projects take 393 s one after another, 243 s of it before the first test (finding 2); `iConsole.Xaml.Generator.Test` alone takes 57.0 s and 25.3 s in the scratch experiment (finding 28), and `iConsole.Test` still waits 32.2 s on the race of finding 14.
+- Findings 3, 12, 15, 17, 20 and 23 were removed from this document: fixed, or the code they described no longer runs.
+
+### Measurements
+
+#### Build
+
+| Step | Time (s) | Samples |
+| --- | --- | --- |
+| `dotnet build iTerminal.slnx -c Release` (fresh clone, 428 warnings, 0 errors) | 117.4 | 1 (**single sample**) |
+| `dotnet build iConsole.Inputs.Posix.Test -c Release` | 4.6 | 1 (**single sample**) |
+
+#### Unit tests per project
+
+`dotnet test <project> -c Release --no-build`, three runs each, one project at a time. "Fixed" is median wall-clock minus median test span. "Sum" is the sum of test durations.
+
+| Project | Tests passed (not run) | Wall-clock (s), 3 runs | Median wall (s) | Test span (s) | Sum (s) | Fixed (s) | Over 1 s / over 5 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `iConsole.Xaml.Generator.Test` | 80 (0) | 50.8, 57.0, 57.2 | 57.0 | 47.9 | 48 | 9.1 | 6 / 1 |
+| `iConsole.Test` | 4 903 (3) | 50.9, 50.7, 50.9 | 50.9 | 39.0 | 125 | 11.9 | 20 / 1 |
+| `iTerminal.Core.Test` | 4 072 (50, 1 failed) | 25.7, 27.5, 27.2 | 27.2 | 16.0 | 296 | 11.2 | 66 / 0 |
+| `iTerminal.Architecture.Tests` | 18 (0) | 17.1, 19.1, 20.5 | 19.1 | 10.1 | 10 | 9.0 | 1 / 1 |
+| `iTerminal.Application.Media.Audio.Test` | 41 (1) | 16.2, 15.4, 16.1 | 16.1 | 6.9 | 20 | 9.3 | 1 / 1 |
+| `iTerminal.Application.DevelopmentStudio.Test` | 100 (0) | 14.2, 14.4, 14.3 | 14.3 | 4.9 | 35 | 9.4 | 13 / 0 |
+| `iTerminal.Application.Formats.Test` | 858 (0) | 13.8, 13.4, 13.3 | 13.4 | 3.5 | 99 | 9.9 | 7 / 0 |
+| `iTerminal.Application.Media.Speech.Test` | 35 (1) | 13.3, 13.3, 13.4 | 13.3 | 4.3 | 8 | 9.0 | 3 / 0 |
+| `iTerminal.Application.Games.Test` | 170 (0) | 12.5, 12.6, 11.6 | 12.5 | 3.3 | 24 | 9.3 | 7 / 0 |
+| `iTerminal.Presentation.Widgets.Test` | 377 (3) | 12.0, 12.0, 10.8 | 12.0 | 2.1 | 32 | 9.9 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test` | 87 (0) | 11.1, 10.2, 11.2 | 11.1 | 1.8 | 5 | 9.2 | 0 / 0 |
+| `iTerminal.Application.Media.Video.Test` | 113 (1) | 10.6, 10.8, 10.9 | 10.8 | 1.6 | 29 | 9.2 | 17 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Xaml.Test` | 18 (0) | 10.5, 10.6, 10.7 | 10.6 | 1.5 | 1 | 9.1 | 0 / 0 |
+| `iConsole.Xaml.Test` | 25 (0) | 10.7, 10.6, 10.6 | 10.6 | 1.6 | 1 | 9.0 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Copilot.Test` | 46 (0) | 9.8, 10.1, 9.9 | 9.9 | 0.7 | 2 | 9.3 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.Test` | 5 (0) | 9.9, 9.7, 10.0 | 9.9 | 0.4 | 0 | 9.5 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Java.Test` | 9 (0) | 8.9, 9.9, 10.0 | 9.9 | 0.4 | 1 | 9.5 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Rust.Test` | 8 (0) | 9.8, 9.7, 9.9 | 9.8 | 0.3 | 1 | 9.4 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Test` | 4 (0) | 7.8, 9.7, 9.8 | 9.7 | 0.3 | 0 | 9.5 | 0 / 0 |
+| `iConsole.Inputs.Posix.Test` | 11 (1) | 9.3, 10.0, 9.7 | 9.7 | 0.4 | 0 | 9.3 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Python.Test` | 9 (0) | 9.6, 9.7, 9.9 | 9.7 | 0.3 | 1 | 9.4 | 0 / 0 |
+| `iTerminal.Application.DevelopmentStudio.Workloads.Sql.Test` | 29 (1) | 9.6, 9.6, 9.8 | 9.6 | 0.5 | 2 | 9.1 | 0 / 0 |
+| `iTerminal.Security.Test` | 71 (0) | 9.6, 9.0, 9.6 | 9.6 | 0.5 | 0 | 9.1 | 0 / 0 |
+| `iTerminal.Composition.Test` | 2 (0) | 9.5, 9.3, 10.1 | 9.5 | 0.3 | 0 | 9.2 | 0 / 0 |
+| `iTerminal.Presentation.Xaml.Test` | 22 (0) | 8.6, 9.4, 8.5 | 8.6 | 1.3 | 1 | 7.3 | 0 / 0 |
+| `iTerminal.Presentation.Widgets.Xaml.Test` | 9 (0) | 8.3, 9.9, 8.4 | 8.4 | 0.2 | 0 | 8.1 | 0 / 0 |
+
+In total 11 122 tests passed, 61 did not run and 1 failed (see "Observed while profiling"). P3 counted 12 900 tests; the tests of the original application are gone.
+
+#### Slowest tests of the two largest projects (median of 3 runs)
+
+| Test | Project | Duration (s) | Samples |
+| --- | --- | --- | --- |
+| `AnOpeningUpdateThatFinishesAfterAKeystrokeDoesNotCloseTheList` | `iConsole.Test` | 32.22 | 3 |
+| `ChangingASetting_BackAndForth_LeavesTheSamePictureAsSettingItOnce` | `iConsole.Test` | 2.29 | 3 |
+| `Follow_WaitsForTheEndOfALine_BeforeAddingIt` | `iConsole.Test` | 2.22 | 3 |
+| `ProcessorUseShowsWorkDoneBetweenSamples` | `iConsole.Test` | 1.85 | 3 |
+| `ProcessorUseIsMeasuredBetweenSamplesAndStaysWithinRange` | `iConsole.Test` | 1.59 | 3 |
+| `SignIn_PollsThroughPendingAndSlowDown_ThenStoresTheTokens` | `iTerminal.Core.Test` | 4.04 | 3 |
+| `OpenerStillRunningAfterTheWait_IsStarted_AndDoesNotBlockTheCaller` | `iTerminal.Core.Test` | 3.01 | 3 |
+| `Cancellation_EndsALongRun (Sh)` | `iTerminal.Core.Test` | 2.99 | 3 |
+| `AFreshQuote_IsServed` | `iTerminal.Core.Test` | 2.97 | 3 |
+| `Cancellation_EndsALongRun (Bash)` | `iTerminal.Core.Test` | 2.90 | 3 |
+
+#### Slowest tests of the other projects (median of 3 runs)
+
+| Test | Project | Duration (s) | Samples |
+| --- | --- | --- | --- |
+| `EveryPublicControl_CanBeNamedInMarkup` | `iConsole.Xaml.Generator.Test` | 20.77 | 3 |
+| `EveryProjectInTheTableIsLoaded` (the one-time assembly load) | `iTerminal.Architecture.Tests` | 9.35 | 3 |
+| `GetDevices_GivesUpOnAHungAplayInsteadOfWaitingForIt` | `iTerminal.Application.Media.Audio.Test` | 5.49 | 3 |
+| `ARecorderThatDiesAfterTheStartProbe_IsReportedOnStop_NotSilentlyIgnored` | `iTerminal.Application.Media.Speech.Test` | 3.98 | 3 |
+| `InstantiatePublicTypesFromLocalAssemblies` | `iTerminal.Application.DevelopmentStudio.Test` | 3.67 | 3 |
+| `BreakpointsAreStoredAndReadBackByANewStore` (first EF model build) | `iTerminal.Application.DevelopmentStudio.Test` | 2.69 | 3 |
+| `TheComputerNeverLosesAtTicTacToe` | `iTerminal.Application.Games.Test` | 2.56 | 3 |
+
+#### Start-up of the application
+
+Process start to marks of `StartupTrace` ([iConsole/Diagnostics/StartupTrace.cs](../../iConsole/Diagnostics/StartupTrace.cs)), milliseconds, median of 5, the two builds alternating. "With warm-ups" is the scratch clone with `DatabaseWarmUp.Start()` and `StartupWarmUp.Start(app.Services)` added to `Program.cs`. Cold is an empty data folder; warm is a copy of a used one. Network cut off, terminal 120 x 40.
+
+| Mark | Warm, as committed | Warm, with warm-ups | Cold, as committed | Cold, with warm-ups |
+| --- | --- | --- | --- | --- |
+| `db-init-start` | 4 518 | 3 788 | 4 712 | 4 452 |
+| `db-init-done` | 4 939 | 4 188 | 5 480 | 5 188 |
+| `desktop-start` | 5 027 | 4 277 | 5 569 | 5 276 |
+| `screens-initialized` | 5 617 | 4 947 | 6 220 | 6 007 |
+| `first-frame` | 5 781 (5 672 to 5 865) | 5 108 (4 810 to 5 293) | 6 404 (6 317 to 6 627) | 6 170 (6 014 to 6 414) |
+
+The first byte reached the terminal 2.85 to 3.61 s after the spawn (6 starts). Quit (F10 to process exit) took 0.14 to 0.25 s.
+
+#### Idle and steady state
+
+Idle = the file panels, nothing pressed, on copies of a used data folder, window 20 s starting 25 s after the first frame (10 s for the large folder). Allocation and collections come from one EventPipe trace per case.
+
+| Measure | Small folder | 10 000 files shown | Samples |
+| --- | --- | --- | --- |
+| CPU, % of one core | 53.7, 52.8, 53.6 | 30.6, 60.5, 64.3 | 3 |
+| Terminal output (kB/s) | 12.89 | 13.08 to 13.10 | 3 |
+| Resident set (MB) | 187 to 188 | 197 to 201 | 3 |
+| Threads | 46 | 46 to 47 | 3 |
+| Allocation (MB/s) | 7.45 | 36.45 | 1 (**single sample**) |
+| Processes started in 20 s | `pactl list short sources` every 10 s, no `git` | not traced | 2 folders, one a git repository |
+| `/proc/self/mountinfo` opened in 14 s | 294 | not traced | 1 (**single sample**) |
+
+| Allocation site, share of bytes | Small folder | 10 000 files |
+| --- | --- | --- |
+| `ListBox<T>.GetVisualState` (copies of the whole list) | not in the top ten | 75.2 % |
+| `MainScreen` `Keys.CanPress` lambda (command snapshots) | 34.7 % | 6.3 % |
+| `EntryList.Format` | 17.0 % | 3.8 % |
+| `DriveInfoJob` | 9.9 % | 2.0 % |
+
+| CPU experiment, scratch clone, 15 s window 20 s after the first frame | CPU % of one core, 3 runs | Busiest thread % |
+| --- | --- | --- |
+| As committed | 59.5, 59.1, 60.3 | 31.6 to 32.5 |
+| `KeyBar.OnIdle` without `Offered()` | 56.3, 54.7, 54.9 | 28.7 to 30.5 |
+| `ControlRendererJob` sleeps 10 ms instead of 1 ms | 31.2, 32.7, 31.1 | 8.9 to 9.6 |
+
+#### Per-operation timings against the budgets
+
+Three runs. "First output" is the time from the key to the first byte written; "visible" is the time until the expected text is on the emulated screen. Budgets: 200 ms for a key handler, 3 000 ms for a content load.
+
+| Operation | First output (ms) | Visible (ms) | Samples |
+| --- | --- | --- | --- |
+| Enter on a folder of 10 000 files | 105, 128, 358 | 481, 447, 401 | 3 |
+| Back to that folder from the recycle bin drive | 107, 131, 292 | 274, 335, 309 | 3 |
+| Down, End, Home, PageDown in it | 8 to 26 | not matched | 3 |
+| Shift+F11 sort dialog | 50, 47, 45 | 89, 82, 82 | 3 |
+| F7 find dialog | 20, 33, 17 | not matched | 3 |
+| Shift+F1 command palette, first time | 106, 122, 119 | not matched | 3 |
+| Shift+F1 command palette, second time | 26, 46, 24 | not matched | 3 |
+| F3 on a text file | 42, 42, 24 | 202, 197, 130 | 3 |
+
+#### Database
+
+A data folder after a cold start is 155 648 bytes with 6 rows in `Settings` and 1 in `DatabaseMetadata`; a second start left `ModelHash`, the inode, the size and the rows unchanged (**single sample**). The panels no longer fill `FolderContentsCache`. `db-init-start` to `db-init-done` takes about 750 ms cold and 420 ms warm.
+
+### Findings
+
+Numbers continue from P3 (the last was 23).
+
+24. **A folder is listed on the key-handler thread** - Impact: **High** (breaks the 200 ms budget). Area: rendering, start-up of a panel.
+    - Evidence: Enter on 10 000 files gave no output for 105, 128 and 358 ms and showed the list after 401 to 481 ms. In the EventPipe trace of that key press the stack is `TerminalInputConsumerJob` to `OpenCommand.ExecuteAsync`, `ShellViewModel.Open`, `Navigate`, `Read`, `DirectoryLister.List` and `PanelSort.NaturalCompare`, all on one thread. [ShellViewModel.cs:377](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) assigns `Read(...)` directly, and [ShellViewModel.cs:622](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) enumerates, filters, sorts and builds the rows.
+    - Cause: the XAML panel reads the disk synchronously. A slow or unreachable mount would hold the keyboard for as long as the file system takes, which `CLAUDE.md` forbids.
+    - Improvement: run `Read` on `TaskManager`, keep the old rows until the new ones arrive, and apply them on idle with a stale-folder check, as the content models do with `IsCurrentUrl()`. The same call serves sort, filter and option changes.
+    - Expected gain: first output after Enter from 105 to 358 ms down to a few ms (**estimate**, the level of the other keys).
+    - Effort: M.
+
+25. **The list controls copy the whole list several times per row** - Impact: **High** (36.45 MB/s of allocation at idle with 10 000 files). Area: allocation, rendering.
+    - Evidence: with 10 000 files on screen, `IListItem<FileEntry>[]` is 78.9 % of the allocated bytes and `ListBox<T>.GetVisualState` is the site of 75.2 %; 10 gen0 and 1 gen1 collections in the 45 s trace. [ConcurrentList.cs:43](../../iConsole/Data/ConcurrentList.cs) copies the list on every `AsSnapshot()`, [ListBoxModel.cs:46](../../iConsole/Model/ListBoxModel.cs) returns that copy from `ListItems`, [ListBox.cs:420](../../iConsole/Controls/ListBox.cs) reads `ListItems[index]` for one row, and it is called at [ListBox.cs:358](../../iConsole/Controls/ListBox.cs) and `:373`. [EntryList.cs:46](../../iTerminal.Presentation.Xaml/Controls/EntryList.cs) lets the base class paint every row, then copies the list again at `:48` and paints every row a second time.
+    - Cause: a property that looks like a field access costs one array of the length of the list.
+    - Improvement: take one snapshot per `Draw` and pass the item to `GetVisualState`, or have `ConcurrentList` cache its snapshot until the next change; let `EntryList.Draw` skip the base row painting.
+    - Expected gain: idle allocation with a large folder from 36 MB/s to the level of the small folder (**estimate**); the CPU gain was not measured.
+    - Effort: S.
+
+26. **The start-up warm-ups are never called** - Impact: **Medium** (0.67 s, 12 % of a warm start). Area: start-up.
+    - Evidence: `StartupWarmUp.Start` ([StartupWarmUp.cs:29](../../iTerminal.Presentation/Hosting/StartupWarmUp.cs)) and `DatabaseWarmUp.Start` ([DatabaseWarmUp.cs:15](../../iTerminal.Infrastructure/Data/DatabaseWarmUp.cs)) have no caller; [Program.cs:50](../../iTerminal/Program.cs) builds and runs the host without them. The calls were in `Program.cs` before commit `3e8376ad` ("Retire the original app"). With the two calls added in the scratch clone the warm first frame went from 5 781 to 5 108 ms and the cold one from 6 404 to 6 170 ms (5 starts each).
+    - Cause: the calls were lost when the XAML `Program.cs` replaced the original one.
+    - Improvement: add the two calls again. The original called `StartupWarmUp.Start` after `IPasswordManager.Unlock()`, because the AI client reads its key from the store; keep that order. Check that the services listed in `StartupWarmUp.SlowServices` are still the slow ones (`FilePanelFactory` belongs to the original panels).
+    - Expected gain: 0.67 s warm, 0.23 s cold (measured in the scratch clone).
+    - Effort: S.
+
+27. **The key bar asks the commands whether they can run on every render pass** - Impact: **Medium**. Area: idle, allocation.
+    - Evidence: the `Keys.CanPress` lambda ([MainScreen.cs:221](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs)) is the site of 34.7 % of the 7.45 MB/s allocated at idle. [KeyBar.cs:187](../../iTerminal.Presentation.Xaml/Controls/KeyBar.cs) calls `Offered()` in `OnIdle`, which the render loop calls about every millisecond. Without that call the scratch build used 55 % of a core against 59.5 % (3 runs).
+    - Cause: each call copies the command list of the screen and concatenates a string to see whether a button appeared or disappeared.
+    - Improvement: recompute when the focus, the panel's folder or the drive changes, or at most a few times a second.
+    - Expected gain: about 4 points of one core and up to 2.6 MB/s of allocation (**estimate** for the bytes).
+    - Effort: S.
+
+28. **`iConsole.Xaml.Generator.Test` runs serially and loads every reference once per control** - Impact: **High** (32 of 57 s). Area: test.
+    - Evidence: 57.0 s wall-clock, 47.9 s span, 48 s sum, so the tests run one after another. `EveryPublicControl_CanBeNamedInMarkup` takes 20.8 s; [ControlCoverageTest.cs:198](../../iConsole.Xaml.Generator.Test/ControlCoverageTest.cs) calls `References()` ([:45](../../iConsole.Xaml.Generator.Test/ControlCoverageTest.cs)) for each control. In the scratch clone a `Parallelize` attribute gave 41.3 s, and adding a cached reference list to that test class gave 25.3 s; all 80 tests passed (**single sample** each).
+    - Cause: no `AssemblyInfo.cs`, and `MetadataReference.CreateFromFile` is repeated for every trusted assembly and control.
+    - Improvement: add the `Parallelize` attribute the other projects use and keep the references in a static field.
+    - Expected gain: about 32 s per run.
+    - Effort: S.
+
+29. **A real 3 s wait sits in the serial phase of `iTerminal.Core.Test`** - Impact: **Medium** (19 % of the 16.0 s span). Area: test.
+    - Evidence: the parallel phase ends at 8.8 to 9.0 s and the span at 16.0 s; `OpenerStillRunningAfterTheWait_IsStarted_AndDoesNotBlockTheCaller` takes 3.01 s of the rest. [FileLauncher.cs:122](../../iTerminal.Application/Services/FileAssociations/FileLauncher.cs) has `OpenerWait` as a constant of 3 s.
+    - Cause: the test can only wait the constant out, and its class is `DoNotParallelize`.
+    - Improvement: give `FileLauncher` an optional wait (default 3 s) and pass a short one from the test.
+    - Expected gain: about 2.7 s of the span (**estimate**).
+    - Effort: S.
+
+### Observed while profiling (not performance)
+
+- The panel shows at most 10 000 entries and says nothing: a folder of 10 500 files reads "10001 entries" with `..` ([ShellViewModel.cs:16](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs), `MaxEntries`). The cut is made in enumeration order before sorting, so which 500 files are missing is arbitrary.
+- `MusicFolder_IsNeverAHardCodedDeveloperPath` ([MusicLibraryServiceTest.cs:93](../../iTerminal.Core.Test/Services/Music/MusicLibraryServiceTest.cs)) failed in 3 of 3 runs: it asserts that the music folder does not contain `/home/tamas`, which is this user's real home.
+- Besides the warm-ups, `LaunchOptions.Parse`, `UpdateCommandLine.RunAsync` and `PendingRelaunch.TryExecute` have no caller either; the `Program.cs` before `3e8376ad` called them for `--help`, `--update` and the restart with other rights.
+
+### Status of earlier findings
+
+"Removed" means the entry was deleted from the runs above on 2026-12-24; its number is not reused.
+
+| Finding | P3 | P4 |
+| --- | --- | --- |
+| 1 render loops and key reader poll, full repaint once a second | 37.8 %, 12.8 kB/s | **Open, worse.** 53.6 %, 12.89 kB/s. The control render loop alone costs about 28 points (experiment above). `Thread.Sleep(1)` is at [ControlRendererJob.cs:36](../../iConsole/Jobs/ControlRendererJob.cs), [ConsoleBufferRendererJob.cs:151](../../iConsole/Jobs/ConsoleBufferRendererJob.cs) and [PosixTerminalInputPublisherJob.cs:220](../../iConsole.Inputs.Posix/Jobs/PosixTerminalInputPublisherJob.cs). |
+| 2 fixed cost before the first test | 9.1 to 11.9 s | **Open.** 7.3 to 11.9 s, 243 s of 393 s over 26 projects. |
+| 3 `git rev-parse` every 3 s | open | **Removed.** No `git` process in 20 s, in a git repository and outside one; the XAML panels do not run the lens. |
+| 4 start-up time | 5 924 cold, 5 356 warm | **Open.** 6 404 cold, 5 781 warm; part of it is finding 26. `Program.cs` now has no start-up marks at all. |
+| 5 first EF model build stalls the first test wave | 3.35 s | **Open.** `CacheServiceTest` 2.97 s, `BreakpointStoreTest` 2.7 s. |
+| 6 `DriveInfoJob` reads the mount table | not re-measured | **Open.** 294 opens of `/proc/self/mountinfo` in 14 s ([DriveInfoJob.cs:104](../../iTerminal.Presentation/Jobs/DriveInfoJob.cs)). |
+| 7 TicTacToe test | 2.64 s | **Open.** 2.56 s. |
+| 8 PDF signature tests make RSA keys | 13.1 s | **Open.** `RSA.Create(2048)` is still called per test in `iTerminal.Application.Formats.Test`. |
+| 9 fixed waits in follow, `DateTimer`, `NotificationJob` tests | 6.8, 1.50, 1.27 s | **Open.** 6.7, 1.50 (twice), 1.31 s. |
+| 10 OAuth poll interval | 4.11 s | **Open.** 4.04 s. |
+| 11 `RecordingTest` sleeps 3.5 s | 3.99 s | **Open.** 3.98 s of a 4.3 s span. |
+| 12 return to a sorted, fully marked folder | not re-measured | **Removed.** The panel that had the delay is gone. |
+| 13 serial test classes stretch the end | not re-measured | **Open.** About 7 s of the 16.0 s span of `iTerminal.Core.Test` is after the parallel phase; finding 29 is the largest part. |
+| 14 race in `BlockingCompletionModelTest` | 32.23 s | **Open.** 32.22 s in 3 of 3 runs ([BlockingCompletionModelTest.cs:181](../../iConsole.Test/Controls/BlockingCompletionModelTest.cs)). |
+| 15 three media test projects serial | fixed | **Removed.** Fixed. |
+| 16 `GetDevices` waits out a 5 s timeout | 5.63 s | **Open.** 5.49 s of a 6.9 s span. |
+| 17 idle CPU with a large folder | not reproduced | **Removed.** No gap in P3 or P4; the allocation cost of a large folder is finding 25. |
+| 18 `Cancellation_EndsALongRun` | 4.88, 4.69 s | **Open, smaller.** 2.99, 2.90 s for a 0.5 s cancel. |
+| 19 game tests wait out the 2 s search budget | five tests of 2.0 s | **Open.** Five tests of 2.00 to 2.08 s. |
+| 20 Development studio tests serial | fixed | **Removed.** Fixed; 4.9 s span. |
+| 21 keys dropped after the first frame | dropped up to 3.0 s | **Open.** F10 sent 0.3, 1 and 2 s after the first frame did nothing; at 3, 3.5, 5 and 8 s it quit (1 run each). |
+| 22 command palette first output | 121 ms | **Open, narrower.** 106 to 122 ms the first time, 24 to 46 ms the second ([FileCommands.cs:784](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs)). |
+| 23 resident set 292 MB | open | **Removed.** 187 to 188 MB. |
+
+### What is already fast
+
+- Single keys in a 10 000-file panel give output in 8 to 26 ms, and the sort dialog is visible in 82 to 89 ms.
+- Quit takes 0.14 to 0.25 s, against the five seconds jobs get.
+- The resident set at idle (187 to 188 MB) is the lowest of the four runs.
+- The database survives a second start unchanged.
+- The new test projects are short: 17 of the 26 have a test span under 2.5 s.
+
+### Suggested order
+
+1. Quick wins (S): finding 26 (two lines, 0.67 s of start-up), finding 25 (list copies), finding 28 (32 s per run), finding 14 (the race, about 26 s), then findings 29, 16, 11 and 27.
+2. High: finding 24 (listing off the key thread), then finding 1 (idle loops), then finding 2 (the test-host floor).
+3. The rest: findings 21, 4, 6, 22, 5, 10, 18, 19, 7, 8, 9 and 13.
+
+### How to reproduce
+
+1. Clone the commit into a scratch folder, `dotnet build iTerminal.slnx -c Release` and `dotnet build iConsole.Inputs.Posix.Test -c Release`.
+2. Tests: for every directory ending in `.Test` or `.Tests` except `iTerminal.Xaml.Test` and `iConsole.Inputs.Windows.Test`, three times: `dotnet test <project>/<project>.csproj -c Release --no-build --logger "trx;LogFileName=<project>_<n>.trx" --results-directory <scratch>/trx`. A Python script computes count, sum, span, medians and the point after which fewer than three tests overlap (the end of the parallel phase).
+3. Application: a Python harness opens a pseudo terminal (120 x 40), emulates cursor positioning, and starts `bwrap --ro-bind / / --dev-bind /dev /dev --tmpfs /tmp --bind <scratch> <scratch> --unshare-net --die-with-parent dotnet <clone>/iTerminal/bin/Release/net11.0/iTerminal.dll` with `DataDirectory`, `HOME`, the `XDG_*` folders and `ITERMINAL_STARTUP_TRACE` under the scratch folder. Close the dependency dialog of a new data folder with `s` when "skip these versions" shows. Keys and windows are those of P3.
+4. Traces: start the application with `DOTNET_EnableEventPipe=1`, `DOTNET_EventPipeOutputPath=<file>`, `DOTNET_EventPipeCircularMB=512` and `DOTNET_EventPipeConfig=Microsoft-DotNETCore-SampleProfiler,Microsoft-Windows-DotNETRuntime:0x4c14fccbd:5`, quit it, and read the file with `TraceLog` from `Microsoft.Diagnostics.Tracing.TraceEvent`: sum `GCAllocationTick` bytes by type and by the first `iConsole` or `iTerminal` frame inside a time window.
+5. Experiments: in a second copy of the clone, (a) add the two warm-up calls around `builder.Build()` in `Program.cs`, (b) replace `Offered()` with `_offered` in `KeyBar.OnIdle`, (c) change the `Thread.Sleep(1)` of `ControlRendererJob` to 10, one change per build; alternate the builds run by run.

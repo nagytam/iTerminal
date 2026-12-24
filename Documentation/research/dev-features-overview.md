@@ -2,39 +2,60 @@
 
 > Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
 
-This document compares Visual Studio, Visual Studio Code and Eclipse with the iTerminal Development studio (`iTerminal.Application.DevelopmentStudio`, Tools > Development studio, F3 on a `.sln` or `.slnx`). The IDEs are the reference; the Development studio is the comparison target. It proposes; it does not decide what gets built. Item numbers are unique across the whole document and are never reused.
+This document compares Visual Studio, Visual Studio Code, Eclipse and PyCharm with the iTerminal Development studio (`iTerminal.Application.DevelopmentStudio`, Tools > Development studio, F3 on a `.sln` or `.slnx`, and Tools > SQL studio). The IDEs are the reference; the Development studio is the comparison target. It proposes; it does not decide what gets built. Item numbers are unique across the whole document and are never reused. Items the source implements are removed and listed under "Removed items". The summary below was last checked at commit `ecd1c8c3`; a survey keeps the wording of its date, and a later status block supersedes it.
 
 ## Already at or ahead of the IDEs
 
-- **A Visual Studio layout on a console**: docked editor, Solution Explorer, output and Error List with a layout mode (`StudioPanelLayout`, F8), where the IDEs need a mouse for docking.
-- **One tool for four languages**: .NET, Python, PowerShell and Java solutions in one explorer, with build, run, clean and test (`DevelopmentToolchains`).
-- **Debugging over the Debug Adapter Protocol** for .NET (netcoredbg) and Python (debugpy) (`DebugSession`, `DapClient`), the same protocol VS Code uses.
-- **Coverage in the source gutter, a Python profiler and a CycloneDX SBOM** from the same dialog (`CoberturaParser`, `PythonProfileParser`).
+- **One tool for several languages**: .NET, Python, PowerShell, Java and Rust projects in one explorer, with build, run, clean, test, analysis and coverage (`DevelopmentWorkloads`), and `.sql` scripts listed beside them.
+- **Debugging over the Debug Adapter Protocol** (`DebugSession`, `DapClient`), the same protocol VS Code uses, with breakpoints kept between sessions (`BreakpointStore`).
+- **A SQL Server and SQLite studio in a terminal**: saved connections without passwords, an object tree, query windows, `GO` batches, estimated plans, script templates and CSV export (`SqlStudioDialog`).
+- **Python virtual environments found without setup** (`PythonEnvironment`), and lint through the same key for Python, PowerShell and Rust (`Analyze`).
+- **Git worktrees and a Copilot chat beside the projects** (`WorktreesDialog`, `CopilotDialog`).
 
 ## Missing features
 
 | Feature | Seen in | Status in iTerminal | Fits |
 | --- | --- | --- | --- |
-| Conditional breakpoints (items 1, 2, 3, 7) | VS, VS Code, Eclipse | Missing: `BreakpointStore` keeps lines only | High: one small data change plus the DAP fields |
-| Test rerun, filter and grouping (items 15 to 21) | VS, VS Code, Eclipse | Partly: the Test Explorer lists test items, not tests | High |
-| User tasks and launch configurations (items 11, 12) | VS Code | Missing | Medium |
-| Attach to a running process (item 8) | VS Code | Missing | Medium |
-| Symbol navigation (item 23) | VS, VS Code | Missing, needs a language server | Low: not applicable without one |
+| Conditional, hit-count and logpoint breakpoints (items 1 to 3, 7) | VS, VS Code, Eclipse | Missing: `BreakpointStore` keeps lines only | High: one data change plus the DAP fields |
+| Test tree, results, rerun and filter (items 15 to 21, 102) | VS, VS Code, Eclipse, PyCharm | Missing: `l` prints a count and a list | High |
+| Solution tree, new project, file and reference (items 109, 110) | VS, VS Code, Eclipse, PyCharm | Partly: a flat project list and file list | High |
+| Marks in the edited source (item 111) | VS, VS Code | Partly: breakpoints show in the debugger only | High |
+| Expand a variable (item 78) | VS, VS Code, Eclipse, PyCharm | Partly: one level of the first scope | High |
+| SQL completion, script files, data editing (items 115 to 117) | VS, VS Code, Eclipse, PyCharm (per item) | Missing | High |
+| Symbol navigation (items 23, 62) | VS, VS Code | Missing: the language server client sends no symbol request | Medium |
 
 ## Improvement opportunities
 
 | Area | Existing type or command | What the IDEs do | Expected benefit |
 | --- | --- | --- | --- |
-| Error List | `StudioPanelKind.Errors`, Enter opens the file | VS Code steps through problems with a key (item 24) | Fix errors without leaving the keyboard rhythm |
-| Breakpoints | `BreakpointStore` | Proposal (item 25, unverified) | Breakpoints survive a restart |
-| Source view | `DevelopmentStudioDialog` editor panel | Proposal (item 26, unverified) | Edit the line that failed without leaving the studio |
+| SQL results | `LinesControl` in `SqlStudioDialog` | Scrollable, sortable grid (item 125) | See every row and column of a result |
+| SQL database context | `SqlStudioModel.LoadDatabase` | Each editor has its chosen database (item 126) | A query does not run against another database by accident |
+| SQL query text | `SqlStudioDialog.Close` | Not compared (item 127) | Typed queries survive Esc |
+| Debugger start | `StudioDialog` F5, `DebugDialog` | One press starts (item 112) | Fewer keys to the first breakpoint |
+| Java builds | `ISdkManager.UseJavaHome` | A JDK per project (item 113) | An installed JDK can be used |
+| Error list | `ErrorsDialog` | Next and previous problem keys (item 24) | Fix errors without reopening the list |
 
 ## Suggested order
 
-1. Items 1, 2, 3: conditions, hit counts and logpoints on breakpoints.
-2. Items 15, 17, 16: per-test discovery, rerun failed, filter.
-3. Item 14: repeat the last run.
-4. Item 24: next and previous error.
+1. Items 127, 126 and 125: the SQL studio can lose text, run against an unexpected database and hide result rows.
+2. Items 113, 112 and 114: three small studio fixes.
+3. Items 116, 115 and 117: SQL script files, completion and data editing.
+4. Item 111, then items 1 to 3: marks in the editor, then richer breakpoints.
+5. Items 110 and 15: the solution tree and per-test results.
+6. Items 78 and 130: see variables in full.
+
+### Removed items
+
+Removed from the surveys because a source search and reading at commit `ecd1c8c3` show them implemented. Their numbers are not reused.
+
+| Item | Title | Where it is implemented |
+| --- | --- | --- |
+| 22 | Go to line in the editor | Studio files open in `EditorDialog` (`GoToLineCommand`, Ctrl+G) |
+| 25 | Keep breakpoints between sessions | `BreakpointStore` over `IBreakpointRepository` |
+| 26 | Edit the cursor line in the studio | Enter on a file opens `EditorDialog`, saved with Ctrl+S |
+| 43 | Use the project's Python virtual environment | `PythonEnvironment` (an explicit choice and conda or Poetry are in item 45) |
+| 53 | Static analysis for Python | `PythonWorkload` `Analyze` runs `ruff` (`a` key) |
+| 68 | Editor bookmark keys clash with the studio | The editor is its own dialog, so the studio no longer takes F9 |
 
 ### Surveys
 
@@ -78,7 +99,7 @@ Features considered and skipped: data breakpoints (VS Code; adapter-dependent, a
 
 11. **User-defined tasks.** A named command with a default build task and `dependsOn`, plus output parsing. Seen in VS Code. Partly present: `BuildDiagnosticParser` parses the built-in commands' output. Not found: `tasks.json`, `dependsOn`, `problemMatcher`, `DefaultBuildTask`.
 12. **Pre-launch and post-debug tasks, and compound launch configurations.** Seen in VS Code. Not found: `preLaunchTask`, `postDebugTask`, `launch.json`, `compounds`, `launchSettings`. .NET debugging already builds first, which is the one fixed case.
-13. **Run tests after every build.** Seen in VS (Test Explorer setting). Not found: `RunTestsAfterBuild`, `after every build`, `continuous test`, `FileSystemWatcher` in the studio.
+13. **Run tests after every build.** Seen in VS (Test Explorer setting). Partly present: `StudioModel.Watch` builds, and tests a test project, when the sources of the project under the cursor change (`StudioSettings.AutoBuildTestKey`). Missing: the other projects of the solution, and tests after a manual build (`b`).
 14. **Repeat the last run.** Seen in VS (`TestExplorer.RepeatLastRun`, Ctrl+R, L), VS Code (Rerun Last Task). Not found: `RepeatLastRun`, `RerunLast`, `LastCommand`. `b`, `c`, `t`, `r` must be pressed again on the right item.
 
 **Testing**
@@ -93,24 +114,21 @@ Features considered and skipped: data breakpoints (VS Code; adapter-dependent, a
 
 **Navigation**
 
-22. **Go to line in the editor panel.** Partly present: `GoToLineDialog` (`iConsole/Dialogs/GoToLineDialog.cs`) serves the text viewers and editor; the studio's source panel does not use it. Seen in VS (Ctrl+G, `:` prefix). Not found in the studio: `GoToLine`, `GoToLineDialog`, `Go to line`.
 23. **Symbol navigation (Go To All, Open Symbol, Find All References, Rename).** Seen in VS, VS Code. **Not applicable until a language server client exists**: the studio ships none. Not found: `LanguageServer`, `omnisharp`, `GoToSymbol`, `WorkspaceSymbol`, `FindAllReferences`, `RenameSymbol`. A cheaper partial step is a name search over the solution's files (`FindFilesDialog` already supports a Containing text).
 
 **Improvement opportunities**
 
 24. **Step through the Error List.** Existing: the Error List panel (`StudioPanelKind.Errors`; Enter opens the file at the line). VS Code steps to the next or previous problem with a key (Alt+F8) without moving focus to the list. Benefit: a fix-build loop with two keys. Not a defect: the current behaviour works; this is a proposal. Filtering by severity is not found (`filter`, `Severity` apply to the status line only).
-25. **Keep breakpoints between sessions.** Existing: `BreakpointStore`, an in-memory singleton that survives closing the dialog but not the app. **Proposal, unverified**: the IDEs' behaviour was not read in this survey. Benefit: no re-setting of breakpoints after a restart. Search terms for the store's persistence: `ISettingsService`, `File.`, `Persist` found nothing in `BreakpointStore.cs`.
-26. **Open the cursor line in the text editor.** Existing: the editor panel is a read-only list of source lines with a gutter; `TextFileEditorDialog` (F4) edits a file. **Proposal, unverified**: the IDEs edit in place, and no page on editing was read in this survey. Benefit: fix the failing line, then build again. Not found: `TextFileEditorDialog` in the studio project.
 
 **Suggested order** (new items only, by value to iTerminal)
 
 1. Items 1, 2, 3 and 7 together: extend `BreakpointStore` with a condition, a hit count and a log message, and send them in `SetBreakpointsAsync`.
 2. Item 15, then 17, 16, 20: per-test results are the base for the other test items.
 3. Item 14: repeat the last run.
-4. Items 24 and 22: next and previous error; go to line.
+4. Item 24: next and previous error.
 5. Items 9, 10, 6: inspect another frame, a debug console, edit a value.
 6. Items 11, 12, 13: user tasks, pre-launch tasks, run tests after build.
-7. Items 8, 5, 4, 18, 19, 21, 25, 26.
+7. Items 8, 5, 4, 18, 19, 21.
 8. Item 23 last: it needs a language server client.
 
 **Candidates already covered**
@@ -125,10 +143,7 @@ Features considered and skipped: data breakpoints (VS Code; adapter-dependent, a
 
 Re-checked against branch `main`, commit `4b2323ea`, by a case-insensitive grep of `*.cs` in `iTerminal.Application.DevelopmentStudio/`, `iTerminal.Core/` and `iConsole/`. Survey 1 is not edited; these lines supersede its statements.
 
-- Item 25 (keep breakpoints between sessions): **built**. `BreakpointStore` now takes an `IDbContextFactory<iTerminalDbContext>` and loads its rows in the background (`Loaded`, `PendingWrites`); the survey 1 text calling it an in-memory singleton is out of date.
-- Item 26 (edit the line in the studio): **built**. The source panel is `StudioSourceEditor`, a `TextEditorControl` subclass; `SaveSource` (Ctrl+S) writes the file.
 - Item 23 (symbol navigation): **partly changed**. The "studio ships no language server" premise no longer holds: `LspClient`, `CSharpLanguageServer` and `LanguageServerLauncher` exist, but only `textDocument/didOpen`, `didChange` and `publishDiagnostics` are used. Still not found: `definition`, `references`, `documentSymbol`, `rename`, `hover`, `completion`, `codeAction`. The item stays missing, and its "not applicable" label should read "needs requests on the existing client".
-- Item 22 (go to line in the studio): unchanged. The editor control's hint list names F5 for Go to line (`TextEditorControl`), but F5 is the studio's debug key and `IsEditorKey` excludes it, so the studio does not reach it. Not found in the studio: `GoToLine`.
 - Item 27 (build configurations): **built** on branch `feature/devstudio-build-configuration`. `D` switches Debug and Release; every .NET command passes `-c`; Release refuses to debug (`DotNetToolchain.Configuration`, `Model/BuildConfiguration.cs`). Still missing: a custom configuration name, and a Configuration Manager that maps configurations to projects.
 - Items 1 to 21, 24: unchanged; the terms listed in survey 1 still find nothing in `iTerminal.Application.DevelopmentStudio/`.
 
@@ -154,7 +169,7 @@ Features considered and skipped: Docker Compose launch profiles (VS; needs a con
 
 **Solution and projects**
 
-27. **Build configurations (Debug, Release, custom).** A named configuration chosen once and used by build, run, test and debug. Seen in VS. Not found: `--configuration`, `BuildConfiguration`, `Configuration Manager`, `-c Release` (the .NET commands in `DevelopmentToolchains` pass no configuration, so every build is the SDK's default).
+27. **Custom build configurations.** Seen in VS. Debug and Release are built (`BuildConfiguration`, the `g` key, `-c` on the .NET commands). Missing: a custom configuration name, and a mapping of configurations to projects. Not found: `Configuration Manager`.
 28. **Multiple startup projects and saved launch profiles.** Start several projects together, each with or without the debugger, in an order, saved per solution. Seen in VS. Not found: `slnLaunch`, `StartupProject`, `launchSettings`, `Multiple startup`. Partly present: `MainProgramStore` holds one Main program. Related to item 12.
 29. **Batch build of several configurations.** Seen in VS. Not found: `BatchBuild`, `Batch build`. Depends on item 27.
 
@@ -197,8 +212,6 @@ Features considered and skipped: Docker Compose launch profiles (VS; needs a con
 
 - Enforce code style at build: present (`DotNetToolchain.Analyze`, the `n` key and the Analysis tab).
 - Cleaning, building, testing from one explorer: present (`b`, `c`, `t`, `r`).
-- Saving the edited file: present (`SaveSource`, Ctrl+S); item 26 is built.
-- Persisting breakpoints: present; item 25 is built.
 - Git operations and file diff in the file manager: present outside the studio (`GitClientDialog`, `DiffFilesDialogCommand`); items 39 and 42 only concern the studio's editor.
 - Toggle comment and line tools in the editor: present (`TextEditorControl`).
 
@@ -226,14 +239,13 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 
 **Solution and projects**
 
-43. **Choose the Python interpreter and virtual environment.** A project names the interpreter (system, venv, conda, uv, Poetry, pipenv, Hatch) and the build, run, test and debug commands use it. Seen in PyCharm. Partly present: `PythonToolchain.Interpreter` is one `init`-only property, `python` on Windows and `python3` elsewhere, shared by every Python project. Not found: `VIRTUAL_ENV`, `pyvenv.cfg`, `.python-version`, `conda`, `poetry`, `Scripts\python`, `bin/python` (the strings `venv` and `.venv` occur only in folder skip lists in `DevelopmentWorkspaceScanner`, `DevelopmentStudioDialog` and `PythonToolchain.SafeSubfolders`). A cheap start: detect `.venv` or `venv` next to the project and use its interpreter.
-44. **Create a virtual environment.** A new venv from a base interpreter, or from a requirements file. Seen in PyCharm. Not found: `-m venv`, `ensurepip`, `virtualenv`, `uv venv`. Depends on item 43.
-45. **Switch the interpreter from the status line.** Seen in PyCharm (status bar widget). Not found: `Interpreter` in `StudioSettings`, `SelectInterpreter`. Depends on item 43; `StudioBuildSettingsTabPage` already holds the build configuration (item 27, built).
+44. **Create a virtual environment.** A new venv from a base interpreter, or from a requirements file. Seen in PyCharm. Not found: `-m venv`, `ensurepip`, `virtualenv`, `uv venv`.
+45. **Choose the Python interpreter, and switch it from the status line.** Seen in PyCharm (status bar widget; system, venv, conda, uv, Poetry, pipenv, Hatch). Partly present: `PythonEnvironment` picks a `pyvenv.cfg` environment or `VIRTUAL_ENV` by itself. Missing: an explicit choice and the conda and Poetry kinds. Not found: `SelectInterpreter`, `conda`, `poetry`, `.python-version`.
 
 **Packages**
 
 46. **Install, list and update Python packages.** A packages view for the project's interpreter with search. Seen in PyCharm (the tool window is unverified, search snippet). Partly present: `NuGetManagerDialog` and `INuGetPackageService` do this for .NET projects. Not found: `pip install`, `pip list`, `pip freeze`, `pip-audit`, `PyPI`, `pypi.org`. `PackageManagerDialog` in `iTerminal.Core` manages system packages, not Python ones.
-47. **Requirements file check.** Opening a project with `requirements.txt` warns when the interpreter lacks a listed package and offers Install requirements. Seen in PyCharm (verified). Not found: `requirements.txt`, `Install requirements`, `pyproject`. Depends on items 43 and 46.
+47. **Requirements file check.** Opening a project with `requirements.txt` warns when the interpreter lacks a listed package and offers Install requirements. Seen in PyCharm (verified). Not found: `requirements.txt`, `Install requirements`, `pyproject`. Depends on item 46.
 
 **Build and tasks**
 
@@ -248,7 +260,6 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 
 **Diagnostics**
 
-53. **Static analysis for Python.** A check of the whole project or a scope, with a severity per problem, shown in the Errors panel. Seen in PyCharm (inspections, verified: scope and severity). Partly present: `IDevelopmentToolchain.Analyze` returns a command for .NET only (`DotNetToolchain.Analyze`, the `n` key); `PythonToolchain` does not override it, so `n` has no command for Python, and `PythonToolchain.Build` is `py_compile` of one file, which finds syntax errors only. Not found: `ruff`, `flake8`, `pylint`, `mypy`, `pyright`, `pycodestyle`. A cheap start: `Analyze` returns a ruff or flake8 command when installed, parsed by `BuildDiagnosticParser`.
 54. **A Python language server for the live gutter marks.** Seen in PyCharm (live inspections; the page did not cover quick fixes). Not found: `pylsp`, `pyright`, `python-lsp-server`; `LanguageServerLauncher` and `CSharpLanguageServer` serve C# only. Depends on item 41 and relates to items 23 and 32.
 55. **Refactoring with preview, conflict list and undo (Python).** Preview, conflicts and undo are verified for PyCharm; rename and extract method are unverified (search snippet). Needs requests on the language server client (items 23, 32, 54). Not found: `Refactor`, `RefactorPreview`, `Conflicts` in the studio.
 
@@ -260,13 +271,13 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 **Improvement opportunities**
 
 58. **Start a shell from the studio in the project's folder and environment.** Existing: `ConsoleOwnership` (Ctrl+O) and the terminal panel in `iTerminal.Core/Controls/Terminals`. PyCharm keeps terminal sessions and opens one at a file's folder (verified); that it activates the virtual environment is unverified. **Proposal, unverified**: no code was read that starts elsewhere. Benefit: a shell opened from the studio starts in the project folder with the project's interpreter first on `PATH`. Search terms: `TerminalPanel`, `WorkingDirectory` found no hand-over from `DevelopmentStudioDialog`.
-59. **Recognise virtual environments by content, not by name.** Existing: `DevelopmentWorkspaceScanner` skips `.venv`, `venv` and `env` by name, `PythonToolchain.SafeSubfolders` skips `venv` and `env`, and `DevelopmentStudioDialog` holds a third list. PyCharm treats an environment as a project interpreter, not as a folder name (verified, interpreter page). **Proposal, unverified**: a venv with another name would be scanned for projects and cache folders; no such case was run. Benefit: one rule (`pyvenv.cfg` present) in place of three lists, and the same detection feeds item 43.
-60. **Python Build with a useful result.** Existing: `PythonToolchain.Build` runs `py_compile` on the project's file. PyCharm has no compile step and reports problems through inspections (verified, item 53). Benefit: `b` on a Python item would list lint problems in the Errors tab. Proposal; the current command works as built.
+59. **Recognise virtual environments by content, not by name.** Existing: `DevelopmentWorkspaceScanner` and `PythonWorkload` skip a folder that holds `pyvenv.cfg`, but folder names are still listed in `DevelopmentWorkspaceScanner`, `PythonWorkload` (`venv`, `env`) and `StudioModel.Ignored` (`.venv`, `venv`). PyCharm treats an environment as a project interpreter, not as a folder name (verified, interpreter page). **Proposal, unverified**: a venv with another name would be listed among a project's files; no such case was run. Benefit: one rule in place of several lists.
+60. **Python Build with a useful result.** Existing: `PythonToolchain.Build` runs `py_compile` on the project's file. PyCharm has no compile step and reports problems through inspections (verified, inspections page). Benefit: `b` on a Python item would list lint problems in the Errors tab. Proposal; the current command works as built.
 
 **Suggested order** (new items only, by value to iTerminal)
 
-1. Items 43, then 47 and 44: the interpreter and virtual environment choice is the base; every Python command already goes through the one `Interpreter` property.
-2. Items 53 and 60: Python static analysis through `Analyze`, shown in the Errors tab.
+1. Items 47 and 44: requirements check and environment creation; the environment detection is built.
+2. Item 60: a more useful Python build.
 3. Items 48, 49, 50: run settings (arguments, environment, module, input file); shares work with items 11 and 12.
 4. Item 46: pip package view, modelled on `NuGetManagerDialog`.
 5. Item 52, with item 4: debug a failing test.
@@ -281,7 +292,7 @@ Features considered and skipped: remote interpreters over SSH, Docker, Docker Co
 - Test results as a list of tests: item 15 (PyCharm shows a tree with a result each).
 - Run configurations saved with the project and shared by VCS: items 11, 12, 28.
 - Running a script, pytest, coverage and a profiler: present (`r`, `t`, `o`, `PythonToolchain.Coverage` and `Profile`).
-- Debugging a Python script or its tests under debugpy: present (`PythonToolchain.PlanDebug`).
+- Debugging a Python script under debugpy: present (`PythonWorkload.PlanDebug`).
 
 
 #### Survey 4: Visual Studio Code, Eclipse and PyCharm: bookmarks, symbol outline, working sets, local history, workspace trust, Java build tools
@@ -325,17 +336,15 @@ Features considered and skipped: AI agent restrictions in Workspace Trust (cover
 
 **Improvement opportunities**
 
-68. **Editor bookmark keys that the studio can reach.** Existing: `TextEditorControl` offers Ctrl+F2 (toggle) and F9 (next bookmark) and lists both in its hint line. `DevelopmentStudioDialog.IsEditorKey` hands F5 to F11 to the studio, and F9 is the studio's breakpoint key, so in the studio the editor's Next bookmark (F9) cannot be pressed while its hint is shown, the same pattern as item 22 (Go to line on F5). Read from the source, not run: **finding**, not run-time verified. PyCharm sets a mark with one key and uses another for the list (verified). Benefit: bookmarks in the studio's editor work, or the hint is removed; with item 61 the list could open on a free key.
 69. **Task List of TODO comments with scope and tabs.** Existing: item 36 (see the candidates below). PyCharm offers Project, Current File and Scope Based tabs (verified). **Proposal, unverified**: the studio's Task List was not read in this survey, so no change is proposed beyond item 36.
 
 **Suggested order** (new items only, by value to iTerminal)
 
-1. Item 68: a correction of an existing key clash, no new feature.
-2. Item 61: cross-file bookmarks, built on `BreakpointStore`'s storage.
-3. Item 67: workspace trust prompt before the first build or run of a folder.
-4. Item 66: local history for the studio's editor saves.
-5. Item 62: file symbols, as the first language-server request beyond diagnostics; item 23 follows.
-6. Items 64 and 65 (Maven and Gradle views), then 63.
+1. Item 61: cross-file bookmarks, built on `BreakpointStore`'s storage.
+2. Item 67: workspace trust prompt before the first build or run of a folder.
+3. Item 66: local history for the studio's editor saves.
+4. Item 62: file symbols, as the first language-server request beyond diagnostics; item 23 follows.
+5. Items 64 and 65 (Maven and Gradle views), then 63.
 
 **Candidates already covered**
 
@@ -404,8 +413,7 @@ Features considered and skipped: Run to Click and Force Run to Click (VS; hover 
 
 Re-checked at branch `docs/review-agents-refresh`, commit `eb72e733`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
-- Item 43 (choose the Python interpreter and virtual environment): **built**. `PythonEnvironment` finds a `pyvenv.cfg` environment under `.venv`, `venv` or `env` in the project folder and up to `MaxAncestors` folders above it, then `VIRTUAL_ENV`, then the base interpreter; `PythonToolchainTest` checks that every command uses it. Not found: `conda`, `poetry`, `.python-version`; item 45 (switch from the status line) is not found (`SelectInterpreter`).
-- Item 53 (static analysis for Python): **built**. `PythonWorkload` returns a `ruff` command from `Analyze` and parses `file:line:col: CODE message` as warnings. Related, not compared with the IDEs here: PSScriptAnalyzer for PowerShell (`PowerShellWorkload`) and `cargo clippy` for Rust (`RustToolchain`). Item 60 (Build for Python): unchanged; the documentation comment still names `py_compile` as the build.
+- Item 60 (Build for Python): unchanged; the documentation comment still names `py_compile` as the build. Related, not compared with the IDEs here: PSScriptAnalyzer for PowerShell (`PowerShellWorkload`) and `cargo clippy` for Rust (`RustToolchain`).
 - Item 59 (virtual environments by content): **partly built**. `DevelopmentWorkspaceScanner` and `PythonWorkload` skip a folder holding `pyvenv.cfg` (`PythonEnvironment.IsVirtualEnvironment`). Names are still used in `PythonWorkload` (`venv`, `env`) and `DevelopmentStudioDialog.SkippedFileFolders` (`.venv`, `venv`).
 - Item 15 (per-test discovery): **partly built**. `ListTests` on the toolchain, `TestDiscoveryParser` and `DiscoverTestsAsync` keep the test names per project for the Test Explorer. Still not found: `TestResult`, duration, message, `trx`; item 15's "missing: individual test rows" is out of date for the names only.
 - Item 8 (attach to a running process): unchanged. `DebugSession.Attach` takes an adapter process that is already running; it is not an attach to a debuggee, and `"attach"` is not sent as a DAP request.
@@ -619,7 +627,6 @@ Features considered and skipped: the Memory and Registers windows (VS; native me
 
 Re-checked at branch `chore/upgrade-nuget-packages`, commit `11af4df9`, by grep of `*.cs` in `iTerminal.Application.DevelopmentStudio*`. Earlier text is not edited.
 
-- Item 25 (keep breakpoints between sessions): **built**. `BreakpointStore` now writes each change to the `DevelopmentBreakpoints` table in the background and reads the rows at start. The survey 1 text ("an in-memory singleton") is out of date; the survey 2 status already said built.
 - Item 15 (per-test discovery and results): **partly built**. `TestOutputParser` has `TestCaseOutcome` (passed, failed, skipped) and the test rows show it. Not found: message, `.trx`, `Duration` as a field (the test fixtures contain `[1 ms]` text, the parser's use of it was not read).
 - Items 1 to 3, 6, 8, 9, 10, 14, 16, 17, 22, 61, 66, 67, 70, 73, 75, 93: unchanged; `hitCondition`, `logMessage`, `"condition"`, `setVariable`, `"attach"`, `RepeatLast`, `TestFilter`, `RerunFailed`, `GoToLine`, `Bookmark`, `LocalHistory`, `WorkspaceTrust`, `RunToCursor`, `stepInTargets`, `"threads"`, `vulnerable` still find nothing in `iTerminal.Application.DevelopmentStudio*`.
 - Item 23 and 41: the language server client (`LspClient`, `CSharpLanguageServer`) sends only `initialize`, `didOpen`, `didChange`, `shutdown` and `exit`; no symbol, definition, reference or hierarchy request is sent.
@@ -676,12 +683,6 @@ Features considered and skipped: custom project templates (VS; authoring, not a 
 
 Re-checked at commit `dc1afac0` by grep and by reading `StudioDialogs.cs`, `StudioModel.cs`, `DebugModel.cs` and `SettingsAndOpenModels.cs` in `iTerminal.Application.DevelopmentStudio.Xaml`; nothing was run. Earlier text is not edited; these lines supersede it, including "Already at or ahead of the IDEs" and several "Candidates already covered" lists. `Documentation/architecture/dialogs.md` still describes the old window, and a grep of `Documentation/plans/xaml-parity.md` and `dialog-parity.md` for studio, debugger, SBOM and test explorer finds nothing, so the losses below appear in no parity list that was searched.
 
-Built or resolved:
-
-- Item 22 (go to line): **built in effect**. Studio files open in `EditorDialog`, which has `GoToLineCommand` (Ctrl+G).
-- Item 68 (bookmark key clash): **resolved** by structure. The editor is its own dialog, so the studio's F9 (`StudioModel.MoveLists`) does not take the editor's F9. Not run.
-- Item 26 (edit in the studio): still present, through `EditorDialog` instead of `StudioSourceEditor`.
-
 Changed for the worse (present or partly present before, less now):
 
 - Item 13 (run tests after every build): **partly built**. `StudioModel.Watch` builds, and tests a test project, only for the project under the cursor when its sources change. The build and test of all solutions on open and refresh, restore, test discovery and parallel runs are gone (`ConflictFreeScheduler` has no caller in the studio).
@@ -700,4 +701,74 @@ Features the document listed as present or ahead that no studio code now reaches
 - Copilot settings: `CopilotSettings.Read` is used by `CopilotSessionManager`, and no page writes the approval mode, provider or model.
 - Coverage in the source gutter: gone (item 111); the Python and Java profiler (`p`) and the coverage totals remain.
 
-Unchanged: items 1 to 3, 6, 8 to 10, 14, 17, 24, 40 (`StartupProjectStore` is in memory only), 52, 61, 62, 66, 67, 70, 73, 75, 76 (`PythonWorkload` still sets `justMyCode` to false), 78, 82 and 93; the terms `hitCondition`, `logMessage`, `setVariable`, `RepeatLast`, `RerunFailed`, `TestFilter`, `RunToCursor`, `stepInTargets`, `"threads"`, `LocalHistory` and `--vulnerable` still find nothing. Item 25 (breakpoints between sessions) stays built.
+Unchanged: items 1 to 3, 6, 8 to 10, 14, 17, 24, 40 (`StartupProjectStore` is in memory only), 52, 61, 62, 66, 67, 70, 73, 75, 76 (`PythonWorkload` still sets `justMyCode` to false), 78, 82 and 93; the terms `hitCondition`, `logMessage`, `setVariable`, `RepeatLast`, `RerunFailed`, `TestFilter`, `RunToCursor`, `stepInTargets`, `"threads"`, `LocalHistory` and `--vulnerable` still find nothing.
+
+#### Survey 10: Visual Studio, Visual Studio Code, Eclipse and PyCharm: database tools and the SQL studio
+
+Basis: the official documentation, not run-time behaviour. Visual Studio with SQL Server Data Tools from learn.microsoft.com (updated 2026-10-19; the table designer walkthrough updated 2026-10-08); the MSSQL extension for Visual Studio Code from learn.microsoft.com (updated 2026-11-17; no extension version on the page); Eclipse Data Tools Platform (DTP) from help.eclipse.org ("latest" pages, no date or version, and some text is old); PyCharm 2026.3 from www.jetbrains.com/help/pycharm (pages dated 23 October to 04 November 2026; its database tools may need the Professional edition, which the pages read did not say). Surveyed on 2026-12-24 at commit `ecd1c8c3`, edited in the working tree (no commit; the checked-out branch was not `main`). "Not found" means a case-insensitive grep of `*.cs` and `*.xaml` in `iTerminal.Application.DevelopmentStudio.Workloads.Sql` and the `Models` and `Dialogs` folders of `iTerminal.Application.DevelopmentStudio.Xaml`, limited to SQL files, on that commit found nothing for the listed terms; a "partly present" item says what exists. Items 1 to 114 are not repeated. Item numbers continue after item 114.
+
+Sources:
+
+| IDE | Feature | Area | Source | Version or date | Description |
+| --- | --- | --- | --- | --- | --- |
+| VS | SQL Server Data Tools: SQL Server Object Explorer, Transact-SQL editor with IntelliSense, table designer, edit table data, schema compare | Database | https://learn.microsoft.com/en-us/sql/ssdt/sql-server-data-tools | updated 2026-10-19 | Database work against a project or a live server. |
+| VS | Table Designer, Show Table Data, query execution from SQL Server Object Explorer | Database | https://learn.microsoft.com/en-us/visualstudio/data-tools/create-a-sql-database-by-using-a-designer | updated 2026-10-08 | Tables are designed, and rows entered, without writing DML. |
+| VS Code | MSSQL extension: IntelliSense, Object Explorer filtering and object search, results grid with sort, copy and save, estimated and actual plans, table designer, edit data, schema compare, flat file import | Database | https://learn.microsoft.com/en-us/sql/tools/visual-studio-code-extensions/mssql/mssql-extension-visual-studio-code | updated 2026-11-17 | A database workbench inside the editor, installed as an extension. |
+| Eclipse | SQL File Editor: content assist, syntax colouring, a connection profile per file | Database | https://help.eclipse.org/latest/topic/org.eclipse.datatools.sqltools.doc.user/doc/html/asc1229700453997.html | no date shown | A `.sql` file is edited and run against its connection. |
+| Eclipse | SQL Results view with result history | Database | https://help.eclipse.org/latest/topic/org.eclipse.datatools.sqltools.doc.user/doc/html/asc1229700480170.html | no date shown | Each run keeps its status, text, time and messages; the history can be filtered and saved. |
+| PyCharm | Running statements in consoles and SQL files, the statement at the caret or the selection, parameter prompts, query history | Database | https://www.jetbrains.com/help/pycharm/run-a-query.html | 2026.3, 30 October 2026 | A history dialog filters and reinserts earlier statements. |
+| PyCharm | Data editor: edit, add and delete rows, preview changes, commit or roll back, sort, filter, export | Database | https://www.jetbrains.com/help/pycharm/data-editor-and-viewer.html | 2026.3, 04 November 2026 | A grid over a table or a result. |
+| PyCharm | Explain Plan and Explain Analyse, as a tree, diagram, raw text or flame graph | Database | https://www.jetbrains.com/help/pycharm/query-execution-plan.html | 2026.3, 23 October 2026 | Estimated plans, and measured ones where the database supports them. |
+| PyCharm | Sessions with a transaction mode | Database | https://www.jetbrains.com/help/pycharm/managing-connection-sessions.html | 2026.3, 30 October 2026 | A session holds one connection and its transaction setting. |
+
+Features considered and skipped: stored procedure debugging (needs a protocol the studio does not speak; the PyCharm and DTP debuggers were not read), database projects and DACPAC or BACPAC deployment (VS and VS Code; a build and release pipeline, not a console query tool), schema diagrams and the graphical query builder (VS Code, Eclipse; drag and drop), Query Store dashboard and Extended Events profiler (VS Code; server administration), backup, restore and container creation (VS Code; administration), other engines such as PostgreSQL and MySQL (no page read that lists them), SQL Copilot features (covered by `Documentation/research/ai-features-overview.md`).
+
+**Database**
+
+115. **SQL completion and syntax colouring.** Table, column and keyword completion while typing. Seen in VS (IntelliSense, verified), VS Code (verified), Eclipse (content assist and colouring, verified). Partly present: the query editor is a plain `TextEditorControl`. Not found: `IntelliSense`, `Completion`, `ContentAssist`, `SyntaxHighlight`. **Fit: high**; the object metadata is already read by `ISqlDatabase`.
+116. **Open and save query files, and open a `.sql` row in the SQL studio.** Seen in Eclipse (SQL File Editor, verified), PyCharm (SQL files, verified). Partly present: `DevelopmentWorkspaceScanner` lists `.sql` files and its comment says they open in the SQL studio, but Enter opens `EditorDialog`, and `SqlQueryWindow.Path` is never set. Not found: `ReadAllText`, `.Path =`. Read from the source, not run. **Fit: high**.
+117. **Edit table data in a grid.** Change, add and delete rows, review the statements, then save. Seen in VS (verified), VS Code (verified), PyCharm (verified). Partly present: the `i`, `u` and `d` keys write statement templates. Not found: `EditData`, `Edit data`. **Fit: medium to high**.
+118. **Actual execution plan.** The plan with measured times and row counts. Seen in VS Code (verified), PyCharm (Explain Analyse, verified). Partly present: F6 shows the estimated plan of the first batch (`ExecutionPlanAsync`). Not found: `STATISTICS XML`, `STATISTICS PROFILE`, `ActualPlan`, `EXPLAIN ANALYZE`. **Fit: medium**.
+119. **Manual transaction mode with commit and rollback keys.** Seen in PyCharm (verified). Not found: `BeginTransaction`, `Commit`, `Rollback`; a user writes the statements by hand. **Fit: medium**: it protects data during an `UPDATE` or `DELETE`.
+120. **Filter or search the object tree.** Seen in VS Code (verified). Not found: `FilterText`, `SearchObjects`, `ObjectFilter`. **Fit: medium** for a database with many objects.
+121. **Import a CSV file into a table, and export other formats.** Seen in VS Code (flat file import and JSON or Excel export, verified), PyCharm (export through data extractors, verified; import not read). Partly present: F11 writes CSV (`SqlCsvWriter`). Not found: `Import`, `BulkCopy`, `ToJson`, `xlsx`. **Fit: low to medium**.
+122. **Schema compare.** Seen in VS (verified), VS Code (verified). Not found: `SchemaCompare`, `dacpac`. **Fit: low**.
+123. **Table designer.** Seen in VS (verified), VS Code (verified). Partly present: `c` scripts a `CREATE TABLE`. Not found: `TableDesigner`, `ALTER TABLE`. **Fit: low**; scripts serve a console user.
+124. **Prompt for statement parameters.** Seen in PyCharm (verified). Not found: `Prompt` in the SQL studio. **Fit: low**.
+
+**Improvement opportunities**
+
+125. **Scroll the SQL results and messages.** Existing: `SqlStudioDialog` shows results and messages in `LinesControl`, which draws the first lines that fit and cuts each at the width; Ctrl+PgUp and Ctrl+PgDn switch query windows, and no key scrolls. VS Code (grid with sort and copy) and PyCharm (data editor) let the whole result be reached (verified). **Finding**, read from the source, not run: rows below the pane and columns right of it can only be seen after an F11 export. Benefit: a result is usable in the studio.
+126. **Keep a database per query window.** Existing: `SqlStudioModel.LoadDatabase` and `Script` call `ChangeDatabaseAsync` on the one shared connection, so expanding a database in the tree changes where the next F5 runs; only the connection line shows it. PyCharm resolves a console against its selected schema (verified, run a query page). **Finding**, read from the source, not run (SQL Server; SQLite has one database). Benefit: no statement runs against an unexpected database.
+127. **Keep or confirm unsaved query text.** Existing: `SqlStudioDialog.Close` disposes a model that is created anew on each opening (`SqlStudioTool.Create`), so Esc discards every query window without a question; `EditorDialog` protects unsaved text. **Finding**, read from the source, not run; what the IDEs keep was not read. Benefit: typed queries are not lost.
+128. **Reuse the query history.** Existing: `SqlQueryHistory` (200 entries in memory) shown by F12 as one cut line each. PyCharm filters the history and pastes an entry back (verified). Benefit: rerun an earlier statement without typing it; keeping it on disk is a further step.
+129. **Error lines of a run selection.** Existing: `SqlStudioDialog.RunText` passes line 1 for a selection, so the line in an error message counts from the selection, and a message cannot be opened. **Proposal, unverified**: the IDEs' error navigation was not read. Benefit: jump to the failing statement in the script.
+
+**Debugging**
+
+130. **Scroll the debugger's variables pane.** Existing: `DebugDialog.VariablesView` is a `LinesControl` that holds watches, the call stack and the locals in that order, with no scrolling. VS Code, Eclipse and PyCharm show variables in a tree view (verified in survey 6). **Finding**, read from the source, not run: with a deep stack the locals fall below the pane. Related to item 78. Benefit: every value can be read.
+
+**Suggested order** (new items only, by value to iTerminal)
+
+1. Items 127, 126 and 125: data loss, wrong database, hidden rows.
+2. Item 116, then 115: files, then completion.
+3. Items 130 and 128.
+4. Items 117 and 119: data editing with transactions.
+5. Items 118, 120, 121, 129.
+6. Items 122 to 124 last.
+
+**Candidates already covered**
+
+- Saved connections and an object tree with columns, indexes and foreign keys: present (`SqlConnectionProfiles`, `SqlExplorer.cs`).
+- Running a selection or the whole window, `GO` batches, cancel: present (F5, Shift+F5, `SqlBatchSplitter`).
+- Estimated plan: present (F6). CSV export: present (F11). Script as SELECT, CREATE, INSERT, UPDATE, DELETE, DROP and EXEC: present (`SqlScriptBuilder`).
+- Explicit Python interpreter choice: item 45.
+
+#### Status after the pull of 2026-12-24 (commit ecd1c8c3)
+
+Re-checked at commit `ecd1c8c3` by grep and by reading `StudioModel.cs`, `DebugModel.cs` and `StudioDialogs.cs`; nothing was run. The two commits since `dc1afac0` (SQL studio, Copilot commands and workflows) implement none of the items that were open.
+
+- Removed as implemented: items 22, 25, 26, 43, 53 and 68 (see "Removed items"). Partly built items 13, 27 and 59 were narrowed to what is missing.
+- Item 40: partly built. A workspace with exactly one startable project makes it the Startup project (`StudioModel.Tick`); a choice is still held in memory only.
+- Item 52: less than its text says. `DebugModel.Start` always calls `PlanDebug` with `debugTests` false, so the window cannot start `pytest` under the debugger.
+- Items 88 and 96 describe one gap (the studio's keys cannot be rebound), and items 81 and 90 one feature (Hot Reload); count each pair once. Item 69 adds nothing beyond item 36.

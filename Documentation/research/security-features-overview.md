@@ -1481,3 +1481,105 @@ These are the new items only, ranked by value to iTerminal.
 **Totals after survey 14**
 
 100 items. Built: 3 (items 3, 20 and 22). Partly: 18. Missing: 79, of which items 94 to 100 are new.
+
+### Survey 15: AI model-file signatures, a Debian package check, Windows Defender health and audit policy, the Encrypted Client Hello signal in DNS, and SSVC triage
+
+Surveyed on 2026-12-24 on branch `docs/research-security-survey-15`, cut from `main` at commit `ecd1c8c3`. Topics: the OpenSSF model signing specification, the `debsig-verify` package check for `.deb` files, the Defender status cmdlet, the `auditpol` audit policy, the `ech` parameter of HTTPS DNS records and the CISA SSVC decision tree. Items 4, 34 and 76 were re-checked against the source and changed status (see the status block below). The basis is official documentation (the OpenSSF specification README, the release record of the model-transparency project, Microsoft Learn, the Debian manual page, the RFC Editor and the CISA SSVC page), not run-time behaviour. Where a result came from a search summary only, the item says so. "Not found" means a case-insensitive grep of the tracked `*.cs` files at commit `ecd1c8c3` (`git grep` over the whole repository, which covers `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/`, `iTerminal.Application.Formats/`, `iTerminal.Security/` and `iTerminal.Composition/`). `iTerminal.Core/` holds only build output now, so no finding comes from it.
+
+**Signatures**
+
+101. **OpenSSF model signing check for model folders.**
+    - Missing: nothing checks a signature or a file manifest on a model folder, so the model files of items 94 and 95 are read without any provenance check. Terms: `model-signing`, `model_signing`, `model transparency`, `\boms\b` (not found). The only match for `model.?sign` is `ViewModel.Sign(` in `iTerminal.Presentation.Xaml/Dialogs/ProtectDialogs.cs`.
+    - Fits: a pure manifest check in `iTerminal.Security`, which reads the detached signature bundle that item 38 would read and compares each file's digest with the manifest, shown as one fact per file. A verdict says that the files match the manifest and which signer the bundle names. It does not say that the signer is trusted. The reference implementation is a Python package, and the installation rule in `runtime-dependencies.md` names system package managers only, so a pip route is a decision for the maintainer.
+    - Seen in: the OpenSSF Model Signing specification README. It describes a detached signature file in the Sigstore bundle format, holding a DSSE envelope with an in-toto statement and a manifest of file hashes (SHA-256 by default, or BLAKE2b). It accepts bare keys, PKI chains and keyless Sigstore signing, and names Apache-2.0 for the source, the Community Specification License 1.0 for the specifications and CC BY 4.0 for other documentation ([model-signing-spec](https://raw.githubusercontent.com/ossf/model-signing-spec/main/README.md)). The release record of the model-transparency project shows v1.1.1, published 10 October 2025, not a prerelease ([release record](https://api.github.com/repos/sigstore/model-transparency/releases/latest)).
+    - Size: not estimated. Effort note: needs the bundle reader of item 38 first.
+    - Not found: `model-signing`, `model_signing`, `model transparency`, `\boms\b`.
+    - Unverified: the date of the specification (the README gives only a 2024 copyright notice); the licence of the model-transparency repository (not shown in the release record).
+
+102. **Debian package signature check (`debsig-verify`).**
+    - Missing: nothing checks the origin signature of a `.deb` file. Item 52 covers `.rpm` packages only, and survey 7 recorded no local `.deb` check. Terms: `debsig`, `dpkg-sig`, `origin signature`, `dpkg-deb` (not found).
+    - Fits: a read-only action on a `.deb` file, beside the rpm check of item 52, run through `IExternalProcessRunner` with a fixed argument list. The tool is installed by the system's package manager through `SystemToolRuntimeDependency`, as `RarRuntimeDependency` is (`runtime-dependencies.md`). The policies and keyrings are the system's own (`/etc/debsig/policies/` and `/usr/share/debsig/keyrings/`), and a key is never taken from beside the package (`file-operations.md`). Each exit code becomes a sentence: success, no origin signature, no matching policy, no policy passed, or verification failed.
+    - Seen in: the `debsig-verify(1)` manual page, version 0.35 in the unstable suite, with its source last updated 18 September 2026. It gives the syntax (`debsig-verify [option...] deb`), the policy and keyring directories, the rule that the policy's origin must match the key ID of the origin signature, and the exit codes 0, 1 and 10 to 14 ([debsig-verify(1)](https://manpages.debian.org/unstable/debsig-verify/debsig-verify.1.en.html)).
+    - Size: not estimated. Effort note: a fixed process call, Linux only.
+    - Not found: `debsig`, `dpkg-sig`, `origin signature`, `dpkg-deb`.
+    - Unverified: the licence of debsig-verify (not read); whether the package is in the apt repositories of the target distributions (not checked; the search results named the Debian tracker and Ubuntu manual pages only).
+
+**Windows**
+
+103. **Microsoft Defender health status (`Get-MpComputerStatus`), read-only.**
+    - Missing: nothing reads whether Defender's real-time protection is on, how old its signatures are or whether its service is enabled. Terms: `Get-MpComputerStatus`, `MpComputerStatus`, `RealTimeProtection`, `AntivirusSignatureAge` (not found). `DefenderScanService` (`iTerminal.Application/Services/Defender/`) finds `MpCmdRun.exe` and runs scans only.
+    - Fits: a read-only service beside `DefenderScanService`, shown as facts in the Defender dialog or the System Info dialog. It runs the cmdlet through PowerShell with a fixed argument list, on a background task, and reads the named properties from its output. It shares its route with items 86, 88 and 97, and changes nothing.
+    - Seen in: the Microsoft Learn page for `Get-MpComputerStatus`, updated 14 May 2025, which gives the syntax with `-CimSession` and `-AsJob` and an example whose properties include `AntivirusEnabled`, `AntivirusSignatureAge`, `RealTimeProtectionEnabled`, `BehaviorMonitorEnabled` and `AMServiceEnabled` ([Get-MpComputerStatus](https://learn.microsoft.com/powershell/module/defender/get-mpcomputerstatus)). The example output is dated 2013, so the property names are taken as the page shows them.
+    - Size: not estimated. Effort note: Windows only, one cmdlet on the route of items 86, 88 and 97.
+    - Not found: `Get-MpComputerStatus`, `MpComputerStatus`, `RealTimeProtection`, `AntivirusSignatureAge`.
+    - Unverified: the full property list (a search snippet of a Microsoft forum thread says the cmdlet page shows only a subset, [forum thread](https://techcommunity.microsoft.com/discussions/microsoftdefenderatp/get-mpcomputerstatus-properties-information/4043278)); whether a standard account can read the status without elevation (the page does not say).
+
+104. **Windows audit policy status (`auditpol /get`), read-only.**
+    - Missing: nothing reads the system audit policy, so the user cannot see which Windows events the machine records. Terms: `auditpol`, `AuditPolicy`, `Get-AuditPolicy`, `AuditCategory` (not found). Item 56 covers the Linux audit subsystem, and item 8 and security-tools 3.7 read logs rather than the policy.
+    - Fits: a Windows row in `WindowsSystemProbes` (`iTerminal.Application/Services/SystemInfo/`), beside the Windows root store listing of item 58 and the Secure Boot state of item 43, shown in the System Info dialog. It runs `auditpol /get /category:* /r` through `IExternalProcessRunner` with a fixed argument list and shows each subcategory's setting as a fact. "Needs an administrator" is shown when the read is refused. Nothing is changed.
+    - Seen in: the Microsoft Learn page for `auditpol get`, updated 22 October 2025. It gives the switches `/category` (with `*` for every category), `/subcategory`, `/user`, `/option` and `/r` for CSV output, and says that a read needs the Read permission on the policy object or the right to manage auditing and the security log ([auditpol get](https://learn.microsoft.com/windows-server/administration/windows-commands/auditpol-get)).
+    - Size: not estimated. Effort note: a fixed process call whose CSV output is read as text.
+    - Not found: `auditpol`, `AuditPolicy`, `Get-AuditPolicy`, `AuditCategory`.
+    - Unverified: whether a standard account can run the read (the page gives the permission rule and no test); the exact column layout of the CSV output (not shown as an example on the page).
+
+**Network**
+
+105. **Encrypted Client Hello signal in the HTTPS DNS record.**
+    - Missing: the DNS lookup asks for addresses and pointers only (`iTerminal.Infrastructure/Services/NetworkTools/NetworkToolService.cs`), so nothing shows whether a host publishes an Encrypted Client Hello configuration. Terms: `\bech\b`, `SVCB`, `HTTPS record`, `ECHConfig`, `Encrypted Client Hello`, `RRType`, `DnsRecordType` (not found). Items 37, 78 and 79 ask the same DNS tool for other record types.
+    - Fits: an HTTPS record query in `NetworkToolService`, read for the `ech` parameter and shown as a fact about the domain's DNS: the record's priority and whether it carries the parameter. A set of records where some carry the parameter and some do not is flagged with the RFC's downgrade warning, as a hint. The verdict says that the record is the domain's own statement, not the result of a connection.
+    - Seen in: RFC 9848, "Bootstrapping TLS Encrypted ClientHello with DNS Service Bindings", a Standards Track document of March 2026. It defines the `ech` SvcParam (key number 5) for SVCB and HTTPS records, requires a client to finish SVCB resolution before it sends a ClientHello, and warns that an RRSet with some records carrying `ech` and some without is open to a downgrade ([RFC 9848](https://www.rfc-editor.org/rfc/rfc9848.html)).
+    - Size: not estimated. Effort note: one more record type through the DNS query path shared with items 37, 78 and 79.
+    - Not found: `\bech\b`, `SVCB`, `HTTPS record`, `ECHConfig`, `Encrypted Client Hello`, `RRType`, `DnsRecordType`.
+    - Unverified: the wire layout of the SVCB and HTTPS records, which RFC 9460 defines and which was named but not fetched; the layout of the ECH configuration value (not read); whether the .NET resolver can ask for the HTTPS record type, or a raw DNS query is needed (not checked).
+
+**Triage**
+
+106. **CISA Stakeholder-Specific Vulnerability Categorization (SSVC) outcome.**
+    - Missing: no finding shows a triage outcome. The known-exploited flag (item 64), the EPSS estimate (item 68) and the CVSS metrics (item 67) are proposed but none gives a decision. Terms: `ssvc`, `decision point`, `exploitation status`, `automatable`, `mission prevalence` (not found).
+    - Fits: a pure function in `iTerminal.Security`, beside `SecurityHeaderGrader`, that takes the decision-point values the user gives and returns an outcome label with the path it took through the tree. The exploitation value can come from item 64 when the user accepts it. The label is an aid to the user's own triage. It is never a severity and never a verdict on a system.
+    - Seen in: the CISA SSVC page, which names five decision points (exploitation status, technical impact, automatable, mission prevalence and public well-being impact), four outcomes (Track, Track*, Attend and Act), and links the SSVC guide and calculator ([CISA SSVC](https://cisa.gov/ssvc)). The page states no licence or reuse terms.
+    - Size: not estimated. Effort note: a pure function, once the licence and the decision tree are read from the guide.
+    - Not found: `ssvc`, `decision point`, `exploitation status`, `automatable`, `mission prevalence`.
+    - Unverified: the guide's date (a search summary gives November 2022; the PDF was not read); the value sets of each decision point and the mapping to outcomes (not read from the guide); the licence of the guide and of the open repository (not checked).
+
+**Suggested order (survey 15)**
+
+These are the new items only, ranked by value to iTerminal.
+
+1. Windows audit policy status (104): read-only and small, and the Windows side of item 56.
+2. Defender health status (103): read-only, one cmdlet, on the Defender route of items 86, 88 and 97.
+3. Debian package signature check (102): closes the `.deb` gap that item 52 leaves, through a system package.
+4. ECH signal in the HTTPS record (105): one more DNS record type, after the query path of items 37, 78 and 79 exists.
+5. SSVC outcome (106): a pure function, once the guide's licence and tree are read.
+6. OpenSSF model signing check (101): needs the bundle reader of item 38 first, and its reference tool is a Python package outside the runtime-dependency pattern.
+
+**Already covered, or considered and not added (survey 15)**
+
+- Windows firewall status, persistence review, permission audits, local account review and Lynis: security-tools 3.6, so no new item.
+- Defender exclusions, controlled folder access and attack surface reduction rules: items 86, 88 and 97. The Defender malware scan is security-tools section 2 (Have).
+- Hayabusa and Chainsaw (Sigma-based hunting): item 8. Not researched in this survey.
+- HPKE (RFC 9180): overlaps item 74. Not researched in this survey.
+- SLSA provenance: item 9 covers the in-toto predicates. Not researched in this survey.
+- Hadolint (a Dockerfile linter): item 73 covers Dockerfiles. Not researched in this survey.
+- CRLite and other offline revocation data: item 18 is the place for them. Not researched in this survey.
+- Luhn check for card numbers: item 99. Not researched in this survey.
+- macOS Keychain: item 16.
+- Docker Bench for Security: considered and not added, because the project is out of date. Its latest release is v1.6.1, dated 20 December 2023 ([release record](https://api.github.com/repos/docker/docker-bench-security/releases/latest)), and a search summary says it targets CIS Docker Benchmark v1.6.0. A project more than a year old is skipped.
+
+#### Status after the pull of 2026-12-24 (survey 15)
+
+- Item 4 (CycloneDX reader): Missing to Partly. `iTerminal.Application.Formats/Sbom/SbomSummary.cs` (commit `5caec692`, 2026-12-07, renamed by `98d7f6f2`) reads CycloneDX JSON documents named `.cdx.json` or `.bom.json` and lists their components (`bomFormat` check at line 65). The F3 viewer calls it through `FileToTextConverterService.cs` (line 1090). The XML form and the package check of item 36 are still missing.
+- Item 34 (SPDX reader): Missing to Partly. The same file reads SPDX 2.x JSON (the `spdxVersion` key, `.spdx.json`) and the SPDX tag-value form (`.spdx`). An SPDX 3.x JSON-LD document has no `spdxVersion` key, so `Summarize` throws a `FormatException` for it; SPDX 3.x is still missing.
+- Item 76 (PKCS #10 request reader): Missing to Partly. `iTerminal.Application.Formats/Security/PkiContainerSummary.cs` reads `.csr` requests (`Request`, from line 160) and lists the subject, the key size, the subject alternative names and the signature algorithm. The F3 viewer calls it through `FileToTextConverterService.cs` (line 384). The class states that it never checks a signature, so the request's own signature check is still missing.
+- Item 7 (open issue on default-on RFC 3161 stamping): still Partly, and the source still matches the claim. The registration moved to `iTerminal.Composition/iTerminalApplicationBuilderExtension.cs` (line 344). `EvidenceNotebookService.cs` stamps at lines 154 and 333 through `StampAsync` (line 350), which checks only that a stamper is registered. The default authority is `DefaultAuthority` in `iTerminal.Application/Services/Timestamps/ITimestampAuthority.cs` (line 30).
+- Item 47 (terminal escape neutralisation): still Partly. Three readers now strip control characters from their own text (`ShellLinkReader.cs` line 224, `AuthenticationResultsReader.cs` line 102, `BoundedFileReader.cs` line 97), but the plain text viewer still has no filter (no match for `IsControl` or `\u001b` in `iConsole/Model/TextModel.cs` or `iConsole/Controls/Viewers/`).
+- Item 21 (Linux sandboxing): still Partly. `iTerminal.Core.Test/Services/Shell/SessionSandboxSelectionTest.cs` (lines 58 and 79) asserts that the sandbox name `landlock` is refused and the selection stays `none`, so no Landlock code exists.
+- Item 81 (paste guard): still Partly. `iConsole.Test/Emulation/TerminalEmulatorModesTest.cs` (line 95) feeds `?2004h` to the emulator as a child program would, but no code sends the `ESC [ 200 ~` markers around a paste.
+- Items 3, 20 and 22 remain Built. `MLDsa` is in `iTerminal.Application/Services/Signing/SignatureService.cs`, `SecurityHeaderGrader` in `iTerminal.Security/Headers/`, and `OpenPgpSignatureReader` in `iTerminal.Security/OpenPgp/`.
+- Items 18 and 30 remain Partly. `X509RevocationMode` is still set only in `iTerminal.Application.Formats/Pdf/PdfSignatureReader.cs` (line 298, `NoCheck`), and `FixedTimeEquals` is still called once, in `iTerminal.Application/Services/Sharing/FileShareRequestHandler.cs` (line 143).
+- Every other Missing item had no match for the terms in its "Not found" list in a sweep of about 190 terms over the tracked `*.cs` files. The hits that were read are not the features: `vulnerab` and `cyclonedx` in the SBOM summary (item 14), `selinux` in a stream test (item 31), `PassKeys` (a label of the shredder dialog, item 32), `lockdown` in the iOS device service (item 35), `md5sums` in a comment of the hash manifest (item 36), `sshd_config` in the syntax highlighter (item 40), `checksig` as the name of a `CheckSignature` method in the PDF and timestamp code (item 52), `principals` in a test name (item 70), `dmarc` in comments and tests of the Authentication-Results reader (item 72), `encapsulat` in the PKI summary (item 74), the `scrypt` substring of `IsCrypted` in the archive code (item 75, word-bounded `\bscrypt\b` finds nothing), `blocklist` for the Azure storage block list (item 80), `getcap` in `GetCapabilitiesAsync` (item 83), and `pickle` in a recipe name (item 94).
+- Path drift, which is not a status change: `iTerminal.Core/` holds build output only, so the source paths in the items above that name it now sit under `iTerminal.Application/`, `iTerminal.Infrastructure/`, `iTerminal.Presentation/` or `iTerminal.Application.Formats/`. `NetworkToolService` is at `iTerminal.Infrastructure/Services/NetworkTools/`, and `WindowsSystemProbes` and `LinuxSystemProbes` are at `iTerminal.Application/Services/SystemInfo/`.
+
+**Totals after survey 15**
+
+106 items. Built: 3 (items 3, 20 and 22). Partly: 21 (5, 7, 10, 11, 12, 13, 16, 18, 21, 23, 27, 30, 47, 49, 50, 53, 80, 81, and the new Partly items 4, 34 and 76). Missing: 82, of which items 101 to 106 are new.

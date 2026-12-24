@@ -29,10 +29,10 @@ verified.
   tools that other managers do not ship.
 - **Most of the classic dual-pane workflow is in place:** function-key bar, marks by pattern,
   Brief and Long listings, a multi-rename dialog with a live preview, a conflict prompt with
-  apply-to-all, verify-after-copy, rename undo, a plug-in loader for viewers and editors, and a
-  command palette.
+  apply-to-all, verify-after-copy, rename undo, a plug-in loader for viewers and editors, a
+  quick view (Ctrl+F3), a `keymap.json` key map and a command palette.
 - **The biggest gaps are layout and customisation.** iTerminal has one panel layout, one model
-  per panel, no tabs, no user keymap, no scripting API for commands or columns, and no way to
+  per panel, no tabs, no keymap presets, no scripting API for commands or columns, and no way to
   change the arrangement of the screen beyond the workspace manager's saved locations. These
   are what Total Commander, Far and Directory Opus users notice first.
 - **Several GUI-shell conveniences are absent for structural reasons,** not oversight: drag and
@@ -58,7 +58,7 @@ verified.
 | Info panel (other panel's entry details) | Y (palette) | Y | Y | Y | Y | Y | Y | - | Y | - | - |
 | Tree panel (folder tree as a panel) | P (in folder selector only) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Thumbnails in panel | - | - | Y | - | Y | Y | Y | Y | Y | Y | Y (Yazi) |
-| Quick view of the cursor file in the other panel | P (Preview drive, Ctrl+F3 toggle) | Y | Y | Y | Y | Y | Y | - | Y (Space) | Y | Y |
+| Quick view of the cursor file in the other panel | Y (Ctrl+F3; info listing too) | Y | Y | Y | Y | Y | Y | - | Y (Space) | Y | Y |
 | Custom columns (extension, tags, hash, EXIF, owner) | - | P | Y | Y | Y | Y | Y | Y | Y | Y | - |
 | Sort by any column, reversed | Y (sort modes, Panels page) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Group by folder, date or type | - | - | P | - | P | Y | - | Y | Y | Y | - |
@@ -155,7 +155,7 @@ verified.
 | Cloud (OneDrive, Google Drive, S3) | Y (OneDrive, Google Drive; S3 drive, no profile form) | - | P (plug-ins) | P | P | Y | - | Y | Y | Y | - |
 | Phone / MTP | Y | P | P | - | P | Y | - | Y | Y | Y | - |
 | Saved site manager with stored credentials | Y (SSH, PowerShell, FTP, WebDAV; SMB and S3 forms missing) | Y | Y | Y | Y | Y | Y | - | - | Y | - |
-| Keep-alive and reconnect | ? | Y | Y | Y | Y | Y | Y | - | - | - | - |
+| Keep-alive and reconnect | P (SSH and FTP keep-alive; reconnect not verified) | Y | Y | Y | Y | Y | Y | - | - | - | - |
 | Git revisions as folders | Y | - | - | - | - | - | - | - | - | - | - |
 | Docker containers as folders | Y | - | - | - | - | - | - | - | - | - | - |
 | Recycle bin as folder | Y | - | Y | - | Y | Y | Y | Y | Y | Y | - |
@@ -165,7 +165,7 @@ verified.
 | Feature | iTerminal | mc | TC | Far | DC | Opus | FC | Explorer | Finder | GNOME/KDE | Ranger/Yazi |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Text viewer with search and wrap | Y | Y | Y | Y | Y | Y | Y | - | - | - | Y |
-| Hex view with edit | P (hex view, edit not verified) | Y | Y | Y | Y | Y | Y | - | - | - | - |
+| Hex view with edit | Y (F4 editor, hex mode) | Y | Y | Y | Y | Y | Y | - | - | - | - |
 | Image viewer | Y (ASCII art or Sixel) | P | Y | Y | Y | Y | Y | Y | Y | Y | P (Kitty and Sixel) |
 | Built-in editor with syntax colouring | Y | P | Y | Y | Y | Y | Y | - | - | - | - |
 | Plug-in viewers and editors (F3, F4) | Y (loader, plug-in folder) | - | Y (WLX, WCX) | Y (Lua) | Y (Lua) | Y | - | - | - | - | - |
@@ -179,7 +179,7 @@ verified.
 | Command line under the panels | Y | Y | Y | Y | Y | Y | Y | - | - | - | Y |
 | User menu / custom commands | Y | Y | Y | Y | Y | Y | Y | - | - | - | Y |
 | Command palette | Y | - | Y | Y | Y | Y | - | Y | Y | Y | - |
-| Key remapping / keymap file | - | Y | Y | Y | Y | Y | Y | - | - | - | Y (config file) |
+| Key remapping / keymap file | P (`keymap.json`, no presets) | Y | Y | Y | Y | Y | Y | - | - | - | Y (config file) |
 | Scripting / plug-in API for commands and columns | - | - | Y (WCX, WFX) | Y (Lua, .NET) | Y (Lua) | Y | - | - | - | - | Y (config files) |
 | Themes | Y | Y | Y | Y | Y | Y | Y | P | P | Y | Y |
 | Drag and drop to and from other apps | - | - | Y | - | Y | Y | Y | Y | Y | Y | - |
@@ -214,10 +214,9 @@ written for whoever plans the next round of work.
 5. **Undo should match what the user sees.** Ctrl+Z currently undoes one rename or one dialog
    move. A user who moves five files with F6 and presses Ctrl+Z expects the batch back. A
    journal with a visible "Undo last N operations" entry would close that expectation gap.
-6. **Keymap changes are a trust problem.** Remapping is requested by mc and Total Commander
-   users, but the rules in `CLAUDE.md` (no Alt+letter hot keys, Ctrl+Alt is typing, Ctrl+M is
-   Enter) must be enforced when a user binds a key. A keymap file with a conflict report is
-   safer than free remapping.
+6. **Keymap changes are a trust problem.** `keymap.json` refuses the keys that the rules in
+   `CLAUDE.md` forbid, but a binding is only checked against other bindings in the file, not
+   against default keys. Presets for mc and Total Commander users should come with that check.
 7. **Accessibility is a gap to name, not hide.** The console renderer draws everything through
    one buffer, so a screen reader cannot read the panels today. A mode that prints the focused
    entry and the footer as plain lines would be the first step; it is not built.
@@ -233,39 +232,37 @@ check" says what was found in the code; "Build notes" says what the feature need
 | --- | --- | --- | --- | --- |
 | 1 | **Panel tabs** | TC, DC, Opus, FC, Explorer, Finder, Ranger | Confirmed absent: no tab type for panels; `Tab` exists only in `iConsole` for dialogs | A `PanelTabsService` in front of `ContentModelService`, which assumes one model per panel name. Each tab keeps its own model, history and lock. Key chord must follow the no-Alt+letter rule. |
 | 2 | **Horizontal split and panel width ratio, hide one panel** | mc, TC, Far, DC, Opus, FC | Confirmed absent: one fixed side-by-side layout; `WorkspaceLayout` stores locations, not geometry | Extend `WorkspaceLayout` with orientation, ratio and a hidden flag; route resize through `Buffer.SyncLock`. |
-| 3 | **Key remapping with presets** | mc, TC, Far, DC, Opus, FC, Ranger, Yazi | Confirmed absent: no user keymap; key handling is code-defined | A keymap file with mc, TC and Far presets, plus a conflict report that refuses Alt+letter hot keys and Ctrl+Alt chords (see CLAUDE.md). |
-| 4 | **Thumbnails and graphical preview in the panel** | TC, DC, Opus, FC, Explorer, Finder, GNOME/KDE, Yazi | Partial: `SixelOverlay` and `SixelEncoder` exist for splash and image viewer, not for panels | Thumbnail column or strip using Sixel or Kitty graphics, ASCII fallback, cache keyed by path and mtime, decoded off the render thread. |
-| 5 | **Scripting / plug-in API for commands and columns** | TC (WCX, WFX), Far (Lua, .NET), DC (Lua), Opus | Partial: `PluginManagerService` loads viewers and editors (F3, F4) only | Extend the plug-in contract to commands and custom columns. Plug-ins must not block key handlers (CLAUDE.md, 200 ms budget). |
-| 6 | **Undo journal for copy, move and delete** | Opus, Explorer (recycle) | Partial: `RenameUndoService` is one step, for rename and dialog moves only | A bounded journal of operations with the source and target, with "Undo last N" in the footer. Delete already uses the recycle bin and is recoverable. |
+| 3 | **Thumbnails and graphical preview in the panel** | TC, DC, Opus, FC, Explorer, Finder, GNOME/KDE, Yazi | Partial: `SixelOverlay` and `SixelEncoder` exist for splash and image viewer, not for panels | Thumbnail column or strip using Sixel or Kitty graphics, ASCII fallback, cache keyed by path and mtime, decoded off the render thread. |
+| 4 | **Scripting / plug-in API for commands and columns** | TC (WCX, WFX), Far (Lua, .NET), DC (Lua), Opus | Partial: `PluginManagerService` loads viewers and editors (F3, F4) only | Extend the plug-in contract to commands and custom columns. Plug-ins must not block key handlers (CLAUDE.md, 200 ms budget). |
+| 5 | **Undo journal for copy, move and delete** | Opus, Explorer (recycle) | Partial: `RenameUndoService` is one step, for rename and dialog moves only | A bounded journal of operations with the source and target, with "Undo last N" in the footer. Delete already uses the recycle bin and is recoverable. |
 
 ### 4.2 Medium priority
 
 | # | Feature | Seen in | Source check | Build notes |
 | --- | --- | --- | --- | --- |
+| 6 | **Keymap presets** | mc, TC, Far, DC, Opus, FC, Ranger, Yazi | Partial: `keymap.json` rebinds commands; no presets, no check against default keys | mc, TC and Far preset files and a default-key registry for the conflict report. |
 | 7 | **Brief, Long and Full in one place; tree as a panel mode** | mc, TC, Far, DC, Opus, FC, Ranger | Partial: Brief, Long and Info exist; tree exists only in the folder selector | Add tree as a `ContentBrowser` mode that reuses the folder selector's tree tab page. |
-| 8 | **Quick view of the cursor file in the other panel** | mc, TC, Far, DC, Opus, FC, Finder, GNOME/KDE, Yazi | Partial: `TogglePreviewCommand` and the Preview drive show a file in a panel; not a key-driven quick view of the other panel | Make the Preview drive a mode that follows the other panel's cursor; keep the viewer's own keys. |
-| 9 | **Custom columns and sort by them** | TC, Far, DC, Opus, FC, Explorer | Confirmed absent: fixed columns | Column registry (extension, tags, colour label, EXIF date, hash, owner, hard-link count); sort mode per column. |
-| 10 | **Synchronised browsing (mirror panels)** | TC, DC, Opus | Confirmed absent | Toggle that makes the other panel follow the same relative path. Needs a rule for remote and archive panels. |
-| 11 | **Aliases and jump-to-bookmark by one key** | TC, Far, DC, Opus, Ranger | Partial: folder selector has favourites and history; no one-key jump | Named aliases (`@name`) and a bookmark key list in the folder selector. Keys must not be Alt+letter. |
-| 12 | **Multi-rename with regex, case change, date and EXIF tokens** | TC, Far, DC, Opus, FC | Partial: `MultiRenamePattern` has `[N]`, `[N:n]`, `[C]`, `[E]` and plain ordinal Find/Replace | Add regex Find/Replace with capture groups, case tokens (`[U]`, `[L]`), date tokens (`[d]`) and EXIF or tag tokens. The live preview and undo already exist. |
-| 13 | **Resume and bandwidth limit for transfers** | TC, Opus, DC (partial) | Confirmed absent | Resume needs ranged reads on the remote drives (FTP REST, WebDAV range); a per-transfer rate limiter in the copy loop. |
-| 14 | **Index-backed instant search and saved searches** | Explorer, Finder, GNOME/KDE, TC, Opus | Unverified: `FolderIndexJob` exists; Find walks the disk | Check whether the index answers name search; add regex, saved searches and results that stay as a panel. |
-| 15 | **Shell context menu verbs and drag and drop** | Explorer, Finder, GNOME/KDE, TC, DC, Opus, FC | Confirmed absent | Windows: a shell bridge for verbs. Terminal: drag and drop is not available; offer "copy path" and "send to" instead. |
-| 16 | **Accessibility mode** | Explorer, Finder, GNOME/KDE, TC, DC, Opus, FC | Confirmed absent | A linear text mode that prints the focused entry, the footer and the dialog in plain lines; high-contrast theme. |
+| 8 | **Custom columns and sort by them** | TC, Far, DC, Opus, FC, Explorer | Confirmed absent: fixed columns | Column registry (extension, tags, colour label, EXIF date, hash, owner, hard-link count); sort mode per column. |
+| 9 | **Synchronised browsing (mirror panels)** | TC, DC, Opus | Confirmed absent | Toggle that makes the other panel follow the same relative path. Needs a rule for remote and archive panels. |
+| 10 | **Aliases and jump-to-bookmark by one key** | TC, Far, DC, Opus, Ranger | Partial: folder selector has favourites and history; no one-key jump | Named aliases (`@name`) and a bookmark key list in the folder selector. Keys must not be Alt+letter. |
+| 11 | **Multi-rename with regex, case change, date and EXIF tokens** | TC, Far, DC, Opus, FC | Partial: `MultiRenamePattern` has `[N]`, `[N:n]`, `[C]`, `[E]` and plain ordinal Find/Replace | Add regex Find/Replace with capture groups, case tokens (`[U]`, `[L]`), date tokens (`[d]`) and EXIF or tag tokens. The live preview and undo already exist. |
+| 12 | **Resume and bandwidth limit for transfers** | TC, Opus, DC (partial) | Confirmed absent | Resume needs ranged reads on the remote drives (FTP REST, WebDAV range); a per-transfer rate limiter in the copy loop. |
+| 13 | **Index-backed instant search and saved searches** | Explorer, Finder, GNOME/KDE, TC, Opus | Unverified: `FolderIndexJob` exists; Find walks the disk | Check whether the index answers name search; add regex, saved searches and results that stay as a panel. |
+| 14 | **Shell context menu verbs and drag and drop** | Explorer, Finder, GNOME/KDE, TC, DC, Opus, FC | Confirmed absent | Windows: a shell bridge for verbs. Terminal: drag and drop is not available; offer "copy path" and "send to" instead. |
+| 15 | **Accessibility mode** | Explorer, Finder, GNOME/KDE, TC, DC, Opus, FC | Confirmed absent | A linear text mode that prints the focused entry, the footer and the dialog in plain lines; high-contrast theme. |
 
 ### 4.3 Lower priority
 
 | # | Feature | Seen in | Source check | Build notes |
 | --- | --- | --- | --- | --- |
-| 17 | Horizontal list of folders in the panel title (breadcrumb) | Explorer, Finder, GNOME/KDE, TC, DC | Partial: path in title | Clickable breadcrumb with mouse support already in the console. |
-| 18 | Group by folder, date or type | Opus, Explorer, Finder, GNOME/KDE | Confirmed absent | Grouping headers in `ContentBrowser`; sort is in place, grouping is not. |
-| 19 | Create many files from a template | Opus | Confirmed absent | Template dialog that uses the multi-rename token engine. |
-| 20 | NTFS junction creation, alternate data streams, hard-link count column | TC, Far, DC, Opus, FC, Explorer | Confirmed absent | Windows-only; needs a Windows-only code path and tests that run on Windows. |
-| 21 | Three-way merge | Opus (via external tools), DC | Confirmed absent | Also tracked in `mc-parity.md` item 17. |
-| 22 | Headless CLI (`iterminal sync`, `find`, `dedupe`) | Opus, DC (partial) | Confirmed absent | Reuse the sync, compare and duplicate engines. |
-| 23 | Keep-alive and reconnect for remote panels | TC, Far, DC, Opus, FC | Unverified | Check the remote services for reconnect behaviour before building. |
-| 24 | Smaller remote gaps: S3 and SMB profile forms, FTP passive and active choice, TLS mode | TC, Far, DC, Opus | Confirmed: profile form exists for SSH, PowerShell, FTP and WebDAV only | Add to `RemoteConnectionManagerDialog`. |
-| 25 | Hex view editing | mc, TC, Far, DC, Opus, FC | Partial: hex view exists, no edit | Edit in the hex view with a dirty flag and the existing unsaved-changes prompt. |
+| 16 | Horizontal list of folders in the panel title (breadcrumb) | Explorer, Finder, GNOME/KDE, TC, DC | Partial: path in title | Clickable breadcrumb with mouse support already in the console. |
+| 17 | Group by folder, date or type | Opus, Explorer, Finder, GNOME/KDE | Confirmed absent | Grouping headers in `ContentBrowser`; sort is in place, grouping is not. |
+| 18 | Create many files from a template | Opus | Confirmed absent | Template dialog that uses the multi-rename token engine. |
+| 19 | NTFS junction creation, alternate data streams, hard-link count column | TC, Far, DC, Opus, FC, Explorer | Confirmed absent | Windows-only; needs a Windows-only code path and tests that run on Windows. |
+| 20 | Three-way merge | Opus (via external tools), DC | Confirmed absent | Also tracked in `mc-parity.md` item 15. |
+| 21 | Headless CLI (`iterminal sync`, `find`, `dedupe`) | Opus, DC (partial) | Confirmed absent | Reuse the sync, compare and duplicate engines. |
+| 22 | Reconnect for remote panels | TC, Far, DC, Opus, FC | Keep-alive exists for SSH and FTP; reconnect unverified | Check the remote services for reconnect behaviour before building. |
+| 23 | Smaller remote gaps: S3 and SMB profile forms, FTP passive and active choice, TLS mode | TC, Far, DC, Opus | Confirmed: profile form exists for SSH, PowerShell, FTP and WebDAV only | Add to `RemoteConnectionManagerDialog`. |
 
 ## 5. Features iTerminal has that the others mostly lack
 
@@ -287,27 +284,11 @@ For balance, and because these should be kept in any future comparison:
 1. Panel tabs, horizontal split and hide-panel, because these decide whether a Total Commander
    or Opus user stays. They change layout code, so they should land with end-to-end coverage in
    `iTerminal.Xaml.Test`.
-2. Key remapping with presets, and a keymap conflict report. Rules in CLAUDE.md are the check.
+2. Keymap presets, and a conflict check against default keys.
 3. Undo journal and an accessibility text mode.
-4. Thumbnails, quick view and tree as a panel mode.
+4. Thumbnails and tree as a panel mode.
 5. Custom columns, aliases, mirror browsing, resume and bandwidth limits.
 6. Scripting API and headless CLI, after the command and column registries are stable.
 
 Each item needs end-to-end coverage in `iTerminal.Xaml.Test` and, if it touches the real machine, a
 `SandboxServices` replacement (CLAUDE.md, "Tests must not touch the real machine").
-
-## 7. Corrections to earlier reviews
-
-[mc-parity.md](mc-parity.md) was written against an earlier branch. Checked against `main`:
-
-- Multi-rename is present (`MultiRenameDialog`, `MultiRenamePattern`, `MultiRenamePlanner`),
-  with `[N]`, `[N:n]`, `[C]`, `[E]`, plain Find/Replace, a live preview and one-step undo. It
-  is not present with regex or case and date tokens.
-- The conflict prompt is present: per file, with overwrite, skip, rename, keep newer and keep
-  larger, and an apply-to-all choice (`FileConflictResolver`, `Conflict.*` strings).
-- Verify-after-copy is present (`TransferDialog`, `TransferVerifier`, `TransferCommand`).
-- Brief, Long and Info listings are present (`ContentBrowser.PanelListingMode`).
-- Plug-ins are present for viewers and editors (`PluginManagerService`, F3 and F4). They are not
-  a command or column API.
-- Sixel is present for the splash screen and the image viewer, not for panel thumbnails.
-- Undo is one step, for rename and dialog moves. Copy and delete are not undoable here.
