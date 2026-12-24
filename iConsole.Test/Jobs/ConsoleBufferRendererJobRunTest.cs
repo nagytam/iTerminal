@@ -23,6 +23,14 @@ public class ConsoleBufferRendererJobRunTest
         return driver;
     }
 
+    /// <summary>Completes at the job's first write: the first pass has read the size the test starts with.</summary>
+    private static TaskCompletionSource FirstPassSignal(Mock<IConsoleDriver> driver)
+    {
+        TaskCompletionSource signal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        driver.Setup(d => d.Write(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<ConxelString>())).Callback(() => signal.TrySetResult());
+        return signal;
+    }
+
     private static async Task RunFor(ConsoleBufferRendererJob job, int milliseconds)
     {
         using CancellationTokenSource cts = new();
@@ -42,12 +50,14 @@ public class ConsoleBufferRendererJobRunTest
         buffer.Write(0, new Position(0, 1), new Size(5, 1), new ConxelString("hello", Color.White, Color.Black));
         buffer.Merge();
 
+        TaskCompletionSource firstPass = FirstPassSignal(driver);
         ConsoleBufferRendererJob job = new(driver.Object, buffer, dumpHelper: null, consoleOwnership: new ConsoleOwnership());
         Size? changed = null;
         job.WindowSizeChanged += (_, size) => changed = size;
 
-        Task run = RunFor(job, 700);
-        await Task.Delay(250);
+        Task run = RunFor(job, 3000);
+        // The size changes only once the job has read the first size: a change read as the job's first size is no change to it.
+        await firstPass.Task.WaitAsync(TimeSpan.FromSeconds(10));
         driver.SetupGet(d => d.WindowSize).Returns(new Size(30, 6));
         await run;
 
@@ -171,6 +181,7 @@ public class ConsoleBufferRendererJobRunTest
         buffer.Write(0, new Position(0, 1), new Size(5, 1), new ConxelString("hello", Color.White, Color.Black));
         buffer.Merge();
 
+        TaskCompletionSource firstPass = FirstPassSignal(driver);
         ConsoleBufferRendererJob job = new(driver.Object, buffer, dumpHelper: null, consoleOwnership: new ConsoleOwnership());
         int calls = 0;
         Size? laidOut = null;
@@ -184,8 +195,8 @@ public class ConsoleBufferRendererJobRunTest
             laidOut = size;
         };
 
-        Task run = RunFor(job, 1200);
-        await Task.Delay(250);
+        Task run = RunFor(job, 3000);
+        await firstPass.Task.WaitAsync(TimeSpan.FromSeconds(10));
         driver.SetupGet(d => d.WindowSize).Returns(new Size(30, 6));
         await run;
 

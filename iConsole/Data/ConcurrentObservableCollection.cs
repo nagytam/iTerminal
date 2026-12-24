@@ -113,6 +113,22 @@ public class ConcurrentObservableCollection<T> : ObservableCollection<T>
         base.OnPropertyChanged(e);
     }
 
+    /// <summary>The item at <paramref name="index"/>, read under the lock. False when the index is out of range now: another thread may have</summary>
+    /// <summary>shrunk the collection since the caller checked its Count, so a Count check followed by an indexer read is not enough.</summary>
+    public bool TryGetAt(int index, out T? item)
+    {
+        lock (_lock)
+        {
+            if (index >= 0 && index < Items.Count)
+            {
+                item = Items[index];
+                return true;
+            }
+        }
+        item = default;
+        return false;
+    }
+
     public void ReplaceAll(IList<T> newItems)
     {
         lock (_lock)
