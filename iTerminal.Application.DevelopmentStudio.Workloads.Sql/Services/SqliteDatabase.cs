@@ -5,7 +5,8 @@ namespace iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
 
 /// <summary>
 /// A SQLite file. The file must exist (<c>Mode=ReadWrite</c>): a mistyped path is an error, not a new empty database. Its one schema is <c>main</c>;
-/// it has no stored procedures or functions, so the Object Explorer lists only tables and views.
+/// it has no stored procedures or functions, so the Object Explorer lists only tables and views. The connection is not pooled:
+/// a pooled one keeps the file open after the database is closed, so the file cannot be deleted or replaced until the process ends.
 /// </summary>
 public sealed class SqliteDatabase(string path) : ISqlDatabase
 {
@@ -19,7 +20,7 @@ public sealed class SqliteDatabase(string path) : ISqlDatabase
 
     public async Task<string> OpenAsync(CancellationToken cancellationToken)
     {
-        _connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWrite }.ToString());
+        _connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWrite, Pooling = false }.ToString());
         await _connection.OpenAsync(cancellationToken);
         return "SQLite " + await ScalarAsync("SELECT sqlite_version();", cancellationToken);
     }
