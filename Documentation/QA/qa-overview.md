@@ -1,8 +1,8 @@
 # QA overview
 
-> Historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. The findings keep the names of that time.
+> Sections Q1 to Q5 are a historical record, written before the XAML migration. `iTerminal.Core` has since been split into `iTerminal.Domain`, `iTerminal.Application`, `iTerminal.Infrastructure` and `iTerminal.Presentation`; `iTerminal.Presentation.Dialogs` became `iTerminal.Presentation.Xaml`, and the end-to-end suite `iTerminal.Test` became `iTerminal.Xaml.Test`. Those sections keep the names of that time.
 
-This document is the running record of the QA agent (`.claude/agents/qa.md`). Each run appends a section. Solved issues (QA-1, QA-2, QA-14, QA-16) have been removed from the document, and so have QA-3, QA-19, QA-20, QA-21, QA-22, QA-23, QA-25 and QA-26, fixed in #827, QA-18, fixed in #826, QA-5 (the identity probe is gated; 30 of 30 runs of `SystemSamplerTest` pass), QA-6 (fixed in #785: the test waits for the exported file) and QA-8 (the two untested jobs, `ToDoReminderJob` and `CalendarIdentityJob`, have tests; the other files it named are covered by differently named tests, so the name-pairing count is not a measure of gaps) (the voice recorder has no hot key; `VoiceRecorderDialogCommand.Key` is null). Issue IDs (`QA-n`) are unique across the whole document, and older sections are not edited. A later run records the new state of an earlier issue in its own "Status of earlier issues" list.
+This document is the running record of the QA agent (`.claude/agents/qa.md`). Each run appends a section with its measurements. Fixed and obsolete issues are removed; every open issue is in the ranked list of the latest run (Q6). The sections Q1 to Q5 keep their measurements only, so an issue ID that they mention and Q6 does not list is closed. Issue IDs (`QA-n`) are unique across the whole document.
 
 ## Q1 2026-11-21: all (pipeline, coverage, code review)
 
@@ -72,75 +72,6 @@ The biggest `iTerminal.Core` files with no test that names them: `Services/Scann
 
 Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reasons are a live Swissquote page and Playwright, a running Ollama, an SSH server, and a 360 MB Playwright download); `Thread.Sleep` in tests 28 (12 in `iConsole.Test`, 12 in `iTerminal.Core.Test`, 2 in `iTerminal.Test`, 2 in `iTerminal.Application.Media.Speech.Test`); `Task.Delay` of 1 s or more 13; `Assert.Inconclusive` 120 (101 in `iTerminal.Core.Test`, 8 in `iTerminal.Test`), which CI reports as skipped. Localization: 3 860 keys in each of the six `AppStrings*.resx` files and 727 in each of the six `Strings*.resx`, all sorted, no missing key, no duplicate.
 
-### Quality issues
-
-
-1. **QA-4 `Draw_LoadsThePictureAndShowsItAsAscii` throws a NullReferenceException on Windows from time to time**
-   - **Severity**: Medium
-   - **Category**: flaky-test
-   - **Area**: `iTerminal.Core.Test/Dialogs/Video/ImageFileViewerDialogTest.cs`
-   - **Evidence**: runs 44915127385 and 44925547090, both Windows, `NullReferenceException` at `DrawUntilLoadedAsync` (`ImageFileViewerDialogTest.cs:41`). The test already carries diagnostic output ("intermittent NullReferenceException seen only on the Windows CI runner", lines 41-52 region); the second failure came after commit `df1be23b` (14:35, "Fix two Windows-only test failures"), so the fix did not stick. The full exception text is in the log of job 136911314693. The test draws on a `MockBuffer`, which the testing rules say to avoid in favour of `ScreenBuffer`.
-   - **Impact**: a random red Windows run; the cause may be a real race in the dialog (`dialog.Picture` or `Parent` read before the load ends).
-   - **Update (Q4)**: the test now draws on a `ScreenBuffer`, and keeps its diagnostic output. The cause is **not proven**: the CI log of job 136911314693 has expired, and the dialog code read in this run has no null source of its own (`PictureFolder.PicturesBeside` never returns null). A `MockBuffer` is the only thing the failing runs had that other tests do not. Open until the Windows runner has stayed green; the diagnostics print the stack if it recurs.
-   - **Suggested fix**: if it recurs, read the stack from the diagnostic output and fix the null source.
-   - **Test that would catch it**: the same test, run in a loop.
-
-2. **QA-7 Windows end-to-end tests time out singly under load**
-   - **Severity**: Medium
-   - **Category**: flaky-test
-   - **Area**: `iTerminal.Test`
-   - **Evidence**: `CtrlShiftDShowsTheFocusedFolderInTheOtherPanel` (44936425002, 30 s), `ShrinkingTheTerminalLeavesNothingOffScreen` (44924437491, 16 s), `CtrlShiftF8_AnyOtherKeyAfterTheFirstEnter_WithdrawsIt` ("Timed out waiting for 'Enter:continue'", 44942013183, `iTerminal.Test/SecureWipeAndSignaturesTest.cs:53`). Each failed once and passed on the next run. The Windows end-to-end step takes 9 to 10 min against 3.5 to 4.5 min on Linux, and the step limit is 20 min (`.github/workflows/build.yml`, step "Tests (including end-to-end suite)").
-   - **Update (Q3)**: `CtrlShiftF8_AnyOtherKeyAfterTheFirstEnter_WithdrawsIt` was not a load timeout but a real race in `SecureWipeDialog`: `UpdateLines` ran on both the key thread and the idle thread, so the idle thread could store stale "armed" lines after a key had withdrawn the arming (the failure screen in job 136961068636 shows the Choosing footer over the Armed body). Fixed by serializing `UpdateLines` and reading `Phase` once. `CtrlShiftDShowsTheFocusedFolderInTheOtherPanel` (job 136951812852) was also a real defect, not load: the right panel showed the left folder's path with only the `..` row. `ContentModelFileSystem.Refresh(forceRefresh: true)`, called by the file-watcher debounce, cancelled every refresh task for the URL, whichever panel owned it. With both panels on one folder, the left panel's watcher cancelled the right panel's listing, and nothing started it again. Fixed by cancelling only the tasks of the panel's own name; `AForcedRefresh_DoesNotCancelTheOtherPanelsListingOfTheSameFolder` fails without the fix. `ShrinkingTheTerminalLeavesNothingOffScreen` (job 136907314107, a test of the sample app in `iConsole.Test`, 60x12 screen with the hint row never drawn) was not reproduced in about 100 local runs, including 8 in parallel. The render code has one lost-update race that fits it: `Control.Render` cleared `HasStateChanged` after `Draw`, so a layout set by the renderer thread (a resize) while the control drew was never painted. `Control.Render` now keeps the flag when another thread invalidated the control during `Draw` (`ControlTest.AnInvalidationFromAnotherThreadDuringDraw_IsKeptForTheNextFrame` fails without it). This is a fix by reasoning, not a verified one; `ScrollView.Render` has the same pattern and is unchanged. Open until a run on the Windows runner stays green.
-   - **Impact**: one random red Windows run per few merges; the Windows suite is 2 to 3 times slower than the Linux one.
-   - **Suggested fix**: profile the Windows suite (the `profiler` agent) before raising any timeout.
-   - **Test that would catch it**: none; these tests are the detectors.
-
-3. **QA-9 `iTerminal.Application.Media.Audio` is 31.2% covered and its sinks have no tests**
-   - **Severity**: Medium
-   - **Category**: test-gap
-   - **Area**: `iTerminal.Application.Media.Audio/Sinks`
-   - **Evidence**: coverage 31.2% lines, 27.0% branches; `WinMmAudioSink.cs` (497 lines), `PulseAudioSink.cs` (397), `AplayAudioSink.cs` (303), `Decoders/Mp3AudioDecoder.cs` (127) have no test naming them; on the Windows runner 17 to 19 of the 38 to 40 tests in this project are skipped (run 44943515522: 21 passed, 19 skipped). Commit `25ba25f5` ("Probe audio devices on a background task") changed `AplayAudioSink.cs` and `PulseAudioSink.cs` (`gh api` file list), the two sinks with no test.
-   - **Impact**: audio playback regressions are found by users.
-   - **Suggested fix**: add sink tests against a fake process runner (the `AplayAudioOutputBackendTest` already does this for the backend) and un-skip the tests that need only a decoder.
-   - **Test that would catch it**: none.
-
-4. **QA-10 605 of 627 BDD scenarios are skipped**
-    - **Severity**: Medium
-    - **Category**: test-gap
-    - **Area**: `iTerminal.Specifications.Test`
-    - **Evidence**: run 44939633048: "Passed: 22, Skipped: 605, Total: 627". 75 `@ignore` tags in `Features/**/*.feature`; the generated files call `testRunner.SkipScenarioAsync()` when the tag is set (for example `Features/Compare/Compare.CompareFolders.feature.cs:149-152`). `Documentation/architecture/testing.md` describes the tag as the stub marker, so this is by design, but the skipped scenarios show nothing.
-    - **Impact**: 96% of the documented behaviour has no executable check; the pass count of the project is not a measure of anything.
-    - **Suggested fix**: bind the steps for one feature folder per improvement, starting with `Files` and `Archives`.
-    - **Test that would catch it**: the scenarios themselves.
-
-5. **QA-11 `ReleaseArchive` silently skips archive entries that contain a colon, and has no test**
-    - **Severity**: Medium
-    - **Category**: defect
-    - **Area**: `iTerminal.Core/Services/RuntimeDependencies/ReleaseArchive.cs`, `iTerminal.Core/Helper/ArchivePaths.cs`
-    - **Evidence**: commit `8cedca9a` (#803) merged three checks into `ArchivePaths.Inside`. It refuses any name with `:` on every OS (`ArchivePaths.cs:18`), and strips leading slashes, so `/etc/x` now lands inside the folder instead of being refused. `ReleaseArchive` calls it at `ReleaseArchive.cs:34` and `:54` and does `continue` on null, with no message, so a file with a colon in a Playwright, Ollama or ffmpeg package is left out and the install reports success. `UpdateService` (`UpdateService.cs:625`) throws instead, which is correct. `iTerminal.Core.Test` has no test that names `ReleaseArchive`; `ArchiveExtractionServiceTest` covers `Inside` through a single entry list, and `UpdateServiceTest.cs:496-503` covers `../escape.txt` only.
-    - **Impact**: a downloaded runtime dependency may be incomplete on Linux or macOS without any message; an archive that escaped before is now extracted.
-    - **Suggested fix**: allow `:` on non-Windows systems, or make `ReleaseArchive` log and fail when `Inside` returns null.
-    - **Test that would catch it**: none; add a `ReleaseArchive` test with an entry `a:b.txt` and an entry `../x`.
-    - **unverified** (read, not reproduced).
-
-6. **QA-12 Fix that did not stick: the picture dialog and the Tab completion**
-    - **Severity**: Low
-    - **Category**: pipeline
-    - **Area**: process
-    - **Evidence**: `Draw_LoadsThePictureAndShowsItAsAscii` failed again 2 h after commit `df1be23b`, which claimed to fix two Windows-only failures (QA-4); the Tab completion commit `693956d2` adds diagnostics only (QA-3). Recorded here so the next run checks whether each stays green for 10 runs.
-    - **Impact**: a fix that only adds diagnostics is counted as a fix.
-    - **Suggested fix**: none; track in the next run.
-    - **Test that would catch it**: not applicable.
-
-7. **QA-13 No end-to-end scenario for the screen saver**
-    - **Severity**: Low
-    - **Category**: test-gap
-    - **Area**: `iTerminal.Test`, `iTerminal.Core/ScreenSavers`
-    - **Evidence**: `grep -rli ScreenSaver iTerminal.Test` finds 0 files; the settings page `iTerminal.Core/Dialogs/SettingsScreenSaverTabPage.cs` (111 lines) has no test that names it.
-    - **Impact**: a screen saver that never starts or never stops is not found before release.
-    - **Suggested fix**: one end-to-end scenario that sets a one-second timeout, waits for the saver, and presses a key.
-    - **Test that would catch it**: none.
-
 ### What is in good shape
 
 - `iConsole` is covered at 91.5% lines and 83.5% branches by 5 073 tests that run in about 45 s; `iTerminal.Application.Games` 89.7%, `iTerminal.Application.Media.Video` 89.5%, `iTerminal.Application.Formats` 87.2%.
@@ -149,18 +80,6 @@ Test quality counts (grep): `[Ignore]` 6 (all in `iTerminal.Core.Test`; the reas
 - The 18 one-line empty `catch { }` blocks in `iTerminal.Core` are all best-effort cleanup (`process.Kill`, `Disconnect`, `Dispose`, deleting a pid file); none hides a failure from the user.
 - The recent `Program.cs` change (#804) disposes the host, removes the `CancelKeyPress` handler in a `finally`, and has a unit test for the cancelled path (`UpdateCommandLineTest`).
 - "Release builds": 50 of 50 pull-request runs passed.
-
-### Suggested order
-
-1. QA-6 and QA-7 (flaky tests in the end-to-end suite erode trust in every run), then QA-4 and QA-5.
-2. QA-11 (defect a user can reach).
-3. Process: do not merge while the Windows job is red.
-4. Coverage gaps: QA-8, QA-9, QA-10, QA-13.
-5. QA-12 on the next run.
-
-### Status of earlier issues
-
-None (first run).
 
 ### How to reproduce
 
@@ -242,45 +161,12 @@ Top warning codes (Sonar unless marked):
 
 The 1,824 Sonar warnings are 99.3% of the total. The five largest codes (S3358, S108, S8949, S927, S1905) make up 904 of them.
 
-### Quality issues
-
-1. **QA-15 Exceptions swallowed in the idle loop and elsewhere (S2486, 68 warnings)**
-   - **Severity**: Medium
-   - **Category**: error-handling
-   - **Area**: `iConsole/Controls/Control.cs:949`, `iConsole/Desktops/Desktop.cs:101`, `iConsole/Controls/StatusBar/Date.cs:43`
-   - **Evidence**: `Control.cs:949` is `try { control.OnIdle(); } catch { }` with no comment, so any exception thrown by any control's idle handler is discarded. The same pattern appears in `Desktop.cs:101` and `Date.cs:43`. The analyzer reports each as "Handle the exception or explain in a comment why it can be ignored".
-   - **Impact**: a control that throws during idle stops working silently, and nothing is logged, so a developer finds it only when the screen does not update.
-   - **Suggested fix**: record the exception through the framework's existing diagnostics and keep the loop running; add a comment where swallowing is intended.
-   - **Test that would catch it**: none; a unit test with a control whose `OnIdle` throws, asserting that the failure is recorded.
-   - **unverified** as to which of the 68 places hide a real failure; only `Control.cs:949` was read, and `Desktop.cs:101` and `Date.cs:43` were taken from the analyzer output.
-
-2. **QA-17 Possible null argument in the PDF signature reader (CS8604)**
-   - **Severity**: Low
-   - **Category**: defect
-   - **Area**: `iTerminal.Application.Formats/Pdf/PdfSignatureReader.cs:119`
-   - **Evidence**: the compiler reports a possible null for argument `range` of `Check(...)`, called at `iTerminal.Application.Formats/Pdf/PdfSignatureReader.cs:119` (`found.Add(Check(pdf, keyStart, range, number, configureChain, cancellationToken));`). The loop above the call has a `continue` path (line 116), so the code before the call was read, but the source of `range` was not traced.
-   - **Impact**: if a path reaches the call with `range` null, the reader may throw a `NullReferenceException` on a malformed PDF instead of reporting it as unreadable.
-   - **Suggested fix**: check `range` for null before the call, or make `Check` reject a null range explicitly; add a test with a malformed signature range.
-   - **Test that would catch it**: none; the reader's test set was not read in this run.
-   - **unverified** as to whether the null path is reachable.
-
 ### What is in good shape
 
 - No `CS8602` (possible dereference of null) warning in the build.
 - The test projects have no Sonar warning: the analyzer is not referenced there, as intended.
 - The only build error is the known WiX `MSB4057`.
 - Of the security-tagged Sonar rules read in this run, the open question is the plain `http` and `ftp` URLs (`S5332`, 28 warnings, for example `iTerminal.Core/Jobs/WeatherJob.cs:81`); the `S2068` (`password`) and `S2245` (game randomness) hits are false positives.
-
-### Suggested order
-
-1. QA-15 (exceptions swallowed in the idle loop; the rest are the same pattern).
-2. QA-17 (compiler warning, one-line fix).
-3. The style codes (`S3358`, `S108`, `S8949`) only when a file is touched for another reason; they are not worth a dedicated change.
-4. The `S5332` URLs need a decision: each `http` URL is either fixed or documented as intentional.
-
-### Status of earlier issues
-
-Not applicable: Q1 did not measure warnings, so none of its issues is re-checked here.
 
 ### How to reproduce
 
@@ -411,28 +297,6 @@ Top warning codes:
 
 Suppressions: 7 `#pragma warning disable` (all in test code; 5 carry a reason, 2 have none: `iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351` for `CS0162` and `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30` for `CS0067`); 0 `[SuppressMessage]`; one `NoWarn` (`NETSDK1206` in `Directory.Build.props:6`); `.editorconfig` sets 4 diagnostic severities (naming rules to suggestion, `IDE1006` to none). The two reasonless pragmas are Low (an unreachable `yield break` that makes the method an iterator, and an interface event a fake never raises); they are counted under QA-27.
 
-### Quality issues
-
-1. **QA-24 Median run time of "Build and test" grew by a third**
-   - **Severity**: Low
-   - **Category**: pipeline
-   - **Area**: `.github/workflows` (Build and test)
-   - **Evidence**: median of the successful runs, newest 8 against the 8 before: 20.7 min against 15.8 min; the successes of 26.0, 26.4 and 28.2 min are runs 44979642086, 44950987713 and 44931138996. The Windows end-to-end step is the largest part (9 min 16 s in run 44947969087).
-   - **Impact**: slower feedback; only 16 successful runs exist, so the trend may be noise.
-   - **Suggested fix**: none until the next run confirms it; then compare the Windows job times step by step (`gh run view <id> --json jobs`).
-   - **Test that would catch it**: not applicable.
-
-
-
-2. **QA-27 Two suppressions without a reason, and obsolete `DataTestMethod` use**
-    - **Severity**: Low
-    - **Category**: test-quality
-    - **Area**: `iTerminal.Core.Test`
-    - **Evidence**: `NetworkBrowserDialogTest.cs:351` (`#pragma warning disable CS0162`) and `MarkableTestModel.cs:30` (`#pragma warning disable CS0067`) carry no reason; five `MSTEST0044` warnings (`DataTestMethod`) in `WatchAlarmTest.cs:30`, `WatchStopwatchTest.cs:49`, `WatchTimerTest.cs:10,24` and `NetworkManagerDialogTest.cs:67`; two `CS0067` in `SystemSamplerFakes.cs:137,139` that have no pragma.
-    - **Impact**: noise in the test build; a reader cannot tell whether the suppression is still needed.
-    - **Suggested fix**: add one-line reasons, replace `DataTestMethod` with `TestMethod`, and declare the fake's events with `#pragma ... // reason` or an empty accessor.
-    - **Test that would catch it**: not applicable.
-
 ### Code review notes (no issue raised)
 
 - `VoiceRecorderService` releases the microphone under a lock on every path (`Start` after `Dispose`, a second `Start`, `Discard`), and the dialog reads a snapshot under a lock so no key handler waits for the device; the dialog is removed from the tree by `Close()` (`VoiceRecorderDialog.cs`). Coverage of both is 85% and 91%.
@@ -447,25 +311,6 @@ Suppressions: 7 `#pragma warning disable` (all in test code; 5 carry a reason, 2
 - Build warnings fell by 33 since Q2: the disposal rule `S2930` (34) and `CS0108` are at zero. No `CS8602` and no `S####` in a test project.
 - Head of `main` is green; no build error, infrastructure failure or job timeout in 50 runs. No `[Ignore]` without a reason.
 - The new voice recorder service and dialog have unit tests that cover the start, stop, discard, transcription and missing-model paths.
-
-### Suggested order
-
-1. QA-24 (re-check on the next run).
-2. Coverage: QA-9, QA-10, QA-13 from Q1.
-3. QA-11, QA-15, QA-17 from Q1/Q2, then QA-27.
-
-### Status of earlier issues
-
-- **QA-4** (`Draw_LoadsThePictureAndShowsItAsAscii`): last failure run 44925547090; no failure in the 30 runs since. The test now uses a `ScreenBuffer` (Q4); the cause is not proven. Open, watch.
-- **QA-7**: `CtrlShiftF8_...` and `CtrlShiftDShowsTheFocusedFolderInTheOtherPanel` were real defects, fixed in #815 and #827; the archive-listing timeout is fixed in #827; `ShrinkingTheTerminalLeavesNothingOffScreen` has a render lost-update fix by reasoning (Q4), not reproduced. Open.
-- **QA-9** (audio coverage): 36.1% lines (Q1: 31.2%), 40 passed and 0 skipped on Linux; on Windows 19 of 40 are skipped. Open.
-- **QA-10** (605 of 627 BDD scenarios skipped): not re-measured.
-- **QA-11** (`ReleaseArchive` and a colon in an entry name): code unchanged (`ArchivePaths.cs:18` refuses `:` on every OS; `ReleaseArchive.cs:34` continues on null). The file is 95% covered, but no test with a colon entry was found by name. Open, unverified.
-- **QA-12** (fixes that did not stick): the Tab completion and the picture dialog did not fail again in the window. Open, watch.
-- **QA-13** (screen saver, no end-to-end scenario): still no match in `iTerminal.Test`; unit tests exist (`ScreenSaverSettingsTest.cs`, `ScreenSaverEffectsTest.cs`, `ScreenSaverOverlayTest.cs`). Open.
-- **QA-15** (S2486): 68 warnings, unchanged; `Control.cs:949` and `Desktop.cs:101` unchanged. Open.
-- **QA-17** (`CS8604` in `PdfSignatureReader.cs:119`): still reported. Open.
-- Q2 items `S2930` (34) and `CS0108`: fixed in #812, zero in this build.
 
 ### How to reproduce
 
@@ -589,71 +434,6 @@ Top warning codes:
 
 Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerminal.Presentation.Widgets` 32, `iConsole` 23, `iTerminal.Application.Games` 13, `iTerminal.Application.Formats` 7, the test projects 7, the rest 14. By code: `S1075` 35 (hard-coded URI), `S5332` 28 (plain `http` or `ftp`), `S101` 17, `S4036` 10 (tool found by PATH), `S2245` 7 (all in games and `DiskProbes.cs:125`, "seeded for repeatable play"), `S2068` 5 ("not a credential"). 176 carry a reason on the line or the line above; 2 do not (`iTerminal.Core.Test/Dialogs/NetworkBrowserDialogTest.cs:351`, `iTerminal.Core.Test/Helper/MarkableTestModel.cs:30`, the same two as Q3, QA-27). 0 `[SuppressMessage]`; one `NoWarn` (`NETSDK1206`, `Directory.Build.props:6`); `.editorconfig` has 1 `dotnet_diagnostic` line. The reasons for `S2068` and `S5332` were read in the list; the `S5332` ones were not checked one by one against the code.
 
-### Quality issues
-
-1. **QA-28 Six pull requests merged into `main` with a red "Build and test" run**
-   - **Severity**: High
-   - **Category**: pipeline
-   - **Area**: `.github/workflows/build.yml`, repository settings
-   - **Evidence**: runs on `main` 46177474346, 46180326065, 46182681756, 46183677436, 46186237572, 46188486189 (11-28 18:44 to 20:50) all failed in the Windows job on the same test, `DotnetSdkTest.Find_NamesTheSdkByHostAndVersion_OrTheFirstOfTheHostWhenNoVersionIsGiven` (`NullReferenceException`, `DotnetSdkTest.cs:66`). The test came in with #890 (`8a274aa9`); the test took the host path as "dotnet" while an SDK's `HostPath` is `dotnet.exe` on Windows (commit message of #897). The pull-request runs of the next five branches also failed before they were merged: 46180143013 (`feature/devstudio-background-indicators`), 46182661266 (`fix/screen-saver-keys`), 46183642012 (`docs/research-surveys-and-design-merge`, a documentation-only change), 46185947412 (`fix/environment-editor-long-values`), 46188465934 (`fix/devstudio-sdk-discovery`); the first, #890, ran as 46177453672 and also failed. `gh api repos/{owner}/{repo}/branches/main/protection` returns 404 "Branch not protected". The fix (#897, `19e27862`) changed the test file and landed 11.7 h after the first red run.
-   - **Impact**: `main` was red for 6 merges; every pull request in that period showed a red check that was unrelated to its change, so a real failure could not be told from it, and the Windows end-to-end job was not a gate.
-   - **Suggested fix**: a decision for the user: require both jobs of "Build and test" as a branch-protection check on `main` (the setting was read through the API, not changed). Until then, `/fix-main` should be started at the first red `main` run, before the next merge.
-   - **Test that would catch it**: `DotnetSdkTest` caught it, on Windows only; the gate is what was missing.
-
-2. **QA-30 A renamed localization key breaks the translation of one settings message**
-   - **Severity**: Medium
-   - **Category**: localization
-   - **Area**: `iTerminal.Core/Dialogs/SystemSettingsDialog.cs`
-   - **Evidence**: `SystemSettingsDialog.cs:222` calls `UiText.Get("SysSettings.EnvUnsupported", ...)`. The six `AppStrings*.resx` files define `SysSet.EnvUnsupported` (for example `AppStrings.resx:10924`, `AppStrings.de.resx:10782`) and no `SysSettings.EnvUnsupported`. `git show 08af62ca` (#840) shows the line changed from `"SysSet.EnvUnsupported"` to `"SysSettings.EnvUnsupported"`. A scan of every literal `UiText.Get("key", ...)` in `iConsole`, `iTerminal.Core`, `iTerminal.Presentation.Widgets` and `iTerminal.Application.DevelopmentStudio` against the neutral `.resx` files found this as the only missing key (the other four hits end in a dot and are prefixes built at run time). `grep EnvUnsupported iTerminal.Core.Test iTerminal.Test` finds no test.
-   - **Impact**: "Environment variables cannot be changed on this system." is shown in English in German, French, Spanish, Italian and Hungarian. The German, French, Spanish and Hungarian translations exist and are unused.
-   - **Suggested fix**: restore the key `SysSet.EnvUnsupported` in `SystemSettingsDialog.cs:222`. Add a test that reads every literal `UiText.Get` key in the source and asserts it is in the neutral resource file.
-   - **Test that would catch it**: none; add the key-scan test to `iTerminal.Core.Test/Localization`.
-
-3. **QA-31 A cancelled background build is reported as a failed build**
-   - **Severity**: Medium
-   - **Category**: defect
-   - **Area**: `iTerminal.Application.DevelopmentStudio/Dialogs/DevelopmentStudioDialog.AutoBuild.cs`
-   - **Evidence**: `DevelopmentProcessRunner.RunAsync` returns `-1` when its token is cancelled (`DevelopmentProcessRunner.cs`, the `catch (OperationCanceledException)` that returns -1). `BackgroundBuildAndTestAsync` counts `exitCode != 0` as a build failure (`AutoBuild.cs:200`) and, if the cancelled build was the last target, reaches `if (buildFailures > 0)` (line 207) without a `token.ThrowIfCancellationRequested()` in between; it then sets `Build = Failed`, `Discover` and `Tests` to skipped and the status "Background build failed for N item(s)." in red. A pause (`PauseBackground`, line 100) or a newer run (`StartBackgroundBuildAndTest`, line 138) had just set the paused state, or is about to set its own, and the comment at line 253 says a cancelled run leaves the phase to whoever cancelled it. Also `_activities` is a `volatile` field updated by read-modify-write in `SetActivities` (line 420) from the UI thread (`PauseBackground`) and the worker with no lock. **unverified**: not reproduced; the test `AForcedBuildPausesTheBackgroundAndItStartsAgainAfterIt` (`DevelopmentStudioDialogTest.cs:1329`) uses the fake runner, which finishes at once and so never takes this path, and `DevelopmentProcessRunner` itself has 0% coverage.
-   - **Impact**: pressing a forced build (B) while the background build runs can leave the menu row showing "Build" as failed and a red "Background build failed" message for a build that was only cancelled, until the next run.
-   - **Suggested fix**: after each `RunAsync` call, `token.ThrowIfCancellationRequested()` before counting the exit code; make `SetActivities` take `_stateLock`.
-   - **Test that would catch it**: none; add a test with a fake runner that blocks until its token is cancelled, then asserts `Activities.Build` is `Paused` and no error status is set.
-
-4. **QA-32 The Development studio has no end-to-end scenario, and its process and server launchers are untested**
-   - **Severity**: Medium
-   - **Category**: test-gap
-   - **Area**: `iTerminal.Application.DevelopmentStudio`, `iTerminal.Test`
-   - **Evidence**: no file in `iTerminal.Test` opens the studio (`grep -rli "Studio" iTerminal.Test --include=*Test.cs` returns none); `CLAUDE.md` says to test a new hot key in the real app, and the studio added F12 and Ctrl+F/B/G/E/T menu keys (`DevelopmentStudioDialog.cs:625-641`, #885) that are tested only through the dialog harness in `DevelopmentStudio.Test`. Coverage (this run): `DevelopmentStudio` 79.7% lines, `DevelopmentProcessRunner.cs` 0% (45 lines; it starts every build, run and test process, kills the tree on cancel and has a 2 s drain), `LanguageServerLauncher.cs` 0% (41), `NuGetPackageService.cs` 1% (80), `DevelopmentStudioDialog.cs` 75% with 514 missed lines.
-   - **Impact**: a hot key swallowed by an outer control (the main window's Ctrl+F, Ctrl+B or Ctrl+T) or a process-handling regression (a hung child after cancel) would pass all the unit tests.
-   - **Suggested fix**: one `DevelopmentStudioTest` in `iTerminal.Test` that opens a `.sln` in the sandbox with F3, presses F12 and Ctrl+B, and closes with Ctrl+W; one `DevelopmentProcessRunnerTest` that runs a short child, a failing child, a missing file and a cancelled child.
-   - **Test that would catch it**: none; the two tests above.
-
-5. **QA-29 `SeveralHungProbes_FinishThePassWithinOneBudget` asserts a wall-clock time and failed twice on Windows**
-   - **Severity**: Medium
-   - **Category**: flaky-test
-   - **Area**: `iTerminal.Core.Test/Services/SystemInfo`
-   - **Evidence**: runs 46142368258 (jobs 140970921792, "[1 s]") and 46146400035 (job 140983303510, "[967 ms]") fail with `Assert.IsTrue(clock.ElapsedMilliseconds < 800)` at `SystemSamplerTest.cs:143` (the budget per probe is 300 ms, three probes run together; the margin is 500 ms). The two commits (`4eccc050`, `1d146147`) touched only the Development studio. The next run on the same test passed (46148853701). `CLAUDE.md` asks for assertions on `PhaseDurations`, not wall-clock polling.
-   - **Impact**: a red Windows job on a slow runner with no relation to the change.
-   - **Suggested fix**: assert that the three probes ran in parallel through the fake clock or a probe-start counter (all three started before any finished) instead of a 800 ms bound, or widen the bound to the sequential time minus a margin (about 900 ms would be the sequential case, so this one cannot be widened much).
-   - **Test that would catch it**: the test itself, once it is not time-based.
-
-6. **QA-33 `CancellationTokenSource` fields are cancelled but never disposed in three studio dialogs**
-   - **Severity**: Low
-   - **Category**: defect
-   - **Area**: `iTerminal.Application.DevelopmentStudio/Dialogs`
-   - **Evidence**: warnings `S2930` at `NuGetManagerDialog.cs:106` and `SdkManagerDialog.cs:59`: `_lifetime` is created, `Cancel()` is called on close (`SdkManagerDialog.cs:144`, `NuGetManagerDialog.cs:210`) and `Dispose` is not called. In `DevelopmentStudioDialog.AutoBuild.cs:139-140` each background run assigns a new `_backgroundCts` after `Cancel()` on the old one, which is never disposed. The warning `S4487` also lists `_reader` (`LspClient.cs:27`), `_statusIsError` (`SdkManagerDialog.cs:54`) and a field at `DevelopmentStudioDialog.AutoBuild.cs:40` as written but never read.
-   - **Impact**: small; a source without a timer or a wait handle is released by the garbage collector, so no leak was shown. It does hide the wiring of the cancellation and fails the Sonar zero-warning state reached elsewhere.
-   - **Suggested fix**: dispose the sources in the dialogs' close path after the last task ends, and delete the three unread fields.
-   - **Test that would catch it**: none; the Sonar warning is the check, if the build treats `S2930` as an error.
-
-7. **QA-34 Process and suppression hygiene: 172 new pragmas, two without a reason, and a null dereference in a test**
-   - **Severity**: Low
-   - **Category**: test-quality
-   - **Area**: `iTerminal.Core.Test`, `iTerminal.Application.DevelopmentStudio.Test`
-   - **Evidence**: `#pragma warning disable` rose from 7 to 178 in one series of changes (#840 to #842); the two without a reason are the Q3 pair in QA-27, unchanged (`NetworkBrowserDialogTest.cs:351`, `MarkableTestModel.cs:30`). `DevelopmentToolchainsTest.cs:136` has a `CS8602` (the only compiler warning in the build).
-   - **Impact**: the zero-warning state depends on 176 justified suppressions; the list is long enough that one stale suppression would not be noticed.
-   - **Suggested fix**: guard `DevelopmentToolchainsTest.cs:136` (`Assert.IsNotNull` first); add the one-line reasons of QA-27; a test or script that fails when a `#pragma warning disable` has no `//` reason.
-   - **Test that would catch it**: none.
-
 ### Code review notes (no issue raised)
 
 - `BackgroundBuildAndTestAsync` records diagnostics under `_stateLock`, only sets flags from the worker (`_errorsStale`, `_showErrorsPending`) and leaves the redraw to the idle pass, as the framework rule asks (`AutoBuild.cs:297-309`). The new run waits for the old one (`await previous`), and the old run's `finally` is the only place that ends the progress bar.
@@ -669,26 +449,6 @@ Suppressions: 178 `#pragma warning disable` (Q3: 7): `iTerminal.Core` 82, `iTerm
 - The failures of the window were found by the suite itself, and both were fixed or are isolated: the DotnetSdk test is fixed in #897 and the head of `main` is green on both jobs (46235440235; Linux 8.6 min, Windows 16.6 min).
 - Only 2 distinct failing tests in 8 red runs; no build error, infrastructure failure or timeout in the window. No `[Ignore]` was added in the window.
 - Resources: the six `.resx` files are in step (4,238 entries each).
-
-### Suggested order
-
-1. QA-28 (decision for the user: a required check on `main`), then QA-30 (a one-line fix with a test).
-2. QA-29 (flaky test), then QA-31 and QA-32.
-3. Then QA-33 and QA-34, and the open coverage items QA-9, QA-10 and QA-13.
-
-### Status of earlier issues
-
-- **QA-4** (`Draw_LoadsThePictureAndShowsItAsAscii`): no failure in the 15 runs of this window; Open, watch (the window is one day).
-- **QA-7** (Windows end-to-end timeouts): no timeout in the window; Open, watch.
-- **QA-9** (audio coverage): 36.7% lines, 32.7% branches (Q3: 36.1%); sinks still untested by name pairing (`WinMmAudioSink`, `PulseAudioSink`, `AplayAudioSink`). Open.
-- **QA-10** (605 of 627 BDD scenarios skipped): not checked.
-- **QA-11** (`ReleaseArchive` and a colon in an entry name): not checked (`ArchivePaths.cs` now lives in `iTerminal.Core/Helper/`). Open.
-- **QA-12** (fixes that did not stick): the Tab completion and the picture dialog did not fail again; the DotnetSdk test failed 6 times in a row but was not fixed earlier, so it is not a repeat. Open, watch.
-- **QA-13** (screen saver, no end-to-end scenario): still 0 matches for "ScreenSaver" in `iTerminal.Test`. Open.
-- **QA-15** (`S2486`, 68 warnings): 0 in this build and no `S2486` pragma; the empty-catch sites cited in Q1 were not re-read. Probably fixed in #840 to #842; not confirmed.
-- **QA-17** (`CS8604` in `PdfSignatureReader.cs`): no longer reported. Fixed.
-- **QA-24** (median run time): 16.7 min over 7 successes (Q3: 20.7 min); no rise. Closed unless it returns.
-- **QA-27** (two reasonless pragmas, `DataTestMethod`): the two pragmas are unchanged; the `MSTEST0044` warnings are gone. Partly fixed; the pragma part continues as QA-34.
 
 ### How to reproduce
 
@@ -785,78 +545,12 @@ Suppressions: 178 `#pragma warning disable` (Q4: 178), unchanged; the two withou
 
 Localization: the six `AppStrings*.resx` files hold 4,251 entries each (Q4: 4,238) and no key is missing from any of them. A scan of literal `UiText.Get("key", ...)` calls in the application projects against the neutral files finds one missing key, `SysSettings.EnvUnsupported`, the same as QA-30.
 
-### Quality issues
-
-1. **QA-35 `main` is red; at least five pull requests were merged with a red check (repeat of QA-28)**
-   - **Severity**: Critical
-   - **Category**: pipeline
-   - **Area**: `.github/workflows/build.yml`, repository settings
-   - **Evidence**: the last green run on `main` is 46241006212 (#900, 08:06). Runs 46242227757 to 46251396878 failed (9 finished runs in a row, plus 5 cancelled in between). The pull-request runs of the branches merged in that span all failed before the merge: 46244912025 (`fix/studio-lsp-tests-serial`, #905), 46247520765 (`devstudio-status-colors`, #907), 46248326442 (`devstudio-workloads`, #908), 46249727471 (`workload-projects`, #909), 46251385072 (`feature/devstudio-python-environments`, #912). `gh api repos/{owner}/{repo}/branches/main/protection` still returns 404 "Branch not protected". #905 was itself a fix for the red language-server tests and was merged while its own run was red, and the next run showed a different pair of tests failing (QA-36).
-   - **Impact**: every pull request shows red for reasons outside its change; a real regression in the next merge cannot be told apart, and the supervisor's and `/fix-main`'s precondition (a green `main`) does not hold.
-   - **Suggested fix**: a decision for the user: require "Build and test" on `main` as a branch-protection check. Start `/fix-main` now for QA-36 and QA-37 together.
-   - **Test that would catch it**: the failing tests catch it on Windows; the missing gate is the defect.
-
-2. **QA-36 The Development studio's `LspClient` and `DapClient` tests time out on Windows, and the serial-run change did not fix it**
-   - **Severity**: High
-   - **Category**: flaky-test
-   - **Area**: `iTerminal.Application.DevelopmentStudio.Test/Services/Dap`, `.../Lsp`
-   - **Evidence**: see the pattern table: language-server tests fail in runs 46242227757, 46243352771, 46244886538 ("Timed out waiting for the diagnostic to arrive", 21 to 30 s); after #905 ("run the C# language server tests one at a time") the `DapClientTest` pair fails in 46245094743, 46247537930, 46248355171, 46249750726 and 46251396878 with `System.TimeoutException` at `DapClientTest.cs:93` and `:111` (`received.Task.WaitAsync(20 s)` and `Task.Run(adapter.ReadRequest).WaitAsync(20 s)`). The first red run is the one for #901 ("run in parallel"); the Linux job passes the same tests in all of these runs. The tests use anonymous pipes (`DapClientTest.cs:7-10`) and the client reads with `ReadAsync` from them (`DapClient.cs:173`, `:188`). **unverified** as to cause: the link to the parallel run (#901) and to blocking anonymous-pipe reads on Windows thread-pool threads is a reading of the timeline, not reproduced (no Windows host).
-   - **Impact**: the Windows job is red on every run; developers cannot see the result of the other tests, and 8 distinct tests are dropped from the signal.
-   - **Suggested fix**: revert the parallelism of #901 for the studio test project (`[DoNotParallelize]` on the pipe tests) and see whether the failures stop; if they do, replace the anonymous pipes with in-memory duplex streams.
-   - **Test that would catch it**: the tests themselves, on Windows.
-
-3. **QA-37 `WithRedirectedOutputTheDownloadIsReportedALineATenth` fails on Windows in every run since it was added**
-   - **Severity**: High
-   - **Category**: test-quality
-   - **Area**: `iTerminal.Core.Test/Services/Updates`
-   - **Evidence**: added in #904 (`9f3d6928`); fails in 46244886538, 46245094743, 46247537930, 46248355171, 46249750726, 46251396878 with "Assertion failed. Expected condition to be false. Redirected output has no line to redraw." (about 10 ms), and passes on Linux. The test asserts `Assert.IsFalse(output.ToString().Contains('\r'))` (`UpdateCommandLineTest.cs:231`) on a `StringWriter`; the production code writes the "looking for a newer release" and result lines with `WriteLineAsync` (`UpdateCommandLine.cs:71`, `:42`), which ends lines with `Environment.NewLine`, `"\r\n"` on Windows. **unverified**: the cause is a reading; the redraw `"\r"` is written only when `barColumns` is set (`UpdateCommandLine.cs:160`) and this test does not set it.
-   - **Impact**: the Windows job is red for a test that does not test the redraw on that OS; it also hides any other failure in the same run.
-   - **Suggested fix**: assert `DoesNotContain("\r" + "Downloading")` or strip `Environment.NewLine` before testing for `'\r'`.
-   - **Test that would catch it**: the test itself, after the change.
-
-4. **QA-38 `TabCompletesAFolderTypedInTheMoveDialog` failed again on Linux (QA-12 regressed)**
-   - **Severity**: Medium
-   - **Category**: flaky-test
-   - **Area**: `iTerminal.Test`
-   - **Evidence**: run 46244886538, job 141289722318, "Failed TabCompletesAFolderTypedInTheMoveDialog [30 s] ... Timed out waiting for Tab to replace the text with the folder." (end-to-end `Failed: 1, Passed: 484, Skipped: 2`, 3 min 47 s). The Q4 notes said this test was fixed earlier; it passed in the other Linux jobs of the window. The same commit's Windows job did not fail on it.
-   - **Impact**: a red Linux job that clears on re-run, which teaches contributors to ignore red.
-   - **Suggested fix**: read the Tab-completion path for a timing dependency on the folder listing landing (the listing is asynchronous; wait for the suggestion list instead of the text).
-   - **Test that would catch it**: the test itself.
-
-5. **QA-39 New warnings from the workload split: duplicate usings, an unread field, `CancelAsync`, a dispose pattern**
-   - **Severity**: Low
-   - **Category**: defect
-   - **Area**: `iTerminal.Application.DevelopmentStudio*`
-   - **Evidence**: warning table above: `CS0105` x3, `S6966` at `DevelopmentStudioDialog.cs:563`, `S3881` at `WorkloadTestBase.cs:7`, `CS8602` at `DevelopmentWorkloadsTest.cs:141`; total 64 against 54 in Q4.
-   - **Impact**: small; the zero-warning state of the other projects is lost for the studio.
-   - **Suggested fix**: remove the duplicate usings, `await CancelAsync()` at line 563, implement `Dispose(bool)` in `WorkloadTestBase`, guard the null in the test.
-   - **Test that would catch it**: the Sonar and compiler warnings, if the build treats them as errors.
-
-### Status of earlier issues
-
-- **QA-28** (merged with a red run): regressed; 5 more pull requests merged red (QA-35). Branch protection still absent.
-- **QA-29** (`SeveralHungProbes_FinishThePassWithinOneBudget`): no failure in the 29 runs after the Q4 window; open, watch.
-- **QA-30** (`SysSettings.EnvUnsupported`): open; `SystemSettingsDialog.cs:222` still uses the missing key.
-- **QA-31** (cancelled background build reported as failed): open; `AutoBuild.cs:201` and `:209` still count the exit code without `ThrowIfCancellationRequested` between the run and the check; not reproduced.
-- **QA-32** (studio has no end-to-end scenario): open; `iTerminal.Test` mentions the studio only in `SandboxServices.cs`, `TerminalApp.cs` and `TestAssemblySetup.cs`.
-- **QA-33** (undisposed `CancellationTokenSource`): open; `S2930` at `NuGetManagerDialog.cs:105` and `SdkManagerDialog.cs:59`.
-- **QA-34** (178 pragmas, two reasonless): open; count unchanged at 178.
-- **QA-12** (fixes that did not stick): the Tab-completion fix did not stick (QA-38).
-- **QA-4, QA-7, QA-9, QA-10, QA-11, QA-13, QA-15, QA-27**: not re-checked in this run; the state in Q4 stands (QA-13: still no `ScreenSaver` match in `iTerminal.Test`).
-
 ### What is in good shape
 
 - The Linux unit-test jobs are green: in 46244886538 all Linux unit projects passed (`iConsole.Test` 5,035 passed in 42 s), and Linux failed only on one end-to-end test in 9 red runs.
 - `iConsole.Test` has 0 failures in all runs read, and the six `.resx` files are in step (4,251 entries each).
 - The suppression count is stable at 178 and test projects stay free of `S####` (apart from the support project noted).
 - The failures are visible in two or three named tests per run, not spread across the suite.
-
-### Suggested order
-
-1. QA-35 (decision for the user) and a `/fix-main` run for QA-36 and QA-37 together.
-2. QA-38 (flaky end-to-end test), then QA-30 and QA-31.
-3. QA-32 and the open coverage items QA-9, QA-10, QA-13; re-measure coverage for the new workload projects.
-4. QA-33, QA-34, QA-39.
 
 ### How to reproduce
 
@@ -869,4 +563,378 @@ gh api repos/{owner}/{repo}/branches/main/protection
 dotnet build iTerminal.slnx -c Release --no-incremental -nologo -v:n > <scratch>/build.log 2>&1
 grep -E ": (error|warning) " <scratch>/build.log | sed -E 's/^ *[0-9]+>//; s/^\s+//' | sort -u | grep -v MSB3026
 # Localization key scan: every literal UiText.Get("key" in the application projects against the keys of AppStrings.resx
+```
+
+## Q6 2026-12-24: all (pipeline, coverage, warnings, code review)
+
+Scope `all`: a full review. Branch `main`, commit `ecd1c8c3` (#1107), which is also the head on GitHub. Linux, `dotnet 11.0.101`, `gh 2.46.0`. Pipeline history is what `gh run list --branch main` returned for "Build and test": 14 runs, 2026-12-23 14:54 to 2026-12-24 06:54 UTC (older runs are not returned, so the window is 16 hours, not 30 days). The build and the coverage ran on a clean `git archive` copy in the scratchpad: `dotnet build iTerminal.slnx -c Release --no-incremental`, then `XPlat Code Coverage` on every unit test project that references the collector. Of the end-to-end suite only `PageSchemaTest` was run (filtered). Code review covered the Office editor, the SQL studio, the Copilot chat model, localization of the XAML screens and the failing tests. Not measured: the Windows build and coverage; end-to-end coverage; `iConsole.Inputs.Posix.Test`, `iConsole.Inputs.Windows.Test` and `iConsole.Xaml.Generator.Test` coverage (no `coverlet.collector` reference); a duration trend (2 successful runs on `main`). Re-runs were not counted (`gh` 2.46.0 does not return `attempt`).
+
+Since Q5 the application was rewritten in XAML and the old end-to-end suite and the Gherkin specifications were removed (`3e8376ad`). This section carries every issue that is still open; fixed and obsolete entries were removed from the earlier sections.
+
+### Summary
+
+- Pipeline: of 13 "Build and test" runs on `main` with a verdict, 2 passed and 11 failed (84.6%). The head is red on both jobs. 11 of the last 14 merged pull requests were merged before their run had finished, and 8 of those 11 runs then failed.
+- Two open pull requests, #1106 and #1109, are green on both jobs and address the head failures. Neither is merged, so the issues they fix are listed as open.
+- Largest coverage gap: the unit tests reach 0.8% of the lines of `iTerminal.Presentation.Xaml` (24,275 lines) and 0.7% of `iTerminal.Presentation.Widgets.Xaml`; the screens are tested only end to end, and that run collects no coverage.
+- Build warnings: 428 unique (Q5: 64), 390 of them Sonar and 31 compiler; 302 are in `iTerminal.Presentation.Xaml`.
+- Most serious product defects (read in the code, not reproduced): the Office editor can delete images, links and footnotes or break shared formulas (QA-41), and large parts of the XAML screens are English in every language (QA-42).
+
+### Measurements
+
+Pipeline, branch `main`:
+
+| Workflow | Runs | Pass | Fail | Cancelled | Failure rate (with verdict) | Median duration of successful runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| Build and test | 14 | 2 | 11 | 1 | 84.6% (11 of 13) | 14.4 min (2 successes); no trend |
+| Release builds | 0 on `main` | n/a | n/a | n/a | n/a | not measured; of the 14 newest `pull_request` runs, 11 passed and 3 failed |
+
+The longest red streak is 7 failed runs (51514662727 to 51530850344, with one cancelled run in between), and it is the current one.
+
+Failure patterns (a run can hold several):
+
+| Pattern | Failed runs | First run | Last run | Class |
+| --- | --- | --- | --- | --- |
+| Update popup covers an end-to-end test (Windows, 45 s timeouts) | 4 | 51417200214 | 51530850344 | Flaky, QA-44 |
+| `SchemasAreCurrent_ForTheControlsOfTheProject` (both OS) | 2 | 51526568399 | 51530850344 | Test failure, open, QA-40 |
+| `SqliteDatabaseTest` cleanup, `shop.db` in use (Windows, 7 tests) | 1 | 51530850344 | 51530850344 | Test failure, open, QA-45 |
+| `MusicFolder_FallsBack...`, `UpdateMatchingValues_IgnoresCase` (Linux) | 3 | 51514662727 | 51518477862 | Test failure, fixed in #1102 |
+| `InstantiatePublicTypesFromLocalAssemblies` | 1 | 51421022381 | 51421022381 | Test failure, fixed in #1098 |
+| `MacAttachedDevices_FindsTheDeviceOfAnAttachedImage` (Windows) | 1 | 51361769057 | 51361769057 | Test failure, not seen since |
+| `ConsoleBufferRendererJobRunTest`, 2 tests (Windows) | 1 | 51523164181 | 51523164181 | Flaky, QA-50 |
+| `CopyAndMove_BetweenTheDiskAndTheMemoryDrive...`, `MoveAsync_OfAFolderOntoASibling...` (Windows) | 1 | 51414951298 | 51414951298 | Flaky, QA-50 |
+| `ToolsTheme_MarksTheThemeInUse...` (Windows) | 1 | 51526568399 | 51526568399 | Flaky, QA-50 |
+
+No compiler error, infrastructure failure or job timeout was found in "Build and test".
+
+Coverage, Linux, Release. "Own tests" is the rate from the assembly's own test project; "All unit tests" merges every unit test report. Neither includes the end-to-end suite.
+
+| Assembly | Own tests, line | Own tests, branch | All unit tests, line | All unit tests, branch |
+| --- | --- | --- | --- | --- |
+| `iConsole` | 91.5% | 84.2% | 92.0% | 84.8% |
+| `iConsole.Xaml` | 25.6% | 25.3% | 25.6% | 25.3% |
+| `iTerminal.Domain` | no project | no project | 90.3% | 78.6% |
+| `iTerminal.Application` | no project | no project | 78.2% | 67.2% |
+| `iTerminal.Infrastructure` | no project | no project | 71.8% | 62.4% |
+| `iTerminal.Presentation` | no project | no project | 73.2% | 58.6% |
+| `iTerminal.Composition` | 92.5% | 17.6% | 96.7% | 44.1% |
+| `iTerminal.Presentation.Xaml` | 0.8% | 0.8% | 0.8% | 0.8% |
+| `iTerminal.Presentation.Widgets` | 80.0% | 74.6% | 82.4% | 74.7% |
+| `iTerminal.Presentation.Widgets.Xaml` | 0.7% | 1.7% | 0.7% | 1.7% |
+| `iTerminal.Application.Formats` | 84.9% | 70.7% | 85.1% | 70.8% |
+| `iTerminal.Application.Games` | 89.9% | 83.5% | 90.4% | 83.5% |
+| `iTerminal.Application.Media.Audio` | 32.1% | 28.9% | 38.8% | 33.3% |
+| `iTerminal.Application.Media.Speech` | 52.6% | 41.2% | 52.6% | 41.2% |
+| `iTerminal.Application.Media.Video` | 89.0% | 77.1% | 89.3% | 77.1% |
+| `iTerminal.Security` | 71.0% | 65.8% | 81.8% | 75.1% |
+| `...DevelopmentStudio.Workloads` | 3.0% | 1.3% | 81.4% | 74.2% |
+| `...Workloads.DotNet` | 79.0% | 74.6% | 82.5% | 75.9% |
+| `...Workloads.Java` | 83.7% | 65.4% | 91.3% | 71.2% |
+| `...Workloads.PowerShell` | 73.1% | 100.0% | 80.8% | 100.0% |
+| `...Workloads.Python` | 74.0% | 66.1% | 78.1% | 67.9% |
+| `...Workloads.Rust` | 90.4% | 77.8% | 90.4% | 77.8% |
+| `...Workloads.Sql` | 65.2% | 49.3% | 66.9% | 49.6% |
+| `...DevelopmentStudio.Copilot` | 64.0% | 57.1% | 65.0% | 57.8% |
+| `...DevelopmentStudio.Xaml` | 25.6% | 12.0% | 25.6% | 12.0% |
+
+Unit test results on this machine: every project passed except `iTerminal.Core.Test` (4,072 passed, 1 failed, 50 skipped; QA-49). `iConsole.Test` 4,903 passed, `iTerminal.Application.Formats.Test` 858, `iTerminal.Presentation.Widgets.Test` 377, `iTerminal.Architecture.Tests` 18.
+
+Source files with no type named in any test project (a proxy that overstates the gap, since the end-to-end suite drives dialogs without naming them):
+
+| Source project | Files | With no test | Lines in them | Largest folders (count) |
+| --- | --- | --- | --- | --- |
+| `iTerminal.Presentation.Xaml` | 275 | 198 | 28,668 | Dialogs 71, Models 66, Controls 47 |
+| `iTerminal.Application.Formats` | 172 | 47 | 5,478 | Executables 7, Services 5 |
+| `iTerminal.Presentation.Widgets.Xaml` | 41 | 33 | 4,900 | Models 10, Dialogs 10, Commands 10 |
+| `iTerminal.Presentation` | 253 | 70 | 4,723 | Commands 36, Controls 10 |
+| `iTerminal.Infrastructure` | 130 | 23 | 2,634 | Services 14, AI 4 |
+| `iTerminal.Application` | 320 | 56 | 2,542 | Services 42 |
+| `iConsole.Xaml.Generator` | 8 | 7 | 2,495 | `PageEmitter.cs` (1,833 lines) |
+| `...DevelopmentStudio.Xaml` | 19 | 8 | 1,764 | Models 4, Dialogs 4 |
+| `iConsole` | 468 | 30 | 1,670 | Helper 4, Controls 4 |
+
+Test quality counts (grep): `[Ignore]` 8 (`iTerminal.Core.Test` 3, `iTerminal.Presentation.Widgets.Test` 3, `iConsole.Test` 2); `Thread.Sleep` 36 (`iConsole.Test` 16, `iTerminal.Core.Test` 14); `Assert.Inconclusive` 137 (`iTerminal.Core.Test` 106). `iTerminal.Xaml.Test` holds 272 `[TestMethod]`.
+
+Build warnings, unique lines (the only error is the known WiX `MSB4057`):
+
+| Project | Unique warnings | Sonar (`S####`) | Compiler (`CS####`) | .NET analyzers (`CA`) | Other |
+| --- | --- | --- | --- | --- | --- |
+| `iTerminal.Presentation.Xaml` | 302 | 298 | 4 | 0 | 0 |
+| `...DevelopmentStudio.Xaml` | 30 | 30 | 0 | 0 | 0 |
+| `iConsole` | 23 | 22 | 1 | 0 | 0 |
+| `iTerminal.Presentation` | 18 | 5 | 13 | 0 | 0 |
+| `iTerminal.Application.Formats` | 13 | 13 | 0 | 0 | 0 |
+| `iTerminal.Presentation.Widgets.Xaml` | 8 | 1 | 7 | 0 | 0 |
+| `iTerminal.Infrastructure` | 5 | 5 | 0 | 0 | 0 |
+| `iTerminal.Presentation.Widgets` | 5 | 5 | 0 | 0 | 0 |
+| `iTerminal.Application.Media.Audio.Test` | 5 | 0 | 0 | 5 | 0 |
+| `iTerminal.Application` | 4 | 4 | 0 | 0 | 0 |
+| 10 other projects | 14 | 7 | 6 | 1 | 0 |
+| Installer (`NU1503`) | 1 | 0 | 0 | 0 | 1 |
+| Total | 428 | 390 | 31 | 6 | 1 |
+
+| Code | Analyzer | Count | Projects | Class |
+| --- | --- | --- | --- | --- |
+| `S3358` | Sonar | 127 | 7 | Low (nested ternary) |
+| `S2325` | Sonar | 101 | 2 | Low (could be static) |
+| `S8949` | Sonar | 47 | 2 | Low (cancellation token not passed on) |
+| `S2365` | Sonar | 45 | 10 | Low (property copies a collection) |
+| `CS8604` | compiler | 16 | 3 | High (possible null argument) |
+| `S8969` | Sonar | 9 | 1 | Low |
+| `S3267`, `CS0105`, `S3604` | Sonar, compiler | 8, 7, 7 | 2, 1, 1 | Low |
+| `S2930` | Sonar | 6 | 1 | Medium (not disposed) |
+| `CA1416` | .NET | 6 | 2 | Low (tests) |
+| `S6444` | Sonar | 4 | 1 | Medium (regular expression without timeout) |
+| `CS8602`, `CS8601`, `CS8619` | compiler | 2, 1, 1 | 2, 1, 1 | Medium (nullability) |
+| `CS0114` | compiler | 1 | 1 | Medium (hides an inherited member) |
+
+Suppressions: 174 `#pragma warning disable` (Q5: 178), one without a reason (`iTerminal.Test.Support/Helper/MarkableTestModel.cs:30`); 0 `[SuppressMessage]`; `NoWarn` for `NETSDK1206` (`Directory.Build.props:6`) and `RS2007;RS2008` (`iConsole.Xaml.Generator.csproj:12`). No test project has an `S####` warning, apart from one in the support project `...WorkloadTestBase`.
+
+Localization: the six `AppStrings*.resx` files hold 4,724 keys each and the six `Strings*.resx` 729 each, with no key missing from any language.
+
+### Quality issues
+
+1. **QA-35 `main` is red, and pull requests are merged before their checks finish (also covers QA-28)**
+   - **Severity**: Critical
+   - **Category**: pipeline
+   - **Area**: repository settings, merge process
+   - **Evidence**: run 51530850344 (head `ecd1c8c3`) failed on both jobs. #1103, #1105 and #1107 were merged 9, 6 and 6 seconds after their pull-request run started. #1093, #1097, #1099, #1100, #1101, #1104, #1105 and #1107 were merged while their run was unfinished and it then failed (for example #1107 merged 06:54:32, run 51530828686 failed at 07:09:07). Only #1094, #1098 and #1102 of the last 14 were merged after a finished green run. `gh api repos/{owner}/{repo}/branches/main/protection` returns 404 "Branch not protected", and there are no rulesets. `Documentation/architecture/testing.md` says a merge waits for a green run.
+   - **Impact**: `main` stays red, each pull request shows failures that are not its own, and a real regression is not noticed.
+   - **Suggested fix**: a decision for the user: require both jobs of "Build and test" on `main`. Land #1106 or #1109 first.
+   - **Test that would catch it**: the existing suite does; nothing enforces it.
+
+2. **QA-40 The committed XAML schemas are stale, so `PageSchemaTest` fails on `main`**
+   - **Severity**: Critical
+   - **Category**: pipeline
+   - **Area**: `iTerminal.Presentation.Xaml/Schemas`
+   - **Evidence**: runs 51526568399 and 51530850344, both jobs: "out of date iterminal-presentation-xaml-dialogs.xsd" (the first run also the studio's schema). Reproduced on `ecd1c8c3` with `dotnet test iTerminal.Xaml.Test -c Release --filter FullyQualifiedName~PageSchemaTest`: 1 failed, 5 passed.
+   - **Impact**: every run on `main` is red.
+   - **Suggested fix**: merge #1106 or #1109, which regenerate the schema. Both edit the same `.xsd` and `MainScreenTest.cs`, so the second one will need conflict resolution.
+   - **Test that would catch it**: `PageSchemaTest` (it did).
+
+3. **QA-41 Saving from the Office editor can delete content or break formulas**
+   - **Severity**: High
+   - **Category**: defect
+   - **Area**: `iTerminal.Application.Formats/Office`
+   - **Evidence**: `WordOfficeDocument.cs` `SetText` removes every child of the paragraph except `ParagraphProperties` and adds one text run, so a picture, hyperlink, footnote reference, field, bookmark or comment anchor in an edited paragraph is removed. `PresentationOfficeDocument.cs` `SetText` does the same for line breaks and fields. `SpreadsheetOfficeDocument.cs` `SetText` removes all children of the cell, including the master `<f>` of a shared formula, and never updates the calculation chain, so dependent cells keep a reference to a formula that no longer exists. The dialog gives no warning before F2 overwrites the original file. `OfficeDocumentsTest.cs` has no case with a picture, a link or a shared formula.
+   - **Impact**: silent loss of document content, or a workbook that Excel offers to repair.
+   - **Suggested fix**: replace only the text of the existing runs or refuse to edit a paragraph that holds non-text content; when a shared-formula master is edited, move the formula to the next cell or expand it, and drop the calculation chain part.
+   - **Test that would catch it**: none; add one test per case that edits and reopens.
+   - **unverified** (read, not reproduced in Office).
+
+4. **QA-42 Much of the XAML user interface is English in every language**
+   - **Severity**: High
+   - **Category**: localization
+   - **Area**: `iTerminal.Presentation.Xaml`, `iTerminal.Presentation.Widgets.Xaml`, `iTerminal.Application.DevelopmentStudio.Xaml`
+   - **Evidence**: 61 of the 139 menu titles in `MainScreen.xaml` have no `Menu.<title>` key (the lookup of `MenuItem.LocalizationKey`), for example "Copy to Clipboard", "Disk usage", "Voice recorder", "Mail". The dialog pages hold 123 literal English `Label`, `Header`, `Text` or `Title` attributes (for example `WorldClockDialog.xaml:10`, `SettingsDialog.xaml:7`), and neither `iConsole.Xaml` nor the generator translates a literal. The C# of those three projects has 149 literal key hints and 231 literal status or message assignments (for example `OfficeEditorDialog.cs` `GetKeyHints`). The counts are from grep and include a few strings that need no translation.
+   - **Impact**: a user of one of the five other languages sees a mixed interface.
+   - **Suggested fix**: one improvement to make the XAML generator or `XamlDialog` look literals up, then fill the menu keys; after that, one dialog folder at a time.
+   - **Test that would catch it**: none; `MainScreenTest` checks only the language dialog's title. Add a test that every literal title has a key.
+   - **unverified** (not run with another language).
+
+5. **QA-45 A closed SQLite database stays open in the process**
+   - **Severity**: High
+   - **Category**: defect
+   - **Area**: `iTerminal.Application.DevelopmentStudio.Workloads.Sql`
+   - **Evidence**: `SqliteDatabase.cs:22` builds the connection string without `Pooling=False`; `DisposeAsync` only disposes the connection, which returns it to the pool. Run 51530850344 (Windows): 7 tests of `SqliteDatabaseTest` fail in cleanup with "cannot access the file 'shop.db' because it is being used by another process" (the test's own connection at `SqliteDatabaseTest.cs:15` is pooled too).
+   - **Impact**: after the SQL studio is closed, the database file cannot be deleted, moved or replaced on Windows until iTerminal exits.
+   - **Suggested fix**: `Pooling = false` (open pull request #1109 does this).
+   - **Test that would catch it**: the seven tests, on Windows. None on Linux.
+
+6. **QA-44 The fake update service opens the update dialog over unrelated end-to-end tests**
+   - **Severity**: High
+   - **Category**: flaky-test
+   - **Area**: `iTerminal.Xaml.Test/MainScreenTest.cs`
+   - **Evidence**: `FakeUpdates.Available` is always release 9.9.9 (`MainScreenTest.cs`, class `FakeUpdates`). `UpdateCheckJob.OfferAsync` reads `Available`, not the result of `CheckAsync`, so `OfferOnCheck = false` has no effect. The job runs 30 s after start-up (`BackgroundStartService.DelayedStart`) or when About opens. The failure screens of runs 51417200214 (`About_ShowsTheProductAndTheVersion`), 51514662727 (`CtrlF5_...`), 51523739723 (`Viewer_Picture_...`) and 51530850344 (`AltF12_...`) all show the "iTerminal 9.9.9 is available" popup. The earlier fix `835896e3` did not remove it.
+   - **Impact**: a random red Windows job.
+   - **Suggested fix**: leave `Available` null until a test sets it (#1106 and #1109 both do this).
+   - **Test that would catch it**: the tests themselves; a test that waits past the delay and asserts no dialog is open would make it deterministic.
+
+7. **QA-46 A second Copilot approval request replaces the first one**
+   - **Severity**: Medium
+   - **Category**: defect
+   - **Area**: `iTerminal.Application.DevelopmentStudio.Xaml/Models/CopilotModel.cs`
+   - **Evidence**: `ApproveAsync` assigns the single field `_asked` with no check or queue. If the agent asks twice before an answer (parallel tool calls or subagents), the first `TaskCompletionSource` is never completed except by cancellation. `CopilotModel.cs` has 0% unit coverage.
+   - **Impact**: the turn hangs after the user has answered, until `/stop`.
+   - **Suggested fix**: queue the requests and show them one at a time.
+   - **Test that would catch it**: none; add a model test with two concurrent `ApproveAsync` calls.
+   - **unverified** (whether the SDK calls the handler concurrently was not checked).
+
+8. **QA-47 Closing the Office editor during a save blocks the key thread, and a failed save throws**
+   - **Severity**: Medium
+   - **Category**: framework-rule
+   - **Area**: `iTerminal.Presentation.Xaml/Models/OfficeEditorModel.cs`
+   - **Evidence**: `Dispose` calls `_save?.Wait(TimeSpan.FromSeconds(5))` (line 284) from `OfficeEditorDialog.Close`, against the 200 ms budget. `Wait` throws `AggregateException` if the save faulted, before `_document` is disposed and before `base.Close()` runs.
+   - **Impact**: a frozen screen on a slow disk; on a save error the dialog does not close as asked and the message is lost.
+   - **Suggested fix**: refuse to close while saving, and close from `Tick` when the save has ended.
+   - **Test that would catch it**: none; `OfficeEditorModelTest` has no faulted or slow save on close.
+   - **unverified**.
+
+9. **QA-48 The Linux job runs only part of the unit test projects**
+   - **Severity**: Medium
+   - **Category**: pipeline
+   - **Area**: `.github/workflows/build.yml`
+   - **Evidence**: the "Tests" step of the `linux` job names its projects one by one and omits `iConsole.Xaml.Test`, `iConsole.Xaml.Generator.Test`, `iTerminal.Composition.Test`, `iTerminal.Presentation.Xaml.Test`, `iTerminal.Presentation.Widgets.Test`, `iTerminal.Presentation.Widgets.Xaml.Test` and every `iTerminal.Application.DevelopmentStudio*.Test` project (10). The Windows job runs `dotnet test iTerminal.slnx`.
+   - **Impact**: Linux behaviour of 16 test projects is never checked, and a new project is left out unless someone edits the list.
+   - **Suggested fix**: run the solution (or a solution filter without the Windows-only projects) on Linux.
+   - **Test that would catch it**: a check that every `*.Test` project in the `.slnx` appears in the workflow.
+
+10. **QA-49 `MusicFolder_IsNeverAHardCodedDeveloperPath` fails on the developer's machine**
+    - **Severity**: Medium
+    - **Category**: test-quality
+    - **Area**: `iTerminal.Core.Test/Services/Music`
+    - **Evidence**: run here: "Assertion failed. Expected condition to be false. /home/tamas/Music". `MusicLibraryServiceTest.cs:97-98` asserts that the resolved folder contains neither "nata" nor "/home/tamas", which is true of the real system music folder of this account.
+    - **Impact**: the suite is red locally and green on CI (`/home/runner`).
+    - **Suggested fix**: assert that the result equals `Environment.GetFolderPath(SpecialFolder.MyMusic)` or its documented fallback.
+    - **Test that would catch it**: the test itself.
+
+11. **QA-50 Tests that wait on a fixed window or on stale screen text**
+    - **Severity**: Medium
+    - **Category**: flaky-test
+    - **Area**: `iConsole.Test`, `iTerminal.Xaml.Test`, `iTerminal.Core.Test`
+    - **Evidence**: `ConsoleBufferRendererJobRunTest` resizes after `Task.Delay(250)` inside a 700 or 1,200 ms run and failed in 51523164181 (#1106 replaces the delay with a signal). `CopyAndMove_BetweenTheDiskAndTheMemoryDrive_BothWays` waits for "Copied 1 file." a second time while the first message can still be on screen, then `File.Exists` was false (51414951298). `ToolsTheme_MarksTheThemeInUse...` reads "● Default" from the first frame that shows "Mainframe" (51526568399). `MoveAsync_OfAFolderOntoASiblingWithTheSamePrefix...` failed once with "The parameter is incorrect" (51414951298; cause not determined).
+    - **Impact**: single random red runs.
+    - **Suggested fix**: wait for the state that the step changes, one test at a time.
+    - **Test that would catch it**: the tests themselves, repeated under load.
+    - **unverified** for the causes of the last three.
+
+12. **QA-52 Build warnings grew from 64 to 428 with the XAML rewrite**
+    - **Severity**: Medium
+    - **Category**: defect
+    - **Area**: `iTerminal.Presentation.Xaml` first, then the others
+    - **Evidence**: the tables above. Notable: 16 `CS8604` (for example `HotKeys.cs:50`, `ContentBrowser.cs:236`, `DiskUsageDialog.cs:185`); `CS0114` at `iConsole/Controls/HoverPanelHost.cs:154`, where a private `Close()` hides the virtual `Control.Close()`; `S2930` at `PanelModel.cs:151`, `PropertiesModel.cs:26`, `ProtectModels.cs:196` and `:425`, `ManifestModel.cs:190`, `TransferProgressModel.cs:13`; `S6444` in `MailHeaderSummary.cs:132,133,328` and `BibTexSummary.cs:76`, which run on the content of any opened file.
+    - **Impact**: a new warning that matters is not seen among the others; a crafted file may stall a viewer (unverified).
+    - **Suggested fix**: fix the compiler warnings, `S2930` and `S6444` first; then one folder per improvement.
+    - **Test that would catch it**: the build, if warnings in clean projects are errors.
+
+13. **QA-53 The XAML screens have no coverage number**
+    - **Severity**: Medium
+    - **Category**: test-gap
+    - **Area**: `.github/workflows/build.yml`, `iTerminal.Presentation.Xaml`, `iTerminal.Presentation.Widgets.Xaml`
+    - **Evidence**: 0.8% and 0.7% line coverage from unit tests; 198 of 275 files of `iTerminal.Presentation.Xaml` are named in no test. The workflow runs `iTerminal.Xaml.Test` without `--collect:"XPlat Code Coverage"`, so the coverage report leaves out the only tests that reach the dialogs.
+    - **Impact**: nobody can tell which dialogs and commands (`FileCommands.cs`, 1,057 measured lines, 0% from unit tests) have no test at all.
+    - **Suggested fix**: collect coverage in the Linux end-to-end step.
+    - **Test that would catch it**: not applicable.
+
+14. **QA-11 `ReleaseArchive` silently skips archive entries that contain a colon**
+    - **Severity**: Medium
+    - **Category**: defect
+    - **Area**: `iTerminal.Infrastructure/Services/RuntimeDependencies/ReleaseArchive.cs`, `iTerminal.Application/Helper/ArchivePaths.cs`
+    - **Evidence**: `ArchivePaths.cs:19` refuses any name with `:` on every system; `ReleaseArchive.cs` continues without a message when `Inside` returns null (both the zip and the tar path). The only test that calls it is `PowerShellRuntimeDependencyTest.cs:199`, with no such entry.
+    - **Impact**: a downloaded runtime dependency can be incomplete while the install reports success.
+    - **Suggested fix**: fail with the entry name when `Inside` returns null, or allow `:` outside Windows.
+    - **Test that would catch it**: none; add an entry `a:b.txt` and an entry `../x`.
+    - **unverified**.
+
+15. **QA-15 An exception in a control's idle handler is still discarded without a trace**
+    - **Severity**: Medium
+    - **Category**: error-handling
+    - **Area**: `iConsole/Controls/Control.cs:1021-1029`
+    - **Evidence**: `control.OnIdle()` is wrapped in a `catch` with no log. The `S2486` warnings are gone because a comment was added: "Deliberately ignored: the failure leaves nothing to undo, so the operation is best effort." The same sentence appears 66 times in the source.
+    - **Impact**: a dialog whose `OnIdle` throws stops updating, and nothing says why. The XAML dialogs do their background hand-over in `OnIdle`.
+    - **Suggested fix**: record the exception through the diagnostics service, once per control.
+    - **Test that would catch it**: none; a control whose `OnIdle` throws.
+
+16. **QA-9 The audio sinks are barely tested**
+    - **Severity**: Low
+    - **Category**: test-gap
+    - **Area**: `iTerminal.Application.Media.Audio/Sinks`
+    - **Evidence**: line coverage `AplayAudioSink.cs` 33%, `PulseAudioSink.cs` 31%, `CoreAudioSink.cs` 5%, `WinMmAudioSink.cs` 2%; the assembly 32.1% from its own tests (Q4: 36.7%, a different file set).
+    - **Impact**: playback regressions are found by users.
+    - **Suggested fix**: sink tests against a fake process runner and a fake native layer.
+    - **Test that would catch it**: none.
+
+17. **QA-32 The process and language-server launchers are not run by any CI test**
+    - **Severity**: Low
+    - **Category**: test-gap
+    - **Area**: `iTerminal.Application.DevelopmentStudio.Workloads`
+    - **Evidence**: `DevelopmentProcessRunner.cs` (45 lines) and `LanguageServerLauncher.cs` (41) are at 0% in the unit tests; the end-to-end tests that use them are `RealTools_*`, which CI logs as skipped. The other half of this issue, no end-to-end scenario for the studio, is fixed.
+    - **Impact**: a hung child process after cancel, or a launch failure, is not found.
+    - **Suggested fix**: a runner test with a child that succeeds, fails, is missing and is cancelled.
+    - **Test that would catch it**: none.
+
+18. **QA-51 "Release builds" fails now and then on pull requests**
+    - **Severity**: Low
+    - **Category**: pipeline
+    - **Area**: `iTerminal.Packaging.Linux`, `.github/workflows/release.yml`
+    - **Evidence**: run 51517232300 (Linux packages): `MSB4018`, `System.ArgumentException: Specified preset is not supported` in `XZOutputStream.Write` of `Packaging.Targets` 0.1.232; run 51523740487 (macOS disk images, exit 1; #1106 adds a retry); run 51406278016 (publishing, `HTTP 408` on upload). Later runs passed each step.
+    - **Impact**: a release can fail for reasons unrelated to the change.
+    - **Suggested fix**: none for the upload; for the XZ failure, record whether it recurs and then pin the `liblzma` the task loads (cause not determined).
+    - **Test that would catch it**: not applicable.
+
+19. **QA-54 Three resource entries are out of order, and six keys used in code do not exist**
+    - **Severity**: Low
+    - **Category**: localization
+    - **Area**: `iTerminal.Application/Localization/Resources`
+    - **Evidence**: no `<data>` entry exists for `Hints.WeatherSearchXaml` (`WeatherModel.cs:119`), `Hints.YouTubeXaml` (`YouTubeModel.cs:96`), `Weather.ConfirmRemoveXaml` (`WeatherModel.cs:270`), `Weather.FoundXaml` (`WeatherModel.cs:360`), `Network.NoAddress` (`NetworkDialog.cs:378`) or `Progress.CancelFooter` (`TransferProgressModel.cs:46`), so each shows the English fallback. All six files have `DevelopmentStudio.MenuGoToCoverage`, `HotKey.Hints.Terminal` and `HotKey.Hints.Shell` before a key that sorts earlier, against the ordering rule in `CLAUDE.md`.
+    - **Impact**: six English strings in translated screens; merge conflicts are more likely.
+    - **Suggested fix**: add the six keys at their sorted positions and move the three entries.
+    - **Test that would catch it**: none; scan literal `UiText.Get` keys and the order of the `.resx` files.
+
+20. **QA-34 One suppression without a reason**
+    - **Severity**: Low
+    - **Category**: test-quality
+    - **Area**: `iTerminal.Test.Support`
+    - **Evidence**: `Helper/MarkableTestModel.cs:30`, `#pragma warning disable CS0067` with no comment. Nothing checks that a new pragma has one (174 in the source).
+    - **Impact**: small.
+    - **Suggested fix**: add the reason.
+    - **Test that would catch it**: none.
+
+### What is in good shape
+
+- `iConsole` is at 92.0% lines and 84.8% branches; `iTerminal.Domain` 90.3%, `iTerminal.Application.Games` 89.9%, `iTerminal.Application.Media.Video` 89.0%.
+- 24 unit test projects were run here with one failing test, which depends on the machine (QA-49). `iTerminal.Architecture.Tests` (18 tests) passes.
+- All resource files are complete in the six languages.
+- The SQL studio saves connection profiles without a password (`SqlModels.cs:23-30`), and the Copilot policy approves only reads without asking.
+- The Office editor writes beside the file and renames over it, so a failed write leaves the original.
+- Two pull requests with fixes for the head failures are open, and both pass on Windows and Linux.
+
+### Suggested order
+
+1. Land #1109 or #1106, then the other after resolving the overlap (QA-40, QA-44, QA-45, part of QA-50).
+2. QA-35 (decision for the user).
+3. QA-41, QA-42.
+4. The flaky and machine-dependent tests: QA-50, QA-49.
+5. QA-46, QA-47, QA-48, QA-11, QA-15, QA-52.
+6. Coverage: QA-53, QA-32, QA-9. Then QA-51, QA-54, QA-34.
+
+### Status of earlier issues
+
+| Issue | State | Evidence |
+| --- | --- | --- |
+| QA-4, QA-7, QA-12, QA-38 | Obsolete, removed | the tests were removed with the old application and suite (`3e8376ad`) |
+| QA-9 | Open | above |
+| QA-10 | Obsolete, removed | `iTerminal.Specifications.Test` no longer exists |
+| QA-11 | Open | above |
+| QA-13 | Fixed, removed | `ScreenSaver_StartsAfterItsIdleTime_WithTheChosenKind` in `MainScreenTest.cs` |
+| QA-15 | Open (warnings fixed, silent catch remains) | above |
+| QA-17 | Fixed, removed | no `CS8604` in `PdfSignatureReader.cs` |
+| QA-24 | Closed, removed | successful runs take 14.4 min |
+| QA-27 | Merged into QA-34, removed | one pragma left |
+| QA-28 | Merged into QA-35, removed | above |
+| QA-29 | Fixed, removed | `SystemSamplerTest.cs` holds the budgets on a fake clock instead of timing them |
+| QA-30 | Fixed, removed | `SystemSettingsService.cs:285` uses `SysSet.EnvUnsupported` |
+| QA-31 | Fixed, removed | `StudioModel.cs` calls `token.ThrowIfCancellationRequested()` after each run |
+| QA-32 | Partly fixed | above |
+| QA-33 | Fixed, removed | the three dialogs no longer exist and `StudioModel.cs` disposes its source; new `S2930` sites are in QA-52 |
+| QA-34 | Partly fixed | above |
+| QA-35 | Open | above |
+| QA-36 | Fixed, removed | no `DapClientTest` or language-server test failure in the window; all pass here |
+| QA-37 | Fixed, removed | `UpdateCommandLineTest.cs:232` strips the line endings before looking for a carriage return |
+| QA-39 | Fixed, removed | the listed sites are gone; the new warnings are in QA-52 |
+
+### How to reproduce
+
+```bash
+gh run list --branch main --workflow "Build and test" --limit 50 --json databaseId,conclusion,createdAt,updatedAt,headSha,event
+gh run view <id> --json jobs --jq '.jobs[]|select(.conclusion=="failure")|{name,id:.databaseId}'
+gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E "Failed |Error Message|Failed!"
+gh pr list --state merged --limit 14 --json number,headRefName,mergedAt
+gh run list --workflow "Build and test" --branch <pull request branch> --json databaseId,conclusion,createdAt,updatedAt
+
+# Build and coverage, on a clean copy (the WiX project is expected to fail)
+git archive HEAD | tar -x -C <scratch>/src && cd <scratch>/src
+dotnet build iTerminal.slnx -c Release --no-incremental -nologo -v:n > <scratch>/build.log 2>&1
+grep -E ": warning " <scratch>/build.log | sed -E 's/^ *[0-9]+>//; s/^\s+//' | sort -u > <scratch>/warnings-unique.txt
+dotnet test <project> -c Release --no-build --collect:"XPlat Code Coverage" --settings coverage.runsettings --results-directory <scratch>/cov/<project>
+dotnet test iTerminal.Xaml.Test -c Release --no-build --filter "FullyQualifiedName~PageSchemaTest"
 ```

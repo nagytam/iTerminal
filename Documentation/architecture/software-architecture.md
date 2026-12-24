@@ -45,7 +45,7 @@ Feature modules sit beside the layers and register themselves through their own 
 | `iTerminal.Application.DevelopmentStudio.Xaml` | The XAML windows of the Development studio (studio, debug, errors, NuGet, SDK, Copilot and worktree pages) | iTerminal.Application.DevelopmentStudio, iTerminal.Presentation.Xaml |
 | `iTerminal.Presentation.Widgets` | Online information widgets: weather, stocks, currency, encyclopedia, translator, YouTube, radio, map, market terminal | Infrastructure, Presentation |
 | `iTerminal.Application.DevelopmentStudio` | Development studio: Solution and Test Explorer, build, run, test, debugger | Presentation, the Workloads and Copilot projects |
-| `iTerminal.Application.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Presentation (and Application through it) |
+| `iTerminal.Application.DevelopmentStudio.Workloads` (+ `.DotNet`, `.Python`, `.Java`, `.PowerShell`, `.Rust`, `.Sql`) | Shared model, toolchain contracts, process runner, DAP and LSP clients; one project per language | Presentation (and Application through it) |
 | `iTerminal.Application.DevelopmentStudio.Copilot` | Copilot chat: SDK adapter, sessions, approvals, git worktrees per session | Presentation, Workloads |
 | `iTerminal.Application.Games` | Board and card game engines | iConsole |
 | `iTerminal.Security` | File-disguise detection, name analysis, OpenPGP and signature verdicts | iConsole |

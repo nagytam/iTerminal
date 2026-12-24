@@ -5,12 +5,11 @@ user might leave for iTerminal: mc, Total Commander (TC), Far Manager (Far), Dou
 (DC), Directory Opus (Opus), Free Commander (FC), and the desktop shells (Explorer, Finder,
 Nautilus/Dolphin). The file keeps its name because other documents link to it.
 
-**How it was checked.** Refreshed on branch `ux-fixes-batch-10` (after #167) from the
-architecture docs and by looking for the feature in the `iTerminal` layers and `iConsole` (types,
-commands, dialogs, settings). Nothing was run interactively. A gap marked **confirmed** means
-no type, command or setting for it exists; **unverified** means it may exist under a name the
-search did not find, or may behave differently from the competitor's version. The previous
-review's mc gaps are all reconciled in "Closed since the first review".
+**How it was checked.** Refreshed on 2026-12-24 against `main` (ecd1c8c3) by looking for each
+feature in the `iTerminal` layers and `iConsole` (types, commands, dialogs, settings). Nothing
+was run interactively. A gap marked **confirmed** means no type, command or setting for it
+exists; **unverified** means it may exist under a name the search did not find, or may behave
+differently from the competitor's version. Only open gaps are listed; built ones are removed.
 
 ## What iTerminal has that most managers lack
 
@@ -23,15 +22,6 @@ review's mc gaps are all reconciled in "Closed since the first review".
 | Metadata | Colour labels and tags with filtering, EXIF/XMP/IPTC stripping, image metadata editor, music tag editor |
 | Beyond files | Git client, Docker, solution viewer, package manager, AI bar, translator, currency converter, mail, web browser, map, music/video players, document index, password manager |
 | Terminal-native | Works over SSH on a headless box; lends the whole terminal to a shell (Ctrl+O) |
-
-## Closed since the first review
-
-Hex view in F3 (F4 toggle, go to offset), user menu (Shift+F10), Ctrl+Space folder size, FTP,
-edit link, panel sort modes and the Panels settings page, command-line helpers (name
-insertion, history, `cd`), folder selector (hotlist, history, tree, places), background-task
-queue (Task Manager: pause, reorder), editor undo/redo/replace/bookmarks/syntax colouring and
-viewer scrolling fixes (#164), workspace manager (named layouts of panel locations, sort,
-bottom bar), colour labels, file clipboard, find large/old files, git pull --rebase.
 
 ## Feature matrix
 
@@ -52,7 +42,7 @@ general knowledge of each product and are approximate.
 | **Brief / Long / Thumbnail panel modes** | **P** (Full, Brief, Long, Info; no thumbnails) | Y | Y | Y | Y | Y | Y |
 | Tree panel, Info panel as panel modes | - (tree only in selector) | Y | Y | Y | Y | Y | Y |
 | Custom columns (EXIF, tags, hash, ...) | - | P | Y | Y | Y | Y | Y |
-| Horizontal split, panel ratio, hide a panel | **?** (workspaces save locations, not geometry) | Y | Y | Y | Y | Y | - |
+| Horizontal split, panel ratio, hide a panel | **-** (workspaces save locations, not geometry) | Y | Y | Y | Y | Y | - |
 | Synchronised browsing / mirror panels | - | - | Y | - | Y | Y | - |
 | Folder hotlist | Y (Favourites) | Y | Y | Y | Y | Y | Y |
 | Aliases (`@home`, `docs:`) / jump-by-key bookmarks | - | - | P | P | P | Y | - |
@@ -69,7 +59,7 @@ general knowledge of each product and are approximate.
 | Command-line integration | Y | Y | Y | Y | Y | Y | P |
 | User menu / custom commands | Y | Y | Y | Y | Y | Y | - |
 | **Scripting / plugin API** | **-** | - | Y (WCX/WFX/WLX/WDX) | Y (Lua, .NET) | Y (Lua) | Y | - |
-| **Key remapping / profiles** | **-** (no user keymap) | Y | Y | Y | Y | Y | - |
+| **Key remapping / profiles** | **P** (`keymap.json`; no presets) | Y | Y | Y | Y | Y | - |
 | Themes | Y | Y | Y | Y | Y | Y | P |
 | chown / owner / ACL editing | Y (NTFS ACL + owner; POSIX ACL, owner and group) | Y | Y | Y | Y | Y | Y |
 | NTFS streams, junction creation, VSS | - | n/a | P | P | P | Y | P |
@@ -88,55 +78,50 @@ by power users; **P3** polish or niche.
 
 1. **Multi-rename (partly done).** `MultiRenameDialog` exists with `[N]`, `[N:n]`, `[C]`, `[E]`, plain
    Find/Replace, a live preview and one-step undo. Still missing: regex Find/Replace, case-change
-   tokens, `[d]` date and EXIF/tag tokens. See file-manager-comparison.md, item 12.
+   tokens, `[d]` date and EXIF/tag tokens. See file-manager-comparison.md, item 11.
 2. **Panel tabs.** Confirmed absent. The workspace manager swaps whole layouts; tabs are many
    locations per panel with history, lock and duplicate. Probably a `PanelTabsService` in
    front of the `ContentModelService` (which assumes one model per panel name).
-3. ~~**Conflict handling in copy/move.**~~ **Done**: per-file Overwrite / Skip / Rename / Keep newer /
-   Keep larger with apply-to-all (`FileConflictResolver`), and verify-after-copy (`TransferVerifier`).
-   Resume is still missing (item 15 below).
-4. **Undo journal for copy and delete.** Rename, multi-rename and dialog moves have one-step undo
+3. **Undo journal for copy and delete.** Rename, multi-rename and dialog moves have one-step undo
    (`RenameUndoService`); copy is not covered and there is no journal of several operations.
-5. **Panel listing modes.** Brief, Long and Info exist. Still missing: a tree panel mode and
+4. **Panel listing modes.** Brief, Long and Info exist. Still missing: a tree panel mode and
    thumbnails (Kitty/Sixel with an ASCII fallback). `SixelOverlay` exists for the image viewer only.
-6. ~~**Owner and ACL editing.**~~ **Done**: Ctrl+P in Properties opens `AccessControlDialog` (NTFS entries with
-   allow/deny and inheritance, owner; POSIX ACL entries, owner and group). See file-operations.md.
-7. **Site manager for remote profiles (done).** Alt+F2 covers SSH, PowerShell, FTP (with security and passive/active
+5. **Site manager for remote profiles (done).** Alt+F2 covers SSH, PowerShell, FTP (with security and passive/active
    choices), WebDAV, SMB and S3.
 
 ### P2
 
-8. **Search that is fast and reusable.** Check whether `FolderIndexJob`'s index can answer a
+6. **Search that is fast and reusable.** Check whether `FolderIndexJob`'s index can answer a
    name search instantly. (Regex, saved searches and results that stay as a panel are done.)
-9. **Panel geometry.** Horizontal split, width ratio, hide one panel; extend `WorkspaceLayout`
+7. **Panel geometry.** Horizontal split, width ratio, hide one panel; extend `WorkspaceLayout`
    to carry them so a workspace restores the whole screen.
-10. **Custom columns and sort by them** (extension, tags, label, EXIF date, hash, owner).
-11. **Key remapping with presets** (mc, Total Commander, Far). Needs a keymap file and a
-    conflict report against the rules in CLAUDE.md (no Alt+letter, Ctrl+Alt is typing).
-12. **Aliases and synchronised browsing.** `@name` / `home:` jump targets and a mirror-panels toggle.
-13. **Scripting / plugin layer** over commands, drives and columns (Lua or a .NET plug-in
-    folder). Keep the existing rule that plug-ins never block key handlers.
-14. **Windows depth:** NTFS alternate data streams, junction creation, hard-link count column,
+8. **Custom columns and sort by them** (extension, tags, label, EXIF date, hash, owner).
+9. **Keymap presets** (mc, Total Commander, Far), and a conflict check against the default keys
+   of commands the file does not mention (`keymap.json` checks only its own bindings).
+10. **Aliases and synchronised browsing.** `@name` / `home:` jump targets and a mirror-panels toggle.
+11. **Scripting / plugin layer** over commands, drives and columns (Lua or a .NET plug-in
+    folder; the current plug-ins cover viewers and editors). Plug-ins must never block key handlers.
+12. **Windows depth:** NTFS alternate data streams, junction creation, hard-link count column,
     shadow-copy browsing, Explorer context-menu verbs through a shell bridge.
-15. **Transfer extras:** bandwidth limits and resume for remote copies.
-16. **Quick cd path box** on a chord that is not Alt+letter (mc P2 item 9).
+13. **Transfer extras:** bandwidth limits and resume for remote copies.
+14. **Quick cd path box** on a chord that is not Alt+letter.
 
 ### P3
 
-17. 3-way merge inside the file diff, and in the Git client (the docs list in-pane conflict
-    resolution as not built); more cloud providers (Box, B2) on
-    `HttpFileSystemServiceBase`; drag and drop; accessibility mode; a headless CLI
-    (`iterminal sync|find|dedupe`) over the sync, compare and duplicate engines.
-18. Real-device verification of what is marked unrun in the architecture docs: MTP backends,
+15. 3-way merge inside the file diff, and in the Git client (in-pane conflict resolution is not
+    built); more cloud providers (Box, B2) on `HttpFileSystemServiceBase`; drag and drop;
+    accessibility mode; a headless CLI (`iterminal sync|find|dedupe`) over the sync, compare and
+    duplicate engines.
+16. Real-device verification of what is marked unrun in the architecture docs: MTP backends,
     Unix elevation, live OneDrive/Google/S3, gpg and certificate signing, Linux clipboard.
 
 ## Suggested order
 
-1. Multi-rename, conflict prompt with verify, panel tabs. These decide whether a Total Commander
+1. Multi-rename and panel tabs. These decide whether a Total Commander
    or Opus user stays.
-2. Listing modes (Brief/Long first), owner editing, undo journal.
-3. Search and saved searches.
-4. Panel geometry, custom columns, key remapping.
+2. Tree and thumbnail listing modes, undo journal.
+3. A fast search from the folder index.
+4. Panel geometry, custom columns, keymap presets.
 5. Scripting layer, aliases, Windows depth.
 
 Each item needs end-to-end coverage in `iTerminal.Xaml.Test` (a unit test of a control alone does

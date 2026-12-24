@@ -87,24 +87,19 @@ Compared with Terminal.Gui 2.5.0 (its public API and XML docs, not its runtime b
 
 **Worth doing soon**
 
-1. **Wide-character and grapheme width.** No width handling was found, so CJK or emoji file names, and mixed-width text, may misalign panels. Check with a CJK file name in a panel, then add a width function to `ConxelString` with tests.
-2. **Bracketed paste.** Not enabled (no `ESC[?2004h` found), so a multi-line paste runs each line as it is typed. Enable it in the input source and deliver a paste to the focused control as one event.
-3. **Colour capability detection and quantisation.** Map colours to 256 or 16 when the terminal lacks true colour, and query the default foreground and background (OSC 10/11) at start-up so the theme matches the terminal. Not found in iConsole; Terminal.Gui does both.
-4. **Virtual time in the test harness.** *Partly built:* `ITimeProvider` (`SystemTimeProvider`, `VirtualTimeProvider`) now feeds `DateTimeProviderService` and `ToolTipHost`. `NotificationJob` and `FrequentExecutionGuardService` still read the clock and `Thread.Sleep` directly, so they are not yet on it.
-5. **Pluggable key bindings.** `Command.Key` is fixed at construction. Read bindings from a keymap file, with a conflict report that enforces the key rules in CLAUDE.md (no Alt+letter; Ctrl+Alt is typing). Matches item 11 in `Documentation/mc-parity.md`.
-
+1. **Bracketed paste.** Not enabled (no `ESC[?2004h` found), so a multi-line paste runs each line as it is typed. Enable it in the input source and deliver a paste to the focused control as one event.
+2. **Colour capability detection and quantisation.** Map colours to 256 or 16 when the terminal lacks true colour, and query the default foreground and background (OSC 10/11) at start-up so the theme matches the terminal. Not found in iConsole; Terminal.Gui does both.
+3. **Virtual time in the test harness.** *Partly built:* `ITimeProvider` (`SystemTimeProvider`, `VirtualTimeProvider`) now feeds `DateTimeProviderService` and `ToolTipHost`. `NotificationJob` and `FrequentExecutionGuardService` still read the clock and `Thread.Sleep` directly, so they are not yet on it.
 **Worth designing**
 
-6. **Popover service.** *Built* (see above): `IPopoverService`, `PopoverPlacement` and `ContextMenu`. The Ctrl+O hint and `ToolTipHost` still place themselves.
-7. **Percent and fill sizing in `Layout`.** Layout is manual, so resizing needs per-control code. `Dim.Percent` / `Dim.Fill` equivalents would make panel ratios (item 9 in `Documentation/mc-parity.md`) cheap.
-8. **Table upgrades.** Multi-select regions, per-column styles and cell colour getters would make the file list and search results more flexible.
-9. **Markdown and image controls.** *Markdown built:* the original application's `MarkdownViewerControl` (removed; the XAML port shows the sections in `FormatViewerDialog`; parser in `iTerminal.Application.Formats/Markdown/`, behind `IMarkdownParser`). The image control is not built: it would use the Kitty graphics protocol, with a cell-based fallback, for the image viewer's ASCII-art gap.
-10. **Mouse hold and diagnostics.** Mouse hold-to-repeat for scroll buttons, and an overlay that shows control bounds and focus, alongside `ITERMINAL_RENDER_DUMPS` and `ITERMINAL_KEY_TRACE`. Not built.
+4. **Table upgrades.** Multi-select regions, per-column styles and cell colour getters would make the file list and search results more flexible.
+5. **Image control.** An image control using the Kitty graphics protocol, with a cell-based fallback, for the image viewer's ASCII-art gap. Not built.
+6. **Mouse hold and diagnostics.** Mouse hold-to-repeat for scroll buttons, and an overlay that shows control bounds and focus, alongside `ITERMINAL_RENDER_DUMPS` and `ITERMINAL_KEY_TRACE`. Not built.
 
 **Lower priority**
 
-11. **Chart annotations.** A legend and scatter series for the existing chart controls.
-12. **Trace scopes.** Time key handlers and content loads so the 200 ms and 3 s budgets can be checked directly.
+7. **Chart annotations.** A legend for the existing chart controls.
+8. **Trace scopes.** Time key handlers and content loads so the 200 ms and 3 s budgets can be checked directly.
 
 ### Main-loop watchdog and terminal clipboard
 
@@ -127,34 +122,27 @@ The first comparison above was against Terminal.Gui only. This one widens it to 
 
 | Feature | Seen in | Status in iConsole | Fits |
 | --- | --- | --- | --- |
-| Display width of wide characters and grapheme clusters | Notcurses, Textual, Ratatui (`unicode-width`), tcell | Not found (item 1) | `ConxelString`, `Conxel`, the renderer |
-| Bracketed paste | prompt_toolkit, Textual, Bubble Tea, tcell | Not found (item 2) | input sources, `IInputInjector` |
-| Colour depth detection and quantisation to 256/16 colours; OSC 10/11 default colours | Textual, Notcurses, Ratatui via backends | Not found (item 3) | `AnsiRenderer`, `ThemeService` |
-| Focus-in / focus-out reporting (`?1004h`) | Textual, Bubble Tea, tcell | Not found | input sources; pause blinking and auto-refresh while the terminal is in the background |
-| Window title (OSC 0/2) and title stack | Textual, Bubble Tea, tcell | Not found | `IConsoleDriver` |
-| Inline images: Kitty graphics, iTerm2 and Sixel, with a half-block fallback | Notcurses, Textual (`textual-image`), Ratatui (`ratatui-image`) | Not built (item 9) | new `ImageControl`; the image viewer's ASCII art |
-| Sub-cell drawing: braille and half-block canvas for plots and shapes | Ratatui `Canvas`, Notcurses blitters, Bubble Tea (`asciigraph`) | Not found | `LineChart`, `Heatmap`, `Sparkline` would gain resolution |
+| Bracketed paste | prompt_toolkit, Textual, Bubble Tea, tcell | Not found (item 1) | input sources, `IInputInjector` |
+| Colour depth detection and quantisation to 256/16 colours; OSC 10/11 default colours | Textual, Notcurses, Ratatui via backends | Not found (item 2) | `AnsiRenderer`, `ThemeService` |
+| Inline images: Kitty graphics, iTerm2 and Sixel, with a half-block fallback | Notcurses, Textual (`textual-image`), Ratatui (`ratatui-image`) | Not built (item 5) | new `ImageControl`; the image viewer's ASCII art |
+| Sub-cell drawing: braille and half-block canvas for plots and shapes | Ratatui `Canvas`, Notcurses blitters, Bubble Tea (`asciigraph`) | Partly built: Braille only in `SchematicWorldMap` | `LineChart`, `Heatmap`, `Sparkline` would gain resolution |
 | Declarative styling (a style sheet or theme file, per-state selectors) | Textual CSS, Lip Gloss, tview themes | Themes exist as code and a theme dialog; no file format | `ColorScheme`, `ThemeService`; a JSON theme file is the small version |
-| Grid layout with row/column spans; wrap panel; dock layout | Textual (`grid`, `dock`), FTXUI `gridbox`, Ratatui `Layout` | *Built:* `GridPanel` and `DockPanel` (see below). Wrap is `StackPanel.Wrap` (no separate panel) | next to `StackPanel` and `SizeSolver` |
-| Scroll container for arbitrary children (clipping plus scroll bars) | Textual `ScrollableContainer`, Terminal.Gui, FTXUI `frame` | *Built:* `ScrollView` (see below) | `ScrollView` |
 | Animation and easing (property tweens, fade, slide) on a frame clock | Textual `animate`, Bubble Tea `harmonica`, Notcurses | Partly built: `TimedAnimation` (stepped, on `ITimeProvider`) drives the button press; `Spinner`, `Skeleton` and `BouncingLabel` still animate by hand; no easing or RGB fades (colours are the 16-entry `Color` enum) | `ITimeProvider`, `StartAutoRefresh` |
 | Rich inline markup in a label (`[bold red]text[/]`) | Spectre.Console, Textual `Rich` | Not found; attributes are set through `ConxelString` calls | `Label`, `ConxelString` |
 | Mouse text selection and copy in viewers and editors | Textual, tview, Terminal.Gui | Not found (drag selection) | `TextViewerControl`, `TextEditorControl`, `ITextClipboardService` |
-| Mouse hold to repeat (scroll arrows, spin buttons) | Terminal.Gui, Textual | Not built (item 10) | `ScrollBar`, `NumericUpDown`, `Slider` |
+| Mouse hold to repeat (scroll arrows, spin buttons) | Terminal.Gui, Textual | Not built (item 6) | `ScrollBar`, `NumericUpDown`, `Slider` |
 | Drag and drop between controls | Textual, Terminal.Gui, tview | Not found | mouse routing, file panels |
 | Tree table (tree with columns) | Textual `DataTable`+`Tree`, Terminal.Gui `TreeTableSource` | Not found | `TreeView`, `Table<T>` |
-| Table upgrades: multi-select, cell colour, fixed columns | Textual `DataTable`, tview `Table` | Not built (item 8); virtual table lacks marking and cell selection | `Table<T>`, `VirtualTable<T>` |
-| Scatter series and chart legends | Ratatui `Chart`, Textual-plotext | Not found (item 11) | `LineChart` |
+| Table upgrades: multi-select, cell colour, fixed columns | Textual `DataTable`, tview `Table` | Not built (item 4); virtual table lacks marking and cell selection | `Table<T>`, `VirtualTable<T>` |
+| Chart legends | Ratatui `Chart`, Textual-plotext | Not found (item 7) | `LineChart` |
 | Inline (non-fullscreen) mode: a region that grows under the prompt and leaves scrollback | Ink, Bubble Tea inline, Ratatui `Viewport::Inline`, Spectre `Live` | Not found; the framework owns the whole screen | rendering pipeline; useful for a small CLI built on iConsole |
-| Prompt widgets for scripts: select, multi-select, text prompt with validation | Spectre.Console `Prompt`, Bubbles, Inquirer | Dialogs only; no one-call prompt API | thin helpers over the existing dialogs and lists |
 | Focus chain control: explicit tab order, focus groups, focus-visible ring | Textual, Terminal.Gui | Tab order follows the tree; no explicit order | `Control`, `TabForwardCommand` |
 | Snapshot tests of a screen (golden text/SVG) | Textual `pytest-textual-snapshot`, Ratatui `TestBackend` | `ScreenBuffer` asserts exist; no golden-file helper | `iConsole.Test` helpers |
-| Pluggable key bindings from a file | Textual `BINDINGS`, Bubbles `key` | Not found (item 5) | `Command.Key` |
-| Debug overlay / inspector (bounds, focus, tree) | Textual devtools, Ratatui `tui-logger` | Not built (item 10) | alongside `ITERMINAL_RENDER_DUMPS` |
+| Debug overlay / inspector (bounds, focus, tree) | Textual devtools, Ratatui `tui-logger` | Not built (item 6) | alongside `ITERMINAL_RENDER_DUMPS` |
 | Right-to-left and bidi text | Notcurses (partial), few others | Not found; low priority | text layout |
 | Screen reader and accessibility hints | Few; Textual has none beyond a "no colour" mode | Not found; `NO_COLOR` was not checked | `AnsiRenderer` (`NO_COLOR` is cheap to honour) |
 
-**Suggested order.** The first four rows protect correct output on real terminals (width, paste, colour depth, focus), and are small. After those, the biggest gain per line of code is the `ScrollView` and grid layout (every dialog that lays out by hand shrinks), then the sub-cell canvas and image control (the charts and image viewer look much better), then animation and mouse selection. Inline mode and the prompt helpers are only worth doing if iConsole is meant to be used as a library by other programs, which this repository does not need yet.
+**Suggested order.** The first two rows protect correct output on real terminals (paste, colour depth), and are small. After those, the biggest gain per line of code is the sub-cell canvas and image control (the charts and image viewer look much better), then animation and mouse selection. Inline mode is only worth doing if iConsole is meant to be used as a library by other programs, which this repository does not need yet.
 
 ### Grid and dock layout
 

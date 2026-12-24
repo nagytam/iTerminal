@@ -23,7 +23,6 @@ This document records console and terminal UI libraries from languages the older
 | Reusable diff view (item 133) | SageTUI | Partly: the diff code is in `iTerminal.Core`, none in `iConsole` | `TextViewerControl`, `Table<T>` |
 | Node-and-link diagram (item 134) | ConsoleMonster | Missing | `LineCanvas`, `BorderedGrid` |
 | Grouped table rows (item 135) | ConsoleMonster | Missing | `Table<T>`, `VirtualTable<T>` |
-| Find in a log view (item 136) | ConsoleMonster | Built: F7 opens the inline find line in `LogView`; F3 and Shift+F3 step through matches | `LogView`, `SearchEngine` |
 | Export of table or list data (item 137) | ConsoleMonster, termr | Partly: screen export only (`ScreenRecorder`) | `Table<T>`, `ScreenRecorder` |
 | Chart zoom, pan and crosshair (item 138) | ConsoleMonster | Missing | `ScatterChart`, `ChartCanvas` |
 | Metric tile (item 139) | termr | Missing | `BoxPanel`, `Digits` |
@@ -1114,3 +1113,96 @@ Other notes:
 
 - The Overview of this document says the highest item is 161 (Survey 8). It is 164 (Survey 11). Survey 14 adds no item, so the next new number is 165.
 - `ui-framework.md` (not edited) still lists focus reporting as "Not found" in its gap table, while its own "Focus reporting" section describes it as built. Its window-title row is also out of date, as recorded under "Status after the change of 2026-12-11".
+
+#### Survey 15: ReasonML, Oz, PL/I, Algol, Pawn, Squirrel, Ioke, Boo and Lasso (no new library)
+
+Survey 15, dated 2026-12-24: no library was read, because every search returned either a language already covered or no terminal widget library. The brief named no libraries, so the scope was the languages no survey covers. Eight searches (one query each, standard mode) covered ReasonML, Oz, PL/I and Algol, Pawn and Squirrel, and Ioke, Boo and Lasso. The basis is search snippets, not project pages or run-time behaviour, so every claim below is **unverified**. "Not found" means a grep of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/` (`*.cs`) on branch `docs/compare-console-survey-15` at commit `ecd1c8c3`, the state of `main` when the run started.
+
+**Libraries read**
+
+None.
+
+**Items**
+
+No new item. The feature checks in the status block below are re-checks of items already in the document.
+
+Considered and skipped (Survey 15):
+
+- ReasonML: the results were OCaml packages (Matcha, a React-style terminal UI with hooks; Lambda-Term; Mosaic) and bs-ink, a binding for Ink. The OCaml and JavaScript languages are covered already, so no package was read. Sources: [matcha](https://ocaml.org/p/matcha), [mosaic](https://ocaml.org/p/mosaic/0.1.0/mosaic.ui/Mosaic_ui/index.html) (search snippets, **unverified**).
+- Oz (Mozart): the results were Tcl/Tk wrappers (QTk) and an Emacs-based environment, with no terminal library. Source: [Oz on Wikipedia](https://en.wikipedia.org/wiki/Oz_(programming_language)) (**unverified**).
+- PL/I and Algol: every result was a C curses or ncurses page, with no PL/I or Algol binding and no forms library for either language.
+- Pawn (SourcePawn and open.mp): pawn-chalk is a string-styling package for game servers, with no widgets, and the Pawn console module is low-level output. Source: [pawn-chalk](https://awesome.ecosyste.ms/projects/github.com%2Ftiaansu%2Fpawn-chalk) (**unverified**).
+- Squirrel: no relevant result.
+- Ioke, Boo and Lasso: no result named any of them. The hits were in covered languages.
+
+Already covered (Survey 15 candidates):
+
+- OCaml: Matcha, Mosaic and Lambda-Term (see the ReasonML entry above), and the OCaml curses binding.
+- JavaScript: bs-ink, a binding for Ink (Ink is covered by the older comparison).
+- Crystal: `SamualLB/tui`, a widget toolkit over ncurses and termbox (search snippet, **unverified**), [repository](https://www.github.com/SamualLB/tui).
+- Python (picotui), Go (tui-go), Elixir (term_ui), Scala (tui-scala), Lua (`uji-labs/ito`) and Odin (a simple TUI wrapper, forum post): all in covered languages, from search snippets only.
+
+**Suggested order for Survey 15**
+
+No new items, so there is nothing to rank.
+
+#### Status after the pull of 2026-12-24 (commit ecd1c8c3)
+
+Searched on branch `docs/compare-console-survey-15` at commit `ecd1c8c3`. No file under `iConsole/` changed between `dc1afac0` (the commit of Survey 14) and `ecd1c8c3`, so the Survey 14 statuses still hold; this pass re-checked the items below by search.
+
+Status changes:
+
+- Item 13 (button press animation): **built.** `Button` runs a `TimedAnimation` for its press (`iConsole/Display/TimedAnimation.cs`, `iConsole/Controls/Buttons/Button.cs:67`), as `ui-framework.md` describes. The Survey 3 note "still missing; no `Animator`, `Tween` or `Easing`" is still true of those names, but the feature is there under another name.
+- Item 64 (terminal popup that runs a program and reports its exit): **partly built.** `EmbeddedTerminalPane` (`iTerminal.Presentation/Controls/Terminals/EmbeddedTerminalPane.cs`) runs shells on pseudo-terminals (`iConsole/Pty/`), reports each shell's end through the exit callback (`LinuxPseudoTerminal`), and feeds the output to `TerminalEmulator`. It is a pane under the file panels, not a popup for a program, so the popup is still missing.
+- Item 133 (reusable diff view): still **partly.** The diff code is now `iTerminal.Presentation/Services/Compare/TextDiff.cs`, not `iTerminal.Core`. No diff control exists in `iConsole/` (terms: `DiffView`, `class Diff`, `DiffControl`, `ComputeDiff`).
+- Item 136 (find in a log view): **built**, as its own item says. Its row is removed from the Missing features table in the overview.
+- Item 142 (crash banner and restore): still missing as a banner. `EditorBackupStore` (`iConsole/Services/EditorBackupStore.cs`) keeps a copy of unsaved editor text, so the editor's text survives a crash; no banner or crash report was found (terms: `CrashBanner`, `UnhandledException`, `CrashReport`).
+- Item 146 (alternate screen buffer): still missing for the application. `TerminalEmulator.Sequences.cs` switches the alternate buffer for `?1047` and `?1049` in the child's output; the application's drivers write no `1049` (terms: `1049h`, `1049l`, `AlternateScreen`, `EnterAlt`).
+
+Re-checked and still missing (the term searched and no relevant match):
+
+- Item 2 (bracketed paste): `2004h`, `BracketedPaste`, `PasteEvent`.
+- Items 3 and 34 (colour depth; 256 colours for the application): `COLORTERM`, `NO_COLOR`, `ColorDepth`, `Quantiz`. `38;5` and `38;2` appear in `iConsole/Helper/AnsiSgr.cs`, which parses the child's colours; the application's `Color` keeps its 16 values.
+- Item 38 (FIGlet): `Figlet`, `FIGlet`.
+- Item 44 (focus groups): `FocusGroup`, `TabIndex`, `FocusOrder`.
+- Item 49 (kill ring): `KillRing`, `Yank`.
+- Item 61 (explicit character width, OSC 66): `]66;`, `OSC 66`; the one match is an unrelated string in `SystemSettingsValidator.cs`.
+- Item 63 (OSC 133 and OSC 7): `]133;`, `OSC 133`, `]7;`.
+- Item 65 (content-based sizing): `PreferredSize`, `MeasuredSize`, `GetPreferredSize`; the one `MeasuredSize` is a property of `Digits` only.
+- Item 68 (tile, cascade, maximise): `Cascade`, `TileWindows`, `Maximi[sz]e`.
+- Item 78 (accessibility roles): `HighContrast`, `ScreenReader`, `AriaLabel`, `AccessibleName`, `ReducedMotion`.
+- Item 79 (frame-time overlay): `FrameTime`, `FramesPerSecond`, `Fps`.
+- Item 96 (emoji shortcodes): `Shortcode`, `ShortCode`, `check_mark`.
+- Item 97 (middle ellipsis): `MiddleEllipsis`, `Elide`; the `Ellipsis` hits (for example in `Button`, `CheckBox` and `Tab`) are not a middle ellipsis.
+- Item 124 (property grid): `PropertyGrid`, `PropertySheet`, `PropertyEditor`, `KeyValueEditor`.
+- Item 125 (external editor): `"EDITOR"`, `"VISUAL"`; the hits are file-extension tables in `SyntaxHighlighter.cs`.
+- Item 126 (pager): `class Pager`; the only match is `Pagination.cs`.
+- Item 131 (named mouse hit zones): `HitZone`, `HitRegion`, `HitTest(`; only private helpers in `RadioGroup.cs`.
+- Item 134 (node-and-link diagram): `NodeLink`, `NodeGraph`, `DiagramControl`.
+- Item 135 (grouped table rows): `GroupedTable`, `RowGroup`, `GroupBy`; the hits are unrelated.
+- Item 138 (chart zoom, pan and crosshair): `Zoom`, `Crosshair`; the only `Zoom` is the panel zoom command.
+- Item 139 (metric tile): `MetricTile`, `StatTile`, `KpiTile`.
+- Item 140 (data profile): `DataProfile`, `ColumnProfile`, `TableProfile`.
+- Item 141 (undo and redo in a single-line field): `UndoStack`, `class Redo`; no `TextBox` undo. The editor's undo is unchanged (item partly built).
+- Item 144 (editable list): `EditableList`, `Editable(List|Row)`.
+- Item 147 (hot-key marker in a caption): the `&` marker is read only by `ContextMenuItem.cs`; `Button` and `MenuItem` captions do not read it. Still partly.
+- Item 148 (find a control by name): `FindByName`, `FindControl`, `GetControlByName`; the one match is `SyntaxHighlightingService`.
+- Item 149 (colour picker with channel sliders and hex input): `ParseHex`, `HexColor`; no hex input found. Still partly.
+- Item 150 (colour spaces beyond RGB): `ColorSpace`, `Hsl`, `Hsv`, `ToLab`.
+- Item 151 (circle, ellipse and triangle primitives): `Circle`, `Ellipse`, `Triangle`; the only match is `PieChart.cs`, which sizes its own circle.
+- Item 152 (thumbnail grid): `Thumbnail`.
+- Item 153 (ANSI art file viewer): `AnsiArt`, `SAUCE`, `CP437`.
+- Item 154 (named grid areas): `GridArea`, `NamedArea`, `DefineArea`.
+- Item 155 (reusable location list): `Quickfix`, `LocationList`. Still partly (the search drive).
+- Item 156 (user object on a control): `UserData`, `UserObject`, `public object? Tag`.
+- Item 157 (cursor save and restore): the emulator saves the cursor with DECSC for the child's output (`TerminalEmulator.Grid.cs`); the application's renderer has no save or restore (terms: `SaveCursor`, `RestoreCursor`).
+- Item 158 (overwrite mode in a text field): `OverwriteMode`, `InsertMode`, `IsInsert`; Insert is copy or paste in `ClipboardKeys.cs`.
+- Item 159 (mouse capture for a drag): `CaptureMouse`, `MouseCapture`, `CapturePointer`; `Splitter` and `Slider` keep their own `_dragging` flag. Still partly.
+- Item 161 (console code page): `SetConsoleOutputCP`, `SetConsoleCP`, `OutputEncoding`; the `CodePage` matches are file-encoding and code-page menus only (`TextEncodings.cs`, `FileViewerDialog.cs`).
+- Item 162 (ASCII fallback for glyphs): `AsciiBorder`, `UseAscii`, `LegacyGlyph`; `BorderStyle.cs` maps its styles to Unicode box characters (lines 42 to 47).
+- Item 163 (terminfo lookup): `terminfo`, `TERMINFO`, `infocmp`.
+
+Other notes:
+
+- The overview says the highest item is 161 (Survey 8). It is 164 (Survey 11), and the next new number is 165, as the Survey 14 block says.
+- `ui-framework.md` (not edited) still says "No width handling was found" for its item 1. `TextWidth` (`iConsole/Display/TextWidth.cs`) now gives the column count, as the older Survey 14 block records.
