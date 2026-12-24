@@ -195,7 +195,9 @@ public sealed partial class ShellViewModel
         // A drive's parent row is told by its display name: its name may be the drive's own (an archive's escaped path).
         IReadOnlyList<FileEntry> rows = [.. drive.Entries.AsSnapshot().Select(entry => iTerminal.Domain.Model.ParentEntry.IsParentEntry(entry)
             ? new FileEntry("..", true, Url: entry.Url)
-            : new FileEntry(entry.Name, entry.Url.PathType == PathType.Folder,
+            : new FileEntry(
+            // A folder that is a local path (a search hit) has no name of its own in its URL: the last part of the path.
+            entry.Name.Length > 0 ? entry.Name : Path.GetFileName(Path.TrimEndingDirectorySeparator(entry.Url.FullName)), entry.Url.PathType == PathType.Folder,
             Url: entry.Url, SizeText: entry.FileSize.Trim().Length == 0 ? null : entry.FileSize.Trim()))];
         if (rows.FirstOrDefault(row => row.Name == "..")?.Url is { } up)
         {
@@ -207,6 +209,16 @@ public sealed partial class ShellViewModel
             {
                 _rightParent = (drive.Url.FullUrl, up);
             }
+        }
+        if (drive is iTerminal.Presentation.Model.ContentModels.ContentModelSearchResults)
+        {
+            // A hit's display name is its path below the searched folder; what comes before the name is shown with it.
+            Dictionary<string, string> paths = drive.Entries.AsSnapshot().Where(entry => entry.Url is not null)
+                .GroupBy(entry => entry.Url.FullUrl).ToDictionary(group => group.Key, group => group.First().DisplayName);
+            rows = [.. rows.Select(row => row.Name != ".." && row.Url is { } hit && paths.TryGetValue(hit.FullUrl, out var path)
+                    && path.Length > row.Name.Length && path.EndsWith(row.Name, StringComparison.Ordinal)
+                ? row with { Folder = path[..^row.Name.Length] }
+                : row)];
         }
         var order = OrderOf(side);
         rows = order.Key == SortKey.Name && !order.Descending ? rows : order.Apply(rows);

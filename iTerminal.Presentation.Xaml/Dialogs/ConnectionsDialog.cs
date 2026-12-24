@@ -3,6 +3,7 @@ using iConsole.Data;
 using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
+using iTerminal.Domain.Model.Network;
 using iTerminal.Domain.Model.Remote;
 using iTerminal.Presentation.Xaml.Models;
 
@@ -14,7 +15,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// </summary>
 public sealed partial class ConnectionsDialog : XamlDialog
 {
-    private const int FormRows = 10;
+    private const int FormRows = 13;
 
     private readonly Action<string> _browse;
     private readonly FormPanel _form;
@@ -32,6 +33,9 @@ public sealed partial class ConnectionsDialog : XamlDialog
         View.Model = model;
         TypeBox.Options = [.. ConnectionsModel.Types.Select(type => type.Label)];
         TransportBox.Options = ["WinRM (Windows)", "SSH (PowerShell 7)"];
+        TlsBox.Options = [UiText.Get("Remote.Auto", "Automatic"), "Explicit TLS", "Implicit TLS", UiText.Get("Remote.NoTls", "None")];
+        DataBox.Options = [UiText.Get("Remote.Auto", "Automatic"), UiText.Get("Remote.Passive", "Passive"), UiText.Get("Remote.Active", "Active")];
+        TlsBox.ValueChanged += (_, _) => UpdateFormFields();
         TypeBox.ValueChanged += (_, _) => UpdateFormFields();
         TransportBox.ValueChanged += (_, _) => UpdateFormFields();
         // The markup declares the fields; the form lays them out beside their captions, and is on the dialog only while one is edited.
@@ -42,6 +46,7 @@ public sealed partial class ConnectionsDialog : XamlDialog
             ("Remote.FieldPort", "Port", PortBox), ("Remote.FieldUser", "User", UserBox), ("Remote.FieldKeyFile", "Key file", KeyBox),
             ("Remote.FieldTransport", "Transport", TransportBox), ("Remote.FieldNotes", "Notes", NotesBox),
             ("Remote.FieldPassword", "Password", SecretBox), ("Remote.FieldFolder", "Folder", PathBox),
+            ("Remote.FieldSecurity", "Security", TlsBox), ("Remote.FieldData", "Data", DataBox), ("Remote.FieldRegion", "Region", RegionBox),
         })
         {
             Fields.Remove(field);
@@ -276,12 +281,16 @@ public sealed partial class ConnectionsDialog : XamlDialog
         SetBox(NotesBox, values.Notes);
         SecretBox.Text = string.Empty;
         SetBox(PathBox, values.Folder);
+        TlsBox.SelectedIndex = values.Tls;
+        DataBox.SelectedIndex = values.Data;
+        SetBox(RegionBox, values.Region);
         UpdateFormFields();
         _baseline = Values();
         _confirmDiscard = false;
         _isEditing = true;
         View.FormHeading = _editing is null ? UiText.Get("Remote.NewConnection", "New connection") : UiText.Get("Remote.EditConnection", "Edit connection");
-        if (_form.Parent is null)
+        // RemoveControl leaves Parent set, so it cannot tell whether the form is still attached.
+        if (!Controls.AsArray().Contains(_form))
         {
             AddControl(_form);
         }
@@ -305,25 +314,37 @@ public sealed partial class ConnectionsDialog : XamlDialog
 
     private ConnectionValues Values() => new(NameBox.Text ?? string.Empty, TypeBox.SelectedIndex, HostBox.Text ?? string.Empty, PortBox.Text ?? string.Empty,
         UserBox.Text ?? string.Empty, KeyBox.Text ?? string.Empty, TransportBox.SelectedIndex, NotesBox.Text ?? string.Empty,
-        SecretBox.Text ?? string.Empty, PathBox.Text ?? string.Empty);
+        SecretBox.Text ?? string.Empty, PathBox.Text ?? string.Empty, TlsBox.SelectedIndex, DataBox.SelectedIndex, RegionBox.Text ?? string.Empty);
 
     /// <summary>What the type decides: a field that does not apply is dimmed and skipped by Tab; it keeps its text.</summary>
     private void UpdateFormFields()
     {
         var protocol = ConnectionsModel.Types[Math.Clamp(TypeBox.SelectedIndex, 0, ConnectionsModel.Types.Count - 1)];
         var transport = TransportBox.SelectedIndex == 0 ? PowerShellTransport.WinRm : PowerShellTransport.Ssh;
-        var fileDrive = protocol.Protocol is RemoteProtocol.Ftp or RemoteProtocol.WebDav;
+        var fileDrive = RemoteConnection.IsFileProtocol(protocol.Protocol);
+        var ftp = protocol.Protocol == RemoteProtocol.Ftp;
+        var s3 = protocol.Protocol == RemoteProtocol.S3;
+        PortBox.IsEnabled = protocol.Protocol is not (RemoteProtocol.Smb or RemoteProtocol.S3);
+        TlsBox.IsEnabled = ftp;
+        DataBox.IsEnabled = ftp;
+        RegionBox.IsEnabled = s3;
         TransportBox.IsEnabled = protocol.Protocol == RemoteProtocol.PowerShell;
         KeyBox.IsEnabled = !fileDrive && (protocol.Protocol == RemoteProtocol.Ssh || transport == PowerShellTransport.Ssh);
         SecretBox.IsEnabled = fileDrive;
         PathBox.IsEnabled = fileDrive;
-        var onlyFileDrives = UiText.Get("Remote.OnlyFileDrives", "only for FTP and WebDAV");
+        var onlyFileDrives = UiText.Get("Remote.OnlyFileDrives", "only for file drives");
         SecretBox.Placeholder = !fileDrive ? onlyFileDrives
             : _editing?.HasSavedCredential == true ? UiText.Get("Remote.PasswordSaved", "(saved - type to replace)")
             : UiText.Get("Remote.PasswordNone", "(none: anonymous or asks nothing)");
-        PathBox.Placeholder = fileDrive ? string.Empty : onlyFileDrives;
-        var port = new RemoteConnection { Protocol = protocol.Protocol, Transport = transport, Secure = protocol.Secure }.DefaultPort;
-        PortBox.Placeholder = string.Format(UiText.Get("Remote.DefaultPort", "(default {0})"), port);
+        PathBox.Placeholder = protocol.Protocol switch
+        {
+            RemoteProtocol.Smb => UiText.Get("Remote.SharePlaceholder", "share or share/folder"),
+            RemoteProtocol.S3 => UiText.Get("Remote.BucketPlaceholder", "bucket or bucket/prefix (empty: all buckets)"),
+            _ => fileDrive ? string.Empty : onlyFileDrives,
+        };
+        HostBox.Placeholder = s3 ? UiText.Get("Remote.EndpointPlaceholder", "endpoint (empty: Amazon S3)") : string.Empty;
+        var port = new RemoteConnection { Protocol = protocol.Protocol, Transport = transport, Secure = protocol.Secure, FtpTls = (FtpTlsMode)TlsBox.SelectedIndex }.DefaultPort;
+        PortBox.Placeholder = PortBox.IsEnabled ? string.Format(UiText.Get("Remote.DefaultPort", "(default {0})"), port) : string.Empty;
         StateHasChanged();
     }
 
@@ -336,6 +357,9 @@ public sealed partial class ConnectionsDialog : XamlDialog
                 nameof(ConnectionValues.Name) => NameBox,
                 nameof(ConnectionValues.Host) => HostBox,
                 nameof(ConnectionValues.Port) => PortBox,
+                nameof(ConnectionValues.Folder) => PathBox,
+                nameof(ConnectionValues.Password) => SecretBox,
+                nameof(ConnectionValues.Region) => RegionBox,
                 _ => UserBox,
             };
             field.SetFocus();
@@ -349,10 +373,7 @@ public sealed partial class ConnectionsDialog : XamlDialog
         _isEditing = false;
         _confirmDiscard = false;
         View.FormHeading = null;
-        if (_form.Parent is not null)
-        {
-            RemoveControl(_form);
-        }
+        RemoveControl(_form);
         SetFocus();
     }
 }

@@ -8,6 +8,26 @@ namespace iTerminal.Presentation.Xaml.Models;
 public sealed record FileEntry(string Name, bool IsFolder, long Size = 0, DateTime Modified = default, bool IsMarked = false,
     iConsole.Data.Url? Url = null, string? SizeText = null, bool IsLong = false, string Attributes = "")
 {
+    /// <summary>
+    /// The folder shown before the name, ending in a separator: on search results, where below the searched folder the row is.
+    /// <see cref="Name"/> stays the file's name alone, which is what sorting, type-to-search and the file operations go by.
+    /// </summary>
+    public string? Folder { get; init; }
+
+    /// <summary>
+    /// The folder and the name in <paramref name="width"/> columns. The folder is cut from the left, so the name stays whole; a name
+    /// with no room for any of its folder is given alone, for the caller to cut as it cuts other names.
+    /// </summary>
+    public string Label(int width)
+    {
+        if (Folder is null || Folder.Length + Name.Length <= width)
+        {
+            return Folder + Name;
+        }
+        // "…", at least the separator, and the name.
+        return Name.Length + 2 <= width ? "…" + (Folder + Name)[^(width - 1)..] : Name;
+    }
+
     /// <summary>The row as the panel's list shows it: a folder ends in a slash, except the parent row; a marked row starts with a star.</summary>
     public override string ToString()
     {

@@ -1,0 +1,16 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.SqlConnectDialog"
+            DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlConnectModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsComboBox x:Name="ProviderBox" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Workloads.Sql.Model.SqlProvider" Size="Fixed 1" Label="Engine"
+                    ItemsSource="{x:Static iTerminal.Application.DevelopmentStudio.Xaml.Models.SqlConnectModel.Providers}" SelectedItem="{Binding Provider}" />
+  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding Name}" />
+  <TextBox x:Name="ServerBox" Size="Fixed 1" Label="Server or file" Text="{Binding Server}" />
+  <TextBox x:Name="DatabaseBox" Size="Fixed 1" Label="Database" Text="{Binding Database}" />
+  <TextBox x:Name="AuthBox" Size="Fixed 1" Label="Authentication (Windows or Login)" Text="{Binding Authentication}" />
+  <TextBox x:Name="UserBox" Size="Fixed 1" Label="User" Text="{Binding UserName}" />
+  <PasswordBox x:Name="SecretBox" Size="Fixed 1" Label="Password (Login only)" />
+  <TextBox x:Name="TrustBox" Size="Fixed 1" Label="Trust server certificate (yes or no)" Text="{Binding Trust}" />
+  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+</StackPanel>

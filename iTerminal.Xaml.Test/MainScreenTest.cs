@@ -1455,6 +1455,50 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
     }
 
+    /// <summary>F4 then F2 on a file that is not UTF-8 writes it in the encoding it had, not in UTF-8.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F2_InTheEditor_KeepsTheFilesEncoding()
+    {
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        // 0xE9 is a letter in every single-byte ANSI code page and is not valid UTF-8, whatever culture the run has.
+        File.WriteAllBytes(path, [0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9]);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root ");
+
+        await _app.TypeAsync("z");
+        await _app.WaitForTextAsync("zroot ");
+        await _app.PressAsync("F2");
+        await _app.WaitUntilAsync(() => File.ReadAllBytes(path).SequenceEqual(new byte[] { 0x7A, 0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9 }),
+            "the file keeps its single byte encoding");
+        await _app.PressAsync("Esc");
+    }
+
+    /// <summary>A character the file's encoding cannot hold is not written as something else: the save is refused and the title says why.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F2_InTheEditor_RefusesACharacterTheEncodingCannotHold()
+    {
+        var path = System.IO.Path.Combine(_root, "notes.txt");
+        byte[] original = [0x72, 0x6F, 0x6F, 0x74, 0x20, 0xE9];
+        File.WriteAllBytes(path, original);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("Down");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("root ");
+
+        // No single byte code page holds both this and the letters around it.
+        await _app.TypeAsync("\u4E2D");
+        await _app.PressAsync("F2");
+        await _app.WaitForTextAsync("Cannot save:");
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(path));
+        await _app.PressAsync("Esc");
+    }
+
     /// <summary>F5 in the viewer's hex dump goes to the byte typed, not to the row it falls on: 223 is 0xDF, shown in the status.</summary>
     [Timeout(60_000)]
     [TestMethod]
@@ -2276,7 +2320,8 @@ public class MainScreenTest
         // Find *.md containing "needle", in the panel's folder and its subfolders.
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.md");
-        await _app.PressAsync("Tab");
+        // Past the name's "Regular expression" box.
+        await _app.PressSequenceAsync("Tab", "Tab");
         await _app.TypeAsync("needle");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Found 1 in");
@@ -3300,13 +3345,48 @@ public class MainScreenTest
         await _app.PressAsync("Alt+Shift+F11");
     }
 
+    /// <summary>
+    /// A long-running process whose id is part of no other process's id or name: the process manager filters by both, so the
+    /// id 668 also listed 5668 and 3668.
+    /// </summary>
+    private static System.Diagnostics.Process StartAProcessTheFilterFindsAlone()
+    {
+        System.Diagnostics.ProcessStartInfo start = new(OperatingSystem.IsWindows() ? "ping" : "sleep",
+            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true };
+        // The rejected ones stay alive until one is found, so that their ids are not handed out again.
+        List<System.Diagnostics.Process> rejected = [];
+        try
+        {
+            while (rejected.Count < 50)
+            {
+                System.Diagnostics.Process child = System.Diagnostics.Process.Start(start)!;
+                string id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!System.Diagnostics.Process.GetProcesses().Any(other => other.Id != child.Id
+                    && (other.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(id, StringComparison.Ordinal)
+                        || other.ProcessName.Contains(id, StringComparison.Ordinal))))
+                {
+                    return child;
+                }
+                rejected.Add(child);
+            }
+            throw new AssertFailedException("No process id that the filter finds alone.");
+        }
+        finally
+        {
+            foreach (System.Diagnostics.Process process in rejected)
+            {
+                process.Kill();
+                process.Dispose();
+            }
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task AltF12_FiltersByTheId_AndEndsTheProcessOnlyOnY()
     {
         // The only process this test ends is one it started itself.
-        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep",
-            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true })!;
+        using System.Diagnostics.Process child = StartAProcessTheFilterFindsAlone();
         try
         {
             var id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -3713,8 +3793,8 @@ public class MainScreenTest
     [TestMethod]
     public async Task UpdateOffer_OpensAsXaml_EnterInstalls_ShowsTheLog_AndTellsTheAppToClose()
     {
-        _updates.Available = FakeUpdates.Offer;
         var closing = 0;
+        _updates.Available = FakeUpdates.Offer;
         await _app.WaitForTextAsync("notes.txt");
         // As the update check job does: the dialog by its kind, over the screen.
         var command = _app.GetRequiredService<iTerminal.Presentation.Services.DialogCommands.IDialogCommandFactory>().CreateScope()
@@ -3772,15 +3852,11 @@ public class MainScreenTest
 
         public string CurrentVersion => "1.0.0";
 
-        /// <summary>
-        /// Nothing is on offer until a test offers it: the scheduled update check of the app would otherwise open the update dialog
-        /// at a random moment of any test (30 seconds after start-up) and take the keys the test sends.
-        /// </summary>
-        public iTerminal.Application.Services.Updates.UpdateInfo? Available { get; set; }
-
-        /// <summary>The release 9.9.9, which the update tests offer.</summary>
+        /// <summary>The release 9.9.9, which a test puts on offer. Nothing is on offer by default: the update check job opens the dialog for any release it finds here, so a release left on by default would cover whatever screen a test opens.</summary>
         public static iTerminal.Application.Services.Updates.UpdateInfo Offer { get; } =
             new("9.9.9", new iTerminal.Application.Services.RuntimeDependencies.GitHubAsset("iTerminal-9.9.9.msi", "https://example.invalid/iTerminal-9.9.9.msi", 2_097_152, null));
+
+        public iTerminal.Application.Services.Updates.UpdateInfo? Available { get; set; }
 
         public bool IsSkipped { get; private set; }
 
@@ -5624,6 +5700,56 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task RemoteConnections_SavesAnSmbAndAnS3Site()
+    {
+        var connections = _app.GetRequiredService<iTerminal.Application.Services.Remote.IRemoteConnectionService>();
+        await _app.WaitForTextAsync("notes.txt");
+        // The form's thirteen rows need more than the suite's usual 14-row screen.
+        await _app.ResizeAsync(100, 30);
+        await _app.PressAsync("Alt+F2");
+        await _app.WaitForTextAsync("B browse files  N new");
+
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("Nas");
+        await _app.PressAsync("Tab");
+        // From SSH to SMB, the sixth segment.
+        for (var i = 0; i < 5; i++)
+        {
+            await _app.PressAsync("Right");
+        }
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("nas.example.test");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("needs a share name");
+        // The refusal puts the cursor in the Folder field.
+        await _app.TypeAsync("media");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 1, "SMB saved");
+        Assert.AreEqual("smb://nas.example.test/media/", connections.GetAll()[0].DriveUrl);
+
+        await _app.TypeAsync("n");
+        await _app.TypeAsync("Backups");
+        await _app.PressAsync("Tab");
+        for (var i = 0; i < 6; i++)
+        {
+            await _app.PressAsync("Right");
+        }
+        await _app.PressAsync("Tab");
+        // The endpoint stays empty (Amazon); the port is disabled, so the next field is the user.
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("AKIAEXAMPLE");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("secret access key");
+        await _app.TypeAsync("not-a-real-secret");
+        await _app.PressAsync("Enter");
+        await _app.WaitUntilAsync(_ => connections.GetAll().Count == 2, "S3 saved");
+        var s3 = connections.GetAll().Single(c => c.Name == "Backups");
+        Assert.AreEqual("s3://AKIAEXAMPLE@/", s3.DriveUrl);
+        Assert.IsTrue(s3.HasSavedCredential);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Connections_AddsOne_ConnectsOnTheSandboxShell_AndAsksBeforeRemoving()
     {
         var shell = _app.GetRequiredService<iTerminal.Test.SandboxServices.Shell>();
@@ -6530,6 +6656,32 @@ public class MainScreenTest
         Assert.AreEqual("old", File.ReadAllText(Path.Combine(folder, "notes.txt")), "Skip keeps the file already there.");
     }
 
+    /// <summary>A transfer started while an overwrite question is up opens its progress window later, so the question keeps the keys.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Paste_WhileAQuestionIsUp_DoesNotCoverItWithItsProgress()
+    {
+        File.WriteAllText(Path.Combine(_root, "docs", "notes.txt"), "old");
+        await _app.WaitForTextAsync("notes.txt");
+        var prompts = _app.GetRequiredService<iConsole.Services.IConflictPromptService>();
+        var runner = _app.GetRequiredService<iTerminal.Presentation.Services.Clipboard.IFilePasteRunner>();
+        var first = prompts.ChooseAsync("Paste", "An earlier question.", CancellationToken.None);
+        await _app.WaitForTextAsync("An earlier question.");
+
+        var folder = Path.Combine(_root, "docs");
+        await runner.StartAsync(cut: false, host: null!, [new iConsole.Data.Url(Path.Combine(_root, "notes.txt"))],
+            [new iConsole.Data.Url(Path.Combine(folder, "notes.txt"))], new iConsole.Data.Url(folder));
+        // Long enough for several idle passes, one of which would open the progress window.
+        await Task.Delay(500);
+
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextGoneAsync("An earlier question.");
+        Assert.IsTrue(first.IsCompleted, "The key answered the question on the screen.");
+        await _app.WaitForTextAsync("File already exists");
+        await AnswerConflictAsync("Ctrl+S");
+        await _app.WaitForTextAsync("1 already there, skipped.");
+    }
+
     [TestMethod]
     public async Task Panels_UndoRename_GivesTheOldNameBack()
     {
@@ -6838,7 +6990,110 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Found 4 in ");
         await _app.PressAsync("Ctrl+P");
         await _app.WaitForTextGoneAsync("Include subfolders");
-        await _app.WaitForTextAsync("search://");
+        await _app.WaitForTextAsync("search: * in ");
+        // Each hit shows where it is below the searched folder; a folder among them is not a blank row.
+        await _app.WaitForTextAsync("║" + Path.Combine("docs", "deep") + " ");
+        await _app.WaitForTextAsync("║" + Path.Combine("docs", "inside.txt"));
+
+        // Find Files opens from the results, in the folder that was searched, and a result chosen there leaves them.
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("inside");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("search: * in ");
+        await _app.WaitForTextAsync("║inside.txt");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_ANameCanBeARegularExpression()
+    {
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("^no.*xt$");
+        await _app.PressSequenceAsync("Tab", "Space", "Enter");
+
+        await _app.WaitForTextAsync("Found 1 in ");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_EachSearchSentToAPanelKeepsItsOwnResults()
+    {
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+P");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+P");
+
+        await _app.WaitForTextAsync("search: docs in ");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        // Back to the first search, from the menu of the kept ones.
+        await _app.ClickAsync("File");
+        await _app.ClickAsync("Search Results");
+        await _app.ClickAsync("1: notes");
+        await _app.WaitForTextGoneAsync("search: docs in ");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_ASavedSearchIsLoadedDeletedAndRunFromTheMenu()
+    {
+        // 80 columns: the submenu has no room on either side of the File menu and must still be on the screen.
+        await _app.ResizeAsync(80, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("notes");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Save search");
+        await _app.TypeAsync("My notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Saved as My notes.");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Include subfolders");
+
+        await _app.ClickAsync("File");
+        await _app.ClickAsync("Saved Searches");
+        await _app.ClickAsync("My notes");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        // From the other panel, on the local folder.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("My notes  —  notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("My notes  —  notes");
+        // With the old results gone, Enter runs what was loaded instead of going to an old hit.
+        await _app.WaitForTextGoneAsync("Found 1 in ");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("My notes  —  notes");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("(y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("No saved searches.");
     }
 
     [TestMethod]

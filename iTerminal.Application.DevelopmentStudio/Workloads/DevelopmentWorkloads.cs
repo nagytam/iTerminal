@@ -5,6 +5,7 @@ using iTerminal.Application.DevelopmentStudio.Workloads.Java;
 using iTerminal.Application.DevelopmentStudio.Workloads.Python;
 using iTerminal.Application.DevelopmentStudio.Workloads.PowerShell;
 using iTerminal.Application.DevelopmentStudio.Workloads.Rust;
+using iTerminal.Application.DevelopmentStudio.Workloads.Sql;
 
 namespace iTerminal.Application.DevelopmentStudio.Workloads;
 
@@ -14,7 +15,7 @@ public sealed class DevelopmentWorkloads
     private readonly Dictionary<DevelopmentLanguage, IDevelopmentWorkload> _byLanguage;
 
     public DevelopmentWorkloads()
-        : this([new DotNetWorkload(), new PythonWorkload(), new PowerShellWorkload(), new JavaWorkload(), new RustWorkload()])
+        : this([new DotNetWorkload(), new PythonWorkload(), new PowerShellWorkload(), new JavaWorkload(), new RustWorkload(), new SqlWorkload()])
     {
     }
 

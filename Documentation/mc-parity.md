@@ -58,11 +58,11 @@ general knowledge of each product and are approximate.
 | Aliases (`@home`, `docs:`) / jump-by-key bookmarks | - | - | P | P | P | Y | - |
 | Quick filter while typing | P (type-to-search) | Y | Y | Y | Y | Y | Y |
 | Index-backed instant search | **?** (`FolderIndexJob` exists; Find walks the disk) | - | P | - | - | P | Y |
-| Saved searches / virtual result panels | P (`search://` lives with the run) | - | Y | - | Y | Y | Y |
+| Saved searches / virtual result panels | Y (saved by name; one `search://` panel per kept search, until quit) | - | Y | - | Y | Y | Y |
 | Archives as folders | Y (read), compress/extract | Y | Y | Y | Y | Y | P |
 | Write into an archive in place | P (rewrites ZIP/TAR) | P | Y | Y | Y | Y | P |
 | Remote protocols | Y (8 + phone) | Y | Y | Y | Y | Y | P |
-| Site manager UI for saved connections | Y (SSH, PowerShell, FTP, WebDAV with a stored password; no S3/SMB form yet) | Y | Y | Y | Y | Y | P |
+| Site manager UI for saved connections | Y (SSH, PowerShell, FTP, WebDAV, SMB, S3; FTP security and data modes) | Y | Y | Y | Y | Y | P |
 | Viewer: text, hex, search, image | Y | Y | Y | Y | Y | Y | P |
 | Editor with syntax colouring (also in the viewer, wrapped or not) | Y (indent, auto-indent, undo, replace, bookmarks, save as read, unsaved-changes prompt, move/duplicate/comment lines, trim/join/dedupe/blank-line removal, tabs to spaces, show whitespace and line ends, edge column, fold or open every region, auto-close brackets and quotes, encoding change on save, unsaved-text backups restored after a crash) | Y | P | Y | Y | - | - |
 | Internal 3-way merge | - | - | - | - | - | - | - |
@@ -101,13 +101,13 @@ by power users; **P3** polish or niche.
    thumbnails (Kitty/Sixel with an ASCII fallback). `SixelOverlay` exists for the image viewer only.
 6. ~~**Owner and ACL editing.**~~ **Done**: Ctrl+P in Properties opens `AccessControlDialog` (NTFS entries with
    allow/deny and inheritance, owner; POSIX ACL entries, owner and group). See file-operations.md.
-7. **Site manager for remote profiles.** FTP and WebDAV (HTTP/HTTPS) are done in `RemoteConnectionManagerDialog`, with
-   the password in the password manager. Still to do: S3 and SMB forms, FTP passive/active and TLS-mode choices.
+7. **Site manager for remote profiles (done).** Alt+F2 covers SSH, PowerShell, FTP (with security and passive/active
+   choices), WebDAV, SMB and S3.
 
 ### P2
 
 8. **Search that is fast and reusable.** Check whether `FolderIndexJob`'s index can answer a
-   name search instantly; add regex, saved searches, and results that stay as a panel.
+   name search instantly. (Regex, saved searches and results that stay as a panel are done.)
 9. **Panel geometry.** Horizontal split, width ratio, hide one panel; extend `WorkspaceLayout`
    to carry them so a workspace restores the whole screen.
 10. **Custom columns and sort by them** (extension, tags, label, EXIF date, hash, owner).
@@ -135,7 +135,7 @@ by power users; **P3** polish or niche.
 1. Multi-rename, conflict prompt with verify, panel tabs. These decide whether a Total Commander
    or Opus user stays.
 2. Listing modes (Brief/Long first), owner editing, undo journal.
-3. Site manager, then search and saved searches.
+3. Search and saved searches.
 4. Panel geometry, custom columns, key remapping.
 5. Scripting layer, aliases, Windows depth.
 

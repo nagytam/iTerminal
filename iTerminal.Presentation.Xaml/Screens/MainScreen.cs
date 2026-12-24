@@ -199,6 +199,7 @@ public sealed partial class MainScreen : XamlScreen
             : null;
         InitializeComponent(services, ViewModel);
         Menu.Attach(services);
+        AttachSearchMenus();
         // The start-up splash, where the screen adds it: over the panels, under the toasts. It closes itself after its
         // display time, or at once on Esc.
         AddControl(new Dialogs.SplashDialog(ThemeService, services, iTerminal.Application.Hosting.ApplicationInfo.Version));
@@ -1022,6 +1023,11 @@ public sealed partial class MainScreen : XamlScreen
         ViewModel.TickAi();
         LayoutBottomRows();
         base.OnIdle();
+        if (_searchMenusChanged)
+        {
+            _searchMenusChanged = false;
+            FillSearchMenus();
+        }
         if (_languageChanged)
         {
             _languageChanged = false;

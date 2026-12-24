@@ -65,13 +65,13 @@ public sealed class ConnectionsView(IThemeService themeService) : Control(themeS
 
     private void DrawList(IBuffer buffer, ConnectionsModel model, int width, ColorScheme colors)
     {
-        var summary = ConnectionsModel.Say("Remote.Summary", "{0} saved  ·  shells ask for a password; FTP/WebDAV use the password manager", model.List.Count);
+        var summary = ConnectionsModel.Say("Remote.Summary", "{0} saved  ·  shells ask for a password; file drives use the password manager", model.List.Count);
         Put(buffer, 1, 0, width - 2, summary.Length > width - 2 && width > 3 ? summary[..(width - 3)] + "…" : summary, colors.Foreground, colors.Background);
         Put(buffer, 1, 1, width - 2, UiText.Get("Remote.ListHeader", "  Type  Name                          Destination"), colors.DisabledForeground, colors.Background);
         if (model.List.Count == 0)
         {
             var row = 2;
-            foreach (var part in UiText.Get("Remote.Empty", "Nothing saved yet. N adds an SSH, PowerShell, FTP or WebDAV connection.").WrapWords(width - 2).Take(ConnectionsModel.ListRows))
+            foreach (var part in UiText.Get("Remote.Empty", "Nothing saved yet. N adds an SSH, PowerShell, FTP, WebDAV, SMB or S3 connection.").WrapWords(width - 2).Take(ConnectionsModel.ListRows))
             {
                 Put(buffer, 1, row++, width - 2, part, colors.DisabledForeground, colors.Background);
             }
@@ -86,6 +86,8 @@ public sealed class ConnectionsView(IThemeService themeService) : Control(themeS
                 RemoteProtocol.Ssh => "SSH",
                 RemoteProtocol.Ftp => "FTP",
                 RemoteProtocol.WebDav => connection.Secure ? "DAVS" : "DAV",
+                RemoteProtocol.Smb => "SMB",
+                RemoteProtocol.S3 => "S3",
                 _ => "PS",
             };
             var name = connection.Name.Length <= 28 ? connection.Name : connection.Name[..27] + "…";

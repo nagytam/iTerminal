@@ -4,6 +4,7 @@ using iConsole.Data;
 using iConsole.Helper;
 using iConsole.Interfaces;
 using iTerminal.Domain.Model.ContentModels;
+using iTerminal.Domain.Model.Network;
 using Serilog;
 using iTerminal.Application.Services;
 #pragma warning disable S1075 // iTerminal's own URLs (not file-system paths) use '/' on every platform.
@@ -42,6 +43,7 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
     private IFtpClient? _client;
     private string _host = string.Empty;
     private string _user = string.Empty;
+    private FtpConnectionOptions _options = new();
 
     public FtpFileSystemService(ILogger? logger = null, ITrustedHostStore? knownHosts = null, ISettingsService? settings = null)
         : this(CreateClientFactory(knownHosts ?? new TrustedHostStore(), logger),
@@ -110,6 +112,34 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
         config.SelfConnectMode = FtpSelfConnectMode.OnConnectionLost;
     }
 
+    /// <summary>Applies what a saved connection chose to a client made for it (encrypted or not).</summary>
+    internal static void ApplyOptions(FtpConfig config, FtpConnectionOptions options)
+    {
+        if (options.Tls == FtpTlsMode.Implicit)
+        {
+            config.EncryptionMode = FtpEncryptionMode.Implicit;
+        }
+
+        if (options.Data != FtpDataMode.Auto)
+        {
+            config.DataConnectionType = options.Data == FtpDataMode.Passive
+                ? FtpDataConnectionType.AutoPassive
+                : FtpDataConnectionType.AutoActive;
+        }
+    }
+
+    private IFtpClient CreateClient(string host, int port, string user, string password, bool secure)
+    {
+        var client = _clientFactory(host, port, user, password, secure);
+        // A test's stand-in client may have no configuration to set.
+        if (client.Config is { } config)
+        {
+            ApplyOptions(config, _options);
+        }
+
+        return client;
+    }
+
     public bool IsReadOnly => false;
 
     public bool IsConnected => _client?.IsConnected ?? false;
@@ -126,21 +156,23 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
         return (hostAndPort, DefaultPort);
     }
 
-    public void Connect(string host, string? username, string? password)
+    public void Connect(string host, string? username, string? password, FtpConnectionOptions? options = null)
     {
+        options ??= new FtpConnectionOptions();
         var (name, port) = SplitHost(host);
         var user = string.IsNullOrEmpty(username) ? AnonymousUser : username;
         var secret = string.IsNullOrEmpty(username) ? AnonymousPassword : password ?? string.Empty;
         lock (_gate)
         {
-            if (_client is not null && (_host != host || _user != user))
+            if (_client is not null && (_host != host || _user != user || _options != options))
             {
                 Disconnect();
             }
 
             _host = host;
             _user = user;
-            _client ??= _clientFactory(name, port, user, secret, true);
+            _options = options;
+            _client ??= CreateClient(name, port, user, secret, options.Tls != FtpTlsMode.None);
             if (_client.IsConnected)
             {
                 return;
@@ -153,6 +185,12 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
             catch (FtpSecurityNotAvailableException exception)
             {
                 // The server has no TLS. Plain FTP is for logins with nothing to protect, or when the user has said so.
+                if (options.Tls != FtpTlsMode.Auto)
+                {
+                    Disconnect();
+                    throw new IOException($"{name} does not offer the FTPS (encrypted FTP) this connection requires.", exception);
+                }
+
                 if (user != AnonymousUser && !_allowPlain())
                 {
                     Disconnect();
@@ -163,7 +201,7 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
 
                 _logger?.Warning(exception, "{Host} offers no FTPS; continuing with plain FTP", host);
                 Disconnect();
-                _client = _clientFactory(name, port, user, secret, false);
+                _client = CreateClient(name, port, user, secret, false);
                 _client.Connect();
             }
         }

@@ -17,6 +17,7 @@ namespace iTerminal.Application.Services.Search;
 /// <param name="MinBytes">Only files at least this long; null for any size. Setting it, or <paramref name="ModifiedBefore"/>, makes the search find files only.</param>
 /// <param name="ModifiedBefore">Only files last changed at or before this local time; null for any date.</param>
 /// <param name="ContainingIsRegex">Whether <paramref name="ContainingText"/> is a regular expression, matched line by line, ignoring case.</param>
+/// <param name="NameIsRegex">Whether <paramref name="NamePatterns"/> is one regular expression matched against the file name, ignoring case; empty still matches every name.</param>
 public sealed record FileSearchQuery(
     string StartFolder,
     string NamePatterns,
@@ -24,7 +25,8 @@ public sealed record FileSearchQuery(
     bool IncludeSubfolders = true,
     long? MinBytes = null,
     DateTime? ModifiedBefore = null,
-    bool ContainingIsRegex = false)
+    bool ContainingIsRegex = false,
+    bool NameIsRegex = false)
 {
     public bool SearchesContent => ContainingText.Length > 0;
 
@@ -89,7 +91,7 @@ public static class FileSearch
         Action<FileSearchProgress>? onProgress,
         CancellationToken cancellationToken)
     {
-        var expressions = query.Expressions;
+        var matchesName = NameMatcher(query);
         var lineMatcher = LineMatcher.For(query.ContainingText, query.ContainingIsRegex);
         var folders = 0;
         var files = 0;
@@ -151,7 +153,7 @@ public static class FileSearch
                     }
 
                     // A folder can only match a name search: it has no content to contain the text.
-                    if (!query.SearchesContent && !query.FiltersBySizeOrAge && MatchesName(name, expressions))
+                    if (!query.SearchesContent && !query.FiltersBySizeOrAge && matchesName(name))
                     {
                         onHit(new FileSearchHit(child.Path, true, 0, child.Modified));
                         hits++;
@@ -161,7 +163,7 @@ public static class FileSearch
                 }
 
                 files++;
-                if (!MatchesName(name, expressions) || !MeetsSizeAndAge(query, child.Size, child.Modified))
+                if (!matchesName(name) || !MeetsSizeAndAge(query, child.Size, child.Modified))
                 {
                     continue;
                 }
@@ -193,6 +195,27 @@ public static class FileSearch
         var final = new FileSearchProgress(folders, files, hits, currentFolder);
         onProgress?.Invoke(final);
         return final;
+    }
+
+    /// <summary>
+    /// The test a file or folder name must pass: the wildcard patterns, or one regular expression. A match that takes longer
+    /// than a second is treated as no match. Throws <see cref="ArgumentException"/> for an expression that does not parse.
+    /// </summary>
+    private static Func<string, bool> NameMatcher(FileSearchQuery query)
+    {
+        if (!query.NameIsRegex)
+        {
+            IReadOnlyList<string> expressions = query.Expressions;
+            return name => MatchesName(name, expressions);
+        }
+
+        if (query.NamePatterns.Length == 0)
+        {
+            return _ => true;
+        }
+
+        LineMatcher regex = LineMatcher.For(query.NamePatterns, isRegex: true);
+        return name => regex.IndexOf(name) >= 0;
     }
 
     /// <summary>Whether a file is big enough and old enough for the query; with neither set, every file is.</summary>

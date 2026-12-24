@@ -20,6 +20,7 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     private string _patterns = string.Empty;
     private string _containing = string.Empty;
     private bool _isRegex;
+    private bool _nameIsRegex;
     private string _folder = folder;
     private bool _subfolders = true;
     private string _larger = string.Empty;
@@ -46,6 +47,12 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     {
         get => _isRegex;
         set => Set(ref _isRegex, value);
+    }
+
+    public bool NameIsRegex
+    {
+        get => _nameIsRegex;
+        set => Set(ref _nameIsRegex, value);
     }
 
     public string Folder
@@ -101,12 +108,13 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
     public string BlankHint => UiText.Get("Field.BlankAny", "blank: any");
 
     /// <summary>What the empty list says: how to start, that it runs, or that nothing was found.</summary>
-    public string Empty => search.IsRunning ? " Searching…" : _started ? " Nothing found." : UiText.Get("Empty.FindFiles", " Type a name pattern and press Enter.");
+    public string Empty => IsRunning ? " Searching…" : _started ? " Nothing found." : UiText.Get("Empty.FindFiles", " Type a name pattern and press Enter.");
 
     /// <summary>True while the status is a complaint about the fields or a failed search.</summary>
     public bool IsError { get; private set; }
 
-    public bool IsRunning => search.IsRunning;
+    /// <summary>Whether the search started here still runs.</summary>
+    public bool IsRunning => _started && search.IsRunning;
 
     public HitRow? CurrentHit
     {
@@ -120,42 +128,37 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
         private set => Set(ref _status, value);
     }
 
-    public string Footer => string.Join("  ", search.IsRunning
-        ? [UiText.Get("Hint.Part.GoTo", "Enter:go to"), UiText.Get("Hint.Part.ToPanel", "Ctrl+P:to panel"), UiText.Get("Hint.Part.Stop", "Ctrl+X:stop"), UiText.Get("Hint.Part.NextField", "Tab:next field"), UiText.Get("Hint.Part.EscClose", "Esc:close")]
-        : new[] { UiText.Get("Hint.Part.SearchGoTo", "Enter:search / go to"), UiText.Get("Hint.Part.ResultsToPanel", "Ctrl+P:results to panel"), UiText.Get("Hint.Part.NextField", "Tab:next field"), UiText.Get("Hint.Part.Toggle", "Space:toggle"), UiText.Get("Hint.Part.EscClose", "Esc:close") });
+    public string Footer
+    {
+        get
+        {
+            List<string> parts = IsRunning
+                ? [UiText.Get("Hint.Part.GoTo", "Enter:go to"), UiText.Get("Hint.Part.ToPanel", "Ctrl+P:to panel"), UiText.Get("Hint.Part.Stop", "Ctrl+X:stop")]
+                : [UiText.Get("Hint.Part.SearchGoTo", "Enter:search / go to"), UiText.Get("Hint.Part.ResultsToPanel", "Ctrl+P:results to panel")];
+            // A kept search started earlier can be stopped from here too.
+            if (!IsRunning && search.AnyRunning)
+            {
+                parts.Add(UiText.Get("Hint.Part.Stop", "Ctrl+X:stop"));
+            }
+            parts.AddRange([UiText.Get("Hint.Part.SaveSearch", "Ctrl+S:save"), UiText.Get("Hint.Part.SavedSearches", "Ctrl+L:saved"), UiText.Get("Hint.Part.NextField", "Tab:next field")]);
+            if (!IsRunning)
+            {
+                parts.Add(UiText.Get("Hint.Part.Toggle", "Space:toggle"));
+            }
+            parts.Add(UiText.Get("Hint.Part.EscClose", "Esc:close"));
+            return string.Join("  ", parts);
+        }
+    }
 
-    /// <summary>Starts the search, replacing one that runs; false, with the reason in the status, when the fields cannot make one.</summary>
+    /// <summary>Starts the search; false, with the reason in the status, when the fields cannot make one.</summary>
     public bool Start()
     {
-        var start = _folder.Trim();
-        IsError = true;
-        if (!Directory.Exists(start))
+        if (!SearchCriteria.TryBuild(Fields(string.Empty), out var query, out var error))
         {
-            Status = $"There is no folder {start}.";
+            Complain(error);
             return false;
         }
-        if (_isRegex && _containing.Length > 0)
-        {
-            try
-            {
-                _ = new System.Text.RegularExpressions.Regex(_containing, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
-            }
-            catch (ArgumentException exception)
-            {
-                Status = "The regular expression is not valid: " + exception.Message;
-                return false;
-            }
-        }
-        if (!TryParseOptional(_larger, out var megabytes) || !TryParseOptional(_older, out var days))
-        {
-            Status = "Larger MB and Older days are numbers, or blank.";
-            return false;
-        }
-        var patterns = string.IsNullOrWhiteSpace(_patterns) ? "*" : _patterns.Trim();
-        _ = search.StartAsync(new FileSearchQuery(Path.GetFullPath(start), patterns, _containing, _subfolders,
-            megabytes is { } size ? (long)(size * 1024 * 1024) : null,
-            days is { } age ? DateTime.Now.AddDays(-age) : null,
-            _isRegex));
+        _ = search.StartAsync(query!);
         IsError = false;
         _started = true;
         _version = -1;
@@ -164,20 +167,65 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
         return true;
     }
 
-    /// <summary>A blank is no limit; anything else must be a number that is not negative.</summary>
-    private static bool TryParseOptional(string text, out double? value)
+    /// <summary>The fields as a saved search of this name, the folder in full.</summary>
+    private SavedSearch Fields(string name)
     {
-        value = null;
-        if (string.IsNullOrWhiteSpace(text))
+        var folder = _folder.Trim();
+        return new SavedSearch(name, _nameIsRegex ? _patterns : _patterns.Trim(), _nameIsRegex, _containing, _isRegex,
+            Directory.Exists(folder) ? Path.GetFullPath(folder) : folder, _subfolders, _larger.Trim(), _older.Trim());
+    }
+
+    /// <summary>Saves the fields under a name; false, with the reason in the status, when they cannot be saved.</summary>
+    public bool Save(ISavedSearchService saved, string name)
+    {
+        if (!SearchCriteria.TryBuild(Fields(name), out _, out var error))
         {
-            return true;
-        }
-        if (!double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || number is not (>= 0 and <= 1_000_000_000))
-        {
+            Complain(error);
             return false;
         }
-        value = number;
+        if (!saved.Save(Fields(name)))
+        {
+            Complain(UiText.Get("Msg.SearchNameNotUsable", "Give the search a name."));
+            return false;
+        }
+        IsError = false;
+        Status = string.Format(CultureInfo.CurrentCulture, UiText.Get("Msg.SearchSaved", "Saved as {0}."), name.Trim());
         return true;
+    }
+
+    /// <summary>Puts a saved search into the fields and clears the results of the search before it, so Enter runs it.</summary>
+    public void Load(SavedSearch saved)
+    {
+        Patterns = saved.Patterns;
+        NameIsRegex = saved.NameIsRegex;
+        Containing = saved.Containing;
+        IsRegex = saved.ContainingIsRegex;
+        Folder = saved.Folder;
+        IncludeSubfolders = saved.IncludeSubfolders;
+        LargerMegabytes = saved.LargerMegabytes;
+        OlderDays = saved.OlderDays;
+        _started = false;
+        CurrentHit = null;
+        Hits = [];
+        IsError = false;
+        Status = string.Empty;
+    }
+
+    private void Complain(string message)
+    {
+        IsError = true;
+        Status = message;
+    }
+
+    /// <summary>Keeps the search shown here and returns its id, for a panel of its own; null before a search.</summary>
+    public string? Keep()
+    {
+        if (!_started || search.Latest is not { } run)
+        {
+            return null;
+        }
+        search.Keep(run.Id);
+        return run.Id;
     }
 
     /// <summary>The idle pass: the hits and the progress, when the search moved on.</summary>
@@ -201,13 +249,13 @@ public sealed class FindFilesModel(IFileSearchService search, string folder) : O
             : (search.StatusMessage.Length > 0 ? search.StatusMessage : string.Format(CultureInfo.InvariantCulture, "{0} found.", hits.Count));
     }
 
-    /// <summary>Whether there is a search whose results a panel could show.</summary>
-    public bool HasSearch => _started;
+    /// <summary>Stops every running search, the kept ones too.</summary>
+    public void Stop() => search.CancelAll();
 
-    /// <summary>Stops a running search: one nobody can see the results of only spends the disk.</summary>
-    public void Stop()
+    /// <summary>For closing: a running search nobody kept, whose results nobody can see, only spends the disk.</summary>
+    public void StopUnkept()
     {
-        if (search.IsRunning)
+        if (search.Latest is { IsKept: false, IsRunning: true })
         {
             search.Cancel();
         }

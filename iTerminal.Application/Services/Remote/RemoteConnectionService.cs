@@ -1,5 +1,6 @@
 using iTerminal.Domain.Data;
 using System.Text.Json;
+using iConsole.Localization;
 using System.Text.Json.Serialization;
 using iTerminal.Domain.Model.Remote;
 using iTerminal.Domain.Model.Network;
@@ -17,8 +18,8 @@ public interface IRemoteConnectionService
     void Save(RemoteConnection connection);
 
     /// <summary>
-    /// Saves, and for an FTP or WebDAV entry also records the login the drives look up
-    /// (<see cref="NetworkConnectionProfile"/> + password manager). A null or empty <paramref name="password"/>
+    /// Saves, and for a file-drive entry also records the login the drives look up
+    /// (<see cref="NetworkConnectionProfile"/> + password manager; S3 is a password manager entry alone). A null or empty <paramref name="password"/>
     /// keeps the one already saved; the password never goes into the connection's own JSON.
     /// </summary>
     void Save(RemoteConnection connection, string? password);
@@ -69,10 +70,43 @@ public sealed class RemoteConnectionService(
         saved.Host = saved.Host.Trim();
         saved.Username = saved.Username.Trim();
         saved.RemotePath = string.IsNullOrWhiteSpace(saved.RemotePath) ? null : saved.RemotePath.Trim();
+        saved.Region = string.IsNullOrWhiteSpace(saved.Region) || saved.Protocol != RemoteProtocol.S3 ? null : saved.Region.Trim();
+        if (saved.Protocol != RemoteProtocol.Ftp)
+        {
+            saved.FtpTls = FtpTlsMode.Auto;
+            saved.FtpData = FtpDataMode.Auto;
+        }
+
+        if (saved.Protocol is RemoteProtocol.Smb or RemoteProtocol.S3)
+        {
+            saved.Port = null; // SMB is always on 445; an S3 port is part of the endpoint.
+        }
 
         lock (_lock)
         {
-            if (saved.IsFileDrive)
+            var stored = Read().FirstOrDefault(c => c.Id == saved.Id);
+            var typeChanged = stored is not null && stored.Protocol != saved.Protocol;
+
+            // Every refusal comes before anything is removed, so a refused save keeps the login as it was.
+            RefuseFtpConflict(saved);
+            var s3Secret = saved.Protocol == RemoteProtocol.S3 ? S3Secret(saved, stored, password) : null;
+            if (typeChanged && (stored!.HasSavedCredential || !string.IsNullOrEmpty(password)))
+            {
+                RequireUnlocked();
+            }
+
+            if (typeChanged)
+            {
+                // The old secret must not be sent to a server of another kind.
+                RemoveLogin(saved.Id);
+                saved.HasSavedCredential = false;
+            }
+
+            if (saved.Protocol == RemoteProtocol.S3)
+            {
+                SaveS3Login(saved, s3Secret!);
+            }
+            else if (saved.IsFileDrive)
             {
                 // Before the entry is written: a locked password manager refuses, and the entry must not
                 // then claim a password it does not have.
@@ -108,7 +142,14 @@ public sealed class RemoteConnectionService(
     {
         lock (_lock)
         {
-            Write(Read().Where(c => c.Id != id).ToList());
+            var connections = Read();
+            // Locked after a restart, the manager would keep the secret, and the S3 drive could still pick it.
+            if (connections.Any(c => c.Id == id && c.HasSavedCredential) && passwordManager is { IsUnlocked: false })
+            {
+                passwordManager.Unlock();
+            }
+
+            Write(connections.Where(c => c.Id != id).ToList());
             RemoveLogin(id);
         }
     }
@@ -121,7 +162,8 @@ public sealed class RemoteConnectionService(
     {
         if (!string.IsNullOrEmpty(password))
         {
-            SaveSecret(saved, saved.Protocol == RemoteProtocol.Ftp ? "FTP" : "WebDAV", password);
+            var kind = saved.Protocol switch { RemoteProtocol.Ftp => "FTP", RemoteProtocol.Smb => "SMB", _ => "WebDAV" };
+            SaveSecret(saved, kind, password);
             saved.HasSavedCredential = true;
         }
 
@@ -135,8 +177,16 @@ public sealed class RemoteConnectionService(
         networkProfiles?.Save(new NetworkConnectionProfile
         {
             Id = saved.Id,
-            Protocol = saved.Protocol == RemoteProtocol.Ftp ? NetworkProtocol.Ftp : NetworkProtocol.WebDav,
+            Protocol = saved.Protocol switch
+            {
+                RemoteProtocol.Ftp => NetworkProtocol.Ftp,
+                RemoteProtocol.Smb => NetworkProtocol.Smb,
+                _ => NetworkProtocol.WebDav,
+            },
             Host = saved.DriveHost,
+            ShareName = saved.Protocol == RemoteProtocol.Smb ? ShareOf(saved) : null,
+            FtpTls = saved.FtpTls,
+            FtpData = saved.FtpData,
             Username = saved.Username,
             HasSavedCredential = saved.HasSavedCredential,
         });
@@ -147,12 +197,7 @@ public sealed class RemoteConnectionService(
     /// </summary>
     private void SaveSecret(RemoteConnection saved, string kind, string password)
     {
-        if (passwordManager is null || !(passwordManager.IsUnlocked || passwordManager.Unlock()))
-        {
-            throw new InvalidOperationException("The password manager could not be opened, so the password was not saved.");
-        }
-
-        passwordManager.Save(new PasswordEntry
+        RequireUnlocked().Save(new PasswordEntry
         {
             Id = saved.Id,
             Title = $"{kind} {saved.Username}@{saved.DriveHost}",
@@ -160,6 +205,87 @@ public sealed class RemoteConnectionService(
             Category = PasswordCategory.Network,
             Password = password,
         });
+    }
+
+    private IPasswordManager RequireUnlocked() =>
+        passwordManager is not null && (passwordManager.IsUnlocked || passwordManager.Unlock())
+            ? passwordManager
+            : throw new InvalidOperationException(UiText.Get("Remote.VaultClosed", "The password manager could not be opened, so nothing was saved."));
+
+    private static string ShareOf(RemoteConnection connection) =>
+        (connection.RemotePath ?? string.Empty).Replace('\\', '/').Trim('/').Split('/')[0];
+
+    /// <summary>The FTP drive finds a login by host and user alone, so two entries for one login must agree on the modes.</summary>
+    private void RefuseFtpConflict(RemoteConnection saved)
+    {
+        if (saved.Protocol == RemoteProtocol.Ftp && Read().Any(c => c.Id != saved.Id && c.Protocol == RemoteProtocol.Ftp
+                && string.Equals(c.DriveHost, saved.DriveHost, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(c.Username, saved.Username, StringComparison.OrdinalIgnoreCase)
+                && (c.FtpTls != saved.FtpTls || c.FtpData != saved.FtpData)))
+        {
+            throw new InvalidOperationException(UiText.Get("Remote.FtpConflict",
+                "Another FTP connection has this host and user with different security or data settings."));
+        }
+    }
+
+    private static string S3Notes(RemoteConnection connection)
+    {
+        List<string> lines = [];
+        if (connection.Host.Length > 0)
+        {
+            lines.Add("endpoint=" + connection.Host);
+        }
+
+        if (!string.IsNullOrEmpty(connection.Region))
+        {
+            lines.Add("region=" + connection.Region);
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    /// <summary>
+    /// The secret an S3 entry is saved with: the one typed, else the one this entry already has. Refuses when there is
+    /// none, or when another password entry for the same key id says something else — the S3 drive picks by key id.
+    /// </summary>
+    private string S3Secret(RemoteConnection saved, RemoteConnection? stored, string? password)
+    {
+        var passwords = RequireUnlocked();
+        var secret = password;
+        if (string.IsNullOrEmpty(secret) && stored is { Protocol: RemoteProtocol.S3 } && stored.Username == saved.Username)
+        {
+            secret = passwords.Get(saved.Id)?.Password;
+        }
+
+        if (string.IsNullOrEmpty(secret))
+        {
+            throw new InvalidOperationException(UiText.Get("Remote.SecretNeeded", "Enter the secret access key in Password."));
+        }
+
+        var notes = S3Notes(saved);
+        if (passwords.List().Any(e => e.Id != saved.Id && e.Title.StartsWith("s3", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(e.Username, saved.Username, StringComparison.Ordinal)
+                && (e.Password != secret || e.Notes.Replace("\r", string.Empty).Trim() != notes)))
+        {
+            throw new InvalidOperationException(UiText.Get("Remote.S3Conflict",
+                "The password manager has another S3 entry for this access key id with different settings."));
+        }
+
+        return secret;
+    }
+
+    private void SaveS3Login(RemoteConnection saved, string secret)
+    {
+        RequireUnlocked().Save(new PasswordEntry
+        {
+            Id = saved.Id,
+            Title = $"S3 {saved.Name}",
+            Username = saved.Username,
+            Category = PasswordCategory.Network,
+            Password = secret,
+            Notes = S3Notes(saved),
+        });
+        saved.HasSavedCredential = true;
     }
 
     /// <summary>
