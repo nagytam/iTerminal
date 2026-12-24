@@ -3,7 +3,10 @@
             x:Class="iTerminal.Presentation.Xaml.Dialogs.FindFilesDialog"
             DataType="iTerminal.Presentation.Xaml.Models.FindFilesModel"
             Orientation="Vertical" Gap="0">
-  <TextBox x:Name="PatternBox" Size="Fixed 1" Label="{Binding FindLabel, Mode=OneTime}" Placeholder="{Binding FindHint, Mode=OneTime}" Text="{Binding Patterns}" />
+  <StackPanel x:Name="NameRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <TextBox x:Name="PatternBox" Size="Fill 1" Label="{Binding FindLabel, Mode=OneTime}" Placeholder="{Binding FindHint, Mode=OneTime}" Text="{Binding Patterns}" />
+    <CheckBox x:Name="NameRegexBox" Size="Fixed 24" Label="{Binding RegexLabel, Mode=OneTime}" IsChecked="{Binding NameIsRegex}" />
+  </StackPanel>
   <StackPanel x:Name="TextRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
     <TextBox x:Name="ContainingBox" Size="Fill 1" Label="{Binding ContainingLabel, Mode=OneTime}" Placeholder="{Binding ContainingHint, Mode=OneTime}" Text="{Binding Containing}" />
     <CheckBox x:Name="RegexBox" Size="Fixed 24" Label="{Binding RegexLabel, Mode=OneTime}" IsChecked="{Binding IsRegex}" />

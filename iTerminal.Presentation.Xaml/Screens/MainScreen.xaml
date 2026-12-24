@@ -16,6 +16,8 @@
       <p:MenuItem Title="Find Files&#9;F7" Command="{Command FindFiles}" />
       <p:MenuItem Title="Find Large Files" Command="{Command FindLarge}" />
       <p:MenuItem Title="Find Old Files" Command="{Command FindOld}" />
+      <p:MenuItem x:Name="SavedSearchesMenu" Title="Saved Searches" />
+      <p:MenuItem x:Name="SearchResultsMenu" Title="Search Results" />
       <p:MenuItem Title="-" />
       <p:MenuItem Title="Create Folder&#9;Shift+F7" Command="{Command NewFolder}" />
       <p:MenuItem Title="Create File&#9;Shift+F4" Command="{Command NewFile}" />

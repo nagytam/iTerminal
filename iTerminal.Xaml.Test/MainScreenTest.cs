@@ -2320,7 +2320,8 @@ public class MainScreenTest
         // Find *.md containing "needle", in the panel's folder and its subfolders.
         await ClearTextBoxAsync();
         await _app.TypeAsync("*.md");
-        await _app.PressAsync("Tab");
+        // Past the name's "Regular expression" box.
+        await _app.PressSequenceAsync("Tab", "Tab");
         await _app.TypeAsync("needle");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Found 1 in");
@@ -3344,13 +3345,48 @@ public class MainScreenTest
         await _app.PressAsync("Alt+Shift+F11");
     }
 
+    /// <summary>
+    /// A long-running process whose id is part of no other process's id or name: the process manager filters by both, so the
+    /// id 668 also listed 5668 and 3668.
+    /// </summary>
+    private static System.Diagnostics.Process StartAProcessTheFilterFindsAlone()
+    {
+        System.Diagnostics.ProcessStartInfo start = new(OperatingSystem.IsWindows() ? "ping" : "sleep",
+            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true };
+        // The rejected ones stay alive until one is found, so that their ids are not handed out again.
+        List<System.Diagnostics.Process> rejected = [];
+        try
+        {
+            while (rejected.Count < 50)
+            {
+                System.Diagnostics.Process child = System.Diagnostics.Process.Start(start)!;
+                string id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!System.Diagnostics.Process.GetProcesses().Any(other => other.Id != child.Id
+                    && (other.Id.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(id, StringComparison.Ordinal)
+                        || other.ProcessName.Contains(id, StringComparison.Ordinal))))
+                {
+                    return child;
+                }
+                rejected.Add(child);
+            }
+            throw new AssertFailedException("No process id that the filter finds alone.");
+        }
+        finally
+        {
+            foreach (System.Diagnostics.Process process in rejected)
+            {
+                process.Kill();
+                process.Dispose();
+            }
+        }
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task AltF12_FiltersByTheId_AndEndsTheProcessOnlyOnY()
     {
         // The only process this test ends is one it started itself.
-        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(OperatingSystem.IsWindows() ? "ping" : "sleep",
-            OperatingSystem.IsWindows() ? "-n 300 127.0.0.1" : "300") { UseShellExecute = false, CreateNoWindow = true })!;
+        using System.Diagnostics.Process child = StartAProcessTheFilterFindsAlone();
         try
         {
             var id = child.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -6928,7 +6964,99 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Found 4 in ");
         await _app.PressAsync("Ctrl+P");
         await _app.WaitForTextGoneAsync("Include subfolders");
-        await _app.WaitForTextAsync("search://");
+        await _app.WaitForTextAsync("search: * in ");
+        // A folder among the hits is named, not a blank row.
+        await _app.WaitForTextAsync("║deep ");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_ANameCanBeARegularExpression()
+    {
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("^no.*xt$");
+        await _app.PressSequenceAsync("Tab", "Space", "Enter");
+
+        await _app.WaitForTextAsync("Found 1 in ");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_EachSearchSentToAPanelKeepsItsOwnResults()
+    {
+        await _app.ResizeAsync(100, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+P");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+P");
+
+        await _app.WaitForTextAsync("search: docs in ");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        // Back to the first search, from the menu of the kept ones.
+        await _app.ClickAsync("File");
+        await _app.ClickAsync("Search Results");
+        await _app.ClickAsync("1: notes");
+        await _app.WaitForTextGoneAsync("search: docs in ");
+    }
+
+    [TestMethod]
+    public async Task FindFiles_ASavedSearchIsLoadedDeletedAndRunFromTheMenu()
+    {
+        // 80 columns: the submenu has no room on either side of the File menu and must still be on the screen.
+        await _app.ResizeAsync(80, 30);
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("notes");
+        await _app.PressAsync("Ctrl+S");
+        await _app.WaitForTextAsync("Save search");
+        await _app.TypeAsync("My notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Saved as My notes.");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("Include subfolders");
+
+        await _app.ClickAsync("File");
+        await _app.ClickAsync("Saved Searches");
+        await _app.ClickAsync("My notes");
+        await _app.WaitForTextAsync("search: notes in ");
+
+        // Find Files works on local folders, so from the other panel.
+        await _app.PressAsync("Tab");
+        await _app.PressAsync("F7");
+        await _app.WaitForTextAsync("Ctrl+P:results to panel");
+        await _app.TypeAsync("docs");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("My notes  —  notes");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextGoneAsync("My notes  —  notes");
+        // With the old results gone, Enter runs what was loaded instead of going to an old hit.
+        await _app.WaitForTextGoneAsync("Found 1 in ");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Found 1 in ");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressAsync("Ctrl+L");
+        await _app.WaitForTextAsync("My notes  —  notes");
+        await _app.PressAsync("Delete");
+        await _app.WaitForTextAsync("(y/n)");
+        await _app.PressAsync("y");
+        await _app.WaitForTextAsync("No saved searches.");
     }
 
     [TestMethod]

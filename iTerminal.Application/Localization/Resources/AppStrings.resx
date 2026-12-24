@@ -3774,6 +3774,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Runtime dependencies</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Save search</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Saved searches</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Screen manager</value>
   </data>
@@ -4215,6 +4221,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>Delete the saved profile (asks first)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>Delete the saved search</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Delete the station</value>
   </data>
@@ -4508,6 +4517,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Load</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>Put the search into the Find Files fields</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Look up an address</value>
@@ -4902,6 +4914,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>Save the screen as a new workspace</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>Save the search under a name</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>Save the tags</value>
   </data>
@@ -4913,6 +4928,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>Save the workspace under this name</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Load or delete a saved search</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>Switch the SBOM between XML and JSON</value>
@@ -5783,6 +5801,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Reading processes…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> No saved searches. Ctrl+S in Find Files saves one.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> No screens.</value>
@@ -7866,6 +7887,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Enter:reveal</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:save</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:saved</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>scanning…</value>
   </data>
@@ -7883,6 +7910,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Space:toggle</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Enter:load  Del:delete  Esc:close</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:back  Del/c:clear  Space:press button  Ctrl+←/→:mode  Esc:close</value>
@@ -8976,6 +9006,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Network Manager</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(none)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Office</value>
   </data>
@@ -9015,11 +9048,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Same Folder in Other Panel</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Saved Searches</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Scan</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Scan with Microsoft Defender</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Search Results</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Secure Wipe</value>
@@ -9138,6 +9177,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>Delete {0} items</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Delete the saved search {0}? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>Document indexing failed: {0}</value>
   </data>
@@ -9242,6 +9284,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Error: search failed — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Give the search a name.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Saved as {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Searching…</value>

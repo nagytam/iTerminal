@@ -44,9 +44,9 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string LeftTitle => _leftFolder + (_leftFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
+    public string LeftTitle => ((_leftDrive as iTerminal.Presentation.Model.ContentModels.ITitledDrive)?.Title ?? _leftFolder) + (_leftFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
 
-    public string RightTitle => _rightFolder + (_rightFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
+    public string RightTitle => ((_rightDrive as iTerminal.Presentation.Model.ContentModels.ITitledDrive)?.Title ?? _rightFolder) + (_rightFilter is { } filter ? $"  [{filter.Description}]" : string.Empty);
 
     public IReadOnlyList<FileEntry> LeftEntries => _leftEntries;
 

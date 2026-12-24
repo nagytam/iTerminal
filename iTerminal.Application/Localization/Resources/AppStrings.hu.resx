@@ -3628,6 +3628,12 @@
   <data name="Dialog.RuntimeDependencies" xml:space="preserve">
     <value>Futtatókörnyezeti függőségek</value>
   </data>
+  <data name="Dialog.SaveSearch" xml:space="preserve">
+    <value>Keresés mentése</value>
+  </data>
+  <data name="Dialog.SavedSearches" xml:space="preserve">
+    <value>Mentett keresések</value>
+  </data>
   <data name="Dialog.ScreenManager" xml:space="preserve">
     <value>Képernyőkezelő</value>
   </data>
@@ -4069,6 +4075,9 @@
   <data name="DialogHint.DeleteSavedProfileAsks" xml:space="preserve">
     <value>A mentett profil törlése (előbb rákérdez)</value>
   </data>
+  <data name="DialogHint.DeleteSearch" xml:space="preserve">
+    <value>A mentett keresés törlése</value>
+  </data>
   <data name="DialogHint.DeleteStation" xml:space="preserve">
     <value>Állomás törlése</value>
   </data>
@@ -4362,6 +4371,9 @@
   </data>
   <data name="DialogHint.LoadModel" xml:space="preserve">
     <value>Betöltés</value>
+  </data>
+  <data name="DialogHint.LoadSearch" xml:space="preserve">
+    <value>A keresés betöltése a Fájlkeresés mezőibe</value>
   </data>
   <data name="DialogHint.LookUpAddress" xml:space="preserve">
     <value>Cím keresése</value>
@@ -4756,6 +4768,9 @@
   <data name="DialogHint.SaveScreenAsWorkspace" xml:space="preserve">
     <value>A képernyő mentése új munkaterületként</value>
   </data>
+  <data name="DialogHint.SaveSearch" xml:space="preserve">
+    <value>A keresés mentése néven</value>
+  </data>
   <data name="DialogHint.SaveTags" xml:space="preserve">
     <value>A címkék mentése</value>
   </data>
@@ -4767,6 +4782,9 @@
   </data>
   <data name="DialogHint.SaveWorkspaceUnderName" xml:space="preserve">
     <value>A munkaterület mentése ezen a néven</value>
+  </data>
+  <data name="DialogHint.SavedSearches" xml:space="preserve">
+    <value>Mentett keresés betöltése vagy törlése</value>
   </data>
   <data name="DialogHint.SbomFormat" xml:space="preserve">
     <value>SBOM váltása XML és JSON között</value>
@@ -5637,6 +5655,9 @@
   </data>
   <data name="Empty.ProcessesReading" xml:space="preserve">
     <value> Folyamatok olvasása…</value>
+  </data>
+  <data name="Empty.SavedSearches" xml:space="preserve">
+    <value> Nincs mentett keresés. A Fájlkeresésben a Ctrl+S ment egyet.</value>
   </data>
   <data name="Empty.Screens" xml:space="preserve">
     <value> Nincs képernyő.</value>
@@ -7656,6 +7677,12 @@
   <data name="Hint.Part.Reveal" xml:space="preserve">
     <value>Enter:megmutat</value>
   </data>
+  <data name="Hint.Part.SaveSearch" xml:space="preserve">
+    <value>Ctrl+S:mentés</value>
+  </data>
+  <data name="Hint.Part.SavedSearches" xml:space="preserve">
+    <value>Ctrl+L:mentettek</value>
+  </data>
   <data name="Hint.Part.Scanning" xml:space="preserve">
     <value>vizsgálat…</value>
   </data>
@@ -7673,6 +7700,9 @@
   </data>
   <data name="Hint.Part.Toggle" xml:space="preserve">
     <value>Szóköz:vált</value>
+  </data>
+  <data name="Hint.SavedSearches" xml:space="preserve">
+    <value>Enter:betöltés  Del:törlés  Esc:bezárás</value>
   </data>
   <data name="Hints.Calculator" xml:space="preserve">
     <value>0-9 . + - * / ^ %  Enter:=  Bksp:vissza  Del/c:törlés  Space:gomb megnyomása  Ctrl+←/→:mód  Esc:bezár</value>
@@ -8766,6 +8796,9 @@
   <data name="Menu.NetworkManager" xml:space="preserve">
     <value>Hálózatkezelő</value>
   </data>
+  <data name="Menu.None" xml:space="preserve">
+    <value>(nincs)</value>
+  </data>
   <data name="Menu.Office" xml:space="preserve">
     <value>Iroda</value>
   </data>
@@ -8805,11 +8838,17 @@
   <data name="Menu.SameFolderInOtherPanel" xml:space="preserve">
     <value>Ugyanaz a mappa a másik panelban</value>
   </data>
+  <data name="Menu.SavedSearches" xml:space="preserve">
+    <value>Mentett keresések</value>
+  </data>
   <data name="Menu.Scanner" xml:space="preserve">
     <value>Beolvasás</value>
   </data>
   <data name="Menu.ScanwithMicrosoftDefender" xml:space="preserve">
     <value>Vizsgálat a Microsoft Defenderrel</value>
+  </data>
+  <data name="Menu.SearchResults" xml:space="preserve">
+    <value>Keresési eredmények</value>
   </data>
   <data name="Menu.SecureWipe" xml:space="preserve">
     <value>Biztonságos törlés</value>
@@ -8928,6 +8967,9 @@
   <data name="Msg.DeleteItems" xml:space="preserve">
     <value>{0} elem törlése</value>
   </data>
+  <data name="Msg.DeleteSavedSearch" xml:space="preserve">
+    <value>Törli a(z) {0} mentett keresést? (y/n)</value>
+  </data>
   <data name="Msg.DocIndexFailed" xml:space="preserve">
     <value>A dokumentumok indexelése sikertelen: {0}</value>
   </data>
@@ -9032,6 +9074,12 @@
   </data>
   <data name="Msg.SearchFailed" xml:space="preserve">
     <value>Hiba: a keresés sikertelen — {0}</value>
+  </data>
+  <data name="Msg.SearchNameNotUsable" xml:space="preserve">
+    <value>Adjon nevet a keresésnek.</value>
+  </data>
+  <data name="Msg.SearchSaved" xml:space="preserve">
+    <value>Mentve: {0}.</value>
   </data>
   <data name="Msg.Searching" xml:space="preserve">
     <value>Keresés…</value>
