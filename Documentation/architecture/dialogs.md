@@ -500,7 +500,7 @@ whether it is attached is read from `Controls`; testing `Parent` left every form
   key file. The dialog says so rather than opening a drive that would connect somewhere else.
 - Entries are JSON in the `RemoteConnections` setting (`IRemoteConnectionService`). An FTP, WebDAV or SMB entry also
   writes a `NetworkConnectionProfile` (the network browser's store) so the drives find its login; the id is shared.
-  A user name for those two may not hold `@ / \ :` — it is written into the drive's address.
+  A user name for a file drive may not hold `@ / \ :` — it is written into the drive's address.
 
 ### Mark by pattern and Format drive: failures stay in the dialog
 

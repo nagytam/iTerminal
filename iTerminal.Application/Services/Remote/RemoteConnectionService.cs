@@ -142,7 +142,14 @@ public sealed class RemoteConnectionService(
     {
         lock (_lock)
         {
-            Write(Read().Where(c => c.Id != id).ToList());
+            var connections = Read();
+            // Locked after a restart, the manager would keep the secret, and the S3 drive could still pick it.
+            if (connections.Any(c => c.Id == id && c.HasSavedCredential) && passwordManager is { IsUnlocked: false })
+            {
+                passwordManager.Unlock();
+            }
+
+            Write(connections.Where(c => c.Id != id).ToList());
             RemoveLogin(id);
         }
     }

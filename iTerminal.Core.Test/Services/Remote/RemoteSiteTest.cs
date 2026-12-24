@@ -123,6 +123,29 @@ public class RemoteSiteTest
     }
 
     [TestMethod]
+    public void DeletingASiteAfterARestartRemovesItsSecret()
+    {
+        var entry = S3();
+        _service.Save(entry, "secret");
+        var unlocked = false;
+        _passwords.SetupGet(p => p.IsUnlocked).Returns(() => unlocked);
+        _passwords.Setup(p => p.Unlock()).Returns(() => unlocked = true);
+        _passwords.Setup(p => p.DeleteSecret(It.IsAny<string>())).Callback<string>(id =>
+        {
+            if (!unlocked)
+            {
+                throw new InvalidOperationException("locked");
+            }
+
+            _vault.Remove(id);
+        });
+
+        _service.Delete(entry.Id);
+
+        Assert.AreEqual(0, _vault.Count);
+    }
+
+    [TestMethod]
     public void AnS3EntryIsWhatTheDriveResolves()
     {
         var entry = S3();
