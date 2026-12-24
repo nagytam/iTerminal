@@ -112,6 +112,48 @@ public class ContentModelSshDriveTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void SetUrl_WithTheVaultLockedAfterARestart_OpensItForTheSavedPassword()
+    {
+        var sshFileSystemService = new Mock<ISshFileSystemService>();
+        var (profiles, passwordManager) = LockedVault(SshAuthMethod.Password);
+        var model = CreateModel(sshFileSystemService, profiles, passwordManager.Object);
+
+        model.SetUrl(new Url("ssh://user@host:/"));
+
+        sshFileSystemService.Verify(s => s.Connect("host", "user", "hunter2", null), Times.Once);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void SetUrl_WithAKeyLogin_LeavesTheVaultLocked()
+    {
+        var (profiles, passwordManager) = LockedVault(SshAuthMethod.PrivateKey);
+        var model = CreateModel(new Mock<ISshFileSystemService>(), profiles, passwordManager.Object);
+
+        model.SetUrl(new Url("ssh://user@host:/"));
+
+        passwordManager.Verify(v => v.Unlock(), Times.Never);
+    }
+
+    /// <summary>A saved login and a password manager that answers nothing until Unlock is called.</summary>
+    private static (INetworkProfileService, Mock<IPasswordManager>) LockedVault(SshAuthMethod method)
+    {
+        var profile = new NetworkConnectionProfile
+        {
+            Protocol = NetworkProtocol.Ssh, Host = "host", Username = "user", SshAuthMethod = method, HasSavedCredential = true,
+        };
+        var profiles = new Mock<INetworkProfileService>();
+        profiles.Setup(s => s.GetAll()).Returns([profile]);
+        var unlocked = false;
+        var passwords = new Mock<IPasswordManager>();
+        passwords.SetupGet(v => v.IsUnlocked).Returns(() => unlocked);
+        passwords.Setup(v => v.Unlock()).Returns(() => unlocked = true);
+        passwords.Setup(v => v.GetSecret(profile.Id)).Returns(() => unlocked ? "hunter2" : null);
+        return (profiles.Object, passwords);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public void Refresh_ListingShrinks_RemovesAllTrailingEntries()
     {
         var sshFileSystemService = new Mock<ISshFileSystemService>();
