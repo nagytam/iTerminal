@@ -37,6 +37,11 @@ public class ContentModelWebDavDrive(
                 && string.Equals(p.Host, url.Host, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(p.Username, url.Username, StringComparison.OrdinalIgnoreCase));
 
+        if (profile is { HasSavedCredential: true } && passwordManager is { IsUnlocked: false })
+        {
+            passwordManager.Unlock();
+        }
+
         var password = profile is not null && profile.HasSavedCredential
             ? passwordManager?.GetSecret(profile.Id)
             : null;

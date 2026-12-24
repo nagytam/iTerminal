@@ -15,5 +15,8 @@
     <TextBox x:Name="NotesBox" Size="Fixed 1" MaxLength="300" />
     <PasswordBox x:Name="SecretBox" Size="Fixed 1" MaxLength="300" />
     <TextBox x:Name="PathBox" Size="Fixed 1" MaxLength="300" />
+    <SegmentedControl x:Name="TlsBox" Size="Fixed 1" />
+    <SegmentedControl x:Name="DataBox" Size="Fixed 1" />
+    <TextBox x:Name="RegionBox" Size="Fixed 1" MaxLength="64" />
   </StackPanel>
 </StackPanel>

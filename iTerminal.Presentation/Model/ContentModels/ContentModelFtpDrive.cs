@@ -29,17 +29,22 @@ public class ContentModelFtpDrive(
 {
     protected override void Connect(Url url)
     {
-        var profile = string.IsNullOrEmpty(url.Username)
-            ? null
-            : networkProfileService?.GetAll().FirstOrDefault(p =>
-                p.Protocol == NetworkProtocol.Ftp
-                && string.Equals(p.Host, url.Host, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(p.Username, url.Username, StringComparison.OrdinalIgnoreCase));
+        // Anonymous too: a saved connection without a user name still chooses its security and data mode.
+        var profile = networkProfileService?.GetAll().FirstOrDefault(p =>
+            p.Protocol == NetworkProtocol.Ftp
+            && string.Equals(p.Host, url.Host, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(p.Username, url.Username ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+
+        if (profile is { HasSavedCredential: true } && passwordManager is { IsUnlocked: false })
+        {
+            passwordManager.Unlock();
+        }
 
         var password = profile is not null && profile.HasSavedCredential
             ? passwordManager?.GetSecret(profile.Id)
             : null;
-        ftpFileSystemService.Connect(url.Host, url.Username, password);
+        ftpFileSystemService.Connect(url.Host, url.Username, password,
+            profile is null ? null : new FtpConnectionOptions(profile.FtpTls, profile.FtpData));
     }
 
     protected override string FormatConnectionError(Url url, Exception exception) =>

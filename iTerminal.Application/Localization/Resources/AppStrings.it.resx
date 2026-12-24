@@ -10554,6 +10554,15 @@
   <data name="Recycle.RestoringOne" xml:space="preserve">
     <value>Ripristino di {0}…</value>
   </data>
+  <data name="Remote.Active" xml:space="preserve">
+    <value>Attivo</value>
+  </data>
+  <data name="Remote.Auto" xml:space="preserve">
+    <value>Automatico</value>
+  </data>
+  <data name="Remote.BucketPlaceholder" xml:space="preserve">
+    <value>bucket o bucket/prefisso (vuoto: tutti i bucket)</value>
+  </data>
   <data name="Remote.ConnError" xml:space="preserve">
     <value>Errore di connessione: {0}: {1}</value>
   </data>
@@ -10570,7 +10579,13 @@
     <value>Una nuova connessione. Invio o Ctrl+S la salva, Esc torna indietro.</value>
   </data>
   <data name="Remote.Empty" xml:space="preserve">
-    <value>Nulla di salvato. N aggiunge una connessione SSH, PowerShell, FTP o WebDAV.</value>
+    <value>Ancora nulla di salvato. N aggiunge una connessione SSH, PowerShell, FTP, WebDAV, SMB o S3.</value>
+  </data>
+  <data name="Remote.EndpointPlaceholder" xml:space="preserve">
+    <value>endpoint (vuoto: Amazon S3)</value>
+  </data>
+  <data name="Remote.FieldData" xml:space="preserve">
+    <value>Dati</value>
   </data>
   <data name="Remote.FieldFolder" xml:space="preserve">
     <value>Cartella</value>
@@ -10593,6 +10608,12 @@
   <data name="Remote.FieldPort" xml:space="preserve">
     <value>Porta</value>
   </data>
+  <data name="Remote.FieldRegion" xml:space="preserve">
+    <value>Regione</value>
+  </data>
+  <data name="Remote.FieldSecurity" xml:space="preserve">
+    <value>Sicurezza</value>
+  </data>
   <data name="Remote.FieldTransport" xml:space="preserve">
     <value>Trasporto</value>
   </data>
@@ -10603,10 +10624,13 @@
     <value>Utente</value>
   </data>
   <data name="Remote.FileUserInvalid" xml:space="preserve">
-    <value>Un nome utente FTP o WebDAV non può contenere @ / \ o : (viene scritto nell’indirizzo dell’unità).</value>
+    <value>Il nome utente di un’unità di file non può contenere @ / \ o : (è scritto nell’indirizzo).</value>
   </data>
   <data name="Remote.FolderInvalid" xml:space="preserve">
     <value>La cartella contiene caratteri di controllo.</value>
+  </data>
+  <data name="Remote.FtpConflict" xml:space="preserve">
+    <value>Un’altra connessione FTP ha questo host e utente con impostazioni di sicurezza o dati diverse.</value>
   </data>
   <data name="Remote.HintForm" xml:space="preserve">
     <value>Tab campo  Sinistra/Destra tipo  Invio/Ctrl+S salva  Esc indietro</value>
@@ -10616,6 +10640,9 @@
   </data>
   <data name="Remote.HostInvalid" xml:space="preserve">
     <value>L’host deve essere un nome host o un indirizzo IP.</value>
+  </data>
+  <data name="Remote.KeyIdNeeded" xml:space="preserve">
+    <value>Una connessione S3 richiede l’ID della chiave di accesso in Utente.</value>
   </data>
   <data name="Remote.KeyInvalid" xml:space="preserve">
     <value>Il percorso del file di chiave contiene caratteri di controllo.</value>
@@ -10638,14 +10665,20 @@
   <data name="Remote.NewConnection" xml:space="preserve">
     <value>Nuova connessione</value>
   </data>
+  <data name="Remote.NoTls" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
   <data name="Remote.OnlyFileDrives" xml:space="preserve">
-    <value>solo per FTP e WebDAV</value>
+    <value>solo per unità di file</value>
   </data>
   <data name="Remote.OnlyPowerShell" xml:space="preserve">
     <value>solo per PowerShell</value>
   </data>
   <data name="Remote.Opens" xml:space="preserve">
     <value>apre {0}</value>
+  </data>
+  <data name="Remote.Passive" xml:space="preserve">
+    <value>Passivo</value>
   </data>
   <data name="Remote.PasswordNone" xml:space="preserve">
     <value>(nessuna: anonimo o senza richiesta)</value>
@@ -10656,14 +10689,29 @@
   <data name="Remote.PortInvalid" xml:space="preserve">
     <value>La porta deve essere compresa tra 1 e 65535.</value>
   </data>
+  <data name="Remote.RegionInvalid" xml:space="preserve">
+    <value>Una regione contiene solo lettere, cifre e trattini.</value>
+  </data>
   <data name="Remote.Runs" xml:space="preserve">
     <value>Esegue: {0}</value>
+  </data>
+  <data name="Remote.S3Conflict" xml:space="preserve">
+    <value>Il gestore di password ha un’altra voce S3 per questo ID chiave con impostazioni diverse.</value>
+  </data>
+  <data name="Remote.SecretNeeded" xml:space="preserve">
+    <value>Inserire la chiave di accesso segreta in Password.</value>
   </data>
   <data name="Remote.SessionFailed" xml:space="preserve">
     <value>La sessione non è stata avviata.</value>
   </data>
+  <data name="Remote.ShareNeeded" xml:space="preserve">
+    <value>Una connessione SMB richiede il nome di una condivisione in Cartella.</value>
+  </data>
+  <data name="Remote.SharePlaceholder" xml:space="preserve">
+    <value>condivisione o condivisione/cartella</value>
+  </data>
   <data name="Remote.Status.BrowseProtocols" xml:space="preserve">
-    <value>Solo le connessioni SSH, FTP e WebDAV si possono esplorare come unità.</value>
+    <value>Una connessione PowerShell non può essere sfogliata come unità.</value>
   </data>
   <data name="Remote.Status.CannotStart" xml:space="preserve">
     <value>Questa connessione non può essere avviata.</value>
@@ -10702,10 +10750,13 @@
     <value>L'unità SSH dei pannelli si connette solo sulla porta 22.</value>
   </data>
   <data name="Remote.Summary" xml:space="preserve">
-    <value>{0} salvate  ·  le shell chiedono password; FTP/WebDAV: gestore password</value>
+    <value>{0} salvate  ·  le shell chiedono la password; le unità usano il gestore di password</value>
   </data>
   <data name="Remote.UserInvalid" xml:space="preserve">
     <value>Il nome utente contiene caratteri che non possono essere passati in sicurezza.</value>
+  </data>
+  <data name="Remote.VaultClosed" xml:space="preserve">
+    <value>Impossibile aprire il gestore di password; non è stato salvato nulla.</value>
   </data>
   <data name="Rep.NotSha" xml:space="preserve">
     <value>Non è uno SHA-256.</value>
