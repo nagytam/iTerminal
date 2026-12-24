@@ -2,7 +2,9 @@ using iConsole.Dialogs;
 using iConsole.Services;
 using iTerminal.Application.Extensions;
 using iTerminal.Application.DevelopmentStudio.Xaml.Dialogs;
+using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
+using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +16,7 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
     public static IServiceCollection AddXamlDevelopmentStudio(this IServiceCollection services)
     {
         services.AddSingleton<IXamlTool, StudioTool>();
+        services.AddSingleton<IXamlTool, SqlStudioTool>();
         services.AddSingleton<IDebugSessionStarter, ProcessDebugSessionStarter>();
         services.AddSingleton<ISolutionDialogFactory, StudioSolutionDialogFactory>();
         return services;
@@ -28,6 +31,21 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
             model.Open(solutionPath);
             return new StudioDialog(services.GetRequiredService<IThemeService>(), services, model);
         }
+    }
+
+    /// <summary>The SQL studio, a tool of the Tools menu: it opens with no connection, and the session's query history outlives it.</summary>
+    private sealed class SqlStudioTool : IXamlTool
+    {
+        public string Id => "SqlStudio";
+
+        public string Title => "SQL studio";
+
+        public string Description => "SQL Server and SQLite: connect, browse the objects, run batches, plans, scripts and exports.";
+
+        public Dialog Create(IServiceProvider services) => new SqlStudioDialog(
+            services.GetRequiredService<IThemeService>(),
+            services,
+            new SqlStudioModel(services.GetRequiredService<ISettingsService>(), services.GetRequiredService<SqlQueryHistory>()));
     }
 
     private sealed class StudioTool : IXamlTool

@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <!--
-    The Development Studio: the Tools menu dialog for .NET solutions, Python, PowerShell, Java and Rust projects (build, run,
+    The Development Studio: the Tools menu dialog for .NET solutions, Python, PowerShell, Java, Rust projects and SQL databases (build, run,
     clean and test, a test explorer, and a debugger over the Debug Adapter Protocol). It sits above iTerminal.Presentation and iTerminal.Application, which
     do not reference it: Application exposes the extension points (the tools menu, the solution dialog factory) and this project
     contributes to them through AddDevelopmentStudio(). The dialog and the workload registry live here; the shared layer and
@@ -21,6 +21,7 @@
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Java\iTerminal.Application.DevelopmentStudio.Workloads.Java.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Rust\iTerminal.Application.DevelopmentStudio.Workloads.Rust.csproj" />
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads.Sql\iTerminal.Application.DevelopmentStudio.Workloads.Sql.csproj" />
     <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Copilot\iTerminal.Application.DevelopmentStudio.Copilot.csproj" />
   </ItemGroup>
 

@@ -7,6 +7,7 @@ using iTerminal.Application.DevelopmentStudio.Contributions;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 using iTerminal.Application.DevelopmentStudio.Workloads;
+using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -38,6 +39,8 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton<ICopilotRuntime, SdkCopilotRuntime>();
         services.AddSingleton<IGitWorktreeService, GitWorktreeService>();
         services.AddSingleton<CopilotSessionManager>();
+        // The SQL studio's query history: one list for the session, kept when the studio is closed and opened again.
+        services.AddSingleton<SqlQueryHistory>();
 
         return services;
     }
