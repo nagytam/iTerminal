@@ -22,6 +22,26 @@ public class OnlineQuoteJob(
     private readonly OnlineQuoteService _onlineQuoteService = onlineQuoteService;
     private readonly ICacheService _cacheService = cacheService;
     private readonly IRuntimeDependencyService _runtimeDependencies = runtimeDependencies;
+    private DateTime _nextChromeInstallRequest = DateTime.MinValue;
+
+    /// <summary>How long to wait before asking again for Chrome, so a download that keeps failing is not retried every few seconds.</summary>
+    internal static readonly TimeSpan ChromeInstallRetryInterval = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// Starts the Chromium dependency's install when it is missing, at most once per <see cref="ChromeInstallRetryInterval"/>.
+    /// The service ignores the request while an install is already running. Returns whether a request was made.
+    /// </summary>
+    internal bool RequestChromeInstall(DateTime utcNow)
+    {
+        if (utcNow < _nextChromeInstallRequest)
+        {
+            return false;
+        }
+
+        _nextChromeInstallRequest = utcNow + ChromeInstallRetryInterval;
+        _runtimeDependencies.StartInstall([ChromiumRuntimeDependency.DependencyId]);
+        return true;
+    }
 
     /// <summary>How long after the cached quotes are shown the browser is started for the first refresh.</summary>
     public TimeSpan FirstRefreshDelay { get; init; } = StartupDelays.FirstNetworkRefresh;
@@ -40,9 +60,10 @@ public class OnlineQuoteJob(
 
         while (!cancellationToken.IsCancellationRequested)
         {
-            // The browser is set up by the setup dialog, not by this job: until it is, there is nothing to drive.
+            // Nothing to drive until Chrome is installed: the job asks the dependency service to download it, as it would from the dialog.
             if (!_runtimeDependencies.IsInstalled(ChromiumRuntimeDependency.DependencyId))
             {
+                RequestChromeInstall(DateTime.UtcNow);
                 await Task.Delay(15000, cancellationToken);
                 continue;
             }
