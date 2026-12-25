@@ -50,8 +50,8 @@ public class OnlineQuoteJob(
             try
             {
                 _onlineQuoteService.IsRefreshing = true;
-                await using var playwright = await Playwright.CreateAsync();
-                await using var browser = await ChromiumRuntimeDependency.LaunchAsync(playwright, executablePath: null, cancellationToken);
+                await using var webwright = await Playwright.CreateAsync();
+                await using var browser = await ChromiumRuntimeDependency.LaunchAsync(webwright, executablePath: null, cancellationToken);
 
                 var tasks = new List<Task>();
 

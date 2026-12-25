@@ -138,24 +138,24 @@ public sealed class ChromiumRuntimeDependency : IRuntimeDependency
     /// Starts the browser headless. A machine that refuses the Chromium sandbox (root in a container, or a
     /// distribution that restricts user namespaces) gets one more attempt without it.
     /// </summary>
-    public static async Task<Browser> LaunchAsync(Playwright playwright, string? executablePath, CancellationToken cancellationToken)
+    public static async Task<Browser> LaunchAsync(Playwright webwright, string? executablePath, CancellationToken cancellationToken)
     {
         var options = new BrowserTypeLaunchOptions { ExecutablePath = executablePath };
         try
         {
-            return await playwright.Chromium.LaunchAsync(options, cancellationToken);
+            return await webwright.Chromium.LaunchAsync(options, cancellationToken);
         }
         catch (BrowserLaunchException)
         {
             options.ChromiumSandbox = false;
-            return await playwright.Chromium.LaunchAsync(options, cancellationToken);
+            return await webwright.Chromium.LaunchAsync(options, cancellationToken);
         }
     }
 
     private static async Task VerifyAsync(string executable, CancellationToken cancellationToken)
     {
-        await using Playwright playwright = await Playwright.CreateAsync();
-        await using Browser browser = await LaunchAsync(playwright, executable, cancellationToken);
+        await using Playwright webwright = await Playwright.CreateAsync();
+        await using Browser browser = await LaunchAsync(webwright, executable, cancellationToken);
     }
 
     /// <summary>The executable the marker names, while it is still there.</summary>
