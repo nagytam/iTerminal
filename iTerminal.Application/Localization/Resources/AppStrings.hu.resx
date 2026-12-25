@@ -1019,7 +1019,7 @@
     <value>Keresés az indexelt dokumentummappában, és a tartalom előnézete.</value>
   </data>
   <data name="CmdDesc.34125f3b" xml:space="preserve">
-    <value>Az iTerminal által letöltött összetevők telepítése vagy frissítése (a Playwright és Chromiumja).</value>
+    <value>Az iTerminal által letöltött összetevők telepítése vagy frissítése (a Chromium böngésző).</value>
   </data>
   <data name="CmdDesc.3556d6f4" xml:space="preserve">
     <value>Ugrás a kurzor alatti mappába a fában.</value>
@@ -2569,6 +2569,18 @@
   <data name="Defender.Unavailable" xml:space="preserve">
     <value>A Microsoft Defender nem érhető el ezen a gépen.</value>
   </data>
+  <data name="Dep.ChromiumDownloading" xml:space="preserve">
+    <value>Chrome letöltése: {0}%</value>
+  </data>
+  <data name="Dep.ChromiumFinding" xml:space="preserve">
+    <value>Chrome vagy Chromium keresése, ha nincs, letöltése</value>
+  </data>
+  <data name="Dep.ChromiumPurpose" xml:space="preserve">
+    <value>Böngésző az árfolyamjelzőhöz (Swissquote)</value>
+  </data>
+  <data name="Dep.ChromiumReady" xml:space="preserve">
+    <value>A Chromium kész</value>
+  </data>
   <data name="Dep.Downloaded" xml:space="preserve">
     <value>{0} letöltve ({1} MB, ellenőrzőösszeg rendben)</value>
   </data>
@@ -2608,9 +2620,6 @@
   <data name="Dep.OllamaVersionReady" xml:space="preserve">
     <value>Az Ollama {0} kész a(z) {1} modellel</value>
   </data>
-  <data name="Dep.PlaywrightPurpose" xml:space="preserve">
-    <value>Chromium az árfolyamjelzőhöz (Swissquote)</value>
-  </data>
   <data name="Dep.PowerShellAsIs" xml:space="preserve">
     <value>A PowerShell már telepítve van ({0}); úgy használjuk, ahogy van</value>
   </data>
@@ -2623,20 +2632,14 @@
   <data name="Dep.PowerShellReady" xml:space="preserve">
     <value>A PowerShell {0} kész</value>
   </data>
-  <data name="Dep.PwChromium" xml:space="preserve">
-    <value>A Playwright {0} által vezérelt Chromium telepítése (eltarthat néhány percig)</value>
-  </data>
-  <data name="Dep.PwReady" xml:space="preserve">
-    <value>A Playwright {0} kész</value>
-  </data>
-  <data name="Dep.PwUnpack" xml:space="preserve">
-    <value>A Playwright {0} illesztő kicsomagolása</value>
-  </data>
   <data name="Dep.RarPurpose" xml:space="preserve">
     <value>RAR-archívumok létrehozása</value>
   </data>
   <data name="Dep.UnrarPurpose" xml:space="preserve">
     <value>RAR-archívumok megnyitása és kicsomagolása 7-Zip nélkül</value>
+  </data>
+  <data name="Dep.UsingChromium" xml:space="preserve">
+    <value>Használt böngésző: {0}.</value>
   </data>
   <data name="Dep.UsingFfmpeg" xml:space="preserve">
     <value>A telepített ffmpeg használata ({0}).</value>

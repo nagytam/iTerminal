@@ -7,7 +7,7 @@ using iTerminal.Core.Data;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Services;
 using Moq;
-using Microsoft.Playwright;
+using TNagy.Webwright;
 
 namespace iTerminal.Presentation.Widgets.Test.Jobs;
 
@@ -31,12 +31,15 @@ public class OnlineQuoteJobTest
         {
             await _browser.DisposeAsync();
         }
-        _playwright?.Dispose();
+        if (_playwright is not null)
+        {
+            await _playwright.DisposeAsync();
+        }
     }
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Ignore("Needs live Swissquote pages and a Playwright Chromium install, which CI does not have.")]
+    [Ignore("Needs live Swissquote pages and a Chrome, which CI does not have.")]
     [Timeout(120_000)]
     public async Task ParseQuotePageAsync_FetchesBitcoinQuote_FromSwissquote()
     {
@@ -68,7 +71,7 @@ public class OnlineQuoteJobTest
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Ignore("Needs live Swissquote pages and a Playwright Chromium install, which CI does not have.")]
+    [Ignore("Needs live Swissquote pages and a Chrome, which CI does not have.")]
     [Timeout(120_000)]
     public async Task ParseQuotePageAsync_FetchesEthereumQuote_FromSwissquote()
     {
@@ -100,7 +103,7 @@ public class OnlineQuoteJobTest
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Ignore("Needs live Swissquote pages and a Playwright Chromium install, which CI does not have.")]
+    [Ignore("Needs live Swissquote pages and a Chrome, which CI does not have.")]
     [Timeout(180_000)]
     public async Task ParseQuotePageAsync_FetchesBothQuotes_AccumulatesInService()
     {
@@ -141,38 +144,7 @@ public class OnlineQuoteJobTest
 
     private static async Task<IBrowser> LaunchChromiumAsync(IPlaywright playwright)
     {
-        try
-        {
-            return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-            {
-                Headless = true,
-            });
-        }
-        catch (PlaywrightException)
-        {
-            var installExitCode = Microsoft.Playwright.Program.Main(["install", "chromium"]);
-            if (installExitCode == 0)
-            {
-                return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-                {
-                    Headless = true,
-                });
-            }
-
-            foreach (var candidate in new[] { "/snap/bin/chromium", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome" })
-            {
-                if (File.Exists(candidate))
-                {
-                    return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-                    {
-                        Headless = true,
-                        ExecutablePath = candidate,
-                    });
-                }
-            }
-
-            Assert.Fail($"Playwright browser install failed (exit code {installExitCode}) and no system Chromium found.");
-            throw new InvalidOperationException($"Playwright browser install failed (exit code {installExitCode}) and no system Chromium found.");
-        }
+        string chrome = await ChromeInstaller.EnsureInstalledAsync();
+        return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { ExecutablePath = chrome });
     }
 }

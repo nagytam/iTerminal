@@ -5,7 +5,7 @@ using iTerminal.Infrastructure.Services;
 using iTerminal.Application.Services.RuntimeDependencies;
 using iTerminal.Presentation.Widgets.Services;
 ﻿using iConsole.Jobs;
-using Microsoft.Playwright;
+using TNagy.Webwright;
 using System.Globalization;
 #pragma warning disable S1075 // iTerminal's own URLs (not file-system paths) use '/' on every platform.
 
@@ -40,8 +40,8 @@ public class OnlineQuoteJob(
 
         while (!cancellationToken.IsCancellationRequested)
         {
-            // Playwright is installed by the setup dialog, not by this job: until it is, there is nothing to drive.
-            if (!_runtimeDependencies.IsInstalled(PlaywrightRuntimeDependency.DependencyId))
+            // The browser is set up by the setup dialog, not by this job: until it is, there is nothing to drive.
+            if (!_runtimeDependencies.IsInstalled(ChromiumRuntimeDependency.DependencyId))
             {
                 await Task.Delay(15000, cancellationToken);
                 continue;
@@ -50,8 +50,8 @@ public class OnlineQuoteJob(
             try
             {
                 _onlineQuoteService.IsRefreshing = true;
-                using var playwright = await Playwright.CreateAsync();
-                await using var browser = await playwright.Chromium.LaunchAsync();
+                await using var playwright = await Playwright.CreateAsync();
+                await using var browser = await ChromiumRuntimeDependency.LaunchAsync(playwright, executablePath: null, cancellationToken);
 
                 var tasks = new List<Task>();
 
@@ -79,11 +79,11 @@ public class OnlineQuoteJob(
                 _onlineQuoteService.IsFromCache = false;
                 _onlineQuoteService.LastRefreshFailed = false;
             }
-            catch (PlaywrightException)
+            catch (Exception exception) when (exception is BrowserNotFoundException or BrowserLaunchException)
             {
                 // The browser did not start: its install is no longer complete, so the dialog offers it again.
                 _onlineQuoteService.LastRefreshFailed = true;
-                _runtimeDependencies.InvalidateInstalled(PlaywrightRuntimeDependency.DependencyId);
+                _runtimeDependencies.InvalidateInstalled(ChromiumRuntimeDependency.DependencyId);
             }
             catch
             {

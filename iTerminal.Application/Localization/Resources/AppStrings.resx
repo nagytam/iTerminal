@@ -1046,8 +1046,8 @@
     <comment>Search the indexed documents folder and preview what is in it.</comment>
   </data>
   <data name="CmdDesc.34125f3b" xml:space="preserve">
-    <value>Install or update the components iTerminal downloads (Playwright and its Chromium).</value>
-    <comment>Install or update the components iTerminal downloads (Playwright and its Chromium).</comment>
+    <value>Install or update the components iTerminal downloads (the Chromium browser).</value>
+    <comment>Install or update the components iTerminal downloads (the Chromium browser).</comment>
   </data>
   <data name="CmdDesc.3556d6f4" xml:space="preserve">
     <value>Go to the folder under the cursor in the tree.</value>
@@ -2715,6 +2715,18 @@
   <data name="Defender.Unavailable" xml:space="preserve">
     <value>Microsoft Defender is not available on this machine.</value>
   </data>
+  <data name="Dep.ChromiumDownloading" xml:space="preserve">
+    <value>Downloading Chrome: {0}%</value>
+  </data>
+  <data name="Dep.ChromiumFinding" xml:space="preserve">
+    <value>Looking for Chrome or Chromium, downloading it when there is none</value>
+  </data>
+  <data name="Dep.ChromiumPurpose" xml:space="preserve">
+    <value>Browser for the quote indicator (Swissquote)</value>
+  </data>
+  <data name="Dep.ChromiumReady" xml:space="preserve">
+    <value>Chromium is ready</value>
+  </data>
   <data name="Dep.Downloaded" xml:space="preserve">
     <value>Downloaded {0} ({1} MB, checksum verified)</value>
   </data>
@@ -2754,9 +2766,6 @@
   <data name="Dep.OllamaVersionReady" xml:space="preserve">
     <value>Ollama {0} is ready with {1}</value>
   </data>
-  <data name="Dep.PlaywrightPurpose" xml:space="preserve">
-    <value>Chromium for the quote indicator (Swissquote)</value>
-  </data>
   <data name="Dep.PowerShellAsIs" xml:space="preserve">
     <value>PowerShell is already installed ({0}); it is used as it is</value>
   </data>
@@ -2769,20 +2778,14 @@
   <data name="Dep.PowerShellReady" xml:space="preserve">
     <value>PowerShell {0} is ready</value>
   </data>
-  <data name="Dep.PwChromium" xml:space="preserve">
-    <value>Installing the Chromium that Playwright {0} drives (this can take a few minutes)</value>
-  </data>
-  <data name="Dep.PwReady" xml:space="preserve">
-    <value>Playwright {0} is ready</value>
-  </data>
-  <data name="Dep.PwUnpack" xml:space="preserve">
-    <value>Unpacking the Playwright {0} driver</value>
-  </data>
   <data name="Dep.RarPurpose" xml:space="preserve">
     <value>Creating RAR archives</value>
   </data>
   <data name="Dep.UnrarPurpose" xml:space="preserve">
     <value>Opening and unpacking RAR archives without 7-Zip</value>
+  </data>
+  <data name="Dep.UsingChromium" xml:space="preserve">
+    <value>Using {0}.</value>
   </data>
   <data name="Dep.UsingFfmpeg" xml:space="preserve">
     <value>Using the ffmpeg that is installed ({0}).</value>

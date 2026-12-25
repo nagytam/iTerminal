@@ -109,8 +109,8 @@
       TarballPrefix starts with a slash because the task writes "." in front of it: without one the
       top folder is ".iterminal-1.2.3", hidden. The debug switches are on the command line because
       set in iTerminal.csproj they would cover that project only, and the referenced projects' .pdb
-      files would still be packed. The Playwright driver is not in the package at all: the app
-      downloads it on the first start (see RuntimeDependencyService).
+      files would still be packed. The quote indicator's browser is not in the package at all: the app
+      uses an installed Chrome or downloads one (see RuntimeDependencyService).
     -->
 
     <!-- The names each format's own tools and repositories expect. -->

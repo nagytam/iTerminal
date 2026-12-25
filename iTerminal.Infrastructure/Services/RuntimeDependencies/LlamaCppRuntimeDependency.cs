@@ -13,7 +13,7 @@ namespace iTerminal.Infrastructure.Services.RuntimeDependencies;
 /// <para>
 /// llama.cpp publishes a build every few minutes, each marked pre-release and tagged <c>bNNNN</c>. A build is mapped to
 /// <c>Version(0, 0, NNNN)</c>, and the install line is that one build: a newer build is reported as a note, not installed,
-/// as Playwright's is. Updating means building iTerminal against the new one.
+/// as the other libraries are. Updating means building iTerminal against the new one.
 /// </para>
 /// <para>Layout under <c>&lt;root&gt;</c>: <c>0.0.NNNN/</c> holds the release as unpacked (its wrapper folder is kept), and <c>downloads/</c> the archive while it is installed.</para>
 /// </remarks>

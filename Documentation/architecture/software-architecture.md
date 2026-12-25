@@ -122,6 +122,6 @@ Registration happens only in the extension methods, not in `Program.cs`. Present
 | [file-operations.md](file-operations.md) | Marking, copy and move, compare, encryption |
 | [media-and-documents.md](media-and-documents.md) | Audio, music library, document index |
 | [dialogs.md](dialogs.md) | Dialogs and their hot keys |
-| [runtime-dependencies.md](runtime-dependencies.md) | Playwright, Ollama, git, Whisper, installed on demand |
+| [runtime-dependencies.md](runtime-dependencies.md) | Chromium, Ollama, git, Whisper, installed on demand |
 | [build-and-packaging.md](build-and-packaging.md) | Windows MSI, Linux tar.gz, deb and rpm |
 | [testing.md](testing.md) | Unit tests, the end-to-end suite and `ConsoleAppDriver` |

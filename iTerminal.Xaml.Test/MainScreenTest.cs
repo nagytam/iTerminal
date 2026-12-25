@@ -3913,22 +3913,22 @@ public class MainScreenTest
     public async Task Dependencies_AreOfferedAtStartup_SpaceUnticks_EnterInstallsTheTickedOnes_SSkips()
     {
         await _app.WaitForTextAsync("Runtime dependencies");
-        await _app.WaitForTextAsync("▣ Playwright");
+        await _app.WaitForTextAsync("▣ Chromium");
         await _app.WaitForTextAsync("missing, 1.50 would be installed");
         await _app.WaitForTextAsync("▣ Whisper model");
         await _app.WaitForTextAsync("1.0 installed, 1.1 is newer");
         await _app.WaitForTextAsync("Browser automation for the web widgets.");
 
-        // The second one is unticked: Enter installs only Playwright.
+        // The second one is unticked: Enter installs only Chromium.
         await _app.PressAsync("Down");
         await _app.WaitForTextAsync("Speech to text in the AI bar.");
         await _app.PressAsync("Spacebar");
         await _app.WaitForTextAsync("□ Whisper model");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("Installed Playwright 1.50.");
+        await _app.WaitForTextAsync("Installed Chromium 1.50.");
         await _app.WaitForTextAsync("The install finished; what is listed still needs work.");
-        await _app.WaitForTextGoneAsync("▣ Playwright");
-        CollectionAssert.AreEqual(new[] { "playwright" }, _dependencies.Installed.ToArray());
+        await _app.WaitForTextGoneAsync("▣ Chromium");
+        CollectionAssert.AreEqual(new[] { "chromium" }, _dependencies.Installed.ToArray());
 
         // S skips what is ticked (nothing now) and closes.
         await _app.PressAsync("s");
@@ -3952,7 +3952,7 @@ public class MainScreenTest
         private readonly List<string> _log = [];
         private volatile IReadOnlyList<iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyStatus> _statuses =
         [
-            new("playwright", "Playwright", "Browser automation for the web widgets.", null, "1.50", iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.Missing),
+            new("chromium", "Chromium", "Browser automation for the web widgets.", null, "1.50", iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.Missing),
             new("whisper", "Whisper model", "Speech to text in the AI bar.", "1.0", "1.1", iTerminal.Application.Services.RuntimeDependencies.RuntimeDependencyState.UpdateAvailable),
         ];
 

@@ -1278,7 +1278,7 @@ public static class SandboxServices
     }
 
     /// <summary>
-    /// Nothing to install and nothing to check: no test downloads Playwright, and the start-up offer never
+    /// Nothing to install and nothing to check: no test downloads Chrome, and the start-up offer never
     /// opens over the panels. The dialog itself is still reachable from the Tools menu, with nothing in it.
     /// </summary>
     public sealed class Dependencies : IRuntimeDependencyService

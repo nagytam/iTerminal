@@ -1019,7 +1019,7 @@
     <value>Cerca nella cartella dei documenti indicizzata e mostra l’anteprima del contenuto.</value>
   </data>
   <data name="CmdDesc.34125f3b" xml:space="preserve">
-    <value>Installa o aggiorna i componenti che iTerminal scarica (Playwright e il suo Chromium).</value>
+    <value>Installa o aggiorna i componenti che iTerminal scarica (il browser Chromium).</value>
   </data>
   <data name="CmdDesc.3556d6f4" xml:space="preserve">
     <value>Va alla cartella sotto il cursore nell’albero.</value>
@@ -2569,6 +2569,18 @@
   <data name="Defender.Unavailable" xml:space="preserve">
     <value>Microsoft Defender non è disponibile su questo computer.</value>
   </data>
+  <data name="Dep.ChromiumDownloading" xml:space="preserve">
+    <value>Download di Chrome: {0}%</value>
+  </data>
+  <data name="Dep.ChromiumFinding" xml:space="preserve">
+    <value>Ricerca di Chrome o Chromium, download se non presente</value>
+  </data>
+  <data name="Dep.ChromiumPurpose" xml:space="preserve">
+    <value>Browser per l’indicatore delle quotazioni (Swissquote)</value>
+  </data>
+  <data name="Dep.ChromiumReady" xml:space="preserve">
+    <value>Chromium è pronto</value>
+  </data>
   <data name="Dep.Downloaded" xml:space="preserve">
     <value>{0} scaricato ({1} MB, checksum verificato)</value>
   </data>
@@ -2608,9 +2620,6 @@
   <data name="Dep.OllamaVersionReady" xml:space="preserve">
     <value>Ollama {0} è pronto con {1}</value>
   </data>
-  <data name="Dep.PlaywrightPurpose" xml:space="preserve">
-    <value>Chromium per l’indicatore delle quotazioni (Swissquote)</value>
-  </data>
   <data name="Dep.PowerShellAsIs" xml:space="preserve">
     <value>PowerShell è già installato ({0}); viene usato così com'è</value>
   </data>
@@ -2623,20 +2632,14 @@
   <data name="Dep.PowerShellReady" xml:space="preserve">
     <value>PowerShell {0} è pronto</value>
   </data>
-  <data name="Dep.PwChromium" xml:space="preserve">
-    <value>Installazione del Chromium pilotato da Playwright {0} (può richiedere alcuni minuti)</value>
-  </data>
-  <data name="Dep.PwReady" xml:space="preserve">
-    <value>Playwright {0} è pronto</value>
-  </data>
-  <data name="Dep.PwUnpack" xml:space="preserve">
-    <value>Estrazione del driver Playwright {0}</value>
-  </data>
   <data name="Dep.RarPurpose" xml:space="preserve">
     <value>Creazione di archivi RAR</value>
   </data>
   <data name="Dep.UnrarPurpose" xml:space="preserve">
     <value>Apertura ed estrazione di archivi RAR senza 7-Zip</value>
+  </data>
+  <data name="Dep.UsingChromium" xml:space="preserve">
+    <value>In uso: {0}.</value>
   </data>
   <data name="Dep.UsingFfmpeg" xml:space="preserve">
     <value>Si usa il ffmpeg installato ({0}).</value>
