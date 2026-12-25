@@ -50,7 +50,7 @@ In scope:
 - Credentials appearing in URLs, logs, history or the command line.
 - Weak or bypassed host verification (SSH known hosts, FTPS certificate pinning).
 - Command injection through file names, URLs, plug-in data or the command line.
-- Unsafe handling of downloaded runtime dependencies (Playwright, Ollama, git).
+- Unsafe handling of downloaded runtime dependencies (Chrome, Ollama, git).
 - Crashes or hangs triggered by a crafted file in a viewer or an archive, which an attacker could use against a user who merely browses a folder.
 - Actions that destroy data without the confirmation the interface promises.
 

@@ -1369,7 +1369,7 @@ public sealed class DependenciesCommand(MainScreen screen) : FileCommand(screen)
 
     public override string Title => "Runtime dependencies";
 
-    public override string Description => "Install or update the components iTerminal downloads (Playwright and its Chromium).";
+    public override string Description => "Install or update the components iTerminal downloads (the Chromium browser).";
 
     protected override Task OpenAsync()
     {

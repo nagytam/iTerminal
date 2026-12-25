@@ -587,9 +587,9 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<INetworkProfileService, NetworkProfileService>();
         services.AddSingleton<INetworkDiscoveryService, NetworkDiscoveryService>();
         // Components downloaded into the data folder instead of shipped (see RuntimeDependencyService). The
-        // Playwright driver and its Chromium are what the quote indicator needs; the list is one entry per component.
+        // Chrome or Chromium the quote indicator drives is what the quote indicator needs; the list is one entry per component.
         string runtimesDirectory = Path.Combine(databaseDirectory, "runtimes");
-        services.AddSingleton<IRuntimeDependency>(_ => new PlaywrightRuntimeDependency(runtimesDirectory));
+        services.AddSingleton<IRuntimeDependency>(_ => new ChromiumRuntimeDependency(runtimesDirectory));
 
         // git is not downloaded into the data folder: when it is missing the system's package manager installs it.
         services.AddSingleton<IRuntimeDependency, GitRuntimeDependency>();

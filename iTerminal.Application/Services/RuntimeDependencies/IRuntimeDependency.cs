@@ -6,7 +6,7 @@ namespace iTerminal.Application.Services.RuntimeDependencies;
 /// </summary>
 public interface IRuntimeDependency
 {
-    /// <summary>A stable key for settings and the status list, e.g. <c>playwright</c>.</summary>
+    /// <summary>A stable key for settings and the status list, e.g. <c>chromium</c>.</summary>
     string Id { get; }
 
     string Name { get; }
