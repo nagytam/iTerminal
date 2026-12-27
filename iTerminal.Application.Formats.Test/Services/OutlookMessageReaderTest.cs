@@ -38,8 +38,8 @@ public class OutlookMessageReaderTest
                 name.Flush();
             }
 
-            root.Flush(true);
             root.Commit();
+            root.Flush(true);
         }
 
         return file.ToArray();
