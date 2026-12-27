@@ -15,7 +15,7 @@ namespace iTerminal.Core.Test.Jobs;
 public class RuntimeDependencyCheckJobTest
 {
     private static RuntimeDependencyStatus Update(string target) =>
-        new("playwright", "Playwright", "Chromium", "1.63.0", target, RuntimeDependencyState.UpdateAvailable);
+        new("chromium", "Chromium", "Chromium", "1.63.0", target, RuntimeDependencyState.UpdateAvailable);
 
     [Timeout(60_000)]
     [TestMethod]
@@ -30,12 +30,12 @@ public class RuntimeDependencyCheckJobTest
         job.AnnounceUpdates();
         job.AnnounceUpdates();
 
-        notifications.Verify(n => n.Notify("Playwright 1.63.2 is available", It.IsAny<string>(), It.IsAny<NotificationSeverity>(), It.IsAny<TimeSpan?>()), Times.Once);
+        notifications.Verify(n => n.Notify("Chromium 1.63.2 is available", It.IsAny<string>(), It.IsAny<NotificationSeverity>(), It.IsAny<TimeSpan?>()), Times.Once);
 
         service.SetupGet(s => s.Statuses).Returns([Update("1.63.3")]);
         job.AnnounceUpdates();
 
-        notifications.Verify(n => n.Notify("Playwright 1.63.3 is available", It.IsAny<string>(), It.IsAny<NotificationSeverity>(), It.IsAny<TimeSpan?>()), Times.Once);
+        notifications.Verify(n => n.Notify("Chromium 1.63.3 is available", It.IsAny<string>(), It.IsAny<NotificationSeverity>(), It.IsAny<TimeSpan?>()), Times.Once);
     }
 
     [Timeout(60_000)]
@@ -45,7 +45,7 @@ public class RuntimeDependencyCheckJobTest
         var service = new Mock<IRuntimeDependencyService>();
         service.SetupGet(s => s.Statuses).Returns(
         [
-            new RuntimeDependencyStatus("playwright", "Playwright", "Chromium", "1.63.0", null, RuntimeDependencyState.Installed),
+            new RuntimeDependencyStatus("chromium", "Chromium", "Chromium", "1.63.0", null, RuntimeDependencyState.Installed),
             new RuntimeDependencyStatus("other", "Other", "Something", null, "1.0.0", RuntimeDependencyState.Missing),
         ]);
         var notifications = new Mock<INotificationService>();

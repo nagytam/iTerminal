@@ -14,14 +14,14 @@ namespace iTerminal.Presentation.Widgets.Test.Jobs;
 [TestClass]
 public class OnlineQuoteJobTest
 {
-    private static IPlaywright? _playwright;
-    private static IBrowser? _browser;
+    private static Playwright? _webwright;
+    private static Browser? _browser;
 
     [ClassInitialize]
     public static async Task ClassInitialize(TestContext _)
     {
-        _playwright = await Playwright.CreateAsync();
-        _browser = await LaunchChromiumAsync(_playwright);
+        _webwright = await Playwright.CreateAsync();
+        _browser = await LaunchChromiumAsync(_webwright);
     }
 
     [ClassCleanup]
@@ -31,9 +31,9 @@ public class OnlineQuoteJobTest
         {
             await _browser.DisposeAsync();
         }
-        if (_playwright is not null)
+        if (_webwright is not null)
         {
-            await _playwright.DisposeAsync();
+            await _webwright.DisposeAsync();
         }
     }
 
@@ -142,9 +142,9 @@ public class OnlineQuoteJobTest
         public Task ClearCachedInstrumentsAsync() => Task.CompletedTask;
     }
 
-    private static async Task<IBrowser> LaunchChromiumAsync(IPlaywright playwright)
+    private static async Task<Browser> LaunchChromiumAsync(Playwright webwright)
     {
         string chrome = await ChromeInstaller.EnsureInstalledAsync();
-        return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { ExecutablePath = chrome });
+        return await webwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { ExecutablePath = chrome });
     }
 }

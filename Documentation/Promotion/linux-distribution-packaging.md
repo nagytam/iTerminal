@@ -38,7 +38,7 @@ Facts that decide every route below:
 - **Self-update**: a Linux package install shows a toast only and never replaces files, so a distribution
   package does not fight its package manager (`runtime-dependencies.md`, Self-update). Only the portable
   copy updates itself.
-- **The Playwright driver, Ollama, git and the Whisper model are downloaded at run time**, not shipped
+- **Chrome, Ollama, git and the Whisper model are downloaded at run time**, not shipped
   (`runtime-dependencies.md`). A distribution that forbids network access at run time should be told.
 - **Tested on**: Ubuntu 22.04 (deb), Fedora 44 and openSUSE Tumbleweed (rpm), x86_64 only; arm64 is
   built but untested (`build-and-packaging.md`).
