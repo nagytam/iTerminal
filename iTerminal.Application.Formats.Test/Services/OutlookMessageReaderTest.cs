@@ -39,7 +39,6 @@ public class OutlookMessageReaderTest
             }
 
             root.Commit();
-            root.Flush(true);
         }
 
         return file.ToArray();
