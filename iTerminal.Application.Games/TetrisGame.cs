@@ -113,9 +113,18 @@ public class TetrisGame : GameBase
         ? GameText.Get("Games.Tetris.VsComputer", "against the computer")
         : UiText.Get("Games.OnePlayer", "one player");
 
-    public override string ActivateLabel => iConsole.Localization.UiText.Get("Games.Snake.Pause", "pause");
+    // Enter does what the footer says, as in Snake.
+    public override string ActivateLabel => _state switch
+    {
+        TetrisState.Falling => UiText.Get("Games.Snake.Pause", "pause"),
+        TetrisState.Paused => UiText.Get("Games.Snake.Resume", "resume"),
+        TetrisState.Over => UiText.Get("Games.Snake.New", "new"),
+        _ => UiText.Get("Games.Snake.Start", "start"),
+    };
 
-    public override string ActivateHint => GameText.Get("Games.Tetris.ActivateHint", "Pause or resume the game, or start the pieces falling");
+    public override string ActivateHint => _state == TetrisState.Over
+        ? UiText.Get("DialogHint.StartGameAgain", "Start the game again")
+        : GameText.Get("Games.Tetris.ActivateHint", "Pause or resume the game, or start the pieces falling");
 
     public override IEnumerable<(string Key, string Description)> ExtraKeys =>
     [
@@ -237,6 +246,9 @@ public class TetrisGame : GameBase
                 break;
             case TetrisState.Paused:
                 _state = TetrisState.Falling;
+                break;
+            case TetrisState.Over:
+                NewGame();
                 break;
         }
     }

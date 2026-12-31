@@ -1990,16 +1990,18 @@ public sealed class ConnectionsCommand(MainScreen screen) : FileCommand(screen)
     }
 }
 
-/// <summary>Games menu: one game, on the shared game page.</summary>
+/// <summary>Games menu: one game, on the shared game page. The game is kept while the app runs, so closing its window does not end it.</summary>
 public sealed class GameCommand(MainScreen screen, string title, Func<iTerminal.Application.Games.IGame> game) : FileCommand(screen)
 {
+    private iTerminal.Application.Games.IGame? _game;
+
     protected override bool WorksOnDrives => true;
 
     public override string Title => title;
     public override string Description => "Play a game in a window.";
 
     protected override Task OpenAsync() =>
-        Screen.ShowDialogAsync(new Dialogs.GameDialog(Theme, Screen.Services, new GameModel(game(),
+        Screen.ShowDialogAsync(new Dialogs.GameDialog(Theme, Screen.Services, new GameModel(_game ??= game(),
             Screen.Services.GetService<iConsole.Services.ITimeProvider>() ?? new iConsole.Services.SystemTimeProvider()), title));
 }
 

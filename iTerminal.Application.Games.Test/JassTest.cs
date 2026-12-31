@@ -7,6 +7,41 @@ namespace iTerminal.Application.Games.Test;
 public class JassTest
 {
     [TestMethod]
+    public void UpAndDownMoveTheCursorARowOfTheHand()
+    {
+        JassGame game = new(new Random(7));
+        game.Activate();
+        game.TryChar('H');
+
+        game.MoveCursor(0, 1);
+
+        GameCell cursor = game.Render().SelectMany(row => row).Single(cell => cell.Cursor);
+        StringAssert.StartsWith(cursor.Text, " 4:");
+    }
+
+    [TestMethod]
+    public void AMatchIsStillOnBetweenTwoHandsSoStartingOverAsks()
+    {
+        JassGame game = new(new Random(7)) { VsComputer = false };
+        IGame asGame = game;
+        game.Activate();
+        game.TryChar('H');
+        for (int turn = 0; turn < 36; turn++)
+        {
+            game.Activate();
+            for (char card = '1'; card <= '9' && game.Hands.Sum(hand => hand.Count) == 36 - turn; card++)
+            {
+                game.TryChar(card);
+            }
+        }
+
+        game.Activate();
+
+        Assert.IsNull(game.Trump);
+        Assert.IsTrue(asGame.InProgress);
+    }
+
+    [TestMethod]
     public void TheCardsTheRulesDoNotAllowNowAreDimmedForThePersonOnTurn()
     {
         JassGame game = new(new Random(7)) { VsComputer = false };

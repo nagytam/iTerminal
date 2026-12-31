@@ -5842,11 +5842,35 @@ public class MainScreenTest
         // The computer answers, and it is X's turn again with a game on.
         await _app.WaitUntilAsync(snapshot => _app.Screen.Contains("O") && _app.Screen.Contains("X to move."), "the computer has answered");
         await _app.TypeAsync("n");
-        await _app.WaitForTextAsync("Start a new one? (y/n)");
+        await _app.WaitForTextAsync("(y/n)");
+        // Esc answers the question and leaves the window open.
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextGoneAsync("(y/n)");
+        await _app.WaitForTextAsync("against the computer");
+        await _app.TypeAsync("n");
+        await _app.WaitForTextAsync("(y/n)");
         await _app.TypeAsync("y");
         await _app.WaitForTextGoneAsync("(y/n)");
         await _app.TypeAsync("m");
         await _app.WaitForTextAsync("two players");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Games_AGameIsKeptWhenItsWindowCloses()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await ChooseAsync("Tools", "Games", "Tic-Tac-Toe");
+        await _app.WaitForTextAsync("against the computer");
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("two players");
+        await _app.PressSequenceAsync("Enter", "Escape");
+        await _app.WaitForTextGoneAsync("two players");
+
+        await ChooseAsync("Tools", "Games", "Tic-Tac-Toe");
+
+        await _app.WaitForTextAsync("two players");
+        await _app.WaitForTextAsync("O to move.");
     }
 
     [Timeout(60_000)]

@@ -17,6 +17,29 @@ public class TetrisGameTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public void TheEnterLabelNamesWhatEnterDoesAndAfterTheEndItStartsOver()
+    {
+        TetrisGame game = new(new Random(1)) { VsComputer = false };
+        Assert.AreEqual("start", game.ActivateLabel);
+
+        game.Activate();
+        Assert.AreEqual("pause", game.ActivateLabel);
+
+        game.Activate();
+        Assert.AreEqual("resume", game.ActivateLabel);
+
+        game.Activate();
+        for (int drops = 0; drops < 100 && !game.IsOver; drops++)
+        {
+            game.TryChar('d');
+        }
+
+        Assert.AreEqual("new", game.ActivateLabel);
+        game.Activate();
+        Assert.IsFalse(game.IsOver);
+    }
+
+    [TestMethod]
     public void ItWaitsForAKeyAndDoesNotFallUntilStarted()
     {
         TetrisGame game = new(new Random(1)) { VsComputer = false };
