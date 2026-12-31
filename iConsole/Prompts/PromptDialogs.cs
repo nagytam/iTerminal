@@ -16,6 +16,8 @@ public abstract class PromptDialog<TResult> : Dialog
 {
     private readonly TaskCompletionSource<TResult?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    private TResult? _answer;
+
     protected PromptDialog(string title, IThemeService themeService) : base(title, themeService)
     {
     }
@@ -28,15 +30,25 @@ public abstract class PromptDialog<TResult> : Dialog
 
     protected void Answer(TResult? value)
     {
-        _result.TrySetResult(value);
+        _answer = value;
         Close();
+        // A close that was vetoed leaves the prompt up and unanswered.
+        _answer = default;
     }
 
     public override void Close()
     {
         if (!BeginClose()) return;
-        _result.TrySetResult(default);
-        base.Close();
+        try
+        {
+            base.Close();
+        }
+        finally
+        {
+            // Published only now that focus is back: the caller resumes at once and may show the next prompt, which
+            // remembers whatever has the focus at that moment.
+            _result.TrySetResult(_answer);
+        }
     }
 
     /// <summary>Writes one row of the dialog's content, padded to the content width. Row 0 is the first row under the top border.</summary>

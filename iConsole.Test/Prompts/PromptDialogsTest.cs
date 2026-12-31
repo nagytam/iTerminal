@@ -191,4 +191,43 @@ public class PromptDialogsTest
         Assert.IsFalse(dialog.Result.IsCompleted);
         Assert.AreEqual("'x' is not a valid Int32.", dialog.Message);
     }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow('y', ConsoleKey.NoName, true, DisplayName = "answered")]
+    [DataRow('\0', ConsoleKey.Escape, null, DisplayName = "cancelled")]
+    public async Task Answer_IsPublishedOnlyAfterFocusIsBack(char character, ConsoleKey key, bool? expected)
+    {
+        var root = Root();
+        var field = new Control(_theme) { CanFocus = true, ViewSize = new Size(10, 1) };
+        root.AddControl(field);
+        field.SetFocus();
+        var dialog = new ConfirmationPromptDialog(new ConfirmationPrompt("Sure?"), _theme);
+        await field.ShowDialogAsync(dialog);
+        field.ResetFocus();
+        bool? answeredWhenFocusCameBack = null;
+        field.GotFocus += (_, _) => answeredWhenFocusCameBack = dialog.Result.IsCompleted;
+
+        await dialog.HandleKeyEventAsync(new KeyEvent(character, key, false, false, false));
+
+        Assert.IsFalse(answeredWhenFocusCameBack, "the caller must not resume before focus is back");
+        Assert.AreEqual(expected, await dialog.Result);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Answer_OfAVetoedClose_IsNotDeliveredByALaterEsc()
+    {
+        var root = Root();
+        var dialog = new ConfirmationPromptDialog(new ConfirmationPrompt("Sure?"), _theme);
+        await root.ShowDialogAsync(dialog);
+        bool veto = true;
+        dialog.Closing += (_, args) => (args.Cancel, veto) = (veto, false);
+
+        await dialog.HandleKeyEventAsync(Char('y'));
+        Assert.IsFalse(dialog.Result.IsCompleted);
+        await dialog.HandleKeyEventAsync(Key(ConsoleKey.Escape));
+
+        Assert.IsNull(await dialog.Result);
+    }
 }
