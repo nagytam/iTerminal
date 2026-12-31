@@ -243,7 +243,7 @@ public class FtpFileSystemService : IFtpFileSystemService, IFolderListingFileSys
         catch (Exception exception)
         {
             // The panel shows an empty folder, and the log says why; a walk that must know uses ListChildren, which throws.
-            _logger?.Error(exception, "FTP list error for {Url}", url.FullUrl);
+            _logger?.Error(exception, "FTP list error for {Url}", url.RedactedUrl);
             return [];
         }
     }

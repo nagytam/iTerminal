@@ -189,7 +189,7 @@ public class OneDriveFileSystemService : HttpFileSystemServiceBase, IOneDriveFil
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            Logger?.Warning(exception, "OneDrive exists check failed for {Url}", url.FullUrl);
+            Logger?.Warning(exception, "OneDrive exists check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }

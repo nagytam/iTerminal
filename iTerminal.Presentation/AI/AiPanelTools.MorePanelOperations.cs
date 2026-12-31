@@ -73,7 +73,7 @@ public partial class AiPanelTools
         {
             Url url = new(path.Trim());
             await contentModelService.SetUrlAsync(model.Name, url);
-            return $"{PanelLabel(model)} panel is now at {url.FullUrl}";
+            return $"{PanelLabel(model)} panel is now at {url.RedactedUrl}";
         }
         catch (Exception ex)
         {
@@ -96,7 +96,7 @@ public partial class AiPanelTools
         {
             Url root = model.Url.RootUrl;
             await contentModelService.SetUrlAsync(model.Name, root);
-            return $"{PanelLabel(model)} panel is now at {root.FullUrl}";
+            return $"{PanelLabel(model)} panel is now at {root.RedactedUrl}";
         }
         catch (Exception ex)
         {

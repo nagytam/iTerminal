@@ -194,7 +194,7 @@ public abstract class ContentModelAsyncDrive : ContentModelBase, IFileSystemProv
                     StatusMessage = exception.Message;
                 }
 
-                _logger?.Warning(exception, "Listing {Url} failed", url.FullUrl);
+                _logger?.Warning(exception, "Listing {Url} failed", url.RedactedUrl);
             }
             finally
             {

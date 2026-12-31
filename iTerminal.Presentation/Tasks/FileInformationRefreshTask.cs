@@ -17,7 +17,7 @@ public class FileInformationRefreshTask
     private const string EnumerateFilesCacheKeyPrefix = nameof(FileInformationRefreshTask) + ".EnumerateFiles.";
     // Increased cache duration to reduce repeated directory enumeration for short-lived bursts.
     private static readonly TimeSpan EnumerateFilesCacheDuration = TimeSpan.FromSeconds(5);
-    public override string DisplayName => $"{nameof(FileInformationRefreshTask)} {CurrentEntry?.Url?.FullUrl}";
+    public override string DisplayName => $"{nameof(FileInformationRefreshTask)} {CurrentEntry?.Url?.RedactedUrl}";
     public ConcurrentDictionary<string, Tuple<IEntry, IContentModel>> Entries { get; private set; } = [];
     private IEntry CurrentEntry { get; set; } = null!;
     private IContentModel CurrentModel { get; set; } = null!;
@@ -91,7 +91,7 @@ public class FileInformationRefreshTask
                 }
                 catch (Exception exception)
                 {
-                    Logger.Warning(exception, "FileInformationRefreshTask could not count {Url}", item.Value.Item1.Url?.FullUrl);
+                    Logger.Warning(exception, "FileInformationRefreshTask could not count {Url}", item.Value.Item1.Url?.RedactedUrl);
                 }
                 finally
                 {
