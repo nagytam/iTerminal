@@ -29,7 +29,7 @@ public class TransferSpaceGuardTest
     {
         var prompts = new Mock<IErrorPromptService>();
         var queue = new Queue<bool>(answers);
-        prompts.Setup(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        prompts.Setup(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => queue.Dequeue());
         return prompts;
     }
@@ -87,7 +87,7 @@ public class TransferSpaceGuardTest
 
         await guard!.EnsureAsync(() => 500, CancellationToken.None);
 
-        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Timeout(60_000)]
@@ -101,7 +101,7 @@ public class TransferSpaceGuardTest
         await guard!.EnsureAsync(() => 500, CancellationToken.None);
         await guard.EnsureAsync(() => 500, CancellationToken.None);
 
-        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Timeout(60_000)]
@@ -124,12 +124,14 @@ public class TransferSpaceGuardTest
         space.Setup(s => s.GetFreeBytes(It.IsAny<Url>())).Returns(() => freed ? 1000 : 100);
         var prompts = new Mock<IErrorPromptService>();
         var answers = new Queue<Func<bool>>([() => true, () => { freed = true; return true; }]);
-        prompts.Setup(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        prompts.Setup(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => answers.Dequeue()());
         var guard = TransferSpaceGuard.For(fs.Object, Source, fs.Object, Target, deletesSource: false, prompts.Object);
 
         await guard!.EnsureAsync(() => 500, CancellationToken.None);
 
-        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+        prompts.Verify(p => p.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+        // Esc pauses on the warning (its second button goes on anyway) and cancels while paused.
+        CollectionAssert.AreEqual(new[] { true, false }, prompts.Invocations.Select(call => (bool)call.Arguments[4]).ToArray());
     }
 }

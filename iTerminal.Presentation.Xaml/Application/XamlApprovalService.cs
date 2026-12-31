@@ -32,7 +32,8 @@ public sealed class XamlApprovalService(IServiceProvider services) : IAiActionAp
         }
         finally
         {
-            if (dialog is not null && !dialog.Result.IsCompleted)
+            // A dialog already closing publishes its own answer; closing it again from here would pop the focus stack twice.
+            if (dialog is not null && !dialog.IsClosing && !dialog.Result.IsCompleted)
             {
                 dialog.Close();
             }

@@ -16,6 +16,12 @@ public sealed partial class ApprovalDialog : XamlDialog
 
     private readonly TaskCompletionSource<bool> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    private bool _approved;
+    private volatile bool _closing;
+
+    /// <summary>True while the dialog is taking itself down and <see cref="Result"/> is about to be published.</summary>
+    internal bool IsClosing => _closing;
+
     public ApprovalDialog(IThemeService themeService, IServiceProvider services, ApprovalModel model)
         : base("Approve AI action?", themeService)
     {
@@ -41,8 +47,10 @@ public sealed partial class ApprovalDialog : XamlDialog
             switch (char.ToLowerInvariant(keyEvent.KeyChar))
             {
                 case 'y':
-                    _result.TrySetResult(true);
+                    _approved = true;
                     Close();
+                    // A close that was vetoed leaves the question unanswered.
+                    _approved = false;
                     return true;
                 case 'n':
                     Close();
@@ -59,7 +67,18 @@ public sealed partial class ApprovalDialog : XamlDialog
 
     public override void Close()
     {
-        _result.TrySetResult(false);
-        base.Close();
+        if (!BeginClose()) return;
+        _closing = true;
+        try
+        {
+            base.Close();
+        }
+        finally
+        {
+            // Published only now that focus is back: the caller resumes at once and may open the next dialog, which
+            // remembers whatever has the focus at that moment.
+            _result.TrySetResult(_approved);
+            _closing = false;
+        }
     }
 }

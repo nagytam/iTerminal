@@ -82,6 +82,7 @@ internal sealed class TransferSpaceGuard(IFileSystem target, Url targetUrl, IErr
                         Environment.NewLine),
                     UiText.Get("Transfer.Space.Pause", "Pause"),
                     UiText.Get("Transfer.Space.GoOn", "Go on anyway"),
+                    answerOnEscape: true,
                     cancellationToken);
                 if (!pause)
                 {
@@ -99,6 +100,7 @@ internal sealed class TransferSpaceGuard(IFileSystem target, Url targetUrl, IErr
                         Environment.NewLine),
                     UiText.Get("Transfer.Paused.Resume", "Resume"),
                     UiText.Get("Common.Cancel", "Cancel"),
+                    answerOnEscape: false,
                     cancellationToken);
                 if (!resume)
                 {
