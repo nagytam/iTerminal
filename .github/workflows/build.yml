@@ -174,8 +174,8 @@ jobs:
       - name: Code coverage report
         if: always()
         run: >-
-          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.1
-          && reportgenerator
+          dotnet tool install --tool-path "$RUNNER_TEMP/reportgenerator" dotnet-reportgenerator-globaltool --version 5.4.1
+          && "$RUNNER_TEMP/reportgenerator/reportgenerator"
           "-reports:TestResults/**/coverage.cobertura.xml"
           "-targetdir:CoverageReport"
           "-reporttypes:Html;MarkdownSummaryGithub;Cobertura"
@@ -210,8 +210,28 @@ jobs:
           global-json-file: global.json
 
       # The picture viewer needs ffmpeg and ffprobe on PATH; the end-to-end suite exercises it.
+      # GitHub's runner has Chocolatey; our own may have neither it nor ffmpeg, so a pinned,
+      # checksum-verified build is unpacked for the job there.
       - name: Install ffmpeg
-        run: choco install ffmpeg -y --no-progress
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            exit 0
+          }
+          if (Get-Command choco -ErrorAction SilentlyContinue) {
+            choco install ffmpeg -y --no-progress
+            exit $LASTEXITCODE
+          }
+          $name = 'ffmpeg-9.1-essentials_build'
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest -UseBasicParsing -OutFile $zip "https://github.com/GyanD/codexffmpeg/releases/download/9.1/$name.zip"
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd') {
+            throw "The checksum of $name.zip does not match."
+          }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP -Force
+          Join-Path $env:RUNNER_TEMP "$name\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Restore
         run: dotnet restore iTerminal.slnx
