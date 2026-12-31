@@ -4,7 +4,7 @@
             x:Class="iTerminal.Application.DevelopmentStudio.Xaml.Dialogs.StudioDialog"
             DataType="iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel"
             Orientation="Vertical" Gap="0">
-  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Folder" Text="{Binding Folder}" />
+  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Folder" Text="{Binding Folder}" RequiresFocus="True" />
   <StackPanel x:Name="Body" Size="Fill 1" Orientation="Vertical" Gap="0">
     <StackPanel x:Name="ListsRow" Size="Fill 1" Orientation="Horizontal" Gap="1">
       <ix:ItemsListBox x:Name="ProjectList" x:TypeArguments="iTerminal.Application.DevelopmentStudio.Xaml.Models.ProjectRow" Size="Fill 1"
