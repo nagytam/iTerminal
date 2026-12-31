@@ -55,8 +55,8 @@ public class FilePanelPositionRestoreTest
         }
 
         _settingsService = new SettingsService();
-        _settingsService.Set(ContentModelService.Left, "file://" + _folder);
-        _settingsService.Set(ContentModelService.Right, "file://" + _rightFolder);
+        _settingsService.Set(PanelNames.Left, "file://" + _folder);
+        _settingsService.Set(PanelNames.Right, "file://" + _rightFolder);
     }
 
     [TestCleanup]
@@ -172,7 +172,7 @@ public class FilePanelPositionRestoreTest
     [TestMethod]
     public async Task Panel_RestoresTheCursorAndTheFirstVisibleRow()
     {
-        FilePanel panel = StartPanel(ContentModelService.Left);
+        FilePanel panel = StartPanel(PanelNames.Left);
         ContentModelFileSystem model = await LoadedModelAsync(panel);
 
         // The listing streams in batches, so "more than the .. row" is not yet "row 20 exists" — and while it streams
@@ -187,7 +187,7 @@ public class FilePanelPositionRestoreTest
         var expectedEntry = model.FilteredEntries[20].Url.FullUrl;
         panel.Close();
 
-        FilePanel restarted = StartPanel(ContentModelService.Left);
+        FilePanel restarted = StartPanel(PanelNames.Left);
         ContentModelFileSystem restoredModel = await LoadedModelAsync(restarted);
 
         Assert.IsTrue(
@@ -208,8 +208,8 @@ public class FilePanelPositionRestoreTest
     [TestMethod]
     public async Task BothPanels_RestoreTheirOwnPosition()
     {
-        FilePanel left = StartPanel(ContentModelService.Left);
-        FilePanel right = StartPanel(ContentModelService.Right);
+        FilePanel left = StartPanel(PanelNames.Left);
+        FilePanel right = StartPanel(PanelNames.Right);
         ContentModelFileSystem leftModel = await LoadedModelAsync(left);
         ContentModelFileSystem rightModel = await LoadedModelAsync(right);
 
@@ -228,8 +228,8 @@ public class FilePanelPositionRestoreTest
         left.Close();
         right.Close();
 
-        ContentModelFileSystem restoredLeft = await LoadedModelAsync(StartPanel(ContentModelService.Left));
-        ContentModelFileSystem restoredRight = await LoadedModelAsync(StartPanel(ContentModelService.Right));
+        ContentModelFileSystem restoredLeft = await LoadedModelAsync(StartPanel(PanelNames.Left));
+        ContentModelFileSystem restoredRight = await LoadedModelAsync(StartPanel(PanelNames.Right));
 
         // The row is restored by URL: the folder can list in a different order on the next start (a
         // cached listing first, then the disk), so the same file may come back at another index. The
@@ -250,7 +250,7 @@ public class FilePanelPositionRestoreTest
     [TestMethod]
     public async Task Panel_LandsOnTheSameRow_WhenTheFolderGainedEntriesAboveIt()
     {
-        FilePanel panel = StartPanel(ContentModelService.Left);
+        FilePanel panel = StartPanel(PanelNames.Left);
         ContentModelFileSystem model = await LoadedModelAsync(panel);
 
         // The listing streams in batches, so "more than the .. row" is not yet "row 20 exists" — and while it streams
@@ -270,7 +270,7 @@ public class FilePanelPositionRestoreTest
             File.WriteAllText(Path.Combine(_folder, name), "x");
         }
 
-        ContentModelFileSystem restoredModel = await LoadedModelAsync(StartPanel(ContentModelService.Left));
+        ContentModelFileSystem restoredModel = await LoadedModelAsync(StartPanel(PanelNames.Left));
 
         // The first listing may come from the folder cache, without the three new files — the cursor
         // is already on the right entry then, at its old row. Only the fresh listing moves it to row
@@ -290,12 +290,12 @@ public class FilePanelPositionRestoreTest
     [TestMethod]
     public async Task NavigatingBeforeTheRestoreLands_DropsIt()
     {
-        FilePanel panel = StartPanel(ContentModelService.Left);
+        FilePanel panel = StartPanel(PanelNames.Left);
         ContentModelFileSystem model = await LoadedModelAsync(panel);
         model.CursorPosition.Y = 20;
         panel.Close();
 
-        FilePanel restarted = StartPanel(ContentModelService.Left);
+        FilePanel restarted = StartPanel(PanelNames.Left);
         await restarted.OnInitializeAsync();
 
         var restoredModel = (ContentModelFileSystem)restarted.Model!;

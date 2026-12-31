@@ -1,4 +1,5 @@
-﻿using iConsole.Buffers;
+﻿using iTerminal.Presentation.Services;
+using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Dialogs;
 using iConsole.Display;
@@ -681,7 +682,7 @@ public sealed partial class WorkspacesDialog : XamlDialog
         Put(buffer, 1, top, iw - 2, Say("Workspaces.LeftLine", "Left   {0}{1}", layout.LeftUrl, DescribeSort(layout.LeftSort)), colorScheme.Foreground, colorScheme.Background);
         Put(buffer, 1, top + 1, iw - 2, Say("Workspaces.RightLine", "Right  {0}{1}", layout.RightUrl, DescribeSort(layout.RightSort)), colorScheme.Foreground, colorScheme.Background);
         Put(buffer, 1, top + 2, iw - 2,
-            Say("Workspaces.BelowLine", "Below  {0}  ·  cursor: {1}  ·  saved {2:yyyy-MM-dd HH:mm}", DescribeBar(layout.Bar), layout.FocusedPanel == "RightPanel" ? Say("Workspaces.SideRight", "right") : Say("Workspaces.SideLeft", "left"), selected.SavedUtc.ToLocalTime()),
+            Say("Workspaces.BelowLine", "Below  {0}  ·  cursor: {1}  ·  saved {2:yyyy-MM-dd HH:mm}", DescribeBar(layout.Bar), layout.FocusedPanel == PanelNames.Right ? Say("Workspaces.SideRight", "right") : Say("Workspaces.SideLeft", "left"), selected.SavedUtc.ToLocalTime()),
             colorScheme.DisabledForeground, colorScheme.Background);
 
         if (selected.Name == _activeName)

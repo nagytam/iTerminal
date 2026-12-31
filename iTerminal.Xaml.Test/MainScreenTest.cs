@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Data;
 using System.Text.Json.Nodes;
 using iTerminal.Application.DevelopmentStudio.Test.Services.Dap;
@@ -4204,10 +4205,10 @@ public class MainScreenTest
     {
         await _app.WaitForTextAsync("notes.txt");
         var ui = _app.GetRequiredService<iTerminal.Presentation.AI.IUiService>();
-        var offered = ui.CommandsOffered(iTerminal.Presentation.Controls.Contents.Content.Left);
+        var offered = ui.CommandsOffered(iTerminal.Presentation.Services.PanelNames.Left);
         var hidden = offered.Single(entry => entry.Command is iTerminal.Presentation.Xaml.Commands.HiddenFilesCommand);
 
-        Assert.IsTrue(await Task.Run(() => ui.RunCommandAsync(iTerminal.Presentation.Controls.Contents.Content.Left, hidden)));
+        Assert.IsTrue(await Task.Run(() => ui.RunCommandAsync(iTerminal.Presentation.Services.PanelNames.Left, hidden)));
         // Hidden files are shown by default, so the command turns them off.
         await _app.WaitForTextAsync("Hidden files are not shown.");
     }

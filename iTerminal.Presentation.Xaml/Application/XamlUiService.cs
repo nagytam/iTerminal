@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Commands;
 using iConsole.Desktops;
 using iTerminal.Application.Services.CommandPalette;
@@ -64,9 +65,9 @@ public sealed class XamlUiService(IServiceProvider services) : IUiService
 
     public void ShowAiBar() => OnScreen(screen => screen.RestoreBar(WorkspaceBar.Ai));
 
-    public void FocusLeftPanel() => OnScreen(screen => screen.FocusPanel(Content.Left));
+    public void FocusLeftPanel() => OnScreen(screen => screen.FocusPanel(PanelNames.Left));
 
-    public void FocusRightPanel() => OnScreen(screen => screen.FocusPanel(Content.Right));
+    public void FocusRightPanel() => OnScreen(screen => screen.FocusPanel(PanelNames.Right));
 
     public Task<bool> OpenDialogAsync(string name)
     {

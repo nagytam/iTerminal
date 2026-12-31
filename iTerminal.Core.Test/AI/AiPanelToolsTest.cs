@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Presentation.AI;
@@ -34,8 +35,8 @@ public class AiPanelToolsTest
 
         public Fixture()
         {
-            Left.Setup(m => m.Name).Returns(Content.Left);
-            Right.Setup(m => m.Name).Returns(Content.Right);
+            Left.Setup(m => m.Name).Returns(PanelNames.Left);
+            Right.Setup(m => m.Name).Returns(PanelNames.Right);
             Left.Setup(m => m.Url).Returns(new Url(Path.GetTempPath()));
             Right.Setup(m => m.Url).Returns(new Url(Path.Combine(Path.GetTempPath(), "right") + Path.DirectorySeparatorChar));
             Left.Setup(m => m.FilteredEntries).Returns(LeftEntries);

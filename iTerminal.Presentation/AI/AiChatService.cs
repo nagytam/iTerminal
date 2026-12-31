@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Controls.Contents;
 using iConsole.Localization;
 using iConsole.Data;
@@ -281,7 +282,7 @@ public class AiChatService : IAiChatService
             AIFunctionFactory.Create(
                 async (string path) =>
                 {
-                    await _contentModelService.SetUrlAsync(Content.Left, new Url(path));
+                    await _contentModelService.SetUrlAsync(PanelNames.Left, new Url(path));
                     return $"Left panel navigated to: {path}";
                 },
                 "navigate_left_panel",
@@ -290,7 +291,7 @@ public class AiChatService : IAiChatService
             AIFunctionFactory.Create(
                 async (string path) =>
                 {
-                    await _contentModelService.SetUrlAsync(Content.Right, new Url(path));
+                    await _contentModelService.SetUrlAsync(PanelNames.Right, new Url(path));
                     return $"Right panel navigated to: {path}";
                 },
                 "navigate_right_panel",

@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -47,7 +48,7 @@ public class MusicPanelsCommand(IContentModelService? contentModelService) : Com
 
     public override async Task ExecuteAsync(object? args)
     {
-        await _contentModelService.SetUrlAsync(Content.Left, new Url(Container.MUSIC_CATALOG));
-        await _contentModelService.SetUrlAsync(Content.Right, new Url(Container.MUSIC_PLAYLIST));
+        await _contentModelService.SetUrlAsync(PanelNames.Left, new Url(Container.MUSIC_CATALOG));
+        await _contentModelService.SetUrlAsync(PanelNames.Right, new Url(Container.MUSIC_PLAYLIST));
     }
 }

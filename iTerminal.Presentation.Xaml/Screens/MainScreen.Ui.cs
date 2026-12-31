@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using System.Collections.Concurrent;
 using iConsole.Commands;
 using iTerminal.Presentation.Controls.Contents;
@@ -65,11 +66,11 @@ public sealed partial class MainScreen
     /// <summary>Puts the panel named <paramref name="panel"/> (<c>left</c> or <c>right</c>) in focus; any other name leaves the focus where it is.</summary>
     internal void FocusPanel(string panel)
     {
-        if (panel == Content.Left)
+        if (panel == PanelNames.Left)
         {
             LeftPanel.Activate();
         }
-        else if (panel == Content.Right)
+        else if (panel == PanelNames.Right)
         {
             RightPanel.Activate();
         }

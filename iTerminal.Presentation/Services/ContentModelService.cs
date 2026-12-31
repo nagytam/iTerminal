@@ -504,15 +504,12 @@ public sealed class ContentModelService(
         return true;
     }
 
-    public const string Left = "LeftPanel";
-    public const string Right = "RightPanel";
-
     public Url Url
     {
         get
         {
-            var leftModel = ContentModels.FirstOrDefault(m => m.Name == Left);
-            var rightModel = ContentModels.FirstOrDefault(m => m.Name == Right);
+            var leftModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Left);
+            var rightModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Right);
             if (leftModel is not null && leftModel.ContentBrowser.IsFocused)
             {
                 return leftModel.Url;
@@ -530,8 +527,8 @@ public sealed class ContentModelService(
         get
         {
             Url? filePath;
-            var leftModel = ContentModels.FirstOrDefault(m => m.Name == Left);
-            var rightModel = ContentModels.FirstOrDefault(m => m.Name == Right);
+            var leftModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Left);
+            var rightModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Right);
             try
             {
                 if (leftModel!.ContentBrowser.IsFocused && leftModel.CursorPosition.Y < leftModel.FilteredEntries.Count)
@@ -559,8 +556,8 @@ public sealed class ContentModelService(
         get
         {
             Url? filePath;
-            var leftModel = ContentModels.FirstOrDefault(m => m.Name == Left);
-            var rightModel = ContentModels.FirstOrDefault(m => m.Name == Right);
+            var leftModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Left);
+            var rightModel = ContentModels.FirstOrDefault(m => m.Name == PanelNames.Right);
             try
             {
                 if (leftModel!.ContentBrowser.IsFocused)

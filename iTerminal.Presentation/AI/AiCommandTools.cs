@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Localization;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Application.Services.CommandPalette;
@@ -119,7 +120,7 @@ public sealed class AiCommandTools(IUiService uiService, AiPanelTools panelTools
             return false;
         }
 
-        if (model.Name != Content.Left && model.Name != Content.Right)
+        if (model.Name != PanelNames.Left && model.Name != PanelNames.Right)
         {
             panelName = string.Empty;
             error = "Error: commands run for the file panels only. Use left, right, focused or other.";

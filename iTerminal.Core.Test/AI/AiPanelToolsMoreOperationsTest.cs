@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Application.Panels;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.AI;
@@ -33,7 +34,7 @@ public class AiPanelToolsMoreOperationsTest
         {
             Folder = Path.Combine(Path.GetTempPath(), "ai-more-" + Guid.NewGuid().ToString("N")) + Path.DirectorySeparatorChar;
             Directory.CreateDirectory(Folder);
-            Left.Setup(m => m.Name).Returns(Content.Left);
+            Left.Setup(m => m.Name).Returns(PanelNames.Left);
             Left.Setup(m => m.Url).Returns(new Url(Folder));
             Left.Setup(m => m.FilteredEntries).Returns(Entries);
             LeftSort = Left.As<ISortableContentModel>();
@@ -81,7 +82,7 @@ public class AiPanelToolsMoreOperationsTest
         string result = await f.Tools.GoToPath(f.Folder, "left");
 
         StringAssert.Contains(result, "now at");
-        f.Service.Verify(s => s.SetUrlAsync(Content.Left, It.IsAny<Url>()), Times.Once);
+        f.Service.Verify(s => s.SetUrlAsync(PanelNames.Left, It.IsAny<Url>()), Times.Once);
         StringAssert.StartsWith(await f.Tools.GoToPath("  ", "left"), "Error:");
     }
 

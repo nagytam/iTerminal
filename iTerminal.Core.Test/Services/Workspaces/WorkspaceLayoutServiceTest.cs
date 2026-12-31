@@ -53,8 +53,8 @@ public class WorkspaceLayoutServiceTest
         string leftPath = Path.Combine(Path.GetTempPath(), "left");
         string rightPath = Path.Combine(Path.GetTempPath(), "right");
         var (service, _, _) = Create(
-            Panel(ContentModelService.Left, leftPath, new PanelSort(PanelSortMode.Size, Descending: true)),
-            Panel(ContentModelService.Right, rightPath, PanelSort.AsListed));
+            Panel(PanelNames.Left, leftPath, new PanelSort(PanelSortMode.Size, Descending: true)),
+            Panel(PanelNames.Right, rightPath, PanelSort.AsListed));
 
         WorkspaceLayout layout = service.Capture();
 
@@ -69,8 +69,8 @@ public class WorkspaceLayoutServiceTest
     public void Capture_ASortThatCannotBeReadFromThePanelComesFromItsSetting()
     {
         // A panel that is not sortable (a playing queue, a preview) keeps the sort its setting holds.
-        var (service, _, settings) = Create(Panel(ContentModelService.Left, Path.GetTempPath()));
-        settings.Setup(s => s.Get(PanelSort.SettingsKey(ContentModelService.Left))).Returns("Extension,desc");
+        var (service, _, settings) = Create(Panel(PanelNames.Left, Path.GetTempPath()));
+        settings.Setup(s => s.Get(PanelSort.SettingsKey(PanelNames.Left))).Returns("Extension,desc");
 
         WorkspaceLayout layout = service.Capture();
 
@@ -81,22 +81,22 @@ public class WorkspaceLayoutServiceTest
     [TestMethod]
     public void Capture_FocusIsTheRightPanelWhenItWasLastUsed()
     {
-        var left = Panel(ContentModelService.Left, Path.GetTempPath());
-        var right = Panel(ContentModelService.Right, Path.GetTempPath());
+        var left = Panel(PanelNames.Left, Path.GetTempPath());
+        var right = Panel(PanelNames.Right, Path.GetTempPath());
         var (service, models, _) = Create(left, right);
         models.Setup(m => m.GetLastContentModel()).Returns(right.Object);
 
-        Assert.AreEqual(ContentModelService.Right, service.Capture().FocusedPanel);
+        Assert.AreEqual(PanelNames.Right, service.Capture().FocusedPanel);
     }
 
     [Timeout(60_000)]
     [TestMethod]
     public void Capture_FocusDefaultsToTheLeftPanel()
     {
-        var (service, models, _) = Create(Panel(ContentModelService.Left, Path.GetTempPath()), Panel(ContentModelService.Right, Path.GetTempPath()));
+        var (service, models, _) = Create(Panel(PanelNames.Left, Path.GetTempPath()), Panel(PanelNames.Right, Path.GetTempPath()));
         models.Setup(m => m.GetLastContentModel()).Returns((IContentModel?)null);
 
-        Assert.AreEqual(ContentModelService.Left, service.Capture().FocusedPanel);
+        Assert.AreEqual(PanelNames.Left, service.Capture().FocusedPanel);
     }
 
     [Timeout(60_000)]
@@ -110,6 +110,6 @@ public class WorkspaceLayoutServiceTest
         Assert.AreEqual(string.Empty, layout.LeftUrl);
         Assert.AreEqual(string.Empty, layout.RightUrl);
         Assert.AreEqual(WorkspaceBar.Ai, layout.Bar);
-        Assert.AreEqual(ContentModelService.Left, layout.FocusedPanel);
+        Assert.AreEqual(PanelNames.Left, layout.FocusedPanel);
     }
 }

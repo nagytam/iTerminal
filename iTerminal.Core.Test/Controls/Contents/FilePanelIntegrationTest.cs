@@ -151,8 +151,8 @@ public class FilePanelIntegrationTest
             var themeService = new ThemeService();
 
             // Seed initial paths so OnInitializeAsync reads them from settings
-            settingsService.Set(ContentModelService.Left, "file://" + leftRoot);
-            settingsService.Set(ContentModelService.Right, "file://" + rightRoot);
+            settingsService.Set(PanelNames.Left, "file://" + leftRoot);
+            settingsService.Set(PanelNames.Right, "file://" + rightRoot);
 
             var contentModelService = new ContentModelService(
                 taskManager,
@@ -176,20 +176,20 @@ public class FilePanelIntegrationTest
             var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager, contentModelService, terminalModel, memoryCacheService, settingsService, logger, themeService);
 
             // Set ViewSize before init so ContentModel.ViewSize is non-zero (required by scroll commands)
-            var leftPanel = factory.Create(ContentModelService.Left);
+            var leftPanel = factory.Create(PanelNames.Left);
             leftPanel.ViewSize = new Size(80, 24);
 
-            var rightPanel = factory.Create(ContentModelService.Right);
+            var rightPanel = factory.Create(PanelNames.Right);
             rightPanel.ViewSize = new Size(80, 24);
 
             return new AppHarness(tempRoot, leftRoot, rightRoot, contentModelService, leftPanel, rightPanel);
         }
 
         public ContentModelFileSystem? LeftModel =>
-            ContentModelService.GetModel(ContentModelService.Left) as ContentModelFileSystem;
+            ContentModelService.GetModel(PanelNames.Left) as ContentModelFileSystem;
 
         public ContentModelFileSystem? RightModel =>
-            ContentModelService.GetModel(ContentModelService.Right) as ContentModelFileSystem;
+            ContentModelService.GetModel(PanelNames.Right) as ContentModelFileSystem;
 
         public async ValueTask DisposeAsync()
         {
