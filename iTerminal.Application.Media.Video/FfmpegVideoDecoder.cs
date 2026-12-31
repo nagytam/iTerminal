@@ -22,7 +22,8 @@ public sealed class FfmpegVideoDecoder : IVideoDecoder
     /// </summary>
     public const double MaxFrameRate = 24;
 
-    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(15);
+    /// <summary>Generous, because a loaded machine has taken more than fifteen seconds over a tiny picture.</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(30);
     private static bool? _isProbeAvailable;
 
     /// <summary>
@@ -36,7 +37,7 @@ public sealed class FfmpegVideoDecoder : IVideoDecoder
             return cached;
         }
 
-        var available = TryRun(FfprobeExecutable, ["-version"], out _);
+        var available = TryRun(FfprobeExecutable, ["-version"], ProbeTimeout, out _, out _);
         _isProbeAvailable = available;
         return available;
     }
@@ -194,9 +195,13 @@ public sealed class FfmpegVideoDecoder : IVideoDecoder
                     "-show_entries", "stream=width,height,avg_frame_rate,r_frame_rate,duration:format=duration",
                     "-of", "json", path,
                 ],
-                out var json))
+                ProbeTimeout,
+                out var json,
+                out bool timedOut))
         {
-            throw new InvalidOperationException("ffprobe could not read the file. Is ffmpeg installed and on PATH?");
+            throw new InvalidOperationException(timedOut
+                ? $"ffprobe did not answer within {ProbeTimeout.TotalSeconds:0} seconds."
+                : "ffprobe could not read the file. Is ffmpeg installed and on PATH?");
         }
 
         return ParseProbe(json);
@@ -268,9 +273,10 @@ public sealed class FfmpegVideoDecoder : IVideoDecoder
             : 0;
     }
 
-    private static bool TryRun(string fileName, IReadOnlyList<string> arguments, out string standardOutput)
+    internal static bool TryRun(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout, out string standardOutput, out bool timedOut)
     {
         standardOutput = string.Empty;
+        timedOut = false;
         try
         {
             var startInfo = new ProcessStartInfo
@@ -294,8 +300,9 @@ public sealed class FfmpegVideoDecoder : IVideoDecoder
 
             var errors = process.StandardError.ReadToEndAsync();
             var output = process.StandardOutput.ReadToEndAsync();
-            if (!process.WaitForExit((int)ProbeTimeout.TotalMilliseconds))
+            if (!process.WaitForExit((int)timeout.TotalMilliseconds))
             {
+                timedOut = true;
                 try
                 {
                     process.Kill(entireProcessTree: true);
