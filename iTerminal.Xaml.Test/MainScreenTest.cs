@@ -7341,6 +7341,36 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Studio_AnErrorOfTheStartupProject_OpensItsFile_WithTheCursorElsewhere()
+    {
+        foreach (var name in new[] { "alpha", "beta" })
+        {
+            var folder = System.IO.Path.Combine(_root, name);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(System.IO.Path.Combine(folder, name + ".csproj"),
+                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>");
+            File.WriteAllText(System.IO.Path.Combine(folder, "Program.cs"), $"System.Console.WriteLine(\"{name} runs\");");
+        }
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("alpha.csproj");
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("alpha is the Startup project");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("beta.csproj");
+
+        var runner = (FakeProcessRunner)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+        runner.Output.Add("Program.cs(1,5): error CS1002: ; expected");
+        runner.ExitCode = 1;
+        await _app.PressAsync("Ctrl+F5");
+        await _app.WaitForTextAsync("1 error: e lists it.");
+        await _app.TypeAsync("e");
+        await _app.WaitForTextAsync("Enter open the file");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("alpha runs");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Studio_AnEmptyFolder_SaysWhyNothingIsBuilt()
     {
         await OpenToolAsync("Development studio");
