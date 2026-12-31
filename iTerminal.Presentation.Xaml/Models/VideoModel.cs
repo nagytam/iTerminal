@@ -1,12 +1,14 @@
 using iTerminal.Application.Games;
 using iTerminal.Application.Media.Video;
+using iTerminal.Application.Services.Music;
+using iTerminal.Domain.Data.Music;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>F3 on a video: plays it in characters, without sound. Space pauses, Left and Right seek, Home starts over, S stops, C switches the colour.</summary>
+/// <summary>F3 on a video: plays it in characters, with its sound. Space pauses, Left and Right seek, Home starts over, + and - change the volume, M mutes, S stops, C switches the colour.</summary>
 public sealed class VideoModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Space play/pause  Left/Right seek  Home start  S stop  C colour  Esc close";
+    public const string Footer = "Space play/pause  Left/Right seek  Home start  S stop  +/- volume  M mute  C colour  Esc close";
 
     private readonly IVideoDecoderFactory _decoders;
     private readonly string _path;
@@ -18,9 +20,21 @@ public sealed class VideoModel : ObservableModel, IDisposable
     private long _shown = -1;
     private (int Columns, int Rows) _area;
     private bool _closed;
+    private readonly IMusicPlayerService? _music;
+    private readonly Func<VideoSoundtrack?>? _openSoundtrack;
+    private VideoSoundtrack? _soundtrack;
+    private string _progress = string.Empty;
+    private bool _muted;
+    private bool _wasRunning;
 
-    public VideoModel(IVideoDecoderFactory decoders, string path)
+    /// <param name="decoders">The picture.</param>
+    /// <param name="path">The video file.</param>
+    /// <param name="music">The shared player: it gives the volume, and it is paused when the video's sound starts.</param>
+    /// <param name="openSoundtrack">The sound, or null for a silent viewer.</param>
+    public VideoModel(IVideoDecoderFactory decoders, string path, IMusicPlayerService? music = null, Func<VideoSoundtrack?>? openSoundtrack = null)
     {
+        _music = music;
+        _openSoundtrack = openSoundtrack;
         _decoders = decoders;
         _path = path;
         PlayPause = new ActionCommand("Play", TogglePlayPause);
@@ -54,6 +68,18 @@ public sealed class VideoModel : ObservableModel, IDisposable
     }
 
     public string Status { get => _status; private set => Set(ref _status, value); }
+
+    public string Progress { get => _progress; private set => Set(ref _progress, value); }
+
+    public void ToggleMute() => _muted = !_muted;
+
+    public void ChangeVolume(int delta)
+    {
+        if (_music is not null)
+        {
+            _music.Volume += delta;
+        }
+    }
 
     public void TogglePlayPause() => _player?.TogglePlayPause();
 
@@ -97,6 +123,7 @@ public sealed class VideoModel : ObservableModel, IDisposable
             if (opened.IsCompletedSuccessfully)
             {
                 _player = opened.Result;
+                _soundtrack = _openSoundtrack?.Invoke();
             }
             else
             {
@@ -115,9 +142,11 @@ public sealed class VideoModel : ObservableModel, IDisposable
             var (width, height) = AsciiArt.Fit(playing.Info.AspectRatio, columns, rows);
             playing.Resize(width, height);
         }
+        FollowSound(playing);
         Status = playing.Error.Length > 0
             ? playing.Error
-            : $"{Path.GetFileName(_path)}  {playing.State}  {playing.Position:mm\\:ss} / {playing.Duration:mm\\:ss}";
+            : $"{Path.GetFileName(_path)}  {playing.State}{SoundStatus()}";
+        Progress = ProgressText.Line(playing.Position, playing.Duration, columns);
         if (playing.Frame is { } frame && playing.FrameVersion != _shown)
         {
             _shown = playing.FrameVersion;
@@ -125,9 +154,36 @@ public sealed class VideoModel : ObservableModel, IDisposable
         }
     }
 
+    private void FollowSound(VideoPlayer playing)
+    {
+        if (_soundtrack is not { } sound)
+        {
+            return;
+        }
+
+        var (running, position, generation) = playing.Clock;
+        if (running && !_wasRunning && _music?.State == PlaybackState.Playing)
+        {
+            _music.Pause();
+        }
+
+        _wasRunning = running;
+        sound.Volume = _muted || _music?.IsMuted == true ? 0 : _music?.Volume ?? 100;
+        sound.Follow(running, position, generation);
+    }
+
+    private string SoundStatus() => _soundtrack switch
+    {
+        null or { IsUnavailable: true } => "  no sound",
+        _ when _muted || _music?.IsMuted == true => "  muted",
+        _ => $"  volume {_music?.Volume ?? 100}",
+    };
+
     public void Dispose()
     {
         _closed = true;
+        _soundtrack?.Dispose();
+        _soundtrack = null;
         _player?.Dispose();
         _player = null;
         _ = _open?.ContinueWith(task =>

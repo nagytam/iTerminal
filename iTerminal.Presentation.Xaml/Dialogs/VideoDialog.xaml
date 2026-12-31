@@ -4,6 +4,7 @@
             DataType="iTerminal.Presentation.Xaml.Models.VideoModel"
             Orientation="Vertical" Gap="0">
   <c:BoardControl x:Name="Screen" Size="Fill 1" Cells="{Binding Cells}" />
+  <Label x:Name="ProgressLine" Size="Fixed 1" Text="{Binding Progress}" />
   <StackPanel x:Name="Controls2" Size="Fixed 1" Orientation="Horizontal" Gap="1">
     <Button x:Name="PlayButton" Size="Fixed 8" Command="{Binding PlayPause}" />
     <Button x:Name="StopButton" Size="Fixed 8" Command="{Binding StopPlaying}" />

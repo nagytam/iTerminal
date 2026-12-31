@@ -5991,7 +5991,9 @@ public class MainScreenTest
             writer.Write(bytes);
             writer.Write(new byte[bytes]);
         });
-        await _app.WaitForTextAsync("Stopped  00:00 / 00:01");
+        // The status, then the progress line with the length of the file at its end.
+        await _app.WaitForTextAsync("Stopped  volume");
+        await _app.WaitForTextAsync(" 00:01");
         await _app.TypeAsync("s");
         await _app.WaitForTextAsync("This file is not playing.");
     }
