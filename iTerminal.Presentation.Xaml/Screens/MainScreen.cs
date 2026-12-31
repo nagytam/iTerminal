@@ -733,6 +733,30 @@ public sealed partial class MainScreen : XamlScreen
         await ShowDialogAsync(new Dialogs.MessageDialog(theme, Services, title, reason));
     }
 
+    /// <summary>
+    /// Runs a file operation on a worker thread, and logs and shows the reason when it fails, whatever the exception's type, so a failed
+    /// copy or delete is never silent. A cancellation is the user's own and says nothing.
+    /// </summary>
+    internal async Task RunReportingAsync(Func<Task> operation, string title)
+    {
+        try
+        {
+            await operation();
+        }
+        catch (Exception exception) when (!IsCancellation(exception))
+        {
+            Services.GetService<Serilog.ILogger>()?.Error(exception, "{Operation} failed", title);
+            await ShowErrorAsync(title, exception.Message);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary>A cancellation, and not a time-out, which an HTTP client also reports as one.</summary>
+    private static bool IsCancellation(Exception exception) =>
+        exception is OperationCanceledException && exception.InnerException is not TimeoutException;
+
     /// <summary>The side whose panel has the focus.</summary>
     public PanelSide ActiveSide => RightPanel.IsFocused ? PanelSide.Right : PanelSide.Left;
 

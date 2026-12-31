@@ -284,6 +284,7 @@ public sealed partial class ShellViewModel
         var done = 0;
         var skipped = new List<string>();
         var cancelled = false;
+        var failed = true;
         try
         {
             foreach (var entry in rows)
@@ -387,18 +388,25 @@ public sealed partial class ShellViewModel
                 done++;
                 progress?.RowDone(1, Math.Max(0, entry.Size - counter.Reported));
             }
+            failed = false;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception) when (exception.InnerException is not TimeoutException)
         {
             // Cancel, at a conflict or from the window: the files already done stay done.
             cancelled = true;
+            failed = false;
         }
-        _driveMessage = $"{(move ? "Moved" : "Copied")} {done} file{(done == 1 ? string.Empty : "s")}"
-            + (skipped.Count == 0 ? "." : $"; not {string.Join(", ", skipped)}.")
-            + (cancelled ? " Cancelled." : string.Empty);
-        source?.Refresh(forceRefresh: true);
-        target?.Refresh(forceRefresh: true);
-        Reload(_driveMessage);
+        finally
+        {
+            // A failure goes on to be shown; the panels and the status line first say how far the run came.
+            _driveMessage = $"{(move ? "Moved" : "Copied")} {done} file{(done == 1 ? string.Empty : "s")}"
+                + (skipped.Count == 0 ? "." : $"; not {string.Join(", ", skipped)}.")
+                + (cancelled ? " Cancelled." : string.Empty)
+                + (failed ? " Stopped by an error." : string.Empty);
+            source?.Refresh(forceRefresh: true);
+            target?.Refresh(forceRefresh: true);
+            Reload(_driveMessage);
+        }
     }
 
     /// <summary>One child of a folder being copied across drives: its name, its address and whether it is a folder.</summary>

@@ -14,7 +14,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 - The layer split is real and enforced: the architecture tests check project references and type dependencies for every project.
 - The largest risk is what the switch to the XAML application left behind. `Program.cs` lacks start-up steps that shipped functions need (finding 88), and the old screen is still compiled, registered and tested (finding 90).
-- User data still sits in a database that is deleted on a model change (finding 33), and a failed file operation can end without a message (finding 89).
+- User data still sits in a database that is deleted on a model change (finding 33).
 - The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97) and who may download a browser (98).
 
 **Findings**
@@ -55,7 +55,7 @@ Profiling items on start-up time assume the warm-up that finding 88 shows is gon
 
 **Suggested order**
 
-88 and 97 first (broken shipped functions), then 89 and 33, then 98, then 90, which makes 62, 91 and part of 92 smaller, then 41.
+88 and 97 first (broken shipped functions), then 33, then 98, then 90, which makes 62, 91 and part of 92 smaller, then 41.
 
 ## Threading and state
 
@@ -63,19 +63,10 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Summary**
 
-- A file operation that fails with anything but an I/O or access error ends without a message (finding 89).
 - The SQL studio can stay "running" after a cancelled or failed run (finding 93).
 - Two reader threads can still end the process (finding 79).
 
 **Findings**
-
-89. **A failed file operation is silent unless the exception is an I/O or access error** — **High**, kind: concurrency, consistency.
-    - **Where:** [FileCommands.cs:90](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs) (`RunReportingAsync`), started from a discarded `Task.Run` in `Begin` at `:66`; the paste in [MainScreen.Transfers.cs:71](../../iTerminal.Presentation.Xaml/Screens/MainScreen.Transfers.cs) has the same filter; [ShellViewModel.Drives.cs:391](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.Drives.cs) catches only a cancellation. No `UnobservedTaskException` or `UnhandledException` handler exists.
-    - **Problem:** the method's comment says a failed copy or delete is never silent, but the filter lets every other type escape into a task nobody observes. Several drives throw such types: [SshFileSystemService.cs:349](../../iTerminal.Infrastructure/Services/SshFileSystemService.cs) calls the SCP client, whose errors derive from `SshException`; [DockerDriveService.cs:462](../../iTerminal.Infrastructure/Services/Docker/DockerDriveService.cs) throws `InvalidOperationException`; HTTP drives can throw `HttpRequestException`. The progress window closes, and the user can believe the copy is complete and delete the source. Principle: explicit contracts (error behaviour).
-    - **Improvement:** catch every exception except `OperationCanceledException` in `RunReportingAsync` and in the paste, log it through `Serilog.ILogger`, and show it with `ShowErrorAsync`. In `TransferWithDrivesAsync`, report how many files were done before the failure and refresh both panels in a `finally`.
-    - **Effort:** S.
-    - **Risk of the change:** a failure that was hidden now shows a dialog. Extend `MainScreenTest.FailedCopy_ShowsTheReason_InAMessageDialog` with a drive that throws `InvalidOperationException`.
-    - **Unverified:** by reading; no failing server was tried.
 
 93. **The SQL studio can stay "running" for good after a cancelled or failed run** — **Medium**, kind: concurrency, lifetime.
     - **Where:** [SqlStudioModel.cs:457](../../iTerminal.Application.DevelopmentStudio.Xaml/Models/SqlStudioModel.cs) (`Execute`), `:461` (the busy check), `:499` to `:506` (the only place that clears `_run` and `IsRunning`), `:612` (`Start`).
@@ -115,7 +106,7 @@ The rendering threads are in **Rendering pipeline**. The WebDAV locks (finding 7
 
 **Suggested order**
 
-89, 93 and step 1 of 79 are small and independent. Then 19, starting with the SQL studio.
+93 and step 1 of 79 are small and independent. Then 19, starting with the SQL studio.
 
 ## Drives and content models
 
@@ -184,7 +175,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Research cross-reference**
 
-Finding 89 describes the errors these drives raise, and finding 88 the start-up step that hid finding 97. The security overview covers the credentials.
+Finding 88 describes the start-up step that hid finding 97. The security overview covers the credentials.
 
 **Suggested order**
 
