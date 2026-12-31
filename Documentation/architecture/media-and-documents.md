@@ -251,10 +251,17 @@ extracts text from every file an extractor understands, and stores both the meta
   point calls `EnsureCreated` first, and it rebuilds the index from `DocumentContents` when the
   metadata survived something the index did not. Without that, search would come back empty until the
   next full rescan re-extracted every PDF, which is minutes of work to rebuild something derived from
-  what is already stored. There is a LIKE fallback for a SQLite built without FTS5.
+  what is already stored. There is a LIKE fallback for a SQLite built without FTS5; only that specific
+  failure is remembered, so a locked database does not switch full-text search off for the session.
+- **The FTS table has a `Meta` column and a key table.** `Meta` holds the file name, relative folder, title and author,
+  so one query word can come from the name and another from the text. `DocumentSearchKeys` maps each path to its
+  rowid, because FTS5 can delete quickly only by rowid; deleting by the unindexed path read the whole index for every
+  document written. A table of the earlier shape is dropped and rebuilt from `DocumentContents`.
+- **Paths are compared exactly (`Ordinal`)**, as the database key is. Ignoring case made two files that differ only in
+  case, or a case-only rename, produce a duplicate key that failed every later scan.
 - **Name and metadata hits are matched in memory and always sort ahead of content hits.** Someone who
   types a file name wants that file, not the twenty documents that mention it. Only the body search
-  goes to the database.
+  goes to the database. Both ignore accents.
 - **Extractors** (`Documents/Extractors/`) implement `IDocumentTextExtractor` and are chosen by
   extension through `DocumentTextExtractorFactory`. `PlainTextExtractor` (sniffs UTF-8, falls back to
   Latin-1 — never to UTF-8 with replacement characters, since a token containing U+FFFD is one no
@@ -297,6 +304,11 @@ extracts text from every file an extractor understands, and stores both the meta
   change notification). Its first scan is on demand, not timed: nothing is walked until the document
   manager is opened (`DocumentManagerDialog.ShowAsync` calls `IDocumentLibraryService.RequestIndexing`).
   The cached table is still read at start-up, so the dialog opens with what was indexed last time.
+- An unchanged file is read again when its cached row is stale anyway: the documents folder moved above or below it, an
+  extractor now handles its type, or OCR is available for an image that was read without it (the extraction note records
+  that OCR ran).
+- A linked folder is not followed when it leads into the documents folder, to a folder above it, or to a target another
+  link already led to.
 - The scan runs in the same two reported stages as the music one (`DocumentIndexingProgress`:
   `Discovering` → `Indexing`), flushes in batches so the dialog fills while a first scan runs, and
   only drops rows for missing files once the whole walk is over. Unlike the music scan, discovery
