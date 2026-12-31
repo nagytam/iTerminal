@@ -1,5 +1,4 @@
 using iTerminal.Presentation.Services;
-using iTerminal.Presentation.Controls.Contents;
 using iConsole.Localization;
 using iConsole.Data;
 using iConsole.Interfaces;

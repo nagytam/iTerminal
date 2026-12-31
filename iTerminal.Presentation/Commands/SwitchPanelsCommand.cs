@@ -3,7 +3,6 @@ using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Model;
-using iTerminal.Presentation.Controls.Contents;
 
 namespace iTerminal.Presentation.Commands;
 

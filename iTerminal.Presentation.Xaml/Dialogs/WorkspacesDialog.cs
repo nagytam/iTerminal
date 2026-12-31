@@ -13,7 +13,6 @@ using iTerminal.Domain.Model.Workspaces;
 using iTerminal.Domain.Model;
 using iTerminal.Presentation.Helper;
 using iTerminal.Presentation.Model;
-using iTerminal.Presentation.Services.Workspaces;
 using iTerminal.Presentation.Xaml.Controls;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;

@@ -1,5 +1,4 @@
 using iTerminal.Presentation.Services;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.AI;
 using iTerminal.Application.Services.CommandPalette;
 using iTerminal.Application.AI;

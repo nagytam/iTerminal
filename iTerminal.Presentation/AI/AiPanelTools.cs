@@ -2,7 +2,6 @@ using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Localization;
 using iTerminal.Presentation.Commands;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Application.Helper;
 using iTerminal.Presentation.Helper;
 using iTerminal.Presentation.Model;

@@ -1,6 +1,5 @@
 using iTerminal.Presentation.Services;
 using iConsole.Localization;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Application.Services.CommandPalette;
 using Microsoft.Extensions.AI;
 using System.Text;

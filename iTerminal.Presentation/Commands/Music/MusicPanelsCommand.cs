@@ -2,7 +2,6 @@ using iTerminal.Presentation.Services;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
-using iTerminal.Presentation.Controls.Contents;
 
 namespace iTerminal.Presentation.Commands.Music;
 

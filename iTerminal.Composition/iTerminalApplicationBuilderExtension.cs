@@ -13,10 +13,7 @@ using iTerminal.Presentation.AI;
 using iTerminal.Infrastructure.AI;
 using iTerminal.Application.Media.Audio;
 using iTerminal.Application.Media.Speech;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Controls.Lenses;
-using iTerminal.Presentation.Controls.MenuBar;
-using iTerminal.Presentation.Controls.StatusBar;
 using iTerminal.Presentation.Controls.Terminals;
 using iTerminal.Domain.Data;
 using iTerminal.Infrastructure.Data;
@@ -145,15 +142,11 @@ public static class iTerminalApplicationBuilderExtension
         });
 
         services.AddSingleton<AiChatModel>();
-        // The screen saver: the terminal screen adds it last, and the idle check runs from its idle pass.
-        services.AddSingleton<iTerminal.Presentation.ScreenSavers.ScreenSaverOverlay>();
         services.AddSingleton<AiPanelTools>();
         services.AddSingleton<AiCommandTools>();
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Presentation.AI.GridQueryAssistant>();
-        services.AddTransient<AiPromptBar>();
-        // The bar the content lays out (one instance, as the content is a singleton) and the chat service's warm-up.
-        services.AddSingleton<iTerminal.Application.Extensions.IBottomBarContribution, AiBottomBarContribution>();
+        // The chat service's warm-up.
         services.AddSingleton<iTerminal.Application.Extensions.IStartupWarmUpContribution, iTerminal.Presentation.AI.AiWarmUpContribution>();
 
         services.AddSingleton<StartupWarningService>();
@@ -183,12 +176,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddHostedService<iTerminal.Presentation.Commands.DialogRefreshHostedService>();
         services.AddHostedService<iTerminal.Infrastructure.Services.Plugins.PluginStartupHostedService>();
         services.AddHostedService<iTerminal.Infrastructure.Services.KeyBindings.KeyMapStartupHostedService>();
-        services.AddTransient<TerminalMenuBar>();
-        services.AddSingleton<Content>();
         services.AddSingleton<iTerminal.Application.Services.RenameUndoService>();
-        services.AddSingleton<FilePanelFactory>();
-        services.AddTransient<HotKeys>();
-        services.AddTransient<ContentBrowser>();
         services.AddSingleton<iTerminal.Application.Services.Git.IGitService, iTerminal.Infrastructure.Services.Git.GitService>();
         services.AddSingleton<IContentLens, GitLens>();
         services.AddSingleton<IContentLens, FileLabelLens>();
@@ -211,10 +199,7 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<iTerminal.Application.Services.Web.WebBrowserStore>();
         // Alt+F2: saved SSH and PowerShell remoting connections, each a keypress from a live session on the lent terminal.
         services.AddSingleton<iTerminal.Application.Services.Remote.IRemoteConnectionService, iTerminal.Application.Services.Remote.RemoteConnectionService>();
-        services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceLayoutService, iTerminal.Presentation.Services.Workspaces.WorkspaceLayoutService>();
         services.AddSingleton<iTerminal.Application.Services.Workspaces.IWorkspaceService, iTerminal.Infrastructure.Services.Workspaces.WorkspaceService>();
-        services.AddTransient<ItemInformation>();
-        services.AddTransient<TerminalStatusBar>();
         services.AddSingleton<iTerminal.Application.Services.UsersAndGroups.IUserGroupService>(provider =>
         {
             iTerminal.Application.Services.Processes.IExternalProcessRunner runner =
@@ -686,7 +671,6 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<IJob>(sp => sp.GetRequiredService<UpdateCheckJob>());
         services.AddSingleton<FolderIndexModel>();
         services.AddTransient<TerminalWindow>();
-        services.AddTransient<TerminalPanel>();
         services.AddSingleton<iConsole.Pty.IPseudoTerminalService, iConsole.Pty.PseudoTerminalService>();
         services.AddSingleton<EmbeddedTerminalPane>();
         services.AddSingleton<TerminalModel>();

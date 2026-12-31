@@ -214,16 +214,4 @@ public class UndoRenameCommandTest
         Assert.IsTrue(command.CanExecute());
     }
 
-    [Timeout(60_000)]
-    [TestMethod]
-    public void TheEditMenu_OffersUndoRenameOrMove_BoundToCtrlZ()
-    {
-        var edit = new iTerminal.Presentation.Controls.MenuBar.EditMenuItem(LenientDialogCommands.Scope(null!, null!, null!, null!), Mock.Of<IContentModelService>(), iTerminal.Core.Test.Helper.UiTestHelper.TestTheme(), renameUndoService: new RenameUndoService());
-
-        var entry = edit.Controls.AsSnapshot().OfType<iConsole.Controls.MenuItem>().Single(m => m.Text.StartsWith("Undo rename or move", StringComparison.Ordinal));
-
-        StringAssert.EndsWith(entry.Text, "Ctrl+Z");
-        var key = ((UndoRenameCommand)entry.Commands.Single()).Key!;
-        Assert.IsTrue(key.Control && key.ConsoleKey == ConsoleKey.Z);
-    }
 }

@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\iTerminal.Presentation.Xaml\iTerminal.Presentation.Xaml.csproj" />
+    <ProjectReference Include="..\iTerminal.Test.Support\iTerminal.Test.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>

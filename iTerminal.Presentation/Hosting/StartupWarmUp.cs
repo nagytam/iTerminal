@@ -1,4 +1,3 @@
-using iTerminal.Presentation.Factories;
 using iConsole.Diagnostics;
 using iTerminal.Application.Extensions;
 using iTerminal.Application.Services.RuntimeDependencies;
@@ -17,7 +16,6 @@ public static class StartupWarmUp
     private static readonly Type[] SlowServices =
     [
         typeof(IRuntimeDependencyService),
-        typeof(FilePanelFactory),
     ];
 
     /// <summary>

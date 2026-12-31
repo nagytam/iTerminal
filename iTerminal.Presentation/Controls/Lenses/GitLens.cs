@@ -1,7 +1,6 @@
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Interfaces;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Domain.Model.Git;
 using iTerminal.Application.Services.Git;
 
