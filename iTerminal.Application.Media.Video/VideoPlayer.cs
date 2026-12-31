@@ -44,6 +44,8 @@ public sealed class VideoPlayer : IDisposable
     // The request the thread has yet to act on.
     private bool _reopenPending;
     private TimeSpan _reopenAt;
+    private long _generation;
+    private bool _awaitingPicture;
 
     // The size the frames are made at.
     private int _columns;
@@ -98,6 +100,21 @@ public sealed class VideoPlayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Where the clock is for something that follows it, such as the soundtrack: whether it is running with its picture on
+    /// screen, the position, and a number that moves with every seek, stop and resize.
+    /// </summary>
+    public (bool Running, TimeSpan Position, long Generation) Clock
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return (_state == VideoPlaybackState.Playing && !_awaitingPicture, PositionLocked(), _generation);
+            }
+        }
+    }
+
     public TimeSpan Position
     {
         get
@@ -135,6 +152,7 @@ public sealed class VideoPlayer : IDisposable
             _columns = Math.Max(1, columns);
             _rows = Math.Max(1, rows);
             _reopenPending = true;
+            _awaitingPicture = true;
             _reopenAt = TimeSpan.Zero;
         }
 
@@ -282,6 +300,8 @@ public sealed class VideoPlayer : IDisposable
     private void RequestReopenLocked(TimeSpan offset)
     {
         _reopenPending = true;
+        _awaitingPicture = true;
+        _generation++;
         _reopenAt = offset;
         _error = string.Empty;
     }
@@ -431,6 +451,7 @@ public sealed class VideoPlayer : IDisposable
             }
 
             _clockBase = time;
+            _awaitingPicture = false;
             if (_clockRunning)
             {
                 _clockStart = Stopwatch.GetTimestamp();

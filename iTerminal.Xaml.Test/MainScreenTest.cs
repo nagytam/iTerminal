@@ -1685,7 +1685,8 @@ public class MainScreenTest
         await _app.WaitForTextAsync("1.00 EUR  =  2.00 USD");
         var converter = await _app.WaitForTextAsync("Rates of 2026-10-16 downloaded.");
         Assert.IsTrue(converter.Lines.Any(line => line.Contains("Rates of 2026-10-16 downloaded.", StringComparison.Ordinal)), "The status says which rates are in use.");
-        Assert.IsTrue(converter.Lines.Any(line => line.Contains("1 USD = 0.50 EUR", StringComparison.Ordinal)), "The rate is shown both ways.");
+        Assert.IsTrue(converter.Lines.Any(line => line.Contains("1 USD", StringComparison.Ordinal)), "Each rate tile is headed by its currency.");
+        Assert.IsTrue(converter.Lines.Any(line => line.Contains("0.50 EUR", StringComparison.Ordinal)), "The rate is shown both ways.");
 
         await _app.PressAsync("F6");
         await _app.WaitForTextAsync("1.00 USD  =  0.50 EUR");
@@ -5999,7 +6000,9 @@ public class MainScreenTest
             writer.Write(bytes);
             writer.Write(new byte[bytes]);
         });
-        await _app.WaitForTextAsync("Stopped  00:00 / 00:01");
+        // The status, then the progress line with the length of the file at its end.
+        await _app.WaitForTextAsync("Stopped  volume");
+        await _app.WaitForTextAsync(" 00:01");
         await _app.TypeAsync("s");
         await _app.WaitForTextAsync("This file is not playing.");
     }

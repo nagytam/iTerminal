@@ -184,6 +184,8 @@ Values are parsed as WPF parses them: commas inside quotes (`'a, b'`) or nested 
 
 `Key="F2"` next to `Command` wraps the command in a `KeyedCommand` that answers to that key, on any element without a `Key` property of its own.
 
+`iConsole.Xaml.Converters` holds the converters most pages need: `Not` (both ways), `HasValue` and `IsEmpty` (null, `false`, an empty string or collection; one way only). With `xmlns:ix="clr-namespace:iConsole.Xaml"`: `IsVisible="{Binding Rows, Converter={x:Static ix:Converters.IsEmpty}}"`.
+
 ## Directives
 
 | Directive | Meaning |

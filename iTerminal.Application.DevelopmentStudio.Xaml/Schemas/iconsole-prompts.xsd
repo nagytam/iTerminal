@@ -403,6 +403,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Func&lt;Int64&gt;</xs:documentation>
@@ -884,6 +889,11 @@
             </xs:simpleType>
           </xs:union>
         </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
       </xs:attribute>
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>
@@ -1368,6 +1378,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Func&lt;Int64&gt;</xs:documentation>
@@ -1850,6 +1865,11 @@
             </xs:simpleType>
           </xs:union>
         </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
       </xs:attribute>
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>

@@ -338,6 +338,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -752,6 +757,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="Title" use="optional" type="xs:string" />
@@ -1171,6 +1181,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -1572,6 +1587,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -1971,6 +1991,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -2382,6 +2407,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -2800,6 +2830,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Title" use="optional" type="xs:string" />
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -3216,6 +3251,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -3685,6 +3725,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -4131,6 +4176,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Title" use="optional" type="xs:string" />
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -4573,6 +4623,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Title" use="optional" type="xs:string" />
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -4988,6 +5043,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -5456,6 +5516,11 @@
             </xs:simpleType>
           </xs:union>
         </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
@@ -5934,6 +5999,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -6348,6 +6418,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -6832,6 +6907,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -7247,6 +7327,11 @@
       <xs:attribute name="RowGap" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Int32</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -7695,6 +7780,11 @@
           <xs:documentation>Func&lt;Position, Task&gt;</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Title" use="optional" type="xs:string" />
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -8123,6 +8213,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -8543,6 +8638,11 @@
       <xs:attribute name="ReadOnlyCheck" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Func&lt;Boolean&gt;</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -9037,6 +9137,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>
@@ -9470,6 +9575,11 @@
           <xs:documentation>Int32</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -9886,6 +9996,11 @@
           <xs:documentation>Func&lt;Key, Task&gt;</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -10292,6 +10407,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -10696,6 +10816,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -11145,6 +11270,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -11554,6 +11684,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -12023,6 +12158,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -12480,6 +12620,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -12913,6 +13058,11 @@
             </xs:simpleType>
           </xs:union>
         </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -13392,6 +13542,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -13865,6 +14020,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -14303,6 +14463,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -14719,6 +14884,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -15123,6 +15293,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -15594,6 +15769,11 @@
       <xs:attribute name="Syntax" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>SyntaxLanguage</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -16078,6 +16258,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="TypeAheadTimeout" use="optional" type="xs:string">
         <xs:annotation>
@@ -16492,6 +16677,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -16960,6 +17150,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="TickSource" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Func&lt;Int64&gt;</xs:documentation>
@@ -17382,6 +17577,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -17781,6 +17981,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -18184,6 +18389,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -18583,6 +18793,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -18986,6 +19201,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -19387,6 +19607,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -19786,6 +20011,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -20212,6 +20442,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />

@@ -72,6 +72,7 @@ public sealed partial class EncyclopediaDialog : XamlDialog
         // The article is wrapped to the pane, less the scroll bar, as the pane is now: the layout settles after the first pass.
         ViewModel.ArticleWidth = Math.Max(8, (int)ArticleView.ViewSize.Width - 2);
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

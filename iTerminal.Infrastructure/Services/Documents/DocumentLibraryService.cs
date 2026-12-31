@@ -4,6 +4,8 @@ using iTerminal.Domain.Data;
 using iTerminal.Infrastructure.Data;
 using iTerminal.Domain.Data.Documents;
 using iTerminal.Infrastructure.Documents;
+using iTerminal.Infrastructure.Documents.Extractors;
+using System.Globalization;
 using iTerminal.Application.Documents;
 using Microsoft.EntityFrameworkCore;
 using iTerminal.Application.Services.Documents;
@@ -327,14 +329,14 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
         Dictionary<string, DocumentEntry> known;
         lock (_lock)
         {
-            known = _entries.ToDictionary(entry => entry.Path, StringComparer.OrdinalIgnoreCase);
+            known = _entries.ToDictionary(entry => entry.Path, StringComparer.Ordinal);
         }
 
         // What readers see while the scan runs. It starts as the cached library and gains each file
         // as that file is read, so the list grows during a first scan and never loses a row during a
         // rescan — rows whose file is gone are only dropped once the walk is over and the scan
         // actually knows they are gone.
-        Dictionary<string, DocumentEntry> published = new(known, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, DocumentEntry> published = new(known, StringComparer.Ordinal);
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         List<DocumentEntry> scanned = new(files.Count);
@@ -370,9 +372,7 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
                 continue;
             }
 
-            if (known.TryGetValue(file, out DocumentEntry? cached)
-                && cached.Size == info.Length
-                && cached.ModifiedUtc == new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero))
+            if (known.TryGetValue(file, out DocumentEntry? cached) && IsCurrent(cached, folder, file, info))
             {
                 scanned.Add(cached);
                 continue;
@@ -396,7 +396,7 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
         // describe. Reported so a watcher sees the run reach its total rather than stop one short.
         ReportProgress(DocumentIndexingPhase.Indexing, files.Count, files.Count, string.Empty, force: true);
 
-        HashSet<string> live = new(scanned.Select(entry => entry.Path), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> live = new(scanned.Select(entry => entry.Path), StringComparer.Ordinal);
         List<string> removed = [.. known.Keys.Where(path => !live.Contains(path))];
 
         scanned.Sort(CompareEntries);
@@ -423,6 +423,33 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
         }
 
         return scanned.Count;
+    }
+
+    /// <summary>
+    /// Whether the cached row still describes the file. Size and modified time say the file did not change; the rest catch a
+    /// row that is stale although the file is not: the documents folder moved above or below it, an extractor was added for
+    /// its type, or OCR became available for an image that was read without it.
+    /// </summary>
+    private bool IsCurrent(DocumentEntry cached, string root, string path, FileInfo info)
+    {
+        if (cached.Size != info.Length
+            || cached.ModifiedUtc != new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero)
+            || cached.RelativeFolder != GetRelativeFolder(root, path))
+        {
+            return false;
+        }
+
+        // Only a row no extractor claimed, which has no note. An extractor that read the file and called it unsupported (a
+        // MATLAB 7.3 file) says why, and would say the same again.
+        if (cached.ExtractionStatus == DocumentExtractionStatus.Unsupported && cached.ExtractionNote.Length == 0)
+        {
+            return _extractorFactory.GetExtractor(path) is null;
+        }
+
+        return !(_ocrEngine is { IsAvailable: true }
+            && ImageTextExtractor.IsOcrCandidate(path)
+            && cached.ExtractionStatus != DocumentExtractionStatus.TooLarge
+            && !ImageTextExtractor.RanOcr(cached.ExtractionNote));
     }
 
     /// <summary>
@@ -606,8 +633,12 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
         int depthBudget,
         List<string> files,
         CancellationToken cancellationToken,
-        Action? onFolderScanned = null)
+        Action? onFolderScanned = null,
+        string? root = null,
+        HashSet<string>? linkTargets = null)
     {
+        root ??= Path.GetFullPath(folder);
+        linkTargets ??= new(StringComparer.Ordinal);
         cancellationToken.ThrowIfCancellationRequested();
 
         foreach (string file in (Enumerate(() => Directory.EnumerateFiles(folder, "*", DiscoveryOptions))).Where(file => !IsHidden(file)))
@@ -624,13 +655,54 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
 
         foreach (string subFolder in Enumerate(() => Directory.EnumerateDirectories(folder, "*", DiscoveryOptions)))
         {
-            if (SkippedFolders.Contains(Path.GetFileName(subFolder)))
+            if (SkippedFolders.Contains(Path.GetFileName(subFolder)) || IsRedundantLink(subFolder, root, linkTargets))
             {
                 continue;
             }
 
-            CollectFiles(subFolder, depthBudget - 1, files, cancellationToken, onFolderScanned);
+            CollectFiles(subFolder, depthBudget - 1, files, cancellationToken, onFolderScanned, root, linkTargets);
         }
+    }
+
+    /// <summary>
+    /// Whether a folder is a link that must not be followed: one that leads into the documents folder (walked anyway), to a
+    /// folder above it (a loop), or to a target another link already led to. The depth budget alone does not bound this: two
+    /// links that point at each other's parents double the walk at every level.
+    /// </summary>
+    private static bool IsRedundantLink(string folder, string root, HashSet<string> linkTargets)
+    {
+        try
+        {
+            DirectoryInfo directory = new(folder);
+            if (directory.LinkTarget is null)
+            {
+                return false;
+            }
+
+            if (directory.ResolveLinkTarget(returnFinalTarget: true) is not { } target)
+            {
+                return true;
+            }
+
+            string path = Path.TrimEndingDirectorySeparator(target.FullName);
+            return IsSameOrBelow(path, root) || IsSameOrBelow(root, path) || !linkTargets.Add(path);
+        }
+        catch (IOException)
+        {
+            // A link that loops onto itself cannot be resolved, and has nothing to index.
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private static bool IsSameOrBelow(string path, string parent)
+    {
+        string prefix = Path.TrimEndingDirectorySeparator(parent);
+        return path == prefix
+            || path.StartsWith(Path.EndsInDirectorySeparator(prefix) ? prefix : prefix + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -706,7 +778,7 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
         // Name and metadata hits come out of the in-memory snapshot: no query can beat a list that
         // is already in the heap, and these are the hits that must never be crowded out.
         List<DocumentSearchHit> hits = [];
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> seen = new(StringComparer.Ordinal);
 
         foreach (DocumentEntry entry in entries)
         {
@@ -731,10 +803,11 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
 
         Dictionary<string, DocumentEntry> byPath = entries.ToDictionary(
             entry => entry.Path,
-            StringComparer.OrdinalIgnoreCase);
+            StringComparer.Ordinal);
 
         IReadOnlyList<DocumentSearchIndex.ContentHit> contentHits =
-            await Task.Run(() => SearchContent(query, limit), cancellationToken);
+            // Documents already listed by name can come back from the text search too, so ask for that many more.
+            await Task.Run(() => SearchContent(query, limit + seen.Count), cancellationToken);
 
         foreach (DocumentSearchIndex.ContentHit hit in contentHits)
         {
@@ -783,7 +856,7 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
             Dictionary<string, DocumentEntry> byPath;
             lock (_lock)
             {
-                byPath = _entries.ToDictionary(entry => entry.Path, StringComparer.OrdinalIgnoreCase);
+                byPath = _entries.ToDictionary(entry => entry.Path, StringComparer.Ordinal);
             }
 
             // One connection for every row: the passages were stored with their vectors, so this reads a few hundred
@@ -1021,7 +1094,9 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
 
     private static bool MatchesAll(string haystack, string[] tokens)
     {
-        return tokens.All(token => haystack.Contains(token, StringComparison.OrdinalIgnoreCase));
+        // Accents are ignored here as they are by the text index, and a name stored decomposed (macOS) matches a typed one.
+        const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+        return tokens.All(token => CultureInfo.InvariantCulture.CompareInfo.IndexOf(haystack, token, options) >= 0);
     }
 
     public async Task<string> GetTextAsync(string path, CancellationToken cancellationToken = default)
@@ -1198,7 +1273,7 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
             _searchIndex.Remove(context, removed);
             foreach ((DocumentEntry entry, string text) in changed)
             {
-                _searchIndex.Upsert(context, entry.Path, text);
+                _searchIndex.Upsert(context, entry, text);
             }
 
             // Passages of a changed or removed file describe text that is gone. They go in this transaction; the next

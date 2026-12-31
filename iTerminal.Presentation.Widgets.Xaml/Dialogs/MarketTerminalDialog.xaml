@@ -15,6 +15,9 @@
   </StackPanel>
   <Label x:Name="SecurityHeadingLine" Size="Fixed 1" Text="{Binding SecurityHeading}" />
   <TextBlock x:Name="SecurityText" Size="Fixed 3" Text="{Binding Security}" />
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
+  <StackPanel x:Name="StatusRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <Spinner x:Name="BusySpinner" Size="Fixed 1" IsActive="False" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  </StackPanel>
   <Label x:Name="HintsLine" Size="Fixed 1" Text="{x:Static iTerminal.Presentation.Widgets.Xaml.Models.MarketTerminalModel.Hints}" />
 </StackPanel>

@@ -14,8 +14,16 @@
   <Label x:Name="GapLine" Size="Fixed 1" Text="" />
   <Label x:Name="GapLine2" Size="Fixed 1" Text="" />
   <Label x:Name="ResultLine" Size="Fixed 1" Text="{Binding ResultLine}" />
-  <Label x:Name="RateLine" Size="Fixed 1" Text="{Binding RateLine}" />
+  <Label x:Name="GapLine3" Size="Fixed 1" Text="" />
+  <!-- The rate both ways, each as a tile. -->
+  <StackPanel x:Name="Rates" Size="Fixed 2" Orientation="Horizontal" Gap="2">
+    <MetricTile x:Name="ForwardTile" Size="Fill 1" Title="{Binding ForwardTitle}" Value="{Binding ForwardRate}" />
+    <MetricTile x:Name="BackTile" Size="Fill 1" Title="{Binding BackTitle}" Value="{Binding BackRate}" />
+  </StackPanel>
   <Label x:Name="FillLine" Size="Fill 1" Text="" />
   <!-- The status and the key hints share the footer row. -->
-  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusAndHints}" />
+  <StackPanel x:Name="StatusRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <Spinner x:Name="BusySpinner" Size="Fixed 1" IsActive="False" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding StatusAndHints}" />
+  </StackPanel>
 </StackPanel>

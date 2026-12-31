@@ -316,7 +316,7 @@ Refreshed on 2026-11-14 against Spectre.Console 0.57.2 (the latest release, 2 Ju
 | Tables, trees, calendars | `Table`, `TreeView` (interactive), `JsonTree`, `XmlTree`, `Calendar` | `Table`, `Tree` (output only), `Calendar` (`Widgets/`) |
 | Charts | `BarChart`, `BreakdownChart`, `LineChart` (braille), `PieChart`, `ScatterChart`, `Histogram`, `CandlestickChart`, `Sparkline`, `Heatmap`, `Gauge` | `Canvas` (`Widgets/Canvas.cs`); the other chart widgets were not re-checked |
 | Progress | `ProgressBar`, `ProgressTime`, `ProgressGroup` (several tasks with a marker, percent, speed, elapsed and remaining); no downloaded-size column | Progress with a `Columns/` folder of columns (`Live/Progress/`); the downloaded-size column was not re-checked |
-| Live display and status | `LiveTable` (a table only); `Spinner` with one frame set | `LiveDisplay` redraws any renderable; `Status` is a spinner with a message (`Live/`, `Live/Status/`) |
+| Live display and status | `LiveTable` (a table only); `Spinner` with seven frame sets (`SpinnerStyle`) | `LiveDisplay` redraws any renderable; `Status` is a spinner with a message (`Live/`, `Live/Status/`) |
 | Layout | `Grid`, `StackPanel`, `Splitter`, `AlignPanel`, `BoxPanel`, `BorderedGrid` | `Grid`, `Columns`, `Rows`, `Panel` with `PanelHeader`, `Padder`, `Align`, `Paragraph` (`Widgets/`) |
 | Borders | `BorderStyle` (single, double, rounded, thick, dashed and others) | `BoxBorder.Known`, `TableBorder.Known`, `TreeGuide.Known` (`Rendering/`); 0.57.0 added more box styles (release notes) |
 | Text paths | Not found (no middle ellipsis) | `TextPath` (`Widgets/TextPath.cs`) |

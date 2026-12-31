@@ -5,11 +5,11 @@ namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
 /// F3 on a music file: its tags, and playing it through the shared player. Space plays or pauses, Enter starts over, Left and Right seek,
-/// + and - change the volume, S stops this file, E edits the tags.
+/// + and - change the volume, M mutes, S stops this file, E edits the tags.
 /// </summary>
 public sealed class MusicViewerModel : ObservableModel
 {
-    public const string Footer = "Space play  Left/Right seek  +/- volume  S stop  E tags  Esc close";
+    public const string Footer = "Space play  Left/Right seek  +/- volume  M mute  S stop  E tags  Esc close";
 
     private readonly IMusicPlayerService _player;
     private readonly IMusicMetadataService _metadataService;
@@ -18,6 +18,7 @@ public sealed class MusicViewerModel : ObservableModel
     private IReadOnlyList<string> _tags = [];
     private string _status = "Reading the file…";
     private string _playback = string.Empty;
+    private string _progress = string.Empty;
 
     public MusicViewerModel(IMusicPlayerService player, IMusicMetadataService metadataService, string path)
     {
@@ -42,6 +43,10 @@ public sealed class MusicViewerModel : ObservableModel
     public string Status { get => _status; private set => Set(ref _status, value); }
 
     public string Playback { get => _playback; private set => Set(ref _playback, value); }
+
+    public string Progress { get => _progress; private set => Set(ref _progress, value); }
+
+    public void ToggleMute() => _player.IsMuted = !_player.IsMuted;
 
     private bool IsCued => string.Equals(_player.CurrentTrack?.Path, FilePath, StringComparison.OrdinalIgnoreCase);
 
@@ -127,7 +132,7 @@ public sealed class MusicViewerModel : ObservableModel
 
     public void ChangeVolume(int delta) => _player.Volume += delta;
 
-    public void Tick()
+    public void Tick(int width = 0)
     {
         if (_read is { IsCompleted: true } read)
         {
@@ -142,6 +147,7 @@ public sealed class MusicViewerModel : ObservableModel
             Status = $"{Path.GetFileName(FilePath)}  {_metadata.Format}";
         }
         var (position, duration) = IsCued ? (_player.Position, _player.Duration) : (TimeSpan.Zero, _metadata.Duration);
-        Playback = $"{(IsCued ? _player.State.ToString() : "Stopped")}  {position:mm\\:ss} / {duration:mm\\:ss}  volume {_player.Volume}";
+        Playback = $"{(IsCued ? _player.State.ToString() : "Stopped")}  volume {_player.Volume}{(_player.IsMuted ? " (muted)" : string.Empty)}";
+        Progress = ProgressText.Line(position, duration, width);
     }
 }

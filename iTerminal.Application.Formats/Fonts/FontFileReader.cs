@@ -223,11 +223,14 @@ public static class FontFileReader
             }
 
             int platform = BinaryPrimitives.ReadUInt16BigEndian(cmap[record..]);
-            int offset = (int)BinaryPrimitives.ReadUInt32BigEndian(cmap[(record + 4)..]);
-            if (offset + 6 > cmap.Length)
+            // Compared unsigned and unsummed: an offset near 4 GB must not wrap round to a negative one and pass.
+            uint declared = BinaryPrimitives.ReadUInt32BigEndian(cmap[(record + 4)..]);
+            if (declared > cmap.Length - 6)
             {
                 continue;
             }
+
+            int offset = (int)declared;
 
             int format = BinaryPrimitives.ReadUInt16BigEndian(cmap[offset..]);
             int rank = format switch { 12 => 3, 4 when platform == 3 => 2, 4 => 1, _ => 0 };

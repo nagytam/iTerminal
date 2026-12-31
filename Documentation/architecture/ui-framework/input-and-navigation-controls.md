@@ -52,3 +52,7 @@
 ### Bracket matching in the editor
 
 `TextEditorControl` marks the bracket at the cursor (else the one just before it) and its partner, for `()`, `[]` and `{}`: both in black on cyan, bold, or the lone bracket in white on red when it has no partner. Ctrl+F9 moves the cursor to the partner (and back). `BracketMatchingEnabled` turns it all off. `BracketMatcher.Find` reads characters, not syntax, so brackets in strings and comments count; only brackets of the same kind are counted (`( [ ) ]` pairs the parentheses), and the search gives up after 5000 lines or 500 000 characters so a huge file with an unclosed bracket cannot make a frame slow. The match is looked up once a frame and drawn in wrapped and unwrapped views alike, through the new `TextViewerControl.DecorateText` hook.
+
+- **`MetricTile`**: a figure with its name, as on a dashboard: `Title`, `Value` with its change (`Delta`, `▲`/`▼`, green or red by `HigherIsBetter`), and a sparkline of `Values` when there is a third row. A change that does not fit whole is left out. The currency converter shows its two rates as tiles.
+- **`Spinner.Style`**: `Dots` (default), `Line` (plain ASCII), `Circle`, `Arc`, `Quadrant`, `Arrow`, `Pulse`, all one column wide. The widget dialogs keep a spinner beside the status line and set `IsActive` from the model's `IsBusy` in `OnIdle`.
+- **`Control.Tag` and `Control.FindControl<T>(name)`**: an application object kept with a control, and a breadth-first lookup of a descendant by name (`AddControl`'s name or markup's `x:Name`).

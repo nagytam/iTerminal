@@ -170,6 +170,8 @@ public sealed partial class VideoDialog : XamlDialog
         yield return ("Space", "Play or pause");
         yield return ("Left/Right", "Seek back or forward (Shift: a long step)");
         yield return ("Home", "Back to the start");
+        yield return ("+/-", "Raise or lower the volume");
+        yield return ("M", "Mute or unmute");
         yield return ("S", "Stop");
         yield return ("C", "Switch colour on or off");
     }
@@ -225,6 +227,14 @@ public sealed partial class VideoDialog : XamlDialog
                 case ConsoleKey.C:
                     ViewModel.ToggleColour();
                     return true;
+                case ConsoleKey.M:
+                    ViewModel.ToggleMute();
+                    return true;
+            }
+            if (keyEvent.KeyChar is '+' or '-')
+            {
+                ViewModel.ChangeVolume(keyEvent.KeyChar == '+' ? 5 : -5);
+                return true;
             }
         }
         return await base.HandleKeyEventAsync(keyEvent);
@@ -240,6 +250,7 @@ public sealed partial class MusicViewerDialog : XamlDialog
         yield return ("Enter", "Play from the start");
         yield return ("Left/Right", "Seek back or forward (Shift: a long step)");
         yield return ("+/-", "Raise or lower the volume");
+        yield return ("M", "Mute or unmute");
         yield return ("S", "Stop this file");
         yield return ("E", "Edit the tags");
     }
@@ -263,7 +274,7 @@ public sealed partial class MusicViewerDialog : XamlDialog
 
     public override void OnIdle()
     {
-        ViewModel.Tick();
+        ViewModel.Tick((int)ProgressLine.ViewSize.Width);
         base.OnIdle();
     }
 
@@ -288,6 +299,9 @@ public sealed partial class MusicViewerDialog : XamlDialog
                     return true;
                 case ConsoleKey.S:
                     ViewModel.Stop();
+                    return true;
+                case ConsoleKey.M:
+                    ViewModel.ToggleMute();
                     return true;
                 case ConsoleKey.E:
                     await EditTagsAsync();

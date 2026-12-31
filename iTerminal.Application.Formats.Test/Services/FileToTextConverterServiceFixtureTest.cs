@@ -157,17 +157,17 @@ public class FileToTextConverterServiceFixtureTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task ConvertFile_Tiff_ProducesAsciiArt()
+    public async Task ConvertFile_Tiff_SaysItCannotBeDecoded()
     {
-        await AssertImageConversionAsync("sample.tiff");
+        await AssertNotDecodedAsync("sample.tiff");
     }
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task ConvertFile_Tif_ProducesAsciiArt()
+    public async Task ConvertFile_Tif_SaysItCannotBeDecoded()
     {
         // Same bytes as sample.tiff — "tif" is just an accepted extension alias.
-        await AssertImageConversionAsync("sample.tif");
+        await AssertNotDecodedAsync("sample.tif");
     }
 
     [Timeout(60_000)]
@@ -197,6 +197,14 @@ public class FileToTextConverterServiceFixtureTest
     public async Task ConvertFile_Cur_ProducesAsciiArt()
     {
         await AssertImageConversionAsync("sample.cur");
+    }
+
+    // Skia has no TIFF codec, so the viewer says so. A file beside the picture is not read in its place.
+    private static async Task AssertNotDecodedAsync(string file)
+    {
+        var actual = await ConvertFileAsync(file);
+
+        Assert.AreEqual("[The picture could not be decoded]", actual.Single(), $"[{file}]");
     }
 
     private static async Task AssertImageConversionAsync(string file)

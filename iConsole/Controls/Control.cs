@@ -19,6 +19,8 @@ public class Control : INotifyPropertyChanged, IControl
 {
     public IControl? Parent { get; set; } = null;
     public string Name { get; set; }
+    /// <summary>Whatever the application wants to keep with the control, such as the record it stands for. iConsole never reads it.</summary>
+    public object? Tag { get; set; }
     public virtual ConcurrentList<IControl> Controls { get; internal set; } = [];
     public Position Position { get; set; } = new Position(0, 0);
     public Position AbsolutePosition => (Parent is null) ? Position : Position + Parent.AbsolutePosition;
@@ -885,6 +887,29 @@ public class Control : INotifyPropertyChanged, IControl
         var now = DateTime.Now.Second;
         var progressChar = progressChars[now % progressChars.Length];
         return progressChar.ToString();
+    }
+
+    /// <summary>
+    /// The first control below this one, at any depth, that is a <typeparamref name="T"/> named <paramref name="name"/> (the name given to
+    /// <see cref="AddControl"/>, or markup's <c>x:Name</c>); null when there is none. Nearer controls are looked at first.
+    /// </summary>
+    public T? FindControl<T>(string name) where T : class, IControl
+    {
+        var pending = new Queue<IControl>(Controls.AsArray());
+        while (pending.TryDequeue(out var control))
+        {
+            if (control is T match && control.Name == name)
+            {
+                return match;
+            }
+
+            foreach (var child in control.Controls.AsArray())
+            {
+                pending.Enqueue(child);
+            }
+        }
+
+        return null;
     }
 
     public void RemoveControl(IControl control)
