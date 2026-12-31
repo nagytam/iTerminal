@@ -13426,6 +13426,18 @@
   <data name="Viewer.OlderLog" xml:space="preserve">
     <value>Régebbi napló</value>
   </data>
+  <data name="Viewer.Pdf.Damaged" xml:space="preserve">
+    <value>Ez a PDF nem olvasható; lehet, hogy sérült</value>
+  </data>
+  <data name="Viewer.Pdf.Encrypted" xml:space="preserve">
+    <value>Ez a PDF titkosított; a szövege jelszó nélkül nem olvasható</value>
+  </data>
+  <data name="Viewer.Picture.NotDecoded" xml:space="preserve">
+    <value>A kép nem dekódolható</value>
+  </data>
+  <data name="Viewer.Picture.TooLarge" xml:space="preserve">
+    <value>A kép túl nagy a kirajzoláshoz</value>
+  </data>
   <data name="Viewer.Wrap" xml:space="preserve">
     <value>Tördelés</value>
   </data>

@@ -86,13 +86,16 @@ public static class EventLogSummary
 
     private static Event Decode(BinXmlReader reader, byte[] chunk, int position, int size, ulong recordId, long written, ref int undecoded)
     {
-        DateTimeOffset? time = written > 0 ? new DateTimeOffset(DateTime.FromFileTimeUtc(written), TimeSpan.Zero) : null;
+        // A damaged record can hold a time past the year 9999, which DateTime refuses.
+        DateTimeOffset? time = written > 0 && written <= DateTime.MaxValue.ToFileTimeUtc()
+            ? new DateTimeOffset(DateTime.FromFileTimeUtc(written), TimeSpan.Zero)
+            : null;
         XmlElement? root;
         try
         {
             root = reader.ReadRecord(position + RecordHeaderSize, position + size - 4);
         }
-        catch (Exception exception) when (exception is FormatException or ArgumentOutOfRangeException or ArgumentException)
+        catch (Exception exception) when (exception is FormatException or ArgumentException or IndexOutOfRangeException)
         {
             undecoded++;
             return new Event(recordId, time, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);

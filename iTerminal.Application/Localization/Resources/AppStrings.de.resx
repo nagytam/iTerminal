@@ -13490,6 +13490,18 @@
   <data name="Viewer.OlderLog" xml:space="preserve">
     <value>Älteres Protokoll</value>
   </data>
+  <data name="Viewer.Pdf.Damaged" xml:space="preserve">
+    <value>Diese PDF-Datei konnte nicht gelesen werden; sie ist möglicherweise beschädigt</value>
+  </data>
+  <data name="Viewer.Pdf.Encrypted" xml:space="preserve">
+    <value>Diese PDF-Datei ist verschlüsselt; ihr Text kann ohne Kennwort nicht gelesen werden</value>
+  </data>
+  <data name="Viewer.Picture.NotDecoded" xml:space="preserve">
+    <value>Das Bild konnte nicht dekodiert werden</value>
+  </data>
+  <data name="Viewer.Picture.TooLarge" xml:space="preserve">
+    <value>Das Bild ist zu groß zum Zeichnen</value>
+  </data>
   <data name="Viewer.Wrap" xml:space="preserve">
     <value>Umbrechen</value>
   </data>

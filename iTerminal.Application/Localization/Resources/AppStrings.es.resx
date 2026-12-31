@@ -13426,6 +13426,18 @@
   <data name="Viewer.OlderLog" xml:space="preserve">
     <value>Registro anterior</value>
   </data>
+  <data name="Viewer.Pdf.Damaged" xml:space="preserve">
+    <value>No se pudo leer este PDF; puede estar dañado</value>
+  </data>
+  <data name="Viewer.Pdf.Encrypted" xml:space="preserve">
+    <value>Este PDF está cifrado; su texto no se puede leer sin la contraseña</value>
+  </data>
+  <data name="Viewer.Picture.NotDecoded" xml:space="preserve">
+    <value>No se pudo descodificar la imagen</value>
+  </data>
+  <data name="Viewer.Picture.TooLarge" xml:space="preserve">
+    <value>La imagen es demasiado grande para dibujarla</value>
+  </data>
   <data name="Viewer.Wrap" xml:space="preserve">
     <value>Ajustar</value>
   </data>
