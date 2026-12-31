@@ -301,6 +301,24 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>a kiszolgáló nem érhető el</value>
   </data>
+  <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
+    <value>Az ügynökfájlokat tartalmazó mappa</value>
+  </data>
+  <data name="AiExt.AgentName" xml:space="preserve">
+    <value>Az ügynök neve betű, szám, '_' és '-' lehet, legfeljebb 64.</value>
+  </data>
+  <data name="AiExt.AgentNote" xml:space="preserve">
+    <value>Alügynökök: ügynöknevek vesszővel elválasztva.</value>
+  </data>
+  <data name="AiExt.AgentTaken" xml:space="preserve">
+    <value>egy másik ügynök vagy eszköz már ezt a nevet viseli</value>
+  </data>
+  <data name="AiExt.AgentTitle" xml:space="preserve">
+    <value>Ügynök</value>
+  </data>
+  <data name="AiExt.AgentTooLarge" xml:space="preserve">
+    <value>a fájl túl nagy</value>
+  </data>
   <data name="AiExt.ApprovalLong" xml:space="preserve">
     <value>{0} sornyi argumentum: görgessen az összes megtekintéséhez.</value>
   </data>
@@ -328,11 +346,29 @@
   <data name="AiExt.DuplicateSkill" xml:space="preserve">
     <value>a(z) {0} skill már be van töltve</value>
   </data>
+  <data name="AiExt.EditKeys" xml:space="preserve">
+    <value>E módosítás  Szóköz be/ki  T teszt  Del törlés</value>
+  </data>
   <data name="AiExt.Empty" xml:space="preserve">
-    <value>Még nincs semmi. N kiszolgáló, F skillmappa.</value>
+    <value>Még nincs semmi. N kiszolgáló, F mappa, A ügynök.</value>
+  </data>
+  <data name="AiExt.Finding" xml:space="preserve">
+    <value>Eszközök keresése...</value>
   </data>
   <data name="AiExt.FolderQuestion" xml:space="preserve">
     <value>A skillmappákat tartalmazó mappa</value>
+  </data>
+  <data name="AiExt.FromFile" xml:space="preserve">
+    <value>Az appSettings.json adja meg; a szóköz kikapcsolja.</value>
+  </data>
+  <data name="AiExt.FullPath" xml:space="preserve">
+    <value>Teljes elérési utat adjon meg.</value>
+  </data>
+  <data name="AiExt.HintAgent" xml:space="preserve">
+    <value>Ügynök hozzáadása</value>
+  </data>
+  <data name="AiExt.HintAgentFolder" xml:space="preserve">
+    <value>Ügynökmappa hozzáadása</value>
   </data>
   <data name="AiExt.HintDelete" xml:space="preserve">
     <value>Törlés (előbb rákérdez)</value>
@@ -352,8 +388,11 @@
   <data name="AiExt.HintToggle" xml:space="preserve">
     <value>Be- vagy kikapcsolás</value>
   </data>
+  <data name="AiExt.HintTools" xml:space="preserve">
+    <value>Eszközök listája és be- vagy kikapcsolása</value>
+  </data>
   <data name="AiExt.Keys" xml:space="preserve">
-    <value>N kiszolgáló  F skillek  E módosít  Szóköz be/ki  T próba  Del</value>
+    <value>N kiszolgáló  F skill  G ügynökmappa  A ügynök  L eszközök</value>
   </data>
   <data name="AiExt.NameNeeded" xml:space="preserve">
     <value>A kiszolgálónak legfeljebb 32 karakteres név kell.</value>
@@ -361,8 +400,14 @@
   <data name="AiExt.NameTaken" xml:space="preserve">
     <value>Ezt a nevet már egy másik kiszolgáló használja.</value>
   </data>
+  <data name="AiExt.NoSubagent" xml:space="preserve">
+    <value>nincs ilyen alügynök: {0}</value>
+  </data>
   <data name="AiExt.NoToken" xml:space="preserve">
     <value>nincs token: állítsa be: {0}</value>
+  </data>
+  <data name="AiExt.NotFound" xml:space="preserve">
+    <value>{0} nincs a PATH-on</value>
   </data>
   <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
     <value>Felülírja az olvashatatlan tárolt beállítást? (y/n)</value>
@@ -383,10 +428,16 @@
     <value>nem érkezett időben válasz</value>
   </data>
   <data name="AiExt.Title" xml:space="preserve">
-    <value>MCP és skillek</value>
+    <value>Eszközök és ügynökök</value>
   </data>
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>token csak https-en küldhető</value>
+  </data>
+  <data name="AiExt.ToolsKeys" xml:space="preserve">
+    <value>Szóköz: be vagy ki, minden MI-modellhez</value>
+  </data>
+  <data name="AiExt.ToolsTitle" xml:space="preserve">
+    <value>MI-eszközök</value>
   </data>
   <data name="AiExt.UrlNeeded" xml:space="preserve">
     <value>A HTTP-kiszolgálóhoz http vagy https cím kell.</value>

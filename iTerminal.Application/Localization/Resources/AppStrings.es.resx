@@ -301,6 +301,24 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>servidor inaccesible</value>
   </data>
+  <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
+    <value>Carpeta con los archivos de agentes</value>
+  </data>
+  <data name="AiExt.AgentName" xml:space="preserve">
+    <value>El nombre de un agente usa letras, dígitos, '_' y '-', 64 como máximo.</value>
+  </data>
+  <data name="AiExt.AgentNote" xml:space="preserve">
+    <value>Subagentes: nombres de agentes separados por comas.</value>
+  </data>
+  <data name="AiExt.AgentTaken" xml:space="preserve">
+    <value>otro agente o herramienta ya tiene ese nombre</value>
+  </data>
+  <data name="AiExt.AgentTitle" xml:space="preserve">
+    <value>Agente</value>
+  </data>
+  <data name="AiExt.AgentTooLarge" xml:space="preserve">
+    <value>el archivo es demasiado grande</value>
+  </data>
   <data name="AiExt.ApprovalLong" xml:space="preserve">
     <value>{0} líneas de argumentos: desplácese para verlas todas.</value>
   </data>
@@ -328,11 +346,29 @@
   <data name="AiExt.DuplicateSkill" xml:space="preserve">
     <value>la habilidad {0} ya está cargada</value>
   </data>
+  <data name="AiExt.EditKeys" xml:space="preserve">
+    <value>E editar  Espacio activar  T probar  Supr borrar</value>
+  </data>
   <data name="AiExt.Empty" xml:space="preserve">
-    <value>Nada aún. N añade un servidor, F una carpeta.</value>
+    <value>Nada aún. N servidor, F carpeta, A agente.</value>
+  </data>
+  <data name="AiExt.Finding" xml:space="preserve">
+    <value>Buscando herramientas...</value>
   </data>
   <data name="AiExt.FolderQuestion" xml:space="preserve">
     <value>Carpeta que contiene las carpetas de habilidades</value>
+  </data>
+  <data name="AiExt.FromFile" xml:space="preserve">
+    <value>Definido en appSettings.json; Espacio lo desactiva.</value>
+  </data>
+  <data name="AiExt.FullPath" xml:space="preserve">
+    <value>Use una ruta completa.</value>
+  </data>
+  <data name="AiExt.HintAgent" xml:space="preserve">
+    <value>Añadir un agente</value>
+  </data>
+  <data name="AiExt.HintAgentFolder" xml:space="preserve">
+    <value>Añadir una carpeta de agentes</value>
   </data>
   <data name="AiExt.HintDelete" xml:space="preserve">
     <value>Eliminar (pregunta antes)</value>
@@ -352,8 +388,11 @@
   <data name="AiExt.HintToggle" xml:space="preserve">
     <value>Activar o desactivar</value>
   </data>
+  <data name="AiExt.HintTools" xml:space="preserve">
+    <value>Ver las herramientas y activarlas o no</value>
+  </data>
   <data name="AiExt.Keys" xml:space="preserve">
-    <value>N servidor  F habilidades  E editar  Espacio sí/no  T probar  Supr</value>
+    <value>N servidor  F skills  G carpeta  A agente  L herramientas</value>
   </data>
   <data name="AiExt.NameNeeded" xml:space="preserve">
     <value>Un servidor necesita un nombre de 32 caracteres como máximo.</value>
@@ -361,8 +400,14 @@
   <data name="AiExt.NameTaken" xml:space="preserve">
     <value>Otro servidor ya tiene ese nombre.</value>
   </data>
+  <data name="AiExt.NoSubagent" xml:space="preserve">
+    <value>no hay subagente {0}</value>
+  </data>
   <data name="AiExt.NoToken" xml:space="preserve">
     <value>sin token: defina {0}</value>
+  </data>
+  <data name="AiExt.NotFound" xml:space="preserve">
+    <value>{0} no está en el PATH</value>
   </data>
   <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
     <value>¿Sustituir la configuración guardada ilegible? (y/n)</value>
@@ -383,10 +428,16 @@
     <value>sin respuesta a tiempo</value>
   </data>
   <data name="AiExt.Title" xml:space="preserve">
-    <value>MCP y habilidades</value>
+    <value>Herramientas y agentes</value>
   </data>
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>un token solo se envía por https</value>
+  </data>
+  <data name="AiExt.ToolsKeys" xml:space="preserve">
+    <value>Espacio: activar o no, para todos los modelos</value>
+  </data>
+  <data name="AiExt.ToolsTitle" xml:space="preserve">
+    <value>Herramientas de IA</value>
   </data>
   <data name="AiExt.UrlNeeded" xml:space="preserve">
     <value>Un servidor HTTP necesita una dirección http o https.</value>

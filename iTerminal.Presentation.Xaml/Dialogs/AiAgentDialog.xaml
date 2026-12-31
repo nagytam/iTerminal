@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.AiAgentDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.AiAgentModel"
+            Orientation="Vertical" Gap="0">
+  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding Name}" />
+  <TextBox x:Name="DescriptionBox" Size="Fixed 1" Label="Description" Text="{Binding Description}" />
+  <TextBox x:Name="InstructionsBox" Size="Fixed 1" Label="Instructions" Text="{Binding Instructions}" />
+  <TextBox x:Name="SubagentsBox" Size="Fixed 1" Label="Subagents" Text="{Binding Subagents}" />
+  <Label x:Name="Note" Size="Fixed 1" Text="" />
+  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+</StackPanel>

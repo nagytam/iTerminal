@@ -145,13 +145,16 @@ public static class iTerminalApplicationBuilderExtension
         services.AddSingleton<AiPanelTools>();
         services.AddSingleton<AiCommandTools>();
         // The MCP servers and skills of the AI bar's model. Nothing is connected until a message is sent.
+        services.AddSingleton(_ => new iTerminal.Infrastructure.AI.AiExtensionsFile(configuration));
         services.AddSingleton<iTerminal.Application.AI.IAiExtensionsStore, iTerminal.Infrastructure.AI.AiExtensionsStore>();
         services.AddSingleton<iTerminal.Application.AI.IAiMcpConnector, iTerminal.Infrastructure.AI.McpConnector>();
         services.AddSingleton<iTerminal.Application.AI.IAiExtensions>(sp => new iTerminal.Infrastructure.AI.AiExtensions(
             sp.GetRequiredService<iTerminal.Application.AI.IAiExtensionsStore>(),
             sp.GetRequiredService<iTerminal.Application.AI.IAiMcpConnector>(),
             server => ResolveEndpointKey(sp, server.TokenEnvVar, server.PasswordId),
-            sp.GetService<iTerminal.Application.AI.IAiActionApprovalService>()));
+            sp.GetService<iTerminal.Application.AI.IAiActionApprovalService>(),
+            // The model in use when the message is sent, so a change of model does not switch it halfway through.
+            () => sp.GetRequiredService<iTerminal.Infrastructure.AI.SwitchableChatClient>().Current));
         services.AddSingleton<IAiChatService, AiChatService>();
         services.AddSingleton<iConsole.Tabular.IGridQueryAssistant, iTerminal.Presentation.AI.GridQueryAssistant>();
         // The chat service's warm-up.

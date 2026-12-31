@@ -5,12 +5,22 @@ namespace iTerminal.Application.AI;
 /// <summary>Where the MCP servers and skill folders are kept.</summary>
 public interface IAiExtensionsStore
 {
-    /// <summary>The stored configuration; empty when there is none or it cannot be read (see <see cref="IsCorrupt"/>).</summary>
+    /// <summary>What is in effect: the person's own entries over those of <c>appSettings.json</c>.</summary>
     AiExtensionsConfig Read();
+
+    /// <summary>Only what the person stored; empty when there is none or it cannot be read (see <see cref="IsCorrupt"/>).</summary>
+    AiExtensionsConfig ReadUser();
+
+    /// <summary>What <c>appSettings.json</c> gives.</summary>
+    AiExtensionsConfig Defaults { get; }
+
+    /// <summary>The entries of <c>appSettings.json</c> that were left out, one line each.</summary>
+    IReadOnlyList<string> Problems { get; }
 
     /// <summary>True when something is stored that cannot be read, so that saving would replace it.</summary>
     bool IsCorrupt { get; }
 
+    /// <summary>Stores the person's own entries.</summary>
     void Save(AiExtensionsConfig config);
 }
 
@@ -27,7 +37,7 @@ public interface IAiMcpConnector
 }
 
 /// <summary>
-/// What the extensions add to one request: the tools and the text for the system prompt. The connections behind the tools
+/// What one request gets: its tools and the text for the system prompt. The connections behind the tools
 /// stay open until it is disposed, even when the configuration changes meanwhile.
 /// </summary>
 public sealed class AiExtensionsLease(IReadOnlyList<AITool> tools, string instructions, IReadOnlyList<string> problems, Action? release = null) : IDisposable
@@ -44,11 +54,23 @@ public sealed class AiExtensionsLease(IReadOnlyList<AITool> tools, string instru
     public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
 }
 
-/// <summary>The configured MCP servers and skills, ready for a request.</summary>
+/// <summary>A tool that was found, and whether the models are given it.</summary>
+public sealed record AiToolInfo(string Key, string Name, string Description, string Source, bool Enabled);
+
+/// <summary>Every tool found, and what could not be asked for its tools.</summary>
+public sealed record AiToolList(IReadOnlyList<AiToolInfo> Tools, IReadOnlyList<string> Problems);
+
+/// <summary>The configured MCP servers, skills, agents and tool choices, ready for a request.</summary>
 public interface IAiExtensions
 {
-    /// <summary>Connects what is configured and not yet connected. <paramref name="reservedNames"/> are tool names already taken.</summary>
-    Task<AiExtensionsLease> AcquireAsync(IEnumerable<string> reservedNames, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Connects what is configured and not yet connected. The lease's tools are all the tools the request gets: those of
+    /// <paramref name="builtIn"/> that are on, then the skill, MCP and agent tools.
+    /// </summary>
+    Task<AiExtensionsLease> AcquireAsync(IReadOnlyList<AITool> builtIn, CancellationToken cancellationToken = default);
+
+    /// <summary>Lists every tool there is, on or off; this connects the enabled MCP servers.</summary>
+    Task<AiToolList> DiscoverAsync(IReadOnlyList<AITool> builtIn, CancellationToken cancellationToken = default);
 
     /// <summary>Closes, in the background, the connections of servers that were turned off, changed or removed.</summary>
     void Refresh();

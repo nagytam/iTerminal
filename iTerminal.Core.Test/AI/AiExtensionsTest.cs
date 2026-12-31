@@ -36,7 +36,7 @@ public class AiExtensionsTest
     public async Task The_chat_sends_the_extension_tools_and_the_skill_list()
     {
         var extensions = new Mock<IAiExtensions>();
-        extensions.Setup(e => e.AcquireAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+        extensions.Setup(e => e.AcquireAsync(It.IsAny<IReadOnlyList<AITool>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AiExtensionsLease([AIFunctionFactory.Create(() => "x", "files__echo")], "SKILL LIST", ["broken: gone"]));
         List<ChatMessage>? sent = null;
         ChatOptions? options = null;
@@ -392,6 +392,12 @@ public class AiExtensionsTest
         public bool IsCorrupt => false;
 
         public AiExtensionsConfig Read() => Config;
+
+        public AiExtensionsConfig ReadUser() => Config;
+
+        public AiExtensionsConfig Defaults => AiExtensionsConfig.Empty;
+
+        public IReadOnlyList<string> Problems => [];
 
         public void Save(AiExtensionsConfig config) => Config = config;
     }
