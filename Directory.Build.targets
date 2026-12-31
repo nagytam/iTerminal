@@ -1,0 +1,15 @@
+<Project>
+  <!-- A Windows build never runs the macOS binaries of imobiledevice-net, and a Windows antivirus may remove
+       some of them (idevicerestore, libirecovery) from the NuGet cache, which then fails the build. A build
+       for a macOS runtime keeps them. -->
+  <PropertyGroup>
+    <DropAppleNatives Condition="'$(DropAppleNatives)' == '' and '$(OS)' == 'Windows_NT' and !$(RuntimeIdentifier.StartsWith('osx'))">true</DropAppleNatives>
+  </PropertyGroup>
+
+  <Target Name="DropAppleNativeAssets" AfterTargets="ResolvePackageAssets" Condition="'$(DropAppleNatives)' == 'true'">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(NuGetPackageId)' == 'imobiledevice-net' and $([System.String]::new('%(RuntimeIdentifier)').StartsWith('osx'))" />
+    </ItemGroup>
+  </Target>
+</Project>
