@@ -1,6 +1,7 @@
 using iTerminal.Application.Formats.Mail;
 using iTerminal.Application.Formats.Services;
 using iTerminal.Application.Documents;
+using iTerminal.Application.Formats;
 
 namespace iTerminal.Infrastructure.Documents.Extractors;
 
@@ -17,20 +18,20 @@ public sealed class MailTextExtractor : ReaderTextExtractor
     {
         if (extension == ".mbox")
         {
-            return FromLines(MboxTextReader.Read(content));
+            return FromReader(MboxTextReader.Read(content));
         }
 
-        IReadOnlyList<string> lines = extension switch
+        ReaderText read = extension switch
         {
             ".emlx" => EmlxReader.Read(content),
             ".msg" => OutlookMessageReader.Read(content),
             _ => MimeMessageReader.Read(content),
         };
 
-        return FromLines(lines) with
+        return FromReader(read) with
         {
-            Title = HeaderValue(lines, "Subject: "),
-            Author = HeaderValue(lines, "From: "),
+            Title = HeaderValue(read.Content, "Subject: "),
+            Author = HeaderValue(read.Content, "From: "),
         };
     }
 

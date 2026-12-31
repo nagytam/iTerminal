@@ -26,7 +26,7 @@ public static class IWorkTextReader
     /// <summary>True when the bytes are a zip archive, which is what every iWork document is; anything else is shown as plain text.</summary>
     public static bool IsZip(byte[] content) => content.Length >= 4 && content[0] == 'P' && content[1] == 'K';
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
         try
@@ -49,10 +49,9 @@ public static class IWorkTextReader
             if (archives == 0)
             {
                 bool iWork09 = zip.GetEntry("index.xml") is not null;
-                lines.Add(iWork09
-                    ? "[This is an iWork '09 document, which is not read]"
-                    : "[Could not read the document: no iWork content was found, or it is encrypted]");
-                return lines;
+                return iWork09
+                    ? ReaderText.Unsupported("This is an iWork '09 document, which is not read", "iWork '09 documents are not read")
+                    : ReaderText.Failed("Could not read the document: no iWork content was found, or it is encrypted");
             }
 
             if (document.Objects.Any(o => o.Message(SheetType) is not null))
@@ -66,15 +65,15 @@ public static class IWorkTextReader
 
             if (lines.Count == 0)
             {
-                lines.Add("[The document has no text]");
+                return ReaderText.Nothing("The document has no text");
             }
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the document: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the document: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     private static bool IsArchive(string name) =>

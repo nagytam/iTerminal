@@ -24,7 +24,7 @@ public sealed class XpsTextExtractor : ReaderTextExtractor
         // Pages drawn only with pictures would otherwise leave their "Page n" headings as the whole text.
         DocumentTextResult result = document.IsValid && document.Pages.All(page => page.Lines.Count == 0)
             ? DocumentTextResult.None(DocumentExtractionStatus.Empty)
-            : FromLines(XpsTextReader.Lines(document));
+            : FromReader(XpsTextReader.Lines(document));
 
         return result with
         {

@@ -22,19 +22,19 @@ public static class MobiTextReader
     /// <summary>Where the Huffman header is in record 0, from its start: the index of the HUFF record, then the number of CDIC records.</summary>
     private const int HuffmanHeaderOffset = 0x70;
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         try
         {
             if (content.Length < PalmDatabaseHeaderLength)
             {
-                return ["[Could not read the book: the file is too short]"];
+                return ReaderText.Failed("Could not read the book: the file is too short");
             }
 
             int recordCount = BinaryPrimitives.ReadUInt16BigEndian(content.AsSpan(76));
             if (recordCount == 0 || content.Length < PalmDatabaseHeaderLength + recordCount * RecordEntryLength)
             {
-                return ["[Could not read the book: the record list is missing]"];
+                return ReaderText.Failed("Could not read the book: the record list is missing");
             }
 
             List<int> offsets = [.. Enumerable.Range(0, recordCount)
@@ -43,7 +43,7 @@ public static class MobiTextReader
             byte[] first = Record(content, offsets, 0);
             if (first.Length < MobiHeaderOffset + 0x14 || Encoding.ASCII.GetString(first, MobiHeaderOffset, 4) != "MOBI")
             {
-                return ["[Could not read the book: it has no MOBI header]"];
+                return ReaderText.Failed("Could not read the book: it has no MOBI header");
             }
 
             ushort compression = BinaryPrimitives.ReadUInt16BigEndian(first);
@@ -58,7 +58,7 @@ public static class MobiTextReader
 
             if (compression is not (NoCompression or PalmDocCompression or HuffmanCompression))
             {
-                return [$"[Could not read the book: unknown compression {compression}]"];
+                return ReaderText.Failed($"Could not read the book: unknown compression {compression}");
             }
 
             MobiHuffmanDecoder? huffman = null;
@@ -66,7 +66,7 @@ public static class MobiTextReader
             {
                 if (first.Length < HuffmanHeaderOffset + 8)
                 {
-                    return ["[Could not read the book: the Huffman header is missing]"];
+                    return ReaderText.Failed("Could not read the book: the Huffman header is missing");
                 }
 
                 uint huffIndex = BinaryPrimitives.ReadUInt32BigEndian(first.AsSpan(HuffmanHeaderOffset));
@@ -90,11 +90,11 @@ public static class MobiTextReader
 
             Encoding encoding = encodingCode == Utf8Encoding ? Encoding.UTF8 : Encoding.GetEncoding(1252);
             IReadOnlyList<string> lines = HtmlTextExtractor.Lines(encoding.GetString(text.ToArray()));
-            return lines.Count > 0 ? lines : ["[The book has no text to show (it is only pictures)]"];
+            return lines.Count > 0 ? ReaderText.Of(lines) : ReaderText.Nothing("The book has no text to show (it is only pictures)");
         }
         catch (Exception exception)
         {
-            return [$"[Could not read the book: {exception.Message}]"];
+            return ReaderText.Failed($"Could not read the book: {exception.Message}");
         }
     }
 

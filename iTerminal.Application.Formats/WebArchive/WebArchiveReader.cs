@@ -12,7 +12,7 @@ namespace iTerminal.Application.Formats.WebArchive;
 public static class WebArchiveReader
 {
     /// <summary>The lines of the archive. Throws <see cref="FormatException"/> when the file is not a web archive.</summary>
-    public static IReadOnlyList<string> Read(byte[] bytes)
+    public static ReaderText Read(byte[] bytes)
     {
         if (BinaryPropertyList.Read(bytes) is not PlistDictionary archive
             || archive["WebMainResource"] is not PlistDictionary main)
@@ -41,10 +41,10 @@ public static class WebArchiveReader
         }
         else
         {
-            lines.Add(string.Empty);
-            lines.Add($"[{mime} content is not shown as text]");
+            // The note about the content is the viewer's; the lines above it are the file's.
+            return ReaderText.Combined([.. lines, string.Empty, $"[{mime} content is not shown as text]"], lines, null);
         }
 
-        return lines;
+        return ReaderText.Of(lines);
     }
 }

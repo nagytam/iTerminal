@@ -215,6 +215,40 @@ public class ReaderFormatExtractorTest
         Assert.AreNotEqual(string.Empty, result.Note);
     }
 
+    /// <summary>The reader's message for a file with nothing in it is the viewer's, and is not indexed.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow(".vcf")]
+    [DataRow(".ics")]
+    [DataRow(".mbox")]
+    public void NothingToRead_IsEmpty_AndTheViewersMessageIsNotIndexed(string extension)
+    {
+        DocumentTextResult result = Extract(Write("none" + extension, "nothing of the kind\n"));
+
+        Assert.AreEqual(DocumentExtractionStatus.Empty, result.Status, result.Text);
+        Assert.AreEqual(string.Empty, result.Text);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void PasswordProtectedWorkbook_IsNotedAsNotRead_AndItsMessageIsNotIndexed()
+    {
+        string path = Path.Combine(_folder, "locked.xls");
+        using (FileStream file = File.Create(path))
+        using (OpenMcdf.RootStorage root = OpenMcdf.RootStorage.Create(file, OpenMcdf.Version.V3, OpenMcdf.StorageModeFlags.LeaveOpen))
+        using (OpenMcdf.CfbStream workbook = root.CreateStream("Workbook"))
+        {
+            // A FILEPASS record, which says the records after it are encrypted.
+            workbook.Write([0x2F, 0x00, 0x00, 0x00]);
+        }
+
+        DocumentTextResult result = Extract(path);
+
+        Assert.AreEqual(DocumentExtractionStatus.Failed, result.Status, result.Text);
+        Assert.AreEqual("The workbook is password protected and cannot be read", result.Note);
+        Assert.AreEqual(string.Empty, result.Text);
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public void OversizedFile_IsTooLarge()

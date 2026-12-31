@@ -8,5 +8,5 @@ public sealed class WebArchiveTextExtractor : ReaderTextExtractor
 {
     public override IReadOnlyCollection<string> Extensions { get; } = [".webarchive"];
 
-    protected override DocumentTextResult Read(string extension, byte[] content) => FromLines(WebArchiveReader.Read(content));
+    protected override DocumentTextResult Read(string extension, byte[] content) => FromReader(WebArchiveReader.Read(content));
 }

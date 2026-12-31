@@ -52,7 +52,7 @@ public static partial class ICalendarTextReader
     [GeneratedRegex(@"^(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})(?:T(?<hour>\d{2})(?<minute>\d{2})(?:\d{2})?(?<utc>Z)?)?$")]
     private static partial Regex DateValue();
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
         try
@@ -67,15 +67,15 @@ public static partial class ICalendarTextReader
 
             if (lines.Count == 0)
             {
-                lines.Add("[No calendar items were found in this file]");
+                return ReaderText.Nothing("No calendar items were found in this file");
             }
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the calendar: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the calendar: {exception.Message}", lines);
         }
 
-        return lines;
+        return ReaderText.Of(lines);
     }
 
     /// <summary>Builds the component tree: BEGIN opens a component, END closes it, and every other line is a property of the open one.</summary>
