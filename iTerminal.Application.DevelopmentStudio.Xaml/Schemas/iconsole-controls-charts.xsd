@@ -392,6 +392,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ValueFormat" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -813,6 +818,11 @@
             </xs:simpleType>
           </xs:union>
         </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
@@ -1280,6 +1290,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="UpColor" use="optional">
         <xs:annotation>
@@ -1716,6 +1731,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="Value" use="optional" type="xs:string">
         <xs:annotation>
@@ -2135,6 +2155,11 @@
       <xs:attribute name="RowLabels" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>IReadOnlyList&lt;String&gt;</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -2608,6 +2633,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="Values" use="optional" type="xs:string">
         <xs:annotation>
@@ -3053,6 +3083,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="Values" use="optional" type="xs:string">
         <xs:annotation>
@@ -3483,6 +3518,11 @@
       <xs:attribute name="Slices" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>IReadOnlyList&lt;ChartSlice&gt;</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
@@ -3922,6 +3962,11 @@
           </xs:union>
         </xs:simpleType>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>
@@ -4360,6 +4405,11 @@
       <xs:attribute name="Position" use="optional" type="xs:string">
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />

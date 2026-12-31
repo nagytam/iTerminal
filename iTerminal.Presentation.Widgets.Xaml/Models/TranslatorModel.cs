@@ -281,6 +281,9 @@ public sealed class TranslatorModel : ObservableModel
     /// <summary>Any key but F8 withdraws a pending clear.</summary>
     public void Disarm() => _clearArmed = false;
 
+    /// <summary>True while a request runs: the dialog's spinner turns.</summary>
+    public bool IsBusy => _request.IsBusy;
+
     public void OnIdle()
     {
         if (!_request.TryTake(out var outcome))

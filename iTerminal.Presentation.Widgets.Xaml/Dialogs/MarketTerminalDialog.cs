@@ -119,6 +119,7 @@ public sealed partial class MarketTerminalDialog : XamlDialog
     {
         base.OnIdle();
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

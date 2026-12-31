@@ -338,6 +338,11 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="Tag" use="optional" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Object</xs:documentation>
+        </xs:annotation>
+      </xs:attribute>
       <xs:attribute name="ToolTipText" use="optional" type="xs:string" />
       <xs:attribute name="ViewSize" use="optional" type="xs:string">
         <xs:annotation>

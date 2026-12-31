@@ -13,6 +13,10 @@ public sealed class LatestRequest<TOutcome>
     private CancellationTokenSource? _cancellation;
     private TOutcome? _pending;
     private int _generation;
+    private volatile bool _busy;
+
+    /// <summary>True from <see cref="Start"/> until the newest request's outcome is parked, or it is cancelled: what a spinner shows.</summary>
+    public bool IsBusy => _busy;
 
     /// <summary>The request last started; a test awaits it instead of polling.</summary>
     public Task Task { get; private set; } = System.Threading.Tasks.Task.CompletedTask;
@@ -32,6 +36,7 @@ public sealed class LatestRequest<TOutcome>
         {
             generation = ++_generation;
             _pending = null;
+            _busy = true;
         }
         Task = System.Threading.Tasks.Task.Run(async () =>
         {
@@ -53,6 +58,7 @@ public sealed class LatestRequest<TOutcome>
                 if (generation == _generation)
                 {
                     _pending = outcome;
+                    _busy = false;
                 }
             }
         }, CancellationToken.None);
@@ -77,6 +83,7 @@ public sealed class LatestRequest<TOutcome>
         {
             _generation++;
             _pending = null;
+            _busy = false;
         }
     }
 }

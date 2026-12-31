@@ -83,8 +83,10 @@ public sealed class CurrencyModel : ObservableModel
             {
                 OnPropertyChanged(nameof(Result));
                 OnPropertyChanged(nameof(ResultLine));
-                OnPropertyChanged(nameof(Rate));
-                OnPropertyChanged(nameof(RateLine));
+                OnPropertyChanged(nameof(ForwardTitle));
+                OnPropertyChanged(nameof(ForwardRate));
+                OnPropertyChanged(nameof(BackTitle));
+                OnPropertyChanged(nameof(BackRate));
             }
         }
     }
@@ -98,8 +100,10 @@ public sealed class CurrencyModel : ObservableModel
             {
                 OnPropertyChanged(nameof(Result));
                 OnPropertyChanged(nameof(ResultLine));
-                OnPropertyChanged(nameof(Rate));
-                OnPropertyChanged(nameof(RateLine));
+                OnPropertyChanged(nameof(ForwardTitle));
+                OnPropertyChanged(nameof(ForwardRate));
+                OnPropertyChanged(nameof(BackTitle));
+                OnPropertyChanged(nameof(BackRate));
             }
         }
     }
@@ -139,9 +143,6 @@ public sealed class CurrencyModel : ObservableModel
     /// <summary>The result line, indented a column.</summary>
     public string ResultLine => " " + Result;
 
-    /// <summary>The rate line, indented a column.</summary>
-    public string RateLine => " " + Rate;
-
     /// <summary>"100.00 EUR  =  108.23 USD", or the reason there is no result yet.</summary>
     public string Result
     {
@@ -170,19 +171,21 @@ public sealed class CurrencyModel : ObservableModel
         }
     }
 
-    /// <summary>"1 EUR = 1.0823 USD   ·   1 USD = 0.9239 EUR", the rate both ways.</summary>
-    public string Rate
-    {
-        get
-        {
-            if (_service.Current is not { } rates || _from is null || _to is null
-                || rates.RateBetween(_from.Code, _to.Code) is not { } forward || rates.RateBetween(_to.Code, _from.Code) is not { } back)
-            {
-                return string.Empty;
-            }
-            return $"1 {_from.Code} = {Format(forward)} {_to.Code}   ·   1 {_to.Code} = {Format(back)} {_from.Code}";
-        }
-    }
+    /// <summary>The rate's two tiles: "1 EUR" over "1.0823 USD", and the other way round. All empty while there is no rate.</summary>
+    public string ForwardTitle => Title(_from, _to);
+
+    public string ForwardRate => RateText(_from, _to);
+
+    public string BackTitle => Title(_to, _from);
+
+    public string BackRate => RateText(_to, _from);
+
+    private string Title(CurrencyChoice? from, CurrencyChoice? to) => RateText(from, to).Length == 0 ? string.Empty : $" 1 {from!.Code}";
+
+    private string RateText(CurrencyChoice? from, CurrencyChoice? to) =>
+        _service.Current is { } rates && from is not null && to is not null && rates.RateBetween(from.Code, to.Code) is { } rate
+            ? $" {Format(rate)} {to.Code}"
+            : string.Empty;
 
     /// <summary>The download the model last started; a test awaits it instead of polling.</summary>
     public Task RequestTask { get; private set; } = Task.CompletedTask;
@@ -249,8 +252,10 @@ public sealed class CurrencyModel : ObservableModel
         }
         OnPropertyChanged(nameof(Result));
         OnPropertyChanged(nameof(ResultLine));
-        OnPropertyChanged(nameof(Rate));
-        OnPropertyChanged(nameof(RateLine));
+        OnPropertyChanged(nameof(ForwardTitle));
+        OnPropertyChanged(nameof(ForwardRate));
+        OnPropertyChanged(nameof(BackTitle));
+        OnPropertyChanged(nameof(BackRate));
     }
 
     /// <summary>On close: remembers the amount and the currencies, and cancels a download under way (its late outcome is dropped).</summary>

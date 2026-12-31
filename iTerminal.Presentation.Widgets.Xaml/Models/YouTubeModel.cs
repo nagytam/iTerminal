@@ -149,6 +149,9 @@ public sealed class YouTubeModel(IYouTubeService service, IFileLauncher launcher
             () => new Outcome(Text: UiText.Get("Msg.Cancelled", "Cancelled.")));
     }
 
+    /// <summary>True while a request runs: the dialog's spinner turns.</summary>
+    public bool IsBusy => _request.IsBusy;
+
     /// <summary>The dialog's idle pass: applies the outcome of the newest request, on the UI thread.</summary>
     public void OnIdle()
     {
