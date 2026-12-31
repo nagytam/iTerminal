@@ -1040,6 +1040,9 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
         await _app.WaitForTextAsync("Discard unsaved changes?");
         await _app.PressAsync("n");
+        // The text shows behind the question too, so wait for the question itself to go before the next Esc.
+        await _app.WaitForTextGoneAsync("Discard unsaved changes?");
+        await _app.WaitForIdleAsync(TimeSpan.FromSeconds(5));
         await _app.WaitForTextAsync("Draft root file");
         Assert.AreEqual("root file", await File.ReadAllTextAsync(Path.Combine(_root, "notes.txt")), "Nothing is written by Esc.");
 
@@ -1748,7 +1751,8 @@ public class MainScreenTest
     /// </summary>
     private async Task ChooseAsync(params string[] path)
     {
-        await _app.WaitForTextAsync("notes.txt");
+        // A listed panel, whichever folder it shows: not every test is still at the root when it chooses.
+        await _app.WaitForTextAsync("║..");
         await _app.ResizeAsync(80, 60);
         foreach (var item in path)
         {
@@ -2955,7 +2959,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("side.txt");
+        await _app.WaitForTextAsync("║side.txt ");
 
         // Without subfolders, both ways: each side gets the other's file.
         await ChooseAsync("Edit", "Synchronise Folders");
@@ -2991,7 +2995,7 @@ public class MainScreenTest
         await _app.PressAsync("Down");
         await _app.PressAsync("Down");
         await _app.PressAsync("Enter");
-        await _app.WaitForTextAsync("side.txt");
+        await _app.WaitForTextAsync("║side.txt ");
 
         // The dialog is at least 19 rows tall.
         await _app.ResizeAsync(100, 30);

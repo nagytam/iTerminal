@@ -94,8 +94,9 @@ public class MusicLibraryServiceTest
     {
         string folder = MusicLibraryService.ResolveMusicFolder(new SettingsService());
 
+        // The path once hard-coded was under the developer's "nata" folder. The home folder alone says
+        // nothing: it is the real home of whoever runs the tests.
         Assert.IsFalse(folder.Contains("nata", StringComparison.Ordinal), folder);
-        Assert.IsFalse(folder.Contains("/home/tamas", StringComparison.Ordinal), folder);
     }
 
     [Timeout(60_000)]
