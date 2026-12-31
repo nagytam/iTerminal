@@ -5441,6 +5441,29 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task AiModels_AddsAnMcpServer_TestsIt_AndEscGoesBackOneLayer()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.ResizeAsync(80, 30);
+        await _app.PressAsync("Ctrl+F2");
+        await _app.WaitForTextAsync("alpha");
+        await _app.PressAsync("m");
+        await _app.WaitForTextAsync("N server  F skills");
+        await _app.PressAsync("n");
+        await _app.WaitForTextAsync("Token variable");
+        await _app.TypeAsync("files");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("run-files");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("[x] MCP    files");
+        await _app.PressAsync("t");
+        await _app.WaitForTextAsync("files: connected, 0 tools");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextAsync("Model sources");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task FolderSelector_GoesDownTheTree_AndKeepsAFavourite()
     {
         await _app.WaitForTextAsync("notes.txt");

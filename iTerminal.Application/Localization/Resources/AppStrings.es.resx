@@ -301,6 +301,99 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>servidor inaccesible</value>
   </data>
+  <data name="AiExt.ApprovalLong" xml:space="preserve">
+    <value>{0} líneas de argumentos: desplácese para verlas todas.</value>
+  </data>
+  <data name="AiExt.ApprovalScope" xml:space="preserve">
+    <value>Sí permite también las siguientes llamadas a esta herramienta, con cualquier argumento.</value>
+  </data>
+  <data name="AiExt.ApprovalServer" xml:space="preserve">
+    <value>Servidor: {0}</value>
+  </data>
+  <data name="AiExt.ApprovalSummary" xml:space="preserve">
+    <value>¿Ejecutar una herramienta MCP?</value>
+  </data>
+  <data name="AiExt.ApprovalTool" xml:space="preserve">
+    <value>Herramienta: {0}</value>
+  </data>
+  <data name="AiExt.CommandNeeded" xml:space="preserve">
+    <value>Un servidor de comando necesita el programa que iniciar.</value>
+  </data>
+  <data name="AiExt.Connected" xml:space="preserve">
+    <value>{0}: conectado, {1} herramientas</value>
+  </data>
+  <data name="AiExt.Corrupt" xml:space="preserve">
+    <value>La configuración guardada no se puede leer; un cambio la sustituye.</value>
+  </data>
+  <data name="AiExt.DuplicateSkill" xml:space="preserve">
+    <value>la habilidad {0} ya está cargada</value>
+  </data>
+  <data name="AiExt.Empty" xml:space="preserve">
+    <value>Nada aún. N añade un servidor, F una carpeta.</value>
+  </data>
+  <data name="AiExt.FolderQuestion" xml:space="preserve">
+    <value>Carpeta que contiene las carpetas de habilidades</value>
+  </data>
+  <data name="AiExt.HintDelete" xml:space="preserve">
+    <value>Eliminar (pregunta antes)</value>
+  </data>
+  <data name="AiExt.HintEdit" xml:space="preserve">
+    <value>Cambiar la fila resaltada</value>
+  </data>
+  <data name="AiExt.HintFolder" xml:space="preserve">
+    <value>Añadir una carpeta de habilidades</value>
+  </data>
+  <data name="AiExt.HintServer" xml:space="preserve">
+    <value>Añadir un servidor MCP</value>
+  </data>
+  <data name="AiExt.HintTest" xml:space="preserve">
+    <value>Probar la conexión del servidor</value>
+  </data>
+  <data name="AiExt.HintToggle" xml:space="preserve">
+    <value>Activar o desactivar</value>
+  </data>
+  <data name="AiExt.Keys" xml:space="preserve">
+    <value>N servidor  F habilidades  E editar  Espacio sí/no  T probar  Supr</value>
+  </data>
+  <data name="AiExt.NameNeeded" xml:space="preserve">
+    <value>Un servidor necesita un nombre de 32 caracteres como máximo.</value>
+  </data>
+  <data name="AiExt.NameTaken" xml:space="preserve">
+    <value>Otro servidor ya tiene ese nombre.</value>
+  </data>
+  <data name="AiExt.NoToken" xml:space="preserve">
+    <value>sin token: defina {0}</value>
+  </data>
+  <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
+    <value>¿Sustituir la configuración guardada ilegible? (y/n)</value>
+  </data>
+  <data name="AiExt.SecretNote" xml:space="preserve">
+    <value>No ponga secretos en los argumentos ni en la URL.</value>
+  </data>
+  <data name="AiExt.ServerTitle" xml:space="preserve">
+    <value>Servidor MCP</value>
+  </data>
+  <data name="AiExt.StillConnecting" xml:space="preserve">
+    <value>todavía conectando</value>
+  </data>
+  <data name="AiExt.Testing" xml:space="preserve">
+    <value>{0}: conectando...</value>
+  </data>
+  <data name="AiExt.TimedOut" xml:space="preserve">
+    <value>sin respuesta a tiempo</value>
+  </data>
+  <data name="AiExt.Title" xml:space="preserve">
+    <value>MCP y habilidades</value>
+  </data>
+  <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
+    <value>un token solo se envía por https</value>
+  </data>
+  <data name="AiExt.UrlNeeded" xml:space="preserve">
+    <value>Un servidor HTTP necesita una dirección http o https.</value>
+  </data>
+  <data name="AiExt.UrlUser" xml:space="preserve">
+    <value>No incluya usuario ni contraseña en la dirección.</value>
+  </data>
   <data name="AiManager.Activate" xml:space="preserve">
     <value>Activar</value>
   </data>

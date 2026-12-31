@@ -1187,6 +1187,20 @@ public static class SandboxServices
         }
     }
 
+    /// <summary>MCP servers that answer with no tools: no program is started and nothing is sent.</summary>
+    public sealed class McpServers : iTerminal.Application.AI.IAiMcpConnector
+    {
+        public Task<iTerminal.Application.AI.IAiMcpConnection> ConnectAsync(iTerminal.Application.AI.AiMcpServer server, string? token, CancellationToken cancellationToken) =>
+            Task.FromResult<iTerminal.Application.AI.IAiMcpConnection>(new Connection());
+
+        private sealed class Connection : iTerminal.Application.AI.IAiMcpConnection
+        {
+            public IReadOnlyList<Microsoft.Extensions.AI.AITool> Tools => [];
+
+            public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        }
+    }
+
     /// <summary>
     /// The llama.cpp model source: the same name and provider as the real one, with no model listed, nothing downloaded and
     /// nothing deleted. It is never reachable, so the dialog offers no action on it.

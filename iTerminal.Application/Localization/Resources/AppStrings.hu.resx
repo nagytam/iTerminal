@@ -301,6 +301,99 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>a kiszolgáló nem érhető el</value>
   </data>
+  <data name="AiExt.ApprovalLong" xml:space="preserve">
+    <value>{0} sornyi argumentum: görgessen az összes megtekintéséhez.</value>
+  </data>
+  <data name="AiExt.ApprovalScope" xml:space="preserve">
+    <value>Az igen az eszköz további hívásait is engedélyezi, bármilyen argumentummal.</value>
+  </data>
+  <data name="AiExt.ApprovalServer" xml:space="preserve">
+    <value>Kiszolgáló: {0}</value>
+  </data>
+  <data name="AiExt.ApprovalSummary" xml:space="preserve">
+    <value>Lefusson egy MCP-eszköz?</value>
+  </data>
+  <data name="AiExt.ApprovalTool" xml:space="preserve">
+    <value>Eszköz: {0}</value>
+  </data>
+  <data name="AiExt.CommandNeeded" xml:space="preserve">
+    <value>A parancsos kiszolgálóhoz meg kell adni az indítandó programot.</value>
+  </data>
+  <data name="AiExt.Connected" xml:space="preserve">
+    <value>{0}: kapcsolódva, {1} eszköz</value>
+  </data>
+  <data name="AiExt.Corrupt" xml:space="preserve">
+    <value>A tárolt beállítás nem olvasható; egy módosítás felülírja.</value>
+  </data>
+  <data name="AiExt.DuplicateSkill" xml:space="preserve">
+    <value>a(z) {0} skill már be van töltve</value>
+  </data>
+  <data name="AiExt.Empty" xml:space="preserve">
+    <value>Még nincs semmi. N kiszolgáló, F skillmappa.</value>
+  </data>
+  <data name="AiExt.FolderQuestion" xml:space="preserve">
+    <value>A skillmappákat tartalmazó mappa</value>
+  </data>
+  <data name="AiExt.HintDelete" xml:space="preserve">
+    <value>Törlés (előbb rákérdez)</value>
+  </data>
+  <data name="AiExt.HintEdit" xml:space="preserve">
+    <value>A kijelölt sor módosítása</value>
+  </data>
+  <data name="AiExt.HintFolder" xml:space="preserve">
+    <value>Skillmappa hozzáadása</value>
+  </data>
+  <data name="AiExt.HintServer" xml:space="preserve">
+    <value>MCP-kiszolgáló hozzáadása</value>
+  </data>
+  <data name="AiExt.HintTest" xml:space="preserve">
+    <value>A kiszolgáló kapcsolatának próbája</value>
+  </data>
+  <data name="AiExt.HintToggle" xml:space="preserve">
+    <value>Be- vagy kikapcsolás</value>
+  </data>
+  <data name="AiExt.Keys" xml:space="preserve">
+    <value>N kiszolgáló  F skillek  E módosít  Szóköz be/ki  T próba  Del</value>
+  </data>
+  <data name="AiExt.NameNeeded" xml:space="preserve">
+    <value>A kiszolgálónak legfeljebb 32 karakteres név kell.</value>
+  </data>
+  <data name="AiExt.NameTaken" xml:space="preserve">
+    <value>Ezt a nevet már egy másik kiszolgáló használja.</value>
+  </data>
+  <data name="AiExt.NoToken" xml:space="preserve">
+    <value>nincs token: állítsa be: {0}</value>
+  </data>
+  <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
+    <value>Felülírja az olvashatatlan tárolt beállítást? (y/n)</value>
+  </data>
+  <data name="AiExt.SecretNote" xml:space="preserve">
+    <value>Ne írjon titkot az argumentumokba vagy az URL-be.</value>
+  </data>
+  <data name="AiExt.ServerTitle" xml:space="preserve">
+    <value>MCP-kiszolgáló</value>
+  </data>
+  <data name="AiExt.StillConnecting" xml:space="preserve">
+    <value>még kapcsolódik</value>
+  </data>
+  <data name="AiExt.Testing" xml:space="preserve">
+    <value>{0}: kapcsolódás...</value>
+  </data>
+  <data name="AiExt.TimedOut" xml:space="preserve">
+    <value>nem érkezett időben válasz</value>
+  </data>
+  <data name="AiExt.Title" xml:space="preserve">
+    <value>MCP és skillek</value>
+  </data>
+  <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
+    <value>token csak https-en küldhető</value>
+  </data>
+  <data name="AiExt.UrlNeeded" xml:space="preserve">
+    <value>A HTTP-kiszolgálóhoz http vagy https cím kell.</value>
+  </data>
+  <data name="AiExt.UrlUser" xml:space="preserve">
+    <value>A cím ne tartalmazzon felhasználót és jelszót.</value>
+  </data>
   <data name="AiManager.Activate" xml:space="preserve">
     <value>Aktiválás</value>
   </data>
