@@ -937,8 +937,12 @@ public sealed partial class MainScreen : XamlScreen
         }
         if (iTerminal.Application.Media.Video.VideoFileTypes.IsVideoFile(path))
         {
+            var devices = Services.GetService<iTerminal.Application.Services.Music.IAudioDeviceService>();
             return ShowDialogAsync(new Dialogs.VideoDialog(ThemeService, Services,
-                new Models.VideoModel(Services.GetRequiredService<iTerminal.Application.Media.Video.IVideoDecoderFactory>(), path), name));
+                new Models.VideoModel(Services.GetRequiredService<iTerminal.Application.Media.Video.IVideoDecoderFactory>(), path,
+                    Services.GetService<iTerminal.Application.Services.Music.IMusicPlayerService>(),
+                    devices is null ? null : () => new iTerminal.Application.Media.Video.VideoSoundtrack(
+                        () => new iTerminal.Application.Media.Audio.Decoders.FfmpegAudioDecoder(path), devices.CreateSink)), name));
         }
         if (iTerminal.Application.Media.Audio.AudioDecoderFactory.IsAudioFile(path))
         {

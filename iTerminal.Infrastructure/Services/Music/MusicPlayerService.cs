@@ -696,32 +696,7 @@ public sealed class MusicPlayerService : IMusicPlayerService
         }
     }
 
-    /// <summary>
-    /// Scales samples in place. The curve is quadratic rather than linear because loudness is
-    /// perceived roughly logarithmically — a linear slider spends most of its travel sounding loud.
-    /// </summary>
-    internal static void ApplyVolume(Span<byte> pcm, int volume)
-    {
-        if (volume >= 100)
-        {
-            return;
-        }
-
-        if (volume <= 0)
-        {
-            pcm.Clear();
-            return;
-        }
-
-        var gain = volume / 100.0;
-        gain *= gain;
-
-        var samples = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(pcm);
-        for (int i = 0; i < samples.Length; i++)
-        {
-            samples[i] = (short)(samples[i] * gain);
-        }
-    }
+    internal static void ApplyVolume(Span<byte> pcm, int volume) => iTerminal.Application.Media.Audio.PcmVolume.Apply(pcm, volume);
 
     private void SetState(PlaybackState state)
     {
