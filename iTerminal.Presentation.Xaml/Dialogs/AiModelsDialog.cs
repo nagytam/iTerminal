@@ -3,6 +3,7 @@ using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Xaml.Dialogs;
 
@@ -27,6 +28,8 @@ public sealed partial class AiModelsDialog : XamlDialog
         LoadButton.Command = new DialogButtonCommand("Load", () => { ViewModel.SetLoaded(true); return Task.CompletedTask; });
         UnloadButton.Title = "Unload";
         UnloadButton.Command = new DialogButtonCommand("Unload", () => { ViewModel.SetLoaded(false); return Task.CompletedTask; });
+        ExtensionsButton.Title = UiText.Get("AiExt.Title", "MCP & skills");
+        ExtensionsButton.Command = new DialogButtonCommand("Extensions", ShowExtensionsAsync);
         CloseButton.Title = "Close";
         CloseButton.Command = new DialogButtonCommand("Close", () => { Close(); return Task.CompletedTask; });
     }
@@ -47,6 +50,7 @@ public sealed partial class AiModelsDialog : XamlDialog
         yield return ("L", "Load");
         yield return ("U", "Unload");
         yield return ("F5", "Refresh");
+        yield return ("M", UiText.Get("AiExt.Title", "MCP & skills"));
     }
 
     public override void OnIdle()
@@ -60,6 +64,11 @@ public sealed partial class AiModelsDialog : XamlDialog
         ViewModel.Dispose();
         base.Close();
     }
+
+    private Task ShowExtensionsAsync() =>
+        ShowDialogAsync(new AiExtensionsDialog(ThemeService, _services, new AiExtensionsModel(
+            _services.GetRequiredService<iTerminal.Application.AI.IAiExtensionsStore>(),
+            _services.GetRequiredService<iTerminal.Application.AI.IAiExtensions>())));
 
     /// <summary>
     /// D downloads the highlighted model when it is one the source offers and does not hold; otherwise asks for the
@@ -109,6 +118,9 @@ public sealed partial class AiModelsDialog : XamlDialog
                     return true;
                 case ConsoleKey.U:
                     ViewModel.SetLoaded(false);
+                    return true;
+                case ConsoleKey.M:
+                    await ShowExtensionsAsync();
                     return true;
                 case ConsoleKey.F5:
                     ViewModel.Read();

@@ -81,6 +81,8 @@ public static class TerminalApp
             services.Remove(descriptor);
         }
         services.AddSingleton<iTerminal.Application.AI.IAiModelSource, SandboxServices.LlamaCppModels>();
+        // MCP servers: no program is started and nothing is sent.
+        services.AddSingleton<iTerminal.Application.AI.IAiMcpConnector, SandboxServices.McpServers>();
         // Ollama and MLX run through TNagy.AIRuntime, which would install and start their servers on this machine: the real
         // model sources, their servers and their start-up jobs are taken out, and each source is replaced by one that is never reachable.
         foreach (ServiceDescriptor descriptor in services

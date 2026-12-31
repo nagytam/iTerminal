@@ -32,5 +32,8 @@
     <Label Size="Fixed 1" Text="" />
   </StackPanel>
   <Label Size="Fixed 1" Text="" />
-  <Button x:Name="CloseButton" Size="Fixed 1" />
+  <StackPanel Orientation="Horizontal" Size="Fixed 1" Gap="1">
+    <Button x:Name="ExtensionsButton" Size="Fill 1" />
+    <Button x:Name="CloseButton" Size="Fill 1" />
+  </StackPanel>
 </StackPanel>

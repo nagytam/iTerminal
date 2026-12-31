@@ -1,0 +1,16 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Xaml.Dialogs.AiMcpServerDialog"
+            DataType="iTerminal.Presentation.Xaml.Models.AiMcpServerModel"
+            Orientation="Vertical" Gap="0">
+  <ix:ItemsComboBox x:Name="TransportBox" x:TypeArguments="iTerminal.Application.AI.AiMcpTransport" Size="Fixed 1" Label="Type"
+                    ItemsSource="{x:Static iTerminal.Presentation.Xaml.Models.AiMcpServerModel.Transports}" SelectedItem="{Binding Transport}" />
+  <TextBox x:Name="NameBox" Size="Fixed 1" Label="Name" Text="{Binding Name}" />
+  <TextBox x:Name="CommandBox" Size="Fixed 1" Label="Command" Text="{Binding Command}" />
+  <TextBox x:Name="ArgumentsBox" Size="Fixed 1" Label="Arguments" Text="{Binding Arguments}" />
+  <TextBox x:Name="FolderBox" Size="Fixed 1" Label="Start folder" Text="{Binding WorkingDirectory}" />
+  <TextBox x:Name="UrlBox" Size="Fixed 1" Label="URL" Text="{Binding Url}" />
+  <TextBox x:Name="TokenBox" Size="Fixed 1" Label="Token variable" Text="{Binding TokenEnvVar}" />
+  <Label x:Name="SecretNote" Size="Fixed 1" Text="" />
+  <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+</StackPanel>

@@ -301,6 +301,99 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>server unreachable</value>
   </data>
+  <data name="AiExt.ApprovalLong" xml:space="preserve">
+    <value>{0} lines of arguments: scroll to see all of them.</value>
+  </data>
+  <data name="AiExt.ApprovalScope" xml:space="preserve">
+    <value>Yes also allows later calls of this tool, with any arguments.</value>
+  </data>
+  <data name="AiExt.ApprovalServer" xml:space="preserve">
+    <value>Server: {0}</value>
+  </data>
+  <data name="AiExt.ApprovalSummary" xml:space="preserve">
+    <value>Run an MCP tool?</value>
+  </data>
+  <data name="AiExt.ApprovalTool" xml:space="preserve">
+    <value>Tool: {0}</value>
+  </data>
+  <data name="AiExt.CommandNeeded" xml:space="preserve">
+    <value>A command server needs the program to start.</value>
+  </data>
+  <data name="AiExt.Connected" xml:space="preserve">
+    <value>{0}: connected, {1} tools</value>
+  </data>
+  <data name="AiExt.Corrupt" xml:space="preserve">
+    <value>The stored configuration cannot be read; a change replaces it.</value>
+  </data>
+  <data name="AiExt.DuplicateSkill" xml:space="preserve">
+    <value>skill {0} is already loaded</value>
+  </data>
+  <data name="AiExt.Empty" xml:space="preserve">
+    <value>Nothing yet. N adds a server, F a skill folder.</value>
+  </data>
+  <data name="AiExt.FolderQuestion" xml:space="preserve">
+    <value>Folder that holds the skill folders</value>
+  </data>
+  <data name="AiExt.HintDelete" xml:space="preserve">
+    <value>Delete (asks first)</value>
+  </data>
+  <data name="AiExt.HintEdit" xml:space="preserve">
+    <value>Change the highlighted row</value>
+  </data>
+  <data name="AiExt.HintFolder" xml:space="preserve">
+    <value>Add a skill folder</value>
+  </data>
+  <data name="AiExt.HintServer" xml:space="preserve">
+    <value>Add an MCP server</value>
+  </data>
+  <data name="AiExt.HintTest" xml:space="preserve">
+    <value>Test the server's connection</value>
+  </data>
+  <data name="AiExt.HintToggle" xml:space="preserve">
+    <value>Turn it on or off</value>
+  </data>
+  <data name="AiExt.Keys" xml:space="preserve">
+    <value>N server  F skills  E edit  Space on/off  T test  Del delete</value>
+  </data>
+  <data name="AiExt.NameNeeded" xml:space="preserve">
+    <value>A server needs a name of at most 32 characters.</value>
+  </data>
+  <data name="AiExt.NameTaken" xml:space="preserve">
+    <value>Another server already has that name.</value>
+  </data>
+  <data name="AiExt.NoToken" xml:space="preserve">
+    <value>no token: set {0}</value>
+  </data>
+  <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
+    <value>Replace the unreadable stored configuration? (y/n)</value>
+  </data>
+  <data name="AiExt.SecretNote" xml:space="preserve">
+    <value>Do not put secrets in the arguments or the URL.</value>
+  </data>
+  <data name="AiExt.ServerTitle" xml:space="preserve">
+    <value>MCP server</value>
+  </data>
+  <data name="AiExt.StillConnecting" xml:space="preserve">
+    <value>still connecting</value>
+  </data>
+  <data name="AiExt.Testing" xml:space="preserve">
+    <value>{0}: connecting...</value>
+  </data>
+  <data name="AiExt.TimedOut" xml:space="preserve">
+    <value>no answer in time</value>
+  </data>
+  <data name="AiExt.Title" xml:space="preserve">
+    <value>MCP &amp; skills</value>
+  </data>
+  <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
+    <value>a token is only sent over https</value>
+  </data>
+  <data name="AiExt.UrlNeeded" xml:space="preserve">
+    <value>An HTTP server needs an http or https address.</value>
+  </data>
+  <data name="AiExt.UrlUser" xml:space="preserve">
+    <value>Leave the user and password out of the address.</value>
+  </data>
   <data name="AiManager.Activate" xml:space="preserve">
     <value>Activate</value>
   </data>
