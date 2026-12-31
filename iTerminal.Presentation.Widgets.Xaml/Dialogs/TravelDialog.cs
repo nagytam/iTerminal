@@ -80,6 +80,7 @@ public sealed partial class TravelDialog : XamlDialog
     {
         base.OnIdle();
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

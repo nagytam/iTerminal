@@ -125,6 +125,9 @@ public sealed class MarketTerminalModel(IStockService service) : ObservableModel
 
     public static string Hints => MarketFormatting.KeyHints;
 
+    /// <summary>True while a lookup, a refresh or a history download runs.</summary>
+    public bool IsBusy => _request.IsBusy || _historyRequest.IsBusy;
+
     public Task RequestTask => _request.Task;
 
     public void Open()

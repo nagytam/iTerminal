@@ -231,6 +231,9 @@ public sealed class TravelModel(ITravelService travel, IForecastService forecast
         ShowImportStatus();
     }
 
+    /// <summary>True while a request runs: the dialog's spinner turns.</summary>
+    public bool IsBusy => _request.IsBusy;
+
     /// <summary>The dialog's idle pass: the newest lookup's outcome, and the import's progress.</summary>
     public void OnIdle()
     {

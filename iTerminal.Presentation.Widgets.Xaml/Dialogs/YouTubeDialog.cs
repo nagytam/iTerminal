@@ -70,6 +70,7 @@ public sealed partial class YouTubeDialog : XamlDialog
     {
         base.OnIdle();
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

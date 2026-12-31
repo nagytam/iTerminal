@@ -62,6 +62,7 @@ public sealed partial class CurrencyConverterDialog : XamlDialog
     {
         base.OnIdle();
         ViewModel.ApplyPending();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

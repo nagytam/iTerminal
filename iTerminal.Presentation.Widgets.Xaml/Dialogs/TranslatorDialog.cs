@@ -74,6 +74,7 @@ public sealed partial class TranslatorDialog : XamlDialog
         base.OnIdle();
         ViewModel.TranslationWidth = Math.Max(8, (int)Output.ViewSize.Width - 2);
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     public override void Close()

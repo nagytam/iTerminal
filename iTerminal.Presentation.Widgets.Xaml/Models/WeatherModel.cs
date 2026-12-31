@@ -33,6 +33,7 @@ public sealed class WeatherModel : ObservableModel
     private volatile bool _placesChanged;
     private volatile bool _forecastBusy;
     private volatile bool _refreshAgain;
+    private volatile bool _searchBusy;
     private string? _selectKey;
 
     private bool _searching;
@@ -119,6 +120,9 @@ public sealed class WeatherModel : ObservableModel
         ? UiText.Get("Hints.WeatherSearchXaml", "Enter:search/save  Tab:query/found  Esc:back")
         : WeatherFormatting.KeyHints;
 
+    /// <summary>True while a search or a forecast download runs.</summary>
+    public bool IsBusy => _searchBusy || _forecastBusy;
+
     /// <summary>The place, the house when it is the home place, and how old its forecast is.</summary>
     public string Header
     {
@@ -185,6 +189,7 @@ public sealed class WeatherModel : ObservableModel
             _searchGeneration++;
             _parkedHits = null;
             _parkedMessage = null;
+            _searchBusy = false;
         }
         Query = string.Empty;
         Hits = [];
@@ -217,6 +222,7 @@ public sealed class WeatherModel : ObservableModel
             generation = ++_searchGeneration;
             _parkedHits = null;
             _parkedMessage = null;
+            _searchBusy = true;
         }
         Status = UiText.Get("Msg.Searching", "Searching…");
         _ = Task.Run(async () =>
@@ -229,6 +235,7 @@ public sealed class WeatherModel : ObservableModel
                     if (generation == _searchGeneration)
                     {
                         _parkedHits = (query, hits);
+                        _searchBusy = false;
                     }
                 }
             }
@@ -239,6 +246,7 @@ public sealed class WeatherModel : ObservableModel
                     if (generation == _searchGeneration)
                     {
                         _parkedMessage = string.Format(UiText.Get("Msg.SearchFailed", "Error: search failed — {0}"), exception.Message);
+                        _searchBusy = false;
                     }
                 }
             }

@@ -105,6 +105,7 @@ public sealed partial class WeatherDialog : XamlDialog
     {
         base.OnIdle();
         ViewModel.OnIdle();
+        BusySpinner.IsActive = ViewModel.IsBusy;
     }
 
     /// <summary>Esc: in the search, back to the places (or, with none saved, closed); otherwise closed.</summary>

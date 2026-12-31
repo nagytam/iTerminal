@@ -4,16 +4,69 @@ using iConsole.Services;
 
 namespace iConsole.Controls;
 
+/// <summary>The frames a <see cref="Spinner"/> cycles through. Every frame takes one column.</summary>
+public enum SpinnerStyle
+{
+    Dots,
+    /// <summary>Plain ASCII, for a terminal or font without the other glyphs.</summary>
+    Line,
+    Circle,
+    Arc,
+    Quadrant,
+    Arrow,
+    Pulse,
+}
+
 public class Spinner : Control
 {
-    private static readonly string[] Frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+    private static readonly string[][] FrameSets =
+    [
+        ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
+        ["-", "\\", "|", "/"],
+        ["◐", "◓", "◑", "◒"],
+        ["◜", "◠", "◝", "◞", "◡", "◟"],
+        ["▖", "▘", "▝", "▗"],
+        ["←", "↖", "↑", "↗", "→", "↘", "↓", "↙"],
+        ["·", "•", "●", "•"],
+    ];
+
+    private string[] _frames = FrameSets[0];
+    private SpinnerStyle _style;
+    private bool _isActive = true;
 
     private readonly IDateTimeProviderService _dateTimeProviderService;
     private int _frameIndex = 0;
     private DateTime _lastFrameChange;
 
     public string Label { get; set; } = string.Empty;
-    public bool IsActive { get; set; } = true;
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            if (_isActive != value)
+            {
+                _isActive = value;
+                StateHasChanged();
+            }
+        }
+    }
+
+    /// <summary>Which frames are shown; a change starts at the first one.</summary>
+    public SpinnerStyle Style
+    {
+        get => _style;
+        set
+        {
+            if (_style != value)
+            {
+                _frames = FrameSets[Enum.IsDefined(value) ? (int)value : 0];
+                _style = value;
+                _frameIndex = 0;
+                StateHasChanged();
+            }
+        }
+    }
 
     /// <summary>How long each frame is shown. OnIdle is driven by the render loop (up to ~1000/s), so
     /// frame advancement is gated by elapsed wall-clock time rather than idle-tick count — otherwise the
@@ -38,7 +91,7 @@ public class Spinner : Control
             var now = _dateTimeProviderService.Now;
             if (now - _lastFrameChange >= FrameInterval)
             {
-                _frameIndex = (_frameIndex + 1) % Frames.Length;
+                _frameIndex = (_frameIndex + 1) % _frames.Length;
                 _lastFrameChange = now;
                 StateHasChanged();
             }
@@ -50,7 +103,7 @@ public class Spinner : Control
     {
         base.Draw(buffer);
         var colorScheme = ThemeService.CurrentColorScheme;
-        var frame = IsActive ? Frames[_frameIndex] : " ";
+        var frame = IsActive ? _frames[_frameIndex] : " ";
         var text = string.IsNullOrEmpty(Label) ? frame : frame + " " + Label;
         text = text.PadRight((int)ViewSize.Width);
         var s = new ConxelString(text, Foreground ?? colorScheme.Foreground, Background ?? colorScheme.Background);

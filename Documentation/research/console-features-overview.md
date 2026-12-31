@@ -25,7 +25,6 @@ This document records console and terminal UI libraries from languages the older
 | Grouped table rows (item 135) | ConsoleMonster | Missing | `Table<T>`, `VirtualTable<T>` |
 | Export of table or list data (item 137) | ConsoleMonster, termr | Partly: screen export only (`ScreenRecorder`) | `Table<T>`, `ScreenRecorder` |
 | Chart zoom, pan and crosshair (item 138) | ConsoleMonster | Missing | `ScatterChart`, `ChartCanvas` |
-| Metric tile (item 139) | termr | Missing | `BoxPanel`, `Digits` |
 | Data profile of a table (item 140) | termr | Missing | `Table<T>`, the CSV viewer |
 | Undo and redo in a single-line field (item 141) | SageTUI | Partly: the editor has undo, `TextBox` does not | `TextBox` |
 | Crash banner and restore after an unhandled exception (item 142) | SageTUI | Missing as a banner; the exit path is now read (status of 2026-11-26) | `Desktop`, `ConsoleOwnership` |
@@ -34,7 +33,6 @@ This document records console and terminal UI libraries from languages the older
 | Row identity in the virtual controls (item 145) | vui.el | Partly: `ListBox<T>` keeps the selection on the item; the virtual controls keep the cursor as a row number | `VirtualRowsControl<T>`, `IVirtualDataSource<T>` |
 | Alternate screen buffer (item 146) | termax.pony | Missing; the drivers clear the console instead | `SystemConsoleDriver`, `VirtualSequenceConsoleDriver`, `Desktop` start and stop |
 | Hot-key marker in a caption (item 147) | simple_tui | Partly: the `&` marker works in `ContextMenuItem` only | `Button`, `MenuItem`, `MenuBar` |
-| Find a control by name (item 148) | purescript-blessed | Missing | `Control`, `IControl` |
 | Colour picker with channel sliders and hex input (item 149) | QB64_GJ_LIB | Partly: `ColorPicker` is a grid of the sixteen console colours | `ColorPicker`, `Slider` |
 | Colour spaces beyond RGB (item 150) | QB64_GJ_LIB | Missing; depends on items 3 and 34 | `Color`, `AnsiRenderer` |
 | Circle, ellipse and triangle primitives (item 151) | Red View text UI backend | Missing | `ChartCanvas`, `LineCanvas` |
@@ -42,7 +40,6 @@ This document records console and terminal UI libraries from languages the older
 | ANSI art file viewer (item 153) | ANSI-Print-64 | Missing | `TextViewerControl`, the F3 viewer |
 | Named areas in the grid layout (item 154) | tui.mbt | Missing | `GridPanel`, `BorderedGrid` |
 | Reusable location list, quickfix style (item 155) | vim-quickui | Partly: the search drive and its status bar only | `VirtualListBox<T>`, `VirtualTable<T>`, `TextViewerControl.ShowLine` |
-| User object on each control (item 156) | Gambas gb.term.form | Missing | `Control` |
 | Console code page setting (item 161) | LibCon (AutoHotkey) | Missing; the app sets no console code page | `SystemConsoleDriver`, the Windows input project |
 
 ### Suggested order
@@ -1206,3 +1203,10 @@ Other notes:
 
 - The overview says the highest item is 161 (Survey 8). It is 164 (Survey 11), and the next new number is 165, as the Survey 14 block says.
 - `ui-framework.md` (not edited) still says "No width handling was found" for its item 1. `TextWidth` (`iConsole/Display/TextWidth.cs`) now gives the column count, as the older Survey 14 block records.
+
+#### Status after the change of 2026-12-31
+
+- **Item 139 (metric tile): built** as `MetricTile` (`iConsole/Controls/MetricTile.cs`).
+- **Item 148 (find a control by name): built** as `Control.FindControl<T>(name)`.
+- **Item 156 (user object on a control): built** as `Control.Tag`.
+- **Item 71 (spinner variants): built** as `Spinner.Style` (`SpinnerStyle`).
