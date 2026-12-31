@@ -1,5 +1,7 @@
 using System.Text;
+using System.Globalization;
 using iTerminal.Domain.Data;
+using iTerminal.Domain.Data.Documents;
 using iTerminal.Infrastructure.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,12 @@ internal sealed class DocumentSearchIndex
     private const int SnippetTokens = 12;
 
     private const string TableName = "DocumentSearch";
+
+    /// <summary>
+    /// The rowid of each document's row in <see cref="TableName"/>. FTS5 can find a row quickly only by rowid or by
+    /// <c>MATCH</c>: deleting by the unindexed path reads the whole index, once for every document written.
+    /// </summary>
+    private const string KeyTableName = "DocumentSearchKeys";
 
     private readonly Lock _lock = new();
     private bool _checked;
@@ -66,30 +74,47 @@ internal sealed class DocumentSearchIndex
                 return _available;
             }
 
-            _checked = true;
-
             try
             {
+                DropOutdated(context);
+                context.Database.ExecuteSqlRaw(
+                    $"CREATE TABLE IF NOT EXISTS {KeyTableName}(Id INTEGER PRIMARY KEY, Path TEXT NOT NULL UNIQUE);");
+
                 // 'unicode61' folds case and, with remove_diacritics, matches "resume" against
-                // "résumé" — which is what someone searching their own documents expects.
+                // "résumé" — which is what someone searching their own documents expects. Meta holds the name, folder, title
+                // and author, so a query can take one word from the file name and another from the text.
                 context.Database.ExecuteSqlRaw(
                     $"CREATE VIRTUAL TABLE IF NOT EXISTS {TableName} USING fts5("
-                    + "Path UNINDEXED, Text, tokenize='unicode61 remove_diacritics 2');");
+                    + "Path UNINDEXED, Meta, Text, tokenize='unicode61 remove_diacritics 2');");
 
                 _available = true;
+                _checked = true;
                 RebuildIfEmpty(context);
             }
-            catch (SqliteException)
-            {
-                // A SQLite built without FTS5. Search still works, just by scanning.
-                _available = false;
-            }
-            catch (Exception)
+            catch (Exception exception)
             {
                 _available = false;
+
+                // A SQLite built without FTS5 stays that way; search still works, by scanning. Any other failure, a locked
+                // database for one, is tried again on the next call instead of switching the index off for the session.
+                _checked = exception.Message.Contains("no such module", StringComparison.OrdinalIgnoreCase);
             }
 
             return _available;
+        }
+    }
+
+    /// <summary>Drops a full-text table of the earlier shape, which had no metadata column; the rebuild refills it.</summary>
+    private static void DropOutdated(iTerminalDbContext context)
+    {
+        using SqliteCommand command = CreateCommand(
+            context,
+            $"SELECT COUNT(*) FROM pragma_table_info('{TableName}') WHERE name = 'Meta';");
+        bool current = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
+        if (!current)
+        {
+            context.Database.ExecuteSqlRaw($"DROP TABLE IF EXISTS {TableName};");
+            context.Database.ExecuteSqlRaw($"DROP TABLE IF EXISTS {KeyTableName};");
         }
     }
 
@@ -111,8 +136,17 @@ internal sealed class DocumentSearchIndex
                 return;
             }
 
+            // One transaction: a rebuild cut short would leave a part-filled index that no longer counts as empty.
+            using IDbContextTransaction? transaction =
+                context.Database.CurrentTransaction is null ? context.Database.BeginTransaction() : null;
+            context.Database.ExecuteSqlRaw($"DELETE FROM {KeyTableName};");
+            context.Database.ExecuteSqlRaw($"INSERT INTO {KeyTableName}(Path) SELECT Path FROM DocumentContents;");
             context.Database.ExecuteSqlRaw(
-                $"INSERT INTO {TableName}(Path, Text) SELECT Path, Text FROM DocumentContents;");
+                $"INSERT INTO {TableName}(rowid, Path, Meta, Text) "
+                + "SELECT k.Id, c.Path, COALESCE(d.FileName || ' ' || d.RelativeFolder || ' ' || d.Title || ' ' || d.Author, ''), c.Text "
+                + $"FROM DocumentContents c JOIN {KeyTableName} k ON k.Path = c.Path "
+                + "LEFT JOIN Documents d ON d.Path = c.Path;");
+            transaction?.Commit();
         }
         catch (Exception)
         {
@@ -128,7 +162,7 @@ internal sealed class DocumentSearchIndex
     }
 
     /// <summary>Replaces the indexed text for one document. Removal first: FTS5 has no upsert.</summary>
-    public void Upsert(iTerminalDbContext context, string path, string text)
+    public void Upsert(iTerminalDbContext context, DocumentEntry entry, string text)
     {
         if (!EnsureCreated(context))
         {
@@ -137,7 +171,7 @@ internal sealed class DocumentSearchIndex
 
         try
         {
-            Remove(context, [path]);
+            Remove(context, [entry.Path]);
 
             if (text.Length == 0)
             {
@@ -146,8 +180,10 @@ internal sealed class DocumentSearchIndex
 
             using SqliteCommand command = CreateCommand(
                 context,
-                $"INSERT INTO {TableName}(Path, Text) VALUES ($path, $text);");
-            command.Parameters.AddWithValue("$path", path);
+                $"INSERT INTO {KeyTableName}(Path) VALUES ($path); "
+                + $"INSERT INTO {TableName}(rowid, Path, Meta, Text) VALUES (last_insert_rowid(), $path, $meta, $text);");
+            command.Parameters.AddWithValue("$path", entry.Path);
+            command.Parameters.AddWithValue("$meta", $"{entry.FileName} {entry.RelativeFolder} {entry.Title} {entry.Author}");
             command.Parameters.AddWithValue("$text", text);
             command.ExecuteNonQuery();
         }
@@ -167,7 +203,10 @@ internal sealed class DocumentSearchIndex
 
         try
         {
-            using SqliteCommand command = CreateCommand(context, $"DELETE FROM {TableName} WHERE Path = $path;");
+            using SqliteCommand command = CreateCommand(
+                context,
+                $"DELETE FROM {TableName} WHERE rowid = (SELECT Id FROM {KeyTableName} WHERE Path = $path); "
+                + $"DELETE FROM {KeyTableName} WHERE Path = $path;");
             SqliteParameter parameter = command.Parameters.Add("$path", SqliteType.Text);
 
             foreach (string path in paths)
@@ -218,8 +257,8 @@ internal sealed class DocumentSearchIndex
     {
         using SqliteCommand command = CreateCommand(
             context,
-            $"SELECT Path, snippet({TableName}, 1, '', '', '…', {SnippetTokens}), rank "
-            + $"FROM {TableName} WHERE {TableName} MATCH $query ORDER BY rank LIMIT $limit;");
+            $"SELECT Path, snippet({TableName}, 2, '', '', '…', {SnippetTokens}), bm25({TableName}, 0.0, 4.0, 1.0) AS score "
+            + $"FROM {TableName} WHERE {TableName} MATCH $query ORDER BY score LIMIT $limit;");
 
         command.Parameters.AddWithValue("$query", BuildMatchExpression(tokens));
         command.Parameters.AddWithValue("$limit", limit);
@@ -309,7 +348,9 @@ internal sealed class DocumentSearchIndex
 
         foreach (char character in query)
         {
-            if (char.IsLetterOrDigit(character) || character == '_')
+            // A combining mark belongs to the letter before it: a decomposed "é" must not split the word in two.
+            if (char.IsLetterOrDigit(character) || character == '_'
+                || CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
             {
                 builder.Append(character);
                 continue;

@@ -126,6 +126,7 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
                 || partName.StartsWith("word/header", StringComparison.OrdinalIgnoreCase)
                 || partName.StartsWith("word/footer", StringComparison.OrdinalIgnoreCase)
                 || partName.Equals("word/footnotes.xml", StringComparison.OrdinalIgnoreCase)
+                || partName.Equals("word/comments.xml", StringComparison.OrdinalIgnoreCase)
                 || partName.Equals("word/endnotes.xml", StringComparison.OrdinalIgnoreCase),
 
             ".xlsx" or ".xlsm" or ".xltx" or ".xltm" =>
@@ -206,7 +207,8 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
     private static readonly HashSet<string> BreakElements =
         new(StringComparer.Ordinal)
         {
-            "p", "h", "br", "tab", "cr", "row", "tr", "table-row", "si", "c", "tc",
+            // "s" and "line-break" are OpenDocument's written-out space and line break.
+            "p", "h", "br", "tab", "cr", "s", "line-break", "row", "tr", "table-row", "si", "c", "tc",
         };
 
     private static void AppendPartText(ZipArchiveEntry entry, StringBuilder builder)
@@ -228,18 +230,33 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
             // the first closing tag would lose the rest of the paragraph.
             int textDepth = 0;
 
+            // A spreadsheet cell keeps a number, or a formula's result, in <v>. A shared string's <v> is only its index in the
+            // table already read, and a boolean's is 0 or 1; neither is text of the document.
+            bool spreadsheet = entry.FullName.StartsWith("xl/worksheets/", StringComparison.OrdinalIgnoreCase);
+            bool skipValue = false;
+            bool inValue = false;
+
             while (reader.Read())
             {
                 switch (reader.NodeType)
                 {
                     case XmlNodeType.Element:
-                        if (TextElements.Contains(reader.LocalName) && !reader.IsEmptyElement)
+                        if (spreadsheet && reader.LocalName == "c")
+                        {
+                            skipValue = reader.GetAttribute("t") is "s" or "b";
+                        }
+
+                        if (spreadsheet && reader.LocalName == "v")
+                        {
+                            inValue = !skipValue && !reader.IsEmptyElement;
+                        }
+                        else if (TextElements.Contains(reader.LocalName) && !reader.IsEmptyElement)
                         {
                             textDepth++;
                         }
                         else if (reader.IsEmptyElement && BreakElements.Contains(reader.LocalName))
                         {
-                            builder.Append('\n');
+                            builder.Append(reader.LocalName == "s" ? ' ' : '\n');
                         }
 
                         break;
@@ -247,7 +264,7 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
                     case XmlNodeType.Text:
                     case XmlNodeType.CDATA:
                     case XmlNodeType.SignificantWhitespace:
-                        if (textDepth > 0)
+                        if (textDepth > 0 || inValue)
                         {
                             builder.Append(reader.Value);
                         }
@@ -255,6 +272,11 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
                         break;
 
                     case XmlNodeType.EndElement:
+                        if (reader.LocalName == "v")
+                        {
+                            inValue = false;
+                        }
+
                         if (TextElements.Contains(reader.LocalName) && textDepth > 0)
                         {
                             textDepth--;
