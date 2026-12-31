@@ -175,7 +175,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Research cross-reference**
 
-Finding 88 the start-up step that hid finding 97. The security overview covers the credentials.
+Finding 88 describes the start-up step that hid finding 97. The security overview covers the credentials.
 
 **Suggested order**
 
