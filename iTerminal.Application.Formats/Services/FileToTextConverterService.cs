@@ -4,6 +4,7 @@ using iConsole.Localization;
 using iConsole.Model;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 using UglyToad.PdfPig;
+using UglyToad.PdfPig.Exceptions;
 using iConsole.Data;
 using iConsole.Interfaces;
 using System.Text;
@@ -210,6 +211,13 @@ public class FileToTextConverterService : IFileToTextConverterService
         || MacOsPackageExtensions.Contains(extension)
         || AppleSummaries.ContainsKey(extension);
 
+    /// <summary>
+    /// True for an exception that means a reader could not make sense of the bytes. A reader is meant to throw
+    /// <see cref="FormatException"/>, but a damaged file can reach an index, a date or a decompressor first.
+    /// </summary>
+    private static bool IsReaderFailure(Exception exception) =>
+        exception is not (OutOfMemoryException or OperationCanceledException);
+
     private static void AddLines(ITextModel textModel, IReadOnlyList<string> lines)
     {
         foreach (string line in lines)
@@ -261,7 +269,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             lines = await Task.Run(() => PdbFileSummary.Summarize(content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             // Neither debug symbol format: a .pdb that is really text (or anything else) is shown as text, as before.
             await ReadTextFileAsync(url, fileSystem, textModel);
@@ -299,8 +307,7 @@ public class FileToTextConverterService : IFileToTextConverterService
             return [];
         }
 
-        // Only the bytes are read, so a PDF on an SSH, archive or memory drive is checked like a local one. The PDF text itself is
-        // still read from a path, so on those drives the two can disagree. The read stops at the size limit instead of loading a
+        // Only the bytes are read, so a PDF on an SSH, archive or memory drive is checked like a local one. The read stops at the size limit instead of loading a
         // file that would only be refused afterwards.
         byte[] content;
         try
@@ -395,7 +402,7 @@ public class FileToTextConverterService : IFileToTextConverterService
             }
             else if (url.Extension.Equals("pdf", StringComparison.InvariantCultureIgnoreCase))
             {
-                ReadPdfFile(url, textModel);
+                await ReadBinaryFileAsync(url, fileSystem, textModel, ReadPdfText);
             }
             else if (url.Extension.Equals("html", StringComparison.InvariantCultureIgnoreCase)
                   || url.Extension.Equals("htm", StringComparison.InvariantCultureIgnoreCase))
@@ -547,20 +554,28 @@ public class FileToTextConverterService : IFileToTextConverterService
         }
     }
 
-    private static void ReadPdfFile(Url url, ITextModel textModel)
+    private static List<string> ReadPdfText(byte[] content)
     {
-        using var pdf = PdfDocument.Open(url.Path);
-        foreach (var page in pdf.GetPages())
+        List<string> lines = [];
+        try
         {
-            var text = ContentOrderTextExtractor.GetText(page);
-
-
-            var lines = text.Split(Environment.NewLine);
-            foreach (var line in lines)
+            using var pdf = PdfDocument.Open(content);
+            foreach (var page in pdf.GetPages())
             {
-                textModel.Lines.Add(line);
+                lines.AddRange(ContentOrderTextExtractor.GetText(page).Split(Environment.NewLine));
             }
         }
+        catch (PdfDocumentEncryptedException)
+        {
+            lines.Add($"[{ViewerText.Get("Pdf.Encrypted", "This PDF is encrypted; its text cannot be read without the password")}]");
+        }
+        catch (Exception exception) when (IsReaderFailure(exception))
+        {
+            // The pages read before the damage stay.
+            lines.Add($"[{ViewerText.Get("Pdf.Damaged", "This PDF could not be read; it may be damaged")}]");
+        }
+
+        return lines;
     }
 
     private static async Task ReadHtmlFileAsync(Url url, IFileSystem fileSystem, ITextModel textModel)
@@ -652,12 +667,18 @@ public class FileToTextConverterService : IFileToTextConverterService
 
         if (recognises(content))
         {
-            AddLines(textModel, read(content));
+            try
+            {
+                AddLines(textModel, read(content));
+                return;
+            }
+            catch (Exception exception) when (IsReaderFailure(exception))
+            {
+                // A header that is right over a body that is not: shown as text, like any other unreadable file.
+            }
         }
-        else
-        {
-            await ReadTextFileAsync(url, fileSystem, textModel);
-        }
+
+        await ReadTextFileAsync(url, fileSystem, textModel);
     }
 
     /// <summary>
@@ -748,79 +769,45 @@ public class FileToTextConverterService : IFileToTextConverterService
         if (memoryFile?.Content is null)
             return;
 
-        // Some test environments lack a TIFF codec for SkiaSharp. For TIFF images
-        // we prefer to use a precomputed expected ASCII-art file located next to
-        // the image (e.g. sample.tiff.expected.txt) so unit tests remain stable.
-        if (url.Extension.Equals("tiff", StringComparison.OrdinalIgnoreCase)
-            || url.Extension.Equals("tif", StringComparison.OrdinalIgnoreCase))
-        {
-            try
-            {
-                var expectedPath = url.Path + ".expected.txt";
-                if (File.Exists(expectedPath))
-                {
-                    var lines = await File.ReadAllLinesAsync(expectedPath, Encoding.UTF8);
-                    foreach (var line in lines)
-                        textModel.Lines.Add(line);
-                    return;
-                }
-            }
-            catch
-            {
-                // ignore and continue to attempt decode
-            }
-        }
-
-        // SkiaSharp's Decode is synchronous, so wrap in Task.Run to keep async API.
-        // Some platforms/builds may not include all native codecs (e.g. TIFF),
-        // so attempt a fallback decode using System.Drawing when SkiaSharp fails.
-        SKBitmap? bitmap = null;
-        try
-        {
-            bitmap = await Task.Run(() =>
-            {
-                try
-                {
-                    return SKBitmap.Decode(memoryFile.Content);
-                }
-                catch
-                {
-                    return null;
-                }
-            });
-        }
-        catch
-        {
-            bitmap = null;
-        }
-
-        // Fallback: on environments where Skia lacks a TIFF codec, provide a
-        // deterministic test-friendly fallback by reading a precomputed expected
-        // ASCII-art file adjacent to the image. This keeps unit tests stable
-        // without introducing extra native codec dependencies.
+        byte[] content = memoryFile.Content;
+        (SKBitmap? bitmap, bool tooLarge) = await Task.Run(() => DecodePicture(content));
         if (bitmap == null)
         {
-            try
-            {
-                var expectedPath = url.Path + ".expected.txt";
-                if (File.Exists(expectedPath))
-                {
-                    var lines = await File.ReadAllLinesAsync(expectedPath, Encoding.UTF8);
-                    foreach (var line in lines)
-                        textModel.Lines.Add(line);
-                    return;
-                }
-            }
-            catch
-            {
-                // ignore and fall through to return below
-            }
-        }
-
-        if (bitmap == null)
+            textModel.Lines.Add(tooLarge
+                ? $"[{ViewerText.Get("Picture.TooLarge", "The picture is too large to draw")}]"
+                : $"[{ViewerText.Get("Picture.NotDecoded", "The picture could not be decoded")}]");
             return;
+        }
 
         AppendAsciiArt(bitmap, textModel);
+    }
+
+    /// <summary>The most pixels a picture may declare and still be decoded: 16384 × 16384, about 1 GB as a bitmap.</summary>
+    private const long MaxPicturePixels = 16_384L * 16_384;
+
+    /// <summary>
+    /// Decodes a picture. The size its header declares is checked first, so a small damaged or hostile file cannot
+    /// ask for gigabytes. A format Skia has no codec for (TIFF, say) gives no bitmap.
+    /// </summary>
+    private static (SKBitmap? Bitmap, bool TooLarge) DecodePicture(byte[] content)
+    {
+        try
+        {
+            using SKData data = SKData.CreateCopy(content);
+            using SKCodec? codec = SKCodec.Create(data);
+            if (codec is null)
+            {
+                return (null, false);
+            }
+
+            return (long)codec.Info.Width * codec.Info.Height > MaxPicturePixels
+                ? (null, true)
+                : (SKBitmap.Decode(content), false);
+        }
+        catch (Exception exception) when (IsReaderFailure(exception))
+        {
+            return (null, false);
+        }
     }
 
     /// <summary>
@@ -978,7 +965,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             summary = await Task.Run(() => ModelFileSummary.Summarize(url.Extension, content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             await ReadTextFileAsync(url, fileSystem, textModel);
             return;
@@ -1012,7 +999,7 @@ public class FileToTextConverterService : IFileToTextConverterService
             content = await Task.Run(() => WoffFile.Unwrap(raw));
             info = await Task.Run(() => FontFileReader.Read(content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             await ReadTextFileAsync(url, fileSystem, textModel);
             return;
@@ -1045,7 +1032,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             lines = await Task.Run(() => WasmModuleSummary.Summarize(content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             await ReadTextFileAsync(url, fileSystem, textModel);
             return;
@@ -1075,7 +1062,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             lines = await Task.Run(() => summarize(content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             await ReadTextFileAsync(url, fileSystem, textModel);
             return;
@@ -1121,7 +1108,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             summary = summarize(string.Join("\n", textModel.Lines));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             return;
         }
@@ -1207,7 +1194,7 @@ public class FileToTextConverterService : IFileToTextConverterService
         {
             document = await Task.Run(() => PsdDocument.Parse(content));
         }
-        catch (FormatException)
+        catch (Exception exception) when (IsReaderFailure(exception))
         {
             await ReadTextFileAsync(url, fileSystem, textModel);
             return;

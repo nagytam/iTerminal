@@ -140,13 +140,13 @@ public static class ResourceForkFontSummary
                     throw new FormatException("a resource's data lies outside the data area");
                 }
 
-                int valueLength = (int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan((int)valueOffset));
+                long valueLength = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan((int)valueOffset));
                 if (valueOffset + 4 + valueLength > dataOffset + dataLength)
                 {
                     throw new FormatException("a resource runs past the data area");
                 }
 
-                resources.Add(new Resource(type, id, NameOf(bytes, nameList, nameOffset, mapEnd), (int)valueOffset + 4, valueLength));
+                resources.Add(new Resource(type, id, NameOf(bytes, nameList, nameOffset, mapEnd), (int)valueOffset + 4, (int)valueLength));
             }
         }
 
