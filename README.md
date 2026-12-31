@@ -100,6 +100,10 @@ dotnet build iTerminal.Packaging.Linux/iTerminal.Packaging.Linux.proj -p:Version
 
 See [CLAUDE.md](CLAUDE.md) for detailed architecture notes.
 
+## Privacy
+iTerminal has no telemetry. What it stores locally, what it sends to AI providers and which network
+requests it makes are described in the [Privacy Policy](PRIVACY.md).
+
 ## Author
 Tamás Nagy — <mail@tamas-nagy.net> — [github.com/nagytam](https://github.com/nagytam)
 
