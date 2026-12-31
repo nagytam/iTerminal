@@ -3,21 +3,32 @@ using iTerminal.Application.AI;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
-/// <summary>A row of the MCP and skills list: a server or a skill folder.</summary>
-public sealed record AiExtensionRow(AiMcpServer? Server, AiSkillFolder? Folder)
+/// <summary>
+/// A row of the list: a server, a skill folder, an agent folder or an agent. <see cref="FromFile"/> marks one that
+/// <c>appSettings.json</c> gives, which can be turned off or replaced but not deleted.
+/// </summary>
+public sealed record AiExtensionRow(AiMcpServer? Server, AiSkillFolder? Folder, AiAgentFolder? AgentFolder = null, AiAgentDefinition? Agent = null, bool FromFile = false)
 {
+    public bool IsEnabled => Server?.Enabled ?? Folder?.Enabled ?? AgentFolder?.Enabled ?? Agent!.Enabled;
+
+    public string Name => Server?.Name ?? Folder?.Path ?? AgentFolder?.Path ?? Agent!.Name;
+
     public override string ToString()
     {
-        bool enabled = Server?.Enabled ?? Folder!.Enabled;
-        string mark = enabled ? "[x]" : "[ ]";
-        return Server is { } server
-            ? $"{mark} MCP    {server.Name,-20} {(server.Transport == AiMcpTransport.Http ? server.Url : $"{server.Command} {server.Arguments}")}"
-            : $"{mark} Skills {Folder!.Path}";
+        string mark = IsEnabled ? "[x]" : "[ ]";
+        string from = FromFile ? " (appSettings.json)" : string.Empty;
+        return AiText.Printable(this switch
+        {
+            { Server: { } server } => $"{mark} MCP    {server.Name,-20} {(server.Transport == AiMcpTransport.Http ? server.Url : $"{server.Command} {server.Arguments}")}{from}",
+            { Folder: not null } => $"{mark} Skills {Name}{from}",
+            { AgentFolder: not null } => $"{mark} Agents {Name}{from}",
+            _ => $"{mark} Agent  {Name,-20} {Agent!.Description}{from}",
+        });
     }
 }
 
 /// <summary>
-/// The MCP servers and skill folders of the AI models. Every change is saved at once; over a stored value that cannot be
+/// The MCP servers, skill folders and agents of the AI models. Every change is saved at once; over a stored value that cannot be
 /// read, only after the person has agreed to replace it. A connection test runs on its own task and lands in <see cref="Tick"/>.
 /// </summary>
 public sealed class AiExtensionsModel : ObservableModel, IDisposable
@@ -78,31 +89,101 @@ public sealed class AiExtensionsModel : ObservableModel, IDisposable
             return problem;
         }
 
-        Change(config => config with { Servers = Replace(config.Servers, previous, server) });
+        IReadOnlyDictionary<string, bool> inEffect = Config.States;
+        Change(user => user with
+        {
+            Servers = Replace(user.Servers, previous, server),
+            States = Renamed(With(user.States, AiExtensionsConfig.ServerKey(server.Name), null), inEffect, previous?.Name, server.Name),
+        });
+        return null;
+    }
+
+    /// <summary>Why the agent cannot be saved in place of <paramref name="previous"/>, or null after saving it.</summary>
+    public string? SaveAgent(AiAgentDefinition agent, AiAgentDefinition? previous)
+    {
+        if (!AiAgentDefinition.IsValidName(agent.Name))
+        {
+            return UiText.Get("AiExt.AgentName", "An agent name uses letters, digits, '_' and '-', at most 64.");
+        }
+
+        if (Config.Agents.Any(a => a != previous && a.Name.Equals(agent.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return UiText.Get("AiExt.AgentTaken", "another agent or tool already has that name");
+        }
+
+        Change(user => user with
+        {
+            Agents = Replace(user.Agents, previous, agent),
+            States = With(user.States, AiExtensionsConfig.AgentKey(agent.Name), null),
+        });
         return null;
     }
 
     public void SaveFolder(string path, AiSkillFolder? previous)
     {
-        string trimmed = path.Trim();
-        if (trimmed.Length == 0)
+        if (FullPath(path) is not { } full)
         {
             return;
         }
 
-        var folder = new AiSkillFolder(trimmed, previous?.Enabled ?? true);
-        Change(config => config with { SkillFolders = Replace(config.SkillFolders, previous, folder) });
+        var folder = new AiSkillFolder(full, previous?.Enabled ?? true);
+        Change(user => user with
+        {
+            SkillFolders = Replace(user.SkillFolders, previous, folder),
+            States = With(user.States, AiExtensionsConfig.SkillFolderKey(full), null),
+        });
     }
 
+    public void SaveAgentFolder(string path, AiAgentFolder? previous)
+    {
+        if (FullPath(path) is not { } full)
+        {
+            return;
+        }
+
+        var folder = new AiAgentFolder(full, previous?.Enabled ?? true);
+        Change(user => user with
+        {
+            AgentFolders = Replace(user.AgentFolders, previous, folder),
+            States = With(user.States, AiExtensionsConfig.AgentFolderKey(full), null),
+        });
+    }
+
+    /// <summary>A file's entry is turned on or off by a state of its own, so that later edits of the file still count.</summary>
     public void Toggle()
     {
-        if (_current is { Server: { } server })
+        if (_current is not { } row)
         {
-            Change(config => config with { Servers = Replace(config.Servers, server, server with { Enabled = !server.Enabled }) });
+            return;
         }
-        else if (_current is { Folder: { } folder })
+
+        bool on = !row.IsEnabled;
+        if (row.FromFile)
         {
-            Change(config => config with { SkillFolders = Replace(config.SkillFolders, folder, folder with { Enabled = !folder.Enabled }) });
+            string key = row switch
+            {
+                { Server: not null } => AiExtensionsConfig.ServerKey(row.Name),
+                { Folder: not null } => AiExtensionsConfig.SkillFolderKey(row.Name),
+                { AgentFolder: not null } => AiExtensionsConfig.AgentFolderKey(row.Name),
+                _ => AiExtensionsConfig.AgentKey(row.Name),
+            };
+            Change(user => user with { States = With(user.States, key, on) });
+        }
+        else if (row.Server is { } server)
+        {
+            Change(user => user with { Servers = Replace(user.Servers, server, server with { Enabled = on }) });
+        }
+        else if (row.Folder is { } folder)
+        {
+            Change(user => user with { SkillFolders = Replace(user.SkillFolders, folder, folder with { Enabled = on }) });
+        }
+        else if (row.AgentFolder is { } agents)
+        {
+            Change(user => user with { AgentFolders = Replace(user.AgentFolders, agents, agents with { Enabled = on }) });
+        }
+        else if (row.Agent is { } agent)
+        {
+            Change(user => user with { Agents = Replace(user.Agents, agent, agent with { Enabled = on }) });
         }
     }
 
@@ -113,8 +194,14 @@ public sealed class AiExtensionsModel : ObservableModel, IDisposable
             return;
         }
 
+        if (row.FromFile)
+        {
+            Status = UiText.Get("AiExt.FromFile", "Defined in appSettings.json; Space turns it off.");
+            return;
+        }
+
         _deleting = row;
-        Status = string.Format(UiText.Get("Prompt.DeleteNamed", "Delete \"{0}\"? (y/n)"), row.Server?.Name ?? row.Folder!.Path);
+        Status = string.Format(UiText.Get("Prompt.DeleteNamed", "Delete \"{0}\"? (y/n)"), row.Name);
     }
 
     public void Answer(bool yes)
@@ -135,9 +222,13 @@ public sealed class AiExtensionsModel : ObservableModel, IDisposable
         }
         else if (deleting is not null)
         {
-            Change(config => new AiExtensionsConfig(
-                [.. config.Servers.Where(s => s != deleting.Server)],
-                [.. config.SkillFolders.Where(f => f != deleting.Folder)]));
+            Change(user => user with
+            {
+                Servers = [.. user.Servers.Where(s => s != deleting.Server)],
+                SkillFolders = [.. user.SkillFolders.Where(f => f != deleting.Folder)],
+                AgentFolders = [.. user.AgentFolders.Where(f => f != deleting.AgentFolder)],
+                Agents = [.. user.Agents.Where(a => a != deleting.Agent)],
+            });
         }
     }
 
@@ -192,16 +283,75 @@ public sealed class AiExtensionsModel : ObservableModel, IDisposable
     private void Apply(Func<AiExtensionsConfig, AiExtensionsConfig> change)
     {
         int at = _current is null ? 0 : Math.Max(0, _rows.ToList().IndexOf(_current));
-        AiExtensionsConfig config = change(_store.Read());
-        _store.Save(config);
+        _store.Save(change(_store.ReadUser()));
         _extensions.Refresh();
-        Show(config, at);
+        Show(_store.Read(), at);
     }
 
     private void Show(AiExtensionsConfig config, int? at)
     {
-        Rows = [.. config.Servers.Select(s => new AiExtensionRow(s, null)), .. config.SkillFolders.Select(f => new AiExtensionRow(null, f))];
+        AiExtensionsConfig user = _store.ReadUser();
+        StringComparer names = StringComparer.OrdinalIgnoreCase;
+        Rows =
+        [
+            .. config.Servers.Select(s => new AiExtensionRow(s, null, FromFile: !user.Servers.Any(u => names.Equals(u.Name, s.Name)))),
+            .. config.SkillFolders.Select(f => new AiExtensionRow(null, f, FromFile: !user.SkillFolders.Any(u => u.Path == f.Path))),
+            .. config.AgentFolders.Select(f => new AiExtensionRow(null, null, f, FromFile: !user.AgentFolders.Any(u => u.Path == f.Path))),
+            .. config.Agents.Select(a => new AiExtensionRow(null, null, Agent: a, FromFile: !user.Agents.Any(u => names.Equals(u.Name, a.Name)))),
+        ];
         Current = Rows.Count == 0 ? null : Rows[Math.Clamp(at ?? 0, 0, Rows.Count - 1)];
+    }
+
+    /// <summary>The path trimmed, or null, with the reason in the status line, when it cannot be kept.</summary>
+    private string? FullPath(string path)
+    {
+        string trimmed = path.Trim();
+        if (trimmed.Length == 0)
+        {
+            return null;
+        }
+
+        if (!AiPaths.IsFull(trimmed))
+        {
+            Status = AiPaths.UseFullPath;
+            return null;
+        }
+
+        return trimmed;
+    }
+
+    private static Dictionary<string, bool> With(IReadOnlyDictionary<string, bool> states, string key, bool? value)
+    {
+        var changed = new Dictionary<string, bool>(states, StringComparer.Ordinal);
+        if (value is { } on)
+        {
+            changed[key] = on;
+        }
+        else
+        {
+            changed.Remove(key);
+        }
+
+        return changed;
+    }
+
+    /// <summary>A renamed server's tools stay off under the new name.</summary>
+    private static Dictionary<string, bool> Renamed(
+        Dictionary<string, bool> states, IReadOnlyDictionary<string, bool> inEffect, string? from, string to)
+    {
+        if (from is null || from == to)
+        {
+            return states;
+        }
+
+        string prefix = AiExtensionsConfig.ToolKey(AiExtensionsConfig.McpTool(from, string.Empty));
+        foreach ((string key, bool on) in inEffect.Where(s => s.Key.StartsWith(prefix, StringComparison.Ordinal)))
+        {
+            states.Remove(key);
+            states[AiExtensionsConfig.ToolKey(AiExtensionsConfig.McpTool(to, key[prefix.Length..]))] = on;
+        }
+
+        return states;
     }
 
     private static List<T> Replace<T>(IReadOnlyList<T> items, T? previous, T item)

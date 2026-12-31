@@ -7,4 +7,5 @@
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />
   <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding Status}" />
   <Label x:Name="HintLine" Size="Fixed 1" Text="" />
+  <Label x:Name="EditHintLine" Size="Fixed 1" Text="" />
 </StackPanel>

@@ -301,6 +301,24 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>server unreachable</value>
   </data>
+  <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
+    <value>Folder that holds the agent files</value>
+  </data>
+  <data name="AiExt.AgentName" xml:space="preserve">
+    <value>An agent name uses letters, digits, '_' and '-', at most 64.</value>
+  </data>
+  <data name="AiExt.AgentNote" xml:space="preserve">
+    <value>Subagents: agent names, separated by commas.</value>
+  </data>
+  <data name="AiExt.AgentTaken" xml:space="preserve">
+    <value>another agent or tool already has that name</value>
+  </data>
+  <data name="AiExt.AgentTitle" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AiExt.AgentTooLarge" xml:space="preserve">
+    <value>the file is too large</value>
+  </data>
   <data name="AiExt.ApprovalLong" xml:space="preserve">
     <value>{0} lines of arguments: scroll to see all of them.</value>
   </data>
@@ -328,11 +346,29 @@
   <data name="AiExt.DuplicateSkill" xml:space="preserve">
     <value>skill {0} is already loaded</value>
   </data>
+  <data name="AiExt.EditKeys" xml:space="preserve">
+    <value>E edit  Space on/off  T test  Del delete</value>
+  </data>
   <data name="AiExt.Empty" xml:space="preserve">
-    <value>Nothing yet. N adds a server, F a skill folder.</value>
+    <value>Nothing yet. N server, F skill folder, A agent.</value>
+  </data>
+  <data name="AiExt.Finding" xml:space="preserve">
+    <value>Looking for tools...</value>
   </data>
   <data name="AiExt.FolderQuestion" xml:space="preserve">
     <value>Folder that holds the skill folders</value>
+  </data>
+  <data name="AiExt.FromFile" xml:space="preserve">
+    <value>Defined in appSettings.json; Space turns it off.</value>
+  </data>
+  <data name="AiExt.FullPath" xml:space="preserve">
+    <value>Use a full path.</value>
+  </data>
+  <data name="AiExt.HintAgent" xml:space="preserve">
+    <value>Add an agent</value>
+  </data>
+  <data name="AiExt.HintAgentFolder" xml:space="preserve">
+    <value>Add an agent folder</value>
   </data>
   <data name="AiExt.HintDelete" xml:space="preserve">
     <value>Delete (asks first)</value>
@@ -352,8 +388,11 @@
   <data name="AiExt.HintToggle" xml:space="preserve">
     <value>Turn it on or off</value>
   </data>
+  <data name="AiExt.HintTools" xml:space="preserve">
+    <value>List the tools and turn them on or off</value>
+  </data>
   <data name="AiExt.Keys" xml:space="preserve">
-    <value>N server  F skills  E edit  Space on/off  T test  Del delete</value>
+    <value>N server  F skills  G agent folder  A agent  L tools</value>
   </data>
   <data name="AiExt.NameNeeded" xml:space="preserve">
     <value>A server needs a name of at most 32 characters.</value>
@@ -361,8 +400,14 @@
   <data name="AiExt.NameTaken" xml:space="preserve">
     <value>Another server already has that name.</value>
   </data>
+  <data name="AiExt.NoSubagent" xml:space="preserve">
+    <value>no subagent {0}</value>
+  </data>
   <data name="AiExt.NoToken" xml:space="preserve">
     <value>no token: set {0}</value>
+  </data>
+  <data name="AiExt.NotFound" xml:space="preserve">
+    <value>{0} is not on PATH</value>
   </data>
   <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
     <value>Replace the unreadable stored configuration? (y/n)</value>
@@ -383,10 +428,16 @@
     <value>no answer in time</value>
   </data>
   <data name="AiExt.Title" xml:space="preserve">
-    <value>MCP &amp; skills</value>
+    <value>Tools &amp; agents</value>
   </data>
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>a token is only sent over https</value>
+  </data>
+  <data name="AiExt.ToolsKeys" xml:space="preserve">
+    <value>Space: on or off, for every AI model</value>
+  </data>
+  <data name="AiExt.ToolsTitle" xml:space="preserve">
+    <value>AI tools</value>
   </data>
   <data name="AiExt.UrlNeeded" xml:space="preserve">
     <value>An HTTP server needs an http or https address.</value>

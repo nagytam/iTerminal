@@ -301,6 +301,24 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>Server nicht erreichbar</value>
   </data>
+  <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
+    <value>Ordner mit den Agentendateien</value>
+  </data>
+  <data name="AiExt.AgentName" xml:space="preserve">
+    <value>Ein Agentenname besteht aus Buchstaben, Ziffern, '_' und '-', höchstens 64.</value>
+  </data>
+  <data name="AiExt.AgentNote" xml:space="preserve">
+    <value>Unteragenten: Agentennamen, durch Kommas getrennt.</value>
+  </data>
+  <data name="AiExt.AgentTaken" xml:space="preserve">
+    <value>ein anderer Agent oder ein Werkzeug heißt bereits so</value>
+  </data>
+  <data name="AiExt.AgentTitle" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AiExt.AgentTooLarge" xml:space="preserve">
+    <value>die Datei ist zu groß</value>
+  </data>
   <data name="AiExt.ApprovalLong" xml:space="preserve">
     <value>{0} Zeilen Argumente: zum Lesen aller blättern.</value>
   </data>
@@ -328,11 +346,29 @@
   <data name="AiExt.DuplicateSkill" xml:space="preserve">
     <value>Skill {0} ist bereits geladen</value>
   </data>
+  <data name="AiExt.EditKeys" xml:space="preserve">
+    <value>E ändern  Leertaste an/aus  T testen  Entf löschen</value>
+  </data>
   <data name="AiExt.Empty" xml:space="preserve">
-    <value>Noch nichts. N Server, F Skill-Ordner hinzufügen.</value>
+    <value>Noch nichts. N Server, F Skill-Ordner, A Agent.</value>
+  </data>
+  <data name="AiExt.Finding" xml:space="preserve">
+    <value>Werkzeuge werden gesucht...</value>
   </data>
   <data name="AiExt.FolderQuestion" xml:space="preserve">
     <value>Ordner mit den Skill-Ordnern</value>
+  </data>
+  <data name="AiExt.FromFile" xml:space="preserve">
+    <value>In appSettings.json definiert; Leertaste schaltet es ab.</value>
+  </data>
+  <data name="AiExt.FullPath" xml:space="preserve">
+    <value>Vollständigen Pfad angeben.</value>
+  </data>
+  <data name="AiExt.HintAgent" xml:space="preserve">
+    <value>Agent hinzufügen</value>
+  </data>
+  <data name="AiExt.HintAgentFolder" xml:space="preserve">
+    <value>Agentenordner hinzufügen</value>
   </data>
   <data name="AiExt.HintDelete" xml:space="preserve">
     <value>Löschen (fragt vorher)</value>
@@ -352,8 +388,11 @@
   <data name="AiExt.HintToggle" xml:space="preserve">
     <value>Ein- oder ausschalten</value>
   </data>
+  <data name="AiExt.HintTools" xml:space="preserve">
+    <value>Werkzeuge anzeigen und ein- oder ausschalten</value>
+  </data>
   <data name="AiExt.Keys" xml:space="preserve">
-    <value>N Server  F Skills  E ändern  Leer ein/aus  T Test  Entf löschen</value>
+    <value>N Server  F Skills  G Agentenordner  A Agent  L Werkzeuge</value>
   </data>
   <data name="AiExt.NameNeeded" xml:space="preserve">
     <value>Ein Server braucht einen Namen mit höchstens 32 Zeichen.</value>
@@ -361,8 +400,14 @@
   <data name="AiExt.NameTaken" xml:space="preserve">
     <value>Ein anderer Server hat diesen Namen bereits.</value>
   </data>
+  <data name="AiExt.NoSubagent" xml:space="preserve">
+    <value>kein Unteragent {0}</value>
+  </data>
   <data name="AiExt.NoToken" xml:space="preserve">
     <value>kein Token: {0} setzen</value>
+  </data>
+  <data name="AiExt.NotFound" xml:space="preserve">
+    <value>{0} ist nicht im PATH</value>
   </data>
   <data name="AiExt.ReplaceCorrupt" xml:space="preserve">
     <value>Die unlesbare gespeicherte Konfiguration ersetzen? (y/n)</value>
@@ -383,10 +428,16 @@
     <value>keine Antwort innerhalb der Zeit</value>
   </data>
   <data name="AiExt.Title" xml:space="preserve">
-    <value>MCP &amp; Skills</value>
+    <value>Werkzeuge &amp; Agenten</value>
   </data>
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>ein Token wird nur über https gesendet</value>
+  </data>
+  <data name="AiExt.ToolsKeys" xml:space="preserve">
+    <value>Leertaste: ein oder aus, für jedes KI-Modell</value>
+  </data>
+  <data name="AiExt.ToolsTitle" xml:space="preserve">
+    <value>KI-Werkzeuge</value>
   </data>
   <data name="AiExt.UrlNeeded" xml:space="preserve">
     <value>Ein HTTP-Server braucht eine http- oder https-Adresse.</value>

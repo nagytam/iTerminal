@@ -28,7 +28,7 @@ public sealed partial class AiModelsDialog : XamlDialog
         LoadButton.Command = new DialogButtonCommand("Load", () => { ViewModel.SetLoaded(true); return Task.CompletedTask; });
         UnloadButton.Title = "Unload";
         UnloadButton.Command = new DialogButtonCommand("Unload", () => { ViewModel.SetLoaded(false); return Task.CompletedTask; });
-        ExtensionsButton.Title = UiText.Get("AiExt.Title", "MCP & skills");
+        ExtensionsButton.Title = UiText.Get("AiExt.Title", "Tools & agents");
         ExtensionsButton.Command = new DialogButtonCommand("Extensions", ShowExtensionsAsync);
         CloseButton.Title = "Close";
         CloseButton.Command = new DialogButtonCommand("Close", () => { Close(); return Task.CompletedTask; });
@@ -50,7 +50,7 @@ public sealed partial class AiModelsDialog : XamlDialog
         yield return ("L", "Load");
         yield return ("U", "Unload");
         yield return ("F5", "Refresh");
-        yield return ("M", UiText.Get("AiExt.Title", "MCP & skills"));
+        yield return ("M", UiText.Get("AiExt.Title", "Tools & agents"));
     }
 
     public override void OnIdle()

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using TNagy.AIRuntime.Mcp;
+using iConsole.Localization;
 using iTerminal.Application.AI;
 
 namespace iTerminal.Infrastructure.AI;
@@ -13,11 +14,10 @@ public sealed class McpConnector : IAiMcpConnector
         McpServerOptions options;
         if (server.Transport == AiMcpTransport.Stdio)
         {
-            options = McpServerOptions.Stdio(server.Name, ExpandHome(server.Command), SplitArguments(server.Arguments));
-            if (!string.IsNullOrWhiteSpace(server.WorkingDirectory))
-            {
-                options.WithWorkingDirectory(ExpandHome(server.WorkingDirectory));
-            }
+            options = McpServerOptions.Stdio(
+                server.Name, FindProgram(AiPaths.ExpandHome(server.Command), Environment.GetEnvironmentVariable("PATH")), SplitArguments(server.Arguments));
+            // Never the folder being browsed, which is what a child process would inherit.
+            options.WithWorkingDirectory(string.IsNullOrWhiteSpace(server.WorkingDirectory) ? AppContext.BaseDirectory : AiPaths.ExpandHome(server.WorkingDirectory));
         }
         else
         {
@@ -31,11 +31,29 @@ public sealed class McpConnector : IAiMcpConnector
         return new Connection(await McpToolSet.ConnectAsync([options], cancellationToken: cancellationToken));
     }
 
-    /// <summary>A leading <c>~</c> is the user's home folder, as in a shell; no shell reads these paths.</summary>
-    internal static string ExpandHome(string path) =>
-        path == "~" || path.StartsWith("~/", StringComparison.Ordinal) || path.StartsWith("~\\", StringComparison.Ordinal)
-            ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + path[1..]
-            : path;
+    /// <summary>
+    /// The full path of a bare program name. Left to itself, .NET runs a file of that name in iTerminal's current folder
+    /// before the one on PATH. On Windows the library starts programs through cmd, which looks in the server's start folder.
+    /// </summary>
+    internal static string FindProgram(string command, string? searchPath)
+    {
+        if (OperatingSystem.IsWindows() || command.AsSpan().IndexOfAny('/', '\\') >= 0)
+        {
+            return command;
+        }
+
+        const UnixFileMode executable = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+        foreach (string folder in (searchPath ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string full = Path.Combine(folder, command);
+            if (Path.IsPathFullyQualified(folder) && File.Exists(full) && (File.GetUnixFileMode(full) & executable) != 0)
+            {
+                return full;
+            }
+        }
+
+        throw new InvalidOperationException(string.Format(UiText.Get("AiExt.NotFound", "{0} is not on PATH"), command));
+    }
 
     /// <summary>Splits a line of arguments at blanks; single or double quotes keep blanks inside one argument.</summary>
     internal static string[] SplitArguments(string line)

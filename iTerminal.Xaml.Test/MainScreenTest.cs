@@ -5458,6 +5458,19 @@ public class MainScreenTest
         await _app.WaitForTextAsync("[x] MCP    files");
         await _app.PressAsync("t");
         await _app.WaitForTextAsync("files: connected, 0 tools");
+
+        await _app.PressAsync("a");
+        await _app.WaitForTextAsync("Instructions");
+        await _app.TypeAsync("helper");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("[x] Agent  helper");
+
+        await _app.PressAsync("l");
+        await _app.WaitForTextAsync("[x] sample_tool");
+        await _app.PressAsync("Spacebar");
+        await _app.WaitForTextAsync("[ ] sample_tool");
+        await _app.PressAsync("Escape");
+        await _app.WaitForTextAsync("[x] Agent  helper");
         await _app.PressAsync("Escape");
         await _app.WaitForTextAsync("Model sources");
     }
@@ -8147,6 +8160,9 @@ internal sealed class FakeSwarm : iTerminal.Application.Services.Torrents.ITorre
 /// <summary>A chat that echoes the question; it never reports itself available, so the test does that.</summary>
 internal sealed class FakeChat : iTerminal.Application.AI.IAiChatService
 {
+    public IReadOnlyList<Microsoft.Extensions.AI.AITool> BuiltInTools { get; } =
+        [Microsoft.Extensions.AI.AIFunctionFactory.Create(() => "ok", "sample_tool", "A tool for the tests")];
+
     /// <summary>Set when a test starts the server.</summary>
     public bool ServerRuns { get; set; }
 

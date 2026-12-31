@@ -4,14 +4,22 @@ using iTerminal.Application.Services;
 
 namespace iTerminal.Infrastructure.AI;
 
-/// <summary>Keeps the MCP servers and skill folders as one JSON value in the settings.</summary>
-public sealed class AiExtensionsStore(ISettingsService settings) : IAiExtensionsStore
+/// <summary>
+/// Keeps the person's own AI configuration as one JSON value in the settings, over the defaults of <c>appSettings.json</c>.
+/// </summary>
+public sealed class AiExtensionsStore(ISettingsService settings, AiExtensionsFile? file = null) : IAiExtensionsStore
 {
     public const string SettingsKey = "AI.Extensions";
 
     public bool IsCorrupt => Parse() is (_, true);
 
-    public AiExtensionsConfig Read() => Parse().Config;
+    public AiExtensionsConfig Read() => AiExtensionsConfig.Merge(Defaults, ReadUser());
+
+    public AiExtensionsConfig ReadUser() => Parse().Config;
+
+    public AiExtensionsConfig Defaults => file?.Config ?? AiExtensionsConfig.Empty;
+
+    public IReadOnlyList<string> Problems => file?.Problems ?? [];
 
     public void Save(AiExtensionsConfig config)
     {
@@ -32,7 +40,9 @@ public sealed class AiExtensionsStore(ISettingsService settings) : IAiExtensions
         {
             AiExtensionsConfig? config = JsonSerializer.Deserialize<AiExtensionsConfig>(stored);
             if (config?.Servers is null || config.SkillFolders is null
-                || config.Servers.Any(server => server?.Name is null) || config.SkillFolders.Any(folder => folder?.Path is null))
+                || config.Servers.Any(server => server?.Name is null) || config.SkillFolders.Any(folder => folder?.Path is null)
+                || config.AgentFolders is null || config.AgentFolders.Any(folder => folder?.Path is null)
+                || config.Agents is null || config.Agents.Any(agent => agent?.Name is null || agent.Subagents is null) || config.States is null)
             {
                 return (AiExtensionsConfig.Empty, true);
             }
