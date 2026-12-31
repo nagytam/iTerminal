@@ -17,9 +17,10 @@ public interface IErrorPromptService
 
     /// <summary>
     /// Like <see cref="ConfirmContinueAsync"/>, with the two buttons named by the caller. Returns
-    /// true for <paramref name="acceptLabel"/>, false for <paramref name="declineLabel"/>. The
+    /// true for <paramref name="acceptLabel"/>, false for <paramref name="declineLabel"/>. Esc answers
+    /// <paramref name="answerOnEscape"/>: the caller names the choice that does the least, as it knows which that is. The
     /// default falls back to the Continue/Cancel prompt so existing implementations keep working.
     /// </summary>
-    Task<bool> ConfirmAsync(string title, string message, string acceptLabel, string declineLabel, CancellationToken cancellationToken) =>
+    Task<bool> ConfirmAsync(string title, string message, string acceptLabel, string declineLabel, bool answerOnEscape, CancellationToken cancellationToken) =>
         ConfirmContinueAsync(title, message, cancellationToken);
 }

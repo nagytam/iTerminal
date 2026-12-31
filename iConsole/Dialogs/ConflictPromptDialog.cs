@@ -21,13 +21,14 @@ public class ConflictPromptDialog : Dialog
     private readonly CheckBox _applyToAll;
     private readonly Button[] _buttons;
     private volatile bool _abandoned;
+    // What Close() publishes. Not default, which is Overwrite.
+    private (FileConflictChoice Choice, bool ApplyToAll) _answer = (FileConflictChoice.Cancel, false);
 
     private sealed class ChoiceCommand(ConflictPromptDialog dialog, FileConflictChoice choice) : Command
     {
         public override Task ExecuteAsync(object? args)
         {
             dialog.Answer(choice);
-            Control?.Parent?.Close();
             return Task.CompletedTask;
         }
     }
@@ -60,7 +61,13 @@ public class ConflictPromptDialog : Dialog
         }
     }
 
-    internal void Answer(FileConflictChoice choice) => _choice.TrySetResult((choice, _applyToAll.IsChecked));
+    internal void Answer(FileConflictChoice choice)
+    {
+        _answer = (choice, _applyToAll.IsChecked);
+        Close();
+        // A close that was vetoed leaves the question unanswered.
+        _answer = (FileConflictChoice.Cancel, false);
+    }
 
     /// <summary>Resolves once the user picks an answer. Throws <see cref="OperationCanceledException"/> if <paramref name="cancellationToken"/> fires first.</summary>
     public Task<(FileConflictChoice Choice, bool ApplyToAll)> WaitForChoiceAsync(CancellationToken cancellationToken) =>
@@ -76,9 +83,17 @@ public class ConflictPromptDialog : Dialog
     public override void Close()
     {
         if (!BeginClose()) return;
-        // Esc, or any close without an answer, is Cancel. The first answer wins, so closing after a button is harmless.
-        _choice.TrySetResult((FileConflictChoice.Cancel, false));
-        base.Close();
+        // Esc, or any close without an answer, is Cancel.
+        try
+        {
+            base.Close();
+        }
+        finally
+        {
+            // Published only now that focus is back: the caller resumes at once and may open the next dialog, which
+            // remembers whatever has the focus at that moment.
+            _choice.TrySetResult(_answer);
+        }
     }
 
     public override void OnIdle()

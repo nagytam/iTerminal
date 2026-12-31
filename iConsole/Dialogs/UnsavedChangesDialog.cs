@@ -34,12 +34,14 @@ public class UnsavedChangesDialog : Dialog
     private readonly Button _discardButton;
     private readonly Button _cancelButton;
 
-    private sealed class ChoiceCommand(TaskCompletionSource<UnsavedChoice> choice, UnsavedChoice result) : Command
+    // What Close() publishes. Not default(UnsavedChoice), which is Save.
+    private UnsavedChoice _answer = UnsavedChoice.Cancel;
+
+    private sealed class ChoiceCommand(UnsavedChangesDialog dialog, UnsavedChoice result) : Command
     {
         public override Task ExecuteAsync(object? args)
         {
-            choice.TrySetResult(result);
-            Control?.Parent?.Close();
+            dialog.Answer(result);
             return Task.CompletedTask;
         }
     }
@@ -52,9 +54,9 @@ public class UnsavedChangesDialog : Dialog
         int room = Math.Max(8, 72 - (template.Length - 3));
         string shown = fileName.Length > room ? "…" + fileName[^(room - 1)..] : fileName;
         _message = string.Format(template, shown);
-        _saveButton = new Button(iConsole.Localization.UiText.Get("Common.Save", "Save") + " (S)", new ChoiceCommand(_choice, UnsavedChoice.Save), themeService);
-        _discardButton = new Button(iConsole.Localization.UiText.Get("Editor.Discard", "Discard") + " (D)", new ChoiceCommand(_choice, UnsavedChoice.Discard), themeService) { IsDestructive = true };
-        _cancelButton = new Button(iConsole.Localization.UiText.Get("Common.Cancel", "Cancel") + " (C)", new ChoiceCommand(_choice, UnsavedChoice.Cancel), themeService);
+        _saveButton = new Button(iConsole.Localization.UiText.Get("Common.Save", "Save") + " (S)", new ChoiceCommand(this, UnsavedChoice.Save), themeService);
+        _discardButton = new Button(iConsole.Localization.UiText.Get("Editor.Discard", "Discard") + " (D)", new ChoiceCommand(this, UnsavedChoice.Discard), themeService) { IsDestructive = true };
+        _cancelButton = new Button(iConsole.Localization.UiText.Get("Common.Cancel", "Cancel") + " (C)", new ChoiceCommand(this, UnsavedChoice.Cancel), themeService);
         AddControl(_saveButton);
         AddControl(_discardButton);
         AddControl(_cancelButton);
@@ -84,8 +86,7 @@ public class UnsavedChangesDialog : Dialog
             };
             if (chosen is { } choice)
             {
-                _choice.TrySetResult(choice);
-                Close();
+                Answer(choice);
                 return true;
             }
         }
@@ -96,11 +97,27 @@ public class UnsavedChangesDialog : Dialog
     /// <summary>Resolves when a button is pressed, or when the dialog is closed any other way (Esc), as <see cref="UnsavedChoice.Cancel"/>.</summary>
     public Task<UnsavedChoice> Choice => _choice.Task;
 
+    private void Answer(UnsavedChoice choice)
+    {
+        _answer = choice;
+        Close();
+        // A close that was vetoed leaves the question unanswered.
+        _answer = UnsavedChoice.Cancel;
+    }
+
     public override void Close()
     {
         if (!BeginClose()) return;
-        _choice.TrySetResult(UnsavedChoice.Cancel);
-        base.Close();
+        try
+        {
+            base.Close();
+        }
+        finally
+        {
+            // Published only now that focus is back: the caller resumes at once and may open the next dialog, which
+            // remembers whatever has the focus at that moment.
+            _choice.TrySetResult(_answer);
+        }
     }
 
     public override void OnInitializeLayout()

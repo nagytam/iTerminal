@@ -17,15 +17,15 @@ public class ErrorPromptService(IServiceProvider serviceProvider, IThemeService 
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
     public Task<bool> ConfirmContinueAsync(string title, string message, CancellationToken cancellationToken) =>
-        ConfirmAsync(title, message, iConsole.Localization.UiText.Get("Common.Continue", "Continue"), iConsole.Localization.UiText.Get("Common.Cancel", "Cancel"), cancellationToken);
+        ConfirmAsync(title, message, iConsole.Localization.UiText.Get("Common.Continue", "Continue"), iConsole.Localization.UiText.Get("Common.Cancel", "Cancel"), answerOnEscape: false, cancellationToken);
 
-    public async Task<bool> ConfirmAsync(string title, string message, string acceptLabel, string declineLabel, CancellationToken cancellationToken)
+    public async Task<bool> ConfirmAsync(string title, string message, string acceptLabel, string declineLabel, bool answerOnEscape, CancellationToken cancellationToken)
     {
         await _semaphore.WaitAsync(cancellationToken);
         try
         {
             var desktop = serviceProvider.GetRequiredService<IDesktop>();
-            var dialog = new ErrorPromptDialog(title, message, themeService, acceptLabel, declineLabel);
+            var dialog = new ErrorPromptDialog(title, message, themeService, acceptLabel, declineLabel) { DismissAnswer = answerOnEscape };
             var root = desktop.Screens[0];
             await root.ShowDialogAsync(dialog);
             try

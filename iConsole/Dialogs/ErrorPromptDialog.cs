@@ -20,12 +20,14 @@ public class ErrorPromptDialog : Dialog
     private readonly Button _continueButton;
     private readonly Button _cancelButton;
 
-    private sealed class ChoiceCommand(TaskCompletionSource<bool> choice, bool result) : Command
+    // The button pressed, or null when none was.
+    private bool? _answer;
+
+    private sealed class ChoiceCommand(ErrorPromptDialog dialog, bool result) : Command
     {
         public override Task ExecuteAsync(object? args)
         {
-            choice.TrySetResult(result);
-            Control?.Parent?.Close();
+            dialog.Answer(result);
             return Task.CompletedTask;
         }
     }
@@ -42,15 +44,44 @@ public class ErrorPromptDialog : Dialog
         var declineKey = char.ToUpperInvariant(declineLabel[0]) == char.ToUpperInvariant(acceptKey) && declineLabel.Length > 1
             ? declineLabel[1]
             : declineLabel[0];
-        _continueButton = new Button(acceptLabel, new ChoiceCommand(_choice, true), themeService) { HotKeyChar = acceptKey };
-        _cancelButton = new Button(declineLabel, new ChoiceCommand(_choice, false), themeService) { HotKeyChar = declineKey };
+        _continueButton = new Button(acceptLabel, new ChoiceCommand(this, true), themeService) { HotKeyChar = acceptKey };
+        _cancelButton = new Button(declineLabel, new ChoiceCommand(this, false), themeService) { HotKeyChar = declineKey };
 
         AddControl(_continueButton);
         AddControl(_cancelButton);
     }
 
     /// <summary>
-    /// Resolves once the user picks a button. If <paramref name="cancellationToken"/> fires first
+    /// What Esc, or any close without a button, answers. False (Cancel) by default; a question whose second button is not
+    /// the harmless one sets it to true.
+    /// </summary>
+    public bool DismissAnswer { get; init; }
+
+    private void Answer(bool shouldContinue)
+    {
+        _answer = shouldContinue;
+        Close();
+        // A close that was vetoed leaves the question unanswered.
+        _answer = null;
+    }
+
+    public override void Close()
+    {
+        if (!BeginClose()) return;
+        try
+        {
+            base.Close();
+        }
+        finally
+        {
+            // Published only now that focus is back: the caller resumes at once and may open the next dialog, which
+            // remembers whatever has the focus at that moment.
+            _choice.TrySetResult(_answer ?? DismissAnswer);
+        }
+    }
+
+    /// <summary>
+    /// Resolves once the user picks a button, or with <see cref="DismissAnswer"/> when the dialog is closed any other way (Esc). If <paramref name="cancellationToken"/> fires first
     /// (the surrounding operation was cancelled while the prompt was up), this throws
     /// <see cref="OperationCanceledException"/> instead of hanging forever on an abandoned dialog.
     /// </summary>
