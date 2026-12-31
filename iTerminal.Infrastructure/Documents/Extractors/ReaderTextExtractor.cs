@@ -11,9 +11,6 @@ namespace iTerminal.Infrastructure.Documents.Extractors;
 /// <para>Those readers take bytes and report a file they cannot read as a bracketed line instead of throwing, so this
 /// class holds what they all need: the size cap, the guard against zip bombs, the rule that turns such a line into a
 /// status, and the promise that nothing throws except cancellation.</para>
-///
-/// <para>No extractor built on this returns <see cref="DocumentExtractionStatus.Unsupported"/>: the library reads an
-/// unsupported file again on every scan while an extractor claims its extension.</para>
 /// </summary>
 public abstract class ReaderTextExtractor : IDocumentTextExtractor
 {

@@ -280,8 +280,7 @@ extracts text from every file an extractor understands, and stores both the meta
   …]" line turned into `Failed` or, after some text, into a note): `MailTextExtractor` (subject as title, sender as
   author; attachments are listed by name, not opened), `EbookTextExtractor`, `XpsTextExtractor` (title, creator, page
   count), `WebArchiveTextExtractor`, `IWorkTextExtractor` (a file that is not a zip is not indexed, because `.key` is also
-  a PEM private key) and `ContactCalendarTextExtractor`. None of them returns `Unsupported`, which would make the library
-  read the file again on every scan. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
+  a PEM private key) and `ContactCalendarTextExtractor`. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
   to await, and what keeps it off the render thread is that only the indexing job calls it.
 - **`PdfTextExtractor` is hand-written for the same reason the ID3 and FLAC readers are.** It scans
   for `stream … endstream` pairs rather than following the xref, which reads damaged and
