@@ -18,7 +18,8 @@ public sealed record AiSourceRow(AiSourceState State, bool Active)
         string status = State.Error ?? (State.Status is { Reachable: true } reachable
             ? (string.IsNullOrEmpty(reachable.Version) ? "running" : $"running, version {reachable.Version}")
             : "not running");
-        return $"{State.Source.Name,-10} {State.Source.Address,-28} {status}{(Active ? " *" : string.Empty)}";
+        string open = AiEndpoint.IsUnencryptedRemote(State.Source.BaseUrl) ? " (http!)" : string.Empty;
+        return $"{State.Source.Name,-10} {State.Source.Address,-28} {status}{open}{(Active ? " *" : string.Empty)}";
     }
 }
 
@@ -205,6 +206,9 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
         }
         var source = row.Source;
         _selection.Activate(new AiModelChoice(source.Name, source.Provider, source.BaseUrl, row.Name, source.ApiKeyEnvVar));
+        // What was known was about the old model: the prompt bar asks again.
+        _chat.IsAvailable = false;
+        _chat.ModelInfo = AiChatModel.CheckingModelInfo;
         RefreshHeader();
         Status = $"The chat now uses {row.Name}.";
         Read();
@@ -403,7 +407,10 @@ public sealed class AiModelsModel : ObservableModel, IDisposable
     {
         AiModelChoice active = _selection.Active;
         ActiveLine = Row("Active", $"{active.ModelId}  ({active.SourceName}, {active.BaseUrl})");
-        AvailableLine = Row("Available", (_chat.IsAvailable ? "Yes" : "No") + "  " + _chat.ModelInfo);
+        string warning = AiEndpoint.IsUnencryptedRemote(active.BaseUrl)
+            ? "  " + UiText.Get("AiManager.PlainHttp", "Warning: plain http, so a key can be read on the way.")
+            : string.Empty;
+        AvailableLine = Row("Available", (_chat.IsAvailable ? "Yes" : "No") + "  " + _chat.ModelInfo + warning);
         DetailsLine = Row("Model Details", DescribeDetails());
         int messages = _chat.History.Count;
         int user = _chat.History.Count(message => message.Role == "user");

@@ -301,6 +301,9 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>server unreachable</value>
   </data>
+  <data name="AiExt.AgentDescription" xml:space="preserve">
+    <value>An agent needs a description: the model picks it by that.</value>
+  </data>
   <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
     <value>Folder that holds the agent files</value>
   </data>
@@ -433,6 +436,12 @@
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>a token is only sent over https</value>
   </data>
+  <data name="AiExt.ToolCost" xml:space="preserve">
+    <value>The tools that are on take about {0} tokens.</value>
+  </data>
+  <data name="AiExt.ToolCostHigh" xml:space="preserve">
+    <value>~{0} tool tokens, Ollama's default is {1}: turn some off</value>
+  </data>
   <data name="AiExt.ToolsKeys" xml:space="preserve">
     <value>Space: on or off, for every AI model</value>
   </data>
@@ -555,6 +564,9 @@
   </data>
   <data name="AiManager.NotRunningAt" xml:space="preserve">
     <value> {0} does not answer at {1}. Start it, then press F5.</value>
+  </data>
+  <data name="AiManager.PlainHttp" xml:space="preserve">
+    <value>Warning: plain http, so a key can be read on the way.</value>
   </data>
   <data name="AiManager.Reading" xml:space="preserve">
     <value> Reading the model sources…</value>

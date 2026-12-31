@@ -18,6 +18,9 @@ public sealed class AiExtensions : IAiExtensions, IAsyncDisposable, IDisposable
 {
     internal const int MaxToolNameLength = 64;
 
+    /// <summary>About eight thousand tokens.</summary>
+    internal const int MaxResultChars = 32_000;
+
     /// <summary>Narrow enough for the approval dialog on an 80 column terminal.</summary>
     internal const int ApprovalWidth = 70;
 
@@ -96,8 +99,33 @@ public sealed class AiExtensions : IAiExtensions, IAsyncDisposable, IDisposable
         Gathered gathered = await GatherAsync(builtIn, cancellationToken);
         Release(gathered.Used);
         return new AiToolList(
-            [.. gathered.Tools.Select(f => new AiToolInfo(f.Key, f.Name, f.Tool.Description, f.Source, gathered.Config.IsToolEnabled(f.Key)))],
+            [.. gathered.Tools.Select(f => new AiToolInfo(f.Key, f.Name, f.Tool.Description, f.Source, gathered.Config.IsToolEnabled(f.Key), Tokens(f.Tool)))],
             [.. gathered.Problems.Select(AiText.Printable)]);
+    }
+
+    /// <summary>Roughly what a tool's definition takes of each request, at four characters a token.</summary>
+    private static int Tokens(AITool tool) =>
+        (tool.Name.Length + tool.Description.Length + (tool is AIFunction function ? function.JsonSchema.GetRawText().Length : 0)) / 4;
+
+    /// <summary>A server's answer cut to a size a model's context can hold.</summary>
+    internal static object? Bounded(object? result)
+    {
+        string text = result switch
+        {
+            null => string.Empty,
+            string s => s,
+            TextContent content => content.Text,
+            IEnumerable<AIContent> contents => string.Join("\n", contents.OfType<TextContent>().Select(c => c.Text)),
+            _ => JsonSerializer.Serialize(result, ArgumentJson),
+        };
+        if (text.Length <= MaxResultChars)
+        {
+            return result;
+        }
+
+        // Not between the two halves of a character.
+        int kept = char.IsHighSurrogate(text[MaxResultChars - 1]) ? MaxResultChars - 1 : MaxResultChars;
+        return $"{text[..kept]}\n[Cut: {text.Length - kept} more characters. Ask for less at a time.]";
     }
 
     /// <summary>Every tool there is, named the same way whether it is on or off, with the connections held for it.</summary>
@@ -597,7 +625,7 @@ public sealed class AiExtensions : IAiExtensions, IAsyncDisposable, IDisposable
 
             try
             {
-                return await base.InvokeCoreAsync(arguments, cancellationToken);
+                return Bounded(await base.InvokeCoreAsync(arguments, cancellationToken));
             }
             catch (Exception exception) when (exception is IOException or HttpRequestException)
             {

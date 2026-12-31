@@ -5462,6 +5462,8 @@ public class MainScreenTest
         await _app.PressAsync("a");
         await _app.WaitForTextAsync("Instructions");
         await _app.TypeAsync("helper");
+        await _app.PressAsync("Tab");
+        await _app.TypeAsync("Helps");
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("[x] Agent  helper");
 

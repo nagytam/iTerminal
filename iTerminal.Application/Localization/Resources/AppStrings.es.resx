@@ -301,6 +301,9 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>servidor inaccesible</value>
   </data>
+  <data name="AiExt.AgentDescription" xml:space="preserve">
+    <value>Un agente necesita una descripción: el modelo lo elige por ella.</value>
+  </data>
   <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
     <value>Carpeta con los archivos de agentes</value>
   </data>
@@ -433,6 +436,12 @@
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>un token solo se envía por https</value>
   </data>
+  <data name="AiExt.ToolCost" xml:space="preserve">
+    <value>Las herramientas activas ocupan unos {0} tokens.</value>
+  </data>
+  <data name="AiExt.ToolCostHigh" xml:space="preserve">
+    <value>~{0} tokens de herramientas, Ollama usa {1}: desactive</value>
+  </data>
   <data name="AiExt.ToolsKeys" xml:space="preserve">
     <value>Espacio: activar o no, para todos los modelos</value>
   </data>
@@ -555,6 +564,9 @@
   </data>
   <data name="AiManager.NotRunningAt" xml:space="preserve">
     <value> {0} no responde en {1}. Iniciarlo y pulsar F5.</value>
+  </data>
+  <data name="AiManager.PlainHttp" xml:space="preserve">
+    <value>Aviso: http sin cifrar, la clave se puede leer.</value>
   </data>
   <data name="AiManager.Reading" xml:space="preserve">
     <value> Leyendo las fuentes de modelos…</value>

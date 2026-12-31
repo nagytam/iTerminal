@@ -301,6 +301,9 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>a kiszolgáló nem érhető el</value>
   </data>
+  <data name="AiExt.AgentDescription" xml:space="preserve">
+    <value>Az ügynöknek leírás kell: a modell az alapján választja.</value>
+  </data>
   <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
     <value>Az ügynökfájlokat tartalmazó mappa</value>
   </data>
@@ -433,6 +436,12 @@
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>token csak https-en küldhető</value>
   </data>
+  <data name="AiExt.ToolCost" xml:space="preserve">
+    <value>A bekapcsolt eszközök kb. {0} tokent foglalnak.</value>
+  </data>
+  <data name="AiExt.ToolCostHigh" xml:space="preserve">
+    <value>~{0} eszköztoken, az Ollama alapértéke {1}: kapcsoljon ki</value>
+  </data>
   <data name="AiExt.ToolsKeys" xml:space="preserve">
     <value>Szóköz: be vagy ki, minden MI-modellhez</value>
   </data>
@@ -555,6 +564,9 @@
   </data>
   <data name="AiManager.NotRunningAt" xml:space="preserve">
     <value> A(z) {0} nem válaszol a(z) {1} címen. Indítsa el, majd nyomja meg az F5-öt.</value>
+  </data>
+  <data name="AiManager.PlainHttp" xml:space="preserve">
+    <value>Figyelem: titkosítatlan http, a kulcs olvasható.</value>
   </data>
   <data name="AiManager.Reading" xml:space="preserve">
     <value> A modellforrások olvasása…</value>

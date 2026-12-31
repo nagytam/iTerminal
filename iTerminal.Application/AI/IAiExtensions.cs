@@ -55,7 +55,7 @@ public sealed class AiExtensionsLease(IReadOnlyList<AITool> tools, string instru
 }
 
 /// <summary>A tool that was found, and whether the models are given it.</summary>
-public sealed record AiToolInfo(string Key, string Name, string Description, string Source, bool Enabled);
+public sealed record AiToolInfo(string Key, string Name, string Description, string Source, bool Enabled, int Tokens = 0);
 
 /// <summary>Every tool found, and what could not be asked for its tools.</summary>
 public sealed record AiToolList(IReadOnlyList<AiToolInfo> Tools, IReadOnlyList<string> Problems);

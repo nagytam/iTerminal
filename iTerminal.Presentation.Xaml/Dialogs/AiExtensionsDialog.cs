@@ -135,5 +135,12 @@ public sealed partial class AiExtensionsDialog : XamlDialog
         ShowDialogAsync(new AiToolsDialog(ThemeService, _services, new AiToolsModel(
             _services.GetRequiredService<iTerminal.Application.AI.IAiExtensionsStore>(),
             _services.GetRequiredService<iTerminal.Application.AI.IAiExtensions>(),
-            _services.GetRequiredService<iTerminal.Application.AI.IAiChatService>().BuiltInTools)));
+            _services.GetRequiredService<iTerminal.Application.AI.IAiChatService>().BuiltInTools,
+            LocalWindow())));
+
+    /// <summary>Ollama's context, which it keeps small on most machines and cuts a longer request to; null for other providers.</summary>
+    private int? LocalWindow() =>
+        _services.GetService<iTerminal.Application.AI.IAiModelSelection>()?.Active.Provider != iTerminal.Application.AI.AiProvider.Ollama
+            ? null
+            : int.TryParse(Environment.GetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH"), out int set) ? set : 4096;
 }

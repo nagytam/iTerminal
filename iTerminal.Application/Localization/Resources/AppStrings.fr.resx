@@ -301,6 +301,9 @@
   <data name="Ai.Unreachable" xml:space="preserve">
     <value>serveur injoignable</value>
   </data>
+  <data name="AiExt.AgentDescription" xml:space="preserve">
+    <value>Un agent a besoin d’une description : le modèle le choisit d’après elle.</value>
+  </data>
   <data name="AiExt.AgentFolderQuestion" xml:space="preserve">
     <value>Dossier contenant les fichiers d’agents</value>
   </data>
@@ -433,6 +436,12 @@
   <data name="AiExt.TokenNeedsHttps" xml:space="preserve">
     <value>un jeton n’est envoyé que par https</value>
   </data>
+  <data name="AiExt.ToolCost" xml:space="preserve">
+    <value>Les outils actifs prennent environ {0} jetons.</value>
+  </data>
+  <data name="AiExt.ToolCostHigh" xml:space="preserve">
+    <value>~{0} jetons d’outils, Ollama par défaut {1} : désactivez-en</value>
+  </data>
   <data name="AiExt.ToolsKeys" xml:space="preserve">
     <value>Espace : activé ou non, pour tous les modèles</value>
   </data>
@@ -555,6 +564,9 @@
   </data>
   <data name="AiManager.NotRunningAt" xml:space="preserve">
     <value> {0} ne répond pas à {1}. Le démarrer, puis appuyer sur F5.</value>
+  </data>
+  <data name="AiManager.PlainHttp" xml:space="preserve">
+    <value>Attention : http, une clé est lisible en chemin.</value>
   </data>
   <data name="AiManager.Reading" xml:space="preserve">
     <value> Lecture des sources de modèles…</value>
