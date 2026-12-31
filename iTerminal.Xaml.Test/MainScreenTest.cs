@@ -77,6 +77,10 @@ public class MainScreenTest
         {
             File.WriteAllText(System.IO.Path.Combine(_root, "zz.cs"), "// the cursor row is not coloured\npublic class Program\n");
         }
+        if (TestContext.TestName == nameof(F4_AWorkbook_OpensTheOfficeEditor_AndCtrlSSavesAnEdit))
+        {
+            WriteWorkbook(System.IO.Path.Combine(_root, "zbook.xlsx"));
+        }
         File.WriteAllText(System.IO.Path.Combine(_root, "docs", "inside.txt"), "docs file");
         // The binary the hex edit test types over: it must be listed at start-up, as a file the text editor does not take.
         if (TestContext.TestName == nameof(HexEdit_AByteTypedOver_IsSavedToTheFile))
@@ -943,6 +947,46 @@ public class MainScreenTest
         await _app.PressAsync("Esc");
 
         await _app.WaitForTextGoneAsync("root file");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task F4_AWorkbook_OpensTheOfficeEditor_AndCtrlSSavesAnEdit()
+    {
+        await _app.WaitForTextAsync("zbook.xlsx");
+        await _app.PressAsync("End");
+        await _app.PressAsync("F4");
+        await _app.WaitForTextAsync("[Total");
+        await _app.WaitForTextAsync("Esc close");
+
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("Edit A1");
+        await _app.TypeAsync("s");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("[Totals");
+        await _app.PressAsync("Ctrl+S");
+
+        await _app.WaitForTextAsync("Saved.");
+        using var saved = iTerminal.Application.Formats.Office.OfficeDocuments.Open(
+            await File.ReadAllBytesAsync(Path.Combine(_root, "zbook.xlsx")), iTerminal.Application.Formats.Office.OfficeKind.Spreadsheet);
+        Assert.AreEqual("Totals", saved.GetText(0, 0, 0));
+    }
+
+    /// <summary>A workbook of one sheet whose A1 holds "Total".</summary>
+    private static void WriteWorkbook(string path)
+    {
+        using var document = DocumentFormat.OpenXml.Packaging.SpreadsheetDocument.Create(path, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook);
+        var workbook = document.AddWorkbookPart();
+        var sheet = workbook.AddNewPart<DocumentFormat.OpenXml.Packaging.WorksheetPart>();
+        sheet.Worksheet = new DocumentFormat.OpenXml.Spreadsheet.Worksheet(new DocumentFormat.OpenXml.Spreadsheet.SheetData(
+            new DocumentFormat.OpenXml.Spreadsheet.Row(new DocumentFormat.OpenXml.Spreadsheet.Cell
+            {
+                CellReference = "A1",
+                DataType = DocumentFormat.OpenXml.Spreadsheet.CellValues.String,
+                CellValue = new DocumentFormat.OpenXml.Spreadsheet.CellValue("Total"),
+            }) { RowIndex = 1U }));
+        workbook.Workbook = new DocumentFormat.OpenXml.Spreadsheet.Workbook(new DocumentFormat.OpenXml.Spreadsheet.Sheets(
+            new DocumentFormat.OpenXml.Spreadsheet.Sheet { Name = "Data", SheetId = 1U, Id = workbook.GetIdOfPart(sheet) }));
     }
 
     [Timeout(60_000)]

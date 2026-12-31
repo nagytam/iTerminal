@@ -9973,6 +9973,96 @@
   <data name="OAuth.SignedInDetail" xml:space="preserve">
     <value>Panel aktualisieren (Strg+R), um es aufzulisten.</value>
   </data>
+  <data name="Office.Added" xml:space="preserve">
+    <value>Absatz hinzugefügt.</value>
+  </data>
+  <data name="Office.AddressParagraph" xml:space="preserve">
+    <value>Absatz {0}</value>
+  </data>
+  <data name="Office.AddressSlide" xml:space="preserve">
+    <value>Folie {0}, Absatz {1}</value>
+  </data>
+  <data name="Office.Cleared" xml:space="preserve">
+    <value>Zelle geleert.</value>
+  </data>
+  <data name="Office.ConfirmClear" xml:space="preserve">
+    <value>{0} leeren? y/n</value>
+  </data>
+  <data name="Office.ConfirmDelete" xml:space="preserve">
+    <value>Absatz {0} löschen? y/n</value>
+  </data>
+  <data name="Office.ConfirmDiscard" xml:space="preserve">
+    <value>Nicht gespeicherte Änderungen verwerfen? y/n</value>
+  </data>
+  <data name="Office.ConfirmOverwrite" xml:space="preserve">
+    <value>Die Datei wurde auf dem Datenträger geändert. Überschreiben? y/n</value>
+  </data>
+  <data name="Office.Deleted" xml:space="preserve">
+    <value>Absatz gelöscht.</value>
+  </data>
+  <data name="Office.EditTitle" xml:space="preserve">
+    <value>{0} bearbeiten</value>
+  </data>
+  <data name="Office.Empty" xml:space="preserve">
+    <value>(leer)</value>
+  </data>
+  <data name="Office.EmptySlide" xml:space="preserve">
+    <value>(kein Text auf dieser Folie)</value>
+  </data>
+  <data name="Office.Footer" xml:space="preserve">
+    <value>Enter ändern  Einfg neu  Entf löschen  Strg+Bild↑↓ Blatt  F2 speichern  Esc zu</value>
+  </data>
+  <data name="Office.HintAdd" xml:space="preserve">
+    <value>Absatz hinzufügen</value>
+  </data>
+  <data name="Office.HintClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Office.HintDelete" xml:space="preserve">
+    <value>Löschen oder leeren</value>
+  </data>
+  <data name="Office.HintEdit" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Office.HintMove" xml:space="preserve">
+    <value>Bewegen</value>
+  </data>
+  <data name="Office.HintSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Office.HintSection" xml:space="preserve">
+    <value>Blatt oder Folie</value>
+  </data>
+  <data name="Office.KeepsGrid" xml:space="preserve">
+    <value>Ein Blatt behält sein Raster; schreiben Sie in die leere Zeile darunter.</value>
+  </data>
+  <data name="Office.NoSlides" xml:space="preserve">
+    <value>Diese Präsentation hat keine Folien.</value>
+  </data>
+  <data name="Office.NoText" xml:space="preserve">
+    <value>Diese Folie hat keinen Text, dem etwas hinzugefügt werden kann.</value>
+  </data>
+  <data name="Office.OpenFailed" xml:space="preserve">
+    <value>{0}  konnte nicht geöffnet werden: {1}</value>
+  </data>
+  <data name="Office.Opening" xml:space="preserve">
+    <value>Wird geöffnet…</value>
+  </data>
+  <data name="Office.ReadOnly" xml:space="preserve">
+    <value>Die Datei ist schreibgeschützt.</value>
+  </data>
+  <data name="Office.SaveFailed" xml:space="preserve">
+    <value>Speichern fehlgeschlagen: {0}</value>
+  </data>
+  <data name="Office.Saved" xml:space="preserve">
+    <value>Gespeichert.</value>
+  </data>
+  <data name="Office.Saving" xml:space="preserve">
+    <value>Wird gespeichert…</value>
+  </data>
+  <data name="Office.SharedFormula" xml:space="preserve">
+    <value>Diese Zelle gehört zu einer geteilten oder Matrixformel; bearbeiten Sie sie in Excel.</value>
+  </data>
   <data name="OpenWith.ConfirmRemove" xml:space="preserve">
     <value>{0} aus der Liste entfernen? (y/n)</value>
   </data>

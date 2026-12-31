@@ -10119,6 +10119,96 @@
   <data name="OAuth.SignedInDetail" xml:space="preserve">
     <value>Refresh the panel (Ctrl+R) to list it.</value>
   </data>
+  <data name="Office.Added" xml:space="preserve">
+    <value>Paragraph added.</value>
+  </data>
+  <data name="Office.AddressParagraph" xml:space="preserve">
+    <value>Paragraph {0}</value>
+  </data>
+  <data name="Office.AddressSlide" xml:space="preserve">
+    <value>Slide {0}, paragraph {1}</value>
+  </data>
+  <data name="Office.Cleared" xml:space="preserve">
+    <value>Cell cleared.</value>
+  </data>
+  <data name="Office.ConfirmClear" xml:space="preserve">
+    <value>Clear {0}? y/n</value>
+  </data>
+  <data name="Office.ConfirmDelete" xml:space="preserve">
+    <value>Delete paragraph {0}? y/n</value>
+  </data>
+  <data name="Office.ConfirmDiscard" xml:space="preserve">
+    <value>Discard unsaved changes? y/n</value>
+  </data>
+  <data name="Office.ConfirmOverwrite" xml:space="preserve">
+    <value>The file changed on disk. Overwrite it? y/n</value>
+  </data>
+  <data name="Office.Deleted" xml:space="preserve">
+    <value>Paragraph deleted.</value>
+  </data>
+  <data name="Office.EditTitle" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Office.Empty" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
+  <data name="Office.EmptySlide" xml:space="preserve">
+    <value>(no text on this slide)</value>
+  </data>
+  <data name="Office.Footer" xml:space="preserve">
+    <value>Enter edit  Ins add  Del delete  Ctrl+PgUp/Dn sheet  F2 save  Esc close</value>
+  </data>
+  <data name="Office.HintAdd" xml:space="preserve">
+    <value>Add paragraph</value>
+  </data>
+  <data name="Office.HintClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Office.HintDelete" xml:space="preserve">
+    <value>Delete or clear</value>
+  </data>
+  <data name="Office.HintEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Office.HintMove" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Office.HintSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Office.HintSection" xml:space="preserve">
+    <value>Sheet or slide</value>
+  </data>
+  <data name="Office.KeepsGrid" xml:space="preserve">
+    <value>A sheet keeps its grid; type into the empty row below.</value>
+  </data>
+  <data name="Office.NoSlides" xml:space="preserve">
+    <value>This presentation has no slides.</value>
+  </data>
+  <data name="Office.NoText" xml:space="preserve">
+    <value>This slide has no text to add to.</value>
+  </data>
+  <data name="Office.OpenFailed" xml:space="preserve">
+    <value>{0}  could not be opened: {1}</value>
+  </data>
+  <data name="Office.Opening" xml:space="preserve">
+    <value>Opening…</value>
+  </data>
+  <data name="Office.ReadOnly" xml:space="preserve">
+    <value>The file is read-only.</value>
+  </data>
+  <data name="Office.SaveFailed" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="Office.Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="Office.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Office.SharedFormula" xml:space="preserve">
+    <value>This cell is part of a shared or array formula; edit it in Excel.</value>
+  </data>
   <data name="OpenWith.ConfirmRemove" xml:space="preserve">
     <value>Remove {0} from the list? (y/n)</value>
   </data>

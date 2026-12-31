@@ -148,6 +148,37 @@ public class OfficeEditorModelTest
         Assert.IsFalse(model.CanEdit);
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Save_AsksBeforeItOverwritesAFileChangedOnDisk()
+    {
+        string path = WriteWord("shared.docx", "Mine");
+        using OfficeEditorModel model = Open(path);
+        model.SetCurrent("Changed");
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+
+        model.Save();
+
+        Assert.AreEqual(OfficePending.Overwrite, model.Pending);
+        Assert.IsFalse(model.Saving);
+        model.Answer(true);
+        WaitUntil(() => { model.Tick(); return !model.IsDirty; });
+        CollectionAssert.Contains(OfficeTextRenderer.RenderWord(path).ToList(), "Changed");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Spreadsheet_TheCellUnderTheCursorIsBracketedAndColumnsFitTheWidth()
+    {
+        using OfficeEditorModel model = Open(WriteWorkbook(Path.Combine(_directory, "narrow.xlsx")));
+
+        model.Resize(10, 40);
+        model.Move(1, 1);
+
+        Assert.IsTrue(model.Lines.All(line => line.Length <= 40));
+        StringAssert.Contains(model.Lines.Single(line => line.StartsWith('>')), "[42");
+    }
+
     private static OfficeEditorModel Open(string path)
     {
         OfficeEditorModel model = new(path);

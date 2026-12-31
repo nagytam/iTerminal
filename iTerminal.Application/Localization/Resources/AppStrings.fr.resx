@@ -9909,6 +9909,96 @@
   <data name="OAuth.SignedInDetail" xml:space="preserve">
     <value>Actualisez le panneau (Ctrl+R) pour le lister.</value>
   </data>
+  <data name="Office.Added" xml:space="preserve">
+    <value>Paragraphe ajouté.</value>
+  </data>
+  <data name="Office.AddressParagraph" xml:space="preserve">
+    <value>Paragraphe {0}</value>
+  </data>
+  <data name="Office.AddressSlide" xml:space="preserve">
+    <value>Diapositive {0}, paragraphe {1}</value>
+  </data>
+  <data name="Office.Cleared" xml:space="preserve">
+    <value>Cellule effacée.</value>
+  </data>
+  <data name="Office.ConfirmClear" xml:space="preserve">
+    <value>Effacer {0} ? y/n</value>
+  </data>
+  <data name="Office.ConfirmDelete" xml:space="preserve">
+    <value>Supprimer le paragraphe {0} ? y/n</value>
+  </data>
+  <data name="Office.ConfirmDiscard" xml:space="preserve">
+    <value>Abandonner les modifications non enregistrées ? y/n</value>
+  </data>
+  <data name="Office.ConfirmOverwrite" xml:space="preserve">
+    <value>Le fichier a changé sur le disque. L’écraser ? y/n</value>
+  </data>
+  <data name="Office.Deleted" xml:space="preserve">
+    <value>Paragraphe supprimé.</value>
+  </data>
+  <data name="Office.EditTitle" xml:space="preserve">
+    <value>Modifier {0}</value>
+  </data>
+  <data name="Office.Empty" xml:space="preserve">
+    <value>(vide)</value>
+  </data>
+  <data name="Office.EmptySlide" xml:space="preserve">
+    <value>(aucun texte sur cette diapositive)</value>
+  </data>
+  <data name="Office.Footer" xml:space="preserve">
+    <value>Entrée modifier  Inser/Suppr +/−  Ctrl+PgPr/Sv feuille  F2 sauver  Échap</value>
+  </data>
+  <data name="Office.HintAdd" xml:space="preserve">
+    <value>Ajouter un paragraphe</value>
+  </data>
+  <data name="Office.HintClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Office.HintDelete" xml:space="preserve">
+    <value>Supprimer ou effacer</value>
+  </data>
+  <data name="Office.HintEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Office.HintMove" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="Office.HintSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Office.HintSection" xml:space="preserve">
+    <value>Feuille ou diapositive</value>
+  </data>
+  <data name="Office.KeepsGrid" xml:space="preserve">
+    <value>Une feuille garde sa grille ; saisissez dans la ligne vide en dessous.</value>
+  </data>
+  <data name="Office.NoSlides" xml:space="preserve">
+    <value>Cette présentation n’a aucune diapositive.</value>
+  </data>
+  <data name="Office.NoText" xml:space="preserve">
+    <value>Cette diapositive n’a pas de texte à compléter.</value>
+  </data>
+  <data name="Office.OpenFailed" xml:space="preserve">
+    <value>{0}  n’a pas pu être ouvert : {1}</value>
+  </data>
+  <data name="Office.Opening" xml:space="preserve">
+    <value>Ouverture…</value>
+  </data>
+  <data name="Office.ReadOnly" xml:space="preserve">
+    <value>Le fichier est en lecture seule.</value>
+  </data>
+  <data name="Office.SaveFailed" xml:space="preserve">
+    <value>Impossible d’enregistrer : {0}</value>
+  </data>
+  <data name="Office.Saved" xml:space="preserve">
+    <value>Enregistré.</value>
+  </data>
+  <data name="Office.Saving" xml:space="preserve">
+    <value>Enregistrement…</value>
+  </data>
+  <data name="Office.SharedFormula" xml:space="preserve">
+    <value>Cette cellule fait partie d’une formule partagée ou matricielle ; modifiez-la dans Excel.</value>
+  </data>
   <data name="OpenWith.ConfirmRemove" xml:space="preserve">
     <value>Retirer {0} de la liste ? (y/n)</value>
   </data>

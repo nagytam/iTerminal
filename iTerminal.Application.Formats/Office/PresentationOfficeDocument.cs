@@ -7,7 +7,8 @@ namespace iTerminal.Application.Formats.Office;
 
 /// <summary>
 /// A PowerPoint presentation: each slide is a section, and its text paragraphs (in shapes and table cells, in reading order) are its rows.
-/// Editing a paragraph keeps its paragraph properties and the first run's formatting. A slide with no text has no row; it shows nothing to
+/// Editing a paragraph changes only the
+/// characters that differ, so the formatting of the rest stays. A slide with no text has no row; it shows nothing to
 /// edit.
 /// </summary>
 internal sealed class PresentationOfficeDocument : IOfficeDocument
@@ -43,44 +44,70 @@ internal sealed class PresentationOfficeDocument : IOfficeDocument
 
     public int ColumnCount(int section) => 1;
 
-    public string GetText(int section, int row, int column) => _slides[section][row].InnerText;
+    public string GetText(int section, int row, int column) => string.Concat(Atoms(_slides[section][row]).Select(atom => atom.Value));
 
     public void SetText(int section, int row, int column, string text)
     {
         A.Paragraph paragraph = _slides[section][row];
-        A.RunProperties? formatting = paragraph.Elements<A.Run>().FirstOrDefault()?.RunProperties?.CloneNode(true) as A.RunProperties;
-        foreach (OpenXmlElement child in paragraph.ChildElements.Where(child => child is not A.ParagraphProperties and not A.EndParagraphRunProperties).ToList())
+        List<(OpenXmlElement Element, string Value)> atoms = Atoms(paragraph);
+
+        // A line break of a slide is an element between runs, so a typed one becomes a space; the ones already there are kept.
+        string wanted = TextSplicer.Printable(text);
+        if (wanted.Count(character => character == '\n') > atoms.Count(atom => atom.Element is A.Break))
         {
-            child.Remove();
+            wanted = wanted.Replace('\n', ' ');
         }
 
-        if (text.Length == 0)
+        TextSplicer.Replace(atoms, wanted, (anchor, before) =>
         {
-            return;
-        }
+            A.Text added = new(string.Empty);
+            A.Run run = new(added);
+            A.EndParagraphRunProperties? end = paragraph.GetFirstChild<A.EndParagraphRunProperties>();
+            if (anchor is null && end is not null)
+            {
+                // The empty paragraph's font and size are on its end mark; the typed text takes them.
+                A.RunProperties properties = new();
+                properties.SetAttributes(end.GetAttributes());
+                properties.Append(end.ChildElements.Select(child => child.CloneNode(true)));
+                run.RunProperties = properties;
+            }
 
-        A.Run run = new();
-        if (formatting is not null)
-        {
-            run.AppendChild(formatting);
-        }
-        run.AppendChild(new A.Text(text));
+            if (anchor is not null && before)
+            {
+                anchor.InsertBeforeSelf(run);
+            }
+            else if (anchor is not null)
+            {
+                anchor.InsertAfterSelf(run);
+            }
+            else if (end is not null)
+            {
+                end.InsertBeforeSelf(run);
+            }
+            else
+            {
+                paragraph.AppendChild(run);
+            }
 
-        // The end-of-paragraph properties close the paragraph, so the run goes before them.
-        if (paragraph.GetFirstChild<A.EndParagraphRunProperties>() is { } end)
-        {
-            end.InsertBeforeSelf(run);
-        }
-        else
-        {
-            paragraph.AppendChild(run);
-        }
+            return added;
+        });
     }
 
     public void InsertRowAfter(int section, int row)
     {
+        // The new paragraph keeps the bullet, the level and the font of the one before it.
+        A.Paragraph source = _slides[section][row];
         A.Paragraph added = new();
-        _slides[section][row].InsertAfterSelf(added);
+        if (source.ParagraphProperties?.CloneNode(true) is A.ParagraphProperties properties)
+        {
+            added.ParagraphProperties = properties;
+        }
+        if (source.GetFirstChild<A.EndParagraphRunProperties>()?.CloneNode(true) is A.EndParagraphRunProperties end)
+        {
+            added.AppendChild(end);
+        }
+
+        source.InsertAfterSelf(added);
         _slides[section].Insert(row + 1, added);
     }
 
@@ -97,6 +124,24 @@ internal sealed class PresentationOfficeDocument : IOfficeDocument
 
         paragraph.Remove();
         _slides[section].RemoveAt(row);
+    }
+
+    private static List<(OpenXmlElement Element, string Value)> Atoms(A.Paragraph paragraph)
+    {
+        List<(OpenXmlElement, string)> atoms = [];
+        foreach (OpenXmlElement element in paragraph.Descendants())
+        {
+            if (element is A.Text text)
+            {
+                atoms.Add((text, text.Text));
+            }
+            else if (element is A.Break)
+            {
+                atoms.Add((element, "\n"));
+            }
+        }
+
+        return atoms;
     }
 
     public byte[] Save()

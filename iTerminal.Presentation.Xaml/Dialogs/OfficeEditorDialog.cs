@@ -1,4 +1,5 @@
 using iConsole.Data;
+using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Presentation.Xaml.Models;
@@ -34,25 +35,31 @@ public sealed partial class OfficeEditorDialog : XamlDialog
     /// <summary>The key hints, in the key bar.</summary>
     public override IEnumerable<(string Key, string Description)> GetKeyHints()
     {
-        yield return ("Arrows", "Move");
-        yield return ("Enter", "Edit");
-        yield return ("Ins", "Add paragraph");
-        yield return ("Del", "Delete or clear");
-        yield return ("Ctrl+PgUp/PgDn", "Sheet or slide");
-        yield return ("F2", "Save");
-        yield return ("Esc", "Close");
+        yield return ("Arrows", UiText.Get("Office.HintMove", "Move"));
+        yield return ("Enter", UiText.Get("Office.HintEdit", "Edit"));
+        yield return ("Ins", UiText.Get("Office.HintAdd", "Add paragraph"));
+        yield return ("Del", UiText.Get("Office.HintDelete", "Delete or clear"));
+        yield return ("Ctrl+PgUp/PgDn", UiText.Get("Office.HintSection", "Sheet or slide"));
+        yield return ("F2", UiText.Get("Office.HintSave", "Save"));
+        yield return ("Esc", UiText.Get("Office.HintClose", "Close"));
     }
 
     public override void OnIdle()
     {
         ViewModel.Tick();
-        ViewModel.Resize((int)Content.ViewSize.Height);
+        ViewModel.Resize((int)Content.ViewSize.Height, (int)Content.ViewSize.Width);
         base.OnIdle();
     }
 
     /// <summary>Esc and the close command come here. Unsaved changes wait for the answer to the question, which only a yes closes on.</summary>
     public override void Close()
     {
+        // The save says whether it worked; the editor stays until it has.
+        if (ViewModel.Saving)
+        {
+            return;
+        }
+
         if (!_discardConfirmed && ViewModel.IsDirty)
         {
             ViewModel.AskDiscard();
@@ -85,7 +92,7 @@ public sealed partial class OfficeEditorDialog : XamlDialog
             return true;
         }
 
-        ViewModel.Resize((int)Content.ViewSize.Height);
+        ViewModel.Resize((int)Content.ViewSize.Height, (int)Content.ViewSize.Width);
         if (keyEvent.Control && !keyEvent.Alt)
         {
             switch (keyEvent.ConsoleKey)
@@ -159,7 +166,7 @@ public sealed partial class OfficeEditorDialog : XamlDialog
             return;
         }
 
-        await ShowDialogAsync(new PromptDialog(_theme, _services, $"Edit {ViewModel.Address}", new PromptModel(ViewModel.Address, ViewModel.CurrentText),
+        await ShowDialogAsync(new PromptDialog(_theme, _services, string.Format(UiText.Get("Office.EditTitle", "Edit {0}"), ViewModel.Address), new PromptModel(ViewModel.Address, ViewModel.EditText),
             text => ViewModel.SetCurrent(text)));
     }
 }
