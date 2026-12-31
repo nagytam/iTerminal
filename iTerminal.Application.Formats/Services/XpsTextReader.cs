@@ -10,7 +10,12 @@ public sealed class XpsTextReader(IXpsDocumentReader documentReader)
 {
     public IReadOnlyList<string> Read(byte[] content)
     {
-        XpsDocument document = documentReader.Read(content);
+        return Lines(documentReader.Read(content));
+    }
+
+    /// <summary>The lines of a package already read: a heading for each page, then its text; or the reason it could not be read.</summary>
+    public static IReadOnlyList<string> Lines(XpsDocument document)
+    {
         if (document.Error is not null)
         {
             return [document.Error];

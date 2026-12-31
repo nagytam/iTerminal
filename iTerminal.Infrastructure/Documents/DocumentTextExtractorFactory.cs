@@ -34,6 +34,12 @@ public sealed class DocumentTextExtractorFactory
             new NotebookTextExtractor(),
             new NumPyTextExtractor(),
             new MatlabTextExtractor(),
+            new MailTextExtractor(),
+            new EbookTextExtractor(),
+            new XpsTextExtractor(),
+            new WebArchiveTextExtractor(),
+            new IWorkTextExtractor(),
+            new ContactCalendarTextExtractor(),
         ])
     {
     }
@@ -91,11 +97,15 @@ public sealed class DocumentTextExtractorFactory
                 or ".pptx" or ".pptm" or ".potx" or ".potm" or ".ppsx" or ".ppsm"
                 or ".odt" or ".ott" or ".ods" or ".ots" or ".odp" or ".otp" or ".odg" or ".otg"
                 or ".doc" or ".dot" or ".xls" or ".xlt" or ".ppt" or ".pot" or ".pps" or ".rtf"
-                or ".fodt" or ".fods" or ".fodp" or ".fodg" =>
+                or ".fodt" or ".fods" or ".fodp" or ".fodg"
+                or ".epub" or ".fb2" or ".mobi" or ".azw" or ".azw3" or ".xps" or ".oxps"
+                or ".pages" or ".numbers" or ".key" =>
                 DocumentKind.Office,
 
+            ".eml" or ".emlx" or ".msg" or ".mbox" or ".vcf" or ".ics" => DocumentKind.Text,
+
             ".html" or ".htm" or ".xhtml" or ".xml" or ".xaml" or ".svg" or ".rss" or ".atom"
-                or ".csproj" or ".slnx" or ".config" =>
+                or ".csproj" or ".slnx" or ".config" or ".webarchive" =>
                 DocumentKind.Markup,
 
             _ => PlainTextExtensions.Contains(extension) ? DocumentKind.Text : DocumentKind.Unknown,
