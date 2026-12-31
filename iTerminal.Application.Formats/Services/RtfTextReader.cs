@@ -45,7 +45,7 @@ public static class RtfTextReader
         Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
     }
 
-    public static IReadOnlyList<string> Read(byte[] content) => new Parser(content).Parse();
+    public static ReaderText Read(byte[] content) => ReaderText.Of(new Parser(content).Parse());
 
     /// <summary>The formatting a group ({ … }) restores when it closes.</summary>
     private sealed class GroupState

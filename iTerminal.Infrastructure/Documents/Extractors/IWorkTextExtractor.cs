@@ -26,9 +26,6 @@ public sealed class IWorkTextExtractor : ReaderTextExtractor
             return tooLarge;
         }
 
-        IReadOnlyList<string> lines = IWorkTextReader.Read(content);
-        return lines is ["[This is an iWork '09 document, which is not read]"]
-            ? DocumentTextResult.None(DocumentExtractionStatus.Failed, "iWork '09 documents are not read")
-            : FromLines(lines);
+        return FromReader(IWorkTextReader.Read(content));
     }
 }

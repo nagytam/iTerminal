@@ -15,7 +15,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 - The layer split is real and enforced: the architecture tests check project references and type dependencies for every project.
 - The largest risk is what the switch to the XAML application left behind. `Program.cs` lacks start-up steps that shipped functions need (finding 88), and the old screen is still compiled, registered and tested (finding 90).
 - User data still sits in a database that is deleted on a model change (finding 33), and a failed file operation can end without a message (finding 89).
-- The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97), who may download a browser (98), and how a format reader reports a failure (99).
+- The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97) and who may download a browser (98).
 
 **Findings**
 
@@ -735,7 +735,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 - The XAML layer reaches its services through the main screen (finding 92), so a command cannot be built or tested alone.
 - Most extension contracts feed only the retired screen (finding 62).
-- The document index learns that a file could not be read from the English text the F3 viewer shows (finding 99).
 
 **Findings**
 
@@ -752,14 +751,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
     - **Improvement:** with finding 90: delete the contracts without a reader, keep `ICommandAssemblyContribution` and the warm-up contract (needed by finding 88), and document `IXamlTool` as the way to add a tool.
     - **Effort:** S after finding 90.
     - **Risk of the change:** the widgets' contribution classes go too; check that each has an `IXamlTool`.
-
-99. **The document index recognises a failed read by the English sentence the viewer shows** — **Medium**, kind: interface, duplication.
-    - **Where:** [ReaderTextExtractor.cs:17](../../iTerminal.Infrastructure/Documents/Extractors/ReaderTextExtractor.cs) and `:23` to `:28`, [BinaryOfficeTextExtractor.cs:19](../../iTerminal.Infrastructure/Documents/Extractors/BinaryOfficeTextExtractor.cs), [IWorkTextExtractor.cs:34](../../iTerminal.Infrastructure/Documents/Extractors/IWorkTextExtractor.cs). The sentences are written in 16 reader files of `iTerminal.Application.Formats`, for example [MboxTextReader.cs:18](../../iTerminal.Application.Formats/Services/MboxTextReader.cs) and [MobiTextReader.cs:93](../../iTerminal.Application.Formats/Services/MobiTextReader.cs).
-    - **Problem:** a reader returns only lines, so "[Could not read", "[No messages were found in this file]" and three more sentences act as status codes. A developer who rewords or translates one makes the index store the error text as the content of the document, with the status "extracted", and nothing fails to compile. The two base classes already differ: one looks at the first line, the other at the last. Principle: explicit contracts (error behaviour).
-    - **Improvement:** a result type in `iTerminal.Application.Formats`: `public sealed record ReaderText(IReadOnlyList<string> Lines, ReaderOutcome Outcome, string? Error = null);` with `Read`, `Empty`, `Unsupported` and `Failed`. `XpsDocument` already carries an `Error` this way. Change the readers the extractors use, one per commit, and let the viewer turn an error into its sentence.
-    - **Copies:** 2 prefix checks and 2 copies of the 256 MB package limit (also in [OfficeTextExtractor.cs:27](../../iTerminal.Infrastructure/Documents/Extractors/OfficeTextExtractor.cs)). Drifted: yes (first or last line).
-    - **Effort:** M.
-    - **Risk of the change:** what F3 shows for a damaged file. `DamagedFileRegressionTest` and `ReaderFormatExtractorTest` cover both sides; until the change lands they are also what catches a reworded sentence, for the formats they include.
 
 80. **The Windows terminal's output and input have no running test, while its page says CI verifies it** — **Medium**, kind: testability, documentation.
     - **Where:** [WindowsPseudoTerminalTest.cs:43](../../iConsole.Test/Pty/WindowsPseudoTerminalTest.cs) and `:60` (`[Ignore]`), [embedded-terminal.md:42](../../Documentation/architecture/ui-framework/embedded-terminal.md).
@@ -817,4 +808,4 @@ The AI overview covers the assistant's tools.
 
 **Suggested order**
 
-81 and 80 are cheap safety. 99 before the reader messages are localized or more formats are indexed. 92 step 1, then 62 and 64 with finding 90. 100 when the search is next changed.
+81 and 80 are cheap safety. 92 step 1, then 62 and 64 with finding 90. 100 when the search is next changed.

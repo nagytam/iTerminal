@@ -24,7 +24,7 @@ public sealed class OfficeTextExtractor : IDocumentTextExtractor
     /// read across all parts of one package, not the packaged size — that is the number an attacker
     /// (or a badly generated spreadsheet) controls.
     /// </summary>
-    private const long MaxUncompressedBytes = 256L * 1024 * 1024;
+    internal const long MaxUncompressedBytes = 256L * 1024 * 1024;
 
     public IReadOnlyCollection<string> Extensions { get; } =
     [

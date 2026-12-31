@@ -12,7 +12,7 @@ namespace iTerminal.Application.Formats.Services;
 public static class EpubTextReader
 {
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
         try
@@ -21,8 +21,7 @@ public static class EpubTextReader
             string? packagePath = PackagePath(archive);
             if (packagePath is null)
             {
-                lines.Add("[Could not read the book: META-INF/container.xml names no package document]");
-                return lines;
+                return ReaderText.Failed("Could not read the book: META-INF/container.xml names no package document");
             }
 
             XDocument package = LoadXml(archive, packagePath);
@@ -62,10 +61,10 @@ public static class EpubTextReader
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the book: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the book: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     private static string? PackagePath(ZipArchive archive)

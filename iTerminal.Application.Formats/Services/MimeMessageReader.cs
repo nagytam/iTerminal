@@ -19,7 +19,7 @@ public static class MimeMessageReader
         Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
     }
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         try
         {
@@ -27,7 +27,7 @@ public static class MimeMessageReader
             MessageParts parts = new();
             Collect(message, parts);
 
-            return MessageLines.Format(
+            return ReaderText.Of(MessageLines.Format(
                 from: message.Header("from"),
                 to: message.Header("to"),
                 cc: message.Header("cc"),
@@ -36,11 +36,11 @@ public static class MimeMessageReader
                 authentication: AuthenticationResultsReader.FormatLine(message.Header("authentication-results")),
                 plainText: parts.PlainText,
                 html: parts.Html,
-                attachments: parts.Attachments);
+                attachments: parts.Attachments));
         }
         catch (Exception exception)
         {
-            return [$"[Could not read the message: {exception.Message}]"];
+            return ReaderText.Failed($"Could not read the message: {exception.Message}");
         }
     }
 

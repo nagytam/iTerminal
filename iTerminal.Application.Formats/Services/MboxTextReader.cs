@@ -7,16 +7,18 @@ namespace iTerminal.Application.Formats.Services;
 /// </summary>
 public static class MboxTextReader
 {
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
+        // The same without the messages a reader could not read.
+        List<string> text = [];
+        string? error = null;
         try
         {
             List<(int Start, int End)> messages = Split(content);
             if (messages.Count == 0)
             {
-                lines.Add("[No messages were found in this file]");
-                return lines;
+                return ReaderText.Nothing("No messages were found in this file");
             }
 
             for (int i = 0; i < messages.Count; i++)
@@ -29,15 +31,30 @@ public static class MboxTextReader
                 lines.Add($"Message {i + 1} of {messages.Count}");
                 lines.Add(new string('=', Math.Max(3, lines[^1].Length)));
                 byte[] message = Unquote(content, messages[i].Start, messages[i].End);
-                lines.AddRange(MimeMessageReader.Read(message));
+                ReaderText read = MimeMessageReader.Read(message);
+                lines.AddRange(read);
+                // A message that could not be read leaves no heading in the file's own text either.
+                if (read.Content.Count > 0)
+                {
+                    if (text.Count > 0)
+                    {
+                        text.Add(string.Empty);
+                    }
+
+                    text.Add($"Message {i + 1} of {messages.Count}");
+                    text.Add(new string('=', Math.Max(3, text[^1].Length)));
+                    text.AddRange(read.Content);
+                }
+
+                error ??= read.Error;
             }
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the mailbox: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the mailbox: {exception.Message}", text);
         }
 
-        return lines;
+        return ReaderText.Combined(lines, text, error);
     }
 
     /// <summary>The byte range of each message, from the byte after its "From " line to the next message's "From " line.</summary>

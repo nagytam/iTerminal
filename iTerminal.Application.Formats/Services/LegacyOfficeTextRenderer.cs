@@ -58,7 +58,7 @@ public static class LegacyOfficeTextRenderer
 
     #region Word (.doc)
 
-    public static IReadOnlyList<string> RenderWord(byte[] content)
+    public static ReaderText RenderWord(byte[] content)
     {
         List<string> lines = [];
         try
@@ -66,8 +66,7 @@ public static class LegacyOfficeTextRenderer
             byte[]? word = ReadStream(content, "WordDocument");
             if (word is null || word.Length < 0x1AA)
             {
-                lines.Add("[Could not read the document: the WordDocument stream is missing]");
-                return lines;
+                return ReaderText.Failed("Could not read the document: the WordDocument stream is missing");
             }
 
             // The FIB says which table stream holds the piece table (bit 9 of the flags) and where it is.
@@ -79,8 +78,7 @@ public static class LegacyOfficeTextRenderer
             byte[]? table = ReadStream(content, tableName);
             if (table is null || clxOffset + clxLength > table.Length)
             {
-                lines.Add($"[Could not read the document: the {tableName} stream is missing]");
-                return lines;
+                return ReaderText.Failed($"Could not read the document: the {tableName} stream is missing");
             }
 
             string text = ReadPieceTable(word, table.AsSpan((int)clxOffset, (int)clxLength));
@@ -88,10 +86,10 @@ public static class LegacyOfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the document: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the document: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     /// <summary>
@@ -283,7 +281,7 @@ public static class LegacyOfficeTextRenderer
 
     #region Excel (.xls)
 
-    public static IReadOnlyList<string> RenderWorkbook(byte[] content)
+    public static ReaderText RenderWorkbook(byte[] content)
     {
         List<string> lines = [];
         try
@@ -291,15 +289,13 @@ public static class LegacyOfficeTextRenderer
             byte[]? workbook = ReadStream(content, "Workbook", "Book");
             if (workbook is null)
             {
-                lines.Add("[Could not read the workbook: the Workbook stream is missing]");
-                return lines;
+                return ReaderText.Failed("Could not read the workbook: the Workbook stream is missing");
             }
 
             List<BiffRecord> records = ReadBiffRecords(workbook);
             if (records.Any(record => record.Type == BiffFilePass))
             {
-                lines.Add("[The workbook is password protected and cannot be read]");
-                return lines;
+                return ReaderText.Unsupported("The workbook is password protected and cannot be read");
             }
 
             List<string> sharedStrings = ReadSharedStrings(records);
@@ -334,10 +330,10 @@ public static class LegacyOfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the workbook: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the workbook: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     private readonly record struct BiffRecord(int Offset, ushort Type, byte[] Data);
@@ -708,7 +704,7 @@ public static class LegacyOfficeTextRenderer
 
     #region PowerPoint (.ppt)
 
-    public static IReadOnlyList<string> RenderPresentation(byte[] content)
+    public static ReaderText RenderPresentation(byte[] content)
     {
         List<string> lines = [];
         try
@@ -717,8 +713,7 @@ public static class LegacyOfficeTextRenderer
             byte[]? currentUser = ReadStream(content, "Current User");
             if (presentation is null || currentUser is null)
             {
-                lines.Add("[Could not read the presentation: the PowerPoint Document stream is missing]");
-                return lines;
+                return ReaderText.Failed("Could not read the presentation: the PowerPoint Document stream is missing");
             }
 
             // The current user atom points at the newest UserEdit; each UserEdit points at its persist directory and
@@ -746,8 +741,7 @@ public static class LegacyOfficeTextRenderer
 
             if (!persist.TryGetValue(documentId, out int documentOffset))
             {
-                lines.Add("[Could not read the presentation: the document record is missing]");
-                return lines;
+                return ReaderText.Failed("Could not read the presentation: the document record is missing");
             }
 
             PptRecord document = ReadPptRecord(presentation, documentOffset);
@@ -779,10 +773,10 @@ public static class LegacyOfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the presentation: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the presentation: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     private static void AppendSlide(

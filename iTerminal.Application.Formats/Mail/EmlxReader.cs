@@ -14,7 +14,7 @@ public static class EmlxReader
     private const int MaxLengthDigits = 12;
 
     /// <summary>The lines of the message. Throws <see cref="FormatException"/> when the file is not an emlx message.</summary>
-    public static IReadOnlyList<string> Read(byte[] bytes)
+    public static ReaderText Read(byte[] bytes)
     {
         int newline = Array.IndexOf(bytes, (byte)'\n', 0, Math.Min(bytes.Length, MaxLengthDigits + 2));
         if (newline <= 0)

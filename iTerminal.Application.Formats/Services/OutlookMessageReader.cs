@@ -29,7 +29,7 @@ public static class OutlookMessageReader
         Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
     }
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         try
         {
@@ -45,7 +45,7 @@ public static class OutlookMessageReader
             string? plain = Property(root, PlainBody);
             string? html = plain is null ? HtmlProperty(root) : null;
 
-            return MessageLines.Format(
+            return ReaderText.Of(MessageLines.Format(
                 from: sender,
                 to: Property(root, DisplayTo),
                 cc: Property(root, DisplayCc),
@@ -53,11 +53,11 @@ public static class OutlookMessageReader
                 subject: Property(root, Subject),
                 plainText: plain,
                 html: html,
-                attachments: Attachments(root));
+                attachments: Attachments(root)));
         }
         catch (Exception exception)
         {
-            return [$"[Could not read the message: {exception.Message}]"];
+            return ReaderText.Failed($"Could not read the message: {exception.Message}");
         }
     }
 
