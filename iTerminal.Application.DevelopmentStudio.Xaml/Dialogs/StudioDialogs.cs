@@ -83,8 +83,6 @@ public sealed partial class StudioDialog : XamlDialog
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
-        // Keys a list declines are offered to every control, and an unfocused TextBox still edits its text on them.
-        FolderBox.IsReadOnly = !FolderBox.IsFocused;
         // Ctrl+F5 runs the Startup project without the debugger; it is the one Control key this dialog takes.
         if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.F5)
         {
