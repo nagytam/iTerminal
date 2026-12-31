@@ -28,7 +28,8 @@ namespace iTerminal.Application.DevelopmentStudio.Test.Generated;
 [TestClass]
 public class InstantiateAllTypesTest
 {
-    [Timeout(60_000)]
+    // Every public type of every assembly: seconds on an idle machine, but a loaded runner has passed a minute.
+    [Timeout(120_000)]
     [TestMethod]
     public void InstantiatePublicTypesFromLocalAssemblies()
     {

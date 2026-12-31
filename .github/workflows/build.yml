@@ -18,6 +18,12 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_GENERATE_ASPNET_CERTIFICATE: false
+  # No build processes left running for the next build. Our runners share a machine: a job would use the
+  # workers another job had started, and lose them when that job ended and its runner killed them
+  # (MSB4166 "Child node exited prematurely", or a build that stops without a word).
+  MSBUILDDISABLENODEREUSE: 1
+  UseSharedCompilation: false
+  DOTNET_CLI_USE_MSBUILD_SERVER: 0
 
 jobs:
   # Prefers our own runner when it is online and idle, otherwise GitHub's. Needs the repository secret

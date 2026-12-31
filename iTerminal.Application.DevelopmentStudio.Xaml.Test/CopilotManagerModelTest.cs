@@ -149,7 +149,14 @@ public class CopilotManagerModelTest
 
             model.Current = model.Rows.Single(row => row.Name == "planner");
             model.Toggle();
-            await WaitForChange(model);
+            // This change's status has no "…", so wait for the list read that follows it: a delete asked for earlier is refused.
+            string toggled = model.Status;
+            for (var i = 0; i < 500 && model.Status == toggled; i++)
+            {
+                await Task.Delay(10);
+                model.Tick();
+            }
+
             Assert.AreEqual("planner", CopilotSettings.Read(settings).DefaultAgent);
 
             model.Current = model.Rows.Single(row => row.Name == "tidy");
