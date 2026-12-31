@@ -85,7 +85,8 @@ jobs:
     name: Build and full suite (Linux)
     needs: pick-runner
     runs-on: ${{ fromJSON(needs.pick-runner.outputs.runner) }}
-    timeout-minutes: 30
+    # About 27 minutes since builds stopped sharing a compiler server (see env above).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
