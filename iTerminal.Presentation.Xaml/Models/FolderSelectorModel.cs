@@ -172,7 +172,9 @@ public sealed class FolderSelectorModel : ObservableModel
             return [.. _history.History.AsSnapshot()
                 .Where(each => each.Contains(typed, StringComparison.OrdinalIgnoreCase) && !string.Equals(each, typed, StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(MaxSuggestions)];
+                .Take(MaxSuggestions)
+                // Matched as stored; drawn masked, so a password in a remembered URL is not shown.
+                .Select(each => Url.RedactCredentials(each))];
         }
     }
 
@@ -396,7 +398,8 @@ public sealed class FolderSelectorModel : ObservableModel
                     .Select(drive => new PlaceRow(drive.Name ?? string.Empty, drive.Url.FullUrl, drive.IsEnabled))]);
                 break;
             case "History":
-                Show([.. _history.History.AsSnapshot().Select(each => new PlaceRow(PlaceLabel(each), each))]);
+                // The label is masked; the row's location stays as stored, so the entry still opens with its password.
+                Show([.. _history.History.AsSnapshot().Select(each => new PlaceRow(PlaceLabel(Url.RedactCredentials(each)), each))]);
                 break;
             case "Places":
                 Show(SpecialFolderRows());

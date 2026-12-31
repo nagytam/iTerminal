@@ -481,7 +481,7 @@ public partial class AiPanelTools(
         }
 
         await contentModelService.SetUrlAsync(model.Name, entry.Url);
-        return $"{PanelLabel(model)} panel is now at {entry.Url.FullUrl}";
+        return $"{PanelLabel(model)} panel is now at {entry.Url.RedactedUrl}";
     }
 
     internal async Task<string> GoToParentFolder(string? panel = null)
@@ -498,7 +498,7 @@ public partial class AiPanelTools(
         }
 
         await contentModelService.SetUrlAsync(model.Name, parent.Url);
-        return $"{PanelLabel(model)} panel is now at {parent.Url.FullUrl}";
+        return $"{PanelLabel(model)} panel is now at {parent.Url.RedactedUrl}";
     }
 
     internal async Task<string> SwapPanelPaths()
@@ -530,7 +530,7 @@ public partial class AiPanelTools(
         }
 
         await contentModelService.SetUrlAsync(other.Name, model.Url);
-        return $"{PanelLabel(other)} panel is now at {model.Url.FullUrl}";
+        return $"{PanelLabel(other)} panel is now at {model.Url.RedactedUrl}";
     }
 
     #endregion

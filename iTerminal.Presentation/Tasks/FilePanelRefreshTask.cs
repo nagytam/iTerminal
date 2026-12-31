@@ -37,7 +37,7 @@ public class FilePanelRefreshTask : BackgroundTask
     /// </summary>
     public IReadOnlyDictionary<string, TimeSpan>? PhaseDurations { get; private set; }
 
-    public override string DisplayName => $"{nameof(FilePanelRefreshTask)} {Url?.FullUrl}";
+    public override string DisplayName => $"{nameof(FilePanelRefreshTask)} {Url?.RedactedUrl}";
 
     // A task bound to a content model drives the visible panel, so it must run ahead of the
     // background-only prefetch tasks (parent/child folders). Lower enum value = higher priority.
@@ -81,7 +81,7 @@ public class FilePanelRefreshTask : BackgroundTask
 
     public override async Task ExecuteAsync()
     {
-        _logger.Information("FilePanelRefreshTask {Url} started", Url.FullUrl);
+        _logger.Information("FilePanelRefreshTask {Url} started", Url.RedactedUrl);
 
         var key = Key + Url.FullUrl;
         var phases = _stopwatchFactory is not null ? new Dictionary<string, TimeSpan>() : null;
@@ -206,7 +206,7 @@ public class FilePanelRefreshTask : BackgroundTask
         PhaseDurations = phases;
 
         var finishedCount = entries?.Count ?? _contentModel?.Entries.Count ?? 0;
-        _logger.Information("FilePanelRefreshTask {Url} with {Count} entries finished", Url.FullUrl, finishedCount);
+        _logger.Information("FilePanelRefreshTask {Url} with {Count} entries finished", Url.RedactedUrl, finishedCount);
     }
 
     /// <summary>

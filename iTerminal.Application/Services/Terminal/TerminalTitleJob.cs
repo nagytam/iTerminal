@@ -18,7 +18,7 @@ public sealed class TerminalTitleJob(IContentModelService contentModelService, I
     /// <summary>The title for the panel that has the focus (or had it last), or the application's name when there is none.</summary>
     public static string BuildTitle(IContentModel? model)
     {
-        string location = model?.Url.FullUrl ?? string.Empty;
+        string location = model?.Url.RedactedUrl ?? string.Empty;
         return location.Length == 0 ? ApplicationName : location + " - " + ApplicationName;
     }
 

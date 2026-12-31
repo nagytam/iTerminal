@@ -330,7 +330,7 @@ public class AzureBlobFileSystemService : HttpFileSystemServiceBase, IAzureBlobF
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            Logger?.Warning(exception, "Azure Blob exists check failed for {Url}", url.FullUrl);
+            Logger?.Warning(exception, "Azure Blob exists check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }
@@ -361,7 +361,7 @@ public class AzureBlobFileSystemService : HttpFileSystemServiceBase, IAzureBlobF
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException or System.Xml.XmlException && !cancellationToken.IsCancellationRequested)
         {
-            Logger?.Warning(exception, "Azure Blob folder check failed for {Url}", url.FullUrl);
+            Logger?.Warning(exception, "Azure Blob folder check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }

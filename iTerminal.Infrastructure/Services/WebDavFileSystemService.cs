@@ -244,7 +244,7 @@ public class WebDavFileSystemService : IWebDavFileSystemService, IFolderListingF
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException)
         {
             // The panel shows an empty folder, and the log says why; a walk that must know uses ListChildren, which throws.
-            _logger?.Error(exception, "WebDAV list error for {Url}", url.FullUrl);
+            _logger?.Error(exception, "WebDAV list error for {Url}", url.RedactedUrl);
             return [];
         }
     }
@@ -329,7 +329,7 @@ public class WebDavFileSystemService : IWebDavFileSystemService, IFolderListingF
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException)
         {
-            _logger?.Warning(exception, "WebDAV exists check failed for {Url}", url.FullUrl);
+            _logger?.Warning(exception, "WebDAV exists check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }
@@ -376,7 +376,7 @@ public class WebDavFileSystemService : IWebDavFileSystemService, IFolderListingF
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            _logger?.Warning(exception, "WebDAV exists check failed for {Url}", url.FullUrl);
+            _logger?.Warning(exception, "WebDAV exists check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }

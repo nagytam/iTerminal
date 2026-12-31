@@ -49,7 +49,7 @@ public abstract class ContentModelRemoteDrive(
 
     public override string GetHeader(int width)
     {
-        var path = Url.FullUrl;
+        var path = Url.RedactedUrl;
         path = path.Replace("///", "//");
         if (remoteFileSystemService.IsConnected)
         {

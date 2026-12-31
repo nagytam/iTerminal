@@ -231,7 +231,7 @@ public sealed class FileDiffModel(string left, string right) : ObservableModel
         Rule = new string('═', _width);
     }
 
-    private static string Address(string path) => new Url(path).FullUrl;
+    private static string Address(string path) => new Url(path).RedactedUrl;
 
     private static string Fit(string text, int width) => (text.Shrink(width) ?? string.Empty).ExpandRight(width);
 

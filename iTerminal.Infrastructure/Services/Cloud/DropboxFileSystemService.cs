@@ -212,7 +212,7 @@ public class DropboxFileSystemService : HttpFileSystemServiceBase, IDropboxFileS
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            Logger?.Warning(exception, "Dropbox exists check failed for {Url}", url.FullUrl);
+            Logger?.Warning(exception, "Dropbox exists check failed for {Url}", url.RedactedUrl);
             return false;
         }
     }

@@ -69,6 +69,44 @@ public partial class Url
     private readonly string? _containerFilePath;
     private readonly Url? _innerUrl;
     public string FullUrl => _url;
+
+    /// <summary>
+    /// The URL as it may be shown or logged: the password in any <c>scheme://user:password@host</c>
+    /// authority is replaced by <c>***</c>. <see cref="FullUrl"/> keeps the text as typed, for
+    /// identity, caching and reopening.
+    /// </summary>
+    public string RedactedUrl => RedactCredentials(_url);
+
+    [GeneratedRegex("([a-zA-Z][a-zA-Z0-9+.\\-]*://)([^/\\s]*)")]
+    private static partial Regex RegexUrlAuthority();
+
+    /// <summary>
+    /// Replaces the password of every <c>scheme://user:password@host</c> authority in <paramref name="text"/>
+    /// with <c>***</c>, so a URL can be shown or written to a log. A port (<c>host:8080</c>) and a
+    /// user name without a password are left as they are. The password is everything between the
+    /// first colon and the last <c>@</c> of the authority, so a password that contains <c>@</c> is covered.
+    /// </summary>
+    public static string RedactCredentials(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains("://", StringComparison.Ordinal))
+        {
+            return text ?? string.Empty;
+        }
+
+        return RegexUrlAuthority().Replace(text, match =>
+        {
+            var authority = match.Groups[2].Value;
+            var at = authority.LastIndexOf('@');
+            var colon = authority.IndexOf(':');
+            if (at < 0 || colon < 0 || colon > at)
+            {
+                return match.Value;
+            }
+
+            return match.Groups[1].Value + authority[..colon] + ":***" + authority[at..];
+        });
+    }
+
     public string UrlScheme => _urlScheme;
     public string Drive => _drive;
     public string Host => _host;
