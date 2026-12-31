@@ -5,7 +5,7 @@
                 xmlns:buttons="clr-namespace:iConsole.Controls.Buttons;assembly=iConsole"
                 x:Class="iTerminal.Presentation.Xaml.Dialogs.DiskManagerDialog"
                 DataType="iTerminal.Presentation.Xaml.Models.DiskManagerModel">
-  <TextBox x:Name="FilterBox" Label="Filter" Text="{Binding Filter, Mode=TwoWay}" />
+  <TextBox x:Name="FilterBox" RequiresFocus="True" Label="Filter" Text="{Binding Filter, Mode=TwoWay}" />
   <Label x:Name="HeaderLine" Text="{Binding Header}" IsBold="true" />
   <ix:ItemsListBox x:Name="DiskList" x:TypeArguments="iTerminal.Presentation.Xaml.Models.VolumeRow"
                    ItemsSource="{Binding Rows}" CurrentItem="{Binding Current}" />

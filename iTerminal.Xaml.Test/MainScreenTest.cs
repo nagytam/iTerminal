@@ -4205,8 +4205,11 @@ public class MainScreenTest
         await _app.WaitForTextAsync("14.9 GB");
         await _app.WaitForTextAsync("██████░░░░  60%");
 
+        // A letter the list does not use stays out of the filter: "/" is the way into it.
+        await _app.TypeAsync("q");
         await _app.PressAsync("e");
         await _app.WaitForTextAsync("Eject E:\\? (y/n)");
+        Assert.IsFalse(_app.Screen.Contains("0 of 2 drives"), _app.Screen.ToString());
         await _app.PressAsync("y");
         await _app.WaitForTextAsync("E:\\ can be removed safely.");
         Assert.IsTrue(drives.Calls.Contains("eject E:\\"), string.Join(" | ", drives.Calls));
@@ -4818,9 +4821,14 @@ public class MainScreenTest
         await _app.WaitForTextAsync("Hosts (2)");
         await _app.WaitForTextGoneAsync("(scanning…)");
 
+        // Letters the host list does not use stay out of the form, which would still hold them when it opens.
+        await _app.TypeAsync("zq");
+
         // Enter on the SSH host fills the form and moves to it; the connection is saved with its password.
         await _app.PressAsync("Enter");
         await _app.WaitForTextAsync("Connect to 192.0.2.17 (SSH)");
+        await _app.WaitForTextAsync("User:");
+        Assert.IsFalse(_app.Screen.Contains("zq"), _app.Screen.ToString());
         await _app.TypeAsync("ada");
         await _app.PressAsync("Tab");
         await _app.TypeAsync("secret");
