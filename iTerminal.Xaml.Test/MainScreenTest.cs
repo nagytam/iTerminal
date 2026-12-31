@@ -7349,6 +7349,120 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
+    public async Task Studio_UnboundLetters_DoNotGoIntoTheFolderBox_AndTheHintsFit()
+    {
+        await OpenStudioAsync();
+        foreach (var keys in new[]
+        {
+            iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.Keys,
+            iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.AnalysisKeys,
+            iTerminal.Application.DevelopmentStudio.Xaml.Models.StudioModel.MoreKeys,
+        })
+        {
+            Assert.IsTrue(keys.Length <= 78, keys);
+            await _app.WaitForTextAsync(keys);
+        }
+        await _app.WaitForTextAsync("[Debug] 1 solution or project.");
+
+        var folderLine = _app.Screen.ToString().Split('\n').First(line => line.Contains("Folder:"));
+        await _app.TypeAsync("qzj");
+        await _app.PressSequenceAsync("Backspace", "Backspace", "Home", "Delete");
+        // "g" is handled after them, so once it shows they have all been through.
+        await _app.TypeAsync("g");
+        await _app.WaitForTextAsync("[Release] Configuration: Release.");
+        Assert.IsFalse(_app.Screen.Contains("qzj"), _app.Screen.ToString());
+        StringAssert.Contains(_app.Screen.ToString(), folderLine);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_AFailedBuild_CountsTheProblems_ResolvedAgainstTheProjectThatRan()
+    {
+        var runner = await OpenStudioAsync();
+        runner.Output.Add("Program.cs(1,5): error CS1002: ; expected [x.csproj]");
+        runner.Output.Add("Program.cs(1,5): error CS1002: ; expected [x.csproj]");
+        runner.Output.Add("Program.cs(1,9): warning CS0168: unused [x.csproj]");
+        runner.ExitCode = 1;
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Build failed (exit code 1). 1 error, 1 warning: e lists them.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_AnErrorOfTheStartupProject_OpensItsFile_WithTheCursorElsewhere()
+    {
+        foreach (var name in new[] { "alpha", "beta" })
+        {
+            var folder = System.IO.Path.Combine(_root, name);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(System.IO.Path.Combine(folder, name + ".csproj"),
+                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>");
+            File.WriteAllText(System.IO.Path.Combine(folder, "Program.cs"), $"System.Console.WriteLine(\"{name} runs\");");
+        }
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("alpha.csproj");
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("alpha is the Startup project");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("beta.csproj");
+
+        var runner = (FakeProcessRunner)_app.GetRequiredService<iTerminal.Application.DevelopmentStudio.Workloads.Services.IDevelopmentProcessRunner>();
+        runner.Output.Add("Program.cs(1,5): error CS1002: ; expected");
+        runner.ExitCode = 1;
+        await _app.PressAsync("Ctrl+F5");
+        await _app.WaitForTextAsync("1 error: e lists it.");
+        await _app.TypeAsync("e");
+        await _app.WaitForTextAsync("Enter open the file");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("alpha runs");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_AnEmptyFolder_SaysWhyNothingIsBuilt()
+    {
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("No solutions or projects here.");
+        await _app.TypeAsync("b");
+        await _app.WaitForTextAsync("Build: select a project first.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_TheDebugger_OpensTheFileTheProgramStartsIn()
+    {
+        await OpenStudioAsync();
+        // The project file is first in the list and under the cursor.
+        await _app.TypeAsync("d");
+        await _app.WaitForTextAsync("System.Console.WriteLine");
+        await _app.WaitForTextAsync("F5 starts debugging.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task Studio_F5_OpensTheStartupProjectsEntryFile_WithTheCursorElsewhere()
+    {
+        // Two programs, so neither is the Startup project by itself.
+        foreach (var name in new[] { "alpha", "beta" })
+        {
+            var folder = System.IO.Path.Combine(_root, name);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(System.IO.Path.Combine(folder, name + ".csproj"),
+                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>");
+            File.WriteAllText(System.IO.Path.Combine(folder, "Program.cs"), $"System.Console.WriteLine(\"{name} runs\");");
+        }
+        await OpenToolAsync("Development studio");
+        await _app.WaitForTextAsync("alpha.csproj");
+        await _app.TypeAsync("m");
+        await _app.WaitForTextAsync("alpha is the Startup project");
+        await _app.PressAsync("Down");
+        await _app.WaitForTextAsync("beta.csproj");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("alpha runs");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
     public async Task Studio_StartupProject_IsSetForTheOnlyExecutable_AndMTogglesIt()
     {
         await OpenStudioAsync();
