@@ -28,15 +28,20 @@ public sealed record FileRow(string Path, string Name)
 /// </summary>
 public sealed class StudioModel : ObservableModel, IDisposable
 {
-    public const string Keys = "Enter open  b build  r run  t test  l tests  c clean  m startup  Esc cancel/close";
+    // The studio is used in terminals 80 columns wide, so each hint line stays within 78 cells.
+    public const string Keys = "Enter open  F5 debug  Ctrl+F5 run  b build  r run  t test  c clean  Esc close";
 
-    public const string MoreKeys = "Tab list  g config  n NuGet  k SDKs  d debug  o open  s set  +/- F8/F9 layout";
+    public const string AnalysisKeys = "a analyze e errors v coverage p profile l tests f specs x docs w trees i AI";
 
-    public const string AnalysisKeys = "a analyze e errors v coverage p profile f specs x docs w trees i AI";
+    public const string MoreKeys = "d debug item  m startup  g config  o open  s set  n NuGet  k SDKs  +/- F8/F9";
 
     private const int MaxOutput = 2000;
     private const long WatchInterval = 2000;
     private const int MaxFiles = 2000;
+
+    // The files a program usually starts in, the likeliest first.
+    private static readonly string[] EntryFiles =
+        ["Program.cs", "main.py", "__main__.py", "src/main.rs", "Main.java", "src/main/java/Main.java"];
 
     private static readonly HashSet<string> Ignored = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -58,6 +63,8 @@ public sealed class StudioModel : ObservableModel, IDisposable
     private string _folder;
     private string _status = string.Empty;
     private int _back;
+    private BuildConfiguration? _shownConfiguration;
+    private string _runFolder = string.Empty;
     private readonly List<ErrorRow> _errors = [];
     private long _watched;
     private Task<(string Project, string Value)>? _fingerprint;
@@ -93,7 +100,20 @@ public sealed class StudioModel : ObservableModel, IDisposable
     /// <summary>A folder, or a solution file in one.</summary>
     public string Folder { get => _folder; set => Set(ref _folder, value); }
 
-    public string Status { get => _status; private set => Set(ref _status, value); }
+    public string Status
+    {
+        get => _status;
+        private set
+        {
+            if (Set(ref _status, value))
+            {
+                OnPropertyChanged(nameof(StatusLine));
+            }
+        }
+    }
+
+    /// <summary>The status with the configuration "g" toggles in front of it, so it is always in sight.</summary>
+    public string StatusLine => $"[{Configuration}] {Status}";
 
     public IReadOnlyList<ProjectRow> Projects
     {
@@ -238,6 +258,48 @@ public sealed class StudioModel : ObservableModel, IDisposable
         return _workloads.ToolchainFor(project, new WorkloadSettings(System.IO.File.Exists(host) ? host : null, Configuration));
     }
 
+    /// <summary>
+    /// The file the debugger shows first: the source under the cursor when it belongs to the project, else the file the program
+    /// starts in. Only the project under the cursor has its files listed; another one is probed for the usual names.
+    /// </summary>
+    public string DebugSource(DevelopmentProject project)
+    {
+        var cursor = File?.Path;
+        if (cursor is not null && IsSourceOf(project, cursor))
+        {
+            return cursor;
+        }
+        if (IsSourceOf(project, project.Path))
+        {
+            return project.Path;
+        }
+        if (Project?.Project.Path == project.Path && Files
+            .Where(row => IsSourceOf(project, row.Path)
+                && EntryFiles.Any(entry => Path.GetFileName(entry).Equals(Path.GetFileName(row.Path), StringComparison.OrdinalIgnoreCase)))
+            .MinBy(row => row.Name.Length) is { } listed)
+        {
+            return listed.Path;
+        }
+        return EntryFiles.Select(entry => Path.Combine([project.Directory, .. entry.Split('/')]))
+            .FirstOrDefault(path => IsSourceOf(project, path) && System.IO.File.Exists(path)) ?? cursor ?? project.Path;
+    }
+
+    private static bool IsSourceOf(DevelopmentProject project, string path)
+    {
+        var extension = project.Language switch
+        {
+            DevelopmentLanguage.DotNet => ".cs",
+            DevelopmentLanguage.Python => ".py",
+            DevelopmentLanguage.PowerShell => ".ps1",
+            DevelopmentLanguage.Java => ".java",
+            DevelopmentLanguage.Rust => ".rs",
+            _ => null,
+        };
+        return extension is not null && path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+            && Path.GetRelativePath(project.Directory, path) is var relative
+            && !Path.IsPathRooted(relative) && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    }
+
     public IReadOnlyList<(string Path, string Name, string Folder)> DocumentedProjects() =>
         [.. Projects.Select(row => row.Project).Where(project => project.Kind == DevelopmentProjectKind.DotNetProject)
             .Select(project => (project.Path, project.Name, project.Directory))];
@@ -255,6 +317,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         var next = Configuration == BuildConfiguration.Debug ? BuildConfiguration.Release : BuildConfiguration.Debug;
         _settings.Set(StudioSettings.BuildConfigurationKey, next.ToString());
         Status = $"Configuration: {next}.";
+        OnPropertyChanged(nameof(StatusLine));
     }
 
     /// <summary>Whether the project is the Startup project: never a solution, and the one the store names.</summary>
@@ -402,7 +465,12 @@ public sealed class StudioModel : ObservableModel, IDisposable
                 _project = Projects.FirstOrDefault();
                 OnPropertyChanged(nameof(Project));
                 ListFiles();
-                Status = Projects.Count == 0 ? "No solutions or projects here." : $"{Projects.Count} solutions and projects.";
+                Status = Projects.Count switch
+                {
+                    0 => "No solutions or projects here.",
+                    1 => "1 solution or project.",
+                    var count => $"{count} solutions and projects.",
+                };
             }
             else
             {
@@ -425,9 +493,10 @@ public sealed class StudioModel : ObservableModel, IDisposable
         {
             _output.Add(line);
             more = true;
-            if (BuildDiagnosticParser.Parse(line) is { } diagnostic && Project?.Project is { } owner)
+            // Relative paths are relative to the project that is running, wherever the cursor has moved since.
+            if (BuildDiagnosticParser.Parse(line) is { } diagnostic && _runFolder.Length > 0)
             {
-                _errors.Add(new ErrorRow(diagnostic, Path.GetFullPath(diagnostic.File, owner.Directory)));
+                _errors.Add(new ErrorRow(diagnostic, Path.GetFullPath(diagnostic.File, _runFolder)));
             }
         }
         if (_output.Count > MaxOutput)
@@ -442,11 +511,39 @@ public sealed class StudioModel : ObservableModel, IDisposable
         if (_action is { IsCompleted: true } done && _incoming.IsEmpty)
         {
             _action = null;
-            Status = done.IsCompletedSuccessfully ? done.Result
+            Status = done.IsCompletedSuccessfully ? done.Result + ProblemSummary()
                 : done.IsCanceled ? "Cancelled."
                 : done.Exception?.GetBaseException().Message ?? "Failed.";
         }
         Watch();
+        // The settings page changes the configuration too.
+        if (_shownConfiguration != Configuration)
+        {
+            _shownConfiguration = Configuration;
+            OnPropertyChanged(nameof(StatusLine));
+        }
+    }
+
+    /// <summary>How many errors and warnings the run just printed, and the key that lists them; nothing when there are none.</summary>
+    private string ProblemSummary()
+    {
+        var found = _errors.DistinctBy(row => (row.Path, row.Diagnostic.Line, row.Diagnostic.Message)).ToList();
+        if (found.Count == 0)
+        {
+            return string.Empty;
+        }
+        var errors = found.Count(row => row.Diagnostic.IsError);
+        var warnings = found.Count - errors;
+        var parts = new List<string>(2);
+        if (errors > 0)
+        {
+            parts.Add(errors == 1 ? "1 error" : $"{errors} errors");
+        }
+        if (warnings > 0)
+        {
+            parts.Add(warnings == 1 ? "1 warning" : $"{warnings} warnings");
+        }
+        return $" {string.Join(", ", parts)}: e lists {(found.Count == 1 ? "it" : "them")}.";
     }
 
     public void Dispose()
@@ -507,6 +604,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         }
         if ((target ?? Project?.Project) is not { } project)
         {
+            Status = $"{name}: select a project first.";
             return;
         }
         ProcessCommand[] commands = [.. plan(ToolchainFor(project), project).OfType<ProcessCommand>()];
@@ -515,6 +613,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
             Status = $"{name} is not available for {project.Name}.";
             return;
         }
+        _runFolder = project.Directory;
         _output.Clear();
         _errors.Clear();
         _back = 0;
@@ -522,7 +621,7 @@ public sealed class StudioModel : ObservableModel, IDisposable
         _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         var token = _cancellation.Token;
-        Status = $"{name}: {project.Name}…";
+        Status = $"{name}: {project.Name}… (Esc cancels)";
         _action = Task.Run(async () =>
         {
             List<string> lines = [];

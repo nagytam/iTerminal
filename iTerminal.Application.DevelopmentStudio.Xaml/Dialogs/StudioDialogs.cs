@@ -83,6 +83,8 @@ public sealed partial class StudioDialog : XamlDialog
 
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
+        // Keys a list declines are offered to every control, and an unfocused TextBox still edits its text on them.
+        FolderBox.IsReadOnly = !FolderBox.IsFocused;
         // Ctrl+F5 runs the Startup project without the debugger; it is the one Control key this dialog takes.
         if (keyEvent.KeyPressType == KeyPressType.Down && keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.F5)
         {
@@ -143,7 +145,7 @@ public sealed partial class StudioDialog : XamlDialog
             case ConsoleKey.F5 when !key.Shift:
                 if (ViewModel.RunTarget is { } debugged)
                 {
-                    await OpenDebuggerAsync(debugged, ViewModel.File?.Path ?? debugged.Path);
+                    await OpenDebuggerAsync(debugged, ViewModel.DebugSource(debugged));
                 }
                 return true;
             case ConsoleKey.F9:
@@ -212,9 +214,9 @@ public sealed partial class StudioDialog : XamlDialog
                     new CopilotModel(_services.GetRequiredService<CopilotSessionManager>(), _services.GetRequiredService<IDevelopmentProcessRunner>(), ViewModel.ScanFolder)));
                 return true;
             // The file list of a project is read in the background, a moment after the project shows; d opens the debugger on the
-            // project's own file until then, as F5 does, rather than dropping the key.
+            // file the program starts in until then, as F5 does, rather than dropping the key.
             case 'd' when ViewModel.Project?.Project is { } debugged:
-                await OpenDebuggerAsync(debugged, ViewModel.File?.Path ?? debugged.Path);
+                await OpenDebuggerAsync(debugged, ViewModel.DebugSource(debugged));
                 return true;
             case 'm':
                 ViewModel.ToggleStartup();
