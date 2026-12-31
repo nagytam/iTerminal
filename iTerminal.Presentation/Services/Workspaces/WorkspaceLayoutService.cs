@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iTerminal.Presentation.Controls.Contents;
@@ -24,17 +25,17 @@ public sealed class WorkspaceLayoutService(
 
     public WorkspaceLayout Capture()
     {
-        var left = Model(ContentModelService.Left);
-        var right = Model(ContentModelService.Right);
+        var left = Model(PanelNames.Left);
+        var right = Model(PanelNames.Right);
         var bar = serviceProvider.GetService<Content>()?.CurrentBar ?? WorkspaceBar.Ai;
-        var focused = contentModelService.GetLastContentModel()?.Name == ContentModelService.Right
-            ? ContentModelService.Right
-            : ContentModelService.Left;
+        var focused = contentModelService.GetLastContentModel()?.Name == PanelNames.Right
+            ? PanelNames.Right
+            : PanelNames.Left;
         return new WorkspaceLayout(
             left?.Url?.FullUrl ?? string.Empty,
             right?.Url?.FullUrl ?? string.Empty,
-            SortOf(left, ContentModelService.Left),
-            SortOf(right, ContentModelService.Right),
+            SortOf(left, PanelNames.Left),
+            SortOf(right, PanelNames.Right),
             bar,
             focused);
     }
@@ -42,8 +43,8 @@ public sealed class WorkspaceLayoutService(
     public async Task<IReadOnlyList<string>> ApplyAsync(WorkspaceLayout layout)
     {
         List<string> problems = [];
-        await ApplyPanelAsync(ContentModelService.Left, "Left panel", layout.LeftUrl, layout.LeftSort, problems);
-        await ApplyPanelAsync(ContentModelService.Right, "Right panel", layout.RightUrl, layout.RightSort, problems);
+        await ApplyPanelAsync(PanelNames.Left, "Left panel", layout.LeftUrl, layout.LeftSort, problems);
+        await ApplyPanelAsync(PanelNames.Right, "Right panel", layout.RightUrl, layout.RightSort, problems);
 
         IContent content = ContentWindow;
         switch (layout.Bar)
@@ -65,7 +66,7 @@ public sealed class WorkspaceLayoutService(
         // The bars take the focus when they open; the person's cursor goes back to the panel it was in.
         if (layout.Bar != WorkspaceBar.FullTerminal)
         {
-            if (layout.FocusedPanel == ContentModelService.Right)
+            if (layout.FocusedPanel == PanelNames.Right)
             {
                 content.FocusRightPanel();
             }

@@ -56,13 +56,13 @@ public class AddToMusicPlaylistCommandTest
             musicSessionRestoreService: Mock.Of<iTerminal.Application.Services.Music.IMusicSessionRestoreService>());
 
         var catalog = (ContentModelMusicCatalog)contentModelService
-            .AddContentModel(ContentModelService.Left, new Url(Container.MUSIC_CATALOG))!;
+            .AddContentModel(PanelNames.Left, new Url(Container.MUSIC_CATALOG))!;
 
         var right = contentModelService.AddContentModel(
-            ContentModelService.Right,
+            PanelNames.Right,
             rightPanelIsPlaylist ? new Url(Container.MUSIC_PLAYLIST) : new Url(Directory.GetCurrentDirectory()))!;
 
-        contentModelService.FocusedPanel = ContentModelService.Left;
+        contentModelService.FocusedPanel = PanelNames.Left;
 
         return new Harness(contentModelService, catalog, right as ContentModelMusicPlaylist, player);
     }
@@ -124,7 +124,7 @@ public class AddToMusicPlaylistCommandTest
     {
         using var harness = Build();
         SelectArtistRow(harness);
-        harness.ContentModelService.FocusedPanel = ContentModelService.Right;
+        harness.ContentModelService.FocusedPanel = PanelNames.Right;
 
         Assert.IsFalse(
             CommandFor(harness).CanExecute(),

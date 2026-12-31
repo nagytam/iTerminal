@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.AI;
 using iTerminal.Application.Services.CommandPalette;
@@ -24,9 +25,9 @@ public class AiCommandToolsTest
         public Fixture()
         {
             Mock<IContentModel> left = new();
-            left.Setup(m => m.Name).Returns(Content.Left);
+            left.Setup(m => m.Name).Returns(PanelNames.Left);
             Mock<IContentModel> right = new();
-            right.Setup(m => m.Name).Returns(Content.Right);
+            right.Setup(m => m.Name).Returns(PanelNames.Right);
             Service.Setup(s => s.ContentModels).Returns([left.Object, right.Object]);
             Service.Setup(s => s.GetFocusedModel()).Returns(left.Object);
             Approval.Setup(a => a.ConfirmAsync(It.IsAny<AiActionApprovalRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -47,7 +48,7 @@ public class AiCommandToolsTest
     public void ListCommands_OffersTheNamedPanelsCommandsWithTheirKeys()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Copy", "F5", "Copy the marked rows"), Fixture.Entry("Create link", "Ctrl+L")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Copy", "F5", "Copy the marked rows"), Fixture.Entry("Create link", "Ctrl+L")]);
 
         string result = f.Tools.ListCommands("left", null);
 
@@ -60,7 +61,7 @@ public class AiCommandToolsTest
     public void ListCommands_FiltersByQuery()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Copy", "F5"), Fixture.Entry("Create link", "Ctrl+L")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Copy", "F5"), Fixture.Entry("Create link", "Ctrl+L")]);
 
         string result = f.Tools.ListCommands("left", "link");
 
@@ -73,12 +74,12 @@ public class AiCommandToolsTest
     public void ListCommands_WithNoPanelOffersTheFocusedPanelsCommands()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Copy", "F5")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Copy", "F5")]);
 
         string result = f.Tools.ListCommands(null, null);
 
         StringAssert.Contains(result, "Copy [F5]");
-        f.Ui.Verify(u => u.CommandsOffered(Content.Left), Times.Once);
+        f.Ui.Verify(u => u.CommandsOffered(PanelNames.Left), Times.Once);
     }
 
     [Timeout(60_000)]
@@ -86,7 +87,7 @@ public class AiCommandToolsTest
     public async Task RunCommand_WithoutConfirmation_PreviewsAndRunsNothing()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Create link", "Ctrl+L")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Create link", "Ctrl+L")]);
 
         string result = await f.Tools.RunCommand("Create link", "left", confirmed: false);
 
@@ -100,7 +101,7 @@ public class AiCommandToolsTest
     public async Task RunCommand_WhenTheUserRefuses_RunsNothing()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Create link", "Ctrl+L")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Create link", "Ctrl+L")]);
 
         string result = await f.Tools.RunCommand("Create link", "left", confirmed: true);
 
@@ -114,14 +115,14 @@ public class AiCommandToolsTest
     {
         var f = new Fixture();
         PaletteEntry entry = Fixture.Entry("Create link", "Ctrl+L", english: "CreateLink");
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([entry]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([entry]);
         f.Approval.Setup(a => a.ConfirmAsync(It.IsAny<AiActionApprovalRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        f.Ui.Setup(u => u.RunCommandAsync(Content.Left, entry)).ReturnsAsync(true);
+        f.Ui.Setup(u => u.RunCommandAsync(PanelNames.Left, entry)).ReturnsAsync(true);
 
         string result = await f.Tools.RunCommand("CreateLink", "left", confirmed: true);
 
         Assert.AreEqual("Ran 'Create link [Ctrl+L]'.", result);
-        f.Ui.Verify(u => u.RunCommandAsync(Content.Left, entry), Times.Once);
+        f.Ui.Verify(u => u.RunCommandAsync(PanelNames.Left, entry), Times.Once);
     }
 
     [Timeout(60_000)]
@@ -130,7 +131,7 @@ public class AiCommandToolsTest
     {
         var f = new Fixture();
         PaletteEntry entry = Fixture.Entry("Copy", "F5");
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([entry]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([entry]);
 
         string result = await f.Tools.RunCommand("Copy [F5]", "left", confirmed: false);
 
@@ -143,7 +144,7 @@ public class AiCommandToolsTest
     public async Task RunCommand_ReportsAnUnknownNameAndAmbiguousNames()
     {
         var f = new Fixture();
-        f.Ui.Setup(u => u.CommandsOffered(Content.Left)).Returns([Fixture.Entry("Copy", "F5"), Fixture.Entry("Copy", "Ctrl+C")]);
+        f.Ui.Setup(u => u.CommandsOffered(PanelNames.Left)).Returns([Fixture.Entry("Copy", "F5"), Fixture.Entry("Copy", "Ctrl+C")]);
 
         string unknown = await f.Tools.RunCommand("Teleport", "left", confirmed: true);
         string ambiguous = await f.Tools.RunCommand("Copy", "left", confirmed: true);

@@ -190,7 +190,7 @@ public class HotKeysTest
         string[] titles = ["F1-Help", "F8-Terminal", "F3-View", "F10-Screens"];
         var naturals = titles.Select(t => t.Length + 2).ToList();
 
-        var widths = HotKeys.FitTitlesToBudget(titles, naturals, naturals.Sum() - 4);
+        var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, naturals.Sum() - 4);
 
         CollectionAssert.AreEqual(new[] { 9, 10, 9, 11 }, widths, "[F1-Help][F8-Termi][F3-View][F10-Scree]");
     }
@@ -203,7 +203,7 @@ public class HotKeysTest
         var naturals = titles.Select(t => t.Length + 2).ToList();
 
         // With four-letter words the row is 9 + 9 + 9 + 9 + 10 + 10 = 56 wide.
-        var widths = HotKeys.FitTitlesToBudget(titles, naturals, 36);
+        var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, 36);
 
         Assert.AreEqual(0, widths[5], "F12 goes first");
         Assert.AreEqual(0, widths[3], "then F9");
@@ -222,7 +222,7 @@ public class HotKeysTest
         string[] titles = ["F1-Help", "F5-Copy", "F6-Rename", "F7-Create", "F10-Quit"];
         var naturals = titles.Select(t => t.Length + 2).ToList();
 
-        var widths = HotKeys.FitTitlesToBudget(titles, naturals, 30);
+        var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, 30);
 
         Assert.AreNotEqual(0, widths[0]);
         Assert.AreNotEqual(0, widths[4]);
@@ -239,7 +239,7 @@ public class HotKeysTest
 
         for (int budget = 40; budget <= 60; budget++)
         {
-            var widths = HotKeys.FitTitlesToBudget(titles, naturals, budget);
+            var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, budget);
 
             Assert.IsTrue(widths.Sum() <= budget, $"budget {budget}: {string.Join(",", widths)}");
             for (int i = 0; i < titles.Length; i++)
@@ -264,7 +264,7 @@ public class HotKeysTest
         string[] titles = ["F1-Help", "F2-Terminal", "F3-View", "F10-Quit"];
         var naturals = titles.Select(t => t.Length + 2).ToList();
 
-        var widths = HotKeys.FitTitlesToBudget(titles, naturals, 13);
+        var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, 13);
 
         CollectionAssert.AreEqual(new[] { 6, 0, 0, 7 }, widths, "[F1-H][F10-Q]: half the buttons, Help and Quit kept, never a cut key");
     }
@@ -277,7 +277,7 @@ public class HotKeysTest
         var naturals = titles.Select(t => t.Length + 2).ToList();
 
         // 36 columns, the bar of a 40-column terminal: it used to come out as "[F][F][F][F][F][F6][F][F8]…".
-        var widths = HotKeys.FitTitlesToBudget(titles, naturals, 36);
+        var widths = iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(titles, naturals, 36);
 
         Assert.IsTrue(widths.Sum() <= 36, string.Join(",", widths));
         for (int i = 0; i < titles.Length; i++)

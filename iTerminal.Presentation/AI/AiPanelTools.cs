@@ -113,16 +113,16 @@ public partial class AiPanelTools(
         switch (which)
         {
             case "left":
-                return Find(Content.Left);
+                return Find(PanelNames.Left);
             case "right":
-                return Find(Content.Right);
+                return Find(PanelNames.Right);
             case "other":
                 {
                     if (focused is null)
                     {
                         return null;
                     }
-                    string otherName = focused.Name == Content.Left ? Content.Right : Content.Left;
+                    string otherName = focused.Name == PanelNames.Left ? PanelNames.Right : PanelNames.Left;
                     return Find(otherName);
                 }
             default:
@@ -147,7 +147,7 @@ public partial class AiPanelTools(
         return true;
     }
 
-    private static string PanelLabel(IContentModel model) => model.Name switch { Content.Left => "left", Content.Right => "right", _ => model.Name };
+    private static string PanelLabel(IContentModel model) => model.Name switch { PanelNames.Left => "left", PanelNames.Right => "right", _ => model.Name };
 
     #endregion
 
@@ -226,7 +226,7 @@ public partial class AiPanelTools(
         }
 
         string wanted = path.Trim();
-        IContentModel? open = new[] { Find(Content.Left), Find(Content.Right) }.OfType<IContentModel>()
+        IContentModel? open = new[] { Find(PanelNames.Left), Find(PanelNames.Right) }.OfType<IContentModel>()
             .FirstOrDefault(model => model.Url is not null && string.Equals(TrimSeparators(model.Url.Path), TrimSeparators(wanted), StringComparison.Ordinal));
         if (open is not null)
         {
@@ -504,8 +504,8 @@ public partial class AiPanelTools(
 
     internal async Task<string> SwapPanelPaths()
     {
-        IContentModel? left = Find(Content.Left);
-        IContentModel? right = Find(Content.Right);
+        IContentModel? left = Find(PanelNames.Left);
+        IContentModel? right = Find(PanelNames.Right);
         if (left?.Url is null || right?.Url is null)
         {
             return "Error: both panels must be showing a folder.";
@@ -513,8 +513,8 @@ public partial class AiPanelTools(
 
         Url leftUrl = left.Url;
         Url rightUrl = right.Url;
-        await contentModelService.SetUrlAsync(Content.Left, rightUrl);
-        await contentModelService.SetUrlAsync(Content.Right, leftUrl);
+        await contentModelService.SetUrlAsync(PanelNames.Left, rightUrl);
+        await contentModelService.SetUrlAsync(PanelNames.Right, leftUrl);
         return $"Swapped: left is {rightUrl.FullUrl}, right is {leftUrl.FullUrl}";
     }
 
@@ -524,7 +524,7 @@ public partial class AiPanelTools(
         {
             return error;
         }
-        IContentModel? other = model.Name == Content.Left ? Find(Content.Right) : Find(Content.Left);
+        IContentModel? other = model.Name == PanelNames.Left ? Find(PanelNames.Right) : Find(PanelNames.Left);
         if (other is null || model.Url is null)
         {
             return "Error: there is no other panel.";
@@ -708,7 +708,7 @@ public partial class AiPanelTools(
             return error;
         }
 
-        IContentModel? target = source.Name == Content.Left ? Find(Content.Right) : Find(Content.Left);
+        IContentModel? target = source.Name == PanelNames.Left ? Find(PanelNames.Right) : Find(PanelNames.Left);
         if (target?.Url is null)
         {
             return "Error: there is no other panel to transfer into.";

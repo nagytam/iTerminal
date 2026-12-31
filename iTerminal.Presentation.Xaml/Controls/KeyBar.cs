@@ -148,7 +148,7 @@ public sealed class KeyBar : Control
         _areaText = full.Length <= budget ? full : full[..budget];
         budget -= _areaText.Length;
         var naturals = shown.Select(button => button.Title.Length + 2).ToList();
-        var widths = naturals.Sum() <= budget ? naturals : iTerminal.Presentation.Controls.StatusBar.HotKeys.FitTitlesToBudget(shown.Select(button => button.Title).ToList(), naturals, budget);
+        var widths = naturals.Sum() <= budget ? naturals : iTerminal.Presentation.Helper.KeyTitleBudget.FitTitlesToBudget(shown.Select(button => button.Title).ToList(), naturals, budget);
         var x = _areaText.Length;
         // Buttons squeezed to nothing but brackets say nothing: they go.
         if (widths.Any(width => width < 4))

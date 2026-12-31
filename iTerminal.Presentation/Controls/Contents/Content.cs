@@ -16,9 +16,6 @@ namespace iTerminal.Presentation.Controls.Contents;
 
 public class Content : Window, IContent
 {
-    public const string Left = "LeftPanel";
-    public const string Right = "RightPanel";
-
     private readonly FilePanel? _leftPanel;
     private readonly FilePanel? _rightPanel;
     private readonly IBottomBar? _aiPromptBar;
@@ -56,8 +53,8 @@ public class Content : Window, IContent
         : base(themeService)
     {
         Name = nameof(Content);
-        _leftPanel = filePanelFactory?.Create(Left);
-        _rightPanel = filePanelFactory?.Create(Right);
+        _leftPanel = filePanelFactory?.Create(PanelNames.Left);
+        _rightPanel = filePanelFactory?.Create(PanelNames.Right);
         _aiPromptBar = bottomBar?.Bar;
         _terminalPanel = terminalPanel;
         _embeddedPane = embeddedTerminal;

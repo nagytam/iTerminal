@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Application.AI;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -320,7 +321,7 @@ public partial class AiPanelTools
     }
 
     private IContentModel? OtherOf(IContentModel model) =>
-        Find(model.Name == Content.Left ? Content.Right : Content.Left);
+        Find(model.Name == PanelNames.Left ? PanelNames.Right : PanelNames.Left);
 
     #endregion
 
@@ -474,8 +475,8 @@ public partial class AiPanelTools
     private bool TryFolderPair(out PanelPair pair, out string error)
     {
         pair = null!;
-        IContentModel? left = Find(Content.Left);
-        IContentModel? right = Find(Content.Right);
+        IContentModel? left = Find(PanelNames.Left);
+        IContentModel? right = Find(PanelNames.Right);
         if (left?.Url is null || right?.Url is null)
         {
             error = "Error: both panels must be showing a folder.";

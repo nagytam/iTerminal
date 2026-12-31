@@ -1,4 +1,5 @@
-﻿using iConsole.Commands;
+﻿using iTerminal.Presentation.Services;
+using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Model;
@@ -19,8 +20,8 @@ public class SwitchPanelsCommand(
 
     public override async Task ExecuteAsync(object? args)
     {
-        var left = Content.Left;
-        var right = Content.Right;
+        var left = PanelNames.Left;
+        var right = PanelNames.Right;
         var contentModelLeft = contentModelService.ContentModels.First(m => m.Name == left);
         var contentModelRight = contentModelService.ContentModels.First(m => m.Name == right);
 

@@ -574,7 +574,7 @@ public class ContentBrowser : iConsole.Controls.Control, IContentBrowser
         }
 
         var ownName = ContentModel?.Name;
-        var otherName = ownName == Services.ContentModelService.Left ? Services.ContentModelService.Right : Services.ContentModelService.Left;
+        var otherName = ownName == Services.PanelNames.Left ? Services.PanelNames.Right : Services.PanelNames.Left;
         IContentModel? other = ContentModelService.ContentModels?.SingleOrDefault(m => m.Name == otherName);
         IEntry? entry = null;
         try

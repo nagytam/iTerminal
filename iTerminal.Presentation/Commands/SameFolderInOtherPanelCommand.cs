@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iConsole.Commands;
 using iConsole.Data;
 using iConsole.Interfaces;
@@ -30,7 +31,7 @@ public class SameFolderInOtherPanelCommand(IContentModelService contentModelServ
                 return null;
             }
 
-            string otherName = source.Name == Content.Left ? Content.Right : Content.Left;
+            string otherName = source.Name == PanelNames.Left ? PanelNames.Right : PanelNames.Left;
             return contentModelService.ContentModels.FirstOrDefault(model => model.Name == otherName);
         }
     }

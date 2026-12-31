@@ -1,3 +1,4 @@
+using iTerminal.Presentation.Services;
 using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Infrastructure.Services.Archives;
 using iTerminal.Infrastructure.Services;
@@ -34,8 +35,8 @@ public class AiPanelToolsArchivesAndFoldersTest
         Directory.CreateDirectory(_left);
         Directory.CreateDirectory(_right);
 
-        _leftModel = Panel(Content.Left, _left);
-        _rightModel = Panel(Content.Right, _right);
+        _leftModel = Panel(PanelNames.Left, _left);
+        _rightModel = Panel(PanelNames.Right, _right);
         _approval = new Mock<IAiActionApprovalService>();
 
         var service = new Mock<IContentModelService>();

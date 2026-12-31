@@ -21,8 +21,8 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 90. **The retired original screen is still in Presentation, registered in the container and covered by tests** — **Medium**, kind: layering, duplication, evolution cost.
     - **Where:** [Content.cs](../../iTerminal.Presentation/Controls/Contents/Content.cs) (509 lines), [ContentBrowser.cs](../../iTerminal.Presentation/Controls/Contents/ContentBrowser.cs) (1259), [HotKeys.cs](../../iTerminal.Presentation/Controls/StatusBar/HotKeys.cs) (871), [TerminalMenuBar.cs](../../iTerminal.Presentation/Controls/MenuBar/TerminalMenuBar.cs) (305), [FilePanelFactory.cs](../../iTerminal.Presentation/Factories/FilePanelFactory.cs) and the menu items; registered at [iTerminalApplicationBuilderExtension.cs:154](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs), [iTerminalApplicationBuilderExtension.cs:186](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs) to `:191`. `MainScreen` builds none of them.
-    - **Problem:** a developer finds two panels, two key bars and two menus and cannot tell which one runs. Fixes and tests go into code no user reaches, and the container carries constructors with up to 39 parameters for it. Principle: single responsibility, evolution cost. A script that follows type names from the other projects found 50 of about 250 files (on 2026-12-24, not counted again) in `iTerminal.Presentation` (about 4,400 lines) reachable from nowhere except a plain registration; `Content`, `ContentBrowser` and `HotKeys` come on top, because a few of their static members are still used.
-    - **Improvement:** three pull requests. (1) Move what XAML still uses to small types: the panel names `Content.Left` and `Content.Right` ([XamlUiService.cs:67](../../iTerminal.Presentation.Xaml/Application/XamlUiService.cs); finding 64) and `HotKeys.FitTitlesToBudget` ([KeyBar.cs:151](../../iTerminal.Presentation.Xaml/Controls/KeyBar.cs)). (2) Delete the screen, its registrations, [WorkspaceLayoutService.cs](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) (replaced by [XamlWorkspaceLayoutService.cs](../../iTerminal.Presentation.Xaml/Application/XamlWorkspaceLayoutService.cs)) and their tests. (3) Delete the transfer tasks and validation models that then have no caller, one folder at a time.
+    - **Problem:** a developer finds two panels, two key bars and two menus and cannot tell which one runs. Fixes and tests go into code no user reaches, and the container carries constructors with up to 39 parameters for it. Principle: single responsibility, evolution cost. A script that follows type names from the other projects found 50 of about 250 files (on 2026-12-24, not counted again) in `iTerminal.Presentation` (about 4,400 lines) reachable from nowhere except a plain registration; `Content`, `ContentBrowser` and `HotKeys` come on top.
+    - **Improvement:** three pull requests. (1) Done: the panel names and the key bar's fitting rule are in `PanelNames` and `KeyTitleBudget`. (2) Delete the screen, its registrations, [WorkspaceLayoutService.cs](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) (replaced by [XamlWorkspaceLayoutService.cs](../../iTerminal.Presentation.Xaml/Application/XamlWorkspaceLayoutService.cs)) and their tests. (3) Delete the transfer tasks and validation models that then have no caller, one folder at a time.
     - **Copies:** two application screens; about 7,000 lines would go, by adding the unreachable files to the three classes above. They were never identical copies, and they have drifted since the XAML screen replaced the old one.
     - **Effort:** M.
     - **Risk of the change:** a type reached by reflection or by name only. The build, `InstantiateAllTypesTest`, `ArchitectureTests` and the end-to-end suite show it. Check each deleted test for behaviour the XAML suite does not cover yet.
@@ -782,13 +782,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
     - **Effort:** S.
     - **Risk of the change:** message text; `UpdateServiceTest` covers it.
 
-64. **A panel is named by a string that is defined twice** — **Low**, kind: interface, consistency.
-    - **Where:** [Content.cs:19](../../iTerminal.Presentation/Controls/Contents/Content.cs), [ContentModelService.cs:507](../../iTerminal.Presentation/Services/ContentModelService.cs), and a literal in [WorkspacesDialog.cs:684](../../iTerminal.Presentation.Xaml/Dialogs/WorkspacesDialog.cs).
-    - **Problem:** a mistyped name compiles and finds no panel.
-    - **Improvement:** one `PanelNames` class beside the interface; needed by finding 90.
-    - **Effort:** S.
-    - **Risk of the change:** none; the values stay the same.
-
 94. **The assistant's service blocks its caller for up to five seconds** — **Low**, kind: concurrency, interface.
     - **Where:** [XamlUiService.cs:87](../../iTerminal.Presentation.Xaml/Application/XamlUiService.cs) and `:97` (`GetAwaiter().GetResult()` on work queued for the UI thread).
     - **Problem:** called from the UI thread, the wait would hold the thread that has to answer and end in the time-out reply. The synchronous interface forces the wait. Principle: explicit contracts (thread rules).
@@ -817,4 +810,4 @@ The AI overview covers the assistant's tools.
 
 **Suggested order**
 
-81 and 80 are cheap safety. 99 before the reader messages are localized or more formats are indexed. 92 step 1, then 62 and 64 with finding 90. 100 when the search is next changed.
+81 and 80 are cheap safety. 99 before the reader messages are localized or more formats are indexed. 92 step 1, then 62 with finding 90. 100 when the search is next changed.
