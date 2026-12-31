@@ -6723,7 +6723,8 @@ public class MainScreenTest
 
         await _app.PressAsync("Ctrl+S");
         await _app.WaitForTextGoneAsync("An earlier question.");
-        Assert.IsTrue(first.IsCompleted, "The key answered the question on the screen.");
+        // The answer is handed over just after the question leaves the screen; the wait fails if the key did not answer it.
+        await first.WaitAsync(TimeSpan.FromSeconds(10));
         await _app.WaitForTextAsync("File already exists");
         await AnswerConflictAsync("Ctrl+S");
         await _app.WaitForTextAsync("1 already there, skipped.");
