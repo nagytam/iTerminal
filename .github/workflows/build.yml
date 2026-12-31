@@ -46,8 +46,10 @@ jobs:
           echo "Linux jobs run on $runner"
           echo "runner=$runner" >> "$GITHUB_OUTPUT"
 
-  # Prefers our own Windows runner when it is online and idle, otherwise GitHub's. Needs the repository
-  # secret RUNNER_STATUS_TOKEN (fine-grained token, Administration: read). Without it, everything runs on GitHub's.
+  # Runs on GitHub's Windows runner unless the repository variable USE_SELF_HOSTED_WINDOWS is "true": our own
+  # one needs git on the service account's PATH and the right to create symbolic links before the tests can
+  # pass there. With the variable set, it is preferred when online and idle (needs the repository secret
+  # RUNNER_STATUS_TOKEN, a fine-grained token with Administration: read).
   pick-windows-runner:
     name: Pick the Windows runner
     runs-on: ubuntu-latest
@@ -60,11 +62,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
           REPO: ${{ github.repository }}
+          SELF_HOSTED: ${{ vars.USE_SELF_HOSTED_WINDOWS }}
           # Runner labels, most preferred first.
           PREFERRED: github-runner-windows
         run: |
           runner='"windows-latest"'
-          if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners?per_page=100" --jq '.runners[] | select(.status == "online" and (.busy | not)) | .labels[].name'); then
+          if [ "$SELF_HOSTED" = true ] && [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners?per_page=100" --jq '.runners[] | select(.status == "online" and (.busy | not)) | .labels[].name'); then
             for label in $PREFERRED; do
               if grep -qxF "$label" <<< "$idle"; then runner="[\"$label\"]"; break; fi
             done
