@@ -169,6 +169,33 @@ public class DocumentIndexingRobustnessTest
         Assert.AreEqual(1, (await service.SearchAsync("receipt")).Count);
     }
 
+    private sealed class RefusingExtractor : IDocumentTextExtractor
+    {
+        public int Calls { get; private set; }
+
+        public IReadOnlyCollection<string> Extensions { get; } = [".mat"];
+
+        public DocumentTextResult Extract(string path, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            return DocumentTextResult.None(DocumentExtractionStatus.Unsupported, "a variant that is not read");
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFileItsExtractorCallsUnsupported_IsReadOnce()
+    {
+        Write("data.mat", "text");
+        RefusingExtractor extractor = new();
+        DocumentLibraryService service = new(_factory, _settings, extractorFactory: new DocumentTextExtractorFactory([extractor]));
+
+        await service.RefreshAsync();
+        await service.RefreshAsync();
+
+        Assert.AreEqual(1, extractor.Calls);
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task ALinkBackUpTheTree_IsNotFollowed()

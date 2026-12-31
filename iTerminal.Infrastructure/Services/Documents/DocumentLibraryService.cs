@@ -439,7 +439,9 @@ public sealed class DocumentLibraryService : IDocumentLibraryService
             return false;
         }
 
-        if (cached.ExtractionStatus == DocumentExtractionStatus.Unsupported)
+        // Only a row no extractor claimed, which has no note. An extractor that read the file and called it unsupported (a
+        // MATLAB 7.3 file) says why, and would say the same again.
+        if (cached.ExtractionStatus == DocumentExtractionStatus.Unsupported && cached.ExtractionNote.Length == 0)
         {
             return _extractorFactory.GetExtractor(path) is null;
         }
