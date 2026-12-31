@@ -150,6 +150,115 @@ public class OfficeDocumentsTest
         Assert.AreEqual(string.Empty, document.GetText(0, 0, 0));
     }
 
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Word_AnEditKeepsTheRestOfTheParagraph()
+    {
+        W.Paragraph paragraph = new(
+            new W.Run(new W.Text("Name:") { Space = SpaceProcessingModeValues.Preserve }),
+            new W.Run(new W.TabChar()),
+            new W.Run(new W.RunProperties(new W.Bold()), new W.Text("World")),
+            new W.Run(new W.FootnoteReference { Id = 1 }));
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWord(paragraph), OfficeKind.Word);
+        Assert.AreEqual("Name:\tWorld", document.GetText(0, 0, 0));
+
+        document.SetText(0, 0, 0, "Name:\tThere");
+
+        W.Paragraph saved = FirstParagraphs(document.Save())[0];
+        Assert.AreEqual(1, saved.Descendants<W.TabChar>().Count());
+        Assert.AreEqual(1, saved.Descendants<W.FootnoteReference>().Count());
+        Assert.AreEqual("There", saved.Descendants<W.Run>().Single(run => run.RunProperties?.Bold is not null).InnerText);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Word_TypedTabsAndBreaksBecomeElements()
+    {
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWord("ab"), OfficeKind.Word);
+
+        document.SetText(0, 0, 0, "a\tx\nb\u0001");
+
+        Assert.AreEqual("a\tx\nb", document.GetText(0, 0, 0), "A character XML cannot hold is dropped.");
+        W.Paragraph saved = FirstParagraphs(document.Save())[0];
+        Assert.AreEqual(1, saved.Descendants<W.TabChar>().Count());
+        Assert.AreEqual(1, saved.Descendants<W.Break>().Count());
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Word_TableParagraphsAreRowsAndACellKeepsOne()
+    {
+        W.Table table = new(new W.TableRow(new W.TableCell(new W.Paragraph(new W.Run(new W.Text("In a cell"))))));
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWord(new W.Paragraph(), table), OfficeKind.Word);
+        Assert.AreEqual("In a cell", document.GetText(0, 1, 0));
+
+        document.DeleteRow(0, 1);
+
+        Assert.AreEqual(2, document.RowCount(0));
+        Assert.AreEqual(string.Empty, document.GetText(0, 1, 0));
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Word_AnInsertedParagraphKeepsTheStyle()
+    {
+        W.Paragraph item = new(new W.ParagraphProperties(new W.ParagraphStyleId { Val = "ListBullet" }), new W.Run(new W.Text("One")));
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWord(item), OfficeKind.Word);
+
+        document.InsertRowAfter(0, 0);
+
+        Assert.AreEqual("ListBullet", FirstParagraphs(document.Save())[1].ParagraphProperties?.ParagraphStyleId?.Val?.Value);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    [DataRow("007")]
+    [DataRow("1234567890123456789")]
+    [DataRow("'42")]
+    [DataRow(" 5")]
+    public void Spreadsheet_ACodeThatANumberWouldChangeStaysText(string typed)
+    {
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWorkbook(), OfficeKind.Spreadsheet);
+
+        document.SetText(0, 1, 1, typed);
+
+        Assert.AreEqual(typed.TrimStart('\''), document.GetText(0, 1, 1));
+        using SpreadsheetDocument package = SpreadsheetDocument.Open(new MemoryStream(document.Save()), false);
+        S.Cell cell = package.WorkbookPart!.WorksheetParts.First().Worksheet!.Descendants<S.Cell>().First(found => found.CellReference?.Value == "B2");
+        Assert.AreEqual(S.CellValues.InlineString, cell.DataType?.Value);
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public void Spreadsheet_AnEditStartsFromTheFormulaAndASharedOneIsRefused()
+    {
+        using IOfficeDocument document = OfficeDocuments.Open(CreateWorkbook(
+            new S.Cell { CellReference = "A3", CellFormula = new S.CellFormula("B2*2"), CellValue = new S.CellValue("84") },
+            new S.Cell { CellReference = "B3", CellFormula = new S.CellFormula("B2") { FormulaType = S.CellFormulaValues.Shared, SharedIndex = 0U, Reference = "B3:C3" } }),
+            OfficeKind.Spreadsheet);
+
+        Assert.AreEqual("84", document.GetText(0, 2, 0));
+        Assert.AreEqual("=B2*2", document.GetEditText(0, 2, 0));
+        Assert.ThrowsExactly<InvalidOperationException>(() => document.SetText(0, 2, 1, "1"));
+    }
+
+    private static List<W.Paragraph> FirstParagraphs(byte[] saved)
+    {
+        using WordprocessingDocument document = WordprocessingDocument.Open(new MemoryStream(saved), false);
+        return [.. document.MainDocumentPart!.Document!.Body!.Descendants<W.Paragraph>().Select(paragraph => (W.Paragraph)paragraph.CloneNode(true))];
+    }
+
+    private static byte[] CreateWord(params OpenXmlElement[] content)
+    {
+        using MemoryStream stream = new();
+        using (WordprocessingDocument document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
+        {
+            document.AddMainDocumentPart().Document = new W.Document(new W.Body(content));
+        }
+
+        return stream.ToArray();
+    }
+
     private static byte[] CreateWord(params string[] paragraphs)
     {
         using MemoryStream stream = new();
@@ -167,7 +276,7 @@ public class OfficeDocumentsTest
     }
 
     /// <summary>Sheet "Data": A1 "Name", B1 "Qty", A2 "Apples", B2 42, and C1 from the shared string table.</summary>
-    private static byte[] CreateWorkbook()
+    private static byte[] CreateWorkbook(params S.Cell[] third)
     {
         using MemoryStream stream = new();
         using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
@@ -186,6 +295,10 @@ public class OfficeDocumentsTest
             data.AppendChild(new S.Row(
                 InlineCell("A2", "Apples"),
                 new S.Cell { CellReference = "B2", CellValue = new S.CellValue("42") }) { RowIndex = 2U });
+            if (third.Length > 0)
+            {
+                data.AppendChild(new S.Row(third) { RowIndex = 3U });
+            }
             sheet.Worksheet = new S.Worksheet(data);
 
             workbook.Workbook.AppendChild(new S.Sheets(new S.Sheet { Name = "Data", SheetId = 1U, Id = workbook.GetIdOfPart(sheet) }));

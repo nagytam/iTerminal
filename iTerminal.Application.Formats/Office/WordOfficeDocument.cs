@@ -5,8 +5,8 @@ using DocumentFormat.OpenXml.Wordprocessing;
 namespace iTerminal.Application.Formats.Office;
 
 /// <summary>
-/// A Word document's body as its top-level paragraphs, one per row. Tables are kept as they are and are not shown. Editing a paragraph
-/// keeps its paragraph properties and the first run's formatting, and drops the other runs.
+/// A Word document's body as its paragraphs, one per row, those in tables and content controls included. Text boxes are not shown.
+/// Editing a paragraph changes only the characters that differ, so its other formatting, pictures, links and notes stay.
 /// </summary>
 internal sealed class WordOfficeDocument : IOfficeDocument
 {
@@ -21,7 +21,7 @@ internal sealed class WordOfficeDocument : IOfficeDocument
         _document = WordprocessingDocument.Open(stream, true);
         MainDocumentPart main = _document.MainDocumentPart ?? throw new InvalidDataException("The document has no main part.");
         Body body = main.Document?.Body ?? throw new InvalidDataException("The document has no body.");
-        _paragraphs = [.. body.Elements<Paragraph>()];
+        _paragraphs = [.. body.Descendants<Paragraph>().Where(paragraph => !paragraph.Ancestors<Paragraph>().Any())];
         if (_paragraphs.Count == 0)
         {
             // A body with no paragraph has no row to type into; one empty paragraph gives it one.
@@ -41,34 +41,47 @@ internal sealed class WordOfficeDocument : IOfficeDocument
 
     public int ColumnCount(int section) => 1;
 
-    public string GetText(int section, int row, int column) => _paragraphs[row].InnerText;
+    public string GetText(int section, int row, int column) => string.Concat(Atoms(_paragraphs[row]).Select(atom => atom.Value));
 
     public void SetText(int section, int row, int column, string text)
     {
         Paragraph paragraph = _paragraphs[row];
-        RunProperties? formatting = paragraph.Elements<Run>().FirstOrDefault()?.RunProperties?.CloneNode(true) as RunProperties;
-        foreach (OpenXmlElement child in paragraph.ChildElements.Where(child => child is not ParagraphProperties).ToList())
+        TextSplicer.Replace(Atoms(paragraph), TextSplicer.Printable(text), (anchor, before) =>
         {
-            child.Remove();
-        }
+            Text added = new(string.Empty);
+            if (anchor is null)
+            {
+                paragraph.AppendChild(new Run(added));
+            }
+            else if (before)
+            {
+                anchor.InsertBeforeSelf(added);
+            }
+            else
+            {
+                anchor.InsertAfterSelf(added);
+            }
 
-        if (text.Length == 0)
-        {
-            return;
-        }
+            return added;
+        });
 
-        Run run = new();
-        if (formatting is not null)
+        // A tab or a line break typed into the text is an element of its own in the run.
+        foreach (Text node in Atoms(paragraph).Select(atom => atom.Element).OfType<Text>().Where(node => node.Text.AsSpan().IndexOfAny('\t', '\n') >= 0).ToList())
         {
-            run.AppendChild(formatting);
+            SplitControls(node);
         }
-        run.AppendChild(new Text(text) { Space = SpaceProcessingModeValues.Preserve });
-        paragraph.AppendChild(run);
     }
 
     public void InsertRowAfter(int section, int row)
     {
+        // As Enter in Word: the new paragraph keeps the style, the list level and the alignment, not the section break.
         Paragraph added = new();
+        if (_paragraphs[row].ParagraphProperties?.CloneNode(true) is ParagraphProperties properties)
+        {
+            properties.SectionProperties = null;
+            added.ParagraphProperties = properties;
+        }
+
         _paragraphs[row].InsertAfterSelf(added);
         _paragraphs.Insert(row + 1, added);
     }
@@ -76,8 +89,12 @@ internal sealed class WordOfficeDocument : IOfficeDocument
     public void DeleteRow(int section, int row)
     {
         Paragraph paragraph = _paragraphs[row];
-        // A paragraph that ends a section holds its page layout: it is cleared, not removed, so the layout stays.
-        if (_paragraphs.Count == 1 || paragraph.ParagraphProperties?.SectionProperties is not null)
+        // Cleared, not removed: the last paragraph, one that holds a section's page layout, and one a table cell cannot do without.
+        bool needed = _paragraphs.Count == 1
+            || paragraph.ParagraphProperties?.SectionProperties is not null
+            || (paragraph.Parent is not Body and { } parent && parent.Elements<Paragraph>().Count() == 1)
+            || (paragraph.Parent is TableCell && paragraph.NextSibling() is null && paragraph.PreviousSibling() is not Paragraph);
+        if (needed)
         {
             SetText(section, row, 0, string.Empty);
             return;
@@ -85,6 +102,54 @@ internal sealed class WordOfficeDocument : IOfficeDocument
 
         paragraph.Remove();
         _paragraphs.RemoveAt(row);
+    }
+
+    /// <summary>The paragraph's own visible characters in reading order; a text box's paragraphs and moved-away text are not its own.</summary>
+    private static List<(OpenXmlElement Element, string Value)> Atoms(Paragraph paragraph)
+    {
+        List<(OpenXmlElement, string)> atoms = [];
+        foreach (OpenXmlElement element in paragraph.Descendants())
+        {
+            string? value = element switch
+            {
+                Text text => text.Text,
+                TabChar => "\t",
+                Break or CarriageReturn => "\n",
+                NoBreakHyphen => "\u2011",
+                _ => null,
+            };
+            if (value is not null && element.Ancestors<Paragraph>().First() == paragraph && !element.Ancestors<MoveFromRun>().Any())
+            {
+                atoms.Add((element, value));
+            }
+        }
+
+        return atoms;
+    }
+
+    private static void SplitControls(Text node)
+    {
+        string value = node.Text;
+        int start = 0;
+        for (int index = 0; index <= value.Length; index++)
+        {
+            if (index < value.Length && value[index] is not ('\t' or '\n'))
+            {
+                continue;
+            }
+
+            if (index > start)
+            {
+                node.InsertBeforeSelf(new Text(value[start..index]) { Space = SpaceProcessingModeValues.Preserve });
+            }
+            if (index < value.Length)
+            {
+                node.InsertBeforeSelf<OpenXmlElement>(value[index] == '\t' ? new TabChar() : new Break());
+            }
+            start = index + 1;
+        }
+
+        node.Remove();
     }
 
     public byte[] Save()

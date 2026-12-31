@@ -1,5 +1,7 @@
+using iConsole.Localization;
 using iTerminal.Application.Formats.Office;
 using iTerminal.Application.Formats.Services;
+using iTerminal.Application.Services;
 
 namespace iTerminal.Presentation.Xaml.Models;
 
@@ -10,6 +12,9 @@ public enum OfficePending
 
     /// <summary>Removes the current paragraph, or clears the current cell of a sheet.</summary>
     DeleteRow,
+
+    /// <summary>Saves over a file that another program changed since it was read.</summary>
+    Overwrite,
 
     /// <summary>Closes the editor with changes that are not saved.</summary>
     Discard,
@@ -22,10 +27,9 @@ public enum OfficePending
 /// </summary>
 public sealed class OfficeEditorModel : ObservableModel, IDisposable
 {
-    public const string Footer = "Arrows move  Ctrl+PgUp/PgDn sheet  Enter edit  Ins add  Del delete  F2 save  Esc close";
-
     private const int ColumnWidth = 16;
-    private const int VisibleColumns = 6;
+    private const char TabMark = '⇥';
+    private const char BreakMark = '↵';
 
     private readonly string _path;
     private Task<IOfficeDocument>? _open;
@@ -37,17 +41,27 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
     private int _top;
     private int _firstColumn;
     private int _height = 20;
+    private int _width = 102;
+    private (DateTime Written, long Length) _stamp;
     private bool _dirty;
     private OfficePending _pending;
-    private string _heading = "Opening…";
+    private string _heading = UiText.Get("Office.Opening", "Opening…");
     private string _status = string.Empty;
     private IReadOnlyList<string> _lines = [];
 
     public OfficeEditorModel(string path)
     {
         _path = path;
-        _open = Task.Run(() => OfficeDocuments.Open(File.ReadAllBytes(path), OfficeDocuments.KindOf(path) ?? throw new NotSupportedException("Not an Office file.")));
+        _open = Task.Run(() =>
+        {
+            // Stamped before the read, so a change made while reading is noticed at the save.
+            _stamp = Stamp(path);
+            return OfficeDocuments.Open(File.ReadAllBytes(path), OfficeDocuments.KindOf(path) ?? throw new NotSupportedException("Not an Office file."));
+        });
     }
+
+    /// <summary>The key hints under the document.</summary>
+    public string Footer { get; } = UiText.Get("Office.Footer", "Enter edit  Ins add  Del delete  Ctrl+PgUp/Dn sheet  F2 save  Esc close");
 
     public string Heading { get => _heading; private set => Set(ref _heading, value); }
 
@@ -70,7 +84,8 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
 
     public OfficePending Pending => _pending;
 
-    private bool Saving => _save is not null;
+    /// <summary>True while a save is being written; the editor stays open until it is done.</summary>
+    public bool Saving => _save is not null;
 
     private int SectionCount => _document?.SectionNames.Count ?? 0;
 
@@ -84,12 +99,15 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
     /// <summary>The text under the cursor, as the editor shows it.</summary>
     public string CurrentText => CanEdit ? _document!.GetText(_section, _row, _column) : string.Empty;
 
+    /// <summary>The text Enter starts from: a cell's formula where it has one, with tabs and line breaks shown as marks.</summary>
+    public string EditText => CanEdit ? _document!.GetEditText(_section, _row, _column).Replace('\t', TabMark).Replace('\n', BreakMark) : string.Empty;
+
     /// <summary>Where the cursor is, in the words of the kind: a cell address, a paragraph number, or a slide and its paragraph.</summary>
     public string Address => _document?.Kind switch
     {
         OfficeKind.Spreadsheet => $"{OfficeTextRenderer.ColumnName(_column)}{_row + 1}",
-        OfficeKind.Presentation => $"Slide {_section + 1}, paragraph {_row + 1}",
-        OfficeKind.Word => $"Paragraph {_row + 1}",
+        OfficeKind.Presentation => Format("Office.AddressSlide", "Slide {0}, paragraph {1}", _section + 1, _row + 1),
+        OfficeKind.Word => Format("Office.AddressParagraph", "Paragraph {0}", _row + 1),
         _ => string.Empty,
     };
 
@@ -104,13 +122,13 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
                 _document = opened.Result;
                 if (SectionCount == 0)
                 {
-                    Status = "This presentation has no slides.";
+                    Status = UiText.Get("Office.NoSlides", "This presentation has no slides.");
                 }
                 Render();
             }
             else
             {
-                Heading = $"{Path.GetFileName(_path)}  could not be opened: {opened.Exception?.GetBaseException().Message ?? "cancelled"}";
+                Heading = Format("Office.OpenFailed", "{0}  could not be opened: {1}", Path.GetFileName(_path), opened.Exception?.GetBaseException().Message);
             }
         }
 
@@ -120,22 +138,25 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
             if (saved.IsCompletedSuccessfully)
             {
                 _dirty = false;
-                Status = "Saved.";
+                Status = UiText.Get("Office.Saved", "Saved.");
             }
             else
             {
-                Status = $"Could not save: {saved.Exception?.GetBaseException().Message ?? "cancelled"}";
+                Status = Format("Office.SaveFailed", "Could not save: {0}", saved.Exception?.GetBaseException().Message);
             }
             Render();
         }
     }
 
-    /// <summary>The height of the lines area, in rows. A sheet keeps one row of it for the column letters.</summary>
-    public void Resize(int height)
+    /// <summary>The size of the lines area. A sheet keeps one row of it for the column letters and fits its columns into the width.</summary>
+    public void Resize(int height, int width = 0)
     {
-        if (height > 0 && height != _height)
+        int newHeight = height > 0 ? height : _height;
+        int newWidth = width > 0 ? width : _width;
+        // Not while a save reads the document on another thread.
+        if ((newHeight, newWidth) != (_height, _width) && !Saving)
         {
-            _height = height;
+            (_height, _width) = (newHeight, newWidth);
             Render();
         }
     }
@@ -181,15 +202,31 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
     /// <summary>Writes new text to the cell or paragraph under the cursor. False when it is not changed or cannot be edited.</summary>
     public bool SetCurrent(string text)
     {
-        if (!CanEdit || text == CurrentText)
+        text = text.Replace(TabMark, '\t').Replace(BreakMark, '\n');
+        if (!CanEdit || text == _document!.GetEditText(_section, _row, _column) || !Change(() => _document.SetText(_section, _row, _column, text)))
         {
             return false;
         }
 
-        _document!.SetText(_section, _row, _column, text);
-        _dirty = true;
         Status = string.Empty;
         Render();
+        return true;
+    }
+
+    /// <summary>Applies an edit; one the document refuses is explained in the status line.</summary>
+    private bool Change(Action edit)
+    {
+        try
+        {
+            edit();
+        }
+        catch (InvalidOperationException exception)
+        {
+            Status = exception.Message;
+            return false;
+        }
+
+        _dirty = true;
         return true;
     }
 
@@ -203,14 +240,16 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
 
         if (!CanEdit || _document?.CanInsertRows != true)
         {
-            Status = _document?.CanInsertRows == true ? "This slide has no text to add to." : "A sheet keeps its grid; type into the empty row below.";
+            Status = _document?.CanInsertRows == true
+                ? UiText.Get("Office.NoText", "This slide has no text to add to.")
+                : UiText.Get("Office.KeepsGrid", "A sheet keeps its grid; type into the empty row below.");
             return;
         }
 
         _document.InsertRowAfter(_section, _row);
         _row++;
         _dirty = true;
-        Status = "Paragraph added.";
+        Status = UiText.Get("Office.Added", "Paragraph added.");
         Render();
     }
 
@@ -223,14 +262,16 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
         }
 
         _pending = OfficePending.DeleteRow;
-        Status = _document!.CanInsertRows ? $"Delete paragraph {_row + 1}? y/n" : $"Clear {Address}? y/n";
+        Status = _document!.CanInsertRows
+            ? Format("Office.ConfirmDelete", "Delete paragraph {0}? y/n", _row + 1)
+            : Format("Office.ConfirmClear", "Clear {0}? y/n", Address);
     }
 
     /// <summary>Esc with changes not saved: asks before the editor closes.</summary>
     public void AskDiscard()
     {
         _pending = OfficePending.Discard;
-        Status = "Discard unsaved changes? y/n";
+        Status = UiText.Get("Office.ConfirmDiscard", "Discard unsaved changes? y/n");
     }
 
     /// <summary>Answers the question asked. Returns what it was about, so the dialog can close on a discard.</summary>
@@ -249,24 +290,30 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
             case OfficePending.DeleteRow when CanEdit:
                 if (_document!.CanInsertRows)
                 {
-                    _document.DeleteRow(_section, _row);
-                    Status = "Paragraph deleted.";
-                    _row = Math.Min(_row, RowCount - 1);
+                    if (Change(() => _document.DeleteRow(_section, _row)))
+                    {
+                        Status = UiText.Get("Office.Deleted", "Paragraph deleted.");
+                        _row = Math.Min(_row, RowCount - 1);
+                    }
                 }
-                else
+                else if (Change(() => _document.SetText(_section, _row, _column, string.Empty)))
                 {
-                    _document.SetText(_section, _row, _column, string.Empty);
-                    Status = "Cell cleared.";
+                    Status = UiText.Get("Office.Cleared", "Cell cleared.");
                 }
-                _dirty = true;
                 Render();
+                break;
+            case OfficePending.Overwrite:
+                Write();
                 break;
         }
 
         return asked;
     }
 
-    /// <summary>F2: writes the document to its file. The write runs in the background; edits wait until it is done.</summary>
+    /// <summary>
+    /// F2: writes the document to its file, after a question when another program changed the file. The write runs in the background;
+    /// edits wait until it is done.
+    /// </summary>
     public void Save()
     {
         if (_document is null || Saving)
@@ -274,36 +321,68 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
             return;
         }
 
-        Status = "Saving…";
-        IOfficeDocument document = _document;
-        _save = Task.Run(() => WriteAtomically(_path, document.Save()));
+        if (Stamp(_path) != _stamp)
+        {
+            _pending = OfficePending.Overwrite;
+            Status = UiText.Get("Office.ConfirmOverwrite", "The file changed on disk. Overwrite it? y/n");
+            return;
+        }
+
+        Write();
     }
 
     public void Dispose()
     {
-        _save?.Wait(TimeSpan.FromSeconds(5));
-        _document?.Dispose();
-        _document = null;
+        // Never waits on the UI thread: work still running releases the document when it ends.
+        if (_open is { } opening)
+        {
+            _ = opening.ContinueWith(task => task.Result.Dispose(), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+            _open = null;
+        }
+
+        if (_document is { } document)
+        {
+            if (_save is { IsCompleted: false } saving)
+            {
+                _ = saving.ContinueWith(_ => document.Dispose(), TaskScheduler.Default);
+            }
+            else
+            {
+                document.Dispose();
+            }
+            _document = null;
+        }
     }
 
-    /// <summary>Writes beside the file and replaces it, so a failed write leaves the file as it was.</summary>
-    private static void WriteAtomically(string path, byte[] bytes)
+    private void Write()
     {
-        string temp = Path.Combine(Path.GetDirectoryName(path)!, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-        try
+        if (_document is not { } document || Saving)
         {
-            File.WriteAllBytes(temp, bytes);
-            File.Move(temp, path, true);
+            return;
         }
-        catch
+
+        Status = UiText.Get("Office.Saving", "Saving…");
+        _save = Task.Run(() =>
         {
-            if (File.Exists(temp))
+            // A link is followed, so the file it points at is written and the link stays.
+            string target = new FileInfo(_path).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? _path;
+            if (File.Exists(target) && new FileInfo(target).IsReadOnly)
             {
-                File.Delete(temp);
+                throw new IOException(UiText.Get("Office.ReadOnly", "The file is read-only."));
             }
-            throw;
-        }
+
+            FileReplacement.Replace(target, document.Save());
+            _stamp = Stamp(_path);
+        });
     }
+
+    private static (DateTime Written, long Length) Stamp(string path)
+    {
+        FileInfo file = new(new FileInfo(path).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path);
+        return file.Exists ? (file.LastWriteTimeUtc, file.Length) : default;
+    }
+
+    private static string Format(string key, string fallback, params object?[] args) => string.Format(UiText.Get(key, fallback), args);
 
     /// <summary>Lays out the lines: a sheet as a grid with its column letters, a text as one paragraph per line, with the cursor marked.</summary>
     private void Render()
@@ -321,7 +400,7 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
 
         if (RowCount == 0)
         {
-            Lines = [_document.Kind == OfficeKind.Presentation ? "(no text on this slide)" : "(empty)"];
+            Lines = [_document.Kind == OfficeKind.Presentation ? UiText.Get("Office.EmptySlide", "(no text on this slide)") : UiText.Get("Office.Empty", "(empty)")];
             return;
         }
 
@@ -336,39 +415,46 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
             _top = _row - visible + 1;
         }
         _top = Math.Clamp(_top, 0, Math.Max(0, RowCount - 1));
+        int last = Math.Min(RowCount, _top + visible);
+        int digits = Math.Max(4, last.ToString(System.Globalization.CultureInfo.InvariantCulture).Length);
 
         List<string> lines = [];
         if (grid)
         {
+            int fitting = Math.Max(1, (_width - digits - 2) / ColumnWidth);
             if (_column < _firstColumn)
             {
                 _firstColumn = _column;
             }
-            if (_column >= _firstColumn + VisibleColumns)
+            if (_column >= _firstColumn + fitting)
             {
-                _firstColumn = _column - VisibleColumns + 1;
+                _firstColumn = _column - fitting + 1;
             }
             _firstColumn = Math.Clamp(_firstColumn, 0, Math.Max(0, ColumnCount - 1));
-            int columns = Math.Min(VisibleColumns, ColumnCount - _firstColumn);
+            int columns = Math.Min(fitting, ColumnCount - _firstColumn);
 
-            lines.Add("     " + string.Concat(Enumerable.Range(_firstColumn, columns).Select(c => Pad(OfficeTextRenderer.ColumnName(c), ColumnWidth))));
-            for (int row = _top; row < Math.Min(RowCount, _top + visible); row++)
+            lines.Add(new string(' ', digits + 2) + string.Concat(Enumerable.Range(_firstColumn, columns).Select(c => Cell(OfficeTextRenderer.ColumnName(c), false))));
+            for (int row = _top; row < last; row++)
             {
                 string cells = string.Concat(Enumerable.Range(_firstColumn, columns)
-                    .Select(c => Pad(Display(_document.GetText(_section, row, c), ColumnWidth), ColumnWidth)));
-                lines.Add($"{(row == _row ? '>' : ' ')}{row + 1,4} {cells}");
+                    .Select(c => Cell(_document.GetText(_section, row, c), row == _row && c == _column)));
+                lines.Add($"{(row == _row ? '>' : ' ')}{(row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(digits)} {cells}");
             }
         }
         else
         {
-            for (int row = _top; row < Math.Min(RowCount, _top + visible); row++)
+            for (int row = _top; row < last; row++)
             {
-                lines.Add($"{(row == _row ? '>' : ' ')}{row + 1,4}  {Display(_document.GetText(_section, row, 0), int.MaxValue)}");
+                lines.Add($"{(row == _row ? '>' : ' ')}{(row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(digits)}  {Display(_document.GetText(_section, row, 0), int.MaxValue)}");
             }
         }
 
         Lines = lines;
     }
+
+    /// <summary>One cell of the grid, the one under the cursor in brackets.</summary>
+    private static string Cell(string text, bool current) =>
+        $"{(current ? '[' : ' ')}{Display(text, ColumnWidth - 2).PadRight(ColumnWidth - 2)}{(current ? ']' : ' ')}";
 
     /// <summary>A text on one line, with the line breaks and tabs a cell or paragraph may hold made into spaces, and cut to a width.</summary>
     private static string Display(string text, int width)
@@ -376,6 +462,4 @@ public sealed class OfficeEditorModel : ObservableModel, IDisposable
         string flat = text.ReplaceLineEndings(" ").Replace('\t', ' ');
         return flat.Length <= width ? flat : string.Concat(flat.AsSpan(0, Math.Max(0, width - 1)), "…");
     }
-
-    private static string Pad(string text, int width) => text.Length >= width ? text[..(width - 1)] + " " : text.PadRight(width);
 }

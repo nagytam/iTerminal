@@ -12,6 +12,11 @@ public static class FileReplacement
         try
         {
             File.WriteAllBytes(temporary, content);
+            if (!OperatingSystem.IsWindows() && File.Exists(path))
+            {
+                // The new file takes the old one's permissions, not the defaults of a new file.
+                File.SetUnixFileMode(temporary, File.GetUnixFileMode(path));
+            }
             File.Move(temporary, path, overwrite: true);
         }
         finally

@@ -33,7 +33,13 @@ public interface IOfficeDocument : IDisposable
     /// <summary>The text shown in a cell: a formula's cached value, or <c>=formula</c> when it has none.</summary>
     string GetText(int section, int row, int column);
 
-    /// <summary>Replaces the text of a cell or paragraph. An Excel text that starts with <c>=</c> becomes a formula.</summary>
+    /// <summary>The text an edit starts from: a cell's formula where it has one, otherwise <see cref="GetText"/>.</summary>
+    string GetEditText(int section, int row, int column) => GetText(section, row, column);
+
+    /// <summary>
+    /// Replaces the text of a cell or paragraph. An Excel text that starts with <c>=</c> becomes a formula, and one that starts with an
+    /// apostrophe is kept as text. A cell that cannot be changed safely throws <see cref="InvalidOperationException"/>.
+    /// </summary>
     void SetText(int section, int row, int column, string text);
 
     /// <summary>True when rows can be added and removed (Word and PowerPoint). An Excel sheet keeps its grid.</summary>

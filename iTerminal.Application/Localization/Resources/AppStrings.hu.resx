@@ -9960,6 +9960,96 @@
   <data name="OAuth.SignedInDetail" xml:space="preserve">
     <value>Frissítse a panelt (Ctrl+R) a listázáshoz.</value>
   </data>
+  <data name="Office.Added" xml:space="preserve">
+    <value>Bekezdés hozzáadva.</value>
+  </data>
+  <data name="Office.AddressParagraph" xml:space="preserve">
+    <value>{0}. bekezdés</value>
+  </data>
+  <data name="Office.AddressSlide" xml:space="preserve">
+    <value>{0}. dia, {1}. bekezdés</value>
+  </data>
+  <data name="Office.Cleared" xml:space="preserve">
+    <value>Cella törölve.</value>
+  </data>
+  <data name="Office.ConfirmClear" xml:space="preserve">
+    <value>Törli: {0}? y/n</value>
+  </data>
+  <data name="Office.ConfirmDelete" xml:space="preserve">
+    <value>Törli a(z) {0}. bekezdést? y/n</value>
+  </data>
+  <data name="Office.ConfirmDiscard" xml:space="preserve">
+    <value>Elveti a mentetlen módosításokat? y/n</value>
+  </data>
+  <data name="Office.ConfirmOverwrite" xml:space="preserve">
+    <value>A fájl megváltozott a lemezen. Felülírja? y/n</value>
+  </data>
+  <data name="Office.Deleted" xml:space="preserve">
+    <value>Bekezdés törölve.</value>
+  </data>
+  <data name="Office.EditTitle" xml:space="preserve">
+    <value>{0} szerkesztése</value>
+  </data>
+  <data name="Office.Empty" xml:space="preserve">
+    <value>(üres)</value>
+  </data>
+  <data name="Office.EmptySlide" xml:space="preserve">
+    <value>(ezen a dián nincs szöveg)</value>
+  </data>
+  <data name="Office.Footer" xml:space="preserve">
+    <value>Enter szerk.  Ins új  Del törlés  Ctrl+PgUp/Dn lap  F2 mentés  Esc bezár</value>
+  </data>
+  <data name="Office.HintAdd" xml:space="preserve">
+    <value>Új bekezdés</value>
+  </data>
+  <data name="Office.HintClose" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="Office.HintDelete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="Office.HintEdit" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="Office.HintMove" xml:space="preserve">
+    <value>Mozgás</value>
+  </data>
+  <data name="Office.HintSave" xml:space="preserve">
+    <value>Mentés</value>
+  </data>
+  <data name="Office.HintSection" xml:space="preserve">
+    <value>Lap vagy dia</value>
+  </data>
+  <data name="Office.KeepsGrid" xml:space="preserve">
+    <value>A lap rácsa nem változik; írjon az alsó üres sorba.</value>
+  </data>
+  <data name="Office.NoSlides" xml:space="preserve">
+    <value>A bemutatóban nincs dia.</value>
+  </data>
+  <data name="Office.NoText" xml:space="preserve">
+    <value>Ezen a dián nincs bővíthető szöveg.</value>
+  </data>
+  <data name="Office.OpenFailed" xml:space="preserve">
+    <value>{0}  nem nyitható meg: {1}</value>
+  </data>
+  <data name="Office.Opening" xml:space="preserve">
+    <value>Megnyitás…</value>
+  </data>
+  <data name="Office.ReadOnly" xml:space="preserve">
+    <value>A fájl csak olvasható.</value>
+  </data>
+  <data name="Office.SaveFailed" xml:space="preserve">
+    <value>A mentés nem sikerült: {0}</value>
+  </data>
+  <data name="Office.Saved" xml:space="preserve">
+    <value>Mentve.</value>
+  </data>
+  <data name="Office.Saving" xml:space="preserve">
+    <value>Mentés…</value>
+  </data>
+  <data name="Office.SharedFormula" xml:space="preserve">
+    <value>A cella megosztott vagy tömbképlet része; Excelben szerkessze.</value>
+  </data>
   <data name="OpenWith.ConfirmRemove" xml:space="preserve">
     <value>{0} eltávolítása a listáról? (y/n)</value>
   </data>
