@@ -80,6 +80,12 @@ public class SpeechToTextServiceTest
         }
     }
 
+    /// <summary>
+    /// Whether a warning has been sent. The service is idle (or unavailable) before it sends one, so a test that
+    /// checks the warning waits for it, not for the state.
+    /// </summary>
+    private static bool Warned(Mock<INotificationService> notifications) => notifications.Invocations.Count > 0;
+
     private static (SpeechToTextService Service, FakeCapture Capture, FakeRecognizer Recognizer, Mock<INotificationService> Notifications) Create(
         byte[]? pcm = null, SpeechException? startFails = null, TimeSpan? limit = null)
     {
@@ -245,8 +251,10 @@ public class SpeechToTextServiceTest
         await WaitUntilAsync(() => capture.Started, "the recorder to start");
 
         service.Toggle();
-        await WaitUntilAsync(() => service.State == SpeechState.Idle && capture.Stopped, "the recording to end");
+        await WaitUntilAsync(() => Warned(notifications), "the silence to be reported");
 
+        Assert.AreEqual(SpeechState.Idle, service.State);
+        Assert.IsTrue(capture.Stopped);
         Assert.AreEqual(0, recognizer.Calls);
         VerifyNotified(notifications, "silence", Times.Once());
     }
@@ -259,9 +267,10 @@ public class SpeechToTextServiceTest
 
         service.Toggle();
 
-        await WaitUntilAsync(() => service.State == SpeechState.Idle, "the failure to be handled");
+        // The warning goes out before the recorder is released.
+        await WaitUntilAsync(() => Warned(notifications) && capture.Disposed, "the failure to be handled");
+        Assert.AreEqual(SpeechState.Idle, service.State);
         VerifyNotified(notifications, "No microphone", Times.Once());
-        Assert.IsTrue(capture.Disposed);
     }
 
     [Timeout(60_000)]
@@ -273,7 +282,7 @@ public class SpeechToTextServiceTest
 
         service.Toggle();
 
-        await WaitUntilAsync(() => !service.IsAvailable, "the failure to disable voice input");
+        await WaitUntilAsync(() => !service.IsAvailable && Warned(notifications), "the failure to disable voice input");
         VerifyNotified(notifications, "No recorder", Times.Once());
 
         service.Toggle();
@@ -317,7 +326,9 @@ public class SpeechToTextServiceTest
 
         service.Toggle();
 
-        await WaitUntilAsync(() => service.State == SpeechState.Idle && capture.Stopped, "the failure to be handled");
+        await WaitUntilAsync(() => Warned(notifications), "the failure to be handled");
+        Assert.AreEqual(SpeechState.Idle, service.State);
+        Assert.IsTrue(capture.Stopped);
         VerifyNotified(notifications, "speech engine", Times.Once());
         Assert.IsNull(service.TakeResult());
     }
