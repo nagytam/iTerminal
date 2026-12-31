@@ -106,6 +106,11 @@ public sealed class AiExtensionsModel : ObservableModel, IDisposable
             return UiText.Get("AiExt.AgentName", "An agent name uses letters, digits, '_' and '-', at most 64.");
         }
 
+        if (agent.Description.Length == 0)
+        {
+            return UiText.Get("AiExt.AgentDescription", "An agent needs a description: the model picks it by that.");
+        }
+
         if (Config.Agents.Any(a => a != previous && a.Name.Equals(agent.Name, StringComparison.OrdinalIgnoreCase)))
         {
             return UiText.Get("AiExt.AgentTaken", "another agent or tool already has that name");

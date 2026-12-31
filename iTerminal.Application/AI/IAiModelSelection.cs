@@ -33,6 +33,7 @@ public sealed record AiModelChoice(string SourceName, AiProvider Provider, strin
             ApiBaseUrl = BaseUrl,
             ApiKeyEnvVar = ApiKeyEnvVar,
             LocalBaseUrl = baseOptions.LocalBaseUrl,
+            LlamaCppBaseUrl = baseOptions.LlamaCppBaseUrl,
             Sources = baseOptions.Sources,
             EmbeddingModelId = baseOptions.EmbeddingModelId,
             BarHeight = baseOptions.BarHeight,

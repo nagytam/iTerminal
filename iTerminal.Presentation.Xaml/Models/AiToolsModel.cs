@@ -8,7 +8,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 public sealed record AiToolRow(AiToolInfo Tool)
 {
     public override string ToString() =>
-        AiText.Printable($"{(Tool.Enabled ? "[x]" : "[ ]")} {Tool.Name,-32} {Tool.Source,-10} {Tool.Description}");
+        AiText.Printable($"{(Tool.Enabled ? "[x]" : "[ ]")} {Tool.Name,-32} {Tool.Source,-10} {"~" + Tool.Tokens,5} {Tool.Description}");
 }
 
 /// <summary>
@@ -18,14 +18,18 @@ public sealed record AiToolRow(AiToolInfo Tool)
 public sealed class AiToolsModel : ObservableModel, IDisposable
 {
     private readonly IAiExtensionsStore _store;
+    private readonly int? _window;
+    private string _problems = string.Empty;
     private readonly CancellationTokenSource _cancellation = new();
     private Task<AiToolList>? _finding;
     private IReadOnlyList<AiToolRow> _rows = [];
     private AiToolRow? _current;
     private string _status = string.Empty;
 
-    public AiToolsModel(IAiExtensionsStore store, IAiExtensions extensions, IReadOnlyList<AITool> builtIn)
+    /// <param name="window">The context a local model is given, in tokens, or null when it is not known to be small.</param>
+    public AiToolsModel(IAiExtensionsStore store, IAiExtensions extensions, IReadOnlyList<AITool> builtIn, int? window = null)
     {
+        _window = window;
         _store = store;
         Status = UiText.Get("AiExt.Finding", "Looking for tools...");
         CancellationToken token = _cancellation.Token;
@@ -66,7 +70,8 @@ public sealed class AiToolsModel : ObservableModel, IDisposable
         {
             Rows = [.. done.Result.Tools.Select(t => new AiToolRow(t))];
             Current = Rows.Count == 0 ? null : Rows[0];
-            Status = string.Join("; ", done.Result.Problems);
+            _problems = string.Join("; ", done.Result.Problems);
+            ShowCost();
         }
         else if (done.Exception is { } failure)
         {
@@ -96,6 +101,17 @@ public sealed class AiToolsModel : ObservableModel, IDisposable
         var changed = new AiToolRow(row.Tool with { Enabled = on });
         Rows = [.. _rows.Select(r => r == row ? changed : r)];
         Current = changed;
+        ShowCost();
+    }
+
+    /// <summary>What the tools that are on take, and a warning when that leaves a local model too little room.</summary>
+    private void ShowCost()
+    {
+        int tokens = _rows.Where(r => r.Tool.Enabled).Sum(r => r.Tool.Tokens);
+        string cost = _window is { } window && tokens > window * 3 / 4
+            ? string.Format(UiText.Get("AiExt.ToolCostHigh", "~{0} tool tokens, Ollama's default is {1}: turn some off"), tokens, window)
+            : string.Format(UiText.Get("AiExt.ToolCost", "The tools that are on take about {0} tokens."), tokens);
+        Status = _problems.Length == 0 ? cost : $"{cost}  {_problems}";
     }
 
     public void Dispose()

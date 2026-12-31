@@ -12,10 +12,10 @@ namespace iTerminal.Presentation.AI;
 /// model is told the grammar and the table and column names, never the cell values; the answer is checked by the caller with the
 /// query parser, so a model that invents a column is refused rather than run.
 /// </summary>
-public sealed class GridQueryAssistant(IChatClient chatClient, IOptions<AiOptions> aiOptions) : IGridQueryAssistant
+public sealed class GridQueryAssistant(IChatClient chatClient, IOptions<AiOptions> aiOptions, IAiModelSelection? selection = null) : IGridQueryAssistant
 {
     public string? UnavailableReason =>
-        aiOptions.Value.Provider == AiProvider.None ? "AI is off (AI:Provider)" : null;
+        (selection?.Active.Provider ?? aiOptions.Value.Provider) == AiProvider.None ? "AI is off (AI:Provider)" : null;
 
     public async Task<string> DraftAsync(string question, GridSchema schema, CancellationToken cancellationToken)
     {

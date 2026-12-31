@@ -86,7 +86,7 @@ public class AiExtensionsModelTest
     [TestMethod]
     public void Agents_are_added_and_entries_of_the_file_are_turned_off_not_deleted()
     {
-        _file = AiExtensionsConfig.Empty with { Agents = [new AiAgentDefinition("given", Instructions: "one\ntwo")] };
+        _file = AiExtensionsConfig.Empty with { Agents = [new AiAgentDefinition("given", "d", "one\ntwo")] };
         using AiExtensionsModel model = Create();
 
         model.Current = model.Rows.Single();
@@ -97,7 +97,7 @@ public class AiExtensionsModelTest
         Assert.IsFalse(model.Rows.Single().IsEnabled);
 
         Assert.IsNotNull(model.SaveAgent(new AiAgentDefinition("not a name"), null));
-        Assert.IsNull(model.SaveAgent(new AiAgentDefinition("mine"), null));
+        Assert.IsNull(model.SaveAgent(new AiAgentDefinition("mine", "helps"), null));
         model.SaveAgentFolder("relative", null);
         Assert.AreEqual(0, _config.AgentFolders.Count);
         Assert.AreEqual("mine", _config.Agents.Single().Name);
