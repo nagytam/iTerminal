@@ -8,11 +8,7 @@ namespace iTerminal.Presentation.Xaml.Dialogs;
 /// <summary>A game. Its layout is in <c>GameDialog.xaml</c>.</summary>
 public sealed partial class GameDialog : XamlDialog
 {
-    public override IEnumerable<(string Key, string Description)> GetKeyHints()
-    {
-        yield return ("Arrows", "Move the cursor");
-        yield return ("Enter/Space", "Act on the cursor");
-    }
+    public override IEnumerable<(string Key, string Description)> GetKeyHints() => ViewModel.KeyHints;
 
     public GameDialog(IThemeService themeService, IServiceProvider services, GameModel model, string title)
         : base(title, themeService)
@@ -44,6 +40,12 @@ public sealed partial class GameDialog : XamlDialog
     {
         if (keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Control && !keyEvent.Alt)
         {
+            // Esc answers "no" to the new-game question; only the next one closes the window.
+            if (keyEvent.ConsoleKey == ConsoleKey.Escape && ViewModel.IsAsking)
+            {
+                ViewModel.KeepGame();
+                return true;
+            }
             switch (keyEvent.ConsoleKey)
             {
                 case ConsoleKey.LeftArrow:

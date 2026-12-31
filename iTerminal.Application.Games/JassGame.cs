@@ -136,7 +136,8 @@ public class JassGame : GameBase
 
     public override bool CanUndo => false;
 
-    public override bool InProgress => !IsOver && _trump is not null;
+    /// <summary>A match runs over many hands, so it is on as long as there is a score to lose, also between hands.</summary>
+    public override bool InProgress => !IsOver && (_trump is not null || _scores[0] + _scores[1] > 0);
 
     /// <summary>Against the computer only Player 1 is the person; the rest of the table is the computer's.</summary>
     private bool IsComputerSeat(int seat) => VsComputer && seat != 0;
@@ -296,7 +297,8 @@ public class JassGame : GameBase
             return;
         }
 
-        int delta = dx != 0 ? dx : dy;
+        // The hand is drawn three cards to a row, so up and down move a row.
+        int delta = dx + dy * 3;
         _cursor = Clamp(_cursor + delta, Math.Max(0, _hands[ShownSeat].Count - 1));
     }
 
@@ -665,23 +667,34 @@ public class JassGame : GameBase
         };
     }
 
+    /// <summary>
+    /// A header whose fields are set apart by three spaces, with the last one on a line of its own: on an 80-column terminal the
+    /// board is too narrow for all of them side by side, and the last is the score or the points.
+    /// </summary>
+    private static IEnumerable<GameCell[]> HeaderRows(string header)
+    {
+        int last = header.LastIndexOf("   ", StringComparison.Ordinal);
+        string[] lines = last < 0 ? [header] : [header[..last], header[(last + 3)..]];
+        return lines.Select(line => new[] { new GameCell(line) });
+    }
+
     public override IReadOnlyList<GameCell[]> Render()
     {
         List<GameCell[]> rows =
         [
-            [new GameCell(string.Format(
+            .. HeaderRows(string.Format(
                 GameText.Get("Games.Jass.DealerForehandScore", "Dealer: Player {0}   Forehand: Player {1}   Score: {2} – {3}"),
                 _dealer + 1,
                 _forehand + 1,
                 _scores[0],
-                _scores[1]))],
-            [new GameCell(_trump is null
+                _scores[1])),
+            .. HeaderRows(_trump is null
                 ? GameText.Get("Games.Jass.NoTrump", "Trump not chosen")
                 : string.Format(
                     GameText.Get("Games.Jass.TrumpTricks", "Trump: {0}   Tricks: {1}/9   Hand points: {2}"),
                     SuitName(_trump.Value),
                     _tricksPlayed,
-                    _trickPoints))],
+                    _trickPoints)),
             [new GameCell(RevealOrStatusText())],
         ];
 
