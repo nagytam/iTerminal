@@ -6057,7 +6057,8 @@ public class MainScreenTest
                 ["-loglevel", "quiet", "-f", "lavfi", "-i", "color=white:size=32x32:duration=2", "-pix_fmt", "yuv420p", path]))!;
             ffmpeg.WaitForExit();
         });
-        await _app.WaitForTextAsync("/ 00:02");
+        // The progress line is "elapsed bar total" when the window is wide enough (ProgressText.Line).
+        await _app.WaitForTextAsync("00:02");
         // The buttons under the picture do what the keys do.
         await _app.ClickAsync("Stop");
         await _app.WaitForTextAsync("clip.mp4  Stopped");
