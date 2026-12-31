@@ -68,7 +68,7 @@ public abstract class FileCommand(MainScreen screen) : Command
         {
             try
             {
-                await RunReportingAsync(work, title);
+                await Screen.RunReportingAsync(work, title);
             }
             finally
             {
@@ -76,21 +76,6 @@ public abstract class FileCommand(MainScreen screen) : Command
             }
         });
         return true;
-    }
-
-    /// <summary>
-    /// Runs an operation, and shows the reason in a message dialog when it fails, so a failed copy or delete is never silent.
-    /// </summary>
-    private async Task RunReportingAsync(Func<Task> operation, string title)
-    {
-        try
-        {
-            await operation();
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            await Screen.ShowErrorAsync(title, exception.Message);
-        }
     }
 }
 
