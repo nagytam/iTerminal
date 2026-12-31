@@ -1,6 +1,5 @@
 using iTerminal.Presentation.Services;
 using iTerminal.Application.Panels;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.AI;
 using iTerminal.Domain.Model;
 using iTerminal.Application.Services.Checksums;

@@ -1,5 +1,4 @@
 using iTerminal.Presentation.Services;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Presentation.AI;
 using iTerminal.Domain.Model;

@@ -24,8 +24,8 @@ public sealed record EmbeddedShellInfo(string Title, bool IsRunning, bool HasEnd
 /// <remarks>
 /// Shells keep running while the pane is hidden or another shell is shown. Shift+PageUp and Shift+PageDown scroll the scrollback;
 /// Ctrl+Shift+PageUp and Ctrl+Shift+PageDown show the previous or next shell; Ctrl+Shift+W closes the shell shown once it has ended.
-/// Any other key sent to a program returns that shell to its live screen. The toggle key (<see cref="ToggleEmbeddedTerminalCommand"/>)
-/// and the bottom-bar cycle key (<see cref="CycleBottomBarModeCommand"/>, Ctrl+B) are the keys the pane does not take.
+/// Any other key sent to a program returns that shell to its live screen. The toggle key (Ctrl+Shift+P)
+/// and the bottom-bar cycle key (Ctrl+B) are the keys the pane does not take.
 /// </remarks>
 public sealed class EmbeddedTerminalPane : Window, IDisposable
 {
@@ -56,7 +56,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
     /// </summary>
     public bool TakesKey(Key key)
     {
-        if (ToggleEmbeddedTerminalCommand.IsToggleKey(key) || CycleBottomBarModeCommand.IsCycleKey(key))
+        if (ShellPaneKeys.IsToggleKey(key) || ShellPaneKeys.IsCycleKey(key))
         {
             return false;
         }
@@ -230,7 +230,7 @@ public sealed class EmbeddedTerminalPane : Window, IDisposable
         if (await base.HandleKeyEventAsync(keyEvent)) return true;
         if (keyEvent.KeyPressType != KeyPressType.Down) return false;
 
-        if (ToggleEmbeddedTerminalCommand.IsToggleKey(keyEvent) || CycleBottomBarModeCommand.IsCycleKey(keyEvent))
+        if (ShellPaneKeys.IsToggleKey(keyEvent) || ShellPaneKeys.IsCycleKey(keyEvent))
         {
             // The toggle and the bar cycle are the keys the shell does not get: the content that owns them handles them.
             return false;

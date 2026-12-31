@@ -1,7 +1,6 @@
 using iTerminal.Presentation.Services;
 using System.Collections.Concurrent;
 using iConsole.Commands;
-using iTerminal.Presentation.Controls.Contents;
 
 namespace iTerminal.Presentation.Xaml.Screens;
 

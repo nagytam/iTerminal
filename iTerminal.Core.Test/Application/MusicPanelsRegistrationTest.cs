@@ -1,8 +1,6 @@
-using HotKeys = iTerminal.Presentation.Controls.StatusBar.HotKeys;
 using iTerminal.Composition;
 using iTerminal.Presentation.Model.ContentModels;
 using iTerminal.Presentation.Jobs;
-using iTerminal.Presentation.Controls.MenuBar;
 using iTerminal.Presentation.Commands.Music;
 using iTerminal.Application.Services.Music;
 using iConsole.Application;
@@ -10,8 +8,6 @@ using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Jobs;
 using iTerminal.Core.Commands.Music;
-using iTerminal.Core.Controls.MenuBar;
-using iTerminal.Core.Controls.StatusBar;
 using iTerminal.Core.Jobs;
 using iTerminal.Core.Model.ContentModels;
 using iTerminal.Core.Services;
@@ -21,10 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace iTerminal.Core.Test.Application;
 
 /// <summary>
-/// Resolves the music drives out of the application's real container. Adding a constructor parameter
-/// to <see cref="HotKeys"/> or <see cref="TerminalMenuBar"/> is exactly the kind of change that
-/// compiles but leaves the composition root unable to build the status bar — at which point no hot
-/// key works at all, which is indistinguishable from a wrong key binding when using the app.
+/// Resolves the music drives out of the application's real container.
 /// </summary>
 [TestClass]
 public class MusicPanelsRegistrationTest
@@ -82,28 +75,6 @@ public class MusicPanelsRegistrationTest
 
         Assert.IsInstanceOfType<ContentModelMusicPlaylist>(playlist);
         Assert.IsInstanceOfType<ContentModelMusicCatalog>(catalog);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void Container_BuildsTheStatusBarHotKeysWithThePanelsCommandAttached()
-    {
-        using var provider = BuildProvider();
-
-        var hotKeys = provider.GetRequiredService<HotKeys>();
-
-        var command = hotKeys.Commands.AsSnapshot().OfType<MusicPanelsCommand>().SingleOrDefault();
-        Assert.IsNotNull(command, "The music command must be attached to the status bar hot keys");
-        Assert.AreSame(hotKeys, command.Control, "AddCommand must have bound the command to its host control");
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void Container_BuildsTheToolsMenu()
-    {
-        using var provider = BuildProvider();
-
-        Assert.IsNotNull(provider.GetService<TerminalMenuBar>());
     }
 
     [Timeout(60_000)]

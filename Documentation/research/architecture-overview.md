@@ -13,20 +13,19 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 **Summary**
 
 - The layer split is real and enforced: the architecture tests check project references and type dependencies for every project.
-- The largest risk is what the switch to the XAML application left behind. `Program.cs` lacks start-up steps that shipped functions need (finding 88), and the old screen is still compiled, registered and tested (finding 90).
+- The largest risk is what the switch to the XAML application left behind. `Program.cs` lacks start-up steps that shipped functions need (finding 88), and the old screen left code behind that nothing reaches (finding 90).
 - User data still sits in a database that is deleted on a model change (finding 33).
 - The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97) and who may download a browser (98).
 
 **Findings**
 
-90. **The retired original screen is still in Presentation, registered in the container and covered by tests** — **Medium**, kind: layering, duplication, evolution cost.
-    - **Where:** [Content.cs](../../iTerminal.Presentation/Controls/Contents/Content.cs) (509 lines), [ContentBrowser.cs](../../iTerminal.Presentation/Controls/Contents/ContentBrowser.cs) (1259), [HotKeys.cs](../../iTerminal.Presentation/Controls/StatusBar/HotKeys.cs) (871), [TerminalMenuBar.cs](../../iTerminal.Presentation/Controls/MenuBar/TerminalMenuBar.cs) (305), [FilePanelFactory.cs](../../iTerminal.Presentation/Factories/FilePanelFactory.cs) and the menu items; registered at [iTerminalApplicationBuilderExtension.cs:154](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs), [iTerminalApplicationBuilderExtension.cs:186](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs) to `:191`. `MainScreen` builds none of them.
-    - **Problem:** a developer finds two panels, two key bars and two menus and cannot tell which one runs. Fixes and tests go into code no user reaches, and the container carries constructors with up to 39 parameters for it. Principle: single responsibility, evolution cost. A script that follows type names from the other projects found 50 of about 250 files (on 2026-12-24, not counted again) in `iTerminal.Presentation` (about 4,400 lines) reachable from nowhere except a plain registration; `Content`, `ContentBrowser` and `HotKeys` come on top.
-    - **Improvement:** three pull requests. (1) Done: the panel names and the key bar's fitting rule are in `PanelNames` and `KeyTitleBudget`. (2) Delete the screen, its registrations, [WorkspaceLayoutService.cs](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) (replaced by [XamlWorkspaceLayoutService.cs](../../iTerminal.Presentation.Xaml/Application/XamlWorkspaceLayoutService.cs)) and their tests. (3) Delete the transfer tasks and validation models that then have no caller, one folder at a time.
-    - **Copies:** two application screens; about 7,000 lines would go, by adding the unreachable files to the three classes above. They were never identical copies, and they have drifted since the XAML screen replaced the old one.
+90. **Code that only the retired screen used is still in Presentation** — **Low**, kind: duplication, evolution cost.
+    - **Where:** transfer tasks, validation models and commands in `iTerminal.Presentation` that the XAML application does not reach.
+    - **Problem:** the screen itself is deleted, but what only it called is still compiled and tested.
+    - **Improvement:** delete the tasks, models and commands that have no caller, one folder at a time.
     - **Effort:** M.
-    - **Risk of the change:** a type reached by reflection or by name only. The build, `InstantiateAllTypesTest`, `ArchitectureTests` and the end-to-end suite show it. Check each deleted test for behaviour the XAML suite does not cover yet.
-    - **Unverified:** the count comes from type names, not from a compiler. Treat it as an upper estimate until the build confirms each step.
+    - **Risk of the change:** a type reached by reflection or by name only. The build, the architecture tests and the end-to-end suite show it.
+    - **Unverified:** which types are left without a caller was not counted after the screen was deleted.
 
 41. **Several documents describe a state the code has left** — **Low**, kind: documentation.
     - **Where:** [CLAUDE.md](../../CLAUDE.md), [build-and-packaging.md:2](../../Documentation/architecture/build-and-packaging.md) and `:5`, [runtime-dependencies.md:18](../../Documentation/architecture/runtime-dependencies.md) and `:28`, [testing.md:10](../../Documentation/architecture/testing.md), [panels-and-drives.md](../../Documentation/architecture/panels-and-drives.md), [ArchitectureDefinition.cs:84](../../iTerminal.Architecture.Tests/ArchitectureDefinition.cs), [iTerminal.csproj:27](../../iTerminal/iTerminal.csproj).
@@ -34,7 +33,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
         - `CLAUDE.md` lists the vault among the database contents. The password manager has its own store; the `VaultEntries` table is only read to move old rows out.
         - `build-and-packaging.md` says `Program.cs` reads its switches through `LaunchOptions` (it does not, finding 88), and calls the installer a WiX 5 project (it uses 7.0.1).
         - `runtime-dependencies.md` says `OnlineQuoteJob` waits while no browser is set up (it starts the download, finding 98), and names Copilot SDK 2.0.10 (the project uses 2.0.16), so the CLI version beside it is in doubt.
-        - `testing.md` describes `FilePanelIntegrationTest` as the full stack, and `panels-and-drives.md` describes `ContentBrowser` as the entry list. Both are the retired screen (finding 90).
+        - `testing.md` describes `FilePanelIntegrationTest` as the full stack, and `panels-and-drives.md` describes `ContentBrowser` as the entry list. Both describe the retired screen, which is deleted.
         - The comment in `ArchitectureDefinition.cs` says Workloads may reach Infrastructure; the table below it does not allow that.
         - `iTerminal.csproj` says the notice generator is compiled by `RoslynCodeTaskFactory`; it runs with `dotnet run`.
         - 28 Markdown files still name `iTerminal.Core`; some are dated plans, where that is right.
@@ -513,7 +512,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Summary**
 
-- The largest removable copy is the second set of screen savers (finding 91), which goes with the retired screen.
+- The largest removable copies left are the dependency installers (42) and the process runs (43).
 - The password-store rule (finding 97, under **Drives and content models**) is a copied rule whose missing copies are defects.
 - The copies that have drifted into different behaviour are 42, 43 and 46.
 
@@ -551,14 +550,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
     - **Copies:** 2 decoders and 3 checks in 5 files; about 50 lines would go. Drifted: yes.
     - **Effort:** S.
     - **Risk of the change:** indexed text keeps its old decoding until a rescan. `PlainAndMarkupExtractorTest` covers the extractor.
-
-91. **The screen savers exist twice, and only the XAML copy runs** — **Low**, kind: duplication.
-    - **Where:** [ScreenSavers](../../iTerminal.Presentation/ScreenSavers) and [ScreenSavers](../../iTerminal.Presentation.Xaml/ScreenSavers); `MainScreen` builds the XAML overlay at [MainScreen.cs:238](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs), and [iTerminalApplicationBuilderExtension.cs:149](../../iTerminal.Composition/iTerminalApplicationBuilderExtension.cs) still registers the other.
-    - **Problem:** a fix to an effect can land in the copy no user sees. Five files differ by their namespace only.
-    - **Improvement:** delete the overlay, canvas, interface and three effects from `iTerminal.Presentation`, and the registration. Keep `ScreenSaverKind` and `ScreenSaverSettings`, which exist once. Do it with finding 90.
-    - **Copies:** 6 files; about 655 lines would go. Drifted: only the overlay.
-    - **Effort:** S.
-    - **Risk of the change:** tests of the deleted copy move to the XAML one.
 
 45. **Contacts and environment variables share one hand-written edit form** — **Low**, kind: duplication.
     - **Where:** [ContactsDialog.cs:230](../../iTerminal.Presentation.Xaml/Dialogs/ContactsDialog.cs) and `:305`; [EnvironmentDialog.cs:417](../../iTerminal.Presentation.Xaml/Dialogs/EnvironmentDialog.cs) and `:508`.
@@ -640,7 +631,7 @@ Design review finding 4 (wide characters) is fixed for good only by finding 44.
 
 **Suggested order**
 
-42 step 1 and 46 (wrong behaviour today), 91 with 90, then 43 and 44 one caller at a time, then the Low items when their files are touched.
+42 step 1 and 46 (wrong behaviour today), then 43 and 44 one caller at a time, then the Low items when their files are touched.
 
 ## Rendering pipeline
 

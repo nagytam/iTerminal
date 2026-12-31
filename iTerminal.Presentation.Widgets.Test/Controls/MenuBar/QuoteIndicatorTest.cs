@@ -3,7 +3,6 @@ using iTerminal.Presentation.Widgets.Controls.MenuBar;
 using iTerminal.Presentation.Widgets.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using iConsole.Display;
-using iTerminal.Core.Controls.MenuBar;
 using iTerminal.Core.Data;
 using iTerminal.Core.Services;
 using static iTerminal.Core.Test.Helper.UiTestHelper;

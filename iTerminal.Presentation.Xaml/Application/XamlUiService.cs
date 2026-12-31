@@ -4,7 +4,6 @@ using iConsole.Desktops;
 using iTerminal.Application.Services.CommandPalette;
 using iTerminal.Domain.Model.Workspaces;
 using iTerminal.Presentation.AI;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Xaml.Commands;
 using iTerminal.Presentation.Xaml.Screens;
 using iTerminal.Presentation.Xaml.Services;

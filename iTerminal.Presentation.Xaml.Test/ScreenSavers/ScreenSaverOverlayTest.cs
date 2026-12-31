@@ -1,16 +1,15 @@
 using iTerminal.Domain.Data;
 using iTerminal.Presentation.ScreenSavers;
+using iTerminal.Presentation.Xaml.ScreenSavers;
 using iTerminal.Infrastructure.Services;
 using iConsole.Buffers;
 using iConsole.Controls;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
-using iTerminal.Core.Data;
-using iTerminal.Core.Services;
 using Moq;
 
-namespace iTerminal.Core.Test.ScreenSavers;
+namespace iTerminal.Presentation.Xaml.Test.ScreenSavers;
 
 [TestClass]
 public class ScreenSaverOverlayTest

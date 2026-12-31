@@ -12,7 +12,7 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
 | Pseudo-terminal | `iConsole/Pty/`, `iConsole/Interop/LibcPseudoTerminal.cs` | Starts a program on a pty and moves bytes. `IPseudoTerminalService` is the seam the pane uses. |
 | Pane | `iTerminal.Presentation/Controls/Terminals/EmbeddedTerminalPane.cs` | Owns one session, draws the screen, forwards keys. |
 | Key encoder | `iTerminal.Presentation/Controls/Terminals/TerminalKeyEncoder.cs` | Pure: a `KeyEvent` to the bytes a program reads. |
-| Toggle | `iTerminal.Presentation/Commands/ToggleEmbeddedTerminalCommand.cs`, `Content.ToggleEmbeddedTerminal` | Ctrl+Shift+P: opens the shell in the bottom slot, or leaves it. |
+| Toggle | `iTerminal.Presentation.Xaml/Commands/EmbeddedShellCommands.cs` (`EmbeddedShellCommand`) | Ctrl+Shift+P: opens the shell in the bottom slot, or leaves it. |
 
 ## Linux back end
 
@@ -69,15 +69,14 @@ A shell in a pane under the file panels, on a pseudo-terminal. It is the third s
   written back to the program's input. They are written by the reader thread under the screen lock, and only queue bytes.
   A question asked before the terminal is assigned is answered right after the start, so it is not lost.
 - **Where it sits.** The pane is one of the three modes of the bottom slot, with the AI prompt and the command line
-  (`BottomBarMode.Shell`, `Content`). Ctrl+B cycles AI prompt, command line, shell and back (`Content.CycleBottomBarMode`). When an
+  (`BottomBarMode.Shell`). Ctrl+B cycles AI prompt, command line, shell and back (`CycleBottomBarCommand`). When an
   open session is PowerShell (`ShellLaunch.IsPowerShell`) and the shell is showing another one, Ctrl+B also stops on it
-  (`BottomBarMode.PowerShell`, the same pane; `Content.PowerShellStopAvailable`). The stop is not offered for an installed pwsh
+  (`BottomBarMode.PowerShell`, the same pane). The stop is not offered for an installed pwsh
   that has no session. Only
   one is on screen. Ctrl+Shift+F (`SwitchBottomBarCommand`) opens a menu of all of them: the AI bar, the command line, each shell
   (with its ended ones), a new shell (one entry for each program in `InstalledLocalShells()` when the focused place is local, or
   one for the place's own shell), closing an ended shell, and the full-screen command log. The bar shown is marked with a bullet.
-  Choosing an entry shows it and gives it the focus; `Content.ShowShellSession`, `NewShellSession` and `CloseEndedShellSession`
-  do the work, and `BuildItems` is the menu's content, so a test can read it without a popup. Ctrl+Shift+P opens the shell from
+  Choosing an entry shows it and gives it the focus. Ctrl+Shift+P opens the shell from
   either bar, and with the shell focused returns to the bar it came from.
 - **Shells found on this machine.** Windows: PowerShell 7 (`pwsh.exe`), Windows PowerShell (`powershell.exe`), `ComSpec` (cmd),
   and `wsl.exe`. Elsewhere: `$SHELL`, then bash, zsh, fish, sh and PowerShell 7 found on `PATH`. Each is listed once, by its full

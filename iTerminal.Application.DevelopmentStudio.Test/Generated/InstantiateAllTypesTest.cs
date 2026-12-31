@@ -287,11 +287,10 @@ public class InstantiateAllTypesTest
             }
         }
 
-        // Models / services / other concrete types used by TerminalMenuBar
+        // Models and services that are costly to construct
         if (type == typeof(iTerminal.Application.Services.FolderHistoryService)
             || type == typeof(iTerminal.Presentation.Model.DriveInfoModel)
             || type == typeof(iTerminal.Presentation.Model.FolderIndexModel)
-            || type == typeof(iTerminal.Presentation.Controls.Contents.Content)
             || type == typeof(iTerminal.Presentation.Model.TerminalModel))
         {
             try

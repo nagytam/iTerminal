@@ -1,7 +1,8 @@
 using iTerminal.Presentation.ScreenSavers;
+using iTerminal.Presentation.Xaml.ScreenSavers;
 using iConsole.Display;
 
-namespace iTerminal.Core.Test.ScreenSavers;
+namespace iTerminal.Presentation.Xaml.Test.ScreenSavers;
 
 [TestClass]
 public class ScreenSaverEffectsTest

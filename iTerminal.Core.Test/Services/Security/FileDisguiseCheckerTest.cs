@@ -1,4 +1,3 @@
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Application.Services.Security;
 using iTerminal.Application.Services;
 using iTerminal.Domain.Model.ContentModels;
@@ -101,48 +100,6 @@ public class FileDisguiseCheckerTest
             File.WriteAllText(spoofed, "x");
             string row = RowText(new FileSystemEntry(spoofed));
             Assert.IsFalse(row.Contains((char)0x202E), "the override must never reach the terminal");
-        }
-        finally
-        {
-            Directory.Delete(folder, true);
-        }
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public async Task InfoStrip_ShowsTheMismatchAfterABackgroundRead()
-    {
-        string folder = NewFolder();
-        try
-        {
-            string path = Path.Combine(folder, "report.pdf");
-            await File.WriteAllBytesAsync(path, [0x7F, 0x45, 0x4C, 0x46, 0x02]);
-
-            Mock<IContentModelService> service = new();
-            ItemInformation sut = new(
-                service.Object,
-                new Mock<TaskManager>(MockBehavior.Loose).Object,
-                new MemoryCacheService(),
-                Mock.Of<IThemeService>(t => t.CurrentColorScheme == new ColorScheme()),
-                Mock.Of<ILogger>(),
-                new FileDisguiseChecker())
-            {
-                ViewSize = new Size(100, 1),
-            };
-            IEntry entry = new FileSystemEntry(path);
-            Mock<IContentModel> model = new(MockBehavior.Loose);
-            model.Setup(m => m.GetFocusedEntry()).Returns(entry);
-            sut.ContentModel = model.Object;
-
-            service.Raise(s => s.ModelChanged += null, EventArgs.Empty);
-
-            for (int i = 0; i < 100 && !sut.Text1.Contains('⚠'); i++)
-            {
-                await Task.Delay(50);
-            }
-
-            StringAssert.Contains(sut.Text1, "⚠");
-            StringAssert.Contains(sut.Text1, ".pdf");
         }
         finally
         {

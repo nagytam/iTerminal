@@ -9,7 +9,7 @@ namespace iTerminal.Presentation.Commands;
 
 /// <summary>
 /// Binds the file-panel commands (copy, move, delete, rename, marks, sort, properties and the rest) to the focus of a
-/// file panel. With the AI chat, a shell or the terminal panel focused, those commands are disabled: the hot key bar
+/// file panel. With the AI chat or a shell focused, those commands are disabled: the hot key bar
 /// greys them out and their keys do nothing, so the bar only offers what the focused area can do.
 ///
 /// <para>A menu or a dialog opened over a panel takes the focus away from the panel, and its entries still act on that
@@ -18,7 +18,7 @@ namespace iTerminal.Presentation.Commands;
 public static class FilePanelFocus
 {
     /// <summary>
-    /// True when the focus is on the bottom bar or a terminal (the AI chat, the shell, the terminal panel), so no file
+    /// True when the focus is on the bottom bar or a terminal (the AI chat or the shell), so no file
     /// panel is the context of a command run now.
     /// </summary>
     public static bool IsOnNonPanelFocus(IControl? from)
@@ -31,7 +31,7 @@ public static class FilePanelFocus
         var control = from.GetRootControl().GetFocusedControl();
         for (; control is not null; control = control.Parent)
         {
-            if (control is IBottomBar or TerminalPanel or EmbeddedTerminalPane)
+            if (control is IBottomBar or EmbeddedTerminalPane)
             {
                 return true;
             }
@@ -62,8 +62,7 @@ public static class FilePanelFocus
     }
 
     /// <summary>
-    /// The kind of area that has the focus when it is not a file panel: the AI chat, the embedded shell or the terminal
-    /// panel. Null when a file panel, a menu or a dialog has the focus.
+    /// The kind of area that has the focus when it is not a file panel: the AI chat or the embedded shell. Null when a file panel, a menu or a dialog has the focus.
     /// </summary>
     public static string? NonPanelFocusKind(IControl? from)
     {
@@ -77,12 +76,8 @@ public static class FilePanelFocus
         {
             switch (control)
             {
-                case AiPromptBar:
-                    return "AiChat";
                 case EmbeddedTerminalPane:
                     return "Shell";
-                case TerminalPanel:
-                    return "Terminal";
                 case IBottomBar:
                     return "AiChat";
             }

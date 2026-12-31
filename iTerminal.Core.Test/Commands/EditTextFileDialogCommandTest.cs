@@ -1,7 +1,6 @@
 using iTerminal.Core.Test.Helper;
 using iTerminal.Presentation.Model;
 using iTerminal.Presentation.Factories;
-using iTerminal.Presentation.Controls.Contents;
 using iTerminal.Presentation.Commands;
 using iTerminal.Application.Services;
 using iConsole.Data;
@@ -364,97 +363,6 @@ public class EditTextFileDialogCommandTest
 
     // ── ContentBrowser integration ───────────────────────────────────────────
 
-    [Timeout(60_000)]
-    [TestMethod]
-    public void ContentBrowser_WithTextFileEditorDialog_RegistersEditTextFileDialogCommand()
-    {
-        var themeService = CreateThemeService();
-        var dialog = CreateDialog(themeService);
-
-        var contentModelService = new Mock<IContentModelService>(MockBehavior.Loose);
-        var taskManager = new Mock<TaskManager>();
-        var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
-
-        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService, textFileEditorDialog: dialog);
-
-        var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
-        contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
-        contentModel.SetupProperty(m => m.CursorPosition, new Position(0, 0));
-        contentModel.SetupProperty(m => m.ViewSize, new iConsole.Data.Size(0, 0));
-        contentModel.SetupProperty(m => m.ContentBrowser, null!);
-        browser.ContentModel = contentModel.Object;
-
-        browser.OnInitializeCommands();
-
-        var hasCommand = browser.Commands.Any(c => c is EditTextFileDialogCommand);
-        Assert.IsTrue(hasCommand, "ContentBrowser should register EditTextFileDialogCommand when a TextFileEditorDialog is supplied.");
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void ContentBrowser_WithoutTextFileEditorDialog_DoesNotRegisterEditTextFileDialogCommand()
-    {
-        var themeService = CreateThemeService();
-
-        var contentModelService = new Mock<IContentModelService>(MockBehavior.Loose);
-        var taskManager = new Mock<TaskManager>();
-        var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
-
-        var browser = new ContentBrowser(LenientDialogCommands.Factory(), name: "TestBrowser", contentModelService: contentModelService.Object, terminalModel: terminalModel, taskManager: taskManager.Object, themeService: themeService);
-
-        var contentModel = new Mock<IContentModel>(MockBehavior.Loose);
-        contentModel.SetupProperty(m => m.ScrollPosition, new Position(0, 0));
-        contentModel.SetupProperty(m => m.CursorPosition, new Position(0, 0));
-        contentModel.SetupProperty(m => m.ViewSize, new iConsole.Data.Size(0, 0));
-        contentModel.SetupProperty(m => m.ContentBrowser, null!);
-        browser.ContentModel = contentModel.Object;
-
-        browser.OnInitializeCommands();
-
-        var hasCommand = browser.Commands.Any(c => c is EditTextFileDialogCommand);
-        Assert.IsFalse(hasCommand, "ContentBrowser should NOT register EditTextFileDialogCommand when no TextFileEditorDialog is supplied.");
-    }
-
     // ── FilePanelFactory integration ─────────────────────────────────────────
 
-    [Timeout(60_000)]
-    [TestMethod]
-    public void FilePanelFactory_WithTextFileEditorDialog_CreatesFilePanel()
-    {
-        var themeService = CreateThemeService();
-        var dialog = CreateDialog(themeService);
-
-        var taskManager = new Mock<TaskManager>();
-        var contentModelService = new Mock<IContentModelService>(MockBehavior.Loose);
-        var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
-        var memoryCacheService = new Mock<IMemoryCacheService>();
-        var settingsService = new Mock<ISettingsService>();
-        var logger = Mock.Of<ILogger>();
-
-        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService, textFileEditorDialog: dialog);
-
-        var panel = factory.Create("PanelWithEditorDialog");
-
-        Assert.IsNotNull(panel);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void FilePanelFactory_WithoutTextFileEditorDialog_CreatesFilePanel()
-    {
-        var themeService = CreateThemeService();
-
-        var taskManager = new Mock<TaskManager>();
-        var contentModelService = new Mock<IContentModelService>(MockBehavior.Loose);
-        var terminalModel = new TerminalModel(taskManager.Object, contentModelService.Object);
-        var memoryCacheService = new Mock<IMemoryCacheService>();
-        var settingsService = new Mock<ISettingsService>();
-        var logger = Mock.Of<ILogger>();
-
-        var factory = new FilePanelFactory(LenientDialogCommands.Factory(), taskManager.Object, contentModelService.Object, terminalModel, memoryCacheService.Object, settingsService.Object, logger, themeService);
-
-        var panel = factory.Create("PanelWithoutEditorDialog");
-
-        Assert.IsNotNull(panel);
-    }
 }

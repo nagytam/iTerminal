@@ -4,7 +4,6 @@ using iConsole.Data;
 using iConsole.Interfaces;
 using iConsole.Localization;
 using iConsole.Services;
-using iTerminal.Presentation.Controls.Contents;
 
 namespace iTerminal.Presentation.Commands;
 

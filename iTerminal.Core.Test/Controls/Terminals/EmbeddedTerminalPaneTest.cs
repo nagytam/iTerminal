@@ -234,13 +234,6 @@ public class EmbeddedTerminalPaneTest
     }
 
     [TestMethod]
-    public void ToggleKey_IsCtrlShiftY()
-    {
-        Assert.IsTrue(ToggleEmbeddedTerminalCommand.IsToggleKey(new KeyEvent('\u0010', ConsoleKey.P, true, false, true)));
-        Assert.IsFalse(ToggleEmbeddedTerminalCommand.IsToggleKey(new KeyEvent('\u0010', ConsoleKey.P, false, false, true)));
-    }
-
-    [TestMethod]
     public void TheProgramsQuestions_AreAnsweredOnTheTerminal()
     {
         var (pane, service) = Create();
