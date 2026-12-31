@@ -238,8 +238,12 @@ jobs:
 
       # One project at a time: the installer project publishes the app with a nested dotnet
       # publish, which compiles iConsole into the same obj folder as the build around it.
+      # Our own runner is a service account that cannot reach the Windows Installer service, which the
+      # installer's validation (ICE) needs. The release build validates on GitHub's runner.
       - name: Build
-        run: dotnet build iTerminal.slnx -c Release --no-restore -m:1
+        run: >-
+          dotnet build iTerminal.slnx -c Release --no-restore -m:1
+          ${{ runner.environment == 'self-hosted' && '-p:SuppressValidation=true' || '' }}
 
       # The suite takes about 25 minutes here; see the Linux job for what the limits are for.
       - name: Test (including end-to-end suite)
