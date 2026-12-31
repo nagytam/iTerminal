@@ -19,6 +19,16 @@ public class AiConfigurationTest
         Assert.AreEqual(expected, AiEndpoint.IsUnencryptedRemote(url));
 
     [TestMethod]
+    public void Choosing_a_model_keeps_the_configured_llama_server()
+    {
+        var configured = new AiOptions { LlamaCppBaseUrl = "http://127.0.0.1:1234/v1/" };
+
+        AiOptions effective = new AiModelChoice("Ollama", AiProvider.Ollama, "http://localhost:11434/v1/", "m", "").ApplyTo(configured);
+
+        Assert.AreEqual(configured.LlamaCppBaseUrl, effective.LlamaCppBaseUrl);
+    }
+
+    [TestMethod]
     public void A_long_server_answer_is_cut_and_a_short_one_is_left_alone()
     {
         object short_ = new TextContent("fine");
