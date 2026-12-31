@@ -12,7 +12,7 @@ public enum DocumentKind
     /// <summary>No extractor claims the extension; the file is indexed by name and size only.</summary>
     Unknown = 0,
 
-    /// <summary>Plain text, read as-is: .txt, .md, .csv, .log, source files.</summary>
+    /// <summary>Plain text, read as-is: .txt, .md, .csv, .log, source files. Also mail, contacts and calendars.</summary>
     Text = 1,
 
     /// <summary>Tag markup whose text is what is left once the tags are gone: .html, .xml.</summary>
@@ -24,6 +24,6 @@ public enum DocumentKind
     /// <summary>A raster image: text comes from its embedded metadata, and from OCR when available.</summary>
     Image = 4,
 
-    /// <summary>An Office Open XML package (.docx/.xlsx/.pptx) — a zip of XML parts.</summary>
+    /// <summary>A word-processor, spreadsheet or presentation document (.docx, .odt, .pages), an e-book or an XPS document.</summary>
     Office = 5,
 }

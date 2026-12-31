@@ -119,8 +119,10 @@ rather than a path, so a document on an SSH, archive or memory drive reads the s
   **Integrity, coverage and trust are separate lines.** Integrity says whether the signed bytes still match; coverage says whether the last range reaches the end of the file (trailing whitespace ignored) or changes were appended after signing; trust says whether the signer's certificate chains to a root the platform trusts. A self-signed or unknown signer is "integrity OK, not trusted", not "invalid". Revocation is never checked, no issuer is downloaded (`DisableCertificateDownloads`, `RevocationMode.NoCheck`), and the section says so. Tests use `X509ChainTrustMode.CustomRootTrust` through the `configureChain` seam, never the machine's store.
   Limits: a file over 64 MB is not read (one line says so), 32 signatures are shown and the rest counted, a signature inside a compressed object stream (PDF 1.5) is not found, a `/Contents` written as a literal string is "unreadable", and the signer name, `/Name` and sub-filter come from the file so control and format characters (escape sequences, bidi overrides) are stripped and the text is cut at 200 characters. A `/Contents` string over 512 KB of hex is "unreadable" and is not decoded; the file is read through a capped stream, so one over the limit is refused without being loaded whole. Each signature's `/Name` and `/SubFilter` are read only from its own indirect object, a UTF-16BE `/Name` is decoded, and the signing time comes only from the CMS signing-time attribute (never from `/M`). Certificate expiry is judged at the current time, not at the signing time: the signing time is claimed by the signer, so a signature made while the certificate was valid reads "not trusted: expired" once it lapses. Detached `.asc`/`.sig` signatures beside a PDF stay in the signature dialog (Ctrl+Shift+F7).
 
-These readers do not feed the document search index: `DocumentTextExtractorFactory` still lists only the
-extensions it always had.
+The document search index reads e-mail (`.eml`, `.emlx`, `.msg`, `.mbox`), e-books (`.epub`, `.fb2`, `.mobi`, `.azw`,
+`.azw3`), XPS and OpenXPS, web archives, iWork documents, vCard and iCalendar files through these same readers (see the
+extractors below). The other summaries of this section (shortcuts, bank downloads, Access, the Apple binary formats) do
+not feed it.
 
 ### Network, security, software-bill, key, mail, R and event-log summaries (`iTerminal.Application.Formats/`)
 
@@ -273,7 +275,13 @@ extracts text from every file an extractor understands, and stores both the meta
   readers: `NotebookTextExtractor` (a Jupyter notebook's cells and outputs), `NumPyTextExtractor` (the header of each
   `.npy` array and of each member of an `.npz` archive: type, shape and order, no values) and `MatlabTextExtractor`
   (the variables of a level 5 MAT-file, class and size, zlib elements inflated; a 7.3 file is HDF5 and is reported as
-  unsupported). LaTeX, BibTeX, Mathematica and Matrix Market files are plain text for the index. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
+  unsupported). LaTeX, BibTeX, Mathematica and Matrix Market files are plain text for the index. The formats read by the
+  viewer's readers share `ReaderTextExtractor` (size cap, the zip-bomb limit for packages, a reader's "[Could not read
+  …]" line turned into `Failed` or, after some text, into a note): `MailTextExtractor` (subject as title, sender as
+  author; attachments are listed by name, not opened), `EbookTextExtractor`, `XpsTextExtractor` (title, creator, page
+  count), `WebArchiveTextExtractor`, `IWorkTextExtractor` (a file that is not a zip is not indexed, because `.key` is also
+  a PEM private key) and `ContactCalendarTextExtractor`. None of them returns `Unsupported`, which would make the library
+  read the file again on every scan. Extraction is deliberately **synchronous**: it is CPU and disk work with nothing
   to await, and what keeps it off the render thread is that only the indexing job calls it.
 - **`PdfTextExtractor` is hand-written for the same reason the ID3 and FLAC readers are.** It scans
   for `stream … endstream` pairs rather than following the xref, which reads damaged and
