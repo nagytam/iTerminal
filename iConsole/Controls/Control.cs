@@ -463,6 +463,9 @@ public class Control : INotifyPropertyChanged, IControl
         StateHasChanged();
     }
 
+    /// <summary>Whether a key may run this command now. A control offered a key while unfocused can hold some of its commands back.</summary>
+    private protected virtual bool AcceptsKeyCommand(ICommand command) => true;
+
     public virtual async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         foreach (var control in Controls.AsSnapshot().Where(c => c.IsFocused))
@@ -490,6 +493,10 @@ public class Control : INotifyPropertyChanged, IControl
 
             foreach (var command in Commands.AsSnapshot())
             {
+                if (!AcceptsKeyCommand(command))
+                {
+                    continue;
+                }
                 isHandled = await command.HandleKeyEventAsync(keyEvent);
                 if (isHandled)
                 {

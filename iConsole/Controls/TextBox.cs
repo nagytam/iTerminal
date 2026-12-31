@@ -102,7 +102,21 @@ public partial class TextBox : Control, IReadOnly
         AddCommand(new DeleteLineCommand(TextModel, ScrollableModel));
 
         CommandHelper.AddHorizontalScrollingCommands(this, ScrollableModel, TextModel, SelectionTextModel, true);
+        _editingCommands = [.. Commands.AsSnapshot()];
     }
+
+    /// <summary>
+    /// When set, the box leaves its text and cursor alone on keys offered to it while it has no focus. Off by default: a box
+    /// takes the typing a focused list declines, which is how several dialogs type-to-filter. Set it where the dialog has its
+    /// own way into the box, so that a stray key on a list does not edit it unseen.
+    /// </summary>
+    public bool RequiresFocus { get; set; }
+
+    // The box's own editing and cursor commands. One a caller adds is not among them, and runs whether the box has focus or not.
+    private readonly HashSet<ICommand> _editingCommands;
+
+    private protected override bool AcceptsKeyCommand(ICommand command) =>
+        IsFocused || !RequiresFocus || !_editingCommands.Contains(command);
 
     public override async Task OnInitializeAsync()
     {
@@ -561,7 +575,7 @@ public partial class TextBox : Control, IReadOnly
             Submitted.Invoke(this, Text);
             return true;
         }
-        if (!isHandled && IsEnabled && !IsReadOnly &&
+        if (!isHandled && (IsFocused || !RequiresFocus) && IsEnabled && !IsReadOnly &&
             ConsoleKeyHelper.IsTypingKey(keyEvent) &&
             IsAllowedCharacter(keyEvent.KeyChar))
         {

@@ -21998,6 +21998,21 @@
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
       </xs:attribute>
+      <xs:attribute name="RequiresFocus" use="optional">
+        <xs:annotation>
+          <xs:documentation>Boolean</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="True" />
+                <xs:enumeration value="False" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:union>
+        </xs:simpleType>
+      </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="TextModel" use="optional" type="xs:string">
         <xs:annotation>
@@ -25160,6 +25175,21 @@
         </xs:annotation>
       </xs:attribute>
       <xs:attribute name="Prefix" use="optional" type="xs:string" />
+      <xs:attribute name="RequiresFocus" use="optional">
+        <xs:annotation>
+          <xs:documentation>Boolean</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="True" />
+                <xs:enumeration value="False" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:union>
+        </xs:simpleType>
+      </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="TextModel" use="optional" type="xs:string">
         <xs:annotation>
@@ -30883,6 +30913,21 @@
         <xs:annotation>
           <xs:documentation>Position</xs:documentation>
         </xs:annotation>
+      </xs:attribute>
+      <xs:attribute name="RequiresFocus" use="optional">
+        <xs:annotation>
+          <xs:documentation>Boolean</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="True" />
+                <xs:enumeration value="False" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:union>
+        </xs:simpleType>
       </xs:attribute>
       <xs:attribute name="Text" use="optional" type="xs:string" />
       <xs:attribute name="TextModel" use="optional" type="xs:string">
