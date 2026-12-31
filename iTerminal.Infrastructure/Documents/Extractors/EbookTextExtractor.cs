@@ -10,8 +10,8 @@ public sealed class EbookTextExtractor : ReaderTextExtractor
 
     protected override DocumentTextResult Read(string extension, byte[] content) => extension switch
     {
-        ".epub" => TooLargePackage(content) ?? FromLines(EpubTextReader.Read(content)),
-        ".fb2" => FromLines(Fb2TextReader.Read(content)),
-        _ => FromLines(MobiTextReader.Read(content)),
+        ".epub" => TooLargePackage(content) ?? FromReader(EpubTextReader.Read(content)),
+        ".fb2" => FromReader(Fb2TextReader.Read(content)),
+        _ => FromReader(MobiTextReader.Read(content)),
     };
 }

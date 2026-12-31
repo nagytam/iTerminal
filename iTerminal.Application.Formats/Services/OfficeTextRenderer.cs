@@ -80,12 +80,12 @@ public static class OfficeTextRenderer
     /// bullets and box-drawn tables. An ODT is a zip whose <c>content.xml</c> holds the body; it is read with
     /// the BCL's zip and XML readers.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentText(string path) => RenderOpenDocumentText(File.ReadAllBytes(path));
+    public static ReaderText RenderOpenDocumentText(string path) => RenderOpenDocumentText(File.ReadAllBytes(path));
 
     /// <summary>
     /// The same as <see cref="RenderOpenDocumentText(string)"/>, from the file's bytes. A flat .fodt is read too.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentText(byte[] content)
+    public static ReaderText RenderOpenDocumentText(byte[] content)
     {
         List<string> lines = [];
         try
@@ -99,10 +99,10 @@ public static class OfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the document: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the document: {exception.Message}", lines);
         }
 
-        return Trim(lines);
+        return ReaderText.Of(Trim(lines));
     }
 
     /// <summary>
@@ -111,12 +111,12 @@ public static class OfficeTextRenderer
     /// date or a percentage looks as it does there), falling back to the stored value. Empty rows and columns,
     /// which an ODS repeats by the million to fill out a sheet, are skipped, not expanded.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentSpreadsheet(string path) => RenderOpenDocumentSpreadsheet(File.ReadAllBytes(path));
+    public static ReaderText RenderOpenDocumentSpreadsheet(string path) => RenderOpenDocumentSpreadsheet(File.ReadAllBytes(path));
 
     /// <summary>
     /// The same as <see cref="RenderOpenDocumentSpreadsheet(string)"/>, from the file's bytes. A flat .fods is read too.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentSpreadsheet(byte[] content)
+    public static ReaderText RenderOpenDocumentSpreadsheet(byte[] content)
     {
         List<string> lines = [];
         try
@@ -132,10 +132,10 @@ public static class OfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the workbook: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the workbook: {exception.Message}", lines);
         }
 
-        return Trim(lines);
+        return ReaderText.Of(Trim(lines));
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public static class OfficeTextRenderer
     /// one framed section per slide with its title, outline and speaker notes. Takes the file's bytes rather than
     /// a path, so a presentation on any drive (an SSH or archive one included) can be read.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentPresentation(byte[] content)
+    public static ReaderText RenderOpenDocumentPresentation(byte[] content)
     {
         List<string> lines = [];
         try
@@ -159,17 +159,17 @@ public static class OfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the presentation: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the presentation: {exception.Message}", lines);
         }
 
-        return Trim(lines);
+        return ReaderText.Of(Trim(lines));
     }
 
     /// <summary>
     /// Renders an OpenDocument drawing (.odg/.otg): one section per page, holding the text of the page's frames and
     /// shapes in order, tables included. Takes the file's bytes, as <see cref="RenderOpenDocumentPresentation"/> does.
     /// </summary>
-    public static IReadOnlyList<string> RenderOpenDocumentDrawing(byte[] content)
+    public static ReaderText RenderOpenDocumentDrawing(byte[] content)
     {
         List<string> lines = [];
         try
@@ -195,10 +195,10 @@ public static class OfficeTextRenderer
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the drawing: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the drawing: {exception.Message}", lines);
         }
 
-        return Trim(lines);
+        return ReaderText.Of(Trim(lines));
     }
 
     /// <summary>

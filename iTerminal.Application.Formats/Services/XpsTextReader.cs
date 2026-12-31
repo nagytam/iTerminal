@@ -14,11 +14,11 @@ public sealed class XpsTextReader(IXpsDocumentReader documentReader)
     }
 
     /// <summary>The lines of a package already read: a heading for each page, then its text; or the reason it could not be read.</summary>
-    public static IReadOnlyList<string> Lines(XpsDocument document)
+    public static ReaderText Lines(XpsDocument document)
     {
         if (document.Error is not null)
         {
-            return [document.Error];
+            return ReaderText.Combined([document.Error], [], document.Error.Trim('[', ']'));
         }
 
         List<string> lines = [];
@@ -29,6 +29,6 @@ public sealed class XpsTextReader(IXpsDocumentReader documentReader)
             lines.Add(string.Empty);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 }

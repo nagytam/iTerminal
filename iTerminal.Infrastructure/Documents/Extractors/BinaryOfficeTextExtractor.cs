@@ -1,7 +1,7 @@
-using iConsole.Services;
 using iTerminal.Application.Formats.Services;
 using iTerminal.Domain.Data.Documents;
 using iTerminal.Application.Documents;
+using iTerminal.Application.Formats;
 
 namespace iTerminal.Infrastructure.Documents.Extractors;
 
@@ -14,52 +14,16 @@ namespace iTerminal.Infrastructure.Documents.Extractors;
 /// what a file says. Those readers take bytes, so the file is read whole first; the size cap in
 /// <see cref="DocumentTextLimits.MaxFileSize"/> keeps that bounded.</para>
 /// </summary>
-public sealed class BinaryOfficeTextExtractor : IDocumentTextExtractor
+public sealed class BinaryOfficeTextExtractor : ReaderTextExtractor
 {
-    private const string CouldNotReadPrefix = "[Could not read";
-
-    public IReadOnlyCollection<string> Extensions { get; } =
+    public override IReadOnlyCollection<string> Extensions { get; } =
     [
         ".doc", ".dot", ".xls", ".xlt", ".ppt", ".pot", ".pps", ".rtf", ".fodt", ".fods", ".fodp", ".fodg",
     ];
 
-    public DocumentTextResult Extract(string path, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+    protected override DocumentTextResult Read(string extension, byte[] content) => FromReader(Render(extension, content));
 
-        try
-        {
-            if (new FileInfo(path).Length > DocumentTextLimits.MaxFileSize)
-            {
-                return DocumentTextResult.None(DocumentExtractionStatus.TooLarge);
-            }
-
-            byte[] content = File.ReadAllBytes(path);
-            IReadOnlyList<string> lines = Render(System.IO.Path.GetExtension(path).ToLowerInvariant(), content);
-
-            // The renderers report a file they could not read as a bracketed line rather than throwing, so the
-            // note is what tells the index it failed, not an empty document.
-            if (lines.Count > 0 && lines[0].StartsWith(CouldNotReadPrefix, StringComparison.Ordinal))
-            {
-                return DocumentTextResult.None(DocumentExtractionStatus.Failed, lines[0].Trim('[', ']'));
-            }
-
-            string text = DocumentTextLimits.Normalize(string.Join("\n", lines));
-            return text.Length == 0
-                ? DocumentTextResult.None(DocumentExtractionStatus.Empty)
-                : new DocumentTextResult(text, DocumentExtractionStatus.Extracted);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            return DocumentTextResult.None(DocumentExtractionStatus.Failed, exception.Message);
-        }
-    }
-
-    private static IReadOnlyList<string> Render(string extension, byte[] content) => extension switch
+    private static ReaderText Render(string extension, byte[] content) => extension switch
     {
         ".doc" or ".dot" => LegacyOfficeTextRenderer.RenderWord(content),
         ".xls" or ".xlt" => LegacyOfficeTextRenderer.RenderWorkbook(content),
@@ -69,6 +33,6 @@ public sealed class BinaryOfficeTextExtractor : IDocumentTextExtractor
         ".fods" => OfficeTextRenderer.RenderOpenDocumentSpreadsheet(content),
         ".fodp" => OfficeTextRenderer.RenderOpenDocumentPresentation(content),
         ".fodg" => OfficeTextRenderer.RenderOpenDocumentDrawing(content),
-        _ => [],
+        _ => ReaderText.Of([]),
     };
 }

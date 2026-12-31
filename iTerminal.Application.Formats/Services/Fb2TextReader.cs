@@ -11,7 +11,7 @@ public static class Fb2TextReader
 {
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
         try
@@ -19,7 +19,7 @@ public static class Fb2TextReader
             XDocument document = XDocument.Load(new MemoryStream(content));
             if (document.Root?.Name.LocalName != "FictionBook")
             {
-                return ["[Could not read the book: the file is not a FictionBook]"];
+                return ReaderText.Failed("Could not read the book: the file is not a FictionBook");
             }
 
             foreach (XElement body in document.Root.Elements().Where(e => e.Name.LocalName == "body"))
@@ -34,10 +34,10 @@ public static class Fb2TextReader
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the book: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the book: {exception.Message}", lines);
         }
 
-        return OfficeTextRenderer.Trim(lines);
+        return ReaderText.Of(OfficeTextRenderer.Trim(lines));
     }
 
     /// <summary>The block elements of a body, epigraph, section, poem or stanza, in order.</summary>

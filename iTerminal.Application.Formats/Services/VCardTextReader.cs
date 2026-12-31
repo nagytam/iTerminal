@@ -23,7 +23,7 @@ public static class VCardTextReader
         "BEGIN", "END", "VERSION", "PRODID", "REV", "UID", "PHOTO", "LOGO", "SOUND", "KEY", "N", "FN",
     };
 
-    public static IReadOnlyList<string> Read(byte[] content)
+    public static ReaderText Read(byte[] content)
     {
         List<string> lines = [];
         try
@@ -70,15 +70,15 @@ public static class VCardTextReader
 
             if (number == 0)
             {
-                lines.Add("[No contacts were found in this file]");
+                return ReaderText.Nothing("No contacts were found in this file");
             }
         }
         catch (Exception exception)
         {
-            lines.Add($"[Could not read the contacts: {exception.Message}]");
+            return ReaderText.Failed($"Could not read the contacts: {exception.Message}", lines);
         }
 
-        return lines;
+        return ReaderText.Of(lines);
     }
 
     private static void AppendCard(List<string> lines, List<ContentLine> card, int number)

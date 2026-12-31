@@ -1171,6 +1171,66 @@ public class MainScreenTest
         await _app.WaitForTextGoneAsync("Esc to close");
     }
 
+    /// <summary>A file operation that fails as a drive's client does: with an exception that is no I/O error.</summary>
+    private sealed class FailingCommand(MainScreen screen) : iTerminal.Presentation.Xaml.Commands.FileCommand(screen)
+    {
+        public override string Title => "Copy";
+
+        public override string Description => Title;
+
+        protected override Task OpenAsync()
+        {
+            Begin(() => throw new InvalidOperationException("The drive refused the file."), Title);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task AFailureThatIsNoIOError_IsShown_InAMessageDialog()
+    {
+        await _app.WaitForTextAsync("notes.txt");
+        var main = _app.Desktop.Screens.AsArray().OfType<MainScreen>().First();
+
+        await new FailingCommand(main).ExecuteAsync(null);
+
+        await _app.WaitForTextAsync("The drive refused the file.");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextGoneAsync("The drive refused the file.");
+    }
+
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CopyOntoADrive_ThatFailsPartWay_SaysWhy_AndHowFarItCame()
+    {
+        // Names no other run used, since the memory drive lives as long as the test process.
+        var first = $"a{Guid.NewGuid():N}"[..8] + ".txt";
+        var second = $"b{Guid.NewGuid():N}"[..8] + ".txt";
+        File.WriteAllText(Path.Combine(_root, first), "first");
+        File.WriteAllText(Path.Combine(_root, second), "second");
+        await _app.WaitForTextAsync("notes.txt");
+        await _app.PressSequenceAsync("Down", "Enter", "Backspace");
+        await _app.WaitForTextAsync(second);
+        await _app.PressSequenceAsync("Tab", "Down", "Enter", "Backspace", "Shift+Tab");
+        await RunCommandAsync("Location");
+        await _app.WaitForTextAsync("Go to location");
+        await _app.TypeAsync("memdrive://");
+        await _app.PressAsync("Enter");
+        await _app.WaitForTextAsync("memdrive://");
+
+        await _app.PressAsync("Tab");
+        await _app.PressSequenceAsync("Home", "Down", "Down", "Insert", "Insert");
+        await _app.PressAsync("F5");
+        await _app.WaitForTextAsync("Copy 2");
+        // The second source goes after the dialog opened, so the copy fails when the first file is done.
+        File.Delete(Path.Combine(_root, second));
+        await _app.PressAsync("Enter");
+
+        await _app.WaitForTextAsync("Esc to close");
+        await _app.PressAsync("Esc");
+        await _app.WaitForTextAsync("Copied 1 file. Stopped by an error.");
+    }
+
     [Timeout(60_000)]
     [TestMethod]
     public async Task Properties_AppliesANewDate_AndRefusesWhatIsNoDate()

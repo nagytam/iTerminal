@@ -66,11 +66,7 @@ public sealed partial class MainScreen
         {
             try
             {
-                await ViewModel.PasteTransferAsync(pairs, move, progress, note);
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                await ShowErrorAsync(move ? "Move" : "Copy", exception.Message);
+                await RunReportingAsync(() => ViewModel.PasteTransferAsync(pairs, move, progress, note), move ? "Move" : "Copy");
             }
             finally
             {

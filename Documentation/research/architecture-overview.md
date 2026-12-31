@@ -14,8 +14,8 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 - The layer split is real and enforced: the architecture tests check project references and type dependencies for every project.
 - The largest risk is what the switch to the XAML application left behind. `Program.cs` lacks start-up steps that shipped functions need (finding 88), and the old screen is still compiled, registered and tested (finding 90).
-- User data still sits in a database that is deleted on a model change (finding 33), and a failed file operation can end without a message (finding 89).
-- The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97), who may download a browser (98), and how a format reader reports a failure (99).
+- User data still sits in a database that is deleted on a model change (finding 33).
+- The code added since the last review follows the layers. Its new risks are contracts that are only implied: who opens the password store (97) and who may download a browser (98).
 
 **Findings**
 
@@ -55,7 +55,7 @@ Profiling items on start-up time assume the warm-up that finding 88 shows is gon
 
 **Suggested order**
 
-88 and 97 first (broken shipped functions), then 89 and 33, then 98, then 90, which makes 62, 91 and part of 92 smaller, then 41.
+88 and 97 first (broken shipped functions), then 33, then 98, then 90, which makes 62, 91 and part of 92 smaller, then 41.
 
 ## Threading and state
 
@@ -63,19 +63,10 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Summary**
 
-- A file operation that fails with anything but an I/O or access error ends without a message (finding 89).
 - The SQL studio can stay "running" after a cancelled or failed run (finding 93).
 - Two reader threads can still end the process (finding 79).
 
 **Findings**
-
-89. **A failed file operation is silent unless the exception is an I/O or access error** — **High**, kind: concurrency, consistency.
-    - **Where:** [FileCommands.cs:90](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs) (`RunReportingAsync`), started from a discarded `Task.Run` in `Begin` at `:66`; the paste in [MainScreen.Transfers.cs:71](../../iTerminal.Presentation.Xaml/Screens/MainScreen.Transfers.cs) has the same filter; [ShellViewModel.Drives.cs:391](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.Drives.cs) catches only a cancellation. No `UnobservedTaskException` or `UnhandledException` handler exists.
-    - **Problem:** the method's comment says a failed copy or delete is never silent, but the filter lets every other type escape into a task nobody observes. Several drives throw such types: [SshFileSystemService.cs:349](../../iTerminal.Infrastructure/Services/SshFileSystemService.cs) calls the SCP client, whose errors derive from `SshException`; [DockerDriveService.cs:462](../../iTerminal.Infrastructure/Services/Docker/DockerDriveService.cs) throws `InvalidOperationException`; HTTP drives can throw `HttpRequestException`. The progress window closes, and the user can believe the copy is complete and delete the source. Principle: explicit contracts (error behaviour).
-    - **Improvement:** catch every exception except `OperationCanceledException` in `RunReportingAsync` and in the paste, log it through `Serilog.ILogger`, and show it with `ShowErrorAsync`. In `TransferWithDrivesAsync`, report how many files were done before the failure and refresh both panels in a `finally`.
-    - **Effort:** S.
-    - **Risk of the change:** a failure that was hidden now shows a dialog. Extend `MainScreenTest.FailedCopy_ShowsTheReason_InAMessageDialog` with a drive that throws `InvalidOperationException`.
-    - **Unverified:** by reading; no failing server was tried.
 
 93. **The SQL studio can stay "running" for good after a cancelled or failed run** — **Medium**, kind: concurrency, lifetime.
     - **Where:** [SqlStudioModel.cs:457](../../iTerminal.Application.DevelopmentStudio.Xaml/Models/SqlStudioModel.cs) (`Execute`), `:461` (the busy check), `:499` to `:506` (the only place that clears `_run` and `IsRunning`), `:612` (`Start`).
@@ -115,7 +106,7 @@ The rendering threads are in **Rendering pipeline**. The WebDAV locks (finding 7
 
 **Suggested order**
 
-89, 93 and step 1 of 79 are small and independent. Then 19, starting with the SQL studio.
+93 and step 1 of 79 are small and independent. Then 19, starting with the SQL studio.
 
 ## Drives and content models
 
@@ -184,7 +175,7 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 **Research cross-reference**
 
-Finding 89 describes the errors these drives raise, and finding 88 the start-up step that hid finding 97. The security overview covers the credentials.
+Finding 88 describes the start-up step that hid finding 97. The security overview covers the credentials.
 
 **Suggested order**
 
@@ -735,7 +726,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
 
 - The XAML layer reaches its services through the main screen (finding 92), so a command cannot be built or tested alone.
 - Most extension contracts feed only the retired screen (finding 62).
-- The document index learns that a file could not be read from the English text the F3 viewer shows (finding 99).
 
 **Findings**
 
@@ -752,14 +742,6 @@ Reviewed on 2026-12-31 at commit `61bf425c` (branch `claude/review-agents-file-m
     - **Improvement:** with finding 90: delete the contracts without a reader, keep `ICommandAssemblyContribution` and the warm-up contract (needed by finding 88), and document `IXamlTool` as the way to add a tool.
     - **Effort:** S after finding 90.
     - **Risk of the change:** the widgets' contribution classes go too; check that each has an `IXamlTool`.
-
-99. **The document index recognises a failed read by the English sentence the viewer shows** — **Medium**, kind: interface, duplication.
-    - **Where:** [ReaderTextExtractor.cs:17](../../iTerminal.Infrastructure/Documents/Extractors/ReaderTextExtractor.cs) and `:23` to `:28`, [BinaryOfficeTextExtractor.cs:19](../../iTerminal.Infrastructure/Documents/Extractors/BinaryOfficeTextExtractor.cs), [IWorkTextExtractor.cs:34](../../iTerminal.Infrastructure/Documents/Extractors/IWorkTextExtractor.cs). The sentences are written in 16 reader files of `iTerminal.Application.Formats`, for example [MboxTextReader.cs:18](../../iTerminal.Application.Formats/Services/MboxTextReader.cs) and [MobiTextReader.cs:93](../../iTerminal.Application.Formats/Services/MobiTextReader.cs).
-    - **Problem:** a reader returns only lines, so "[Could not read", "[No messages were found in this file]" and three more sentences act as status codes. A developer who rewords or translates one makes the index store the error text as the content of the document, with the status "extracted", and nothing fails to compile. The two base classes already differ: one looks at the first line, the other at the last. Principle: explicit contracts (error behaviour).
-    - **Improvement:** a result type in `iTerminal.Application.Formats`: `public sealed record ReaderText(IReadOnlyList<string> Lines, ReaderOutcome Outcome, string? Error = null);` with `Read`, `Empty`, `Unsupported` and `Failed`. `XpsDocument` already carries an `Error` this way. Change the readers the extractors use, one per commit, and let the viewer turn an error into its sentence.
-    - **Copies:** 2 prefix checks and 2 copies of the 256 MB package limit (also in [OfficeTextExtractor.cs:27](../../iTerminal.Infrastructure/Documents/Extractors/OfficeTextExtractor.cs)). Drifted: yes (first or last line).
-    - **Effort:** M.
-    - **Risk of the change:** what F3 shows for a damaged file. `DamagedFileRegressionTest` and `ReaderFormatExtractorTest` cover both sides; until the change lands they are also what catches a reworded sentence, for the formats they include.
 
 80. **The Windows terminal's output and input have no running test, while its page says CI verifies it** — **Medium**, kind: testability, documentation.
     - **Where:** [WindowsPseudoTerminalTest.cs:43](../../iConsole.Test/Pty/WindowsPseudoTerminalTest.cs) and `:60` (`[Ignore]`), [embedded-terminal.md:42](../../Documentation/architecture/ui-framework/embedded-terminal.md).
@@ -810,4 +792,4 @@ The AI overview covers the assistant's tools.
 
 **Suggested order**
 
-81 and 80 are cheap safety. 99 before the reader messages are localized or more formats are indexed. 92 step 1, then 62 with finding 90. 100 when the search is next changed.
+81 and 80 are cheap safety. 92 step 1, then 62 with finding 90. 100 when the search is next changed.

@@ -9,5 +9,5 @@ public sealed class ContactCalendarTextExtractor : ReaderTextExtractor
     public override IReadOnlyCollection<string> Extensions { get; } = [".vcf", ".ics"];
 
     protected override DocumentTextResult Read(string extension, byte[] content) =>
-        FromLines(extension == ".vcf" ? VCardTextReader.Read(content) : ICalendarTextReader.Read(content));
+        FromReader(extension == ".vcf" ? VCardTextReader.Read(content) : ICalendarTextReader.Read(content));
 }
