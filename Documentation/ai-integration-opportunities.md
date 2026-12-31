@@ -5,34 +5,30 @@ already in the code, and the order in which it would be worth building them. It 
 document: nothing here is scheduled, and each candidate is a proposal for its own
 `/incremental-improvement` run.
 
-**How it was checked.** The AI code in `iTerminal.Presentation/AI/`, `iTerminal.Infrastructure/Speech/`,
-`iTerminal.Presentation.Widgets/Services/Translation/`, `iTerminal.Infrastructure/Services/Documents/` and the
-architecture docs (`panels-and-drives.md`, `dialogs.md`, `media-and-documents.md`,
-`runtime-dependencies.md`, `key-patterns.md`) was read. External facts (protocol and product
-releases) come from a web search done while writing and are marked as such; they should be
-confirmed against the primary sources before a feature depends on them. Nothing was built or run.
+**How it was checked.** The AI code in `iTerminal.Presentation/AI/`, `iTerminal.Infrastructure/AI/` and
+`Speech/`, `iTerminal.Application/AI/`, the translation and document services and the architecture docs was
+checked against `main` (61bf425c) on 2026-12-31 by source search. Built candidates have been removed; the letters of
+the remaining ones are unchanged (the highest used is AA), because `research/ai-features-overview.md` cites them.
+External facts (protocol and product releases) come from a web search made when the proposals were written and are
+marked as such; confirm them against primary sources before a feature depends on them. Nothing was built or run.
 
 ## 1. What already exists
 
 | Area | What is there today | Where |
 | --- | --- | --- |
-| Chat over any model | One `IChatClient` built from `AI:Provider`: `None`, `Ollama` (default, downloaded on demand) or `OpenAI` (any OpenAI-compatible endpoint, key from env var or password manager). | `AiChatClientFactory`, `AiChatService`, `AiOptions` |
-| Prompt bar | The AI bar (Ctrl+F2 details, Ctrl+B swaps for the terminal bar), one row when the model is unreachable. | `AiPromptBar`, `Content` |
-| Tool calling over the app | About 60 `AITool`s: navigation, panel state, cursor, marks, sort, filter, refresh, copy, move, rename, create folder, delete (recycle bin), compress, extract, compare and sync folders, open dialogs (`ui` tool), quit. | `AiPanelTools*.cs`, `AiChatService.cs` |
-| Approval for writes | Every file-writing tool previews first; `confirmed=true` only *asks* the app's approval dialog. Only the user's Y authorises. | `AiActionApprovalService`, `AiActionApprovalDialog` |
-| File content to the model | `read_panel_file` sends a quick-view preview (64 KiB, 2,000 lines) after approval, with a warning that it may leave the machine. | `AiPanelTools.cs` |
-| Meaning search over documents | Optional embeddings (`AI:EmbeddingModelId`) for the document index; the text of every indexed document is sent to the endpoint on each scan when it is on. | `media-and-documents.md`, `AiOptions` |
+| Chat over any model | One `IChatClient` built from `AI:Provider`: `None`, `Ollama` (default) or `OpenAI` (any OpenAI-compatible endpoint). Local runtimes: Ollama, MLX on Apple silicon and llama.cpp, with model download and switching in the AI model dialog. | `AiChatClientFactory`, `AiChatService`, `iTerminal.Infrastructure/AI/` |
+| Prompt bar | The AI bar, one row when the model is unreachable. | `AiBarView` |
+| Tool calling over the app | More than 50 `AITool`s: navigation, panel state, cursor, marks, sort, filter, find files (name, content, size), copy, move, rename, multi-rename by find and replace with undo, create, delete (recycle bin), checksum, compress, extract, compare and sync, any app command (`list_commands`, `run_command`), dialogs, quit. | `AiPanelTools*.cs`, `AiCommandTools.cs` |
+| Approval for writes | Every file-writing tool previews first; `confirmed=true` only *asks* the app's approval dialog. Only the user's Y authorises. | `AiActionApprovalService` |
+| File content to the model | `read_panel_file` sends a quick-view preview after approval, with a warning that it may leave the machine. | `AiPanelTools.cs` |
+| Meaning search over documents | Optional embeddings (`AI:EmbeddingModelId`) for the document index. | `media-and-documents.md`, `AiOptions` |
 | LLM translation | `LlmTranslationProvider` uses the chat model; a LibreTranslate API is tried first in Automatic mode. | `Services/Translation/` |
-| Voice input | Alt+F1 records, Whisper (`ggml-base.bin`, pinned and hash-checked) transcribes offline into the question. | `Speech/`, `runtime-dependencies.md` |
-| Offline speech and local models | Ollama and the Whisper model are downloaded on demand; a system Ollama is used as it is. | `OllamaServer`, `OllamaRuntimeDependency`, `WhisperRuntimeDependency` |
-| Non-AI safety building blocks | Hash reputation (`HashReputation`), checksums and signing, Recycle Bin with restore, folder sync plans, a read-only SQLite viewer with three write guards. | `Services/Reputation`, `Services/Checksums`, `Services/Signing`, `dialogs.md` |
+| Voice | Alt+F1 and the voice recorder transcribe recordings offline with Whisper. | `Speech/` |
 
-**Gaps that shape the candidates below.** The model can act on the panels but cannot see the
-terminal output, the selected content of a non-file view (git diff, docker logs, a mail body),
-images, or anything outside the two panels. Its context is a chat history with no retrieval
-across folders beyond the document index. There is no MCP client or server, no structured
-"explain this" entry point from other views, and no per-feature provider routing (one model
-serves everything).
+**Gaps that shape the candidates below.** The model cannot see the terminal output, the content of a non-file view
+(git diff, docker logs, a mail body) or images. Its context is a chat history with no retrieval across folders beyond
+the document index. There is no MCP client or server, no "explain this" entry point from other views, and no per-feature
+model choice (one chat model serves everything).
 
 ## 2. Candidate features
 
@@ -42,10 +38,10 @@ Sizes are estimates for one developer who knows the code.
 
 ### 2.1 Panel and file management
 
-**A. Smart rename with preview (M).** "Rename the photos by date taken, lowercase, no spaces."
-The model proposes a rename plan (old name to new name) and the app shows it as a table; the
-existing `rename_entry` and `RenameUndoService` do the work after Y.
-- *Reuses:* `rename_entry`, `RenameUndoService`, the approval dialog's plan view, the EXIF reader.
+**A. Smart rename with a plan preview (M).** "Rename the photos by date taken, lowercase, no spaces."
+The `multi_rename` tool only replaces text in names; the model cannot propose a new name per file. Add the plan:
+the app shows old and new names as a table and does the renames after Y.
+- *Reuses:* `RenameUndoService`, the approval dialog's plan view, the EXIF reader.
 - *Missing:* a bulk plan tool (`plan_renames`) that returns the whole mapping, and a dry-run
   conflict check (two targets with the same name, names that are illegal on the target drive).
 - *Concerns:* the plan must be generated from a snapshot of the marked rows, so a listing that
@@ -76,12 +72,10 @@ suggest which copy to keep. The model sees only the summary the duplicate finder
 
 ### 2.2 Search
 
-**E. Natural-language search over the whole machine (M).** "Find the contract I signed with the
-bank last spring." Turn the request into a `search` drive query (name, date, size, type, content
-match) and show the results in a panel. The `search` drive already exists (`panels-and-drives.md`).
-- *Missing:* a tool that builds a search from parameters, and an answer that can say "no match".
-- *Concerns:* the search runs on a task, never in the key handler; results land through
-  `ReplaceEntriesAndRestoreFocus`.
+**E. Natural-language search results in a panel (S).** "Find the contract I signed with the bank last spring." The
+`find_files` tool searches a panel's folder by name, content and size and returns paths to the model. Still missing:
+date and type criteria, and showing the hits in a `search://` panel instead of in the chat.
+- *Concerns:* results land through `ReplaceEntriesAndRestoreFocus`.
 
 **F. Meaning search on file names and small text files (M).** Extend the embedding index beyond
 the documents folder to chosen folders, so "tax" finds `Steuererklärung 2025.pdf`. Requires
@@ -90,9 +84,6 @@ the documents folder to chosen folders, so "tax" finds `Steuererklärung 2025.pd
 - *Concerns:* privacy. The current doc warns that embeddings send every document's text to the
   endpoint. The same warning and default (off, local-only recommended) must apply to any new folder.
   Index size grows with the folder list, so a size cap and a rebuild command are needed.
-
-**G. Ask about the content of a search hit (S).** After E, let the model read a hit with `read_panel_file`.
-Same approval as C.
 
 ### 2.3 Terminal and command assistance
 
@@ -121,9 +112,9 @@ diff. "Generate message" fills the commit box from the staged diff; "Explain" su
 - *Concerns:* the diff is repository content and may hold secrets; the same redaction as 3.2 applies,
   and a private repository sent to a remote provider needs the same warning as the read approval.
 
-**L. Build and test failure explanation (S).** After `dotnet build` or `dotnet test` in the solution
-viewer, "Explain" sends the error lines (not the whole log) to the model and points at file and line.
-- *Reuses:* `IDotnetSolutionService`, the diagnostics the solution viewer already parses.
+**L. Build and test failure explanation (S).** After `dotnet build` or `dotnet test` in the Development
+studio, "Explain" sends the error lines (not the whole log) to the model and points at file and line.
+- *Reuses:* the diagnostics the Development studio already parses.
 
 **M. Docker and container log help (S).** "Why did this container exit?" The Docker drive has the
 logs and inspect data; the model gets the last N lines and the exit code.
@@ -135,10 +126,9 @@ parsed solution model, not from file reads. Gives the model a structured tool ra
 
 ### 2.5 Media and documents
 
-**O. Audio transcription of files (S).** Whisper already runs offline on recordings (Alt+F1).
-Extending it to F3 on an audio file gives a transcript file next to it. Transcription is local, so
-the privacy risk is the lowest in this list; the cost is CPU time, so it runs as a background task
-with progress.
+**O. Audio transcription of existing files (S).** Whisper transcribes new recordings only (Alt+F1, voice recorder).
+Offer it for an audio file under the cursor or in F3, writing a transcript beside it. Local, so the privacy risk is the
+lowest in this list; the cost is CPU time, so it runs as a background task with progress.
 - *Reuses:* `WhisperRecognizer`, `SpeechToTextService` (one session at a time; a file job would need its own queue).
 
 **P. Image description and alt text (M).** Needs a vision-capable model (Ollama has some; the OpenAI
@@ -157,14 +147,13 @@ writer exists yet (`MusicTagReader` is audio tags only), so a small SRT/VTT writ
 
 ### 2.6 Data files
 
-**S. Natural-language query over CSV, Parquet and SQLite (M).** "Average amount by month for 2025."
-The model writes a query, which runs through the existing read-only SQLite guards or a Parquet/CSV
-reader, and the result appears as a table.
-- *Reuses:* `SqliteStatementChecker` (only `SELECT`, `WITH`, `EXPLAIN`, `PRAGMA` from a fixed list),
-  the read-only connection, the Parquet and CSV viewers, the HDF5 viewer.
-- *Concerns:* a generated statement is untrusted input. It goes through the same checker and the
-  read-only connection; the checker is the wall, not the model's promise. Results are capped in rows.
-  Writes are never allowed.
+**S. Natural-language query over data files (M).** "Average amount by month for 2025." The model side exists:
+`GridQueryAssistant` and `iConsole.Tabular.GridQueryDrafter` turn a question into a checked query without sending cell
+values. No viewer creates the drafter since the move to XAML, so the `?` query line is not reachable.
+- *Missing:* wiring the drafter into the XAML CSV, Parquet, HDF5 and SQLite viewers; aggregates and grouping (the
+  query language has `SELECT`, `FROM`, `WHERE`, `ORDER BY`, `LIMIT` only).
+- *Concerns:* a generated statement is untrusted input. The query parser checks it, and nothing runs until the user
+  presses Enter.
 
 **T. Chart from a question (S).** "Plot monthly totals." The result of S is drawn with the chart
 controls the app already uses (`DiskUsageDialog`, `WeatherDialog`, `StockBrowserDialog`). Low effort
@@ -268,9 +257,8 @@ the tool surface safe to grow. Without it, each new tool is tested only by its o
    rest testable and safe.
 2. **K, L, H** (commit message, build/test explanation, failed command explanation): small, high
    value, all reuse existing services and need only text.
-3. **C, G, E** (explain a file, search hits): extend `read_panel_file` and the `search` drive.
-4. **S, T** (natural-language queries over data files): reuse the read-only SQLite guards and
-   the existing viewers.
+3. **S, T** (natural-language queries over data files): S mostly needs the existing drafter wired in again.
+4. **C, E** (explain a file, search results in a panel).
 5. **A, I, J** (smart rename, command generation, command history): panel and terminal features.
 6. **O, Q** (transcription of files, music helpers): local-only, no privacy cost.
 7. **X, Y, Z** (MCP client, MCP server, model routing): larger platform work, after the approval and
