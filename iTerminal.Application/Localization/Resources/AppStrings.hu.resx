@@ -694,8 +694,26 @@
   <data name="Assoc.PlaceholderHint" xml:space="preserve">
     <value>%f fájl  %d mappa  %n név — %f nélkül a fájl a lista végére kerül</value>
   </data>
+  <data name="Audio.Hint.AdjustVolume" xml:space="preserve">
+    <value>Hangerő állítása</value>
+  </data>
+  <data name="Audio.Hint.MuteOrChoose" xml:space="preserve">
+    <value>Némítás vagy eszköz kiválasztása</value>
+  </data>
+  <data name="Audio.Input" xml:space="preserve">
+    <value>Bemenet</value>
+  </data>
   <data name="Audio.NeedsFfmpeg" xml:space="preserve">
     <value>{0} fájlok lejátszásához ffmpeg kell a PATH-ban. Telepítse az ffmpeg-et, vagy használjon WAV/MP3-at.</value>
+  </data>
+  <data name="Audio.Output" xml:space="preserve">
+    <value>Kimenet</value>
+  </data>
+  <data name="Audio.Sound" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="Audio.Volume" xml:space="preserve">
+    <value>Hangerő</value>
   </data>
   <data name="Benchmark.Category.Cpu" xml:space="preserve">
     <value>CPU</value>
@@ -8004,6 +8022,9 @@
   <data name="Hover.Audio.Output" xml:space="preserve">
     <value>Kimenet: {0}</value>
   </data>
+  <data name="Hover.Audio.Volume" xml:space="preserve">
+    <value>Hangerő: {0}%</value>
+  </data>
   <data name="Hover.Battery.Charge" xml:space="preserve">
     <value>Töltöttség: {0}</value>
   </data>
@@ -8198,6 +8219,9 @@
   </data>
   <data name="Indicator.Mute" xml:space="preserve">
     <value>Némítás</value>
+  </data>
+  <data name="Indicator.Muted" xml:space="preserve">
+    <value>Némítva</value>
   </data>
   <data name="Indicator.Offline" xml:space="preserve">
     <value>Offline</value>

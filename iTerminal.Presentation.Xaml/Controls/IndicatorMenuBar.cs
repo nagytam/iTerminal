@@ -11,6 +11,7 @@ using iTerminal.Application.Services.Battery;
 using iTerminal.Application.Services.Music;
 using iTerminal.Application.Services.SystemInfo;
 using iTerminal.Domain.Data;
+using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Color = iConsole.Display.Color;
 
@@ -24,10 +25,8 @@ public sealed class IndicatorMenuBar(IThemeService themeService) : iConsole.Cont
 {
     private const string DateFormat = "yyyy-MM-dd";
     private const string TimeFormat = "HH:mm:ss";
-    private const int StopWidth = 6;
-    private const int MuteWidth = 8;
-    private const int OutputWidth = 10;
-    private const int InputWidth = 8;
+    // The audio widget: "Volume 100%" is the longest text it shows.
+    private const int AudioWidth = 12;
     // The column kept empty between the last menu title and the first indicator, so the status text never runs into the menu.
     private const int MenuGap = 1;
 
@@ -211,30 +210,30 @@ public sealed class IndicatorMenuBar(IThemeService themeService) : iConsole.Cont
         },
     };
 
-    /// <summary>Stop, Mute, the output device and the microphone; a click on each stops, mutes or moves to the next device.</summary>
+    /// <summary>
+    /// The audio widget: the volume, or "Muted" in red. A click opens the sound control, with the mute, the volume and the output
+    /// and input devices, as macOS's Sound menu does; the hover says which devices are in use.
+    /// </summary>
     private XamlIndicator Audio(IMusicPlayerService player, AudioMenuState state, ISettingsService settings)
     {
         string NameOf(IReadOnlyList<AudioDevice> devices, string? selected) =>
             (devices.FirstOrDefault(device => device.Id == (selected ?? string.Empty)) ?? devices.FirstOrDefault())?.Name
             ?? UiText.Get("Indicator.DefaultDevice", "Default");
-        static AudioDevice Next(IReadOnlyList<AudioDevice> devices, string? selected)
-        {
-            var index = devices.ToList().FindIndex(device => device.Id == (selected ?? string.Empty));
-            return devices[(index < 0 ? 1 : index + 1) % devices.Count];
-        }
 
-        return new(ThemeService)
+        XamlIndicator? widget = null;
+        widget = new(ThemeService)
         {
-            Width = StopWidth + 1 + MuteWidth + 1 + OutputWidth + 1 + InputWidth,
+            Width = AudioWidth,
             IsWanted = () => true,
-            Describe = _ => (Fit(UiText.Get("Indicator.Stop", "Stop"), StopWidth) + " "
-                + Fit(player.IsMuted ? UiText.Get("Indicator.Unmute", "Unmute") : UiText.Get("Indicator.Mute", "Mute"), MuteWidth) + " "
-                + Fit(NameOf(state.Outputs, player.DeviceId), OutputWidth) + " "
-                + Fit(NameOf(state.Inputs, settings.Get(Settings.MicrophoneInputDeviceId)), InputWidth), null),
+            Describe = _ => (Fit(player.IsMuted
+                ? UiText.Get("Indicator.Muted", "Muted")
+                : string.Format(UiText.Get("Music.Volume", "Volume {0}%"), player.Volume), AudioWidth),
+                player.IsMuted ? Color.Red : null),
             Hover = () =>
             {
                 List<string> lines =
                 [
+                    string.Format(UiText.Get("Hover.Audio.Volume", "Volume: {0}%"), player.Volume),
                     string.Format(UiText.Get("Hover.Audio.Output", "Output: {0}"), NameOf(state.Outputs, player.DeviceId)),
                     string.Format(UiText.Get("Hover.Audio.Input", "Input: {0}"), NameOf(state.Inputs, settings.Get(Settings.MicrophoneInputDeviceId))),
                 ];
@@ -244,30 +243,26 @@ public sealed class IndicatorMenuBar(IThemeService themeService) : iConsole.Cont
                 }
                 return lines;
             },
-            Click = column =>
-            {
-                if (column < StopWidth + 1)
-                {
-                    player.Stop();
-                }
-                else if (column < StopWidth + 1 + MuteWidth + 1)
-                {
-                    player.IsMuted = !player.IsMuted;
-                }
-                else if (column < StopWidth + 1 + MuteWidth + 1 + OutputWidth + 1)
-                {
-                    if (state.Outputs.Count > 0)
-                    {
-                        var device = Next(state.Outputs, player.DeviceId);
-                        settings.Set(Settings.MusicOutputDeviceId, device.Id);
-                        player.SetDevice(device.Id);
-                    }
-                }
-                else if (state.Inputs.Count > 0)
-                {
-                    settings.Set(Settings.MicrophoneInputDeviceId, Next(state.Inputs, settings.Get(Settings.MicrophoneInputDeviceId)).Id);
-                }
-            },
+            Click = column => OpenAudioControl(widget!, player, state, settings),
         };
+        return widget;
+    }
+
+    /// <summary>Opens the sound control under the audio widget, from the click; the bar does not wait for it.</summary>
+    private void OpenAudioControl(XamlIndicator owner, IMusicPlayerService player, AudioMenuState state, ISettingsService settings) =>
+        _ = OpenAudioControlAsync(owner, player, state, settings);
+
+    /// <summary>The sound control is made afresh each time, so it lists the devices as they are now.</summary>
+    private async Task OpenAudioControlAsync(XamlIndicator owner, IMusicPlayerService player, AudioMenuState state, ISettingsService settings)
+    {
+        var model = new AudioMixerModel(player, settings, state);
+        var popup = new Popup(ThemeService)
+        {
+            Title = UiText.Get("Audio.Sound", "Sound"),
+            Placement = PopupPlacement.Below,
+            ViewSize = new Size(AudioMixerView.Width + 2, model.Rows.Count + 2),
+        };
+        popup.SetContent(new AudioMixerView(model, ThemeService));
+        await popup.ShowAsync(owner);
     }
 }
