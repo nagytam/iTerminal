@@ -1,7 +1,11 @@
 using iConsole.Dialogs;
 using iConsole.Localization;
 using iConsole.Services;
+using iTerminal.Application.Services;
+using iTerminal.Presentation.Widgets.Services.Alarms;
 using iTerminal.Presentation.Widgets.Xaml.Dialogs;
+using iTerminal.Presentation.Widgets.Xaml.Models;
+using iTerminal.Presentation.Widgets.Xaml.Reports;
 using iTerminal.Presentation.Xaml.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -63,7 +67,30 @@ public static class WidgetsXamlApplicationBuilderExtension
             "Internet radio stations: play, keep favourites, add your own.",
             provider => new RadioDialog(provider.GetRequiredService<IThemeService>(), provider),
             new iConsole.Data.Key(ConsoleKey.Y, true, false, true)));
+        services.AddSingleton<IXamlTool>(new Tool("SunAndMoon",
+            UiText.Get("Tools.Sky", "Sun and Moon"),
+            "Sunrise, sunset and the moon's phase at the home place.",
+            provider => new ReportDialog(provider.GetRequiredService<IThemeService>(), provider, UiText.Get("Tools.Sky", "Sun and Moon"), ReportTexts.SunAndMoon(provider))));
+        services.AddSingleton<IXamlTool>(new Tool("Earthquakes",
+            UiText.Get("Tools.Quakes", "Earthquakes"),
+            "Earthquakes of the last 24 hours near the home place, with an alarm.",
+            provider => new ReportDialog(provider.GetRequiredService<IThemeService>(), provider, UiText.Get("Tools.Quakes", "Earthquakes"), ReportTexts.Earthquakes(provider), AlarmSwitch(provider, AlarmSettings.EarthquakeKey))));
+        services.AddSingleton<IXamlTool>(new Tool("SwissAlerts",
+            UiText.Get("Tools.Alerts", "Swiss Alerts"),
+            "Official Swiss weather warnings over the home place, with an alarm.",
+            provider => new ReportDialog(provider.GetRequiredService<IThemeService>(), provider, UiText.Get("Tools.Alerts", "Swiss Alerts"), ReportTexts.SwissWarnings(provider), AlarmSwitch(provider, AlarmSettings.SwissWarningKey))));
+        services.AddSingleton<IXamlTool>(new Tool("AirQuality",
+            UiText.Get("Tools.AirQuality", "Air Quality and UV"),
+            "The air quality (European and US index) and the UV index at the home place.",
+            provider => new ReportDialog(provider.GetRequiredService<IThemeService>(), provider, UiText.Get("Tools.AirQuality", "Air Quality and UV"), ReportTexts.AirQuality(provider))));
         return services;
+    }
+
+    /// <summary>The alarm of a report, kept in the settings: on until switched off.</summary>
+    private static AlarmSwitch AlarmSwitch(IServiceProvider provider, string key)
+    {
+        var settings = provider.GetRequiredService<ISettingsService>();
+        return new AlarmSwitch(() => AlarmSettings.IsOn(settings, key), on => AlarmSettings.SetOn(settings, key, on));
     }
 
     private sealed class Tool(string id, string title, string description, Func<IServiceProvider, Dialog> create, iConsole.Data.Key? key = null) : IXamlTool

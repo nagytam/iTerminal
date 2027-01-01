@@ -93,6 +93,14 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<iTerminal.Presentation.Widgets.Services.Encyclopedia.IEncyclopediaProvider, iTerminal.Presentation.Widgets.Services.Encyclopedia.WikiEncyclopediaProvider>();
         services.AddSingleton<iTerminal.Presentation.Widgets.Services.Encyclopedia.IEncyclopediaService, iTerminal.Presentation.Widgets.Services.Encyclopedia.EncyclopediaService>();
         services.AddSingleton<iTerminal.Presentation.Widgets.Services.YouTube.IYouTubeService, iTerminal.Presentation.Widgets.Services.YouTube.YtDlpYouTubeService>();
+        // Tools > Sun and Moon, Air Quality and UV: offline arithmetic, and Open-Meteo for the air and the UV index.
+        services.AddSingleton<iTerminal.Presentation.Widgets.Services.AirQuality.IAirQualityProvider, iTerminal.Presentation.Widgets.Services.AirQuality.OpenMeteoAirQualityProvider>();
+        // Tools > Earthquakes (and its alarm) and Tools > Swiss Alerts (and its alarm): the USGS feed and the MeteoAlarm feed for Switzerland.
+        // A test replaces both providers so no run reaches the network.
+        services.AddSingleton<iTerminal.Presentation.Widgets.Services.Quakes.IEarthquakeProvider, iTerminal.Presentation.Widgets.Services.Quakes.UsgsEarthquakeProvider>();
+        services.AddSingleton<iTerminal.Presentation.Widgets.Services.Alerts.ISwissWarningProvider, iTerminal.Presentation.Widgets.Services.Alerts.MeteoAlarmSwissProvider>();
+        services.AddSingleton<IJob, EarthquakeAlarmJob>();
+        services.AddSingleton<IJob, SwissWarningAlarmJob>();
         services.AddSingleton<IJob, OnlineQuoteJob>();
         services.AddSingleton<IJob, WeatherJob>();
         services.AddSingleton<OnlineQuoteService>();

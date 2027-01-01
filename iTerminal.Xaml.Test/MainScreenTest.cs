@@ -166,6 +166,13 @@ public class MainScreenTest
         services.AddSingleton<iTerminal.Application.AI.IAiChatService, FakeChat>();
                 services.RemoveAll<iTerminal.Presentation.Widgets.Services.Travel.ITravelService>();
                 services.AddSingleton<iTerminal.Presentation.Widgets.Services.Travel.ITravelService, FakeTravel>();
+                // The feeds of the sun-and-moon, quake, Swiss warning and air-quality widgets report nothing: their alarms would read the network.
+                services.RemoveAll<iTerminal.Presentation.Widgets.Services.Quakes.IEarthquakeProvider>();
+                services.AddSingleton<iTerminal.Presentation.Widgets.Services.Quakes.IEarthquakeProvider, FakeEarthquakes>();
+                services.RemoveAll<iTerminal.Presentation.Widgets.Services.Alerts.ISwissWarningProvider>();
+                services.AddSingleton<iTerminal.Presentation.Widgets.Services.Alerts.ISwissWarningProvider, FakeSwissWarnings>();
+                services.RemoveAll<iTerminal.Presentation.Widgets.Services.AirQuality.IAirQualityProvider>();
+                services.AddSingleton<iTerminal.Presentation.Widgets.Services.AirQuality.IAirQualityProvider, FakeAirQuality>();
                 // The memory drive mirrors itself to a folder: by default one under the system temp, shared with the real application.
                 services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(provider => new SeedMemoryFolder(
                     provider.GetRequiredService<iTerminal.Application.Services.ISettingsService>(), _sandbox));
