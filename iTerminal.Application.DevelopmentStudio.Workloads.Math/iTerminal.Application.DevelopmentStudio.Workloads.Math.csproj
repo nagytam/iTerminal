@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    The Math workload: an interactive computer algebra environment in two syntaxes, Wolfram Language (Mathematica) and GNU Octave.
+    Both are read into one expression model (the FullForm of the Wolfram Language: heads applied to arguments), evaluated by one
+    evaluator, and printed in the syntax of the chosen dialect. It has no third-party dependency: the exact arithmetic is BigInteger
+    rationals, the rest is double. Its tests are in iTerminal.Application.DevelopmentStudio.Workloads.Math.Test.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\iTerminal.Application.DevelopmentStudio.Workloads\iTerminal.Application.DevelopmentStudio.Workloads.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static analysis for every non-test project. PrivateAssets keeps the analyzer out of consumers. -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

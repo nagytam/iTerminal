@@ -61,6 +61,7 @@ internal static class ArchitectureDefinition
         ["iTerminal.Application.DevelopmentStudio.Workloads.PowerShell"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.Rust"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Workloads.Sql"] = Workloads,
+        ["iTerminal.Application.DevelopmentStudio.Workloads.Math"] = Workloads,
         ["iTerminal.Application.DevelopmentStudio.Copilot"] = Copilot,
         ["iTerminal.Application.DevelopmentStudio"] = DevelopmentStudio,
         ["iTerminal.Application.DevelopmentStudio.Xaml"] = DevelopmentStudio,

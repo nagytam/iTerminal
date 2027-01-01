@@ -112,6 +112,11 @@ public sealed partial class DevelopmentWorkspaceScanner(IDotnetSolutionService d
                 // A script of the SQL workload: it is opened in the SQL studio, which connects to a database; the studio runs nothing here.
                 items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Sql, DevelopmentProjectKind.Script, file));
             }
+            else if (extension.Equals(".wl", StringComparison.OrdinalIgnoreCase) || extension.Equals(".m", StringComparison.OrdinalIgnoreCase))
+            {
+                // A math script: Wolfram Language (.wl) or GNU Octave (.m). The Math studio evaluates it; nothing is built or run.
+                items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.Math, DevelopmentProjectKind.Script, file));
+            }
             else if (extension.Equals(".ps1", StringComparison.OrdinalIgnoreCase))
             {
                 items.Add(new DevelopmentProject(Path.GetFileName(file), DevelopmentLanguage.PowerShell, DevelopmentProjectKind.Script, file, file.EndsWith(".Tests.ps1", StringComparison.OrdinalIgnoreCase)));

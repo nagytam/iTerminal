@@ -45,6 +45,7 @@
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.PowerShell\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Rust\iTerminal.Application.DevelopmentStudio.Workloads.Rust.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Sql\iTerminal.Application.DevelopmentStudio.Workloads.Sql.csproj" />
+  <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Math\iTerminal.Application.DevelopmentStudio.Workloads.Math.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Copilot\iTerminal.Application.DevelopmentStudio.Copilot.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.WorkloadTestBase\iTerminal.Application.DevelopmentStudio.WorkloadTestBase.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test\iTerminal.Application.DevelopmentStudio.Workloads.DotNet.Test.csproj" />
@@ -53,6 +54,7 @@
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.Test\iTerminal.Application.DevelopmentStudio.Workloads.PowerShell.Test.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Rust.Test\iTerminal.Application.DevelopmentStudio.Workloads.Rust.Test.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Sql.Test\iTerminal.Application.DevelopmentStudio.Workloads.Sql.Test.csproj" />
+  <Project Path="iTerminal.Application.DevelopmentStudio.Workloads.Math.Test\iTerminal.Application.DevelopmentStudio.Workloads.Math.Test.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Copilot.Test\iTerminal.Application.DevelopmentStudio.Copilot.Test.csproj" />
   <Project Path="iTerminal.Application.DevelopmentStudio.Test\iTerminal.Application.DevelopmentStudio.Test.csproj">
     <BuildDependency Project="iTerminal.Presentation\iTerminal.Presentation.csproj" />
