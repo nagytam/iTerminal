@@ -67,6 +67,7 @@
       <p:MenuItem Title="Colour Labels and Tags" Command="{Command Labels}" />
       <p:MenuItem Title="Filter by Label" Command="{Command LabelFilter}" />
       <p:MenuItem Title="Compare Files&#9;Ctrl+F10" Command="{Command DiffFiles}" />
+      <p:MenuItem Title="Diff/Merge Files&#9;Ctrl+F9" Command="{Command DiffMerge}" />
     </p:MenuItem>
     <p:MenuItem Title="Navigate" HotKeyChar="N">
       <p:MenuItem Title="Go To Folder&#9;Ctrl+F1" Command="{Command FolderSelector}" />

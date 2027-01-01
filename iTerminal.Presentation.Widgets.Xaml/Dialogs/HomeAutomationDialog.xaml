@@ -1,0 +1,11 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ix="clr-namespace:iConsole.Xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.HomeAutomationDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.HomeAutomationModel"
+            Orientation="Vertical" Gap="0">
+  <!-- The entities by domain: the name, the domain and the state. Enter switches the row under the cursor after a Y. -->
+  <ix:ItemsListBox x:Name="EntityList" x:TypeArguments="iTerminal.Presentation.Widgets.Services.HomeAutomation.HomeEntity"
+                   Size="Fill 1" EmptyText="No entities yet. R reads them again, once the address and the token are set." />
+  <!-- The status and the key hints share the footer row. -->
+  <Label x:Name="StatusLine" Size="Fixed 1" Text="{Binding StatusAndHints}" />
+</StackPanel>

@@ -970,10 +970,46 @@ public sealed class ChecksumCommand(MainScreen screen) : FileCommand(screen)
 }
 
 /// <summary>
-/// Command > Compare files: two files side by side: the two marked in the active panel, or the one under the cursor in each panel. It has
-/// no hot key: Ctrl+F10 is iConsole's Quit, which takes F10 with any Ctrl.
+/// The commands that compare two files: the two marked in the active panel, or the one under the cursor in each panel. They have no
+/// hot key of their own where Ctrl+F10 (iConsole's Quit) is taken.
 /// </summary>
-public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
+public abstract class TwoFilesCommand(MainScreen screen) : FileCommand(screen)
+{
+    /// <summary>Two marked files, or a file under the cursor in each panel.</summary>
+    public override bool CanExecute() =>
+        Screen.ActivePanel.ViewModel.Entries.Count(row => row.IsMarked && !row.IsFolder) == 2
+        || (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } && Screen.RightPanel.ViewModel.Current is { IsFolder: false });
+
+    /// <summary>The two files the command works on; when there are not two, the status line says how to pick them and the result is false.</summary>
+    protected bool TryPickTwoFiles(string verb, out string left, out string right)
+    {
+        var shell = Screen.ViewModel;
+        var side = Screen.ActiveSide;
+        var marked = Screen.ActivePanel.ViewModel.Entries.Where(row => row.IsMarked && !row.IsFolder).ToList();
+        if (marked.Count == 2)
+        {
+            left = Path.Combine(shell.FolderOf(side), marked[0].Name);
+            right = Path.Combine(shell.FolderOf(side), marked[1].Name);
+            return true;
+        }
+        if (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } l && Screen.RightPanel.ViewModel.Current is { IsFolder: false } r)
+        {
+            left = Path.Combine(shell.FolderOf(PanelSide.Left), l.Name);
+            right = Path.Combine(shell.FolderOf(PanelSide.Right), r.Name);
+            return true;
+        }
+        shell.Status = $"{verb}: mark two files, or put each panel's cursor on a file.";
+        left = string.Empty;
+        right = string.Empty;
+        return false;
+    }
+}
+
+/// <summary>
+/// Command > Compare files: two files side by side. Ctrl+F10 is iConsole's Quit, which takes F10 with any Ctrl, so the key is the
+/// one Quit takes while Compare files cannot run.
+/// </summary>
+public sealed class DiffFilesCommand(MainScreen screen) : TwoFilesCommand(screen)
 {
     public override string Title => "Compare files";
 
@@ -981,33 +1017,32 @@ public sealed class DiffFilesCommand(MainScreen screen) : FileCommand(screen)
 
     public override Key? Key { get; init; } = new(ConsoleKey.F10, false, false, true);
 
-    /// <summary>Two marked files, or a file under the cursor in each panel: otherwise the key falls through to Quit.</summary>
-    public override bool CanExecute() =>
-        Screen.ActivePanel.ViewModel.Entries.Count(row => row.IsMarked && !row.IsFolder) == 2
-        || (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } && Screen.RightPanel.ViewModel.Current is { IsFolder: false });
-
     protected override async Task OpenAsync()
     {
-        var shell = Screen.ViewModel;
-        var side = Screen.ActiveSide;
-        var marked = Screen.ActivePanel.ViewModel.Entries.Where(row => row.IsMarked && !row.IsFolder).ToList();
-        string left, right;
-        if (marked.Count == 2)
+        if (!TryPickTwoFiles("Compare files", out var left, out var right))
         {
-            left = Path.Combine(shell.FolderOf(side), marked[0].Name);
-            right = Path.Combine(shell.FolderOf(side), marked[1].Name);
-        }
-        else if (Screen.LeftPanel.ViewModel.Current is { IsFolder: false } l && Screen.RightPanel.ViewModel.Current is { IsFolder: false } r)
-        {
-            left = Path.Combine(shell.FolderOf(PanelSide.Left), l.Name);
-            right = Path.Combine(shell.FolderOf(PanelSide.Right), r.Name);
-        }
-        else
-        {
-            shell.Status = "Compare files: mark two files, or put each panel's cursor on a file.";
             return;
         }
         await Screen.ShowDialogAsync(new Dialogs.FileDiffDialog(Theme, Screen.Services, left, right));
+    }
+}
+
+/// <summary>Command > Diff/Merge files: two text files side by side, with the differences copied from one to the other and written back.</summary>
+public sealed class DiffMergeCommand(MainScreen screen) : TwoFilesCommand(screen)
+{
+    public override string Title => "Diff/Merge files";
+
+    public override string Description => "Compare two text files and copy the differences between them, then write the merged text back to either file.";
+
+    public override Key? Key { get; init; } = new(ConsoleKey.F9, false, false, true);
+
+    protected override async Task OpenAsync()
+    {
+        if (!TryPickTwoFiles("Diff/Merge files", out var left, out var right))
+        {
+            return;
+        }
+        await Screen.ShowDialogAsync(new Dialogs.DiffMergeDialog(Theme, Screen.Services, left, right));
     }
 }
 

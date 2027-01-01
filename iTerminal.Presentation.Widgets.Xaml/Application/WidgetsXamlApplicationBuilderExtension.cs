@@ -79,6 +79,10 @@ public static class WidgetsXamlApplicationBuilderExtension
             UiText.Get("Tools.Alerts", "Swiss Alerts"),
             "Official Swiss weather warnings over the home place, with an alarm.",
             provider => new ReportDialog(provider.GetRequiredService<IThemeService>(), provider, UiText.Get("Tools.Alerts", "Swiss Alerts"), ReportTexts.SwissWarnings(provider), AlarmSwitch(provider, AlarmSettings.SwissWarningKey))));
+        services.AddSingleton<IXamlTool>(new Tool("HomeAutomation",
+            UiText.Get("Tools.HomeAutomation", "Home Automation"),
+            "The entities of a Home Assistant instance and their states; switch lights, switches and fans.",
+            provider => new HomeAutomationDialog(provider.GetRequiredService<IThemeService>(), provider)));
         services.AddSingleton<IXamlTool>(new Tool("AirQuality",
             UiText.Get("Tools.AirQuality", "Air Quality and UV"),
             "The air quality (European and US index) and the UV index at the home place.",

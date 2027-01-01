@@ -1,5 +1,6 @@
 using System.Reflection;
 using iConsole.Controls;
+using iConsole.Controls.Diff;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Services;
@@ -151,6 +152,7 @@ public class ControlInertnessSweepTest
     private static readonly Dictionary<string, Action<Control>> WithContent = new()
     {
         ["Chips"] = c => ((Chips)c).Add("rock"),
+        ["DiffView"] = c => ((DiffView)c).Rows = [new DiffRow(DiffRowKind.Changed, 1, "old", 1, "new"), new DiffRow(DiffRowKind.Same, 2, "same", 2, "same")],
         ["HexEditorControl"] = c => ((HexEditorControl)c).Load(new byte[32]),
         ["Breadcrumb"] = c => ((Breadcrumb)c).Segments = ["Home", "Docs", "Notes"],
         ["CheckList"] = c => ((CheckList)c).SetItems(["alpha", "beta"]),
