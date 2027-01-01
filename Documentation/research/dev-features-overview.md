@@ -2,7 +2,7 @@
 
 This document compares Visual Studio (VS), Visual Studio Code (VS Code), Eclipse and PyCharm with the iTerminal Development studio (Tools > Development studio, F3 on a `.sln` or `.slnx`, and Tools > SQL studio; projects `iTerminal.Application.DevelopmentStudio*`). The IDEs are the reference; the studio is the comparison target. It proposes; it does not decide what gets built. macOS Finder is compared with the file manager elsewhere; it is not a development IDE and is not covered here.
 
-It holds only what is still open. Item numbers are never reused, so gaps are normal; the highest number used is **137**.
+It holds only what is still open. Item numbers are never reused, so gaps are normal; the highest number used is **146**.
 
 ## Method
 
@@ -33,6 +33,9 @@ It holds only what is still open. Item numbers are never reused, so gaps are nor
 | Search the solution's files (95) | Eclipse, PyCharm | Partly: the file manager's Find Files, outside the studio | High |
 | .NET profiler (82) | VS | Missing for .NET | High |
 | Jump from a stack trace in the output (136) | VS Code, PyCharm | Missing | Medium |
+| Program arguments and environment for Java and Rust (139) | VS, Eclipse, PyCharm | Missing | High |
+| Publish or package a project (142) | VS, VS Code, Eclipse | Missing | Medium |
+| Reopen recent solutions and the last state (143) | VS, VS Code, PyCharm | Missing | Medium |
 | Symbol navigation (23, 62) | VS, VS Code | Missing: no symbol request is sent to the language server | Medium |
 
 ## Improvement opportunities
@@ -44,6 +47,7 @@ It holds only what is still open. Item numbers are never reused, so gaps are nor
 | Running programs | `DevelopmentProcessRunner`, `StudioModel` | 114, 134, 135, 137 | Output that can be read and kept; input that goes to the right place |
 | Settings that do nothing | `StudioSettingsModel`, `CopilotSettings`, `ISdkManager` | 113, 132, 133 | What the user sets takes effect |
 | Keys and discovery | `StudioDialog`, `KeyMapFile`, `CommandPaletteDialog` | 58, 88, 107 | Keys can be moved and found |
+| Starting .NET and Python programs | `DotNetToolchain`, `DebugModel`, `PythonToolchain` | 138, 140, 141 | F5 and Ctrl+F5 start the same program; tests can be debugged |
 
 ## Suggested order
 
@@ -220,6 +224,40 @@ It holds only what is still open. Item numbers are never reused, so gaps are nor
 - **132. Settings that nothing reads.** "SBOM format", "Explorer tab at start" and "Output tab at start" are written by `StudioSettingsModel` and read by nothing else; "F6 forget analysis times" clears a value that no code reads. Finding: remove them or honour them.
 - **133. No studio page sets the Copilot approval mode, provider, model or folders.** `CopilotSettings.Read` uses these keys, and only the default agent and disabled skills are ever written. Finding. Compare `Documentation/research/ai-features-overview.md`.
 
+## Surveys
+
+### Survey 11: Visual Studio, Visual Studio Code, Eclipse and PyCharm: launch settings, publishing, reopening work, test debugging
+
+Read on 2027-01-01: Visual Studio documentation (pages dated 2026-10-08), Visual Studio Code documentation, Eclipse help "latest" (undated) and PyCharm 2026.3 help, plus the .NET CLI reference; the basis is official documentation, not run-time behaviour. "Not found" means a case-insensitive grep of the studio and workload projects on branch `feature/sun-quake-swiss-air-widgets` at commit `56c1c4fc` found nothing that implements the terms. Since `61bf425c` the studio gained a problem count in the status line, the build configuration in front of it and a better choice of the file the debugger shows first (`StudioModel.DebugSource`); no earlier item changed status, and item 24 (next and previous problem keys) stays open.
+
+**Running and debugging**
+
+- **138. F5 applies the .NET launch profile.** Existing: `DotNetToolchain.PlanDebug` starts the built DLL with an empty `args` array and no environment, while Run and Ctrl+F5 use `dotnet run`, which applies the first supported profile of `Properties/launchSettings.json` (arguments, environment variables, `applicationUrl`). Visual Studio debugs with launch profiles, and VS Code's `coreclr` debugger reads the first `Project` profile. Finding, read from the source and not run. Benefit: an ASP.NET Core program starts under F5 with the same environment and address as under Ctrl+F5. Related to items 12 and 28.
+- **139. Program arguments and environment for Java and Rust, and a choice of .NET profile.** `JavaToolchain.Run` and `RustToolchain.Run` pass no program arguments, both Rust and .NET debug plans send empty `args`, and no .NET profile can be chosen. **Seen in** VS (launch profile), Eclipse (Arguments tab), PyCharm (item 48). Not found: `commandLineArgs`, `launchProfile`, `ProgramArguments`, `RunArguments`. Fit: high.
+- **140. Run and debug a multi-targeted .NET project.** Existing: `DotNetToolchain.Run` passes no `--framework`, and the .NET reference says `dotnet run` then fails for a project with several frameworks; `FindBuiltAssembly` takes the newest DLL of any framework for the debugger. Finding, not run; what the IDEs offer for choosing a framework is unverified. Benefit: such a project can be started, and the debugger starts a known framework.
+- **141. Debug a Python test file as a test.** Existing: `PythonToolchain.PlanDebug` starts `pytest` when `debugTests` is true, but `DebugModel` always passes false, so `d` on a test file runs it as a plain script and its test functions are not called. **Seen in** VS Code (Debug Test). Finding, not run. Benefit: breakpoints inside tests are reached. The same cause is noted in item 52; this item covers debugging a test, item 52 stopping on a failure.
+
+**Build and delivery**
+
+- **142. Publish or package a project.** The studio has no key for `dotnet publish`, a Maven `package` (`JavaToolchain.Build` runs `compile`) or `cargo package`. **Seen in** VS (Publish to a folder, among other targets), Eclipse (JAR export), VS Code (Export Jar). Not found: `dotnet publish`, `cargo package`, `PublishProfile`, `ExportJar`. A folder or archive target fits a terminal; cloud and IIS targets do not. Fit: medium.
+
+**Projects and files**
+
+- **143. Reopen recent solutions and the last state.** `StudioModel.Create` starts in the application's start folder each time; the folder, project and file of the last visit are not kept, and `StudioSettings.SelectedPathKey` is read by nothing in the studio. **Seen in** VS (recent list, open the most recent solution), VS Code (restores folder, layout and files), PyCharm (recent projects, reopens the last). Not found: `RecentSolution`, `RecentFolder`, `RecentProject`, `LastFolder`, `ReopenLast`. Related to items 40 and 104. Fit: medium.
+- **144. Manage .NET user secrets.** **Seen in** VS (Manage User Secrets). Not found: `user-secrets`, `UserSecrets`. `dotnet user-secrets` is the console route; the Secret Manager does not encrypt its values. Fit: low to medium.
+
+**Diagnostics**
+
+- **145. Open the help for an error code.** **Seen in** VS (Show Error Help, a web search for the code). `ErrorsDialog` offers only Enter, which opens the file. Not found: `ErrorHelp`, `HelpLink`, `helpLinkUri`. Fit: low.
+
+**Packages**
+
+- **146. Add a dependency to a Java project.** `n` serves .NET only, and item 46 covers Python. **Seen in** VS Code (2022 page). Not found: `AddDependency`, `dependency:`. Related to items 64 and 65. Fit: low.
+
+**Suggested order for these items**: 138, 141, 139, 140, 143, 142, then 144, 145 and 146.
+
+**Candidates already covered**: a severity filter in the error list (24), debugging a .NET test or the test at the cursor (21, 52), saved launch configurations and compounds (12, 28), recent files (104), Python run settings (48), requirements and package installs for Python (46, 47).
+
 ## Sources
 
 "Undated" means the page shows no date or version.
@@ -304,6 +342,20 @@ It holds only what is still open. Item numbers are never reused, so gaps are nor
 | PyCharm | Sessions and transactions (119, 126) | https://www.jetbrains.com/help/pycharm/managing-connection-sessions.html | 2026.3, 2026-10-30 |
 | PyCharm | Run tool window (134 unverified, 135 to 137) | https://www.jetbrains.com/help/pycharm/run-tool-window.html | 2026.3, 2026-11-04 |
 | DAP | Data breakpoints (98, 100) | https://microsoft.github.io/debug-adapter-protocol/specification | undated |
+| VS | Debug launch profiles (138, 139) | https://learn.microsoft.com/en-us/visualstudio/debugger/project-settings-for-csharp-debug-configurations-dotnetcore | 2026-10-08 |
+| VS Code | Launch profiles when debugging C# (138, 139) | https://code.visualstudio.com/docs/csharp/debugger-settings | undated |
+| .NET CLI | `dotnet run` profiles and frameworks (138, 140) | https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run | 2026-09-08 |
+| Eclipse | Execution arguments (139) | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/tasks/tasks-executionArgs.htm | undated |
+| VS Code | Debug a Python test (141) | https://code.visualstudio.com/docs/python/testing | undated |
+| VS | Publish (142) | https://learn.microsoft.com/en-us/visualstudio/deployment/quickstart-deploy-aspnet-web-app | 2026-10-08 |
+| .NET CLI | `dotnet publish` (142) | https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish | 2026-07-27 |
+| Eclipse | Creating a JAR file (142) | https://help.eclipse.org/latest/topic/org.eclipse.jdt.doc.user/tasks/tasks-33.htm | undated |
+| VS Code | Java project: Export Jar, dependencies (142, 146) | https://code.visualstudio.com/docs/java/java-project | 2022-04-25 |
+| VS | Startup experience (143) | https://learn.microsoft.com/en-us/visualstudio/ide/customizing-the-start-page-for-visual-studio | 2026-10-08 |
+| VS Code | Restoring the last session (143) | https://code.visualstudio.com/docs/getstarted/userinterface | undated |
+| PyCharm | Recent projects (143) | https://jetbrains.com/help/pycharm/open-projects.html | 2026.3, 2026-10-29 |
+| VS | User secrets (144) | https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets | 2026-12-04 |
+| VS | Error List and error help (145) | https://learn.microsoft.com/en-us/visualstudio/ide/find-and-fix-code-errors | 2026-10-08 |
 
 ## Considered and skipped
 
@@ -316,3 +368,5 @@ It holds only what is still open. Item numbers are never reused, so gaps are nor
 - Project authoring: custom project templates, project file nesting, Eclipse build path pages, Maven archetypes, editing `pom.xml`.
 - Features of extension hosts and AI assistants: the studio has no extension host; AI features are in `Documentation/research/ai-features-overview.md`.
 - Database engines other than SQL Server and SQLite: no page listing them was read.
+- A separate Rebuild command (VS): `c` then `b` does it.
+- Publishing to cloud services, container registries and IIS (VS): hosted or Windows targets; item 142 keeps the folder and archive cases.

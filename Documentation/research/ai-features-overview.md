@@ -2,7 +2,7 @@
 
 A current-state record of AI features, protocols and tools that could suit iTerminal, what each one needs in this codebase, where it would live, and what data would leave the machine. It lists only active items: features still missing or partly present, and proposals not yet built. Completed, built, superseded and rejected items were removed, and the surviving items keep their numbers. Nothing here is scheduled, and each proposal is for its own `/incremental-improvement` run. The prior record, `Documentation/ai-integration-opportunities.md`, is read-only; its items use letters (A to AA) and are cited here as "prior record" with the letter.
 
-**Highest item number used: 91.** Items 1 to 86 are active; items 87 to 91 were added on 2026-12-31. No item is built, and none was removed in this run, because no item was found complete in the source.
+**Highest item number used: 97.** Items 1 to 86 are active; items 87 to 91 were added on 2026-12-31, and items 92 to 97 on 2027-01-01 (survey 2). No item is built, and none was removed in this run, because no item was found complete in the source. Survey 2 changes the status of items 7, 58 and 82, and records MCP client work; see its dated status line.
 
 **Tally at `61bf425c`:** 91 active items: 14 partly present (items 4, 7, 15, 16, 19, 20, 24, 37, 38, 47, 50, 53, 62 and 80) and 77 missing, where a missing item may note a partial feature in parentheses.
 
@@ -57,7 +57,7 @@ The user asked for macOS Finder to be compared as a file manager. Apple's Mac do
 
 ## Proposed features
 
-Items 1 to 91 in item order. Status is as checked at `61bf425c`; the full items follow under "Items".
+Items 1 to 97 in item order. Items 1 to 91 are as checked at `61bf425c`; items 92 to 97 are as checked at `56c1c4fc` (survey 2). The full items follow under "Items".
 
 | Feature | Seen in | Status in iTerminal | Fits |
 | --- | --- | --- | --- |
@@ -152,6 +152,12 @@ Items 1 to 91 in item order. Status is as checked at `61bf425c`; the full items 
 | Speech-to-text through Apple SpeechAnalyzer (item 89) | SpeechAnalyzer and SpeechTranscriber, Apple developer pages | Missing (partly: Whisper) | `iTerminal.Application.Media.Speech/`, a macOS bridge |
 | Text from images through Apple Vision (item 90) | RecognizeTextRequest, Apple developer page | Missing (partly: Tesseract) | `iTerminal.Infrastructure/Documents/`, a macOS bridge |
 | Speech output through the OpenAI text-to-speech endpoint (item 91) | OpenAI text to speech guide | Missing | `iTerminal.Infrastructure/Speech/`, beside `SpeechToTextService` |
+| Repository instructions in an AGENTS.md file (item 92) | agents.md | Missing | `AiExtensions.cs`, beside the skill list |
+| An agent-to-interface event protocol, AG-UI (item 93) | docs.ag-ui.com; ag-ui-protocol repository | Missing | `iTerminal.Presentation/AI/`, a client beside `AiChatService` |
+| A syntax tree for code files, Tree-sitter (item 94) | tree-sitter.github.io; tree-sitter repository | Missing | `iTerminal.Application/Services/Documents/`, beside `DocumentChunker` |
+| A sandboxed WebAssembly runtime for tool code, Wasmtime (item 95) | Wasmtime .NET repository; NuGet `Wasmtime` | Missing (partly: a module summary reads the bytes only) | `iTerminal.Infrastructure/`, a tool host |
+| On-device text generation through the Windows AI APIs (item 96) | Phi Silica, Microsoft Learn | Missing | `iTerminal.Infrastructure/AI/`, a provider case in `AiChatClientFactory` |
+| A knowledge graph over a document collection, GraphRAG (item 97) | microsoft/graphrag repository | Missing | `iTerminal.Application/Services/Documents/`, beside `DocumentLibraryService` |
 
 ## Items
 
@@ -682,4 +688,98 @@ Official links, versions and dates as read. Each row gives the page's own versio
 - The non-test source has no Swift project (the only `.swift` file is a test fixture). Items 87 to 90 need a new native bridge.
 - Apple's developer pages gave version and availability data through their metadata; their body text was partly absent in some fetches, so only the facts stated in the fetched text are used. Where a page did not state "on device" or "offline", the item says so.
 - Search snippets were used only to find pages; facts that came from them are marked unverified.
+
+## Later surveys
+
+### Survey 2: instructions files, agent UI protocols, syntax trees, WebAssembly, Windows on-device models and knowledge graphs
+
+Topics: a repository instruction file for coding agents, an agent-to-interface event protocol, a syntax-tree library, a WebAssembly runtime with a .NET binding, the on-device language model API of the Windows App SDK, and a knowledge-graph indexing library. Read on 2027-01-01. The basis is official documentation (the project pages, the specification, the Microsoft Learn pages and the NuGet page), not run-time behaviour; nothing was built or run. Search snippets were used only to find pages. The text above this heading is survey 1 and has no label of its own. "Not found" means a case-sensitive or case-insensitive grep of the non-test `*.cs` and `*.csproj` files in `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/`, `iTerminal.Infrastructure/` and the other project folders named in survey 1, on branch `feature/sun-quake-swiss-air-widgets` at commit `56c1c4fc`.
+
+Research table (each feature's source is in the last column):
+
+| Item | Candidate | Kind | Official link | Version or date, read | Features and source |
+| --- | --- | --- | --- | --- | --- |
+| 92 | AGENTS.md | Repository file format | [agents.md](https://agents.md/) | no version; no licence named; stewarded by the Agentic AI Foundation under the Linux Foundation; read 2027-01-01 | Markdown with no required fields, nearest file applies, chat prompts override it: [agents.md](https://agents.md/) |
+| 93 | AG-UI | Event protocol | [introduction](https://docs.ag-ui.com/introduction); [spec draft](https://docs.ag-ui.com/spec/draft); [repository](https://github.com/ag-ui-protocol/ag-ui) | release 1.0, draft 1.1 on the spec page; repository MIT, no release listed; read 2027-01-01 | Event stream over HTTP with SSE or Protobuf, eight event families, consent before side-effect tools: [spec draft](https://docs.ag-ui.com/spec/draft); three official SDKs including .NET: [repository](https://github.com/ag-ui-protocol/ag-ui) |
+| 94 | Tree-sitter | Parser library | [site](https://tree-sitter.github.io/tree-sitter/); [repository](https://github.com/tree-sitter/tree-sitter) | no version on the site; repository MIT, no release listed; read 2027-01-01 | Incremental parse, error recovery, C11 runtime, C# binding listed: [site](https://tree-sitter.github.io/tree-sitter/); MIT: [repository](https://github.com/tree-sitter/tree-sitter) |
+| 95 | Wasmtime (.NET) | WebAssembly runtime with a .NET binding | [repository](https://github.com/bytecodealliance/wasmtime-dotnet); [NuGet](https://www.nuget.org/packages/Wasmtime) | NuGet 51.0.2, updated 2026-12-19; Apache-2.0 (repository) and Apache-2.0 with LLVM exception (NuGet); read 2027-01-01 | Target frameworks net8.0 and net10.0: [NuGet](https://www.nuget.org/packages/Wasmtime); no limits described: [repository](https://github.com/bytecodealliance/wasmtime-dotnet) |
+| 96 | Phi Silica (to be replaced by Aion Instruct) | On-device model API, Windows App SDK | [Phi Silica](https://learn.microsoft.com/en-us/windows/ai/apis/phi-silica) | page updated 2026-12-14; read 2027-01-01 | Local generation with `LanguageModel`, NPU or GPU, package identity and `systemAIModels` required, GPU model download on consent, replacement in January 2027: [Phi Silica](https://learn.microsoft.com/en-us/windows/ai/apis/phi-silica) |
+| 97 | Microsoft GraphRAG | Indexing and query library | [repository](https://github.com/microsoft/graphrag) | no release shown; MIT; maintenance mode; read 2027-01-01 | Entity graph and community summaries, cost warning, described as a demonstration: [repository](https://github.com/microsoft/graphrag) |
+
+A search snippet said the LanguageModel API is only for packaged MSIX apps (unverified); the Phi Silica page confirms the package identity requirement. The Aion Instruct page was not read.
+
+**Assistant and instructions**
+
+**92. Repository instructions in an AGENTS.md file.** Status: Missing. Size: S.
+
+The AI bar reads no AGENTS.md file, and its skill and agent folders read `SKILL.md` and agent `.md` files only (`iTerminal.Infrastructure/AI/AiExtensions.cs`, `AiAgentFiles.cs`). AGENTS.md is plain Markdown with no required fields; an agent applies the nearest file to the file it works on, and a prompt typed in chat overrides it ([agents.md](https://agents.md/), read 2027-01-01). Fits: the lease's instructions in `AiExtensions.cs`, beside the skill list, loaded for the folder the focused panel shows, on a background task. Data: the file's text goes to the configured provider with each request, as skill text does, so it is opt-in and off by default, and the proposal would show its size before a send (prior record 3.1 and item 7 give the same treatment). Caveats: a repository file can hold instructions, so the prompt must say it is data; whether the Development studio's Copilot agent already reads AGENTS.md was not checked. Search terms (not found): `AGENTS\.md`, `agents\.md`, `AGENTS file`; the `AiAgents` and `AiAgentFiles` hits are the app's own agent types. **Seen in:** [agents.md](https://agents.md/) (read 2027-01-01).
+
+**Agents and protocols**
+
+**93. An agent-to-interface event protocol (AG-UI).** Status: Missing. Size: M.
+
+AG-UI connects an agent backend to a user-facing application through one ordered stream of typed events, over HTTP with SSE or Protobuf ([spec draft](https://docs.ag-ui.com/spec/draft), read 2027-01-01). Missing: a client that shows such a stream in the AI bar or a dialog, and a way for an external backend to call the tools the app offers. Search terms (not found): `ag-ui`, `agui`, `ag_ui`. Fits: a client beside `AiChatService`, reading the stream on a background task and writing each event back through the stale-result check. Data: the events and tool arguments go to the endpoint the user names; a remote endpoint gets the provider label of item 15 and its own opt-in per endpoint. Consent: the spec asks the application to get explicit user consent before a side-effect tool runs, which the existing approval service (`IAiActionApprovalService`) already does for the AI bar's own tools. Caveats: the spec page is a working draft for version 1.1, the current release is 1.0, and the draft says no SDK implements 1.1 yet; the repository lists a .NET SDK (`AGUI.Client`, from the repository page; not checked on NuGet, so unverified). Item 83 (A2UI) is another UI protocol with a different model, and items 6 and 9 are agent protocols. **Seen in:** [introduction](https://docs.ag-ui.com/introduction), [spec draft](https://docs.ag-ui.com/spec/draft), [repository](https://github.com/ag-ui-protocol/ag-ui) (all read 2027-01-01).
+
+**Code and search**
+
+**94. A syntax tree for code files (Tree-sitter).** Status: Missing. Size: M.
+
+Tree-sitter builds a concrete syntax tree for a source file, updates it after an edit, and keeps parsing through syntax errors; its runtime is C11 with no dependencies ([site](https://tree-sitter.github.io/tree-sitter/), read 2027-01-01). Missing: any parser of source text in the repository (the code pages are text encodings, not syntax). Search terms (not found): `tree-sitter`, `TreeSitter`, `tree_sitter`, `syntax tree`. Fits: a chunker for the meaning index that cuts source files at function and class boundaries (item 31 describes the general chunker), and an outline or highlighter in the text viewer. Data: none; the parse is local, and it runs on a background task, never in a key handler. Opt-in: none for the parse; a feature that sends the chunks to an embedding endpoint keeps that feature's opt-in (item 23 and prior record F). Licence: the core repository is MIT ([repository](https://github.com/tree-sitter/tree-sitter), read 2027-01-01); each grammar has its own licence, which was not read. Caveats: the site lists a C# binding among the official bindings; its package was not checked (unverified); a binding ships native libraries, and their size was not measured. **Seen in:** [site](https://tree-sitter.github.io/tree-sitter/), [repository](https://github.com/tree-sitter/tree-sitter) (read 2027-01-01).
+
+**Runtimes and platform**
+
+**95. A sandboxed WebAssembly runtime for tool code (Wasmtime).** Status: Missing. Size: L.
+
+Wasmtime is a standalone WebAssembly runtime, and its .NET binding is the `Wasmtime` NuGet package, published by the Bytecode Alliance ([repository](https://github.com/bytecodealliance/wasmtime-dotnet), [NuGet](https://www.nuget.org/packages/Wasmtime), read 2027-01-01). Missing: any run of a WebAssembly module. `iTerminal.Application.Formats/Wasm/WasmModuleSummary.cs` reads a module's bytes without compiling, instantiating or running them, which is the F3 viewer's summary and not a runtime. Search terms (not found): `Wasmtime`, `BytecodeAlliance`, `wasm32`, `WasmRuntime`. Fits: a tool host in `iTerminal.Infrastructure/` that runs a module the user chose, gives it only the imports the host offers, and asks through `IAiActionApprovalService` before the first run of a module that writes. It could also run user plugins for the file panels, and it would be a second sandbox beside the shell sandboxes (item 62). Data: none; the module runs on the machine. Opt-in: each module chosen by the person and approved before its first run. Caveats: the repository page describes no sandbox limit, fuel or memory cap (the runtime's own documentation was not read, so those limits are unverified); the NuGet page lists net8.0 and net10.0 while the project targets net11.0, so a build check is needed; the package carries native code, and its size in the build was not measured. **Seen in:** [repository](https://github.com/bytecodealliance/wasmtime-dotnet), [NuGet](https://www.nuget.org/packages/Wasmtime) (read 2027-01-01).
+
+**96. On-device text generation through the Windows AI APIs (Phi Silica, then Aion Instruct).** Status: Missing. Size: L.
+
+The Windows App SDK runs a local language model through `LanguageModel.CreateAsync` and `GenerateResponseAsync`, on a Copilot+ PC NPU or on a supported NVIDIA or AMD GPU ([Phi Silica](https://learn.microsoft.com/en-us/windows/ai/apis/phi-silica), read 2027-01-01). The same page says Phi Silica is being replaced by Aion Instruct, with Insider rollout from December 2026 and retail rollout in January 2027, when Phi Silica is removed; the Aion page was not read (unverified). The page requires package identity and the `systemAIModels` capability, so an MSIX package; iTerminal ships as an MSI on Windows (the Packaging row of `CLAUDE.md`), so the packaging would change first. Other points from the page: a GPU model is several gigabytes and downloads in the background after the person agrees; the feature is not available in China; some text APIs add an invisible watermark from October 2026. Missing: a provider case in `AiChatClientFactory.Create` beside `Ollama` and `OpenAI`, available on Windows only, gated on `GetReadyState`. Fits: `iTerminal.Infrastructure/AI/`, with the readiness check on a background task. Data: the page says generation runs on the device; the model download comes from Windows Update. Opt-in: the person's agreement before `EnsureReadyAsync`, and a setting. Search terms (not found): `Phi Silica`, `PhiSilica`, `Aion`, `GenerateResponseAsync`, `systemAIModels`, `Microsoft.Windows.AI`; the `LanguageModel` hits are the app's own language-selector classes. Value: an estimate of low, since Ollama and llama.cpp already run local models. **Seen in:** [Phi Silica](https://learn.microsoft.com/en-us/windows/ai/apis/phi-silica) (read 2027-01-01).
+
+**Knowledge graphs**
+
+**97. A knowledge graph over a document collection (Microsoft GraphRAG).** Status: Missing. Size: L.
+
+GraphRAG uses a language model to extract a knowledge graph from text, finds communities in it, and summarises each community so a question about the whole collection can be answered ([repository](https://github.com/microsoft/graphrag), read 2027-01-01). The repository warns that indexing is expensive, calls the code a demonstration and not an officially supported offering, and says the project is in maintenance mode, with bug fixes and dependency updates only. Missing: an entity graph or community summary in the document index. Search terms (not found): `graphrag`, `knowledge graph`, `entity extraction`, `community summar`. Fits: a second index beside `DocumentLibraryService` and `DocumentVectorIndex`, built by a background job over the documents the index already reads, with questions answered by the chat model. Data: every chunk goes to the configured model for extraction and summary, so with a remote provider the corpus leaves the machine; the page names no local model, so a local route would need its own check (unverified). Opt-in: a folder list and a token estimate shown before the build, off by default. Caveats: the maintenance mode and the demonstration label weigh against a dependency on the package. **Seen in:** [repository](https://github.com/microsoft/graphrag) (read 2027-01-01).
+
+**Suggested order (survey 2 items only)**
+
+1. **92** (AGENTS.md, S): a small file read with precedents in the skill and agent folders, and no new package.
+2. **94** (Tree-sitter, M): local, MIT core, and useful to item 31 and a text viewer.
+3. **93** (AG-UI, M): worth a look only when an external interface or agent needs it, since the spec is a draft for 1.1.
+4. **95** (Wasmtime, L): a sandbox for tool code; needs an approval design and a build check first.
+5. **96** (Windows on-device model, L): blocked by the MSIX packaging and by the model's replacement.
+6. **97** (GraphRAG, L): low value, in maintenance mode, and sends the whole corpus to the model.
+
+**Already covered (not new items)**
+
+- Model Context Protocol client: built (prior record X; see the status line below), not an item.
+- Model Context Protocol server: prior record Y only, not built.
+- Agent frameworks (Semantic Kernel, AutoGen, the OpenAI Agents SDK, Google ADK): item 18.
+- Vector stores such as Qdrant, LanceDB and Chroma: items 4 and 23, as alternatives to the index.
+- Safety classifiers for text (Llama Guard and similar): item 12 for the injection classifier; item 79 for secret scanning.
+- Document converters such as MarkItDown: item 20.
+- Grammar-constrained output in a local server: item 1 (typed answers).
+- Other local model servers such as Jan, GPT4All and LocalAI: item 19.
+- OpenAI-compatible gateways such as LiteLLM and OpenRouter: items 15 and 22, since the `OpenAI` provider takes any compatible endpoint. These were not re-read in this run.
+- Agent instruction folders: item 7.
+
+#### Status after the pull of 2027-01-01
+
+Checked at `56c1c4fc` on `feature/sun-quake-swiss-air-widgets`, by source search and the architecture notes `panels-and-drives.md` and `dialogs.md`. Item text above is not edited.
+
+- **Item 7 (Agent Skills):** the status "Partly present (the Development studio's Copilot agent only)" no longer matches. The AI bar reads skill folders from its settings (`AiExtensionsConfig.SkillFolders`), adds the skill list to the system prompt, and names the tools `load_skill` and `read_skill_file` (`iTerminal.Infrastructure/AI/AiExtensions.cs`, lines 76 and 151). The progressive loading that the item describes is present in the AI bar; the item's "Missing for the AI bar" sentence is out of date. Whether `allowed-tools` is used was not checked.
+- **Item 58 (context size for Ollama):** from "Missing" to "Partly present". `AiExtensionsDialog.LocalWindow()` reads `OLLAMA_CONTEXT_LENGTH`, with 4096 when it is unset, and passes the value to the tool list (`iTerminal.Presentation.Xaml/Dialogs/AiExtensionsDialog.cs`, line 145), which warns when the enabled tools near it; `panels-and-drives.md` says Ollama cuts a longer request without saying so. No setting writes the size, so the item's main gap stands.
+- **Item 82 (browser tool):** still Missing as an AI tool. Its partly-present note cites `PlaywrightRuntimeDependency.cs`, which is no longer in `iTerminal.Infrastructure/Services/RuntimeDependencies/`. The Chromium dependency is `ChromiumRuntimeDependency.cs`, which drives Chromium through `TNagy.Webwright`.
+- **Item 16 (approval shape), a note:** an MCP tool asks once for each server and tool, and a yes covers later calls with any arguments until iTerminal closes (`AiExtensions.ApproveAsync`, `_approved`). This is the standing-approval caveat that item 16 names, and it applies to MCP tools that write.
+- **Item 62 (agent sandbox), a note:** MCP stdio servers are started as plain child processes (`iTerminal.Infrastructure/AI/McpConnector.cs`), with no `ISessionSandbox`: the same gap item 62 records for the Copilot agent.
+- **Item 18 (agent framework), still Missing:** the AI bar's agents are `TNagy.AIRuntime.Agents` types (`iTerminal.Infrastructure/AI/AiAgents.cs`). The search terms `AgentSession`, `Microsoft.Agents`, `AsAIAgent`, `AutoGen` and `Semantic Kernel` find nothing.
+- **Prior record X (MCP client):** built, over stdio and Streamable HTTP (`AiMcpTransport`, `McpConnector.cs`). **Prior record Y (MCP server):** not built; the MCP search finds only client-side types.
+- **Items 37, 49, 50 and 58:** still unverifiable in this repository; `TNagy.AIRuntime` is pinned to `[0.0.0.63]` in `iTerminal.Infrastructure/iTerminal.Infrastructure.csproj`.
+
+**Considered and not added (survey 2)**
+
+- OpenAI Agents SDK and Google ADK: duplicates of item 18, not re-read.
+- Aion Instruct: named by the Phi Silica page and not read here, so item 96 is unverified for the successor model.
+- Rewriting the "What iTerminal already has" table for MCP, skills and agents: left for the next edit of that section, since this run changes only status lines.
 

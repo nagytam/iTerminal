@@ -415,3 +415,63 @@ Libraries and language searches that were read or searched and did not add an it
 ## Items checked against the older comparison's "already covered" list
 
 Built features that earlier rounds listed as covered are no longer kept here. Examples of the groups: layouts (`StackPanel`, `GridPanel`, `DockPanel`, `SizeRule`), borders (`BorderStyle`, `BoxPanel`, `Shadow`), the command palette, tabs, toasts, tooltips, context menus, prompts, `Wizard`, `FormPanel`, `PasswordBox` (item 130), `LogView` with follow and find (item 136), `MetricTile` (item 139), `Control.FindControl<T>` (item 148), `Control.Tag` (item 156), `Spinner.Style` (item 71), OSC 9;4 progress (item 129), the window title (`TerminalTitleService`), focus reporting (`TerminalFocusReporting`), cursor shape and pointer shape (`CursorShape`, `PointerShapeService`), wide characters (`TextWidth`, partly), and Sixel images. These are in `ui-framework.md` and the older comparison.
+
+### Surveys after the consolidation
+
+#### Survey 16: Ditty Lisp (Tapestry), Modula-2 (Ulm library) and S-Lang
+
+The libraries are Tapestry (Ditty Lisp), the `Windows` module of the Ulm Modula-2 library and S-Lang, checked on 2027-01-01. Basis: docs and README, not run-time behaviour. "Not found" means a grep of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/` (`*.cs`, case-insensitive) on branch `feature/sun-quake-swiss-air-widgets` at commit `56c1c4fc`. This survey found **no new item**. Only two libraries with a widget or window layer were usable, not the six to ten the brief asks for: the searches of the other languages found no terminal widget library (see "Considered and skipped"). The consolidation of this document dropped the list of languages that the earlier surveys covered. The text before it (commit `5bd37fcc^`, `Documentation/research/console-features-overview.md`) still has that list, and a later run should read it there.
+
+| Library | Language | Repository | Docs link | Version and release date | Features (source) |
+| --- | --- | --- | --- | --- | --- |
+| Tapestry | Ditty Lisp (Common Lisp code) | https://codeberg.org/thomasc/tapestry | https://codeberg.org/thomasc/tapestry | No tag; last commit 30 November 2026; needs Ditty 0.9.0.14 or newer; MIT | Progress bars, tables, menus and badges; box drawing and text layout; an Elm-style runtime; text input helpers; mouse, focus, paste and clipboard input; the kitty keyboard protocol; synchronised output; sixel, kitty and iTerm2 graphics overlays (README, fetched 2027-01-01) |
+| Ulm Modula-2 library, `Windows` module | Modula-2 | None found; the Ulm site is the source | https://www.mathematik.uni-ulm.de/modula/man/man3/Windows.html | Page revision 1.4, 10 December 2003; no later release found; old and not maintained | Windows on a terminal device; sub-windows placed relative to a parent window; scrolling; display modes (the example is reverse video); reads with no delay and function-key helpers; optimised flush; suspend and restore of a device for shell escapes; terminfo; a coroutine manager for several terminals (module page, fetched 2027-01-01) |
+| S-Lang | S-Lang (C library and language) | Not read | https://www.jedsoft.org/slang/ | 2.3.3; the release date is not on the page | Display management, keyboard input and keymaps; no widgets, colour depth or mouse are described (page, fetched 2027-01-01). Skipped, see below |
+
+**No new items.** Every feature of Tapestry and the Ulm module is built, is already an item, or does not apply to a console UI library. Each is listed below with its item number.
+
+#### Candidates already covered
+
+- Elm-style runtime (Tapestry, `app.lisp`): item 27, still missing.
+- Sixel, kitty and iTerm2 graphics overlays (Tapestry): item 7, partly built.
+- Paste and clipboard input (Tapestry): item 2, still missing; the OSC 52 clipboard is built (`ui-framework.md`).
+- Kitty keyboard protocol (Tapestry): item 6, built for the first flag.
+- Synchronised output (Tapestry): item 4, built.
+- Focus reporting (Tapestry): item 5, built.
+- Progress bars, tables and menus (Tapestry): built (`ProgressGroup`, `Table`, `MenuBar`); item 29 is partly built.
+- Badges (Tapestry): built (`Badge`, `iConsole/Controls/Badge.cs`); `Chips` and `Breadcrumb` are built too.
+- Box drawing and text layout (Tapestry): built (`BoxPanel`, items 11 and 41; `StringHelper.WrapWords`).
+- Suspend and restore of a device for a shell (Ulm): built, the lending of the terminal (Ctrl+O, `ConsoleOwnership`).
+- Terminfo lookup (Ulm): item 163.
+- Scrolling window (Ulm): built (`ScrollView`, item 24).
+- Display modes (Ulm): built (`Conxel` attributes, bold, reverse and the rest).
+- Function-key helpers (Ulm): built (`KeyEvent`, `ConsoleKey`).
+- Several terminals served from one process (Ulm): item 40 covers a remote driver; the desktop application has one terminal, so this is not a gap.
+- Keymaps (S-Lang): item 25, partly built (see the status below).
+
+#### Considered and skipped
+
+- **Tapestry and the Ulm module:** read; no new item (above).
+- **S-Lang:** read; a display and keyboard library whose page names no widgets, colour depth or mouse support. Not itemised.
+- **retroForth (Forth):** the manual page failed to load twice (TLS alert). Search found only the word lists and the RETRO Book in `https://brew.bsd.cafe/crc/retroforth`. A lead for a later run; no widget library is known.
+- **Input pushback and read-back in the Ulm module:** input pushback (`WindowUnget`) and reading a character back from a position (`DeviceChar`). Not added: the key router already offers a declined key to every control, and tests read the screen buffer.
+- **Groovy:** no Groovy library in the results; Lanterna is a Java library, and Java is covered.
+- **Searched, no terminal widget library found** (the results were other languages, GUI toolkits, or bindings to covered libraries): Standard ML, Wren, Hare, Ballerina, Dylan, Carbon, Fennel, Clean, C3, Arturo, Squirrel, Boo, Carp, Unicon, Chapel and Modula-3.
+- **Jai:** `serial-jai`, a termios binding only.
+- **Io:** the `curses` repository under `iolanguage`, last pushed in 2018; not maintained.
+- **Chapel:** `TerminalColors`, which styles text (colour and attributes) and has no widgets or input.
+- **Seed7:** a console type only, without a widget library.
+- **ReScript:** bindings to OpenTUI and Ink, both covered.
+- **Rebol:** Red's text backend, which is covered by the earlier Red entry.
+
+#### Suggested order
+
+No new items, so there is no order for this survey.
+
+#### Status after the pull of 2027-01-01
+
+- **Item 25 (pluggable key bindings, older comparison): now partly built.** `KeyMap` (`iConsole/Commands/KeyMap.cs`) and `KeyMapFile` (`iTerminal.Application/Services/KeyBindings/KeyMapFile.cs`) read `keymap.json` and give a command a key by its type name, or none; a key that the rules refuse, or one already given to an earlier binding, is skipped and reported. Not checked: whether the help screen is generated from the map. Search terms: `keymap.json`, `KeyMap`, `KeyMapFile`.
+- **Item 7 (inline images, older comparison): partly built.** Sixel is built (`iConsole/Graphics/SixelEncoder.cs`, `SixelOverlay.cs`, `TerminalGraphics.cs`). Kitty graphics and iTerm2 inline images are missing. Search terms that found nothing: `kitty` (the graphics use), `iterm`, `1337`, `File=inline`, and the APC start of a kitty graphics command. The one `iterm` match is a sixel check for the iTerm.app program (`TerminalGraphics.cs`, line 169).
+- **Item 2 (bracketed paste): still missing.** Search terms that found nothing: `2004h`, `BracketedPaste`, `PasteEvent`. `PasteHelper.IsPasteKey` (`iTerminal.Presentation/Helper/PasteHelper.cs`) tests the Ctrl+V key, not pasted text.
+- **Item 146 (alternate screen buffer): still missing** for the application. `1049` appears only in the embedded emulator (`iConsole/Emulation/TerminalEmulator.Sequences.cs`).
+- **Item 27 (declarative or reactive UI): still missing.** Search terms `Elm` and `ModelUpdateView` found nothing relevant (the `Elm` hits are substrings such as `LevelMIndicator`).

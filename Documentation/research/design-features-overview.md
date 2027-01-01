@@ -5,9 +5,9 @@ Design and usability work for iTerminal: a review of its controls, dialogs and p
 - **Review**: one section per scope, findings numbered.
 - **[Surveys](#surveys)**: sources, the Finder comparison and the open items.
 
-Findings and survey items share one number space. The highest number used is 234; gaps are numbers that are no longer open, and no number is reused.
+Findings and survey items share one number space. The highest number used is 257; gaps are numbers that are no longer open, and no number is reused.
 
-Method: the source was checked on 2026-12-31 on branch `claude/review-agents-file-managers-3d0dee` at commit `61bf425c`, by reading only (no build, no tests, no run, no render dump, no key trace, no timing). The file panel scope was re-read in full; in the other scopes each open finding was spot-checked by search or by reading the lines that changed since `ecd1c8c3`, and line numbers may be off by a few lines. Anything that needs a run to settle is marked **unverified**.
+Method: by reading source only (no build, no tests, no run, no render dump, no key trace, no timing). The two newest scopes (AI dialogs, information widgets) and Survey 8 were read on 2027-01-01 on branch `feature/sun-quake-swiss-air-widgets` at commit `56c1c4fc`. The other scopes were last checked on 2026-12-31 at `61bf425c`; on 2027-01-01 only findings 78, 90, 91, 188, 204, 207 and 221, whose files had changed, were re-checked and reworded, so other line numbers there may be off. Anything that needs a run to settle is marked **unverified**.
 
 ## Scopes
 
@@ -27,8 +27,10 @@ Method: the source was checked on 2026-12-31 on branch `claude/review-agents-fil
 | [Settings dialog: the eight pages, their text fields and their small-terminal layout](#settings-dialog-the-eight-pages-their-text-fields-and-their-small-terminal-layout) | 140, 141, 142, 143, 145 |
 | [Settings theme and language pickers: the theme manager and the language dialog](#settings-theme-and-language-pickers-the-theme-manager-and-the-language-dialog) | 155, 156 |
 | [System dialogs: Disk manager, Network manager and System information](#system-dialogs-disk-manager-network-manager-and-system-information) | 166, 169, 172 |
+| [AI dialogs: approval, AI manager, tools, MCP server and agent forms](#ai-dialogs-approval-ai-manager-tools-mcp-server-and-agent-forms) | 243, 244, 245, 246, 247, 248, 249, 250, 251 |
+| [Information widgets: report window and alarms](#information-widgets-report-window-and-alarms) | 252, 253, 254, 255, 256, 257 |
 
-Totals: 96 open findings (7 High, 46 Medium, 43 Low).
+Totals: 111 open findings (11 High, 53 Medium, 47 Low).
 
 ## iConsole list and text-input controls
 
@@ -309,7 +311,7 @@ Scope: how the XAML file panels read, show and walk a local folder, and the Ctrl
    - Effort: M
 
 221. **Typing cannot jump to a file: the XAML panel has no type-to-search** - Severity: **Medium**. Kind: usability, consistency.
-   - Where: [MainScreen.cs:1095](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs) to `:1131` (`HandlePanelKeyAsync` handles no Alt+letter but P and N), `:1193` (plain letters go to the command line), [EntryList.cs](../../iTerminal.Presentation.Xaml/Controls/EntryList.cs) (no filter; `EnableTypeAhead` is off and `ListBox` ignores Alt). The Alt+printable search lives in the console `ContentBrowser`, which the XAML screen does not use.
+   - Where: [MainScreen.cs:1119](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs) onwards (`HandlePanelKeyAsync` handles no Alt+letter but P and N), `:1217` (plain letters go to the command line), [EntryList.cs](../../iTerminal.Presentation.Xaml/Controls/EntryList.cs) (no filter; `EnableTypeAhead` is off and `ListBox` ignores Alt). The console `ContentBrowser`, which held the Alt+printable search, was deleted with the retired screen, so the search no longer exists anywhere.
    - Problem: in a folder of hundreds of files the only ways to one of them are the arrows, paging or the F7 search. `key-patterns.md`, `media-and-documents.md` and `mc-parity.md` ("Quick filter while typing") describe a type-to-search, and no global chord may use Alt+letter because of it. Heuristic: Efficiency, Consistency.
    - Improvement: give `FilePanel` an Alt+printable prefix that moves the cursor to the next matching name (the matching code of `ListBox.EnableTypeAhead`, moved to a shared helper), show the prefix in the frame, clear it with Esc before anything else, and keep Alt+P and Alt+N for command history. Add an end-to-end test that presses Alt+letter on a real panel.
    - Effort: M
@@ -399,8 +401,8 @@ Scope: `TransferDialog`, `DeleteDialog`, `RenameDialog`, `MultiRenameDialog`, `C
    - Effort: S to M.
 
 188. **The first error ends the whole batch, and the panels are not listed again** - Severity: **Medium**. Kind: usability (error recovery).
-   - Where: [ShellViewModel.cs:225](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (only cancellation is caught; `Reload` is after the loop, not in a `finally`), `:336` to `:343` (the same for delete), [FileCommands.cs:90](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs) (a message box with the exception text, for I/O and access errors only). Midnight Commander offers ignore, ignore all, retry or abort; survey item 180.
-   - Problem: one locked file in two hundred stops the rest. The message does not say how many were done, there is no Retry or Skip, and the rows already moved or deleted stay listed. Another exception type is lost on the worker and nothing is shown. `MultiRenameAsync` already relists in a `finally`. Heuristic: Error recovery.
+   - Where: [ShellViewModel.cs:225](../../iTerminal.Presentation.Xaml/Models/ShellViewModel.cs) (only cancellation is caught; `Reload` is after the loop, not in a `finally`), `:336` to `:343` (the same for delete), [MainScreen.cs:740](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs) (`RunReportingAsync` logs and shows any exception that is not a cancellation). Midnight Commander offers ignore, ignore all, retry or abort; survey item 180.
+   - Problem: one locked file in two hundred stops the rest. The message does not say how many were done, there is no Retry or Skip, and the rows already moved or deleted stay listed. `MultiRenameAsync` already relists in a `finally`. Heuristic: Error recovery.
    - Improvement: catch per row, ask through `IErrorPromptService` (Skip, Skip all, Retry, Cancel), relist in a `finally`, and end with "Copied 199 of 200; not report.docx: in use".
    - Effort: M.
 
@@ -472,7 +474,7 @@ Scope: `TransferDialog`, `DeleteDialog`, `RenameDialog`, `MultiRenameDialog`, `C
 
 ### What works well
 
-- Copy, move, delete and rename run on a worker ([FileCommands.cs:67](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs)), and an I/O or access error reaches a message box.
+- Copy, move, delete and rename run on a worker ([FileCommands.cs:67](../../iTerminal.Presentation.Xaml/Commands/FileCommands.cs)), and a failure of any type reaches a message box and the log.
 - The delete dialog starts on the Recycle Bin or Trash where there is one; without it the button reads "Delete for good" in the error colour with a warning line, and the title and colour follow the tick at once.
 - The overwrite question has no default button, offers Skip, Rename, Keep newer and Keep larger with a letter each, and Esc cancels the run.
 - A folder cannot replace itself or a folder it is inside ([FileSystemService.cs](../../iTerminal.Infrastructure/Services/FileSystemService.cs)).
@@ -546,7 +548,7 @@ Scope: tables, live data and labels across the XAML dialogs (a text search over 
 ### Findings
 
 207. **Many XAML screens are English only** - Severity: **Medium**. Kind: localization.
-   - Where: [GitDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/GitDialog.cs) with `GitModel.cs` (no localizer call), [ViewerDialog.cs:151](../../iTerminal.Presentation.Xaml/Dialogs/ViewerDialog.cs), [TorrentsDialog.cs:50](../../iTerminal.Presentation.Xaml/Dialogs/TorrentsDialog.cs), [MediaDialogs.cs](../../iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs), [FormatViewerModel.cs:11](../../iTerminal.Presentation.Xaml/Models/FormatViewerModel.cs). A text search of each dialog file with its page and same-named model finds no localizer call for 28 files in `Dialogs/`; a few of those, such as `MessageDialog` and `PromptDialog`, only show the caller's text.
+   - Where: [GitDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/GitDialog.cs) with `GitModel.cs` (no localizer call), [ViewerDialog.cs:151](../../iTerminal.Presentation.Xaml/Dialogs/ViewerDialog.cs), [TorrentsDialog.cs:50](../../iTerminal.Presentation.Xaml/Dialogs/TorrentsDialog.cs), [MediaDialogs.cs](../../iTerminal.Presentation.Xaml/Dialogs/MediaDialogs.cs), [FormatViewerModel.cs:11](../../iTerminal.Presentation.Xaml/Models/FormatViewerModel.cs). A text search of each dialog file with its page and same-named model found no localizer call for 28 files in `Dialogs/` at `61bf425c`; a few of those, such as `MessageDialog` and `PromptDialog`, only show the caller's text. The newer AI screens are half translated: [AiModelsDialog.cs:16](../../iTerminal.Presentation.Xaml/Dialogs/AiModelsDialog.cs) (title and buttons), [AiModelsModel.cs:409](../../iTerminal.Presentation.Xaml/Models/AiModelsModel.cs) (header rows and status lines), [ApprovalModel.cs:13](../../iTerminal.Presentation.Xaml/Models/ApprovalModel.cs) (the approval title and hint) and the field labels of [AiMcpServerDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/AiMcpServerDialog.xaml) and [AiAgentDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/AiAgentDialog.xaml).
    - Problem: a user of German, French, Spanish, Italian or Hungarian gets translated menus and then English titles, labels, questions and key hints. `CLAUDE.md` asks for a key in all six files for every new string. Heuristic: Consistency, Localization.
    - Improvement: one increment per dialog family, moving literals to `UiText.Get`; add a test that switches the language and draws each dialog, comparing with the English frame.
    - Effort: L
@@ -597,7 +599,7 @@ Scope: the menu bar and drop-downs (`iConsole`) and the XAML panel menu (`Contex
 78. **The menu bar shows its Ctrl+letter only by colour, and a translated title often has no such letter** - Severity: **Medium**. Kind: accessibility, localization.
    - Where: [MenuItem.cs:841](../../iConsole/Controls/MenuBar/MenuItem.cs), [ConxelString.cs:196](../../iConsole/Display/ConxelString.cs) (colour only, and nothing when the title lacks the letter), [MainScreen.xaml:10](../../iTerminal.Presentation.Xaml/Screens/MainScreen.xaml) (the letters).
    - Problem: the Ctrl+letter is shown by colour only, a translated title often lacks the letter, and in the Dark and Mainframe themes the letter is black on black (finding 205). Heuristic: Discoverability, Accessibility.
-   - Improvement: let `HighlightHotKey` also set `IsUnderline` (as `ContextMenu` does), and when the title lacks the letter draw a suffix such as `Werkzeuge(T)` in the bar. The width code in `TerminalMenuBar.OnInitializeLayout` and the click code in `MenuBar` read `Text.Length`, so keep the suffix inside the title text, not in the draw only.
+   - Improvement: let `HighlightHotKey` also set `IsUnderline` (as `ContextMenu` does), and when the title lacks the letter draw a suffix such as `Werkzeuge(T)` in the bar. The width code in [IndicatorMenuBar.cs:104](../../iTerminal.Presentation.Xaml/Controls/IndicatorMenuBar.cs) and the click code in `MenuBar` read `Text.Length`, so keep the suffix inside the title text, not in the draw only.
    - Effort: S to M. Related: the `&` marker for menu titles (console survey item 147) would give each language its own visible letter, but the keys would then differ by language, which `key-patterns.md` argues against; keep the key fixed and show it.
 
 74. **The panel menu is one long unsorted run of text rows, with no groups or letter keys** - Severity: **Medium**. Kind: usability.
@@ -664,7 +666,7 @@ Scope: the XAML F3 text viewer, F4 text and hex editor, the format viewer footer
 ### Findings
 
 204. **F3 and F4 read the whole file on the key path with no size limit** - Severity: **High**. Kind: performance.
-   - Where: [MainScreen.cs:964](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs), [ViewerModel.cs:78](../../iTerminal.Presentation.Xaml/Models/ViewerModel.cs) and `:101`, [EditorModel.cs:35](../../iTerminal.Presentation.Xaml/Models/EditorModel.cs), [FileSystemService.cs:149](../../iTerminal.Infrastructure/Services/FileSystemService.cs) (`File.ReadAllBytes`, returned as a finished task).
+   - Where: [MainScreen.cs:987](../../iTerminal.Presentation.Xaml/Screens/MainScreen.cs), [ViewerModel.cs:78](../../iTerminal.Presentation.Xaml/Models/ViewerModel.cs) and `:101`, [EditorModel.cs:35](../../iTerminal.Presentation.Xaml/Models/EditorModel.cs), [FileSystemService.cs:149](../../iTerminal.Infrastructure/Services/FileSystemService.cs) (`File.ReadAllBytes`, returned as a finished task).
    - Problem: F3 on a large log or a disk image freezes the screen while the bytes are read, decoded and split, holds several copies in memory, and above the array limit fails with no message (**unverified**: no large file was opened). Heuristic: Performance (200 ms), Error recovery.
    - Improvement: read on a background task with a "Reading..." state, page large files (`PagedDataSource`) or refuse text mode above a size and open the hex view over a stream.
    - Effort: M to L
@@ -721,15 +723,15 @@ Scope: the XAML contact manager, environment editor and workspace manager, which
    - Effort: M per dialog.
 
 90. **Restoring a workspace checks the folders with blocking calls on the key path and shows no busy state** - Severity: **Medium**. Kind: performance, feedback. **Unverified**.
-   - Where: [WorkspaceLayoutService.cs:89](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) (`Directory.Exists` and `File.Exists` before the first `await`).
-   - Problem: a workspace that holds a mapped network drive, a UNC path or an NFS mount that is gone makes `Directory.Exists` wait for the system timeout (many seconds on Windows) inside the key handler's synchronous part. The dialog has already closed, so the screen shows the old panels and nothing says a restore is running. A slow remote panel does the same through `SetUrlAsync`. Heuristic: Performance (key handler 200 ms), Feedback and visibility of status.
+   - Where: [XamlWorkspaceLayoutService.cs:73](../../iTerminal.Presentation.Xaml/Application/XamlWorkspaceLayoutService.cs) (`Directory.Exists` inside `ApplyAsync`, which has no `await` at all).
+   - Problem: a workspace that holds a mapped network drive, a UNC path or an NFS mount that is gone makes `Directory.Exists` wait for the system timeout (many seconds on Windows) inside the key handler's synchronous part. The dialog has already closed, so the screen shows the old panels and nothing says a restore is running. A slow drive panel may do the same through `OpenUrl`. Heuristic: Performance (key handler 200 ms), Feedback and visibility of status.
    - Improvement: run the existence check as `await Task.Run(...)` with a short timeout (a timeout adds the "no longer exists" problem to the list that the toast already reports), and notify "Restoring 'X'…" when the restore starts through the existing `INotificationService`. Confirm with a `ConsoleAppDriver` test whose layout service blocks, asserting that the key handler returns within 200 ms.
    - Effort: S to M.
 
 91. **Messages built in the services and a few labels are English literals, and the form picks its field by matching English words** - Severity: **Medium**. Kind: localization.
-   - Where: [Contact.cs:35](../../iTerminal.Presentation/Model/Contacts/Contact.cs), [ContactsDialog.cs:430](../../iTerminal.Presentation.Xaml/Dialogs/ContactsDialog.cs) (`Contains("email")`, `Contains("phone")`), `:137`, [EnvironmentDialog.cs:306](../../iTerminal.Presentation.Xaml/Dialogs/EnvironmentDialog.cs), [WorkspacesDialog.cs:142](../../iTerminal.Presentation.Xaml/Dialogs/WorkspacesDialog.cs), `:712`, [WorkspaceLayoutService.cs:45](../../iTerminal.Presentation/Services/Workspaces/WorkspaceLayoutService.cs) and `:101`, [SessionEnvironment.cs:24](../../iTerminal.Application/Services/SystemSettings/SessionEnvironment.cs).
+   - Where: [Contact.cs:35](../../iTerminal.Presentation/Model/Contacts/Contact.cs), [ContactsDialog.cs:430](../../iTerminal.Presentation.Xaml/Dialogs/ContactsDialog.cs) (`Contains("email")`, `Contains("phone")`), `:137`, [EnvironmentDialog.cs:306](../../iTerminal.Presentation.Xaml/Dialogs/EnvironmentDialog.cs), [WorkspacesDialog.cs:142](../../iTerminal.Presentation.Xaml/Dialogs/WorkspacesDialog.cs), `:712`, [XamlWorkspaceLayoutService.cs:15](../../iTerminal.Presentation.Xaml/Application/XamlWorkspaceLayoutService.cs) and `:75`, [SessionEnvironment.cs:24](../../iTerminal.Application/Services/SystemSettings/SessionEnvironment.cs).
    - Problem: a German user sees the English validation text, the English words in the workspace detail line and in the "back, except:" toast, and the English success message after changing a session variable. Once the contact messages are translated, the `Contains("email")` test stops working, and the cursor no longer jumps to the field at fault. Heuristic: Consistency (text), Localization.
-   - Improvement: give `Contact.Validate` a result that names the field (an `out` field index or a small enum next to the message), so the dialog never reads the text; take every message from `UiText.Get` with a key in all six `.resx` files in sorted position (the `SysVal.*` messages are the model). Use `DescribeBar` keys, translate the three layout-service problems, and use one localized "Any other key" label shared by the three dialogs. Test: switch the language to `de` and assert the contact error and the bar name differ from English.
+   - Improvement: give `Contact.Validate` a result that names the field (an `out` field index or a small enum next to the message), so the dialog never reads the text; take every message from `UiText.Get` with a key in all six `.resx` files in sorted position (the `SysVal.*` messages are the model). Use `DescribeBar` keys, translate the panel names and the two layout-service problems, and use one localized "Any other key" label shared by the three dialogs. Test: switch the language to `de` and assert the contact error and the bar name differ from English.
    - Effort: S to M.
 
 92. **Names, emails and values are cut and padded by UTF-16 length, so CJK, emoji and accented text misalign** - Severity: **Medium**. Kind: resilience to content. **Unverified** (no render of wide text).
@@ -994,6 +996,156 @@ Scope: the XAML Disk manager, Network manager and System information. Checked on
 1. Findings 172.
 2. Findings 166 and 169.
 
+## AI dialogs: approval, AI manager, tools, MCP server and agent forms
+
+Scope: `ApprovalDialog`, `AiModelsDialog` (Ctrl+F2), `AiExtensionsDialog`, `AiToolsDialog`, `AiMcpServerDialog`, `AiAgentDialog`, their models, and the approval lines built in `AiExtensions` and `AiPanelTools`. Read on 2027-01-01 at `56c1c4fc`; no run-time check. The AI bar itself was not reviewed.
+
+### Summary
+
+- The approval dialog can cut off what is being approved (243) and takes a `y` typed a moment before it was seen (244).
+- At 80x24 the AI manager shows no model rows (245).
+- Win: an MCP call is shown whole, wrapped and cleaned of control characters, and Enter never approves.
+
+### Findings
+
+243. **A built-in action can be approved without its targets being readable** - Severity: **High**. Kind: usability (error prevention).
+   - Where: [ApprovalDialog.xaml:6](../../iTerminal.Presentation.Xaml/Dialogs/ApprovalDialog.xaml) and `:7` (a one-line summary label and a list that cuts each row; no wrap, no sideways scroll), [AiPanelTools.cs:862](../../iTerminal.Presentation/AI/AiPanelTools.cs) (delete: full URLs), [AiPanelTools.ArchivesAndFolders.cs:440](../../iTerminal.Presentation/AI/AiPanelTools.ArchivesAndFolders.cs) (sync: both URLs in the summary). Survey item 235.
+   - Problem: on 80 columns "AI requests moving 3 item(s) from file:///... to the recycle bin. Review every target below." ends mid-path, and a long target loses its end, which is the file name. The user is asked to review what is not on screen. MCP calls do not have this problem, because `ApprovalLines` wraps them. Heuristic: Error prevention, Visibility of status.
+   - Improvement: move the `Wrap` helper of `AiExtensions` to a shared place, wrap every request's summary and actions to the dialog's inner width, and put the summary in the list so it scrolls with them. Test at 80x24 with a 150-character path.
+   - Effort: S to M. **Unverified**: arithmetic from the layout, not drawn.
+
+244. **A `y` typed as the approval dialog appears approves the action** - Severity: **High**. Kind: usability (error prevention).
+   - Where: [ApprovalDialog.cs:43](../../iTerminal.Presentation.Xaml/Dialogs/ApprovalDialog.cs) onwards (the first `y` key approves; no delay, no check that the dialog has been drawn).
+   - Problem: the dialog opens when the model decides to act, seconds after the question, while the user may be typing the next one. It takes the keyboard, and the next `y` of a sentence approves a delete, a sync or a tool, and for an MCP tool every later call of it. Heuristic: Error prevention. Finding 191 is the same weakness in the wipe dialog.
+   - Improvement: ignore keys until the dialog has been drawn and about 500 ms have passed (`ITimeProvider`), and drop keys queued before it opened. Test with a virtual clock.
+   - Effort: S. **Unverified**: confirm with a `ConsoleAppDriver` test that types while a fake model requests an action.
+
+245. **At 80x24 the AI manager has no room for a model** - Severity: **High**. Kind: usability (resilience to size).
+   - Where: [AiModelsDialog.cs:42](../../iTerminal.Presentation.Xaml/Dialogs/AiModelsDialog.cs) (four fifths of the screen), [AiModelsDialog.xaml:16](../../iTerminal.Presentation.Xaml/Dialogs/AiModelsDialog.xaml) (the model list is the only `Fill` row, among 19 fixed rows). Survey item 147.
+   - Problem: four fifths of 24 rows leaves about 17 inside the frame. The model list gets none, and the last rows, with the Tools & agents and Close buttons, are squeezed out too. Choosing a model is the dialog's main task. The end-to-end tests of this dialog run at 80x30. Heuristic: Resilience to size.
+   - Improvement: fill the screen below about 30 rows, drop the four blank rows and fold the four header lines into two, and give the model list a minimum height (`SizeRule.WithMin`). Test at 80x24 with `ScreenBuffer`.
+   - Effort: S. **Unverified**: arithmetic from the markup and the `StackPanel` shrink rule, not drawn.
+
+246. **Approving an MCP tool once approves it for the session, unseen and with no way back** - Severity: **Medium**. Kind: usability (error prevention, visibility).
+   - Where: [AiExtensions.cs:318](../../iTerminal.Infrastructure/AI/AiExtensions.cs) (the warning line), `:538` and `:556` (`_approved`, kept per server and tool). Survey items 235 to 237.
+   - Problem: the only yes allows later calls with any arguments. The user cannot allow one call, cannot see which tools are already allowed, cannot withdraw one except by changing the server or restarting, and later calls run with no sign on screen. The dialog says the scope, which helps. Heuristic: User control, Visibility of status.
+   - Improvement: two answers, `Y` for this call and `A` for the session; mark allowed tools in the tools list and let a key withdraw the mark; show the tool's name in the AI bar while it runs. This needs `ConfirmAsync` to return more than a `bool`.
+   - Effort: M.
+
+247. **The tools list leaves about eight cells for a description and has no way to read or find one** - Severity: **Medium**. Kind: usability.
+   - Where: [AiToolsModel.cs:11](../../iTerminal.Presentation.Xaml/Models/AiToolsModel.cs) (name padded to 32, source to 10, cost to 5), [AiToolsDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/AiToolsDialog.xaml) (no detail line, no filter, type-ahead off).
+   - Problem: on 80 columns the row is 54 cells before the description starts, so the user turns tools on and off by name alone; a name longer than 32 moves the columns; several dozen tools are walked row by row. Heuristic: Recognition rather than recall, Efficiency.
+   - Improvement: add a wrapped detail of two or three lines for the highlighted tool, size the name column from the names, turn on `EnableTypeAhead`, and use `TextWidth.Fit`.
+   - Effort: S to M.
+
+248. **Turning a tool on or off can move the list under the cursor** - Severity: **Low**. Kind: usability, consistency.
+   - Where: [ItemsListBox.cs:56](../../iConsole.Xaml/ItemsListBox.cs) (new items that do not equal the current one reset the scroll to the top), [AiToolsModel.cs:102](../../iTerminal.Presentation.Xaml/Models/AiToolsModel.cs) (Space replaces the row with a changed record, then selects it).
+   - Problem: in a scrolled list the highlighted row jumps to the bottom of the view on every Space, so toggling a run of neighbours means finding the place again. Heuristic: User control.
+   - Improvement: in `ItemsListBox.ItemsSource`, keep the scroll position and cursor index when the count is unchanged; this also serves other lists that replace a row. Test: toggle the tenth row of a scrolled list, the first visible row stays.
+   - Effort: S. **Unverified**: read from source, not drawn.
+
+249. **Editing an agent's instructions in the form joins all its lines** - Severity: **Medium**. Kind: usability (data loss).
+   - Where: [AiAgentModel.cs:29](../../iTerminal.Presentation.Xaml/Models/AiAgentModel.cs) and `:39` (`OneLine`; the original is kept only when the field is untouched).
+   - Problem: instructions of several lines, for example copied from an agent file, are shown as one line, and correcting one letter saves them without line breaks. Nothing says so. Heuristic: Error prevention.
+   - Improvement: edit Instructions in a multi-line `TextEditorControl`, or refuse to edit a multi-line value in the one-line box and say why.
+   - Effort: M.
+
+250. **The server and agent forms do not say how to save or leave, and show fields that do not apply** - Severity: **Low**. Kind: consistency, discoverability.
+   - Where: [AiMcpServerDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/AiMcpServerDialog.xaml) (command, arguments and folder beside URL and token; no buttons), [AiAgentDialog.xaml](../../iTerminal.Presentation.Xaml/Dialogs/AiAgentDialog.xaml), [FormXamlDialog.cs](../../iTerminal.Presentation.Xaml/Dialogs/FormXamlDialog.cs) (hints list Tab only).
+   - Problem: Enter saves and Esc discards, but neither is on screen; an HTTP server shows three fields it ignores; the form does not say that a token can come from the password store under `ai:mcp:<name>`. Heuristic: Discoverability, Consistency.
+   - Improvement: disable the fields of the other transport, add a hint line "Enter: save, Esc: cancel" and one naming the password entry.
+   - Effort: S.
+
+251. **A folder path that is refused is lost, and one that does not exist is accepted** - Severity: **Low**. Kind: usability (error recovery).
+   - Where: [AiExtensionsModel.cs:311](../../iTerminal.Presentation.Xaml/Models/AiExtensionsModel.cs) to `:325` (`FullPath` runs after the prompt has closed; existence is not checked).
+   - Problem: a relative or `~` path closes the prompt and leaves only a status line, so the path is typed again; a mistyped folder is listed as on and gives nothing. Heuristic: Error recovery.
+   - Improvement: expand `~`, validate inside the prompt and keep it open, and mark a missing folder in its row after a background check.
+   - Effort: S.
+
+### What works well
+
+- An MCP approval names the server and tool, shows every argument wrapped to 70 cells, says how many lines there are, and strips control and format characters.
+- `Y` approves, `N` or Esc refuses, Enter does nothing, and closing any other way refuses.
+- Model listing, downloads, connection tests and tool discovery run on their own tasks and are cancelled on close.
+- Delete asks in the status line; entries from `appSettings.json` are labelled and cannot be deleted.
+- The tools list states what the enabled tools cost in tokens and warns when a local model has too little room.
+
+### Research cross-reference
+
+- AI overview item 16 (a shared tool-approval shape) is the place for the richer answer of finding 246.
+- Home automation overview item 27 (ask on every call that changes a device) needs findings 246 and 244 settled first.
+- Survey items 235 to 238 are the design side of findings 243, 244 and 246.
+
+### Suggested order
+
+1. Findings 244, 245 and 243.
+2. Findings 246, 249 and 247.
+3. Findings 248, 250 and 251.
+
+## Information widgets: report window and alarms
+
+Scope: `ReportDialog` (Sun and Moon, Earthquakes, Swiss Alerts, Air Quality and UV), `ReportTexts`, `EarthquakeAlarmJob`, `SwissWarningAlarmJob` and their settings. Read on 2027-01-01 at `56c1c4fc`; no run-time check. The weather, stocks, map and other widget windows were not reviewed.
+
+### Summary
+
+- A severe warning is a toast of six seconds that is never repeated (252).
+- The report window cannot scroll (253), and outside Switzerland it reports that no warning covers the place (254).
+- Win: reports load in the background with a spinner, only the newest load lands, and air quality and UV come with words, not colour.
+
+### Findings
+
+252. **A severe warning or a strong quake is shown for a few seconds and never again** - Severity: **High**. Kind: usability (feedback).
+   - Where: [SwissWarningAlarmJob.cs:106](../../iTerminal.Presentation.Widgets/Jobs/SwissWarningAlarmJob.cs) to `:110` (always `Warning`, extreme included), [EarthquakeAlarmJob.cs:108](../../iTerminal.Presentation.Widgets/Jobs/EarthquakeAlarmJob.cs), [NotificationService.cs:54](../../iConsole/Services/NotificationService.cs) (6 s for a warning, 10 s for an error), `:93` of the Swiss job (what stands at start is recorded and not announced). Finding 30, survey item 239.
+   - Problem: a user who looks away, is in another window or starts the app after the warning was issued is never told. The toast history has no screen. The app's own wake-up alarm and to-do reminders stay until dismissed. Heuristic: Visibility of status, Consistency.
+   - Improvement: pass `Timeout.InfiniteTimeSpan` for severe, extreme and magnitude 6 and above, use `Error` for extreme, as `WatchAlarmJob` does for its alarm, and send the same text through `ITerminalNotificationService`. Announce a standing extreme warning once at start.
+   - Effort: S.
+
+253. **A report longer than the window is cut with no sign and no scrolling** - Severity: **Medium**. Kind: usability (resilience to size).
+   - Where: [ReportDialog.xaml:5](../../iTerminal.Presentation.Widgets.Xaml/Dialogs/ReportDialog.xaml) (`TextBlock`), [TextBlock.cs:45](../../iConsole/Controls/TextBlock.cs) (rows past the height are not drawn, long lines are cut), [ReportTexts.cs:24](../../iTerminal.Presentation.Widgets.Xaml/Reports/ReportTexts.cs) (up to 25 quakes). Finding 142 is the same control.
+   - Problem: on 80x24 the last quakes, or warnings after the first few and the source line, cannot be reached, and nothing says there are more. Heuristic: Visibility of status, Keyboard.
+   - Improvement: show the report in the read-only text viewer control, which scrolls and wraps (`TextViewerControl`), or in a `ListBox` of lines. Test: 25 quakes at 80x24, End shows the last.
+   - Effort: S to M. **Unverified**: not drawn.
+
+254. **"No warning" and "Alarm on" are shown when nothing can be watched** - Severity: **Medium**. Kind: usability (visibility of status).
+   - Where: [ReportTexts.cs:143](../../iTerminal.Presentation.Widgets.Xaml/Reports/ReportTexts.cs) ("No warning covers {0} now." for any home place), [ReportModel.cs:107](../../iTerminal.Presentation.Widgets.Xaml/Models/ReportModel.cs) (the alarm line reads the switch only), [SwissWarningAlarmJob.cs:78](../../iTerminal.Presentation.Widgets/Jobs/SwissWarningAlarmJob.cs) and `:60` (returns with no home; a failed check goes to `Debug.WriteLine`).
+   - Problem: with a home in another country the Swiss Alerts window says no warning covers it, which reads as "you are safe". With no home place, or a feed that fails for days, the line still says the alarm is on. Heuristic: Match between the system and the real world, Visibility of status.
+   - Improvement: say "Swiss warnings cover Switzerland only" when the home's country is another one; in the alarm line add "no home place" or "last checked HH:mm" or "last check failed", and log through `Serilog.ILogger`.
+   - Effort: S.
+
+255. **Times lack their day, and a warning's start, status and type are not shown or used** - Severity: **Medium**. Kind: usability.
+   - Where: [ReportTexts.cs:127](../../iTerminal.Presentation.Widgets.Xaml/Reports/ReportTexts.cs), `:148` and `:179` (`HH:mm` only), [SwissWarning.cs:25](../../iTerminal.Presentation.Widgets/Services/Alerts/SwissWarning.cs) (active means not expired; `Onset` is read and not used) and `:97` (the feed's status and message type are not read). Survey item 240.
+   - Problem: "until 06:00" may be tomorrow or past midnight the day after; a warning that starts tomorrow is listed with no start; a quake list across midnight gives no date. A test or cancellation message, if the feed sends one, would be treated as a warning (**unverified**). Heuristic: Recognition, Error prevention.
+   - Improvement: add the date when it is not today, show "from ... until ..." for a future warning, and skip entries whose status is not actual or whose type is a cancellation.
+   - Effort: S.
+
+256. **The alarms start on by themselves and their limits cannot be changed in the app** - Severity: **Medium**. Kind: usability (user control, discoverability).
+   - Where: [AlarmSettings.cs:23](../../iTerminal.Presentation.Widgets/Services/Alarms/AlarmSettings.cs) (on unless the setting says off), `:18` and `:21` (magnitude 4.5, 500 km; no screen writes them), [ReportTexts.cs:42](../../iTerminal.Presentation.Widgets.Xaml/Reports/ReportTexts.cs) (the list uses the default radius, not the setting the alarm uses). Survey item 241.
+   - Problem: the only switch is `A` inside two report windows the user may never open, and the Swiss feed, about 2.7 MB when read on 2027-01-01, is then fetched every 15 minutes once a home place is set. Heuristic: User control, Discoverability.
+   - Improvement: add an Alarms group to Settings with both switches, magnitude and radius, ask when a home place is first set, and have the list read the same radius.
+   - Effort: M.
+
+257. **Warning severity and event come through untranslated in translated sentences** - Severity: **Low**. Kind: localization.
+   - Where: [SwissWarningAlarmJob.cs:108](../../iTerminal.Presentation.Widgets/Jobs/SwissWarningAlarmJob.cs), [ReportTexts.cs:149](../../iTerminal.Presentation.Widgets.Xaml/Reports/ReportTexts.cs).
+   - Problem: a German user reads "Severe warning:" inside a German sentence. The report says the feed is in English; the toast does not. Heuristic: Consistency.
+   - Improvement: map the four severity words to `UiText` keys, as the air quality bands are; leave the feed's own event text.
+   - Effort: S.
+
+### What works well
+
+- Loads run on a background task with "Loading..." and a spinner; closing cancels them and only the newest result lands.
+- With no home place the report says exactly how to set one.
+- Air quality and UV values carry a word for their band, and no meaning rests on colour.
+- The alarms do not announce the day's old events on every start.
+
+### Research cross-reference
+
+- Home automation overview item 23 (sensor and event alerts) plans a job like the Swiss warning job; findings 252 and 254 should be fixed before it is copied.
+
+### Suggested order
+
+1. Findings 252, 254 and 255 (small, and about safety).
+2. Findings 253, then 256 and 257.
+
 ## Surveys
 
 Patterns taken from documentation, README and guideline pages, not from run-time behaviour. "Not found" means a case-insensitive search of `iConsole/`, `iTerminal.Application/`, `iTerminal.Domain/`, `iTerminal.Infrastructure/`, `iTerminal.Presentation/`, `iTerminal.Presentation.Xaml/`, `iTerminal.Composition/` and `iTerminal/` (`*.cs` and `*.xaml`, build output left out) at `61bf425c` found nothing for the terms listed. Anything marked **unverified** rests on a search snippet, a secondary source or reading alone.
@@ -1023,6 +1175,15 @@ Patterns taken from documentation, README and guideline pages, not from run-time
 | Terminal specifications | specification | no date on the pages | Kitty keyboard protocol, colour-scheme notices (mode 2031), a proposed screen-reader sequence (Windows Terminal #13666) | https://sw.kovidgoyal.net/kitty/keyboard-protocol/, https://raw.githubusercontent.com/contour-terminal/contour/master/docs/vt-extensions/color-palette-update-notifications.md |
 | WCAG 2.2 | guideline | Understanding pages | use of colour, non-text contrast, focus not obscured, reflow, error suggestion, timing, status messages | https://www.w3.org/WAI/WCAG22/ |
 | Other guidelines | guideline | various | Nielsen's heuristics, NO_COLOR, Command Line Interface Guidelines, WAI-ARIA keyboard practice, GNOME dialogs and configuration, Windows confirmations and progress | https://www.nngroup.com/articles/ten-usability-heuristics/, https://no-color.org, https://clig.dev/, https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/, https://developer.gnome.org/hig/, https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm |
+| Model Context Protocol, tools | specification | 2026-07-28 | a person can refuse a call, tool inputs shown first, clear sign when a tool runs, which tools are exposed | https://modelcontextprotocol.io/specification/latest/server/tools |
+| Claude Code, permissions | terminal application | read 2027-01-01 | once or do-not-ask-again, a note with the answer, a screen to view and remove rules | https://code.claude.com/docs/en/permissions |
+| VS Code, approvals | editor | page dated 2026-12-15 | allow once, for the session or always; manage and reset approvals | https://code.visualstudio.com/docs/agents/run/approvals |
+| Apple HIG, Managing notifications | guideline | read 2027-01-01 | urgency levels matched to importance, in-app control of notification choices | https://developer.apple.com/design/human-interface-guidelines/managing-notifications |
+| GNOME HIG, Notifications | guideline | read 2027-01-01 | remove what is no longer valid, do not rely on a notification alone, a way to turn them off | https://developer.gnome.org/hig/patterns/feedback/notifications.html |
+| WAI-ARIA APG, Alert dialog | guideline | read 2027-01-01 | a modal alert carries its message as the description | https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/ |
+| Google public alerts, CAP changes | guideline | undated | update and cancel messages replace earlier alerts | https://developers.google.com/public-alerts/guides/additional-guidelines/event-changes-expiration |
+| Krusader handbook | twin-panel file manager | development version, undated | job queue that runs copy, move and pack one at a time | https://docs.kde.org/trunk_kf6/en/krusader/krusader/basic.html |
+| termscp | terminal file transfer | 0.19.0, 2025-11 (**unverified**, search result) | desktop notification when a large transfer ends | https://raw.githubusercontent.com/veeso/termscp/main/README.md |
 
 Skipped: third-party Finder tutorials and Apple Community threads (not Apple's documentation, so Finder's merge and "Keep Both" prompt is not claimed here), Total Commander (covered by `Documentation/mc-parity.md`), the Haskell package also named clifm (a different project), joshuto, and forks and third-party cheat sheets of the tools above.
 
@@ -1128,3 +1289,37 @@ This table covers the design side (layout, views, Quick Look, navigation, feedba
 4. Items 198, 176 and 193 with the file-operation findings.
 5. Items 153, 154 and 107 together; then 231 if macOS users ask for Finder tags.
 6. The rest, which are low or need a decision first (182, 197, 149, 161).
+
+### Survey 8: agent approvals (MCP, Claude Code, VS Code), notification guidance (Apple, GNOME, CAP alerts), Krusader and termscp
+
+Sources: the last nine rows of the table above, read on 2027-01-01. Basis: documentation, guideline pages and README, not run-time behaviour. "Not found" means a case-insensitive search of `iConsole/`, `iTerminal.Application/`, `iTerminal.Domain/`, `iTerminal.Infrastructure/`, `iTerminal.Presentation/`, `iTerminal.Presentation.Xaml/`, `iTerminal.Presentation.Widgets/`, `iTerminal.Presentation.Widgets.Xaml/`, `iTerminal.Composition/` and `iTerminal/` (`*.cs` and `*.xaml`, build output left out) on `feature/sun-quake-swiss-air-widgets` at `56c1c4fc`. Skipped: Far Manager (already covered), third-party write-ups and issue trackers about the agent tools (not their documentation).
+
+**Approvals**
+
+- 235. **The person chooses how long a yes lasts** - Partly present: an MCP yes lasts the session and says so; a built-in action is asked each time; there is no choice. Seen in: VS Code, Claude Code. See finding 246.
+- 236. **A place to see and withdraw what was allowed** - Missing. Not found: `RevokeApproval`, `ResetApproval`, `ClearApprov`, `ManageApproval`, `ForgetApproval`. Seen in: VS Code, Claude Code.
+- 237. **A visible sign when the model runs a tool** - Missing for calls that need no new approval. Not found: `FunctionCallContent`, `ToolInvoked`, `ToolCall`, `Running tool`. Seen in: MCP specification.
+- 238. **A note sent with a refusal** - A refusal only says the user did not allow it. Not found: `DenyReason`, `RefusalReason`, `ApprovalNote`. Seen in: Claude Code. Low.
+
+**Notifications and alerts**
+
+- 239. **A desktop notification for what matters while the terminal is not in view** - Partly present: `ITerminalNotificationService` writes OSC 9 or 777 and is registered, and no code in the application calls it. Seen in: termscp (**unverified** version), GNOME.
+- 240. **A warning that is cancelled or updated is withdrawn** - Missing. Not found: `message_type`, `msgType`, `MessageType`; `Dismiss(` has no caller in the alarm jobs. Seen in: Google public alerts, GNOME. See finding 255.
+- 241. **Notification choices in the settings** - Partly present: a switch inside two report windows; no Settings entry for any alarm. Seen in: Apple HIG, GNOME. See finding 256.
+
+**File operations**
+
+- 242. **A queue for copies and moves** - Each operation runs at once, and the XAML file commands bypass the task manager (finding 186). Not found: `JobQueue`, `QueueMode`, `QueueCopy`, `Add to queue`. Seen in: Krusader. Low; follows finding 186.
+
+#### Suggested order
+
+1. Item 239 with finding 252 (the service exists).
+2. Items 237, 235 and 236 with finding 246.
+3. Items 241 and 240 with findings 256 and 255.
+4. Items 238 and 242.
+
+#### Already covered
+
+- The least destructive choice as default: item 196. The APG alert description for screen readers: item 161.
+- Turning off the delete confirmation (Krusader): item 197. Reading a notification again (GNOME): finding 30.
+- Showing which tools are exposed and their inputs before a call (MCP): present in the tools list and the MCP approval dialog.
