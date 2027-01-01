@@ -308,7 +308,7 @@ check" says what was found in the code; "Build notes" says what the feature need
 For balance, and because these should be kept in any future comparison:
 
 - Remote drives beyond the usual protocol set: Docker containers, git revisions, the recycle bin
-  and freedesktop Trash, cloud drives, MTP, the iPhone drive, and a memory drive.
+  and freedesktop Trash, cloud drives, MTP, and a memory drive.
 - Integrity tools built in: checksums with automatic verification of `.sha256` and
   `SHA256SUMS` files, signing with gpg, Authenticode and key files, a duplicate finder and disk
   usage.

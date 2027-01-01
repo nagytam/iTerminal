@@ -87,7 +87,6 @@
       <p:MenuItem Title="-" />
       <p:MenuItem Title="Disk Manager&#9;Alt+F9" Command="{Command DiskManager}" />
       <p:MenuItem Title="Network Manager&#9;Ctrl+F5" Command="{Command Network}" />
-      <p:MenuItem Title="iPhone Browser&#9;Alt+F11" Command="{Command IPhone}" />
       <p:MenuItem Title="-" />
       <p:MenuItem Title="Settings&#9;Shift+F8" Command="{Command Settings}" />
       <p:MenuItem Title="-" />

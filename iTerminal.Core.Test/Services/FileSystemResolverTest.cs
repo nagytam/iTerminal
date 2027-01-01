@@ -60,7 +60,6 @@ public class FileSystemResolverTest
     [DataRow("ftp://me@files.example.com/pub/a.txt")]
     [DataRow("smb://me@nas/share/My Documents/a.txt")]
     [DataRow("dav://me@cloud.example.com/dir/a.txt")]
-    [DataRow("iphone://0000-1111/DCIM/a.jpg")]
     public void ARemoteAccountWithNoSharedServiceIsServedByThePanelShowingIt(string url)
     {
         var panel = new Mock<IContentModel>();

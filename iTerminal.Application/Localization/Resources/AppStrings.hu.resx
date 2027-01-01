@@ -1240,9 +1240,6 @@
   <data name="CmdDesc.2afe83cc" xml:space="preserve">
     <value>A panelek alatti sáv váltása az MI-prompt és a terminál parancssora között.</value>
   </data>
-  <data name="CmdDesc.2b34cda5" xml:space="preserve">
-    <value>Csatlakoztatott iPhone / iPad böngészése és meghajtóként csatolása.</value>
-  </data>
   <data name="CmdDesc.2c506e85" xml:space="preserve">
     <value>Az iTerminal újraindítása rendszergazdai (root) jogokkal, és ez a példány bezárása.</value>
   </data>
@@ -2316,9 +2313,6 @@
   </data>
   <data name="CmdTitle.be176b00" xml:space="preserve">
     <value>Térkép</value>
-  </data>
-  <data name="CmdTitle.c12678c5" xml:space="preserve">
-    <value>iPhone-böngésző</value>
   </data>
   <data name="CmdTitle.c15301c0" xml:space="preserve">
     <value>Kicsomagolás</value>
@@ -5878,9 +5872,6 @@
   <data name="Empty.HostsNone" xml:space="preserve">
     <value> Nincs találat — az r újra keres.</value>
   </data>
-  <data name="Empty.IPhoneLooking" xml:space="preserve">
-    <value> Eszközök keresése…</value>
-  </data>
   <data name="Empty.Loading" xml:space="preserve">
     <value> Betöltés…</value>
   </data>
@@ -8004,9 +7995,6 @@
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:keresés/olvasás  Tab:mező  F3:teljes  F2:böngésző  Esc:bezár</value>
   </data>
-  <data name="Hints.IPhoneBrowser" xml:space="preserve">
-    <value>r:újrakeresés  Enter:megnyitás  Esc:bezár</value>
-  </data>
   <data name="Hints.ImageViewer" xml:space="preserve">
     <value> c:szín  i:infó  r/l:forgat  h/v:tükröz  ←/→:előző/követ  Esc:bezár</value>
   </data>
@@ -8168,21 +8156,6 @@
   </data>
   <data name="Hover.Week" xml:space="preserve">
     <value>{0}. hét</value>
-  </data>
-  <data name="IPhone.Connected" xml:space="preserve">
-    <value>Csatlakoztatott eszközök</value>
-  </data>
-  <data name="IPhone.NoDevices" xml:space="preserve">
-    <value> Nem található iOS-eszköz. Csatlakoztasson egy iPhone-t, oldja fel, és bízzon meg ebben a számítógépben – utána r újra keres.</value>
-  </data>
-  <data name="IPhone.OpenFailed" xml:space="preserve">
-    <value>Nem sikerült megnyitni: {0}: {1}</value>
-  </data>
-  <data name="IPhone.Opening" xml:space="preserve">
-    <value>{0} megnyitása...</value>
-  </data>
-  <data name="IPhone.ScanError" xml:space="preserve">
-    <value>Eszközkeresési hiba: {0}</value>
   </data>
   <data name="Icon.NotReadable" xml:space="preserve">
     <value>Ezt az ikonfájlt nem lehetett beolvasni.</value>
@@ -9176,9 +9149,6 @@
   </data>
   <data name="Menu.ZoomPanel" xml:space="preserve">
     <value>Panel nagyítása</value>
-  </data>
-  <data name="Menu.iPhoneBrowser" xml:space="preserve">
-    <value>iPhone-böngésző</value>
   </data>
   <data name="Moon.FirstQuarter" xml:space="preserve">
     <value>Első negyed</value>

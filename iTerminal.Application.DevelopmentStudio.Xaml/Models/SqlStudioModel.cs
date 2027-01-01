@@ -49,7 +49,7 @@ public sealed class SqlQueryWindow(string title, string text = "")
 /// </summary>
 public sealed class SqlStudioModel : ObservableModel, IDisposable
 {
-    public const string Keys = "F5 run  Shift+F5 cancel  F6 plan  F7 new window  F8 close  Ctrl+PgUp/PgDn switch";
+    public const string Keys = "F5 run  Shift+F5 cancel  F6 plan  F7 new window  F8 close  Ctrl+PgUp/PgDn switch  Ctrl+Space complete";
 
     public const string MoreKeys = "F9 connect  F10 disconnect  F11 export results  F12 history  Enter expand  s c i u d x e script  Esc close";
 
@@ -129,6 +129,11 @@ public sealed class SqlStudioModel : ObservableModel, IDisposable
     /// <summary>The SQL of the active window, as the editor holds it.</summary>
     public string ActiveText => ActiveWindow.Text;
 
+    private SqlCompletionSchema _completionSchema = SqlCompletionSchema.Empty;
+
+    /// <summary>The tables, views and columns the query editor completes from. Empty until a database is listed; read on the dialog's thread.</summary>
+    public SqlCompletionSchema CompletionSchema => _completionSchema;
+
     public void SetActiveText(string text) => ActiveWindow.Text = text;
 
     // ---------------------------------------------------------------- the connections
@@ -205,6 +210,7 @@ public sealed class SqlStudioModel : ObservableModel, IDisposable
         if (_session is null) return;
         var old = _session;
         _session = null;
+        _completionSchema = SqlCompletionSchema.Empty;
         _ = old.Database.DisposeAsync().AsTask();
     }
 
@@ -298,7 +304,43 @@ public sealed class SqlStudioModel : ObservableModel, IDisposable
                 database.Loaded = true;
                 RebuildRows();
             });
+            await LoadCompletionSchemaAsync(session, items, token);
         }, $"Could not list the objects of {database.Text}");
+    }
+
+    /// <summary>
+    /// Reads the columns of the tables and views the query editor completes from. It runs after the explorer has its list, one
+    /// table at a time, so the server is never held for long. A table that cannot be read is left out; the rest still complete.
+    /// </summary>
+    private async Task LoadCompletionSchemaAsync(SqlSessionState session, IReadOnlyList<SqlObject> items, CancellationToken token)
+    {
+        IReadOnlyList<SqlObject> objects = items.Where(item => item.Kind is SqlObjectKind.Table or SqlObjectKind.View).ToList();
+        var columns = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (SqlObject item in objects.Take(SqlCompletionSchema.MaxObjects))
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                IReadOnlyList<SqlColumn> found = await OnGateAsync(session.Database, token, db => db.ListColumnsAsync(item, token));
+                IReadOnlyList<string> names = found.Select(column => column.Name).ToList();
+                columns[item.Name] = names;
+                columns[item.FullName] = names;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException and not OutOfMemoryException)
+            {
+                // Left out of completion; the other tables still complete.
+            }
+        }
+
+        var schema = new SqlCompletionSchema(objects.Select(item => item.Name).ToList(), columns);
+        Post(() =>
+        {
+            // A schema read for a connection that has since gone is not kept.
+            if (ReferenceEquals(_session, session))
+            {
+                _completionSchema = schema;
+            }
+        });
     }
 
     private void LoadObjectDetails(SqlExplorerNode table)

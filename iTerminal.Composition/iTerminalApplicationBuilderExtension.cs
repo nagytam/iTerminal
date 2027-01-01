@@ -43,7 +43,7 @@ using iTerminal.Presentation.Tasks;
 
 namespace iTerminal.Composition;
 
-#pragma warning disable S101 // The name is the product's own naming (iTerminal, iPhone) or the Win32 name the structure mirrors; renaming it would hide the link.
+#pragma warning disable S101 // The name is the product's own naming (iTerminal) or the Win32 name the structure mirrors; renaming it would hide the link.
 public static class iTerminalApplicationBuilderExtension
 #pragma warning restore S101
 {
@@ -570,8 +570,6 @@ public static class iTerminalApplicationBuilderExtension
             return new iTerminal.Application.Services.Obex.UnavailableObexBackend("Bluetooth file transfer can only be browsed on Linux (BlueZ).");
         });
         services.AddSingleton<iTerminal.Application.Services.Obex.IObexDriveService, iTerminal.Application.Services.Obex.ObexDriveService>();
-        services.AddSingleton<IIPhoneFileSystemService, IPhoneFileSystemService>();
-        services.AddSingleton<IIPhoneDeviceService, IPhoneDeviceService>();
         services.AddTransient<IArchiveFileSystemService, ArchiveFileSystemService>();
         services.AddSingleton<IPasswordManager>(serviceProvider => new PasswordManager(
             Path.Combine(databaseDirectory, "passwords.sqlite"),

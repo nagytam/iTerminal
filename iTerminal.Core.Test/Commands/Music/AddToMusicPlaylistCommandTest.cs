@@ -46,7 +46,7 @@ public class AddToMusicPlaylistCommandTest
         var contentModelService = new ContentModelService(
             new TaskManager(), settingsService, new FileSystemService(),
             Mock.Of<IMemoryDriveService>(), Mock.Of<ISshFileSystemService>(),
-            Mock.Of<ISmbFileSystemService>(), Mock.Of<IIPhoneFileSystemService>(),
+            Mock.Of<ISmbFileSystemService>(),
             Mock.Of<INetworkProfileService>(), Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),
             new FolderHistoryService(settingsService),

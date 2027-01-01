@@ -51,7 +51,7 @@ public class InstantiateAllTypesTest
             }
 
             // Only reflect over this solution's own assemblies. The "i*.dll" glob also matches
-            // third-party bindings (e.g. iMobileDevice-net.dll) whose native handle/API types are
+            // third-party bindings (e.g. a native library binding) whose native handle/API types are
             // not meant to be default-constructed and are out of scope for this coverage check.
             string? asmName = asm.GetName().Name;
             if (asmName is null

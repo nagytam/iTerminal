@@ -12,7 +12,7 @@ namespace iTerminal.Presentation.Helper;
 ///
 /// Only <see cref="Model.ContentModels.ContentModelFileSystem"/> notices a change by itself, and
 /// only because it runs a <see cref="FileSystemWatcher"/> over the folder it is showing. The memory
-/// drive, SSH, SMB, iPhone and archive models have nothing watching them, so without this a panel
+/// drive, SSH, SMB and archive models have nothing watching them, so without this a panel
 /// keeps drawing the listing it had before the operation until the user navigates away and back —
 /// a file copied onto a <c>memdrive://</c> or <c>ssh://</c> panel simply does not appear.
 /// </summary>

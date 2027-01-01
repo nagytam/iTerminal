@@ -2,6 +2,8 @@ using iConsole.Data;
 using iConsole.Services;
 using iConsole.Xaml;
 using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Model;
+using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
+using iTerminal.Application.DevelopmentStudio.Xaml.Controls;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Dialogs;
@@ -22,11 +24,19 @@ public sealed partial class SqlStudioDialog : XamlDialog
     /// <summary>The window the editor shows, so a switch of windows saves the text of the one it leaves.</summary>
     private SqlQueryWindow? _shown;
 
+    /// <summary>The completion list under the editor's cursor, and the suggestions it shows: the row the user picks is <c>_completionItems[i]</c>.</summary>
+    private readonly SqlCompletionPopup _completion;
+    private IReadOnlyList<SqlCompletionItem> _completionItems = [];
+
+    /// <summary>The characters before the cursor that an accepted suggestion replaces: the identifier being typed.</summary>
+    private int _completionPrefixLength;
+
     public SqlStudioDialog(IThemeService themeService, IServiceProvider services, SqlStudioModel model)
         : base("SQL studio", themeService)
     {
         _theme = themeService;
         _services = services;
+        _completion = new SqlCompletionPopup(themeService);
         ViewModel = model;
         InitializeComponent(services, ViewModel);
         ShowWindow();
@@ -52,6 +62,7 @@ public sealed partial class SqlStudioDialog : XamlDialog
 
     public override void Close()
     {
+        _completion.Hide();
         SaveEditorText();
         ViewModel.Dispose();
         base.Close();
@@ -93,6 +104,18 @@ public sealed partial class SqlStudioDialog : XamlDialog
         if (keyEvent.KeyPressType != KeyPressType.Down)
         {
             return await base.HandleKeyEventAsync(keyEvent);
+        }
+
+        // While the completion list is up, its keys come first; Esc takes the list down before it can close the dialog.
+        if (_completion.IsOpen && HandleCompletionKey(keyEvent))
+        {
+            return true;
+        }
+
+        if (keyEvent.Control && !keyEvent.Alt && keyEvent.ConsoleKey == ConsoleKey.Spacebar)
+        {
+            await ShowCompletionsAsync();
+            return true;
         }
 
         if (keyEvent.Control && keyEvent.ConsoleKey is (ConsoleKey.PageUp or ConsoleKey.PageDown))
@@ -148,8 +171,95 @@ public sealed partial class SqlStudioDialog : XamlDialog
             return await HandleExplorerKeyAsync(keyEvent);
         }
 
-        return await base.HandleKeyEventAsync(keyEvent);
+        bool handled = await base.HandleKeyEventAsync(keyEvent);
+        await UpdateCompletionAfterKeyAsync(keyEvent);
+        return handled;
     }
+
+    /// <summary>The list's own keys: Up and Down move the highlight, Enter and Tab take it, Esc takes the list down. Any other key is typing.</summary>
+    private bool HandleCompletionKey(KeyEvent keyEvent)
+    {
+        if (keyEvent.Control || keyEvent.Alt)
+        {
+            return false;
+        }
+
+        switch (keyEvent.ConsoleKey)
+        {
+            case ConsoleKey.UpArrow:
+                _completion.Move(-1);
+                return true;
+            case ConsoleKey.DownArrow:
+                _completion.Move(1);
+                return true;
+            case ConsoleKey.Enter:
+            case ConsoleKey.Tab:
+                AcceptCompletion();
+                return true;
+            case ConsoleKey.Escape:
+                _completion.Hide();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>After a key the editor took: a '.' opens the list for the qualifier, a letter or Backspace narrows an open list, anything else closes it.</summary>
+    private async Task UpdateCompletionAfterKeyAsync(KeyEvent keyEvent)
+    {
+        if (!Editor.IsFocused || keyEvent.Control || keyEvent.Alt)
+        {
+            _completion.Hide();
+            return;
+        }
+
+        if (keyEvent.KeyChar == '.')
+        {
+            await ShowCompletionsAsync();
+        }
+        else if (!_completion.IsOpen)
+        {
+            return;
+        }
+        else if (keyEvent.ConsoleKey == ConsoleKey.Backspace || char.IsLetterOrDigit(keyEvent.KeyChar) || keyEvent.KeyChar == '_')
+        {
+            await ShowCompletionsAsync();
+        }
+        else
+        {
+            _completion.Hide();
+        }
+    }
+
+    /// <summary>Works out the suggestions for the cursor and shows them, or takes the list down when there are none.</summary>
+    private async Task ShowCompletionsAsync()
+    {
+        SqlCompletionResult result = SqlCompletion.Suggest(Editor.AllText, Editor.CursorOffset, ViewModel.CompletionSchema);
+        _completionItems = result.Items;
+        _completionPrefixLength = result.Prefix.Length;
+        if (result.Items.Count == 0)
+        {
+            _completion.Hide();
+            return;
+        }
+
+        await _completion.ShowAsync(Editor, Editor.CursorOnScreen, result.Items.Select(CompletionLabel).ToList());
+    }
+
+    /// <summary>Puts the highlighted suggestion in place of the word being typed, as one edit that Undo takes back.</summary>
+    private void AcceptCompletion()
+    {
+        int index = _completion.SelectedIndex;
+        _completion.Hide();
+        if (index < 0 || index >= _completionItems.Count)
+        {
+            return;
+        }
+
+        Editor.ReplaceBeforeCursor(_completionPrefixLength, _completionItems[index].Text);
+    }
+
+    private static string CompletionLabel(SqlCompletionItem item) => $"{item.Text}  {item.Kind.ToString().ToLowerInvariant()}";
 
     /// <summary>The explorer's keys: Enter opens or expands, Right and Left expand and collapse, and a letter scripts the object.</summary>
     private async Task<bool> HandleExplorerKeyAsync(KeyEvent keyEvent)

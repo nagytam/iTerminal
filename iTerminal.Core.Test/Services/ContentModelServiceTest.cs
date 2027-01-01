@@ -35,7 +35,6 @@ public class ContentModelServiceTest
             memoryDrive.Object,
             sshFs.Object,
             Mock.Of<ISmbFileSystemService>(),
-            Mock.Of<IIPhoneFileSystemService>(),
             Mock.Of<INetworkProfileService>(),
             Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),

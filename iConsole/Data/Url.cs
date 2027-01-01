@@ -174,8 +174,7 @@ public partial class Url
             else if (ContainerType == ContainerType.SshFileSystem
                      || ContainerType == ContainerType.FtpFileSystem
                      || ContainerType == ContainerType.SmbFileSystem
-                     || IsHttpPathDrive
-                     || ContainerType == ContainerType.IPhoneFileSystem)
+                     || IsHttpPathDrive)
             {
                 var fullName = FullName;
                 if (fullName.EndsWith('/'))
@@ -209,8 +208,7 @@ public partial class Url
             else if (ContainerType == ContainerType.SshFileSystem
                      || ContainerType == ContainerType.FtpFileSystem
                      || ContainerType == ContainerType.SmbFileSystem
-                     || IsHttpPathDrive
-                     || ContainerType == ContainerType.IPhoneFileSystem)
+                     || IsHttpPathDrive)
             {
                 var fullName = FullUrl;
                 if (fullName.EndsWith('/'))
@@ -276,11 +274,6 @@ public partial class Url
             {
                 var userPart = string.IsNullOrEmpty(Username) ? string.Empty : Username + "@";
                 var target = Data.Container.SMB + userPart + Host + "/" + Share + "/";
-                return new Url(target);
-            }
-            else if (ContainerType == ContainerType.IPhoneFileSystem)
-            {
-                var target = Data.Container.IPHONE + Host + "/";
                 return new Url(target);
             }
             else if (ContainerType == ContainerType.Docker && Host.Length > 0)
@@ -713,33 +706,6 @@ public partial class Url
                 _container = cloudScheme;
                 _directorySeparatorChar = DirectorySeparatorSlashChar;
             }
-            else if (_url.StartsWith(Data.Container.IPHONE))
-            {
-                // iphone://<udid>/<afc-path> — <udid> is the device identifier (treated as the
-                // host), and the remainder is an absolute path inside the device's AFC (media)
-                // file system. There is no user/share concept, unlike SSH/SMB.
-                var rest = _url[Data.Container.IPHONE.Length..];
-                var slashIndex = rest.IndexOf('/');
-                if (slashIndex < 0)
-                {
-                    _host = rest;
-                    _path = "/";
-                }
-                else
-                {
-                    _host = rest[..slashIndex];
-                    _path = rest[slashIndex..];
-                }
-                _username = string.Empty;
-                _fullName = _path;
-                _directoryName = _path;
-                _displayName = _path.TrimEnd('/').Split('/')[^1];
-                _name = _displayName;
-                PathType = _path.EndsWith('/') ? PathType.Folder : PathType.File;
-                ContainerType = ContainerType.IPhoneFileSystem;
-                _container = Data.Container.IPHONE;
-                _directorySeparatorChar = DirectorySeparatorSlashChar;
-            }
             else if (!_path.Contains(ArchiveSeparator, StringComparison.Ordinal))
             {
                 var fileInfo = GetFileInfoCached(_path);
@@ -792,7 +758,7 @@ public partial class Url
                 }
                 else
                 {
-                    // Single level: innerPath is something like '/Lena.png' or '/'
+                    // Single level: innerPath is something like '/iterminal-sample.png' or '/'
                     var entryName = innerPath.TrimStart('/');
                     if (string.IsNullOrEmpty(entryName))
                     {
@@ -930,7 +896,6 @@ public partial class Url
             && !url.StartsWith(Data.Container.GOOGLE_DRIVE)
             && !url.StartsWith(Data.Container.DROPBOX)
             && !url.StartsWith(Data.Container.AZURE_BLOB)
-            && !url.StartsWith(Data.Container.IPHONE)
             && !url.StartsWith(Data.Container.ZIP_ARCHIVE)
             && !url.StartsWith(Data.Container.GZ_ARCHIVE)
             && !url.StartsWith(Data.Container.TAR_GZ_ARCHIVE))
@@ -1019,8 +984,7 @@ public partial class Url
         else if ((ContainerType == ContainerType.SshFileSystem
                     || ContainerType == ContainerType.FtpFileSystem
                     || ContainerType == ContainerType.SmbFileSystem
-                    || IsHttpPathDrive
-                    || ContainerType == ContainerType.IPhoneFileSystem)
+                    || IsHttpPathDrive)
                 && (_path.EndsWith(DirectorySeparatorSlashChar)))
         {
             PathType = PathType.Folder;

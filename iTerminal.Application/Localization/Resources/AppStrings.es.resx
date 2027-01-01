@@ -1240,9 +1240,6 @@
   <data name="CmdDesc.2afe83cc" xml:space="preserve">
     <value>Cambiar la barra bajo los paneles entre el indicador de IA y la línea de comandos del terminal.</value>
   </data>
-  <data name="CmdDesc.2b34cda5" xml:space="preserve">
-    <value>Explorar un iPhone / iPad conectado y montarlo como unidad.</value>
-  </data>
   <data name="CmdDesc.2c506e85" xml:space="preserve">
     <value>Iniciar iTerminal de nuevo con derechos de administrador (root) y cerrar esta copia.</value>
   </data>
@@ -2316,9 +2313,6 @@
   </data>
   <data name="CmdTitle.be176b00" xml:space="preserve">
     <value>Mapa</value>
-  </data>
-  <data name="CmdTitle.c12678c5" xml:space="preserve">
-    <value>Explorador de iPhone</value>
   </data>
   <data name="CmdTitle.c15301c0" xml:space="preserve">
     <value>Extraer</value>
@@ -5878,9 +5872,6 @@
   <data name="Empty.HostsNone" xml:space="preserve">
     <value> No se encontraron equipos: r vuelve a buscar.</value>
   </data>
-  <data name="Empty.IPhoneLooking" xml:space="preserve">
-    <value> Buscando dispositivos…</value>
-  </data>
   <data name="Empty.Loading" xml:space="preserve">
     <value> Cargando…</value>
   </data>
@@ -8004,9 +7995,6 @@
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:buscar/leer  Tab:campo  F3:completo  F2:navegador  Esc:cerrar</value>
   </data>
-  <data name="Hints.IPhoneBrowser" xml:space="preserve">
-    <value>r:buscar de nuevo  Enter:abrir  Esc:cerrar</value>
-  </data>
   <data name="Hints.ImageViewer" xml:space="preserve">
     <value> c:color  i:info  r/l:girar  h/v:reflejar  ←/→:ant/sig  Esc:cerrar</value>
   </data>
@@ -8168,21 +8156,6 @@
   </data>
   <data name="Hover.Week" xml:space="preserve">
     <value>Semana {0}</value>
-  </data>
-  <data name="IPhone.Connected" xml:space="preserve">
-    <value>Dispositivos conectados</value>
-  </data>
-  <data name="IPhone.NoDevices" xml:space="preserve">
-    <value> No se encontraron dispositivos iOS. Conecte un iPhone, desbloquéelo y confíe en este equipo; luego r vuelve a buscar.</value>
-  </data>
-  <data name="IPhone.OpenFailed" xml:space="preserve">
-    <value>No se pudo abrir {0}: {1}</value>
-  </data>
-  <data name="IPhone.Opening" xml:space="preserve">
-    <value>Abriendo {0}...</value>
-  </data>
-  <data name="IPhone.ScanError" xml:space="preserve">
-    <value>Error al buscar dispositivos: {0}</value>
   </data>
   <data name="Icon.NotReadable" xml:space="preserve">
     <value>No se pudo leer este archivo de icono.</value>
@@ -9176,9 +9149,6 @@
   </data>
   <data name="Menu.ZoomPanel" xml:space="preserve">
     <value>Ampliar panel</value>
-  </data>
-  <data name="Menu.iPhoneBrowser" xml:space="preserve">
-    <value>Explorador de iPhone</value>
   </data>
   <data name="Moon.FirstQuarter" xml:space="preserve">
     <value>Cuarto creciente</value>

@@ -2,7 +2,7 @@
 
 One small example file for each format iTerminal reads, named `example.<extension>` (compound archive endings keep
 their full name, such as `example.tar.gz`). The original files in this folder (`iTerminal.zip`, `PDF-Test.pdf`,
-`rufus-4.6p.exe`, `test.sh`, `test.cmd`, `test.ps1`) are used by the tests and are kept as they are.
+`test.sh`, `test.cmd`, `test.ps1`) are used by the tests and are kept as they are. `iTerminal.zip` holds `iterminal-sample.mp3`, a short tune written for iTerminal (tagged as such), and `iterminal-sample.png`, a generated picture, in place of a commercial recording and a photograph.
 
 What is here:
 

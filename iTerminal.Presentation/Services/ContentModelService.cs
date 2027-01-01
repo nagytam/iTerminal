@@ -17,7 +17,6 @@ public sealed class ContentModelService(
     IMemoryDriveService memoryDriveService,
     ISshFileSystemService sshFileSystemService,
     ISmbFileSystemService smbFileSystemService,
-    IIPhoneFileSystemService iPhoneFileSystemService,
     INetworkProfileService networkProfileService,
     IPasswordManager passwordManager,
     IArchiveFileSystemService archiveFileSystemService,
@@ -221,11 +220,6 @@ public sealed class ContentModelService(
             case ContainerType.Obex when obexDriveService is not null:
                 {
                     contentModel = new ContentModelObexDrive(name, settingsService, obexDriveService, folderHistoryService, frequentExecutionGuardService, logger);
-                    break;
-                }
-            case ContainerType.IPhoneFileSystem:
-                {
-                    contentModel = new ContentModelIPhoneDrive(name, settingsService, iPhoneFileSystemService, folderHistoryService, frequentExecutionGuardService, memoryCacheService, logger);
                     break;
                 }
             case ContainerType.MusicPlaylist:

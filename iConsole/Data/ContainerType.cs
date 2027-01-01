@@ -11,7 +11,6 @@ public enum ContainerType
     FtpFileSystem,
     FtpFileSystemArchive,
     SmbFileSystem,
-    IPhoneFileSystem,
     MemoryDrive,
     MusicPlaylist,
     MusicCatalog,
