@@ -1,0 +1,13 @@
+<StackPanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="iTerminal.Presentation.Widgets.Xaml.Dialogs.ReportDialog"
+            DataType="iTerminal.Presentation.Widgets.Xaml.Models.ReportModel"
+            Orientation="Vertical" Gap="0">
+  <TextBlock x:Name="BodyText" Size="Fill 1" Text="{Binding Body}" />
+  <Label x:Name="AlarmLine" Size="Fixed 1" Text="{Binding AlarmLine}" />
+  <!-- The status and the key hints share the footer row, as the other widgets do. -->
+  <StackPanel x:Name="StatusRow" Size="Fixed 1" Orientation="Horizontal" Gap="1">
+    <Spinner x:Name="BusySpinner" Size="Fixed 1" IsActive="False" />
+    <Label x:Name="StatusLine" Size="Fill 1" Text="{Binding Status}" />
+  </StackPanel>
+  <Label x:Name="HintsLine" Size="Fixed 1" Text="{Binding Hints}" />
+</StackPanel>

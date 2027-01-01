@@ -676,6 +676,75 @@
   <data name="AiModel.Yes" xml:space="preserve">
     <value>Igen</value>
   </data>
+  <data name="AirQuality.European" xml:space="preserve">
+    <value>Európai AQI {0}: {1}</value>
+  </data>
+  <data name="AirQuality.Gases" xml:space="preserve">
+    <value>Ózon {0} µg/m³, nitrogén-dioxid {1} µg/m³</value>
+  </data>
+  <data name="AirQuality.Particles" xml:space="preserve">
+    <value>PM2,5 {0} µg/m³, PM10 {1} µg/m³</value>
+  </data>
+  <data name="AirQuality.Summary" xml:space="preserve">
+    <value>Levegőminőség és UV-index: {0}</value>
+  </data>
+  <data name="AirQuality.Us" xml:space="preserve">
+    <value>US AQI {0}</value>
+  </data>
+  <data name="AirQuality.UvNow" xml:space="preserve">
+    <value>UV-index most {0}: {1}</value>
+  </data>
+  <data name="AirQuality.UvPeak" xml:space="preserve">
+    <value>Napi UV-csúcs {0}: {1}</value>
+  </data>
+  <data name="Alarm.Alert.Message" xml:space="preserve">
+    <value>{0}, eddig: {1}</value>
+  </data>
+  <data name="Alarm.Alert.Title" xml:space="preserve">
+    <value>{0} figyelmeztetés: {1}</value>
+  </data>
+  <data name="Alarm.Off" xml:space="preserve">
+    <value>A riasztás ki van kapcsolva: az A-val bekapcsolható.</value>
+  </data>
+  <data name="Alarm.On" xml:space="preserve">
+    <value>A riasztás be van kapcsolva: az A-val kikapcsolható.</value>
+  </data>
+  <data name="Alarm.Quake.Message" xml:space="preserve">
+    <value>{0} km-re az otthoni helyedtől: {1}</value>
+  </data>
+  <data name="Alarm.Quake.Title" xml:space="preserve">
+    <value>Földrengés M {0}</value>
+  </data>
+  <data name="Alerts.Line" xml:space="preserve">
+    <value>{0}: {1}, eddig: {2}</value>
+  </data>
+  <data name="Alerts.None" xml:space="preserve">
+    <value>Jelenleg nincs figyelmeztetés {0} térségére.</value>
+  </data>
+  <data name="Alerts.Source" xml:space="preserve">
+    <value>Forrás: MeteoAlarm, a MeteoSwiss figyelmeztetéseivel. A hírcsatorna angol nyelvű.</value>
+  </data>
+  <data name="Alerts.Summary" xml:space="preserve">
+    <value>Hivatalos figyelmeztetések: {0}</value>
+  </data>
+  <data name="Aqi.ExtremelyPoor" xml:space="preserve">
+    <value>rendkívül rossz</value>
+  </data>
+  <data name="Aqi.Fair" xml:space="preserve">
+    <value>elfogadható</value>
+  </data>
+  <data name="Aqi.Good" xml:space="preserve">
+    <value>jó</value>
+  </data>
+  <data name="Aqi.Moderate" xml:space="preserve">
+    <value>mérsékelt</value>
+  </data>
+  <data name="Aqi.Poor" xml:space="preserve">
+    <value>rossz</value>
+  </data>
+  <data name="Aqi.VeryPoor" xml:space="preserve">
+    <value>nagyon rossz</value>
+  </data>
   <data name="Archive.ReadOnly" xml:space="preserve">
     <value>Az archívumok csak olvashatók; csak a fájlok kimásolása támogatott.</value>
   </data>
@@ -9111,6 +9180,30 @@
   <data name="Menu.iPhoneBrowser" xml:space="preserve">
     <value>iPhone-böngésző</value>
   </data>
+  <data name="Moon.FirstQuarter" xml:space="preserve">
+    <value>Első negyed</value>
+  </data>
+  <data name="Moon.Full" xml:space="preserve">
+    <value>Telihold</value>
+  </data>
+  <data name="Moon.LastQuarter" xml:space="preserve">
+    <value>Utolsó negyed</value>
+  </data>
+  <data name="Moon.New" xml:space="preserve">
+    <value>Újhold</value>
+  </data>
+  <data name="Moon.WaningCrescent" xml:space="preserve">
+    <value>Fogyó sarló</value>
+  </data>
+  <data name="Moon.WaningGibbous" xml:space="preserve">
+    <value>Fogyó domb</value>
+  </data>
+  <data name="Moon.WaxingCrescent" xml:space="preserve">
+    <value>Növő sarló</value>
+  </data>
+  <data name="Moon.WaxingGibbous" xml:space="preserve">
+    <value>Növő domb</value>
+  </data>
   <data name="Msg.AddedSymbol" xml:space="preserve">
     <value>{0} hozzáadva</value>
   </data>
@@ -10689,6 +10782,12 @@
   <data name="Props.BytesOne" xml:space="preserve">
     <value>({0} bájt)</value>
   </data>
+  <data name="Quake.None" xml:space="preserve">
+    <value>Az elmúlt 24 órában nem volt földrengés {1} körül, {0} km-en belül.</value>
+  </data>
+  <data name="Quake.Summary" xml:space="preserve">
+    <value>Az elmúlt 24 óra földrengései {1} körül, {0} km-en belül</value>
+  </data>
   <data name="Quit.ConfirmTasks" xml:space="preserve">
     <value>{0} háttérfeladat még fut. Kilépjen mégis?</value>
   </data>
@@ -11087,6 +11186,21 @@
   </data>
   <data name="Rep.Unexpected" xml:space="preserve">
     <value>Váratlan válasz a VirusTotaltól.</value>
+  </data>
+  <data name="Report.Failed" xml:space="preserve">
+    <value>A szolgáltatás nem érhető el.</value>
+  </data>
+  <data name="Report.Hints" xml:space="preserve">
+    <value>F5 frissít. Esc bezár.</value>
+  </data>
+  <data name="Report.HintsAlarm" xml:space="preserve">
+    <value>F5 frissít. Az A kapcsolja a riasztást. Esc bezár.</value>
+  </data>
+  <data name="Report.Loading" xml:space="preserve">
+    <value>Betöltés...</value>
+  </data>
+  <data name="Report.NoHome" xml:space="preserve">
+    <value>Előbb állíts be otthoni helyet: nyisd meg az Eszközök &gt; Időjárás menüt, keress helyet, és nyomd meg a H-t.</value>
   </data>
   <data name="Reputation.Asking" xml:space="preserve">
     <value>VirusTotal lekérdezése az SHA-256-ról (csak a hash megy el)…</value>
@@ -11601,6 +11715,36 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Több tanúsítvány: írja be a Kulcs mezőbe a használni kívánt ujjlenyomatát.</value>
+  </data>
+  <data name="Sky.Approximate" xml:space="preserve">
+    <value>Az idők {0} helyi idő szerint. A holdfázisok mintegy fél napon belül pontosak.</value>
+  </data>
+  <data name="Sky.DayLength" xml:space="preserve">
+    <value>Nappal hossza {0}</value>
+  </data>
+  <data name="Sky.Moon" xml:space="preserve">
+    <value>Hold: {0}, {1}%-ban megvilágított</value>
+  </data>
+  <data name="Sky.NextFull" xml:space="preserve">
+    <value>Következő telihold: {0}</value>
+  </data>
+  <data name="Sky.NextNew" xml:space="preserve">
+    <value>Következő újhold: {0}</value>
+  </data>
+  <data name="Sky.NoSunrise" xml:space="preserve">
+    <value>Ma a nap nem kel fel.</value>
+  </data>
+  <data name="Sky.NoSunset" xml:space="preserve">
+    <value>Ma a nap nem nyugszik le.</value>
+  </data>
+  <data name="Sky.Sunrise" xml:space="preserve">
+    <value>Napkelte {0}</value>
+  </data>
+  <data name="Sky.Sunset" xml:space="preserve">
+    <value>Napnyugta {0}</value>
+  </data>
+  <data name="Sky.Today" xml:space="preserve">
+    <value>Ma: {0}</value>
   </data>
   <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
     <value>Újraellenőrzés</value>
@@ -12787,6 +12931,18 @@
   <data name="ToDo.Subject" xml:space="preserve">
     <value>Tárgy</value>
   </data>
+  <data name="Tools.AirQuality" xml:space="preserve">
+    <value>Levegőminőség és UV</value>
+  </data>
+  <data name="Tools.Alerts" xml:space="preserve">
+    <value>Svájci riasztások</value>
+  </data>
+  <data name="Tools.Quakes" xml:space="preserve">
+    <value>Földrengések</value>
+  </data>
+  <data name="Tools.Sky" xml:space="preserve">
+    <value>Nap és Hold</value>
+  </data>
   <data name="Torrent.Col.Done" xml:space="preserve">
     <value>Kész</value>
   </data>
@@ -13614,6 +13770,21 @@
   </data>
   <data name="UserGroup.Working" xml:space="preserve">
     <value>Fiókmódosítás végrehajtása...</value>
+  </data>
+  <data name="Uv.Extreme" xml:space="preserve">
+    <value>rendkívül magas</value>
+  </data>
+  <data name="Uv.High" xml:space="preserve">
+    <value>magas</value>
+  </data>
+  <data name="Uv.Low" xml:space="preserve">
+    <value>alacsony</value>
+  </data>
+  <data name="Uv.Moderate" xml:space="preserve">
+    <value>mérsékelt</value>
+  </data>
+  <data name="Uv.VeryHigh" xml:space="preserve">
+    <value>nagyon magas</value>
   </data>
   <data name="Validation.Exists" xml:space="preserve">
     <value>Ilyen nevű fájl vagy mappa már létezik.</value>

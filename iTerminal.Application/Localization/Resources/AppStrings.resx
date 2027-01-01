@@ -676,6 +676,75 @@
   <data name="AiModel.Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="AirQuality.European" xml:space="preserve">
+    <value>European AQI {0}: {1}</value>
+  </data>
+  <data name="AirQuality.Gases" xml:space="preserve">
+    <value>Ozone {0} µg/m³, nitrogen dioxide {1} µg/m³</value>
+  </data>
+  <data name="AirQuality.Particles" xml:space="preserve">
+    <value>PM2.5 {0} µg/m³, PM10 {1} µg/m³</value>
+  </data>
+  <data name="AirQuality.Summary" xml:space="preserve">
+    <value>Air quality and UV at {0}</value>
+  </data>
+  <data name="AirQuality.Us" xml:space="preserve">
+    <value>US AQI {0}</value>
+  </data>
+  <data name="AirQuality.UvNow" xml:space="preserve">
+    <value>UV index now {0}: {1}</value>
+  </data>
+  <data name="AirQuality.UvPeak" xml:space="preserve">
+    <value>UV index peak today {0}: {1}</value>
+  </data>
+  <data name="Alarm.Alert.Message" xml:space="preserve">
+    <value>{0}, until {1}</value>
+  </data>
+  <data name="Alarm.Alert.Title" xml:space="preserve">
+    <value>{0} warning: {1}</value>
+  </data>
+  <data name="Alarm.Off" xml:space="preserve">
+    <value>Alarm off: press A to switch it on.</value>
+  </data>
+  <data name="Alarm.On" xml:space="preserve">
+    <value>Alarm on: press A to switch it off.</value>
+  </data>
+  <data name="Alarm.Quake.Message" xml:space="preserve">
+    <value>{0} km from your home place: {1}</value>
+  </data>
+  <data name="Alarm.Quake.Title" xml:space="preserve">
+    <value>Earthquake M {0}</value>
+  </data>
+  <data name="Alerts.Line" xml:space="preserve">
+    <value>{0}: {1}, until {2}</value>
+  </data>
+  <data name="Alerts.None" xml:space="preserve">
+    <value>No warning covers {0} now.</value>
+  </data>
+  <data name="Alerts.Source" xml:space="preserve">
+    <value>Source: MeteoAlarm, with MeteoSwiss's warnings. The feed is in English.</value>
+  </data>
+  <data name="Alerts.Summary" xml:space="preserve">
+    <value>Official warnings over {0}</value>
+  </data>
+  <data name="Aqi.ExtremelyPoor" xml:space="preserve">
+    <value>extremely poor</value>
+  </data>
+  <data name="Aqi.Fair" xml:space="preserve">
+    <value>fair</value>
+  </data>
+  <data name="Aqi.Good" xml:space="preserve">
+    <value>good</value>
+  </data>
+  <data name="Aqi.Moderate" xml:space="preserve">
+    <value>moderate</value>
+  </data>
+  <data name="Aqi.Poor" xml:space="preserve">
+    <value>poor</value>
+  </data>
+  <data name="Aqi.VeryPoor" xml:space="preserve">
+    <value>very poor</value>
+  </data>
   <data name="Archive.ReadOnly" xml:space="preserve">
     <value>Archives are read-only; only copying files out of an archive is supported.</value>
   </data>
@@ -9321,6 +9390,30 @@
   <data name="Menu.iPhoneBrowser" xml:space="preserve">
     <value>iPhone Browser</value>
   </data>
+  <data name="Moon.FirstQuarter" xml:space="preserve">
+    <value>First quarter</value>
+  </data>
+  <data name="Moon.Full" xml:space="preserve">
+    <value>Full moon</value>
+  </data>
+  <data name="Moon.LastQuarter" xml:space="preserve">
+    <value>Last quarter</value>
+  </data>
+  <data name="Moon.New" xml:space="preserve">
+    <value>New moon</value>
+  </data>
+  <data name="Moon.WaningCrescent" xml:space="preserve">
+    <value>Waning crescent</value>
+  </data>
+  <data name="Moon.WaningGibbous" xml:space="preserve">
+    <value>Waning gibbous</value>
+  </data>
+  <data name="Moon.WaxingCrescent" xml:space="preserve">
+    <value>Waxing crescent</value>
+  </data>
+  <data name="Moon.WaxingGibbous" xml:space="preserve">
+    <value>Waxing gibbous</value>
+  </data>
   <data name="Msg.AddedSymbol" xml:space="preserve">
     <value>Added {0}</value>
   </data>
@@ -10899,6 +10992,12 @@
   <data name="Props.BytesOne" xml:space="preserve">
     <value>({0} byte)</value>
   </data>
+  <data name="Quake.None" xml:space="preserve">
+    <value>No earthquake in the last 24 hours within {0} km of {1}.</value>
+  </data>
+  <data name="Quake.Summary" xml:space="preserve">
+    <value>Earthquakes of the last 24 hours within {0} km of {1}</value>
+  </data>
   <data name="Quit.ConfirmTasks" xml:space="preserve">
     <value>{0} background task(s) are still running. Quit anyway?</value>
   </data>
@@ -11297,6 +11396,21 @@
   </data>
   <data name="Rep.Unexpected" xml:space="preserve">
     <value>Unexpected answer from VirusTotal.</value>
+  </data>
+  <data name="Report.Failed" xml:space="preserve">
+    <value>The service could not be reached.</value>
+  </data>
+  <data name="Report.Hints" xml:space="preserve">
+    <value>F5 refresh. Esc closes.</value>
+  </data>
+  <data name="Report.HintsAlarm" xml:space="preserve">
+    <value>F5 refresh. A switches the alarm. Esc closes.</value>
+  </data>
+  <data name="Report.Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Report.NoHome" xml:space="preserve">
+    <value>Set a home place first: open Tools &gt; Weather, find a place and press H.</value>
   </data>
   <data name="Reputation.Asking" xml:space="preserve">
     <value>Asking VirusTotal about the SHA-256 (only the hash is sent)…</value>
@@ -11811,6 +11925,36 @@
   </data>
   <data name="Signature.SeveralCerts" xml:space="preserve">
     <value>Several certificates: type the thumbprint of the one to use in Key.</value>
+  </data>
+  <data name="Sky.Approximate" xml:space="preserve">
+    <value>Times are local to {0}. Moon dates are accurate to about half a day.</value>
+  </data>
+  <data name="Sky.DayLength" xml:space="preserve">
+    <value>Day length {0}</value>
+  </data>
+  <data name="Sky.Moon" xml:space="preserve">
+    <value>Moon: {0}, {1}% lit</value>
+  </data>
+  <data name="Sky.NextFull" xml:space="preserve">
+    <value>Next full moon {0}</value>
+  </data>
+  <data name="Sky.NextNew" xml:space="preserve">
+    <value>Next new moon {0}</value>
+  </data>
+  <data name="Sky.NoSunrise" xml:space="preserve">
+    <value>The sun does not rise today.</value>
+  </data>
+  <data name="Sky.NoSunset" xml:space="preserve">
+    <value>The sun does not set today.</value>
+  </data>
+  <data name="Sky.Sunrise" xml:space="preserve">
+    <value>Sunrise {0}</value>
+  </data>
+  <data name="Sky.Sunset" xml:space="preserve">
+    <value>Sunset {0}</value>
+  </data>
+  <data name="Sky.Today" xml:space="preserve">
+    <value>Today in {0}</value>
   </data>
   <data name="SoftwareUpdates.CheckAgain" xml:space="preserve">
     <value>Check again</value>
@@ -12997,6 +13141,18 @@
   <data name="ToDo.Subject" xml:space="preserve">
     <value>Subject</value>
   </data>
+  <data name="Tools.AirQuality" xml:space="preserve">
+    <value>Air Quality and UV</value>
+  </data>
+  <data name="Tools.Alerts" xml:space="preserve">
+    <value>Swiss Alerts</value>
+  </data>
+  <data name="Tools.Quakes" xml:space="preserve">
+    <value>Earthquakes</value>
+  </data>
+  <data name="Tools.Sky" xml:space="preserve">
+    <value>Sun and Moon</value>
+  </data>
   <data name="Torrent.Col.Done" xml:space="preserve">
     <value>Done</value>
   </data>
@@ -13824,6 +13980,21 @@
   </data>
   <data name="UserGroup.Working" xml:space="preserve">
     <value>Applying account change...</value>
+  </data>
+  <data name="Uv.Extreme" xml:space="preserve">
+    <value>extreme</value>
+  </data>
+  <data name="Uv.High" xml:space="preserve">
+    <value>high</value>
+  </data>
+  <data name="Uv.Low" xml:space="preserve">
+    <value>low</value>
+  </data>
+  <data name="Uv.Moderate" xml:space="preserve">
+    <value>moderate</value>
+  </data>
+  <data name="Uv.VeryHigh" xml:space="preserve">
+    <value>very high</value>
   </data>
   <data name="Validation.Exists" xml:space="preserve">
     <value>A file or folder with this name already exists.</value>
