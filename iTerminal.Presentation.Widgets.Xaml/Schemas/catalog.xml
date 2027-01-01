@@ -5,6 +5,7 @@
   <Schema href="iconsole-controls.xsd" targetNamespace="clr-namespace:iConsole.Controls" />
   <Schema href="iconsole-controls-buttons.xsd" targetNamespace="clr-namespace:iConsole.Controls.Buttons" />
   <Schema href="iconsole-controls-charts.xsd" targetNamespace="clr-namespace:iConsole.Controls.Charts" />
+  <Schema href="iconsole-controls-diff.xsd" targetNamespace="clr-namespace:iConsole.Controls.Diff" />
   <Schema href="iconsole-controls-editors.xsd" targetNamespace="clr-namespace:iConsole.Controls.Editors" />
   <Schema href="iconsole-controls-experimental.xsd" targetNamespace="clr-namespace:iConsole.Controls.Experimental" />
   <Schema href="iconsole-controls-popupwindows.xsd" targetNamespace="clr-namespace:iConsole.Controls.PopUpWindows" />
