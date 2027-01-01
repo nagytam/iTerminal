@@ -9,7 +9,6 @@ using iConsole.Commands;
 using iConsole.Jobs;
 using iTerminal.Presentation.Widgets.Jobs;
 using iTerminal.Presentation.Widgets.Services.RuntimeDependencies;
-using iTerminal.Presentation.Widgets.Controls.MenuBar;
 using iTerminal.Presentation.Widgets.Services.Travel;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -100,29 +99,12 @@ public static class WidgetsApplicationBuilderExtension
         services.AddSingleton<IRuntimeDependency, YtDlpRuntimeDependency>();
         services.AddSingleton<WeatherService>();
 
-        // The Tools menu entries and hot keys resolve their dialog when the menu bar is built, one instance each, as before.
-
-
-
-        // Ethereum is placed first, so it sits right of Bitcoin, as the two did when they shared one indicator.
-        services.AddSingleton<IMenuBarIndicator>(provider => new QuoteMenuBarIndicator(
-            "Ethereum", Settings.IsEthereumIndicatorEnabled, 10, 17,
-            provider.GetRequiredService<OnlineQuoteService>(), provider.GetRequiredService<ISettingsService>(), provider.GetRequiredService<IThemeService>()));
-        services.AddSingleton<IMenuBarIndicator>(provider => new QuoteMenuBarIndicator(
-            "Bitcoin", Settings.IsBitcoinIndicatorEnabled, 11, 18,
-            provider.GetRequiredService<OnlineQuoteService>(), provider.GetRequiredService<ISettingsService>(), provider.GetRequiredService<IThemeService>()));
-        services.AddSingleton<IMenuBarIndicator, WeatherMenuBarIndicator>();
-        // The keyboard input language, shown by default (Windows only): a click switches to the next installed layout.
+        // The keyboard input language, used by the menu bar's keyboard indicator (Windows only): a click switches to the next layout.
         services.AddSingleton<iTerminal.Presentation.Widgets.Services.KeyboardLayout.IKeyboardLayoutService, iTerminal.Presentation.Widgets.Services.KeyboardLayout.KeyboardLayoutService>();
-        services.AddSingleton<IMenuBarIndicator, KeyboardLayoutMenuBarIndicator>();
 
         // The key map may bind this project's commands by name, so its assembly is scanned with Core's.
         services.AddSingleton<ICommandAssemblyContribution>(new WidgetsCommandAssembly(typeof(WidgetsApplicationBuilderExtension).Assembly));
 
         return services;
     }
-
-    private static void AddToolsMenuEntry<TDialog>(IServiceCollection services, string group, Func<TDialog, ICommand> command)
-        where TDialog : notnull =>
-        services.AddSingleton<IToolsMenuContribution>(provider => new WidgetToolsMenuEntry(group, command(provider.GetRequiredService<TDialog>())));
 }

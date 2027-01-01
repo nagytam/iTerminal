@@ -5,9 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace iTerminal.Presentation.Widgets.Application;
 
-/// <summary>A Tools menu entry that a widget adds.</summary>
-public sealed record WidgetToolsMenuEntry(string Group, ICommand Command) : IToolsMenuContribution;
-
 /// <summary>A hot-key button that a widget adds to the status bar's row.</summary>
 public sealed record WidgetHotKey(string Label, int Width, ICommand Command) : IStatusBarHotKey;
 

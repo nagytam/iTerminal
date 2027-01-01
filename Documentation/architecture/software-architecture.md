@@ -57,7 +57,7 @@ Test projects mirror the source projects, and the end-to-end suite `iTerminal.Xa
 - The namespace root is the project name, and folders below it become namespace segments: `iTerminal.Application.Services.Music` lives in `iTerminal.Application/Services/Music/`.
 - Folder names are kept as the namespace segments, so a type can be found from its name alone.
 - `Services` holds the service contracts and their pure implementations in Application, and the adapters in Infrastructure under the same segment.
-- `Extensions` (Application) holds the contracts that feature projects implement to plug into the UI: `IToolsMenuContribution`, `IStatusBarHotKey`, `IMenuBarIndicator`, `IOpenableDialogContribution`, `ICommandAssemblyContribution`, `IBottomBarContribution`, `IStartupWarmUpContribution`.
+- `Extensions` (Application) holds the contracts that feature projects implement to plug into the UI: `IToolsMenuContribution`, `IStatusBarHotKey`, `IOpenableDialogContribution`, `ICommandAssemblyContribution`, `IBottomBarContribution`, `IStartupWarmUpContribution`.
 - `Hosting` holds start-up values (`ApplicationInfo` in Application, `DatabaseLocation` in Infrastructure, `DataDirectory` in Presentation).
 - Localized strings are in `iTerminal.Application/Localization/Resources/AppStrings*.resx`, and the lookups use the Application assembly.
 - Entity namespaces (`iTerminal.Domain.Data`) are part of the database model. Renaming one changes the EF model hash and recreates the database at the next start (see *Persistence* below).

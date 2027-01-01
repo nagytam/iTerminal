@@ -694,8 +694,26 @@
   <data name="Assoc.PlaceholderHint" xml:space="preserve">
     <value>%f fichier  %d dossier  %n nom — sans %f, le fichier va à la fin</value>
   </data>
+  <data name="Audio.Hint.AdjustVolume" xml:space="preserve">
+    <value>Régler le volume</value>
+  </data>
+  <data name="Audio.Hint.MuteOrChoose" xml:space="preserve">
+    <value>Couper le son ou choisir l'appareil</value>
+  </data>
+  <data name="Audio.Input" xml:space="preserve">
+    <value>Entrée</value>
+  </data>
   <data name="Audio.NeedsFfmpeg" xml:space="preserve">
     <value>La lecture des fichiers {0} nécessite ffmpeg dans le PATH. Installez ffmpeg ou utilisez WAV/MP3.</value>
+  </data>
+  <data name="Audio.Output" xml:space="preserve">
+    <value>Sortie</value>
+  </data>
+  <data name="Audio.Sound" xml:space="preserve">
+    <value>Son</value>
+  </data>
+  <data name="Audio.Volume" xml:space="preserve">
+    <value>Volume</value>
   </data>
   <data name="Benchmark.Category.Cpu" xml:space="preserve">
     <value>CPU</value>
@@ -8004,6 +8022,9 @@
   <data name="Hover.Audio.Output" xml:space="preserve">
     <value>Sortie: {0}</value>
   </data>
+  <data name="Hover.Audio.Volume" xml:space="preserve">
+    <value>Volume : {0}%</value>
+  </data>
   <data name="Hover.Battery.Charge" xml:space="preserve">
     <value>Charge : {0}</value>
   </data>
@@ -8197,6 +8218,9 @@
     <value>Défaut</value>
   </data>
   <data name="Indicator.Mute" xml:space="preserve">
+    <value>Muet</value>
+  </data>
+  <data name="Indicator.Muted" xml:space="preserve">
     <value>Muet</value>
   </data>
   <data name="Indicator.Offline" xml:space="preserve">
