@@ -160,6 +160,7 @@ public sealed partial class MainScreen : XamlScreen
         Extract = new ExtractCommand(this);
         Checksum = new ChecksumCommand(this);
         DiffFiles = new DiffFilesCommand(this);
+        DiffMerge = new DiffMergeCommand(this);
         Duplicates = new DuplicatesCommand(this);
         Encrypt = new EncryptCommand(this);
         Wipe = new WipeCommand(this);
@@ -663,6 +664,9 @@ public sealed partial class MainScreen : XamlScreen
     /// <summary>Command > Compare files.</summary>
     public ICommand DiffFiles { get; }
 
+    /// <summary>Ctrl+F9: Diff/Merge files, the two files compared and merged.</summary>
+    public ICommand DiffMerge { get; }
+
     /// <summary>Ctrl+Shift+F6: find duplicate files.</summary>
     public ICommand Duplicates { get; }
 
@@ -850,6 +854,7 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Extract);
         AddCommand(Checksum);
         AddCommand(DiffFiles);
+        AddCommand(DiffMerge);
         AddCommand(Duplicates);
         AddCommand(Encrypt);
         AddCommand(Wipe);

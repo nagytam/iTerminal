@@ -1,3 +1,4 @@
+using iConsole.Controls.Diff;
 
 using iTerminal.Presentation.Services.Compare;
 namespace iTerminal.Core.Test.Services.Compare;
