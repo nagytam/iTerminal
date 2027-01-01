@@ -32,7 +32,6 @@ public class FolderUrlValidationModel(ITextModel model, IDateTimeProviderService
         Container.SMB,
         Container.WEBDAV,
         Container.WEBDAV_SECURE,
-        Container.IPHONE,
         Container.MEMORY_DRIVE,
         Container.MUSIC_CATALOG,
         Container.MUSIC_PLAYLIST,

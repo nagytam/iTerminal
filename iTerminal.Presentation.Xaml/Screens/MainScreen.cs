@@ -46,7 +46,6 @@ public sealed partial class MainScreen : XamlScreen
         Open = new OpenCommand(this);
         Up = new GoUpCommand(this);
         Location = new LocationCommand(this);
-        IPhone = new IPhoneBrowserCommand(this);
         NetworkHosts = new NetworkBrowserCommand(this);
         ToDo = new ToDoCommand(this);
         Environment = new EnvironmentCommand(this);
@@ -294,8 +293,6 @@ public sealed partial class MainScreen : XamlScreen
     public ICommand Up { get; }
 
     public ICommand Location { get; }
-
-    public ICommand IPhone { get; }
 
     public ICommand NetworkHosts { get; }
 
@@ -773,7 +770,6 @@ public sealed partial class MainScreen : XamlScreen
         AddCommand(Open);
         AddCommand(Up);
         AddCommand(Location);
-        AddCommand(IPhone);
         AddCommand(NetworkHosts);
         AddCommand(ToDo);
         AddCommand(Environment);

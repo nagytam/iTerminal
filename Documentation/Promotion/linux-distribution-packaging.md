@@ -29,8 +29,7 @@ Facts that decide every route below:
 - **Licence**: MIT (`LICENSE`). Suitable for every route. The RPM's licence field currently reads
   "iterminal License" (the packaging tool's default, noted in `build-and-packaging.md`) and must be set
   to `MIT` before an RPM is submitted anywhere.
-- **Native binaries pulled in by NuGet**: `imobiledevice-net` (`iTerminal.Infrastructure.csproj`) and
-  `Whisper.net.Runtime` (the whisper.cpp natives) arrive as prebuilt binaries. Source-only archives
+- **Native binaries pulled in by NuGet**: `Whisper.net.Runtime` (the whisper.cpp natives) arrive as prebuilt binaries. Source-only archives
   (Debian, Fedora, openSUSE Factory, Flathub) generally cannot accept prebuilt binaries; this is the main
   obstacle. Dropping or making those packages optional for a distribution build would be an app change.
 - **`/usr/local/bin` link**: distribution packages use `/usr/bin`. The packaging tool decides this today.
@@ -88,8 +87,7 @@ without an app change.
   RFP for `dotnet8` (Aug 2024) and an ITP for `dotnet-sdk-6.0` (Dec 2022), with no confirmed outcome, and a
   2022 debian-cli thread calling NuGet dependencies the core difficulty (unverified, search snippets:
   <https://lists.debian.org/debian-wnpp/2024/08/msg00047.html>,
-  <https://lists.debian.org/debian-cli/2022/03/msg00000.html>). Plus `imobiledevice-net` and the
-  Whisper natives.
+  <https://lists.debian.org/debian-cli/2022/03/msg00000.html>). Plus the Whisper natives.
 - **Verdict.** Not possible now; probably not realistic until Debian ships a .NET SDK that can build a
   `net11.0` app offline. **Do now:** nothing to file. Optionally watch the WNPP bugs for `dotnet`.
 - **Ubuntu itself.** There is no separate "Ubuntu Universe" application for a third-party app; it syncs
@@ -232,7 +230,7 @@ without an app change.
 - **Who reviews.** Nixpkgs committers; no formal sponsor, but a committer must merge. The contributor
   adds themselves to the maintainers list in a separate commit.
 - **Requirements.** The .NET SDK in nixpkgs must be able to build `net11.0` (not verified for .NET 11).
-  The NuGet native packages (imobiledevice-net, Whisper runtimes) must be patched with `autoPatchelf`
+  The NuGet native packages (Whisper runtimes) must be patched with `autoPatchelf`
   or left out.
 - **Verdict.** The most realistic **official** route for a .NET app. Possible with new work (a Nix
   expression and a lockfile) by someone with Nix. Turnaround unknown. The user would need a GitHub

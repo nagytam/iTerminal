@@ -1262,10 +1262,6 @@
     <value>Switch the bar under the panels between the AI prompt and the terminal command line.</value>
     <comment>Switch the bar under the panels between the AI prompt and the terminal command line.</comment>
   </data>
-  <data name="CmdDesc.2b34cda5" xml:space="preserve">
-    <value>Browse a connected iPhone / iPad and mount it as a drive.</value>
-    <comment>Browse a connected iPhone / iPad and mount it as a drive.</comment>
-  </data>
   <data name="CmdDesc.2c506e85" xml:space="preserve">
     <value>Start iTerminal again with administrator (root) rights, and close this copy.</value>
     <comment>Start iTerminal again with administrator (root) rights, and close this copy.</comment>
@@ -2460,9 +2456,6 @@
   </data>
   <data name="CmdTitle.be176b00" xml:space="preserve">
     <value>Map</value>
-  </data>
-  <data name="CmdTitle.c12678c5" xml:space="preserve">
-    <value>iPhone Browser</value>
   </data>
   <data name="CmdTitle.c15301c0" xml:space="preserve">
     <value>Extract</value>
@@ -6024,9 +6017,6 @@
   <data name="Empty.HostsNone" xml:space="preserve">
     <value> No hosts found — r scans again.</value>
   </data>
-  <data name="Empty.IPhoneLooking" xml:space="preserve">
-    <value> Looking for devices…</value>
-  </data>
   <data name="Empty.Loading" xml:space="preserve">
     <value> Loading…</value>
   </data>
@@ -8214,9 +8204,6 @@
   <data name="Hints.Encyclopedia" xml:space="preserve">
     <value>Enter:search/read  Tab:field  F3:whole  F2:browser  Esc:close</value>
   </data>
-  <data name="Hints.IPhoneBrowser" xml:space="preserve">
-    <value>r:rescan  Enter:open  Esc:close</value>
-  </data>
   <data name="Hints.ImageViewer" xml:space="preserve">
     <value> c:colour  i:info  r/l:rotate  h/v:flip  ←/→:prev/next  Esc:close</value>
   </data>
@@ -8378,21 +8365,6 @@
   </data>
   <data name="Hover.Week" xml:space="preserve">
     <value>Week {0}</value>
-  </data>
-  <data name="IPhone.Connected" xml:space="preserve">
-    <value>Connected devices</value>
-  </data>
-  <data name="IPhone.NoDevices" xml:space="preserve">
-    <value> No iOS devices found. Connect an iPhone, unlock it and trust this computer — then r rescans.</value>
-  </data>
-  <data name="IPhone.OpenFailed" xml:space="preserve">
-    <value>Could not open {0}: {1}</value>
-  </data>
-  <data name="IPhone.Opening" xml:space="preserve">
-    <value>Opening {0}...</value>
-  </data>
-  <data name="IPhone.ScanError" xml:space="preserve">
-    <value>Device scan error: {0}</value>
   </data>
   <data name="Icon.NotReadable" xml:space="preserve">
     <value>This icon file could not be read.</value>
@@ -9386,9 +9358,6 @@
   </data>
   <data name="Menu.ZoomPanel" xml:space="preserve">
     <value>Zoom Panel</value>
-  </data>
-  <data name="Menu.iPhoneBrowser" xml:space="preserve">
-    <value>iPhone Browser</value>
   </data>
   <data name="Moon.FirstQuarter" xml:space="preserve">
     <value>First quarter</value>

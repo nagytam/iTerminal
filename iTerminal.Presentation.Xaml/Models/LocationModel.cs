@@ -4,7 +4,7 @@ namespace iTerminal.Presentation.Xaml.Models;
 
 /// <summary>
 /// Go > Location: a folder or a drive's URL to show in the active panel. A local path is a folder; a URL with a scheme (<c>memdrive://</c>,
-/// <c>archive://…</c>, <c>sftp://</c>, <c>iphone://…</c>) is opened on its drive.
+/// <c>archive://…</c>, <c>sftp://</c>) is opened on its drive.
 /// </summary>
 public sealed class LocationModel(string current) : ObservableModel
 {

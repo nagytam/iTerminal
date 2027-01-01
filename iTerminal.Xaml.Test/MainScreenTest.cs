@@ -194,11 +194,6 @@ public class MainScreenTest
                 services.AddSingleton<iTerminal.Presentation.Xaml.Models.IDiskList>(new FakeDisks(_sandbox));
                 // The network manager's interfaces: a wired one that is up and a wireless one that is down.
                 services.AddSingleton<iTerminal.Presentation.Xaml.Models.INetworkInterfaceSource>(new FakeInterfaces());
-                // One iPhone on USB, and a file system for it that holds nothing: no test reaches usbmuxd.
-                services.RemoveAll<iTerminal.Application.Services.IIPhoneDeviceService>();
-                services.AddSingleton<iTerminal.Application.Services.IIPhoneDeviceService>(new FakeIPhones());
-                services.RemoveAll<iTerminal.Application.Services.IIPhoneFileSystemService>();
-                services.AddSingleton(EmptyService<iTerminal.Application.Services.IIPhoneFileSystemService>.Create());
                 // SSH connections reach nothing: the drive opens on a file system that holds nothing.
                 services.RemoveAll<iTerminal.Application.Services.ISshFileSystemService>();
                 services.AddSingleton(EmptyService<iTerminal.Application.Services.ISshFileSystemService>.Create());
@@ -4868,21 +4863,6 @@ public class MainScreenTest
 
     [Timeout(60_000)]
     [TestMethod]
-    public async Task IPhoneBrowser_ListsTheDevices_AndEnterOpensTheChosenOneAsADrive()
-    {
-        await _app.WaitForTextAsync("notes.txt");
-        await ChooseAsync("Tools", "iPhone Browser");
-        await _app.WaitForTextAsync("iPhone browser");
-        await _app.WaitForTextAsync("2 devices found.");
-        await _app.WaitForTextAsync("Test iPhone (iPhone14,2)  0000-TEST-UDID");
-        await _app.PressAsync("Down");
-        await _app.PressAsync("Enter");
-        await _app.WaitForTextGoneAsync("iPhone browser");
-        await _app.WaitForTextAsync("iphone://0000-SECOND/");
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
     public async Task NetworkHosts_ListsTheScan_TheFormConnectsAndSaves_AndDDeletesTheSavedOne()
     {
         await _app.WaitForTextAsync("notes.txt");
@@ -7884,16 +7864,6 @@ public class MainScreenTest
             await _app.PressAsync("Backspace");
         }
     }
-}
-
-/// <summary>Two iOS devices on USB.</summary>
-internal sealed class FakeIPhones : iTerminal.Application.Services.IIPhoneDeviceService
-{
-    public IReadOnlyList<iTerminal.Domain.Data.IPhoneDeviceInfo> GetDevices() =>
-    [
-        new("0000-TEST-UDID", "Test iPhone", "iPhone14,2"),
-        new("0000-SECOND", "Test iPad", "iPad13,1"),
-    ];
 }
 
 /// <summary>A service that does nothing: every call returns the default (an empty list, a finished task).</summary>

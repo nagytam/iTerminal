@@ -115,7 +115,7 @@ Group these to suit the audience. Key bindings are those documented in the repos
 | `git://` | Any revision, branch, tag or commit, without checking it out |
 | `archive://` | ZIP, TAR, TAR.GZ, TAR.BZ2, BZ2, 7z, RAR, CAB and ISO, IMG, VMDK, WIM, DMG disk images (7-Zip) |
 | `s3://`, `onedrive://`, `gdrive://` | Cloud storage |
-| `mtp://`, `iphone://` | Phones and cameras |
+| `mtp://` | Phones and cameras |
 | `recycle://` | Recycle bin / Trash with restore |
 | `search://`, `preview://` | Search results and quick preview |
 | `memdrive://` | In-memory scratch drive |
@@ -184,7 +184,7 @@ Tic-Tac-Toe, Chess (full rules, with a computer opponent), Go (9x9 to 19x19), Ni
 >
 > **The idea:** every place you work is a drive. Local disks, SSH and SMB hosts, FTP and WebDAV,
 > Docker containers, any Git revision, ZIP/7z/RAR archives and ISO/VMDK/WIM/DMG disk images, cloud
-> storage, an iPhone, the recycle bin and even search results all open as panels, so one set of
+> storage, phones over MTP, the recycle bin and even search results all open as panels, so one set of
 > keys copies, compares and synchronises between any two of them.
 >
 > **What is in the box**

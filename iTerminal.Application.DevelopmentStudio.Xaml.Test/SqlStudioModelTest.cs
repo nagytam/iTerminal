@@ -85,6 +85,33 @@ public class SqlStudioModelTest
     }
 
     [TestMethod]
+    public void ExpandingTheDatabase_ReadsTheTablesAndColumnsForCompletion()
+    {
+        Assert.AreEqual(0, _model.CompletionSchema.Objects.Count, "nothing is read before a database is listed");
+
+        _model.Connect(Profile(_database), null);
+        WaitUntil(() => _model.Rows.Any(row => row.Node.Kind == SqlNodeKind.Database), "the database row");
+        _model.Toggle(RowNamed("main"));
+        WaitUntil(() => _model.CompletionSchema.Objects.Contains("Customers"), "the completion schema");
+
+        CollectionAssert.Contains(_model.CompletionSchema.ColumnsOf("Customers").ToList(), "Name");
+        CollectionAssert.Contains(_model.CompletionSchema.ColumnsOf("customers").ToList(), "Id", "the lookup ignores case");
+    }
+
+    [TestMethod]
+    public void Disconnecting_ClearsTheCompletionSchema()
+    {
+        _model.Connect(Profile(_database), null);
+        WaitUntil(() => _model.Rows.Any(row => row.Node.Kind == SqlNodeKind.Database), "the database row");
+        _model.Toggle(RowNamed("main"));
+        WaitUntil(() => _model.CompletionSchema.Objects.Contains("Customers"), "the completion schema");
+
+        _model.Disconnect();
+
+        Assert.AreEqual(0, _model.CompletionSchema.Objects.Count);
+    }
+
+    [TestMethod]
     public void ARunReturnsTheResultsAndWritesTheMessages()
     {
         _model.Connect(Profile(_database), null);

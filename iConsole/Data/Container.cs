@@ -15,7 +15,6 @@ public static class Container
 
     /// <summary>WebDAV over HTTPS: <c>davs://[user@]host[:port]/path</c>.</summary>
     public const string WEBDAV_SECURE = "davs://";
-    public const string IPHONE = "iphone://";
     public const string MEMORY_DRIVE = "memdrive://";
 
     /// <summary>The playing queue, browsed as a panel drive: tracks plus the control folders.</summary>

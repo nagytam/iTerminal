@@ -38,7 +38,6 @@ public enum DialogCommandKind
     GitSync,
     GoDialog,
     HashManifestDialog,
-    IPhoneBrowserDialog,
     JassDialog,
     LabelFilterDialog,
     LanguageDialog,

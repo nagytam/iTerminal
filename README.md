@@ -21,7 +21,6 @@ A two-panel, keyboard-driven file manager and developer toolbox for the terminal
 | --- | --- |
 | `file://` | Local disk |
 | `ssh://`, `smb://` | Remote hosts and shares |
-| `iphone://` | iPhone file access (AFC) |
 | `docker://` | Container file systems, logs, start/stop/restart |
 | `git://` | Browse any revision, branch, tag or commit without checkout |
 | `archive://`, `zip://`, `gz://`, `targz://` | Archives as folders (ZIP, TAR, TAR.GZ, TAR.BZ2, BZ2, GZ; 7z, RAR, CAB, XZ and the ISO, IMG, VMDK, WIM, DMG disk images with 7-Zip) |

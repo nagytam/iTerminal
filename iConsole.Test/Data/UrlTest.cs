@@ -91,7 +91,7 @@ public class UrlTest
     [TestMethod]
     public void FileInContainer()
     {
-        var url = new Url(@"..\Test\FileTypes\iTerminal.zip@/Lena.png");
+        var url = new Url(@"..\Test\FileTypes\iTerminal.zip@/iterminal-sample.png");
         Assert.AreEqual(PathType.File, url.PathType);
         Assert.AreEqual(ContainerType.FileSystemArchive, url.ContainerType);
         Assert.AreEqual(iConsole.Data.Container.ZIP_ARCHIVE, url.Container);
@@ -187,12 +187,12 @@ public class UrlTest
     [TestMethod]
     public void SshFileSystemFile()
     {
-        var url = new Url(@"ssh://username@host:/Lena.png");
+        var url = new Url(@"ssh://username@host:/iterminal-sample.png");
         Assert.AreEqual(PathType.File, url.PathType);
         Assert.AreEqual(ContainerType.SshFileSystem, url.ContainerType);
         Assert.AreEqual("host", url.Host);
         Assert.AreEqual("username", url.Username);
-        Assert.AreEqual("/Lena.png", url.Path);
+        Assert.AreEqual("/iterminal-sample.png", url.Path);
         Assert.AreEqual(iConsole.Data.Container.SSH, url.Container);
     }
 
@@ -312,7 +312,7 @@ public class UrlTest
     public void SingleLevelArchive_ContainerFilePath()
     {
         // The archive file path (before '@') must be exposed via ContainerFilePath
-        var url = new Url(@"..\Test\FileTypes\iTerminal.zip@/Lena.png");
+        var url = new Url(@"..\Test\FileTypes\iTerminal.zip@/iterminal-sample.png");
         Assert.AreEqual(ContainerType.FileSystemArchive, url.ContainerType);
         Assert.AreEqual(iConsole.Data.Container.ZIP_ARCHIVE, url.Container);
         Assert.AreEqual(PathType.File, url.PathType);
@@ -907,76 +907,6 @@ public class UrlTest
         var url = new Url(@"ssh://tamas@nagy.ovh:/home/tamas/");
         Assert.AreEqual(string.Empty, url.Share);
         Assert.AreEqual(string.Empty, url.SharePath);
-    }
-
-    // ── iPhone (AFC) tests ────────────────────────────────────────────────────
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneFileSystemFile()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/100APPLE/IMG_0001.JPG");
-        Assert.AreEqual(ContainerType.IPhoneFileSystem, url.ContainerType);
-        Assert.AreEqual(iConsole.Data.Container.IPHONE, url.Container);
-        Assert.AreEqual(PathType.File, url.PathType);
-        Assert.AreEqual("00008110-001A2B3C", url.Host);
-        Assert.AreEqual(string.Empty, url.Username);
-        Assert.AreEqual("/DCIM/100APPLE/IMG_0001.JPG", url.Path);
-        Assert.AreEqual("IMG_0001.JPG", url.Name);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneFileSystemFolder()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/");
-        Assert.AreEqual(ContainerType.IPhoneFileSystem, url.ContainerType);
-        Assert.AreEqual(PathType.Folder, url.PathType);
-        Assert.AreEqual("00008110-001A2B3C", url.Host);
-        Assert.AreEqual("/DCIM/", url.Path);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneFileSystemRoot()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/");
-        Assert.AreEqual(ContainerType.IPhoneFileSystem, url.ContainerType);
-        Assert.AreEqual(PathType.Folder, url.PathType);
-        Assert.AreEqual("00008110-001A2B3C", url.Host);
-        Assert.AreEqual("/", url.Path);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneFullUrl_RoundTrip()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/100APPLE/IMG_0001.JPG");
-        Assert.AreEqual("iphone://00008110-001A2B3C/DCIM/100APPLE/IMG_0001.JPG", url.FullUrl);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneRootUrl()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/100APPLE/IMG_0001.JPG");
-        Assert.AreEqual("iphone://00008110-001A2B3C/", url.RootUrl.FullUrl);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneParentUrl()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/100APPLE/IMG_0001.JPG");
-        Assert.AreEqual("iphone://00008110-001A2B3C/DCIM/100APPLE/", url.ParentUrl.FullUrl);
-    }
-
-    [Timeout(60_000)]
-    [TestMethod]
-    public void IPhoneParentUrl_OfTopLevelFolder_IsRoot()
-    {
-        var url = new Url(@"iphone://00008110-001A2B3C/DCIM/");
-        Assert.AreEqual("iphone://00008110-001A2B3C/", url.ParentUrl.FullUrl);
     }
 
     [Timeout(60_000)]

@@ -51,7 +51,6 @@ public class FolderUrlValidationModelTest
     [DataRow("ssh://tamas@example.com:/home/")]
     [DataRow("ftp://example.com/pub/")]
     [DataRow("smb://server/share/")]
-    [DataRow("iphone://0123456789abcdef/DCIM/")]
     [DataRow("memdrive://")]
     [DataRow("musiccatalog://")]
     [DataRow("musicplaylist://")]
@@ -116,7 +115,7 @@ public class FolderUrlValidationModelTest
         string[] declaredSchemes =
         [
             Container.FILE, Container.ZIP_ARCHIVE, Container.GZ_ARCHIVE, Container.TAR_GZ_ARCHIVE,
-            Container.SSH, Container.FTP, Container.SMB, Container.IPHONE, Container.MEMORY_DRIVE,
+            Container.SSH, Container.FTP, Container.SMB, Container.MEMORY_DRIVE,
             Container.MUSIC_CATALOG, Container.MUSIC_PLAYLIST, Container.DOCKER, Container.GIT,
             Container.SEARCH_RESULTS, Container.PREVIEW, Container.ARCHIVE, Container.RECYCLE, Container.EVIDENCE,
             Container.WEBDAV, Container.WEBDAV_SECURE, Container.MTP, Container.NFS,

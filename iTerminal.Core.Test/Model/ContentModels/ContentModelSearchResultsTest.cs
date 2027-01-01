@@ -176,7 +176,6 @@ public class ContentModelSearchResultsTest
             new MemoryDriveService(),
             Mock.Of<ISshFileSystemService>(),
             Mock.Of<ISmbFileSystemService>(),
-            Mock.Of<IIPhoneFileSystemService>(),
             Mock.Of<INetworkProfileService>(),
             Mock.Of<IPasswordManager>(),
             Mock.Of<IArchiveFileSystemService>(),

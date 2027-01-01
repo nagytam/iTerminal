@@ -18,7 +18,7 @@ stable (other documents cite them); the highest number used is 25.
 
 | Area | Detail |
 | --- | --- |
-| Drives | `ssh`, `smb`, `ftp`/FTPS, `dav`/`davs`, `mtp`, `obex` (Bluetooth file transfer, Linux), `s3`, `onedrive`, `gdrive`, `dropbox`, `azblob`, `iphone`, `docker`, `git` (browse any revision), `archive` (zip/tar/7z/rar/iso/cab), `recycle`, `search`, `preview`, memory drive |
+| Drives | `ssh`, `smb`, `ftp`/FTPS, `dav`/`davs`, `mtp`, `obex` (Bluetooth file transfer, Linux), `s3`, `onedrive`, `gdrive`, `dropbox`, `azblob`, `docker`, `git` (browse any revision), `archive` (zip/tar/7z/rar/iso/cab), `recycle`, `search`, `preview`, memory drive |
 | Safety | Deletes go to the Recycle Bin, the freedesktop Trash or the macOS Trash; the bin can be browsed and restored from on Windows and Linux; secure wipe; no recursive delete through links; y/n on destructive actions; SSH/FTPS host pinning |
 | Integrity | Checksums (MD5/SHA-1/256/512) with automatic `.sha256` / `SHA256SUMS` verification, signing (gpg, Authenticode, key file), duplicate finder, disk usage |
 | Comparison | Folder compare ending in marks, two-way and one-way sync with plan-then-confirm, text and binary diff |
