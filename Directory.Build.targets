@@ -12,4 +12,19 @@
                                     Condition="'%(NuGetPackageId)' == 'imobiledevice-net' and $([System.String]::new('%(RuntimeIdentifier)').StartsWith('osx'))" />
     </ItemGroup>
   </Target>
+
+  <!-- imobiledevice-net ships the libimobiledevice command-line tools (idevicerestore, usbmuxd, iproxy,
+       ios_webkit_debug_proxy, plistutil and the rest, all GPL) and GNU readline.dll (GPL-3.0-or-later) beside
+       its libraries. The app loads only the libraries (imobiledevice, plist, usbmuxd, irecovery, ideviceactivation,
+       and their imports) and never starts a tool, so the GPL files are left out of every publish. A tool is an
+       executable: .exe on Windows, no extension on macOS and Linux. Licence reasoning: Documentation/research/legal-compliance-overview.md (LC-1). -->
+  <Target Name="DropGplNativeAssets" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <!-- The SDK sorts the package's native files into NativeCopyLocalItems (the DLLs and, on Windows, the .exe tools) and RuntimeTargetsCopyLocalItems. -->
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)"
+                            Condition="'%(NuGetPackageId)' == 'imobiledevice-net' and ('%(Extension)' == '.exe' or '%(Extension)' == '' or '%(Filename)%(Extension)' == 'readline.dll')" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(NuGetPackageId)' == 'imobiledevice-net' and ('%(Extension)' == '.exe' or '%(Extension)' == '' or '%(Filename)%(Extension)' == 'readline.dll')" />
+    </ItemGroup>
+  </Target>
 </Project>
