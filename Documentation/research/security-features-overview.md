@@ -2,7 +2,7 @@
 
 This document lists the security features and tools that could suit iTerminal, a dual-pane file manager and terminal, and that the app does not yet have. It is a research record, not a plan. Each active item has one status: **Missing** (not built) or **Partly** (some of it is built, and the item says only what is still missing). Features that are built are removed from this document. What the app already does is in `Documentation/security-tools.md` section 2, which this document does not repeat.
 
-**Highest item number used: 112.** Active items: 109 (21 Partly, 88 Missing). The other numbers are unchanged, and a number is never reused, so gaps in the numbering are expected.
+**Highest item number used: 121.** Active items: 118 (22 Partly, 96 Missing). Survey 2 (2027-01-01) added items 113 to 121. The other numbers are unchanged, and a number is never reused, so gaps in the numbering are expected.
 
 ## Scope and stance
 
@@ -974,3 +974,145 @@ These are the candidates that another document or item already covers, so this d
 
 - Status was checked by a term search of `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/` at commit `61bf425c` on branch `claude/review-agents-file-managers-3d0dee`. Known false matches are noted in the items they affect (for example, `csaf` matching `TCSAFLUSH`).
 - Items in the groups Hardening, Certificates and revocation, DNS and mail, SSH, Secrets and credentials, Terminal output, Linux sandboxing, Web requests, Backup, Sanitisation and Detection and testing aids were drafted from the research pass of this run. Their dates and version numbers are as the sources showed them when read. Any date or version that a later reader cannot confirm is marked unverified in its item.
+
+### Surveys after the first pass
+
+#### Survey 2: Kernel and host status, LUKS, Git configuration, CSV export, Windows shadow copies and logging, and PAM lockout
+
+**Topics and basis.** Read-only status of Linux kernel hardening (CPU vulnerability files, the taint flag, the Yama ptrace setting), LUKS status, the Git configuration of a repository before git runs in it, a formula guard for CSV export, Windows shadow-copy and PowerShell logging status, and PAM account lockout. Date: 2027-01-01. Basis: official documentation (kernel.org, man pages, the Git manual, OWASP and Microsoft Learn), not run-time behaviour. Sources that are only a search snippet are marked unverified. Not-found convention: a case-insensitive grep of `*.cs` over `iConsole/`, `iTerminal.Application/`, `iTerminal.Presentation/` and `iTerminal.Infrastructure/`, with `iTerminal.Presentation.Xaml/`, `iTerminal.Security/` and `iTerminal.Application.Formats/` added, on branch `feature/sun-quake-swiss-air-widgets` at commit `56c1c4fc`. The first pass has no survey heading, so it is counted here as Survey 1. Status check: the 30 Not-found lines of the Missing items were searched again, and no status changed. The hits were generic words (`known`, `good`, `hash`) or comments. Security-tools section 2 does not list the Windows BitLocker status that the app already reads (see the covered list).
+
+**Research table for this survey**
+
+| Candidate | Kind | Official link | Version and date | Features | Source of each feature |
+| --- | --- | --- | --- | --- | --- |
+| Kernel CPU vulnerability status files | Linux kernel documentation | [hw-vuln index](https://docs.kernel.org/admin-guide/hw-vuln/index.html); [Spectre](https://docs.kernel.org/admin-guide/hw-vuln/spectre.html) | Pages show kernel 7.4.0, no date | Per-issue files under one sysfs folder; states Not affected, Vulnerable and Mitigation | Spectre page (file paths and states); index (issue list, no path) |
+| Kernel taint flag | Linux kernel documentation | [Tainted kernels](https://docs.kernel.org/admin-guide/tainted-kernels.html) | Page shows kernel 7.4.0, no date | Zero means not tainted; the value is a bit field; bits 0, 9 and 12 named | The page |
+| Yama ptrace scope | Linux kernel documentation | [Yama](https://docs.kernel.org/admin-guide/LSM/Yama.html) | Page shows kernel 7.4.0, no date | Values 0 to 3 and their meaning; writing needs CAP_SYS_PTRACE | The page |
+| cryptsetup status and dump actions | Man page (cryptsetup, GPL-2.0-or-later, not read) | [cryptsetup(8)](https://man7.org/linux/man-pages/man8/cryptsetup.8.html); [luksDump](https://man7.org/linux/man-pages/man8/cryptsetup-luksDump.8.html) | Page is the 2.9.0-git development snapshot dated 2026-12-13; release 2.8.9 named in a search snippet only (unverified) | `status` takes a mapping name; `luksDump` takes a device; dump actions for LUKS, TCRYPT, BitLocker and OPAL | cryptsetup(8) page; luksDump page (search snippet only) |
+| Git sanitised clone and protected configuration | Git manual | [gitsecurityboundary](https://git-scm.com/docs/gitsecurityboundary) | Page shows Git 2.98.0 | `--no-local` clone leaves out configuration and hooks; repository configuration gets no protection | The page; `core.fsmonitor` and `core.hooksPath` from a search snippet only ([SonarSource](https://www.sonarsource.com/blog/securing-developer-tools-git-integrations)) |
+| CSV formula injection | OWASP community page (CC BY-SA 4.0) | [CSV Injection](https://community.owasp.org/attacks/CSV_Injection) | Copyright 2026 on the page | Trigger characters; quoting and prefix defences and their limits in Excel | The page |
+| vssadmin list shadows | Microsoft Learn command reference | [vssadmin list shadows](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-list-shadows) | Updated 2026-02-16 | Syntax with `/for` and `/shadow`; no parameter lists every copy | The page (privilege and output not read) |
+| PowerShell script block logging | Microsoft Learn | [about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows) | PowerShell 7.6 page, updated 2026-01-19 | Event 4104 in `PowerShellCore/Operational`; policy value `EnableScriptBlockLogging`; Protected Event Logging; credentials can be logged | The page; Windows PowerShell 5.1 log name from a search snippet of [about_Logging](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging) (unverified) |
+| PAM account lockout | Linux-PAM man page | [pam_faillock(8)](https://man7.org/linux/man-pages/man8/pam_faillock.8.html); [faillock.conf(5)](https://man7.org/linux/man-pages/man5/faillock.conf.5.html) | Linux-PAM 1.7.4; faillock.conf(5) from a search snippet only | `deny`, `unlock_time`, `dir` and `silent`; default tally folder `/run/faillock` | pam_faillock(8) page; faillock.conf(5) (search snippet, defaults not read) |
+
+**Kernel status (Linux)**
+
+**113. CPU vulnerability mitigation status (Linux, read-only)**
+
+- **Status:** Missing. No code reads the per-issue CPU vulnerability files.
+- **Fits:** a file read in `LinuxSystemProbes` (`iTerminal.Application/Services/SystemInfo/LinuxSystemProbes.cs`), beside the other kernel reads, shown as a list of issue and state in the System Info dialog. It runs on a probe task, never on a key handler. The row states what the kernel reports, and is not a verdict on the machine.
+- **Seen in:** the kernel's Spectre page, which names `/sys/devices/system/cpu/vulnerabilities/spectre_v1` and `spectre_v2` and the states Not affected, Vulnerable and Mitigation, with the method named ([Spectre](https://docs.kernel.org/admin-guide/hw-vuln/spectre.html)). The index lists the issues covered, for kernel 7.4.0 ([index](https://docs.kernel.org/admin-guide/hw-vuln/index.html)).
+- **Not found:** `cpu/vulnerabilities`, `mitigation`, `meltdown`. The `spectre` hits are doc comments in three iConsole controls (`LiveTable`, `Sparkline` and `ProgressGroup`) that name a third-party library.
+- **Unverified:** the file names of the other issues (only the Spectre files were read); whether a standard account can read them.
+
+**114. Kernel taint flag (Linux, read-only)**
+
+- **Status:** Missing. No code reads `/proc/sys/kernel/tainted`.
+- **Fits:** a read in `LinuxSystemProbes`, shown as the number and the names of the bits set, with no verdict. A taint shows that a proprietary or out-of-tree module is loaded, or that the kernel has logged a warning.
+- **Seen in:** the kernel's tainted-kernels page, for kernel 7.4.0. Zero means not tainted; any other value is a bit field, with bit 0 for a proprietary module, bit 12 for an out-of-tree module and bit 9 for a kernel warning ([Tainted kernels](https://docs.kernel.org/admin-guide/tainted-kernels.html)).
+- **Not found:** `tainted`, `kernel/tainted`.
+- **Unverified:** the bit table for kernels older than the page's own version; the decoder script the page names (not read).
+
+**115. Yama ptrace restriction status (Linux, read-only)**
+
+- **Status:** Missing. No code reads `/proc/sys/kernel/yama/ptrace_scope`.
+- **Fits:** a read in `LinuxSystemProbes` of the value 0 to 3, with its meaning as a fact, and "not present" when the file is missing. The app never writes it, because writing needs CAP_SYS_PTRACE.
+- **Seen in:** the Yama documentation, kernel 7.4.0. Value 0 is the classic rule, 1 limits attaching to descendants unless a process names a debugger, 2 is admin only, and 3 turns ptrace off and cannot be changed once set ([Yama](https://docs.kernel.org/admin-guide/LSM/Yama.html)).
+- **Not found:** `yama`, `ptrace_scope`, `\bptrace\b`.
+- **Unverified:** the kernel version that added value 3 (the page does not say); whether the file exists on systems without Yama.
+
+**Encryption**
+
+**116. LUKS and dm-crypt status (Linux, read-only)**
+
+- **Status:** Missing. Nothing reads an open LUKS or dm-crypt mapping or a LUKS header.
+- **Fits:** a read-only row in the disk manager (Alt+F9) or in `LinuxSystemProbes`, run through `IExternalProcessRunner` with a fixed argument list: `cryptsetup status <name>` for a mapping, the name taken from the mappings the system lists. A header dump (`luksDump`) needs a device path and reads key-slot data, so it stays out of this item. If the program is absent the row says so; nothing is installed, which follows the pattern in `runtime-dependencies.md`.
+- **Seen in:** the cryptsetup(8) page, the 2.9.0-git development snapshot dated 2026-12-13. `status` takes a device-mapper name and not a device path; `luksDump` takes a device and dumps the header ([cryptsetup(8)](https://man7.org/linux/man-pages/man8/cryptsetup.8.html)). The `luksDump` page is a search snippet only ([luksDump](https://man7.org/linux/man-pages/man8/cryptsetup-luksDump.8.html)).
+- **Not found:** `luks`, `cryptsetup`, `dm-crypt`, `dmsetup`.
+- **Unverified:** whether `status` and `luksDump` need root (the page read does not say); the output layout of `status`; the release 2.8.9 date, which comes from a search snippet.
+
+**Git**
+
+**117. Git configuration check before git runs in a repository (Git)**
+
+- **Status:** Missing. The app runs `git` in the folder it is given, and passes no `-c` configuration option. `GitService` (`iTerminal.Infrastructure/Services/Git/GitService.cs`) calls git for `rev-parse`, `show`, `log`, `remote` and other subcommands with none.
+- **Fits:** a pure parser of the repository's `.git/config` text in `iTerminal.Application`, beside `GitDriveService`, that lists the settings which make git run a program (`core.fsmonitor`, `core.hooksPath` and the filter drivers) as facts. It runs before the Git client or the `git://` drive reads a repository the user has just opened. A second part passes `-c core.fsmonitor=false` on the app's own git calls, so a repository's setting cannot run from a status read; the change is the maintainer's to accept.
+- **Seen in:** the Git security-boundary manual, Git 2.98.0 as the page shows. A clone made with `--no-local` copies the objects without the configuration and the hooks, and repository-local configuration gets no protection from Git ([gitsecurityboundary](https://git-scm.com/docs/gitsecurityboundary)). The page does not name `core.fsmonitor` or `core.hooksPath`; a search snippet names them for `git status` ([SonarSource](https://www.sonarsource.com/blog/securing-developer-tools-git-integrations)).
+- **Not found:** `hooksPath`, `fsmonitor`, `no-local`, `safe.directory`, `.git/hooks`.
+- **Unverified:** that `core.fsmonitor` runs on `git status` and that `core.hooksPath` changes hook lookup (from the search snippet, the git-config(1) page was not read); the protected-configuration list in git-config(1).
+
+**Export**
+
+**118. CSV formula guard on CSV export (Partly)**
+
+- **Status:** Partly. `CsvExport` quotes a field that holds a comma, a double quote or a line break, and doubles its double quotes (`iTerminal.Application.Formats/Csv/CsvExport.cs`, `NeedsQuotes` and `Quote`).
+- **Still missing:** a guard for a field that starts with `=`, `+`, `-`, `@`, a tab, a carriage return or a line feed, which a spreadsheet can read as a formula. Not found: `csv injection`, `formula injection`, `EscapeCsv`, `CsvEscape`. The `formula` hits are in the office editor and the unit converter, not the CSV writer.
+- **Fits:** `CsvExport.Quote`, or one step in `TableExport` (`iTerminal.Application.Formats/Csv/`). The choice between a prefix character and a tab inside the quotes is the maintainer's, because the OWASP page says neither is fully reliable when Excel re-saves the file.
+- **Seen in:** the OWASP CSV Injection page, copyright 2026, licence CC BY-SA 4.0. It lists the trigger characters and the defences, and it names their limits ([CSV Injection](https://community.owasp.org/attacks/CSV_Injection)).
+- **Unverified:** the character list of the OWASP ASVS control, which a secondary summary gives as slightly different; not read from the standard.
+
+**Windows**
+
+**119. Volume shadow copy status (Windows, read-only)**
+
+- **Status:** Missing. Nothing lists the volume shadow copies of a drive. The one hit, a comment in `SecureWipeService`, is not a feature.
+- **Fits:** a read-only line in `WindowsSystemProbes`, or in the drive row of the disk manager (Alt+F9), run through `IExternalProcessRunner` as `vssadmin list shadows /for=<drive>` with the drive letter checked first. It shows the text the command prints. The app never creates or deletes a copy.
+- **Seen in:** the Microsoft Learn page for `vssadmin list shadows`, updated 2026-02-16. It gives the syntax with `/for` and `/shadow`, and says that the command without parameters lists every copy on the computer ([vssadmin list shadows](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-list-shadows)).
+- **Not found:** `vssadmin`, `shadow copy`, `ShadowCopy`.
+- **Unverified:** whether a standard account can run the command (the page read gives syntax only); the output layout.
+
+**120. PowerShell script block logging policy status (Windows, read-only)**
+
+- **Status:** Missing. Nothing reads the PowerShell logging policy.
+- **Fits:** a read-only row in the system security status, beside the Defender health item (103). It reads the policy value from the registry, never writes it, and shows Enabled, Not configured or an unreadable value, with the event log where events go. The row says that enabling the setting records script contents, which can include credentials.
+- **Seen in:** Microsoft Learn, "about_Logging_Windows", the PowerShell 7.6 page, updated 2026-01-19. It gives event 4104 in `PowerShellCore/Operational`, the value `EnableScriptBlockLogging` under the PowerShellCore policy key, and Protected Event Logging, and it warns that logged content can hold credentials ([about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)).
+- **Not found:** `ScriptBlock`, `4104`, `PowerShellCore`.
+- **Unverified:** the Windows PowerShell 5.1 policy path and log name (`Microsoft-Windows-PowerShell/Operational`), which come from a search snippet of [about_Logging](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging) and were not read; whether a standard account can read the key.
+
+**Accounts and PAM**
+
+**121. PAM account lockout status (Linux, read-only)**
+
+- **Status:** Missing. Nothing reads the lockout settings of the PAM stack.
+- **Fits:** a read-only part of the Linux account review (security-tools 3.6), or of `LinuxSystemProbes`, that reads `/etc/security/faillock.conf` and the PAM files under `/etc/pam.d/` as text and shows the deny count, the unlock time and the tally folder as facts. The app never edits them.
+- **Seen in:** the pam_faillock(8) page, Linux-PAM 1.7.4 ([pam_faillock](https://man7.org/linux/man-pages/man8/pam_faillock.8.html)). It names `deny`, `unlock_time`, `dir` and `silent`, and says that the default tally folder `/run/faillock` is cleared at reboot. It also warns that without `silent` a lock before sign-in can show whether an account exists. The settings file `faillock.conf(5)` is the preferred place for them ([faillock.conf](https://man7.org/linux/man-pages/man5/faillock.conf.5.html), search snippet).
+- **Not found:** `faillock`, `pam_`, `login.defs`, `pwquality`, `/etc/security`.
+- **Unverified:** the default values of `deny` and `unlock_time` (the pam_faillock page gives none, and faillock.conf(5) was not read); the PAM file layout of each distribution.
+
+**Suggested order (new items only)**
+
+1. Item 118: the CSV formula guard (Partly; a small change in the exporter, with the choice left to the maintainer).
+2. Item 117: the Git configuration check and the `-c core.fsmonitor=false` option on the app's own git calls (covers every repository the user opens).
+3. Item 120: PowerShell script block logging status (one registry read).
+4. Item 119: shadow copy status (one fixed command).
+5. Item 113: CPU vulnerability status (file reads).
+6. Item 114: kernel taint flag (one file read).
+7. Item 115: Yama ptrace status (one file read).
+8. Item 116: LUKS status (an external program, so after the reads).
+9. Item 121: PAM lockout status (best placed with the account review of security-tools 3.6).
+
+**Covered elsewhere (candidates already in the app or in another item)**
+
+| Candidate | Covered by |
+| --- | --- |
+| Windows BitLocker status | Built, no item: `GetBitLockerStatusAsync` in `iTerminal.Application/Services/Drives/DriveActionsService.cs`, with `BitLockerState` in `IDriveActionsService.cs`. Security-tools section 2 does not list it (for the maintainer). |
+| Bidirectional and hidden characters in names | Item 12 (Partly) |
+| Sigstore bundle found but not checked | Item 38 |
+| OpenPGP version 6 packet reading | Built: `OpenPgpSignatureReader` (`iTerminal.Security/OpenPgp/`), no item |
+| Grype as an image scanner | Item 14 (Trivy) |
+| Kernel integrity measurement and module lockdown status | Items 41 and 35 |
+
+**Candidates considered and skipped**
+
+- Suricata and Zeek over a saved capture: not researched this pass; capture detail is in security-tools 3.3.
+- rkhunter and chkrootkit: not researched; the upstream activity was not checked, so neither is added.
+- SVG script and external references: not researched this pass.
+- Bidirectional control characters in file content: overlaps item 12, which covers names only; a later pass can extend item 12.
+- Syft: not researched (unchanged from the first pass).
+
+**Totals for this survey**
+
+- New items: 113 to 121 (8 Missing, 1 Partly).
+- Active items after this survey: 118 (22 Partly, 96 Missing).
+- Items whose status changed: none.
+- Unverified items: 113, 114, 115, 116, 117, 118, 119, 120 and 121 each name their unverified points; none is fully verified on a run-time basis.
