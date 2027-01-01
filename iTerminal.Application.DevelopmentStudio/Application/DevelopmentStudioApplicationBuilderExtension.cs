@@ -8,6 +8,7 @@ using iTerminal.Application.DevelopmentStudio.Workloads.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.Services.Lsp;
 using iTerminal.Application.DevelopmentStudio.Workloads;
 using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Math.Services;
 using iTerminal.Application.DevelopmentStudio.Workloads.DotNet.NuGet;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -41,6 +42,8 @@ public static class DevelopmentStudioApplicationBuilderExtension
         services.AddSingleton<CopilotSessionManager>();
         // The SQL studio's query history: one list for the session, kept when the studio is closed and opened again.
         services.AddSingleton<SqlQueryHistory>();
+        // The Math studio's session: its names and results, kept when the studio is closed and opened again.
+        services.AddSingleton<MathSession>();
 
         return services;
     }

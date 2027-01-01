@@ -3,6 +3,7 @@ using iConsole.Services;
 using iTerminal.Application.Extensions;
 using iTerminal.Application.DevelopmentStudio.Xaml.Dialogs;
 using iTerminal.Application.DevelopmentStudio.Workloads.Sql.Services;
+using iTerminal.Application.DevelopmentStudio.Workloads.Math.Services;
 using iTerminal.Application.DevelopmentStudio.Xaml.Models;
 using iTerminal.Application.Services;
 using iTerminal.Presentation.Xaml.Services;
@@ -17,6 +18,7 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
     {
         services.AddSingleton<IXamlTool, StudioTool>();
         services.AddSingleton<IXamlTool, SqlStudioTool>();
+        services.AddSingleton<IXamlTool, MathStudioTool>();
         services.AddSingleton<IDebugSessionStarter, ProcessDebugSessionStarter>();
         services.AddSingleton<ISolutionDialogFactory, StudioSolutionDialogFactory>();
         return services;
@@ -46,6 +48,21 @@ public static class DevelopmentStudioXamlApplicationBuilderExtension
             services.GetRequiredService<IThemeService>(),
             services,
             new SqlStudioModel(services.GetRequiredService<ISettingsService>(), services.GetRequiredService<SqlQueryHistory>()));
+    }
+
+    /// <summary>The Math studio, a tool of the Tools menu: Wolfram Language or Octave syntax, and the session outlives the dialog.</summary>
+    private sealed class MathStudioTool : IXamlTool
+    {
+        public string Id => "MathStudio";
+
+        public string Title => "Math studio";
+
+        public string Description => "Interactive math in Wolfram Language or Octave syntax: exact and numeric results, calculus, solving, matrices, plots.";
+
+        public Dialog Create(IServiceProvider services) => new MathStudioDialog(
+            services.GetRequiredService<IThemeService>(),
+            services,
+            new MathStudioModel(services.GetRequiredService<MathSession>()));
     }
 
     private sealed class StudioTool : IXamlTool
