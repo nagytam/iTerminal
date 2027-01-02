@@ -82,6 +82,17 @@ public static class Settings
     public const string TransferVerifyAfterCopy = nameof(TransferVerifyAfterCopy);
 
     /// <summary>
+    /// The "Resume a partial copy" check box of the Copy dialog: a file copy that was stopped part way is continued from where it stopped,
+    /// when the copy already there is the start of the source. Off by default; remembered from the last transfer started.
+    /// </summary>
+    public const string TransferResume = nameof(TransferResume);
+
+    /// <summary>
+    /// The "Bandwidth limit" box of the Copy dialog, in KiB a second; 0 or less means no limit. Remembered from the last transfer started.
+    /// </summary>
+    public const string TransferBandwidthKiB = nameof(TransferBandwidthKiB);
+
+    /// <summary>
     /// The feature flag for Sixel bitmaps (the image viewer and the splash emblem). On by default, and then used only where the
     /// terminal is detected to draw Sixel; off draws the ASCII art and the text splash everywhere. Read live, so it applies the
     /// next time a picture is drawn.

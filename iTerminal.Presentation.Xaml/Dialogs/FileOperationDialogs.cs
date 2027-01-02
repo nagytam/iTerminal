@@ -29,7 +29,7 @@ public sealed partial class TransferDialog : FormXamlDialog
 
     protected override iConsole.Controls.IControl? InitialFocus => TargetBox;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(11, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(80, Parent.ViewSize.Width), Math.Min(13, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -207,9 +207,10 @@ public sealed partial class MarkPatternDialog : FormXamlDialog
 /// <summary>Ctrl+L: where a link to the entry under the cursor goes, and what kind it is. Its layout is in <c>CreateLinkDialog.xaml</c>.</summary>
 public sealed partial class CreateLinkDialog : FormXamlDialog
 {
-    private readonly Action<string, bool, bool> _accept;
+    private readonly Action<string, iTerminal.Application.Services.Links.LinkKind, bool> _accept;
 
-    public CreateLinkDialog(IThemeService themeService, IServiceProvider services, CreateLinkModel model, Action<string, bool, bool> accept)
+    public CreateLinkDialog(IThemeService themeService, IServiceProvider services, CreateLinkModel model,
+        Action<string, iTerminal.Application.Services.Links.LinkKind, bool> accept)
         : base("Create link", themeService)
     {
         ViewModel = model;
@@ -223,7 +224,7 @@ public sealed partial class CreateLinkDialog : FormXamlDialog
 
     protected override bool IsForm => true;
 
-    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(Math.Clamp(Parent.ViewSize.Width - 8, 50, 90), Parent.ViewSize.Width), Math.Min(12, Parent.ViewSize.Height));
+    protected override Size? PreferredSize => Parent is null ? null : new Size(Math.Min(Math.Clamp(Parent.ViewSize.Width - 8, 50, 90), Parent.ViewSize.Width), Math.Min(13, Parent.ViewSize.Height));
 
     public override bool Accept()
     {
@@ -231,7 +232,7 @@ public sealed partial class CreateLinkDialog : FormXamlDialog
         {
             return false;
         }
-        _accept(link, ViewModel.IsHardLink, ViewModel.IsRelative);
+        _accept(link, ViewModel.Kind, ViewModel.IsRelative);
         return true;
     }
 }

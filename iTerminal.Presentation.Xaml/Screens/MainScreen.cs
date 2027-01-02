@@ -1049,6 +1049,8 @@ public sealed partial class MainScreen : XamlScreen
     {
         RunPosted();
         ShowQueuedTransferProgress();
+        // A local folder another program changed is read again here, on the UI thread; its watcher only marks it.
+        ViewModel.TakeLocalChanges();
         ViewModel.RecheckAi();
         ViewModel.TickAi();
         LayoutBottomRows();

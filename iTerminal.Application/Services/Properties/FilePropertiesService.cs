@@ -8,6 +8,7 @@ namespace iTerminal.Application.Services.Properties;
 /// <param name="Size">A file's length; null for a folder, whose size has to be added up (<see cref="IFilePropertiesService.MeasureAsync"/>).</param>
 /// <param name="UnixMode">The permission bits, where the system has them; null on Windows.</param>
 /// <param name="LinkTarget">Where it points when it is a symbolic link or a junction.</param>
+/// <param name="NameCount">How many names a file has on its volume; above one it is a hard link too. 1 for a folder or a link.</param>
 public sealed record FileProperties(
     string Path,
     string Name,
@@ -18,7 +19,8 @@ public sealed record FileProperties(
     DateTime Accessed,
     FileAttributes Attributes,
     UnixFileMode? UnixMode,
-    string? LinkTarget);
+    string? LinkTarget,
+    int NameCount = 1);
 
 /// <summary>What a folder holds, everything under it counted.</summary>
 public sealed record FolderMeasure(long Files, long Folders, long Bytes, long Unreadable)
@@ -97,7 +99,8 @@ public class FilePropertiesService : IFilePropertiesService
             info.LastAccessTime,
             info.Attributes,
             unixMode,
-            FileLinkHelper.GetLinkTarget(info));
+            FileLinkHelper.GetLinkTarget(info),
+            !isFolder && FileLinkHelper.GetLinkTarget(info) is null ? iTerminal.Application.Services.Links.LinkService.GetNameCount(trimmed) : 1);
     }
 
     public Task<FolderMeasure> MeasureAsync(string path, IProgress<FolderMeasure>? progress = null, CancellationToken cancellationToken = default) =>

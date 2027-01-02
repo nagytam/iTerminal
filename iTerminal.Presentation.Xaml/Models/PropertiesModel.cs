@@ -255,6 +255,11 @@ public sealed class PropertiesModel : ObservableModel
         {
             lines.Add(new(Row("Points to", Cut(properties.LinkTarget))));
         }
+        // A file with another name on its volume is a hard link too: every name leads to the same data, and removing one leaves the rest.
+        if (!properties.IsFolder && !isLink && properties.NameCount > 1)
+        {
+            lines.Add(new(Row("Hard links", properties.NameCount.ToString())));
+        }
         if (properties.Size is { } size)
         {
             lines.Add(new(Row("Size", FilePropertiesService.FormatSize(size))));

@@ -2,6 +2,7 @@
 using iConsole.Data;
 using iConsole.Prompts;
 using iConsole.Services;
+using iTerminal.Application.Services.Transfers;
 using iTerminal.Presentation.Xaml.Models;
 using iTerminal.Presentation.Xaml.Screens;
 using Microsoft.Extensions.DependencyInjection;
@@ -104,15 +105,20 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
             SourceFolder = Screen.ViewModel.FolderOf(side),
             IsFolderRow = one && entries[0].IsFolder,
             Verify = settings?.GetAsBool(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy) ?? false,
+            Resume = settings?.GetAsBool(iTerminal.Domain.Data.Settings.TransferResume) ?? false,
+            BandwidthText = settings?.Get(iTerminal.Domain.Data.Settings.TransferBandwidthKiB) is { Length: > 0 } kib ? kib : "0",
         };
         await Screen.ShowDialogAsync(new Dialogs.TransferDialog(Theme, Screen.Services, model, Screen.ViewModel.FolderOf(side),
             (folder, newName, overwrite) =>
             {
                 var verify = model.Verify;
+                var copy = TransferCopyOptions.FromBox(model.Resume, model.BandwidthKiB);
                 settings?.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, verify.ToString());
+                settings?.Set(iTerminal.Domain.Data.Settings.TransferResume, copy.Resume.ToString());
+                settings?.Set(iTerminal.Domain.Data.Settings.TransferBandwidthKiB, model.BandwidthKiB.ToString());
                 // Queued with the other transfers: it runs when the ones before it are done, and its window opens then.
                 var progress = new TransferProgressModel(Title, move ? "Moving" : "Copying");
-                Screen.EnqueueTransfer(Title, progress, gate => Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify, progress, gate));
+                Screen.EnqueueTransfer(Title, progress, gate => Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify, progress, gate, copy));
             }));
     }
 }
@@ -648,7 +654,7 @@ public sealed class CreateLinkCommand(MainScreen screen) : FileCommand(screen)
         var model = new CreateLinkModel(target, entry.IsFolder, Screen.ViewModel.TargetOf(side));
         var links = Screen.Services.GetRequiredService<iTerminal.Application.Services.Links.ILinkService>();
         await Screen.ShowDialogAsync(new Dialogs.CreateLinkDialog(Theme, Screen.Services, model,
-            (link, hard, relative) => Begin(() => Screen.ViewModel.CreateLinkAsync(links, link, target, hard, relative), Title)));
+            (link, kind, relative) => Begin(() => Screen.ViewModel.CreateLinkAsync(links, link, target, kind, relative), Title)));
     }
 }
 

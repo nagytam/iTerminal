@@ -8,6 +8,8 @@
   <Label x:Name="TargetLine" Size="Fixed 1" Text="{Binding TargetLine}" />
   <CheckBox x:Name="OverwriteBox" Size="Fixed 1" Label="{Binding OverwriteLabel, Mode=OneTime}" IsChecked="{Binding Overwrite}" />
   <CheckBox x:Name="VerifyBox" Size="Fixed 1" Label="{Binding VerifyLabel, Mode=OneTime}" IsChecked="{Binding Verify}" />
+  <CheckBox x:Name="ResumeBox" Size="Fixed 1" Label="{Binding ResumeLabel, Mode=OneTime}" IsChecked="{Binding Resume}" />
+  <TextBox x:Name="BandwidthBox" Size="Fixed 1" Label="{Binding BandwidthLabel, Mode=OneTime}" Text="{Binding BandwidthText}" />
   <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
   <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding Verb, Mode=OneTime}" Letter="{Binding Letter, Mode=OneTime}" />
 </StackPanel>

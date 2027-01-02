@@ -1012,6 +1012,9 @@
   <data name="Hint.CollapseSection" xml:space="preserve">
     <value>A szakasz összecsukása</value>
   </data>
+  <data name="Hint.CompleteFolder" xml:space="preserve">
+    <value>Mappanév kiegészítése</value>
+  </data>
   <data name="Hint.CopySelection" xml:space="preserve">
     <value>A kijelölés másolása</value>
   </data>

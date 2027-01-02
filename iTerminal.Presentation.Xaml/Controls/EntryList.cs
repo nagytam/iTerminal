@@ -3,6 +3,7 @@ using iConsole.Buffers;
 using iConsole.Data;
 using iConsole.Display;
 using iConsole.Helper;
+using iConsole.Model;
 using iConsole.Localization;
 using iConsole.Services;
 using iConsole.Xaml;
@@ -24,8 +25,18 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
     /// <summary>The narrowest name column of a Brief listing; the column count is the width over this.</summary>
     private const int MinimumBriefWidth = 16;
 
+    /// <summary>A pause longer than this starts a new type-ahead search.</summary>
+    private static readonly TimeSpan TypeAheadPause = TimeSpan.FromSeconds(1);
+
     private bool _brief;
     private int _firstLine;
+    private string _typed = string.Empty;
+    private DateTime _typedAt;
+
+    /// <summary>
+    /// The type-ahead search the panel keeps: the letters typed in quick succession, with the pause that ends them. Exposed for tests.
+    /// </summary>
+    public string TypedSearch => _typed;
 
     /// <summary>The Brief listing: names alone, in several columns, read across and then down.</summary>
     public bool IsBrief
@@ -104,9 +115,61 @@ public sealed class EntryList(IThemeService themeService) : ItemsListBox<FileEnt
         }
     }
 
+    /// <summary>
+    /// Type-to-search: Alt with a printable key moves the cursor to the next row whose name starts with what was typed. Typing the same
+    /// letter again steps to the next match. Plain keys stay with the command line, and a panel command that takes an Alt chord is
+    /// answered before the list sees it.
+    /// </summary>
+    public bool TypeAhead(char character, DateTime now)
+    {
+        var rows = ListModel.ListItems;
+        if (character == '\0' || char.IsControl(character) || rows.Count == 0)
+        {
+            return false;
+        }
+        var cursor = (int)ScrollableModel.CursorPosition.Y;
+        var repeated = _typed.Length == 1 && char.ToUpperInvariant(_typed[0]) == char.ToUpperInvariant(character) && now - _typedAt <= TypeAheadPause;
+        _typed = now - _typedAt > TypeAheadPause ? character.ToString() : repeated ? _typed : _typed + character;
+        _typedAt = now;
+        // The same letter twice steps past the row under the cursor; a longer search starts at the cursor.
+        var start = repeated ? cursor + 1 : cursor;
+        var match = FindMatch(rows, _typed, start);
+        if (match < 0 && repeated)
+        {
+            match = FindMatch(rows, _typed, 0);
+        }
+        if (match < 0)
+        {
+            return true;
+        }
+        CurrentItem = rows[match].Item;
+        StateHasChanged();
+        return true;
+    }
+
+    /// <summary>The first row, from <paramref name="start"/> on and then wrapping, whose name starts with <paramref name="prefix"/>; -1 when none does.</summary>
+    private static int FindMatch(IReadOnlyList<IListItem<FileEntry>> rows, string prefix, int start)
+    {
+        for (var step = 0; step < rows.Count; step++)
+        {
+            var index = (start + step) % rows.Count;
+            var name = rows[index].Item.Name;
+            if (name.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return index;
+            }
+        }
+        return -1;
+    }
+
     public override async Task<bool> HandleKeyEventAsync(KeyEvent keyEvent)
     {
         var rows = ListModel.ListItems;
+        if (IsFocused && keyEvent.KeyPressType == KeyPressType.Down && keyEvent.Alt && !keyEvent.Control
+            && keyEvent.KeyChar != '\0' && TypeAhead(keyEvent.KeyChar, DateTime.UtcNow))
+        {
+            return true;
+        }
         if (_brief && IsFocused && rows.Count > 0 && keyEvent.KeyPressType == KeyPressType.Down && !keyEvent.Shift && !keyEvent.Control && !keyEvent.Alt)
         {
             var page = Columns * Math.Max(1, (int)ViewSize.Height);

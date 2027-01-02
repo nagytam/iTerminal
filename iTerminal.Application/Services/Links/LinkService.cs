@@ -11,6 +11,12 @@ public enum LinkKind
 
     /// <summary>A second name for the same file on the same volume; neither name is "the" one.</summary>
     Hard,
+
+    /// <summary>
+    /// A Windows junction: a folder link that names a folder on the same machine. Unlike a symbolic link it needs no privilege or Developer
+    /// Mode, and it leads to a folder only. Not available elsewhere.
+    /// </summary>
+    Junction,
 }
 
 /// <summary>
@@ -222,6 +228,12 @@ public class LinkService : ILinkService
             return;
         }
 
+        if (kind == LinkKind.Junction)
+        {
+            CreateJunction(linkPath, targetPath, targetIsFolder);
+            return;
+        }
+
         var writtenTarget = relative ? Path.GetRelativePath(folder, targetPath) : targetPath;
         try
         {
@@ -257,6 +269,46 @@ public class LinkService : ILinkService
 
         return "Windows only lets this account create symbolic links with Developer Mode on (Settings › System › For developers) or from an elevated terminal."
             + (targetIsFolder ? string.Empty : " A hard link needs neither.");
+    }
+
+    /// <summary>
+    /// Makes a junction with the system's own <c>mklink /J</c>, which is the one tool that makes them without a hand-built reparse buffer. Windows
+    /// only; the work runs on the calling thread, so the caller keeps it off a key handler (<see cref="CreateAsync"/> does).
+    /// </summary>
+    internal static void CreateJunction(string linkPath, string targetPath, bool targetIsFolder)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            throw new IOException("A junction is a Windows link. Make a symbolic link instead.");
+        }
+
+        if (!targetIsFolder)
+        {
+            throw new IOException("A junction can only lead to a folder. Make a hard link to a file.");
+        }
+
+        var start = new System.Diagnostics.ProcessStartInfo("cmd.exe")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        start.ArgumentList.Add("/d");
+        start.ArgumentList.Add("/c");
+        start.ArgumentList.Add("mklink");
+        start.ArgumentList.Add("/J");
+        start.ArgumentList.Add(linkPath);
+        start.ArgumentList.Add(targetPath);
+        using var process = System.Diagnostics.Process.Start(start) ?? throw new IOException("The junction could not be made: cmd.exe did not start.");
+        var error = process.StandardError.ReadToEndAsync();
+        var output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            var message = error.GetAwaiter().GetResult().Trim();
+            throw new IOException(message.Length > 0 ? message : output.Trim());
+        }
     }
 
     private static void CreateHardLink(string linkPath, string targetPath)

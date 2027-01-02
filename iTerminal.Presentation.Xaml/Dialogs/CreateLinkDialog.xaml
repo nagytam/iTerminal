@@ -7,6 +7,8 @@
   <Label x:Name="TargetLine" Size="Fixed 1" Text="{Binding TargetLine, Mode=OneTime}" />
   <CheckBox x:Name="HardBox" Size="Fixed 1" Label="{Binding HardLabel, Mode=OneTime}"
             IsChecked="{Binding IsHardLink}" IsEnabled="{Binding CanHardLink, Mode=OneTime}" />
+  <CheckBox x:Name="JunctionBox" Size="Fixed 1" Label="{Binding JunctionLabel, Mode=OneTime}"
+            IsChecked="{Binding IsJunction}" IsEnabled="{Binding CanJunction, Mode=OneTime}" />
   <CheckBox x:Name="RelativeBox" Size="Fixed 1" Label="{Binding RelativeLabel, Mode=OneTime}" IsChecked="{Binding IsRelative}" />
   <Label x:Name="ErrorLine" Size="Fill 1" Text="{Binding Error}" />
   <panels:FormButtons x:Name="Buttons" Size="Fixed 1" Text="{Binding ActionText, Mode=OneTime}" />

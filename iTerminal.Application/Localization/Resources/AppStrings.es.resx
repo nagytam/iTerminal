@@ -6358,6 +6358,9 @@
   <data name="Field.IncludeSubfolders" xml:space="preserve">
     <value>Incluir subcarpetas</value>
   </data>
+  <data name="Field.Junction" xml:space="preserve">
+    <value>Unión (Windows; un enlace de carpeta que no necesita privilegios)</value>
+  </data>
   <data name="Field.Key" xml:space="preserve">
     <value>Clave</value>
   </data>
@@ -8310,6 +8313,9 @@
   <data name="KeyMap.Title" xml:space="preserve">
     <value>Mapa de teclas</value>
   </data>
+  <data name="Label.BandwidthLimit" xml:space="preserve">
+    <value>Límite de ancho de banda, KiB por segundo (0 para ninguno)</value>
+  </data>
   <data name="Label.Colour" xml:space="preserve">
     <value>Color</value>
   </data>
@@ -8330,6 +8336,9 @@
   </data>
   <data name="Label.Replace" xml:space="preserve">
     <value>Reemplazar</value>
+  </data>
+  <data name="Label.ResumePartialCopy" xml:space="preserve">
+    <value>Reanudar una copia parcial</value>
   </data>
   <data name="Label.Search" xml:space="preserve">
     <value>Buscar</value>
@@ -13017,6 +13026,9 @@
   </data>
   <data name="Torrents.SavedIn" xml:space="preserve">
     <value>Guardado en {0}</value>
+  </data>
+  <data name="Transfer.BandwidthNotNumber" xml:space="preserve">
+    <value>El límite de ancho de banda es un número entero de KiB por segundo, o 0 para ninguno.</value>
   </data>
   <data name="Transfer.Files" xml:space="preserve">
     <value>{0} archivos</value>

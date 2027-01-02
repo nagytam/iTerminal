@@ -57,6 +57,33 @@ public sealed partial class ShellViewModel
     public string LocalFolderOf(PanelSide side) =>
         DriveOf(side) is null ? FolderOf(side) : (side == PanelSide.Left ? _leftReturn : _rightReturn) ?? Directory.GetCurrentDirectory();
 
+    /// <summary>
+    /// Connects a remote panel's drive again and lists it. A plain refresh lists again over a session that dropped, which a protocol that
+    /// does not reconnect on its own cannot do; this opens the URL afresh (a dead session is replaced, a live one is kept) and then lists
+    /// it. It runs on a background task, so the key that asked for it returns at once; the rows arrive through the drive's entries, as
+    /// they do for any drive. A local panel or a drive that is not remote is only listed again.
+    /// </summary>
+    public void ReconnectDrive(PanelSide side)
+    {
+        if (DriveOf(side) is not { } drive)
+        {
+            Reload(string.Empty);
+            return;
+        }
+        if (drive is not iTerminal.Presentation.Model.ContentModels.ContentModelRemoteDrive)
+        {
+            drive.Refresh(true);
+            return;
+        }
+        var url = drive.Url;
+        Status = $"Reconnecting to {url.Host}.";
+        _ = Task.Run(() =>
+        {
+            drive.SetUrl(url);
+            drive.Refresh(true);
+        });
+    }
+
     /// <summary>Whether the file is an archive Enter opens as a folder.</summary>
     public static bool IsBrowsableArchive(string name) => ArchiveBrowsing.LooksBrowsable(name);
 
@@ -195,6 +222,8 @@ public sealed partial class ShellViewModel
         {
             return;
         }
+        // The drive lists itself; the folder the panel left is no longer watched.
+        UnwatchLocal(side);
         // A drive's parent row is told by its display name: its name may be the drive's own (an archive's escaped path).
         IReadOnlyList<FileEntry> rows = [.. drive.Entries.AsSnapshot().Select(entry => iTerminal.Domain.Model.ParentEntry.IsParentEntry(entry)
             ? new FileEntry("..", true, Url: entry.Url)

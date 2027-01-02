@@ -92,6 +92,10 @@ public static class SandboxServices
         // No login reaches a real host from the sandbox: nothing is listed under any login.
         public Task<SmbListing?> ListSharesWithLoginAsync(string host, string username, string password, CancellationToken cancellationToken = default) =>
             Task.FromResult<SmbListing?>(null);
+
+        // The sandbox sends no multicast: no Bonjour service is announced to it.
+        public Task<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>> BrowseBonjourAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>>([]);
     }
 
     /// <summary>

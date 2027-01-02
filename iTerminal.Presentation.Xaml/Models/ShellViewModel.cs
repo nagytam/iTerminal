@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using iTerminal.Application.Services;
+using iTerminal.Application.Services.Transfers;
 using iConsole.Data;
 using iConsole.Helper;
 
@@ -40,6 +41,8 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         _rightFolder = Path.GetFullPath(rightFolder);
         _leftEntries = Read(_leftFolder);
         _rightEntries = Read(_rightFolder);
+        WatchLocal(PanelSide.Left, _leftFolder);
+        WatchLocal(PanelSide.Right, _rightFolder);
         UpdateStatus();
     }
 
@@ -150,8 +153,10 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// every file's copy is compared with its source by SHA-256, and a move removes the source only when they all match.
     /// </summary>
     public async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
-        string? newName = null, bool verify = false, TransferProgressModel? progress = null, iConsole.Tasks.PauseGate? gate = null)
+        string? newName = null, bool verify = false, TransferProgressModel? progress = null, iConsole.Tasks.PauseGate? gate = null,
+        TransferCopyOptions? copy = null)
     {
+        var copyOptions = copy ?? TransferCopyOptions.Plain;
         var done = move ? "Moved" : "Copied";
         if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
         {
@@ -184,7 +189,9 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                 var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : Path.Combine(targetFolder, entry.Name);
                 var replace = overwrite;
                 progress?.StartRow(entry.Name);
-                if (Exists(target) && !overwrite)
+                // A copy stopped part way, which resume continues, is not a conflict: the copy finishes it rather than asking.
+                var resuming = !move && copyOptions.Resume && File.Exists(source) && Exists(target) && ResumableFileCopy.IsPartialOf(source, target);
+                if (Exists(target) && !overwrite && !resuming)
                 {
                     if (resolver is null)
                     {
@@ -205,7 +212,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                     replace = decision.Replace;
                 }
                 await EnsureRoomAsync(_files, new iConsole.Data.Url(source), _files, new iConsole.Data.Url(target), bytes, move, token);
-                await PlaceAsync(source, target, replace, move, verify, token);
+                await PlaceAsync(source, target, replace, move, verify, token, copyOptions);
                 moved.Add(entry);
                 progress?.RowDone(files, bytes);
             }
@@ -230,15 +237,28 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// Copies or moves one local row. Verified, the copy is compared with its source before a move deletes the source; a mismatch throws and
     /// keeps the source, and the copy stays where it is.
     /// </summary>
-    private async Task PlaceAsync(string source, string target, bool replace, bool move, bool verify, CancellationToken token)
+    private async Task PlaceAsync(string source, string target, bool replace, bool move, bool verify, CancellationToken token,
+        TransferCopyOptions? copy = null)
     {
-        if (!verify)
+        // A file copy with resume or a rate limit is streamed in chunks; a move is a rename on one volume, and a folder is copied as before.
+        var streamed = !move && copy is { IsPlain: false } && File.Exists(source);
+        if (!verify && !streamed)
         {
             await (move ? _files.MoveAsync(source, target, replace, token) : _files.CopyAsync(source, target, replace, token));
             return;
         }
-        await _files.CopyAsync(source, target, replace, token);
-        await VerifyCopyAsync(source, target);
+        if (streamed)
+        {
+            await ResumableFileCopy.CopyAsync(source, target, copy!, token);
+        }
+        else
+        {
+            await _files.CopyAsync(source, target, replace, token);
+        }
+        if (verify)
+        {
+            await VerifyCopyAsync(source, target);
+        }
         if (move)
         {
             if (Directory.Exists(source))
@@ -421,17 +441,18 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(RightTitle));
             OnPropertyChanged(nameof(RightEntries));
         }
+        WatchLocal(side, folder);
         UpdateStatus();
     }
 
     /// <summary>Reads both folders again, after a change either of them may show, and says what happened.</summary>
     /// <summary>Makes a link at <paramref name="linkPath"/> to <paramref name="targetPath"/>, and lists both panels again.</summary>
-    public async Task CreateLinkAsync(iTerminal.Application.Services.Links.ILinkService links, string linkPath, string targetPath, bool hard, bool relative)
+    public async Task CreateLinkAsync(iTerminal.Application.Services.Links.ILinkService links, string linkPath, string targetPath,
+        iTerminal.Application.Services.Links.LinkKind kind, bool relative)
     {
         try
         {
-            await links.CreateAsync(hard ? iTerminal.Application.Services.Links.LinkKind.Hard : iTerminal.Application.Services.Links.LinkKind.Symbolic,
-                linkPath, targetPath, relative);
+            await links.CreateAsync(kind, linkPath, targetPath, relative);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {
