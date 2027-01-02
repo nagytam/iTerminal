@@ -39,10 +39,10 @@ Finder column, which was checked against Apple's documentation (see [Sources](#s
 | **Multi-rename (patterns, counters, regex, preview)** | **P** (`[N]`, `[N:n]`, `[C]`, `[E]`, plain Find/Replace, live preview; no regex, case or date tokens) | - | Y | Y | Y | Y | P | P (replace text, add text, name with index, counter or date) |
 | Marks by pattern, invert | Y | Y | Y | Y | Y | Y | P | P |
 | Conflict prompt (overwrite/skip/rename/newer/all) | Y (per file, keep newer/larger, apply to all) | Y | Y | Y | Y | Y | Y | P (keep both, stop, replace, merge) |
-| Verify after copy | Y (between local folders only) | - | Y | - | Y | Y | - | - |
+| Verify after copy | Y (local and drive copies, paste) | - | Y | - | Y | Y | - | - |
 | Resume / bandwidth limit for transfers | - | - | Y | - | P | Y | - | ? |
 | Undo of rename / move / copy | **P** (Ctrl+Z undoes the last single rename only) | - | - | - | - | Y | Y | Y |
-| Transfer queue, pause, reorder | - (a progress window that Esc cancels) | P | Y | P | Y | Y | - | - |
+| Transfer queue, pause, reorder | Y (F5, F6 and paste in one Task Manager lane) | P | Y | P | Y | Y | - | - |
 | **Brief / Long / Thumbnail panel modes** | **P** (Full, Brief, Long, Info; no thumbnails) | Y | Y | Y | Y | Y | Y | Y (icon, list, column, gallery) |
 | Tree panel, Info panel as panel modes | P (Info only; tree only in the folder selector) | Y | Y | Y | Y | Y | Y | P (expandable list, Preview pane) |
 | Column (Miller) view | - | - | - | - | - | ? | - | Y |
@@ -99,10 +99,9 @@ safety loss; **P2** expected by power users; **P3** polish or niche.
 4. **Panel listing modes.** Brief, Long and Info exist. Missing: a tree panel mode, a column
    (Miller) view and thumbnails (Kitty/Sixel with an ASCII fallback). Sixel serves the
    picture viewer and the splash, not the panels.
-17. **Free-space check and verification on every transfer.** Confirmed: the XAML copy and move
-    (`ShellViewModel.TransferAsync`) never call `TransferSpaceGuard`, which only the retired
-    transfer tasks use, and *Verify after copy* is ignored when either panel shows a drive
-    (`TransferWithDrivesAsync` does not get the flag).
+17. ~~**Free-space check and verification on every transfer.**~~ Done on `feature/transfer-queue-space-verify`:
+    `TransferSpaceGuard` checks local targets before each row, and *Verify after copy* now covers drive
+    copies and paste. A drive that does not report free space is not checked.
 
 24. **Type-to-search and cursor on the folder just left.** Confirmed: the XAML file panel has no
     type-ahead (`EntryList` does not enable it, and `MainScreen` sends printable keys to the
@@ -133,8 +132,8 @@ safety loss; **P2** expected by power users; **P3** polish or niche.
 13. **Transfer extras:** bandwidth limits and resume for remote copies.
 14. **Quick cd path box.** Go > Location opens a folder or a URL but has no key and no path
     completion; give it a chord that is not Alt+letter.
-18. **Transfer queue.** File copies and moves are not background tasks of the Task Manager
-    (F9): there is no queue, pause or reorder, only a progress window that Esc cancels.
+18. ~~**Transfer queue.**~~ Done on `feature/transfer-queue-space-verify`: F5, F6 and paste are tasks of the
+    Task Manager (F9) in one lane, with pause, reorder and cancel.
 19. **macOS: browse the Trash and put back.** Deletes go to the system Trash
     (`MacOsTrash`), but `recycle://` reports that it cannot list or restore there
     (`RecycleBinService.CreateStore`). Finder has Put Back.

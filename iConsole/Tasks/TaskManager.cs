@@ -13,6 +13,8 @@ public class TaskManager : INotifyPropertyChanged, IDisposable
     /// <summary>The tasks waiting for a worker. A pending task is picked by priority, then by its place in the queue.</summary>
     private readonly List<PendingTask> _pendingTasks = [];
     private readonly SemaphoreSlim _pendingSignal = new(0);
+    /// <summary>The lanes with a task running in them; a pending task whose lane is here waits.</summary>
+    private readonly HashSet<string> _busyLanes = new(StringComparer.Ordinal);
     private readonly CancellationTokenSource _schedulerCancellationTokenSource = new();
     private readonly Task[] _workers;
     private long _sequence;
@@ -156,16 +158,22 @@ public class TaskManager : INotifyPropertyChanged, IDisposable
             }
 
             IBackgroundTask? task = null;
+            string? lane = null;
             lock (_queueLock)
             {
-                // A paused task waits in the queue: the worker takes the next one that may start.
+                // A paused task, or one whose lane is busy, waits in the queue: the worker takes the next one that may start.
                 var next = _pendingTasks
-                    .Where(pending => !pending.Item.PauseGate.IsPaused)
+                    .Where(pending => !pending.Item.PauseGate.IsPaused && (pending.Item.Lane is null || !_busyLanes.Contains(pending.Item.Lane)))
                     .MinBy(pending => (pending.Priority, pending.Sequence));
                 if (next is not null)
                 {
                     _pendingTasks.Remove(next);
                     task = next.Item;
+                    lane = task.Lane;
+                    if (lane is not null)
+                    {
+                        _busyLanes.Add(lane);
+                    }
                 }
             }
 
@@ -189,6 +197,17 @@ public class TaskManager : INotifyPropertyChanged, IDisposable
             finally
             {
                 Tasks.Remove(task);
+                if (lane is not null)
+                {
+                    lock (_queueLock)
+                    {
+                        _busyLanes.Remove(lane);
+                    }
+
+                    // A task waiting for this lane may now start; the signal lets a worker take it.
+                    _pendingSignal.Release();
+                }
+
                 OnPropertyChanged(nameof(Tasks));
             }
         }

@@ -64,6 +64,9 @@ public abstract class BackgroundTask : IBackgroundTask, INotifyPropertyChanged
 
     public PauseGate PauseGate { get; } = new();
 
+    /// <summary>See <see cref="IBackgroundTask.Lane"/>.</summary>
+    public virtual string? Lane => null;
+
     public bool IsPaused => PauseGate.IsPaused;
 
     /// <summary>The exception that failed the task, whole: <see cref="Error"/> keeps only its message.</summary>

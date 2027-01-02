@@ -17,6 +17,7 @@ public class TaskManagerTest
         public string Name => "Fake";
         public string DisplayName => "Fake Task";
         public TaskPriority Priority { get; init; } = TaskPriority.Background;
+        public string? Lane { get; init; }
         public CancellationTokenSource CancellationTokenSource { get; } = new CancellationTokenSource();
 
         public FakeTask(Func<Task>? runAsync = null)
@@ -43,6 +44,42 @@ public class TaskManagerTest
 
         Assert.IsTrue(manager.WorkerCount >= 2, $"{manager.WorkerCount} worker(s)");
         manager.Dispose();
+    }
+
+    /// <summary>Tasks in one lane never overlap, while a task in another lane still runs beside them.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task TasksInOneLane_DoNotOverlap_AndOtherLanesStillRun()
+    {
+        using var manager = new TaskManager(workerCount: 3);
+        var firstStarted = new TaskCompletionSource();
+        var releaseFirst = new TaskCompletionSource();
+        var secondStarted = new TaskCompletionSource();
+        var otherDone = new TaskCompletionSource();
+
+        await manager.Add(new FakeTask(async () =>
+        {
+            firstStarted.TrySetResult();
+            await releaseFirst.Task;
+        }) { Lane = "transfers" });
+        await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        await manager.Add(new FakeTask(() =>
+        {
+            secondStarted.TrySetResult();
+            return Task.CompletedTask;
+        }) { Lane = "transfers" });
+        await manager.Add(new FakeTask(() =>
+        {
+            otherDone.TrySetResult();
+            return Task.CompletedTask;
+        }) { Lane = "other" });
+
+        await otherDone.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.IsFalse(secondStarted.Task.IsCompleted, "A task in a busy lane started while its lane was taken.");
+
+        releaseFirst.TrySetResult();
+        await secondStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     [Timeout(60_000)]

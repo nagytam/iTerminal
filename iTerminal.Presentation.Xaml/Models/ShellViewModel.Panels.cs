@@ -61,7 +61,8 @@ public sealed partial class ShellViewModel
     /// lasts for this paste only. The status line says how many were pasted, then <paramref name="note"/> (what the plan left out), then
     /// how many were already there and skipped.
     /// </summary>
-    public async Task PasteTransferAsync(IReadOnlyList<PastePair> pairs, bool move, TransferProgressModel? progress = null, string note = "")
+    public async Task PasteTransferAsync(IReadOnlyList<PastePair> pairs, bool move, TransferProgressModel? progress = null, string note = "",
+        bool verify = false, iConsole.Tasks.PauseGate? gate = null)
     {
         // The window's totals come from measuring the files first; without a window nothing is measured.
         var sizes = pairs.Select(pair => progress is null ? (Files: 0L, Bytes: 0L) : Measure(pair.Source)).ToList();
@@ -78,6 +79,10 @@ public sealed partial class ShellViewModel
                 var (source, target) = pairs[index];
                 var (files, bytes) = sizes[index];
                 token.ThrowIfCancellationRequested();
+                if (gate is not null)
+                {
+                    await gate.WaitWhilePausedAsync(token);
+                }
                 progress?.StartRow(Path.GetFileName(source));
                 var replace = false;
                 if (Exists(target))
@@ -99,7 +104,8 @@ public sealed partial class ShellViewModel
                     target = decision.Target.FullName;
                     replace = decision.Replace;
                 }
-                await (move ? _files.MoveAsync(source, target, replace, token) : _files.CopyAsync(source, target, replace, token));
+                await EnsureRoomAsync(_files, new iConsole.Data.Url(source), _files, new iConsole.Data.Url(target), bytes, move, token);
+                await PlaceAsync(source, target, replace, move, verify, token);
                 done++;
                 progress?.RowDone(files, bytes);
             }

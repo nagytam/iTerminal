@@ -12,7 +12,7 @@ namespace iTerminal.Presentation.Tasks;
 /// it, or copy on regardless. Runs on the task's thread; one prompt at a time, so concurrent copy
 /// workers wait here while one question is open instead of stacking dialogs.
 /// </summary>
-internal sealed class TransferSpaceGuard(IFileSystem target, Url targetUrl, IErrorPromptService? prompts)
+public sealed class TransferSpaceGuard(IFileSystem target, Url targetUrl, IErrorPromptService? prompts)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile bool _proceedAnyway;
