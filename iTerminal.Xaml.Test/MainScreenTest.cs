@@ -2899,7 +2899,10 @@ public class MainScreenTest
         File.WriteAllText(Path.Combine(_root, "with blank.txt"), "x");
         await _app.ResizeAsync(100, 30);
         await _app.WaitForTextAsync("notes.txt");
+        // The panel follows the folder, so the new file is listed after notes.txt and is the last row: End goes there, Up back to notes.txt.
+        await _app.WaitForTextAsync("with blank.txt");
         await _app.PressAsync("End");
+        await _app.PressAsync("Up");
         await _app.PressAsync("Alt+Enter");
         await _app.WaitForTextAsync("$ notes.txt");
         await _app.PressAsync("Esc");
@@ -7399,6 +7402,10 @@ public class MainScreenTest
 
         public Task<iTerminal.Domain.Model.Network.SmbListing?> ListSharesWithLoginAsync(string host, string username, string password, CancellationToken cancellationToken = default) =>
             Task.FromResult(password == "secret" ? new iTerminal.Domain.Model.Network.SmbListing(["private"], 3) : null);
+
+        // The test network announces nothing over Bonjour.
+        public Task<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>> BrowseBonjourAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>>([]);
     }
 
     private sealed class FakeMicrophones : iTerminal.Application.Services.Music.IAudioInputDeviceService

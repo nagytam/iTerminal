@@ -39,6 +39,33 @@ public sealed class TransferModel(string verb, string name, string target, IRead
 
     public string VerifyLabel => UiText.Get("Label.VerifyAfterCopy", "Verify after copy");
 
+    private bool _resume;
+    private string _bandwidthText = "0";
+
+    /// <summary>A file copy stopped part way is continued, when what is there is the start of the source.</summary>
+    public bool Resume
+    {
+        get => _resume;
+        set => Set(ref _resume, value);
+    }
+
+    public string ResumeLabel => UiText.Get("Label.ResumePartialCopy", "Resume a partial copy");
+
+    /// <summary>The bandwidth limit the box holds, in KiB a second: a whole number, or 0 (or nothing) for no limit.</summary>
+    public string BandwidthText
+    {
+        get => _bandwidthText;
+        set => Set(ref _bandwidthText, value ?? string.Empty);
+    }
+
+    public string BandwidthLabel => UiText.Get("Label.BandwidthLimit", "Bandwidth limit, KiB a second (0 for none)");
+
+    /// <summary>The limit in KiB a second that <see cref="BandwidthText"/> holds; 0 when it holds none or is not a number.</summary>
+    public long BandwidthKiB => long.TryParse(BandwidthText.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var kib) && kib > 0 ? kib : 0;
+
+    private bool BandwidthIsValid => BandwidthText.Trim().Length == 0
+        || long.TryParse(BandwidthText.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var kib) && kib >= 0;
+
     public string Letter => Verb == "Move" ? "M" : "y";
 
     /// <summary>A name under a folder or a drive's URL.</summary>
@@ -93,6 +120,11 @@ public sealed class TransferModel(string verb, string name, string target, IRead
     public string? Validate(string sourceFolder)
     {
         NewName = null;
+        if (!BandwidthIsValid)
+        {
+            Error = UiText.Get("Transfer.BandwidthNotNumber", "The bandwidth limit is a whole number of KiB a second, or 0 for none.");
+            return null;
+        }
         var text = _target.Trim();
         if (text.Length == 0)
         {
@@ -524,8 +556,40 @@ public sealed class CreateLinkModel : ObservableModel
     public bool IsHardLink
     {
         get => _hard;
-        set => Set(ref _hard, value && CanHardLink);
+        set
+        {
+            if (Set(ref _hard, value && CanHardLink) && _hard)
+            {
+                IsJunction = false;
+            }
+        }
     }
+
+    private bool _junction;
+
+    /// <summary>Whether a junction can be asked for: a folder, on Windows only.</summary>
+    public bool CanJunction => TargetIsFolder && OperatingSystem.IsWindows();
+
+    /// <summary>A Windows junction: a folder link that needs no privilege. Only offered where <see cref="CanJunction"/>.</summary>
+    public bool IsJunction
+    {
+        get => _junction;
+        set
+        {
+            if (Set(ref _junction, value && CanJunction) && _junction)
+            {
+                IsHardLink = false;
+            }
+        }
+    }
+
+    public string JunctionLabel => UiText.Get("Field.Junction", "Junction (Windows; a folder link that needs no privilege)");
+
+    /// <summary>The kind of link the boxes ask for: a junction, a hard link, or a symbolic link.</summary>
+    public iTerminal.Application.Services.Links.LinkKind Kind =>
+        IsJunction ? iTerminal.Application.Services.Links.LinkKind.Junction
+        : IsHardLink ? iTerminal.Application.Services.Links.LinkKind.Hard
+        : iTerminal.Application.Services.Links.LinkKind.Symbolic;
 
     public bool IsRelative
     {

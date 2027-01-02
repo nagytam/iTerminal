@@ -1028,6 +1028,9 @@
   <data name="Hint.CollapseSection" xml:space="preserve">
     <value>Collapse the section</value>
   </data>
+  <data name="Hint.CompleteFolder" xml:space="preserve">
+    <value>Complete the folder name</value>
+  </data>
   <data name="Hint.CopySelection" xml:space="preserve">
     <value>Copy the selection</value>
   </data>

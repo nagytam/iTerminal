@@ -6503,6 +6503,9 @@
   <data name="Field.IncludeSubfolders" xml:space="preserve">
     <value>Include subfolders</value>
   </data>
+  <data name="Field.Junction" xml:space="preserve">
+    <value>Junction (Windows; a folder link that needs no privilege)</value>
+  </data>
   <data name="Field.Key" xml:space="preserve">
     <value>Key</value>
   </data>
@@ -8519,6 +8522,9 @@
   <data name="KeyMap.Title" xml:space="preserve">
     <value>Key map</value>
   </data>
+  <data name="Label.BandwidthLimit" xml:space="preserve">
+    <value>Bandwidth limit, KiB a second (0 for none)</value>
+  </data>
   <data name="Label.Colour" xml:space="preserve">
     <value>Colour</value>
   </data>
@@ -8539,6 +8545,9 @@
   </data>
   <data name="Label.Replace" xml:space="preserve">
     <value>Replace</value>
+  </data>
+  <data name="Label.ResumePartialCopy" xml:space="preserve">
+    <value>Resume a partial copy</value>
   </data>
   <data name="Label.Search" xml:space="preserve">
     <value>Search</value>
@@ -13226,6 +13235,9 @@
   </data>
   <data name="Torrents.SavedIn" xml:space="preserve">
     <value>Saved in {0}</value>
+  </data>
+  <data name="Transfer.BandwidthNotNumber" xml:space="preserve">
+    <value>The bandwidth limit is a whole number of KiB a second, or 0 for none.</value>
   </data>
   <data name="Transfer.Files" xml:space="preserve">
     <value>{0} files</value>

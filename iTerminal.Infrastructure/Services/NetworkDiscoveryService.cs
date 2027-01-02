@@ -26,6 +26,9 @@ public class NetworkDiscoveryService(ISmbFileSystemService smbFileSystemService)
     public Task<SmbListing?> ListSharesWithLoginAsync(string host, string username, string password, CancellationToken cancellationToken = default) =>
         Task.Run(() => smbFileSystemService.TryListSharesWithVersion(host, username, password), cancellationToken);
 
+    public Task<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>> BrowseBonjourAsync(CancellationToken cancellationToken = default) =>
+        MdnsBrowser.BrowseAsync(iTerminal.Application.Services.Mdns.MdnsMessage.ServiceTypes, MdnsBrowser.DefaultListen, cancellationToken);
+
     internal async IAsyncEnumerable<DiscoveredHost> ScanAsync(
         IEnumerable<IPAddress> addresses,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)

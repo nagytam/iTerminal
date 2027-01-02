@@ -13,6 +13,9 @@ public enum HostKind
     Ssh,
     SmbShare,
     SmbHost,
+
+    /// <summary>An NFS server a Bonjour announcement named: its exports are listed when it is chosen.</summary>
+    Nfs,
 }
 
 /// <summary>One row: a saved connection, or a host (or a share of it) the scan found.</summary>
@@ -59,6 +62,7 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
     private readonly INetworkProfileService _profiles;
     private readonly IPasswordManager _passwords;
     private readonly ConcurrentQueue<DiscoveredHost> _found = new();
+    private readonly ConcurrentQueue<iTerminal.Application.Services.Mdns.BonjourService> _bonjourFound = new();
     private CancellationTokenSource? _scan;
     private Task? _scanTask;
     private IReadOnlyList<HostRow> _rows = [];
@@ -143,6 +147,21 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
                 _found.Enqueue(host);
             }
         }, token);
+        // The Bonjour announcements are listened for alongside the subnet scan; a network that cannot browse them adds nothing.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                foreach (var service in await _discovery.BrowseBonjourAsync(token))
+                {
+                    _bonjourFound.Enqueue(service);
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // Best-effort, as the scan is: the hosts the subnet scan found are still listed.
+            }
+        }, token);
         ListSavedLogins();
     }
 
@@ -153,6 +172,18 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
         while (_found.TryDequeue(out var host))
         {
             _discovered.AddRange(RowsOf(host));
+            changed = true;
+        }
+        while (_bonjourFound.TryDequeue(out var service))
+        {
+            foreach (var row in BonjourRowsOf(service))
+            {
+                // A host the subnet scan already listed under the same kind is not listed twice.
+                if (!_discovered.Any(existing => existing.Host == row.Host && existing.Kind == row.Kind))
+                {
+                    _discovered.Add(row);
+                }
+            }
             changed = true;
         }
         changed |= ApplyLogins();
@@ -181,6 +212,11 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
         if (row.Profile is { } profile)
         {
             return UrlOf(profile);
+        }
+        if (row.Kind == HostKind.Nfs)
+        {
+            // An NFS server opens at its exports, as an NFS drive's root lists them.
+            return new Url(iTerminal.Application.Services.Nfs.NfsDriveUrl.HostUrl(row.Host));
         }
         _loginHost = null;
         _target = row;
@@ -296,6 +332,25 @@ public sealed partial class NetworkBrowserModel : ObservableModel, IDisposable
         Rows = [.. saved, .. _discovered];
         _current = Rows.FirstOrDefault(row => row.Label == previous?.Label) ?? Rows.FirstOrDefault();
         OnPropertyChanged(nameof(Current));
+    }
+
+    /// <summary>The rows a Bonjour announcement stands for: SSH, SMB or NFS on the host it names, labelled with the instance's own name.</summary>
+    private static IEnumerable<HostRow> BonjourRowsOf(iTerminal.Application.Services.Mdns.BonjourService service)
+    {
+        var host = service.Address?.ToString() ?? service.HostName;
+        switch (service.ServiceType)
+        {
+            case "_sftp-ssh._tcp.local":
+            case "_ssh._tcp.local":
+                yield return new HostRow($"{host} (SSH, {service.Instance})", HostKind.Ssh, host, null, null);
+                break;
+            case "_smb._tcp.local":
+                yield return new HostRow($"{host} (SMB, login required, {service.Instance})", HostKind.SmbHost, host, null, null);
+                break;
+            case "_nfs._tcp.local":
+                yield return new HostRow($"{host} (NFS, {service.Instance})", HostKind.Nfs, host, null, null);
+                break;
+        }
     }
 
     private static IEnumerable<HostRow> RowsOf(DiscoveredHost host)

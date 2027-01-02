@@ -12,4 +12,10 @@ public interface INetworkDiscoveryService
     /// <summary>The shares <paramref name="host"/> lists for <paramref name="username"/>, with the SMB version used; null when the login is refused or
     /// the host cannot be reached. The SMB call is blocking, so it runs off the caller's thread.</summary>
     Task<SmbListing?> ListSharesWithLoginAsync(string host, string username, string password, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The Bonjour services on the local link that the file manager reaches (SSH, SMB, NFS), after a short listen. Best-effort: a network
+    /// that answers nothing gives an empty list, and nothing throws for it.
+    /// </summary>
+    Task<IReadOnlyList<iTerminal.Application.Services.Mdns.BonjourService>> BrowseBonjourAsync(CancellationToken cancellationToken = default);
 }

@@ -40,15 +40,16 @@ public sealed class RefreshCommand(MainScreen screen) : PanelCommand(screen)
 {
     public override string Title => "Refresh";
 
-    public override string Description => "Reload the current folder content.";
+    public override string Description => "Reload the current folder content; a remote folder is connected again first.";
 
     public override Key? Key { get; init; } = new(ConsoleKey.R, false, false, true);
 
     protected override Task OpenAsync()
     {
-        if (Screen.ViewModel.DriveOf(Screen.ActiveSide) is { } drive)
+        // A remote panel is connected again before it is listed: its session may have dropped since it was last read.
+        if (Screen.ViewModel.DriveOf(Screen.ActiveSide) is not null)
         {
-            drive.Refresh(true);
+            Screen.ViewModel.ReconnectDrive(Screen.ActiveSide);
         }
         else
         {
