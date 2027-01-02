@@ -18,6 +18,7 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     private readonly IFileSystemService _files;
     private readonly bool _useRecycleBin;
     private iConsole.Services.IConflictPromptService? _conflicts;
+    private iConsole.Services.IErrorPromptService? _prompts;
     private iTerminal.Domain.Model.PanelViewOptions _options = new();
     private string _leftFolder;
     private string _rightFolder;
@@ -149,12 +150,12 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
     /// every file's copy is compared with its source by SHA-256, and a move removes the source only when they all match.
     /// </summary>
     public async Task TransferAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
-        string? newName = null, bool verify = false, TransferProgressModel? progress = null)
+        string? newName = null, bool verify = false, TransferProgressModel? progress = null, iConsole.Tasks.PauseGate? gate = null)
     {
         var done = move ? "Moved" : "Copied";
         if (IsOnDrive(PanelSide.Left) || IsOnDrive(PanelSide.Right))
         {
-            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, move, progress);
+            await TransferWithDrivesAsync(side, entries, targetFolder, overwrite, move, progress, verify, gate);
             return;
         }
         var rows = entries.Where(IsOperable).ToList();
@@ -174,6 +175,11 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                 var entry = rows[index];
                 var (files, bytes) = sizes[index];
                 token.ThrowIfCancellationRequested();
+                // A paused transfer waits here, between rows; the file being copied finishes first.
+                if (gate is not null)
+                {
+                    await gate.WaitWhilePausedAsync(token);
+                }
                 var source = Path.Combine(FolderOf(side), entry.Name);
                 var target = newName is not null && rows.Count == 1 ? Path.Combine(targetFolder, newName) : Path.Combine(targetFolder, entry.Name);
                 var replace = overwrite;
@@ -198,26 +204,8 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
                     target = decision.Target.FullName;
                     replace = decision.Replace;
                 }
-                if (verify)
-                {
-                    await _files.CopyAsync(source, target, replace, token);
-                    await VerifyCopyAsync(source, target);
-                    if (move)
-                    {
-                        if (Directory.Exists(source))
-                        {
-                            Directory.Delete(source, recursive: true);
-                        }
-                        else
-                        {
-                            File.Delete(source);
-                        }
-                    }
-                }
-                else
-                {
-                    await (move ? _files.MoveAsync(source, target, replace, token) : _files.CopyAsync(source, target, replace, token));
-                }
+                await EnsureRoomAsync(_files, new iConsole.Data.Url(source), _files, new iConsole.Data.Url(target), bytes, move, token);
+                await PlaceAsync(source, target, replace, move, verify, token);
                 moved.Add(entry);
                 progress?.RowDone(files, bytes);
             }
@@ -236,6 +224,44 @@ public sealed partial class ShellViewModel : INotifyPropertyChanged
         {
             UpdateStatus(notes.Trim());
         }
+    }
+
+    /// <summary>
+    /// Copies or moves one local row. Verified, the copy is compared with its source before a move deletes the source; a mismatch throws and
+    /// keeps the source, and the copy stays where it is.
+    /// </summary>
+    private async Task PlaceAsync(string source, string target, bool replace, bool move, bool verify, CancellationToken token)
+    {
+        if (!verify)
+        {
+            await (move ? _files.MoveAsync(source, target, replace, token) : _files.CopyAsync(source, target, replace, token));
+            return;
+        }
+        await _files.CopyAsync(source, target, replace, token);
+        await VerifyCopyAsync(source, target);
+        if (move)
+        {
+            if (Directory.Exists(source))
+            {
+                Directory.Delete(source, recursive: true);
+            }
+            else
+            {
+                File.Delete(source);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Before a write, asks when the target's volume has less free space than <paramref name="bytes"/>: the transfer guard offers to pause
+    /// until room is made, or to go on anyway. Nothing is asked when the volume cannot say how much is free, or when a move is a rename on
+    /// one volume.
+    /// </summary>
+    private Task EnsureRoomAsync(iConsole.Interfaces.IFileSystem sourceFiles, iConsole.Data.Url source, iConsole.Interfaces.IFileSystem targetFiles,
+        iConsole.Data.Url target, long bytes, bool deletesSource, CancellationToken token)
+    {
+        var guard = iTerminal.Presentation.Tasks.TransferSpaceGuard.For(sourceFiles, source, targetFiles, target, deletesSource, _prompts);
+        return guard is null ? Task.CompletedTask : guard.EnsureAsync(() => bytes, token);
     }
 
     /// <summary>How many files a row holds and how many bytes they take, for the progress window. A folder counts its files; a file that cannot be read is left out.</summary>

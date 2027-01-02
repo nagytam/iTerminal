@@ -44,6 +44,9 @@ public sealed partial class ShellViewModel
     /// <summary>Asks, file by file, what to do with an item already at a copy's or move's target. Without it an existing item is skipped.</summary>
     public void UseConflicts(iConsole.Services.IConflictPromptService? conflicts) => _conflicts = conflicts;
 
+    /// <summary>The questions a transfer asks when the target is short of room: pause, or go on anyway.</summary>
+    public void UsePrompts(iConsole.Services.IErrorPromptService? prompts) => _prompts = prompts;
+
     /// <summary>Whether the panel shows a drive rather than a local folder.</summary>
     public bool IsOnDrive(PanelSide side) => DriveOf(side) is not null;
 
@@ -271,7 +274,7 @@ public sealed partial class ShellViewModel
     /// the other's. Folders are not taken off a drive yet, and say so.
     /// </summary>
     private async Task TransferWithDrivesAsync(PanelSide side, IReadOnlyList<FileEntry> entries, string targetFolder, bool overwrite, bool move,
-        TransferProgressModel? progress = null)
+        TransferProgressModel? progress = null, bool verify = false, iConsole.Tasks.PauseGate? gate = null)
     {
         var source = DriveOf(side);
         var target = DriveOf(side == PanelSide.Left ? PanelSide.Right : PanelSide.Left);
@@ -290,6 +293,10 @@ public sealed partial class ShellViewModel
             foreach (var entry in rows)
             {
                 token.ThrowIfCancellationRequested();
+                if (gate is not null)
+                {
+                    await gate.WaitWhilePausedAsync(token);
+                }
                 progress?.StartRow(entry.Name);
                 if (entry.IsFolder)
                 {
@@ -312,8 +319,11 @@ public sealed partial class ShellViewModel
                     {
                         await target.CreateFolderAsync(targetFolderUrl!);
                     }
+                    // A local folder is measured for the room it needs; a folder on a drive is not measured, so it is not checked up front.
+                    var folderBytes = source is null ? Measure(Path.Combine(FolderOf(side), entry.Name)).Bytes : 0L;
+                    await EnsureRoomAsync(FilesOf(source), sourceFolder, FilesOf(target), target is null ? new Url(targetLocal) : targetFolderUrl!, folderBytes, move, token);
                     done += await CopyFolderAcrossAsync(source, target, Path.Combine(FolderOf(side), entry.Name), sourceFolder, targetLocal,
-                        targetFolderUrl, overwrite, resolver, skipped, token);
+                        targetFolderUrl, overwrite, resolver, verify, gate, skipped, token);
                     if (move && skipped.Count == before)
                     {
                         if (source is null)
@@ -371,9 +381,15 @@ public sealed partial class ShellViewModel
                     }
                     targetFile = targetUrl;
                 }
+                await EnsureRoomAsync(FilesOf(source), sourceUrl, FilesOf(target), targetFile, entry.Size, move, token);
                 // The bytes move as they are read, so the bar follows the file; the row closes with what the stream did not report.
                 var counter = new TransferByteCounter(progress);
-                await DriveStreamCopy.CopyFileAsync(source, sourceUrl, target, targetFile, counter, token);
+                await DriveStreamCopy.CopyFileAsync(source, sourceUrl, target, targetFile, counter, token, gate);
+                if (verify)
+                {
+                    // Before a move deletes the source: a mismatch throws, and the source is kept.
+                    await VerifyDriveCopyAsync(FilesOf(source), sourceUrl, FilesOf(target), targetFile, token);
+                }
                 if (move)
                 {
                     if (source is null)
@@ -412,18 +428,31 @@ public sealed partial class ShellViewModel
     /// <summary>One child of a folder being copied across drives: its name, its address and whether it is a folder.</summary>
     private sealed record DriveChild(string Name, Url Url, bool IsFolder);
 
+    /// <summary>The file system a side's rows are read from or written to: the drive, or the local file service when the side is a local folder.</summary>
+    private iConsole.Interfaces.IFileSystem FilesOf(IContentModel? drive) => drive ?? (iConsole.Interfaces.IFileSystem)_files;
+
+    /// <summary>Compares a copy made across drives with its source by size and SHA-256; a mismatch throws and the copy stays.</summary>
+    private static Task VerifyDriveCopyAsync(iConsole.Interfaces.IFileSystem source, Url sourceUrl, iConsole.Interfaces.IFileSystem target, Url targetUrl, CancellationToken token) =>
+        new iTerminal.Application.Services.Checksums.TransferVerifier(new iTerminal.Application.Services.Checksums.ChecksumService())
+            .VerifyAsync(source, target, sourceUrl, targetUrl, null, token);
+
     /// <summary>
     /// Copies the files and folders of a folder across drives. A drive's folder is listed
     /// through <see cref="IFolderListingFileSystem"/>; a local folder is read from disk. A file already at the target is asked
     /// about (or skipped when the run does not ask), and a folder already there is merged into.
     /// </summary>
     private async Task<int> CopyFolderAcrossAsync(IContentModel? source, IContentModel? target, string sourceLocal, Url sourceFolder,
-        string targetLocal, Url? targetFolder, bool overwrite, FileConflictResolver? resolver, List<string> skipped, CancellationToken token)
+        string targetLocal, Url? targetFolder, bool overwrite, FileConflictResolver? resolver, bool verify, iConsole.Tasks.PauseGate? gate,
+        List<string> skipped, CancellationToken token)
     {
         var copied = 0;
         foreach (var child in ChildrenOf(source, sourceLocal, sourceFolder))
         {
             token.ThrowIfCancellationRequested();
+            if (gate is not null)
+            {
+                await gate.WaitWhilePausedAsync(token);
+            }
             var childLocal = Path.Combine(sourceLocal, child.Name);
             var childTargetLocal = Path.Combine(targetLocal, child.Name);
             Url? childTargetUrl = target is null || targetFolder is null ? null : new Url(iTerminal.Application.Helper.UrlPath.Child(targetFolder.FullUrl, child.Name, isFolder: child.IsFolder));
@@ -437,7 +466,7 @@ public sealed partial class ShellViewModel
                 {
                     await target.CreateFolderAsync(childTargetUrl);
                 }
-                copied += await CopyFolderAcrossAsync(source, target, childLocal, child.Url, childTargetLocal, childTargetUrl, overwrite, resolver, skipped, token);
+                copied += await CopyFolderAcrossAsync(source, target, childLocal, child.Url, childTargetLocal, childTargetUrl, overwrite, resolver, verify, gate, skipped, token);
                 continue;
             }
             var childUrl = source is null ? new Url(childLocal) : child.Url;
@@ -460,7 +489,11 @@ public sealed partial class ShellViewModel
                     }
                     path = decision.Target.FullName;
                 }
-                await DriveStreamCopy.CopyFileAsync(source, childUrl, null, new Url(path), progress: null, token);
+                await DriveStreamCopy.CopyFileAsync(source, childUrl, null, new Url(path), progress: null, token, gate);
+                if (verify)
+                {
+                    await VerifyDriveCopyAsync(FilesOf(source), childUrl, _files, new Url(path), token);
+                }
             }
             else if (childTargetUrl is not null)
             {
@@ -476,7 +509,11 @@ public sealed partial class ShellViewModel
                     }
                     targetUrl = decision.Target;
                 }
-                await DriveStreamCopy.CopyFileAsync(source, childUrl, target, targetUrl, progress: null, token);
+                await DriveStreamCopy.CopyFileAsync(source, childUrl, target, targetUrl, progress: null, token, gate);
+                if (verify)
+                {
+                    await VerifyDriveCopyAsync(FilesOf(source), childUrl, target, targetUrl, token);
+                }
             }
             copied++;
         }

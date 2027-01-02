@@ -1,3 +1,4 @@
+using iConsole.Tasks;
 using iTerminal.Presentation.Xaml.Dialogs;
 using iTerminal.Presentation.Xaml.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,11 +42,19 @@ public sealed partial class MainScreen
         _ = ShowDialogAsync(new TransferProgressDialog(ThemeService, Services, progress));
     }
 
-    private int _pasting;
+    /// <summary>
+    /// Queues a copy, move or paste: it runs as a <see cref="TransferRunTask"/> in the Task Manager's queue, one transfer at a time, and its
+    /// progress window opens when it starts. A failure is reported as for any file operation.
+    /// </summary>
+    internal void EnqueueTransfer(string title, TransferProgressModel progress, Func<PauseGate, Task> body)
+    {
+        var task = new TransferRunTask(title, progress, gate => RunReportingAsync(() => body(gate), title), () => ShowTransferProgressOnIdle(progress));
+        Services.GetRequiredService<TaskManager>().Add(task);
+    }
 
     /// <summary>
-    /// Starts a paste of planned files, from any thread: the copy or move runs on a worker, and its progress window opens on the next idle
-    /// pass. One paste runs at a time; a second is refused in the status line. What the plan left out is named in the result.
+    /// Queues a paste of planned files, from any thread. The paste verifies each copy when the "verify after copy" setting is on, the same box
+    /// the copy and move dialog keeps. What the plan left out is named in the result.
     /// </summary>
     internal void StartPaste(bool move, IReadOnlyList<ShellViewModel.PastePair> pairs, IReadOnlyList<string> leftOut)
     {
@@ -55,24 +64,8 @@ public sealed partial class MainScreen
             ViewModel.Status = leftOut.Count > 0 ? leftOut[0] : "There is nothing to paste.";
             return;
         }
-        if (Interlocked.Exchange(ref _pasting, 1) != 0)
-        {
-            ViewModel.Status = "A paste is already running.";
-            return;
-        }
+        var verify = Services.GetService<iTerminal.Application.Services.ISettingsService>()?.GetAsBool(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy) ?? false;
         var progress = new TransferProgressModel("Paste", move ? "Moving" : "Copying");
-        ShowTransferProgressOnIdle(progress);
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await RunReportingAsync(() => ViewModel.PasteTransferAsync(pairs, move, progress, note), move ? "Move" : "Copy");
-            }
-            finally
-            {
-                progress.Finish();
-                Interlocked.Exchange(ref _pasting, 0);
-            }
-        });
+        EnqueueTransfer("Paste", progress, gate => ViewModel.PasteTransferAsync(pairs, move, progress, note, verify, gate));
     }
 }

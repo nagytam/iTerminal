@@ -106,11 +106,11 @@ verified.
 | Secure wipe | Y | - | Y | - | Y | Y | - | - | - | - | - |
 | Per-file conflict prompt (overwrite, skip, rename, keep newer, keep larger) | Y | Y | Y | Y | Y | Y | Y | Y | P (keep both, stop, replace) | Y | - |
 | Apply a conflict choice to all | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | - |
-| Verify after copy (hash compare) | Y (local folders) | - | Y | - | Y | Y | - | - | - | - | - |
+| Verify after copy (hash compare) | Y (local and drive copies, paste) | - | Y | - | Y | Y | - | - | - | - | - |
 | Resume interrupted copy | - | - | Y | - | P | Y | - | - | ? | - | - |
 | Bandwidth limit for transfers | - | - | Y | - | P | Y | - | - | - | - | - |
-| Background queue, pause, reorder | - | P | Y | P | Y | Y | - | - | - | - | - |
-| Free-space check before copy | - | - | Y | - | Y | Y | Y | Y | Y | Y | - |
+| Background queue, pause, reorder | Y (F5, F6, paste in one lane; Task Manager) | P | Y | P | Y | Y | - | - | - | - | - |
+| Free-space check before copy | Y (local targets) | - | Y | - | Y | Y | Y | Y | Y | Y | - |
 | Undo of rename and of dialog moves | P (last single rename only, Ctrl+Z) | - | - | - | - | Y | - | - | Y | - | - |
 | Undo of copy and delete | - | - | - | - | - | Y | - | - | Y | - | - |
 | Symbolic and hard link creation | Y | Y | Y | Y | Y | Y | Y | Y | P (aliases only) | Y | Y |

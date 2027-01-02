@@ -38,6 +38,7 @@ public sealed partial class MainScreen : XamlScreen
         ViewModel.UseShell(services.GetService<iTerminal.Application.Services.Shell.ILocalShellSessionService>());
         ViewModel.UseDrives(XamlDrives.Create(services));
         ViewModel.UseConflicts(services.GetService<iConsole.Services.IConflictPromptService>());
+        ViewModel.UsePrompts(services.GetService<iConsole.Services.IErrorPromptService>());
         ViewModel.UseAi(services.GetService<iTerminal.Application.AI.IAiChatService>(),
             services.GetService<iTerminal.Application.Speech.ISpeechToTextService>());
         services.GetService<iTerminal.Presentation.Xaml.Application.XamlWorkspaceLayoutService>()?.Attach(this);

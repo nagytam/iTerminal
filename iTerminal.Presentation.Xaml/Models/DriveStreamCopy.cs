@@ -1,6 +1,7 @@
 using System.IO.Pipelines;
 using iConsole.Data;
 using iConsole.Interfaces;
+using iConsole.Tasks;
 using iTerminal.Application.Helper;
 
 namespace iTerminal.Presentation.Xaml.Models;
@@ -14,32 +15,69 @@ public static class DriveStreamCopy
 {
     /// <summary>Copies the file at <paramref name="sourceUrl"/> to <paramref name="targetUrl"/>, overwriting the target.</summary>
     /// <param name="progress">Cumulative bytes copied, reported by the stream that reads or writes the bytes.</param>
+    /// <param name="gate">When paused, the copy waits before its next chunk; null for no pause.</param>
     public static async Task CopyFileAsync(IFileSystem? source, Url sourceUrl, IFileSystem? target, Url targetUrl,
-        IProgress<long>? progress, CancellationToken cancellationToken)
+        IProgress<long>? progress, CancellationToken cancellationToken, PauseGate? gate = null)
     {
         if (source is null && target is null)
         {
-            await CopyLocalAsync(sourceUrl.FullName, targetUrl.FullName, progress, cancellationToken);
+            await CopyLocalAsync(sourceUrl.FullName, targetUrl.FullName, progress, cancellationToken, gate);
         }
         else if (source is null)
         {
             await using FileStream input = OpenLocalRead(sourceUrl.FullName);
-            await target!.StreamFromAsync(targetUrl, input, progress, cancellationToken);
+            await target!.StreamFromAsync(targetUrl, gate is null ? input : new GatedReadStream(input, gate), progress, cancellationToken);
         }
         else if (target is null)
         {
-            await WriteLocalAsync(targetUrl.FullName, output => source.StreamToAsync(sourceUrl, output, progress, cancellationToken));
+            await WriteLocalAsync(targetUrl.FullName, output => source.StreamToAsync(sourceUrl, gate is null ? output : new GatedStream(output, gate), progress, cancellationToken));
         }
         else
         {
-            await CopyBetweenDrivesAsync(source, sourceUrl, target, targetUrl, progress, cancellationToken);
+            await CopyBetweenDrivesAsync(source, sourceUrl, target, targetUrl, progress, cancellationToken, gate);
         }
     }
 
-    private static async Task CopyLocalAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken)
+    private static async Task CopyLocalAsync(string sourcePath, string targetPath, IProgress<long>? progress, CancellationToken cancellationToken, PauseGate? gate)
     {
         await using FileStream input = OpenLocalRead(sourcePath);
-        await WriteLocalAsync(targetPath, output => StreamCopyHelper.CopyWithProgressAsync(input, output, progress, cancellationToken));
+        await WriteLocalAsync(targetPath, output => StreamCopyHelper.CopyWithProgressAsync(input, gate is null ? output : new GatedStream(output, gate), progress, cancellationToken));
+    }
+
+    /// <summary>A read-only stream that waits at its pause gate before each read, so a paused copy stops at its next chunk.</summary>
+    private sealed class GatedReadStream(Stream inner, PauseGate gate) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => inner.Length;
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            await gate.WaitWhilePausedAsync(cancellationToken);
+            return await inner.ReadAsync(buffer, cancellationToken);
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private static FileStream OpenLocalRead(string path) =>
@@ -84,7 +122,7 @@ public static class DriveStreamCopy
     /// failure to the other side and the shared token stops it, so neither waits forever on the other.
     /// </summary>
     private static async Task CopyBetweenDrivesAsync(IFileSystem source, Url sourceUrl, IFileSystem target, Url targetUrl,
-        IProgress<long>? progress, CancellationToken cancellationToken)
+        IProgress<long>? progress, CancellationToken cancellationToken, PauseGate? gate)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var pipe = new Pipe();
@@ -94,7 +132,8 @@ public static class DriveStreamCopy
             Exception? failure = null;
             try
             {
-                await source.StreamToAsync(sourceUrl, pipe.Writer.AsStream(leaveOpen: true), progress, stop.Token);
+                Stream writer = pipe.Writer.AsStream(leaveOpen: true);
+                await source.StreamToAsync(sourceUrl, gate is null ? writer : new GatedStream(writer, gate), progress, stop.Token);
             }
             catch (Exception ex)
             {

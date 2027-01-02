@@ -110,22 +110,9 @@ public abstract class TransferCommand(MainScreen screen, bool move) : FileComman
             {
                 var verify = model.Verify;
                 settings?.Set(iTerminal.Domain.Data.Settings.TransferVerifyAfterCopy, verify.ToString());
+                // Queued with the other transfers: it runs when the ones before it are done, and its window opens then.
                 var progress = new TransferProgressModel(Title, move ? "Moving" : "Copying");
-                if (Begin(async () =>
-                    {
-                        try
-                        {
-                            await Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify, progress);
-                        }
-                        finally
-                        {
-                            progress?.Finish();
-                        }
-                    }, Title) && progress is not null)
-                {
-                    // The dialog that asked is still closing; the window opens from the screen's next idle pass.
-                    Screen.ShowTransferProgressOnIdle(progress);
-                }
+                Screen.EnqueueTransfer(Title, progress, gate => Screen.ViewModel.TransferAsync(side, entries, folder, overwrite, move, newName, verify, progress, gate));
             }));
     }
 }

@@ -1,5 +1,6 @@
 using iConsole.Data;
 using iConsole.Interfaces;
+using iConsole.Tasks;
 using iTerminal.Presentation.Xaml.Models;
 using Moq;
 
@@ -197,5 +198,39 @@ public class DriveStreamCopyTest
     private sealed class SyncProgress(Action<long> report) : IProgress<long>
     {
         public void Report(long value) => report(value);
+    }
+
+    /// <summary>A paused streamed copy stops at its next chunk, and goes on, to the end, once it is resumed.</summary>
+    [Timeout(60_000)]
+    [TestMethod]
+    public async Task CopyToDisk_Paused_StopsAtTheNextChunk_AndGoesOnWhenResumed()
+    {
+        var content = Pattern(8 * Chunk);
+        var gate = new PauseGate();
+        var folder = Path.Combine(Path.GetTempPath(), "drive-copy-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var target = Path.Combine(folder, "copy.bin");
+            var drive = SourceDrive(content, afterChunk: sent =>
+            {
+                if (sent == Chunk)
+                {
+                    gate.Pause();
+                }
+            });
+
+            var copy = DriveStreamCopy.CopyFileAsync(drive.Object, new Url("/source.bin"), null, new Url(target), null, CancellationToken.None, gate);
+            await Task.Delay(300);
+            Assert.IsFalse(copy.IsCompleted, "The copy ran on while it was paused.");
+
+            gate.Resume();
+            await copy.WaitAsync(TimeSpan.FromSeconds(20));
+            CollectionAssert.AreEqual(content, File.ReadAllBytes(target));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 }
